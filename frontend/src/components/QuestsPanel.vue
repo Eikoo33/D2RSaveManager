@@ -1,0 +1,163 @@
+<script setup lang="ts">
+import type { QuestAct, QuestStatus } from '../api'
+import { t } from '../i18n'
+import { questIcon } from '../questIcons'
+
+/** quêtes et points de passage du personnage, les cinq actes dans l'ordre (aucun si la sauvegarde est illisible) */
+defineProps<{ quests: QuestAct[] }>()
+
+const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
+const ROMAN = ['I', 'II', 'III', 'IV', 'V']
+/** marque de chaque état : terminée, commencée, rien pour une quête pas commencée */
+const MARK: Record<QuestStatus['state'], string> = { done: '✔', started: '◐', notStarted: '' }
+
+const actLabel = (act: number) => t('quests.act', { act: ROMAN[act - 1] })
+const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' : 'quests.waypoint.inactive')
+</script>
+
+<template>
+  <p v-if="!quests.length" class="none muted">{{ t('quests.none') }}</p>
+  <div v-else class="quests-panel">
+    <table class="quests">
+      <thead>
+        <tr>
+          <th>{{ t('quests.quest') }}</th>
+          <th v-for="d in DIFFICULTIES" :key="d">{{ t(`stats.${d}`) }}</th>
+        </tr>
+      </thead>
+      <tbody v-for="a in quests" :key="a.act">
+        <tr class="act">
+          <th colspan="4">{{ actLabel(a.act) }}</th>
+        </tr>
+        <tr v-for="q in a.quests" :key="q.id">
+          <th class="name">
+            <img v-if="questIcon(q.id)" class="quest-icon" :src="questIcon(q.id)" :alt="q.name" draggable="false" />
+            {{ q.name }}
+          </th>
+          <td v-for="(s, i) in q.difficulties" :key="i">
+            <span
+              :class="['state', s.state]"
+              role="img"
+              :title="t(`quests.state.${s.state}`)"
+              :aria-label="t(`quests.state.${s.state}`)"
+              >{{ MARK[s.state] }}</span
+            >
+            <span
+              v-if="s.reward"
+              class="reward"
+              role="img"
+              :title="t(`quests.reward.${s.reward}`)"
+              :aria-label="t(`quests.reward.${s.reward}`)"
+              >★</span
+            >
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="waypoints">
+      <thead>
+        <tr>
+          <th>{{ t('quests.waypoints') }}</th>
+          <th v-for="d in DIFFICULTIES" :key="d">{{ t(`stats.${d}`) }}</th>
+        </tr>
+      </thead>
+      <tbody v-for="a in quests" :key="a.act">
+        <tr class="act">
+          <th colspan="4">{{ actLabel(a.act) }}</th>
+        </tr>
+        <tr v-for="wp in a.waypoints" :key="wp.name">
+          <th class="name">{{ wp.name }}</th>
+          <td v-for="(on, i) in wp.active" :key="i">
+            <span
+              :class="['state', { done: on }]"
+              role="img"
+              :title="waypointLabel(on)"
+              :aria-label="waypointLabel(on)"
+              >{{ on ? '✔' : '' }}</span
+            >
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</template>
+
+<style scoped>
+/* deux grilles l'une sous l'autre, au style des tableaux de statistiques ; colonnes des difficultés de largeur fixe,
+   alignées d'une grille à l'autre */
+.quests-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 620px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12.5px;
+}
+tr > :not(:first-child) {
+  width: 18%;
+}
+th,
+td {
+  padding: 2px 4px;
+  font-weight: normal;
+}
+thead th {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+thead th:first-child {
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+/* titre d'un acte : comme les titres de groupe de la fiche */
+.act th {
+  padding-top: 10px;
+  text-align: left;
+  font-family: Georgia, serif;
+  color: var(--gold);
+  border-bottom: 1px solid var(--border);
+}
+.name {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quest-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+td {
+  text-align: center;
+  white-space: nowrap;
+}
+tbody tr:not(.act):hover {
+  background: var(--panel-3);
+}
+/* terminée (ou point de passage activé) : texte ; commencée : discrète ; récompense à prendre : jaune des avis */
+.state.done {
+  color: var(--text);
+}
+.state.started {
+  color: var(--muted);
+}
+.reward {
+  margin-left: 4px;
+  color: #ffcc66;
+  cursor: help;
+}
+.state {
+  cursor: help;
+}
+.none {
+  margin: 2px 4px;
+}
+</style>
