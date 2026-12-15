@@ -4,13 +4,13 @@
 //! last scan that changed something.
 
 use std::collections::BTreeMap;
-use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use d2r_core::language::Language;
 use d2r_save::error::ReadError;
 use serde::{Deserialize, Serialize};
 
+use crate::history::guarded::Guarded;
 use crate::history::history_store::HistoryStore;
 use crate::history::history_store::{RunPage, page_of};
 use crate::save_store::SaveStoreError;
@@ -137,26 +137,20 @@ pub struct ScanHistoryData {
 /// The history of the scans given to [`ScanHistory::record`], kept through `store`.
 pub struct ScanHistory<H> {
     store: H,
-    data: Mutex<ScanHistoryData>,
+    data: Guarded<ScanHistoryData>,
 }
 
 impl<H: HistoryStore> ScanHistory<H> {
     /// The history read from `store`; an unreadable history is logged and starts empty.
     pub fn new(store: H) -> Self {
-        let data = store.load_scans().unwrap_or_else(|reason| {
-            tracing::warn!("The history of the scans cannot be read, it starts empty: {reason}");
-            None
-        });
-        ScanHistory {
-            store,
-            data: Mutex::new(data.unwrap_or_default()),
-        }
+        let data = Guarded::loaded(store.load_scans(), "scans");
+        ScanHistory { store, data }
     }
 
     /// Records the scan `run` and writes the history; a failed write is logged and the scan
     /// stays in memory.
     pub fn record(&self, run: &ScanRun) {
-        let mut data = self.data();
+        let mut data = self.data.lock();
         let snapshot = &run.snapshot;
         let base = ScanBase {
             saves_dir: snapshot.root.display().to_string(),
@@ -234,13 +228,7 @@ impl<H: HistoryStore> ScanHistory<H> {
 
     /// The page `page` of `size` scans, the most recent first (`GET /api/scans`).
     pub fn page(&self, page: i32, size: i32) -> RunPage<ScanRecord> {
-        page_of(&self.data().runs, page, size)
-    }
-
-    /// The history, locked; a thread that panicked while holding it left it whole, as a
-    /// record is only added once complete.
-    fn data(&self) -> MutexGuard<'_, ScanHistoryData> {
-        self.data.lock().unwrap_or_else(PoisonError::into_inner)
+        page_of(&self.data.lock().runs, page, size)
     }
 }
 

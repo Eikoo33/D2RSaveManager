@@ -1,10 +1,9 @@
 //! History of the copies of the saves, kept in a file of the data folder.
 
-use std::sync::{Mutex, MutexGuard, PoisonError};
-
 use serde::{Deserialize, Serialize};
 
 use crate::backup::BackupRun;
+use crate::history::guarded::Guarded;
 use crate::history::history_store::{HistoryStore, RunPage, page_of};
 
 /// Number of the most recent copies kept.
@@ -31,26 +30,20 @@ pub struct BackupHistoryData {
 /// The history of the copies given to [`BackupHistory::record`], kept through `store`.
 pub struct BackupHistory<H> {
     store: H,
-    data: Mutex<BackupHistoryData>,
+    data: Guarded<BackupHistoryData>,
 }
 
 impl<H: HistoryStore> BackupHistory<H> {
     /// The history read from `store`; an unreadable history is logged and starts empty.
     pub fn new(store: H) -> Self {
-        let data = store.load_backups().unwrap_or_else(|reason| {
-            tracing::warn!("The history of the copies cannot be read, it starts empty: {reason}");
-            None
-        });
-        BackupHistory {
-            store,
-            data: Mutex::new(data.unwrap_or_default()),
-        }
+        let data = Guarded::loaded(store.load_backups(), "copies");
+        BackupHistory { store, data }
     }
 
     /// Records the copy `run` and writes the history; a failed write is logged and the copy
     /// stays in memory.
     pub fn record(&self, run: &BackupRun) {
-        let mut data = self.data();
+        let mut data = self.data.lock();
         let id = data.runs.last().map_or(1, |last| last.id + 1);
         data.runs.push(BackupRecord {
             id,
@@ -65,18 +58,12 @@ impl<H: HistoryStore> BackupHistory<H> {
 
     /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
     pub fn page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
-        page_of(&self.data().runs, page, size)
+        page_of(&self.data.lock().runs, page, size)
     }
 
     /// The last copy recorded, none before the first one (`lastRun` of `GET /api/backup`).
     pub fn last(&self) -> Option<BackupRecord> {
-        self.data().runs.last().cloned()
-    }
-
-    /// The history, locked; a thread that panicked while holding it left it whole, as a
-    /// record is only added once complete.
-    fn data(&self) -> MutexGuard<'_, BackupHistoryData> {
-        self.data.lock().unwrap_or_else(PoisonError::into_inner)
+        self.data.lock().runs.last().cloned()
     }
 }
 
