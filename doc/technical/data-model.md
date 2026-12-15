@@ -124,17 +124,21 @@ SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'elementSkills' |
                   // item language, ItemRecord.id of the item, null for a whole set, active pieces of a whole set)
 SkillTree       { name: string, skills: SkillCell[] }
                   // name: SkillCategory<class><n> of skills.json, in the item language; skills: in save order (by id)
-SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requires: number[], base,
+SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requires: number[], element, base,
                   levels: [number, number], sources: [SourceLine[], SourceLine[]] }
                   // id: *Id of skills.txt; name: in the item language; icon: skill column of skills.txt in lower
                   // case, letters and digits only; row / column: SkillRow / SkillColumn of skilldesc.txt;
-                  // requiredLevel: reqlevel; requires: ids of reqskill1 to reqskill3; base: the points invested;
+                  // requiredLevel: reqlevel; requires: ids of reqskill1 to reqskill3;
+                  // element: SkillElement, its damage element; base: the points invested;
                   // levels: the level with the active items of weapon set I, then II (d2r-core statistics::skills,
                   // rules in business-rules.md); sources: their parts, a base line when base > 0, then each item
                   // and set bonus, named in the item language, adding up to the level
-ItemSkillLine   { id, name, icon, levels: [number, number], sources: [SourceLine[], SourceLine[]] }
+ItemSkillLine   { id, name, icon, element, levels: [number, number], sources: [SourceLine[], SourceLine[]] }
                   // as SkillCell; levels 0 and sources [] for a weapon set that does not give the skill; icon empty
-                  // for a skill unknown to skills.txt
+                  // and element null for a skill unknown to skills.txt
+SkillElement    'fire' | 'cold' | 'lightning' | 'poison' | 'magic' | null
+                  // EType of skills.txt: fire, cold, ltng, pois, mag; null when EType is empty or is not a damage
+                  // element (stun) (d2r-core skills_and_classes::SkillElement, rule in business-rules.md)
 QuestAct        { act: 1–5, quests: QuestLine[], waypoints: WaypointLine[] }
                   // quests: those of the act in save order (6, 3 in act IV); waypoints: those of the act in the bit
                   // order of the save (9, 3 in act IV)

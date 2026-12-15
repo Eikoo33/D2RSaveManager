@@ -1547,7 +1547,7 @@ components:
       description: 'a skill of a tree, with its level with the active items of each weapon set'
       type: object
       additionalProperties: false
-      required: [id, name, icon, row, column, requiredLevel, requires, base, levels, sources]
+      required: [id, name, icon, row, column, requiredLevel, requires, element, base, levels, sources]
       properties:
         id: { type: integer, format: int32, description: '*Id of skills.txt' }
         name: { type: string, description: 'its name in the item language' }
@@ -1559,6 +1559,7 @@ components:
           description: 'ids of its prerequisites (reqskill1 to reqskill3 of skills.txt), skills of the same tree'
           type: array
           items: { type: integer, format: int32 }
+        element: { $ref: '#/components/schemas/SkillElement' }
         base: { type: integer, format: int64, minimum: 0, description: 'points invested in it (skills section of the save)' }
         levels:
           description: 'its level with the active items of the weapon set I, then II: exactly two'
@@ -1574,11 +1575,12 @@ components:
       description: 'a skill the active items of a character give outside its class'
       type: object
       additionalProperties: false
-      required: [id, name, icon, levels, sources]
+      required: [id, name, icon, element, levels, sources]
       properties:
         id: { type: integer, format: int32, description: '*Id of skills.txt' }
         name: { type: string, description: 'its name in the item language, ? if unknown' }
         icon: { type: string, description: 'key of its icon (see SkillCell.icon), empty for a skill unknown to skills.txt' }
+        element: { $ref: '#/components/schemas/SkillElement' }
         levels:
           description: 'its level with the active items of the weapon set I, then II (0 when the set gives none): exactly two'
           type: array
@@ -1589,6 +1591,10 @@ components:
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/SourceLines' }
+    SkillElement:
+      description: 'the damage element of a skill, from EType of skills.txt (fire, cold, ltng, pois, mag); null when EType is empty or is not a damage element (stun), or for a skill unknown to skills.txt'
+      type: [string, 'null']
+      enum: [fire, cold, lightning, poison, magic, null]
     QuestAct:
       description: 'the quests and waypoints of an act of a character, in the three difficulties'
       type: object

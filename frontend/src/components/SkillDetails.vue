@@ -7,9 +7,10 @@ import StatSources from './StatSources.vue'
 
 /**
  * colonne de droite de l'onglet Compétences : le détail de la compétence choisie, son arbre (ou « donnée par les
- * objets », `tree` nul), puis, pour une compétence d'arbre, son niveau requis, ses prérequis et ses points investis,
- * enfin son niveau avec chaque jeu d'armes, celui affiché distingué, et la composition de ce niveau (`StatSources`,
- * comme l'infobulle de l'arbre, ici dans la colonne). Ses textes suivent la langue des objets (`tItem`), sauf
+ * objets », `tree` nul), puis son type (l'élément de ses dégâts, dans sa couleur du jeu, s'il en a un), pour une
+ * compétence d'arbre, son niveau requis, ses prérequis et ses points investis, enfin son niveau avec chaque jeu
+ * d'armes, celui affiché distingué, et la composition de ce niveau (`StatSources`, comme l'infobulle de l'arbre, ici
+ * dans la colonne). Ses textes suivent la langue des objets (`tItem`), sauf
  * « Fermer », de l'interface. Le nom d'un objet de la composition est cliquable : `pick` demande à montrer l'objet
  * dans la fiche.
  */
@@ -53,6 +54,10 @@ const treeRows = computed(() => {
       </div>
     </div>
     <table class="facts">
+      <tr v-if="skill.element">
+        <th>{{ tItem('skills.detail.element') }}</th>
+        <td class="damage" :class="skill.element">{{ tItem(`skills.element.${skill.element}`) }}</td>
+      </tr>
       <tr v-for="r in treeRows" :key="r.label">
         <th>{{ r.label }}</th>
         <td>{{ r.value }}</td>

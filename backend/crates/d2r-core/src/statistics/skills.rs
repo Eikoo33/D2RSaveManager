@@ -14,7 +14,7 @@ use d2r_save::item::ItemStat;
 use super::{SkillLevel, Source, detail};
 use crate::codec_tables::CodecTables;
 use crate::placement::attributes::{ItemSource, WeaponSet, character_source_stats};
-use crate::skills_and_classes::SkillsAndClasses;
+use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 
 /// Identifier of `item_addclassskills` (`itemstatcost.txt`), "+N to <class> Skill Levels",
 /// the class in its parameter.
@@ -123,7 +123,7 @@ pub fn character_skills(
                 ALL_SKILLS => raised,
                 CLASS_SKILLS => raised && stat.layer == class_id,
                 SKILL_TAB => raised && stat.layer == tab,
-                ELEMENT_SKILLS => raised && stat.layer == element,
+                ELEMENT_SKILLS => raised && element == Some(stat.layer),
                 _ => false,
             };
             skill_level(skill_id, i64::from(points), &sources, raises)
@@ -144,7 +144,7 @@ pub fn character_skills(
             skill_level(skill_id, 0, &sources, |stat| match stat.id {
                 NON_CLASS_SKILL => stat.layer == skill_id,
                 ALL_SKILLS => true,
-                ELEMENT_SKILLS => stat.layer == element,
+                ELEMENT_SKILLS => element == Some(stat.layer),
                 _ => false,
             })
         })
@@ -154,7 +154,7 @@ pub fn character_skills(
         class
             .iter()
             .chain(&items)
-            .any(|skill| element_of(skills, skill.skill_id) == element)
+            .any(|skill| element_of(skills, skill.skill_id) == Some(element))
     });
     CharacterSkills {
         class,
@@ -163,9 +163,12 @@ pub fn character_skills(
     }
 }
 
-/// The element of the skill `skill_id` (`EType` of `skills.txt`), read in `skills`.
-fn element_of(skills: &SkillsAndClasses, skill_id: i32) -> i32 {
-    skills.skill(skill_id).map_or(0, |skill| skill.element)
+/// The element of the skill `skill_id` (`EType` of `skills.txt`) as its row in
+/// `elemtypes.txt`, the parameter of `item_elemskill`, read in `skills`; `None` without one.
+fn element_of(skills: &SkillsAndClasses, skill_id: i32) -> Option<i32> {
+    skills
+        .skill_element(skill_id)
+        .map(SkillElement::elemtypes_row)
 }
 
 /// Whether a stat of `sources` names the skill `skill_id` (`item_singleskill` or

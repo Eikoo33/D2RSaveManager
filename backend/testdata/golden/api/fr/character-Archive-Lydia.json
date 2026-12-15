@@ -5093,6 +5093,7 @@
                 "column": 2,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": null,
                 "base": 1,
                 "levels": [
                   6,
@@ -5197,6 +5198,7 @@
                 "column": 3,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": "fire",
                 "base": 20,
                 "levels": [
                   25,
@@ -5301,6 +5303,7 @@
                 "column": 1,
                 "requiredLevel": 6,
                 "requires": [],
+                "element": "cold",
                 "base": 20,
                 "levels": [
                   25,
@@ -5407,6 +5410,7 @@
                 "requires": [
                   6
                 ],
+                "element": null,
                 "base": 1,
                 "levels": [
                   6,
@@ -5514,6 +5518,7 @@
                   7,
                   12
                 ],
+                "element": "fire",
                 "base": 20,
                 "levels": [
                   25,
@@ -5620,6 +5625,7 @@
                 "requires": [
                   11
                 ],
+                "element": "cold",
                 "base": 1,
                 "levels": [
                   6,
@@ -5727,6 +5733,7 @@
                   11,
                   12
                 ],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
@@ -5747,6 +5754,7 @@
                 "requires": [
                   22
                 ],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
@@ -5767,6 +5775,7 @@
                 "requires": [
                   16
                 ],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -5787,6 +5796,7 @@
                 "requires": [
                   21
                 ],
+                "element": "cold",
                 "base": 20,
                 "levels": [
                   25,
@@ -5896,6 +5906,7 @@
                 "column": 1,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": null,
                 "base": 1,
                 "levels": [
                   2,
@@ -5944,6 +5955,7 @@
                 "column": 3,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": null,
                 "base": 1,
                 "levels": [
                   2,
@@ -5992,6 +6004,7 @@
                 "column": 2,
                 "requiredLevel": 6,
                 "requires": [],
+                "element": null,
                 "base": 1,
                 "levels": [
                   2,
@@ -6042,6 +6055,7 @@
                 "requires": [
                   8
                 ],
+                "element": null,
                 "base": 1,
                 "levels": [
                   2,
@@ -6092,6 +6106,7 @@
                 "requires": [
                   13
                 ],
+                "element": null,
                 "base": 1,
                 "levels": [
                   2,
@@ -6142,6 +6157,7 @@
                 "requires": [
                   9
                 ],
+                "element": null,
                 "base": 1,
                 "levels": [
                   2,
@@ -6192,6 +6208,7 @@
                 "requires": [
                   17
                 ],
+                "element": null,
                 "base": 1,
                 "levels": [
                   2,
@@ -6242,6 +6259,7 @@
                 "requires": [
                   18
                 ],
+                "element": null,
                 "base": 1,
                 "levels": [
                   2,
@@ -6293,6 +6311,7 @@
                   28,
                   29
                 ],
+                "element": null,
                 "base": 12,
                 "levels": [
                   13,
@@ -6343,6 +6362,7 @@
                 "requires": [
                   23
                 ],
+                "element": null,
                 "base": 2,
                 "levels": [
                   3,
@@ -6396,6 +6416,7 @@
                 "column": 1,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
@@ -6416,6 +6437,7 @@
                 "requires": [
                   10
                 ],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -6434,6 +6456,7 @@
                 "column": 3,
                 "requiredLevel": 6,
                 "requires": [],
+                "element": "poison",
                 "base": 0,
                 "levels": [
                   0,
@@ -6454,6 +6477,7 @@
                 "requires": [
                   10
                 ],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
@@ -6474,6 +6498,7 @@
                 "requires": [
                   15
                 ],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -6495,6 +6520,7 @@
                   14,
                   20
                 ],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -6515,6 +6541,7 @@
                 "requires": [
                   20
                 ],
+                "element": "poison",
                 "base": 0,
                 "levels": [
                   0,
@@ -6535,6 +6562,7 @@
                 "requires": [
                   19
                 ],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
@@ -6555,6 +6583,7 @@
                 "requires": [
                   24
                 ],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -6575,6 +6604,7 @@
                 "requires": [
                   25
                 ],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
