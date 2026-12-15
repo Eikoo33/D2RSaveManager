@@ -1498,7 +1498,7 @@ components:
       additionalProperties: false
       required: [name, skills]
       properties:
-        name: { type: string, description: 'its name in the interface language (SkillCategory<class><n> of skills.json), ? if unknown' }
+        name: { type: string, description: 'its name in the item language (SkillCategory<class><n> of skills.json), ? if unknown' }
         skills:
           description: 'its skills, in the order of the save (by id)'
           type: array
@@ -1510,7 +1510,7 @@ components:
       required: [id, name, icon, row, column, requiredLevel, requires, base, levels, sources]
       properties:
         id: { type: integer, format: int32, description: '*Id of skills.txt' }
-        name: { type: string, description: 'its name in the interface language' }
+        name: { type: string, description: 'its name in the item language' }
         icon: { type: string, description: 'key of its icon: its skill column of skills.txt in lower case, without what is not a letter or a digit' }
         row: { type: integer, format: int32, minimum: 1, maximum: 6, description: 'SkillRow of skilldesc.txt' }
         column: { type: integer, format: int32, minimum: 1, maximum: 3, description: 'SkillColumn of skilldesc.txt' }
@@ -1537,7 +1537,7 @@ components:
       required: [id, name, icon, levels, sources]
       properties:
         id: { type: integer, format: int32, description: '*Id of skills.txt' }
-        name: { type: string, description: 'its name in the interface language, ? if unknown' }
+        name: { type: string, description: 'its name in the item language, ? if unknown' }
         icon: { type: string, description: 'key of its icon (see SkillCell.icon), empty for a skill unknown to skills.txt' }
         levels:
           description: 'its level with the active items of the weapon set I, then II (0 when the set gives none): exactly two'
