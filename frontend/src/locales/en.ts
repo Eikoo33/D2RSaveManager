@@ -351,7 +351,7 @@ const messages = {
   'detail.tab.character': 'Character',
   'detail.tab.mercenary': 'Mercenary',
   'detail.tab.items': 'Items',
-  'detail.tab.quests': 'Quests',
+  'detail.tab.quests': 'Quests and Waypoints',
   'quests.quest': 'Quest',
   'quests.waypoints': 'Waypoints',
   'quests.act': 'Act {act}',

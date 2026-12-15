@@ -348,7 +348,7 @@ const messages: Record<Key, string> = {
   'detail.tab.character': 'Personnage',
   'detail.tab.mercenary': 'Mercenaire',
   'detail.tab.items': 'Objets',
-  'detail.tab.quests': 'Quêtes',
+  'detail.tab.quests': 'Quêtes et points de passage',
   'quests.quest': 'Quête',
   'quests.waypoints': 'Points de passage',
   'quests.act': 'Acte {act}',
