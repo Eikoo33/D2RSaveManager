@@ -333,13 +333,17 @@ export interface SkillTrees {
 
 /**
  * bonus de compétences d'une source : toutes les compétences, celles de la classe, d'un arbre, d'une compétence de la
- * classe ou d'une compétence quelconque (`otherSkill`)
+ * classe, d'une compétence quelconque (`otherSkill`) ou celles d'un élément de dégâts (`elementSkills`, « +1 aux
+ * compétences de Feu » : la statistique `item_elemskill` du jeu)
  */
 export interface SkillBonus {
-  kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill'
-  /** niveaux ajoutés, jamais 0 */
+  kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill' | 'elementSkills' | 'aura'
+  /** niveaux ajoutés, jamais 0 ; aura : son niveau */
   value: number
-  /** nom de l'arbre (tree) ou de la compétence (skill, otherSkill), dans la langue des objets ; null sinon */
+  /**
+   * nom de l'arbre (tree) ou de la compétence (skill, otherSkill, aura), ou texte du jeu sans la valeur (elementSkills :
+   * « to Fire Skills »), dans la langue des objets ; null sinon
+   */
   target: string | null
   /** source, nommée comme une ligne `SourceLine` : objet, bonus propre d'un objet de set, set complet */
   source: 'item' | 'ownSetBonus' | 'setBonus'
@@ -375,15 +379,30 @@ export interface SkillCell {
   levels: [number, number]
   /** composition de ce niveau, par jeu d'armes ; commence par une ligne `base` quand `base` > 0 */
   sources: [SourceLine[], SourceLine[]]
+  /** élément des dégâts de la compétence, nul si elle n'en inflige pas d'élémentaire ni de magiques */
+  element: SkillElement | null
 }
 
-/** compétence donnée par les objets hors de la classe */
+/** élément des dégâts d'une compétence (classe `damage <élément>` de `style.css`, clé `skills.element.<élément>`) */
+export type SkillElement = 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
+
+/**
+ * compétence donnée par les objets hors de la classe, ou aura donnée par un objet (`aura`) : une même compétence peut
+ * figurer deux fois, compétence puis aura (lignes triées par id)
+ */
 export interface ItemSkillLine {
   id: number
   name: string
   icon: string
+  /**
+   * aura donnée par un objet (statistique `item_aura`) : son niveau est celui écrit sur l'objet, qu'aucun bonus de
+   * compétences ne monte
+   */
+  aura: boolean
   levels: [number, number]
   sources: [SourceLine[], SourceLine[]]
+  /** élément des dégâts, comme `SkillCell.element` */
+  element: SkillElement | null
 }
 
 /** quêtes et points de passage d'un acte : onglet Quêtes et points de passage de la fiche */

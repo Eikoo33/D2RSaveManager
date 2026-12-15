@@ -252,6 +252,11 @@ fn toto_i_matches_its_golden_file() {
 }
 
 #[test]
+fn valhara_matches_its_golden_file() {
+    check_character("Valhara.d2s");
+}
+
+#[test]
 fn shared_stash_matches_its_golden_file() {
     let name = "ModernSharedStashSoftCoreV2.d2i";
     let bytes = std::fs::read(testdata().join("saves").join(name)).unwrap();

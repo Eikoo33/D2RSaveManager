@@ -9,8 +9,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 457,
-      "entryTotal": 390,
+      "total": 495,
+      "entryTotal": 420,
       "page": 0,
       "size": 100,
       "entries": [
@@ -441,6 +441,61 @@
           ]
         },
         {
+          "key": "item:/Valhara#18",
+          "items": [
+            {
+              "id": "/Valhara#18",
+              "item": {
+                "name": "Amber Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "Lightning Resist +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 5,
+              "y": 0,
+              "contentHash": "41acfb18cf792458"
+            }
+          ]
+        },
+        {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#57",
           "items": [
             {
@@ -717,6 +772,66 @@
               "x": 1,
               "y": 0,
               "contentHash": "3888d1d6ce70bf1b"
+            },
+            {
+              "id": "/Valhara#12",
+              "item": {
+                "name": "Andariel's Visage",
+                "baseName": "Demonhead",
+                "code": "usk",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 83,
+                "strengthReq": 102,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 155,
+                "durability": 12,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "15% Chance to cast level 15 Poison Nova when struck",
+                  "+2 to All Skills",
+                  "+20% Increased Attack Speed",
+                  "10% Life stolen per hit",
+                  "+140% Enhanced Defense",
+                  "+27 to Strength",
+                  "+10% to Maximum Poison Resist",
+                  "Fire Resist -30%",
+                  "Poison Resist +70%",
+                  "Level 3 Venom (5/20 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 345,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 8,
+              "y": 0,
+              "contentHash": "894ba34b539354d3"
             }
           ]
         },
@@ -1698,6 +1813,67 @@
           ]
         },
         {
+          "key": "item:/Valhara#21",
+          "items": [
+            {
+              "id": "/Valhara#21",
+              "item": {
+                "name": "Beast Turn",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 24,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+117 to Attack Rating",
+                  "+22 to Mana",
+                  "Lightning Resist +8%",
+                  "Magic Damage Reduced by 2",
+                  "Level 4 Sigil: Lethargy (24/30 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 5,
+              "contentHash": "c2c801cb8665a969"
+            }
+          ]
+        },
+        {
           "key": "set:45",
           "items": [
             {
@@ -2379,6 +2555,67 @@
           ]
         },
         {
+          "key": "item:/Valhara#24",
+          "items": [
+            {
+              "id": "/Valhara#24",
+              "item": {
+                "name": "Bone Fist",
+                "baseName": "Chain Gloves",
+                "code": "mgl",
+                "category": "glov",
+                "categoryLabel": "Gloves",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 31,
+                "strengthReq": 25,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 9,
+                "durability": 16,
+                "maxDurability": 16,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 to Bow and Crossbow Skills (Amazon Only)",
+                  "+10% Increased Attack Speed",
+                  "+9 to Dexterity",
+                  "Cold Resist +14%",
+                  "Poison Resist +9%",
+                  "23% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 2,
+              "y": 0,
+              "contentHash": "42ab0aaf6c3417f7"
+            }
+          ]
+        },
+        {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#52",
           "items": [
             {
@@ -2907,6 +3144,235 @@
               "x": 0,
               "y": 6,
               "contentHash": "81e64dc9032b62b4"
+            }
+          ]
+        },
+        {
+          "key": "runeword:bulwark",
+          "items": [
+            {
+              "id": "/Valhara#44",
+              "item": {
+                "name": "Bulwark",
+                "baseName": "Bone Visage",
+                "code": "uh9",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "normal",
+                "qualityLabel": "Runeword",
+                "tier": "elite",
+                "runeword": true,
+                "ethereal": true,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 63,
+                "strengthReq": 96,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 153,
+                "durability": 21,
+                "maxDurability": 21,
+                "quantity": null,
+                "sockets": 3,
+                "properties": [
+                  "+20% Faster Hit Recovery",
+                  "6% Life stolen per hit",
+                  "+91% Enhanced Defense",
+                  "+10 to Vitality",
+                  "Increase Maximum Life 5%",
+                  "Replenish Life +30",
+                  "Physical Damage Received Reduced by 13%",
+                  "Damage Reduced by 7"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Shael Rune",
+                    "baseName": "Shael Rune",
+                    "code": "r13",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 29,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Io Rune",
+                    "baseName": "Io Rune",
+                    "code": "r16",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 35,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  },
+                  {
+                    "name": "Sol Rune",
+                    "baseName": "Sol Rune",
+                    "code": "r12",
+                    "category": "rune",
+                    "categoryLabel": "Runes",
+                    "quality": "normal",
+                    "qualityLabel": "Normal",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 1,
+                    "levelReq": 27,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": null
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "mercenary",
+              "locationLabel": "Mercenary",
+              "x": 1,
+              "y": 0,
+              "contentHash": "176bdbc8adfec3c1"
+            }
+          ]
+        },
+        {
+          "key": "unique:198",
+          "items": [
+            {
+              "id": "/Valhara#0",
+              "item": {
+                "name": "Buriza-Do Kyanon",
+                "baseName": "Ballista",
+                "code": "8hx",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 41,
+                "strengthReq": 110,
+                "dexterityReq": 80,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 26,
+                "maxDurability": 50,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+80% Increased Attack Speed",
+                  "+100% Piercing Attack",
+                  "+173% Enhanced Damage",
+                  "+225 to Maximum Damage (Based on Character Level)",
+                  "Adds 32-196 cold damage",
+                  "Freezes target +3",
+                  "+110 Defense",
+                  "+35 to Dexterity"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 198,
+                "invWidth": 2,
+                "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 6,
+              "contentHash": "7f4609605eacdc71"
             }
           ]
         },
@@ -5198,6 +5664,68 @@
           ]
         },
         {
+          "key": "item:/Valhara#34",
+          "items": [
+            {
+              "id": "/Valhara#34",
+              "item": {
+                "name": "Death Turn",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 74,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+6 to Minimum Damage",
+                  "+63 to Attack Rating",
+                  "6% Mana stolen per hit",
+                  "+34 to Mana",
+                  "Lightning Resist +10%",
+                  "6% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "b71d142f5d408304"
+            }
+          ]
+        },
+        {
           "key": "set:48",
           "items": [
             {
@@ -5489,6 +6017,66 @@
               "x": 1,
               "y": 0,
               "contentHash": "520deafc54c534e1"
+            },
+            {
+              "id": "/Valhara#13",
+              "item": {
+                "name": "Demon Limb",
+                "baseName": "Tyrant Club",
+                "code": "7sp",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 86,
+                "levelReq": 63,
+                "strengthReq": 133,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 65,
+                "maxDurability": 65,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+216% Enhanced Damage",
+                  "+123% Damage to Demons",
+                  "Adds 222-333 fire damage",
+                  "12% Life stolen per hit",
+                  "Fire Resist +19%",
+                  "Level 23 Enchant (14/20 Charges)",
+                  "Repairs 1 durability in 20 seconds"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 296,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 6,
+              "y": 3,
+              "contentHash": "71ea0903a8486ccb"
             }
           ]
         },
@@ -5786,6 +6374,68 @@
           ]
         },
         {
+          "key": "item:/Valhara#35",
+          "items": [
+            {
+              "id": "/Valhara#35",
+              "item": {
+                "name": "Doom Circle",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 48,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+54 to Attack Rating",
+                  "4% Mana stolen per hit",
+                  "+12 to Dexterity",
+                  "+3 to Energy",
+                  "Lightning Resist +24%",
+                  "Poison Resist +8%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "45fad8f096619874"
+            }
+          ]
+        },
+        {
           "key": "item:/Eikar#21",
           "items": [
             {
@@ -5963,511 +6613,6 @@
               "contentHash": "cabf2aecc0551e21"
             }
           ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#91",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#91",
-              "item": {
-                "name": "Dread scarab",
-                "baseName": "Jewel",
-                "code": "jew",
-                "category": "jewl",
-                "categoryLabel": "Jewels",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 33,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+6 to Dexterity",
-                  "+7 to Energy",
-                  "Requirements -15%"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 5
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-5",
-              "locationLabel": "Tab 5",
-              "x": 9,
-              "y": 1,
-              "contentHash": "cc464a5869df996e"
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#61",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#61",
-              "item": {
-                "name": "Dusk Shroud",
-                "baseName": "Dusk Shroud",
-                "code": "uui",
-                "category": "tors",
-                "categoryLabel": "Body armor",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": true,
-                "identified": true,
-                "itemLevel": 92,
-                "levelReq": 49,
-                "strengthReq": 67,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 549,
-                "durability": 11,
-                "maxDurability": 11,
-                "quantity": null,
-                "sockets": 3,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  3
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Tab 2",
-              "x": 2,
-              "y": 3,
-              "contentHash": "153c96113b4339d3"
-            }
-          ]
-        },
-        {
-          "key": "unique:74",
-          "items": [
-            {
-              "id": "/MuleItemV#10",
-              "item": {
-                "name": "Duskdeep",
-                "baseName": "Full Helm",
-                "code": "fhl",
-                "category": "helm",
-                "categoryLabel": "Helms",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 17,
-                "strengthReq": 41,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 27,
-                "durability": 20,
-                "maxDurability": 30,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+8 to Maximum Damage",
-                  "+49% Enhanced Defense",
-                  "+17 Defense",
-                  "All Resistances +15",
-                  "Damage Reduced by 7",
-                  "-2 to Light Radius"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 74,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemV",
-              "ownerName": "MuleItemV",
-              "ownerClass": "Barbarian",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Personal stash",
-              "x": 2,
-              "y": 3,
-              "contentHash": "dd5a93b077ff0a0b"
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#37",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#37",
-              "item": {
-                "name": "Eagle Eye",
-                "baseName": "Ring",
-                "code": "rin",
-                "category": "ring",
-                "categoryLabel": "Rings",
-                "quality": "rare",
-                "qualityLabel": "Rare",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 80,
-                "levelReq": 46,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 to Maximum Damage",
-                  "5% Bonus to Attack Rating",
-                  "+106 to Attack Rating",
-                  "5% Mana stolen per hit",
-                  "Poison Resist +11%",
-                  "+5 to Light Radius"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  6,
-                  7
-                ],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Tab 1",
-              "x": 4,
-              "y": 5,
-              "contentHash": "831c538cf41e7971"
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#181",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#181",
-              "item": {
-                "name": "Eastern Worldstone Shard",
-                "baseName": "Eastern Worldstone Shard",
-                "code": "xa2",
-                "category": "misc",
-                "categoryLabel": "Misc",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 91,
-                "levelReq": null,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 46,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-materials",
-              "locationLabel": "Materials",
-              "x": 0,
-              "y": 0,
-              "contentHash": "840dabe42bee0436"
-            }
-          ]
-        },
-        {
-          "key": "runeword:edge",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#49",
-              "item": {
-                "name": "Edge",
-                "baseName": "Short Battle Bow",
-                "code": "sbb",
-                "category": "weap",
-                "categoryLabel": "Weapons",
-                "quality": "normal",
-                "qualityLabel": "Runeword",
-                "tier": "normal",
-                "runeword": true,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": 25,
-                "strengthReq": 30,
-                "dexterityReq": 40,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 25,
-                "maxDurability": 40,
-                "quantity": null,
-                "sockets": 3,
-                "properties": [
-                  "Level 15 Thorns Aura When Equipped",
-                  "+35% Increased Attack Speed",
-                  "+357% Damage to Demons",
-                  "+280% Damage to Undead",
-                  "+75 poison damage over 5 seconds",
-                  "7% Life stolen per hit",
-                  "Prevent Monster Heal",
-                  "+9 to all Attributes",
-                  "+2 to Mana after each Kill",
-                  "Reduces all Vendor Prices 15%"
-                ],
-                "setBonuses": [],
-                "socketed": [
-                  {
-                    "name": "Tir Rune",
-                    "baseName": "Tir Rune",
-                    "code": "r03",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 13,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Tal Rune",
-                    "baseName": "Tal Rune",
-                    "code": "r07",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 17,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  },
-                  {
-                    "name": "Amn Rune",
-                    "baseName": "Amn Rune",
-                    "code": "r11",
-                    "category": "rune",
-                    "categoryLabel": "Runes",
-                    "quality": "normal",
-                    "qualityLabel": "Normal",
-                    "tier": null,
-                    "runeword": false,
-                    "ethereal": false,
-                    "identified": true,
-                    "itemLevel": 1,
-                    "levelReq": 25,
-                    "strengthReq": null,
-                    "dexterityReq": null,
-                    "requiredClass": null,
-                    "defense": null,
-                    "durability": null,
-                    "maxDurability": null,
-                    "quantity": null,
-                    "sockets": 0,
-                    "properties": [],
-                    "setBonuses": [],
-                    "socketed": [],
-                    "setKey": null,
-                    "setItemId": null,
-                    "uniqueId": null,
-                    "invWidth": 1,
-                    "invHeight": 1,
-                    "equipSlots": [],
-                    "graphic": null
-                  }
-                ],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 2,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Tab 2",
-              "x": 0,
-              "y": 0,
-              "contentHash": "367ea58580c94ff5"
-            }
-          ]
-        },
-        {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#141",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#141",
-              "item": {
-                "name": "El Rune",
-                "baseName": "El Rune",
-                "code": "r01",
-                "category": "rune",
-                "categoryLabel": "Runes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 11,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": 51,
-                "sockets": 0,
-                "properties": [],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Shared stash SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-runes",
-              "locationLabel": "Runes",
-              "x": 0,
-              "y": 0,
-              "contentHash": "1a6b7e1c12c548ad"
-            }
-          ]
         }
       ],
       "categories": [
@@ -6489,27 +6634,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -6519,59 +6664,59 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 170
+          "count": 182
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 60
+          "count": 61
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 14
+          "count": 19
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 25
+          "count": 29
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 5
+          "count": 6
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 88
+          "count": 102
         },
         {
           "key": "superior",
@@ -6581,7 +6726,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 94
+          "count": 95
         }
       ],
       "owners": [
@@ -6589,6 +6734,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 187
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 38
         },
         {
           "key": "/Lydia",

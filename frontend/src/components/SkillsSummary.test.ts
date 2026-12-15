@@ -1,6 +1,8 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { SkillBonus, SkillCell, SkillTrees, Status } from '../api'
+import { defineComponent, h, ref } from 'vue'
+import type { ItemRecord, SkillBonus, SkillCell, SkillTrees, Status } from '../api'
+import { provideSourceTones } from '../charmTones'
 import { store } from '../store'
 import SkillsSummary from './SkillsSummary.vue'
 
@@ -18,6 +20,7 @@ const cell = (id: number, base: number): SkillCell => ({
   base,
   levels: [base, base],
   sources: [[], []],
+  element: null,
 })
 
 /** bonus de compétence ; `over` remplace les champs donnés */
@@ -94,8 +97,15 @@ describe('résumé des compétences', () => {
       ['+3 to Frozen Orb', 'Spectral Shard'],
       ['+1 to Teleport', 'Enigma'],
     ])
-    const set = w.findAll('table.bonuses tr').map((r) => r.classes('q-set'))
-    expect(set).toEqual([false, true, true, false, false])
+    // bonus propre d'un objet de set en vert de set, bonus d'un set complet en or du jeu
+    const set = w.findAll('table.bonuses tr').map((r) => [r.classes('q-set'), r.classes('q-set-bonus')])
+    expect(set).toEqual([
+      [false, false],
+      [true, false],
+      [false, true],
+      [false, false],
+      [false, false],
+    ])
     expect(rows(summary(SKILLS, 1), 'bonuses')).toEqual([['+1 to All Skills', 'Spirit']])
     expect(summary(SKILLS, 1).get('.bonuses .panel-title').text()).toBe('Skill bonuses from items, weapon set II')
   })
@@ -122,9 +132,57 @@ describe('résumé des compétences', () => {
     expect(w.emitted('pick')).toEqual([['amu'], ['shako']])
   })
 
+  it("la ligne entière d'un bonus venu d'un charme prend sa couleur ; les autres sources gardent la leur", () => {
+    const bonuses: SkillBonus[] = [
+      bonus({ name: 'Grand Charm', itemId: 'c' }),
+      bonus({ name: 'Hellfire Torch', itemId: 't' }),
+      bonus({ name: 'Annihilus', itemId: 'a' }),
+      bonus({ name: 'Harlequin Crest', itemId: 's' }),
+      bonus({ source: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3 }),
+    ]
+    const record = (id: string, category: string, uniqueId: number | null = null) =>
+      ({ id, item: { category, uniqueId } }) as unknown as ItemRecord
+    const Sheet = defineComponent(() => {
+      provideSourceTones(
+        ref([record('c', 'char'), record('t', 'char', 400), record('a', 'char', 381), record('s', 'helm')]),
+      )
+      return () => h(SkillsSummary, { skills: { ...SKILLS, bonuses: [bonuses, []] }, weaponSet: 0, classId: 1 })
+    })
+    const tones = mount(Sheet)
+      .findAll('table.bonuses tr')
+      .map((r) => r.classes().filter((c) => c.startsWith('tone-')))
+    expect(tones).toEqual([['tone-charm'], ['tone-torch'], ['tone-annihilus'], [], []])
+  })
+
   it('sans nom de classe connu, des compétences de classe sans la nommer', () => {
     const w = summary({ ...SKILLS, bonuses: [[bonus({ kind: 'classSkills', value: 1 })], []] }, 0, 99)
     expect(rows(w, 'bonuses')).toEqual([['+1 to class skills', 'Harlequin Crest']])
+  })
+
+  it("compétences d'un élément : le texte du jeu après la valeur, source en lien ; en français aussi", async () => {
+    const fire = (target: string) =>
+      summary({
+        ...SKILLS,
+        bonuses: [[bonus({ kind: 'elementSkills', value: 1, target, name: 'Magefist', itemId: 'gloves' })], []],
+      })
+    const w = fire('to Fire Skills')
+    expect(rows(w, 'bonuses')).toEqual([['+1 to Fire Skills', 'Magefist']])
+    await w.get('table.bonuses td button.link').trigger('click')
+    expect(w.emitted('pick')).toEqual([['gloves']])
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    expect(rows(fire('aux compétences de Feu'), 'bonuses')).toEqual([['+1 aux compétences de Feu', 'Magefist']])
+  })
+
+  it("aura d'un objet : son niveau et son nom comme dans le jeu, dans la langue des objets", () => {
+    const aura = (target: string) =>
+      summary({
+        ...SKILLS,
+        bonuses: [[bonus({ kind: 'aura', value: 1, target, name: 'Faith', itemId: 'bow' })], []],
+      })
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(rows(aura('Fanaticism'), 'bonuses')).toEqual([['Level 1 Fanaticism Aura When Equipped', 'Faith']])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(rows(aura('Fanatisme'), 'bonuses')).toEqual([['Aura Fanatisme de niveau 1 quand équipé', 'Faith']])
   })
 
   it('sans bonus des objets, le dit en une ligne', () => {
@@ -133,12 +191,20 @@ describe('résumé des compétences', () => {
     expect(w.get('.bonuses .none').text()).toBe('No skill bonus from items.')
   })
 
-  it('textes dans la langue des objets, l’invitation dans celle de l’interface', () => {
+  it('titres, total et ligne sans bonus dans la langue de l’interface ; bonus et sources dans celle des objets', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const w = summary()
     expect(w.get('.hint').text()).toBe('Cliquez sur une compétence pour voir le détail de son niveau.')
-    expect(w.get('.points .panel-title').text()).toBe('Points invested')
+    expect(w.get('.points .panel-title').text()).toBe('Points investis')
+    expect(w.get('.bonuses .panel-title').text()).toBe("Bonus de compétences des objets, jeu d'armes I")
     expect(rows(w, 'bonuses')[1]).toEqual(['+1 to Sorceress Skills', 'Tal Rasha’s Adjudication (set bonus)'])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    const v = summary()
+    expect(v.get('.points .panel-title').text()).toBe('Points invested')
+    expect(rows(v, 'points').at(-1)).toEqual(['Total', '42'])
+    expect(v.get('.bonuses .panel-title').text()).toBe('Skill bonuses from items, weapon set I')
+    expect(rows(v, 'bonuses')[2]).toEqual(['+2 à Fire Spells', 'Tal Rasha’s Wrappings (3 pièces)'])
+    expect(summary({ ...SKILLS, bonuses: [[], []] }).get('.bonuses .none').text()).toBe('No skill bonus from items.')
   })
 
   it('en français', () => {

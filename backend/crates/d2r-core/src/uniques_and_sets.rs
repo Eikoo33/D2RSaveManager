@@ -7,6 +7,7 @@ use std::sync::LazyLock;
 use d2r_save::txt_table::TxtTable;
 
 use crate::properties::Property;
+use crate::skills_and_classes::SkillsAndClasses;
 
 /// Tables of the game, parsed on first use.
 static GAME_TABLES: LazyLock<UniquesAndSets> = LazyLock::new(|| {
@@ -62,6 +63,19 @@ pub struct SetBonuses {
     pub full: Vec<Property>,
 }
 
+/// The parameter `text` of a property of `sets.txt`: its number, else the identifier of the
+/// skill it names (`skill` of `skills.txt`: `oskill` of Trang-Oul's Avatar), else 0.
+fn param(text: &str) -> i32 {
+    text.parse()
+        .ok()
+        .or_else(|| {
+            SkillsAndClasses::game()
+                .skill_named(text)
+                .map(|skill| skill.id)
+        })
+        .unwrap_or(0)
+}
+
 /// Unique items, set items and set names.
 pub struct UniquesAndSets {
     uniques: HashMap<i32, UniqueDef>,
@@ -114,7 +128,7 @@ impl UniquesAndSets {
                     let code = table.get(row, &column("Code"));
                     (!code.is_empty()).then(|| Property {
                         code: code.to_owned(),
-                        param: table.get_int(row, &column("Param")),
+                        param: param(table.get(row, &column("Param"))),
                         value: table.get_int(row, &column("Min")),
                         max: table.get_int(row, &column("Max")),
                     })
@@ -390,6 +404,13 @@ mod tests {
             .set_bonuses("Civerb's Vestments")
             .expect("a set");
         assert_eq!(civerb.full[0], property("str", 0, 15));
+        // Trang-Oul's Avatar: +18 to Fire Ball with 2 items, +3 to Fire Mastery with the full
+        // set, the skills named by their `skill` in `skills.txt`
+        let trang_oul = UniquesAndSets::game()
+            .set_bonuses("Trang-Oul's Avatar")
+            .expect("a set");
+        assert_eq!(trang_oul.partial[1], (2, property("oskill", 47, 18)));
+        assert_eq!(trang_oul.full[6], property("oskill", 61, 3));
     }
 
     #[test]

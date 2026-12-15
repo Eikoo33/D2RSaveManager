@@ -1495,7 +1495,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/SkillTree' }
         itemSkills:
-          description: 'the skills its items give (item_nonclassskill) that are not skills of its class, of a level above 0 with one of the weapon sets, sorted by id'
+          description: 'the skills its items give (item_nonclassskill) that are not skills of its class, of a level above 0 with one of the weapon sets, and the auras its items give when equipped (item_aura, aura true), even of a skill of its class; sorted by id, a skill before the aura of the same skill'
           type: array
           items: { $ref: '#/components/schemas/ItemSkillLine' }
         bonuses:
@@ -1512,12 +1512,12 @@ components:
       required: [kind, value, target, source, name, itemId, pieces]
       properties:
         kind:
-          description: 'allSkills: +N to all skills (item_allskills); classSkills: +N to the skills of its class (item_addclassskills of its class); tree: +N to a tree of its class (item_addskill_tab); skill: +N to a skill of its class (item_singleskill); otherSkill: +N to a skill of any class (item_nonclassskill, oskill)'
+          description: 'allSkills: +N to all skills (item_allskills); classSkills: +N to the skills of its class (item_addclassskills of its class); tree: +N to a tree of its class (item_addskill_tab); elementSkills: +N to the skills of an element, of any class (item_elemskill, Magefist''s +N to Fire Skills); skill: +N to a skill of its class (item_singleskill); otherSkill: +N to a skill of any class (item_nonclassskill, oskill); aura: an aura its item gives when equipped (item_aura, Level N Fanaticism Aura When Equipped), value the level of the aura, one line per item even when another item gives the same aura'
           type: string
-          enum: [allSkills, classSkills, tree, skill, otherSkill]
+          enum: [allSkills, classSkills, tree, elementSkills, skill, otherSkill, aura]
         value: { type: integer, format: int64, description: 'the levels it adds, never 0' }
         target:
-          description: 'name of the tree (tree) or of the skill (skill, otherSkill) in the item language, ? if unknown; null otherwise'
+          description: 'name of the tree (tree) or of the skill (skill, otherSkill, aura) in the item language, ? if unknown; for elementSkills, the text the game gives the bonus without its value (to Fire Skills, aux compétences de Feu); null otherwise'
           type: [string, 'null']
         source:
           description: 'the kind of its source, as SourceLine.kind'
@@ -1547,7 +1547,7 @@ components:
       description: 'a skill of a tree, with its level with the active items of each weapon set'
       type: object
       additionalProperties: false
-      required: [id, name, icon, row, column, requiredLevel, requires, base, levels, sources]
+      required: [id, name, icon, row, column, requiredLevel, requires, element, base, levels, sources]
       properties:
         id: { type: integer, format: int32, description: '*Id of skills.txt' }
         name: { type: string, description: 'its name in the item language' }
@@ -1559,6 +1559,7 @@ components:
           description: 'ids of its prerequisites (reqskill1 to reqskill3 of skills.txt), skills of the same tree'
           type: array
           items: { type: integer, format: int32 }
+        element: { $ref: '#/components/schemas/SkillElement' }
         base: { type: integer, format: int64, minimum: 0, description: 'points invested in it (skills section of the save)' }
         levels:
           description: 'its level with the active items of the weapon set I, then II: exactly two'
@@ -1571,14 +1572,16 @@ components:
           minItems: 2
           items: { $ref: '#/components/schemas/SourceLines' }
     ItemSkillLine:
-      description: 'a skill the active items of a character give outside its class'
+      description: 'a skill the active items of a character give outside its class, or an aura they give when equipped (aura true)'
       type: object
       additionalProperties: false
-      required: [id, name, icon, levels, sources]
+      required: [id, name, icon, element, aura, levels, sources]
       properties:
         id: { type: integer, format: int32, description: '*Id of skills.txt' }
         name: { type: string, description: 'its name in the item language, ? if unknown' }
         icon: { type: string, description: 'key of its icon (see SkillCell.icon), empty for a skill unknown to skills.txt' }
+        element: { $ref: '#/components/schemas/SkillElement' }
+        aura: { type: boolean, description: 'true for an aura its active items give when equipped (item_aura): its level is the value of the stat alone (no +skills bonus raises it), the highest of the items giving that aura, with the source of that item only; listed even when the skill is a skill of its class or is also given as a skill (a separate line, after it)' }
         levels:
           description: 'its level with the active items of the weapon set I, then II (0 when the set gives none): exactly two'
           type: array
@@ -1589,6 +1592,10 @@ components:
           type: array
           minItems: 2
           items: { $ref: '#/components/schemas/SourceLines' }
+    SkillElement:
+      description: 'the damage element of a skill, from EType of skills.txt (fire, cold, ltng, pois, mag); null when EType is empty or is not a damage element (stun), or for a skill unknown to skills.txt'
+      type: [string, 'null']
+      enum: [fire, cold, lightning, poison, magic, null]
     QuestAct:
       description: 'the quests and waypoints of an act of a character, in the three difficulties'
       type: object

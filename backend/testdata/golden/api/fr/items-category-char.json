@@ -12,18 +12,78 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 67,
-      "entryTotal": 60,
+      "total": 83,
+      "entryTotal": 75,
       "page": 0,
       "size": 5,
       "entries": [
         {
-          "key": "item:/Lydia#14",
+          "key": "unique:436",
           "items": [
             {
-              "id": "/Lydia#14",
+              "id": "/Valhara#26",
               "item": {
-                "name": "Charme majeur de Fletcher",
+                "name": "Briseur d’os renouvelé",
+                "baseName": "Charme majeur",
+                "code": "cs2",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 69,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "L’immunité physique des monstres est brisée.",
+                  "+5% à la Marche/Course",
+                  "-9% à la résistance aux dégâts physiques de l’ennemi",
+                  "+52 au Mana",
+                  "Dégâts réduits de 6",
+                  "Dégâts physiques subis augmentés de 10 %",
+                  "25% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 436,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 3,
+              "y": 1,
+              "contentHash": "0c99b1d807992d3b"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#7",
+          "items": [
+            {
+              "id": "/Valhara#7",
+              "item": {
+                "name": "Charme majeur aiguisé d’avidité",
                 "baseName": "Charme majeur",
                 "code": "cm3",
                 "category": "char",
@@ -34,8 +94,8 @@
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 88,
-                "levelReq": 42,
+                "itemLevel": 99,
+                "levelReq": 21,
                 "strengthReq": null,
                 "dexterityReq": null,
                 "requiredClass": null,
@@ -45,7 +105,120 @@
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                  "+8 aux dégâts max.",
+                  "+52 au score d’attaque",
+                  "23% d’or suppl. sur les monstres"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 9,
+              "y": 1,
+              "contentHash": "a4ebec5dea9d91de"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#17",
+          "items": [
+            {
+              "id": "/Valhara#17",
+              "item": {
+                "name": "Charme majeur aiguisé de force",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 21,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+9 aux dégâts max.",
+                  "+72 au score d’attaque",
+                  "+5 à la Force"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 5,
+              "y": 1,
+              "contentHash": "771a3936ec20d533"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#6",
+          "items": [
+            {
+              "id": "/Valhara#6",
+              "item": {
+                "name": "Charme majeur aiguisé de qualité",
+                "baseName": "Charme majeur",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 33,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+12 aux dégâts max.",
+                  "+69 au score d’attaque"
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -58,134 +231,26 @@
                 "graphic": 1
               },
               "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 5,
-              "y": 0,
-              "contentHash": "8d9a67e5fb515a3f"
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#16",
-          "items": [
-            {
-              "id": "/Lydia#16",
-              "item": {
-                "name": "Charme majeur de Fletcher",
-                "baseName": "Charme majeur",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 42,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 7,
-              "y": 0,
-              "contentHash": "2bcb2f556901fed6"
-            }
-          ]
-        },
-        {
-          "key": "item:/Lydia#19",
-          "items": [
-            {
-              "id": "/Lydia#19",
-              "item": {
-                "name": "Charme majeur de Fletcher",
-                "baseName": "Charme majeur",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 88,
-                "levelReq": 42,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
               "ownerClass": "Amazone",
               "folder": "",
               "archived": false,
               "location": "inventory",
               "locationLabel": "Inventaire",
               "x": 8,
-              "y": 0,
-              "contentHash": "a2605ed2f0915309"
+              "y": 1,
+              "contentHash": "22511de6daaf455a"
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#14",
+          "key": "item:/Valhara#4",
           "items": [
             {
-              "id": "Archive/Lydia#14",
+              "id": "/Valhara#4",
               "item": {
-                "name": "Charme majeur de Fletcher",
+                "name": "Charme majeur aiguisé de subsistance",
                 "baseName": "Charme majeur",
                 "code": "cm3",
                 "category": "char",
@@ -196,8 +261,8 @@
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 88,
-                "levelReq": 42,
+                "itemLevel": 80,
+                "levelReq": 23,
                 "strengthReq": null,
                 "dexterityReq": null,
                 "requiredClass": null,
@@ -207,7 +272,9 @@
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                  "+9 aux dégâts max.",
+                  "+76 au score d’attaque",
+                  "+25 aux points de vie"
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -220,70 +287,16 @@
                 "graphic": 1
               },
               "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
               "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
+              "folder": "",
+              "archived": false,
               "location": "inventory",
               "locationLabel": "Inventaire",
-              "x": 5,
-              "y": 0,
-              "contentHash": "8d9a67e5fb515a3f"
-            }
-          ]
-        },
-        {
-          "key": "item:Archive/Lydia#16",
-          "items": [
-            {
-              "id": "Archive/Lydia#16",
-              "item": {
-                "name": "Charme majeur de Fletcher",
-                "baseName": "Charme majeur",
-                "code": "cm3",
-                "category": "char",
-                "categoryLabel": "Charmes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 42,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à l’arc et à l’arbalète (Amazone uniquement)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [],
-                "graphic": 2
-              },
-              "ownerType": "character",
-              "ownerId": "Archive/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazone",
-              "folder": "Archive",
-              "archived": true,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 7,
-              "y": 0,
-              "contentHash": "2bcb2f556901fed6"
+              "x": 6,
+              "y": 1,
+              "contentHash": "6b744fae861edf6c"
             }
           ]
         }
@@ -307,27 +320,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -337,39 +350,39 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 13
+          "count": 15
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 54
+          "count": 68
         }
       ],
       "owners": [
@@ -377,6 +390,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 19
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 16
         },
         {
           "key": "/Eikar",
@@ -408,17 +426,17 @@
         {
           "key": "cm1",
           "label": "Charme mineur",
-          "count": 44
+          "count": 52
         },
         {
           "key": "cm2",
           "label": "Grand charme",
-          "count": 3
+          "count": 4
         },
         {
           "key": "cm3,cs2",
           "label": "Charme majeur",
-          "count": 20
+          "count": 27
         }
       ]
     }

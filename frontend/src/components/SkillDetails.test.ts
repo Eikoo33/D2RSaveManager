@@ -22,6 +22,7 @@ const cell = (over: Partial<SkillCell> = {}): SkillCell => ({
   base: 0,
   levels: [0, 0],
   sources: [[], []],
+  element: null,
   ...over,
 })
 
@@ -36,6 +37,7 @@ const FIRE_BALL = cell({
   requiredLevel: 12,
   requires: [36, 37],
   base: 20,
+  element: 'fire',
   levels: [23, 21],
   sources: [
     [base(20), item('Harlequin Crest', 2), item('Spirit', 1)],
@@ -47,8 +49,10 @@ const TELEPORT: ItemSkillLine = {
   id: 54,
   name: 'Teleport',
   icon: 'teleport',
+  aura: false,
   levels: [1, 0],
   sources: [[item('Enigma', 1)], []],
+  element: null,
 }
 
 const details = (skill: SkillCell | ItemSkillLine = FIRE_BALL, tree: SkillTree | null = FIRE, weaponSet = 0): W =>
@@ -75,12 +79,30 @@ describe('détail d’une compétence', () => {
 
   it('d’un arbre : niveau requis, prérequis, points investis puis niveau de chaque jeu d’armes', () => {
     expect(rows(details())).toEqual([
+      ['Type', 'Fire'],
       ['Required level', '12'],
       ['Prerequisites', 'Fire Bolt, Warmth'],
       ['Points invested', '20'],
       ['Level, weapon set I', '23'],
       ['Level, weapon set II', '21'],
     ])
+  })
+
+  it('type : l’élément des dégâts en première ligne, dans la couleur du jeu', () => {
+    const ELEMENTS = [
+      ['fire', 'Fire'],
+      ['cold', 'Cold'],
+      ['lightning', 'Lightning'],
+      ['poison', 'Poison'],
+      ['magic', 'Magic'],
+    ] as const
+    for (const [element, text] of ELEMENTS) {
+      const td = details({ ...TELEPORT, element }, null).get('table.facts tr td')
+      expect([td.text(), td.classes()]).toEqual([text, ['damage', element]])
+    }
+  })
+  it('sans élément, aucune ligne de type', () => {
+    expect(rows(details(FIRE_BOLT)).map((r) => r[0])).not.toContain('Type')
   })
 
   it('sans prérequis, n’en écrit aucune ligne', () => {
@@ -94,6 +116,20 @@ describe('détail d’une compétence', () => {
       ['Level, weapon set I', '1'],
       ['Level, weapon set II', '0'],
     ])
+  })
+
+  it("aura d'un objet : le dit à la place de l'arbre, dans la langue de l'interface, sans points investis", () => {
+    const aura: ItemSkillLine = { ...TELEPORT, aura: true, levels: [3, 0], sources: [[item('Faith', 3)], []] }
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    const w = details(aura, null)
+    expect(w.get('.origin').text()).toBe('Aura given by an item')
+    expect(rows(w)).toEqual([
+      ['Level, weapon set I', '3'],
+      ['Level, weapon set II', '0'],
+    ])
+    expect(w.get('.composition').getComponent({ name: 'StatSources' }).props('lines')).toEqual(aura.sources[0])
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(details(aura, null).get('.origin').text()).toBe('Aura donnée par un objet')
   })
 
   it('distingue la ligne du jeu d’armes affiché', () => {
@@ -141,7 +177,9 @@ describe('détail d’une compétence', () => {
     store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = details()
     expect(w.get('button.close').text()).toBe('Fermer')
+    expect(rows(w)[0]).toEqual(['Type', 'Feu'])
     expect(rows(w).map((r) => r[0])).toEqual([
+      'Type',
       'Niveau requis',
       'Prérequis',
       'Points investis',
@@ -151,20 +189,39 @@ describe('détail d’une compétence', () => {
     expect(w.get('.composition h5').text()).toBe("Composition du niveau, jeu d'armes I")
     expect(details(TELEPORT, null).get('.origin').text()).toBe('Donnée par les objets')
   })
-  it('ses textes suivent la langue des objets, « Fermer » celle de l’interface', () => {
+  it('libellés dans la langue de l’interface (fr), textes du jeu dans celle des objets (en)', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, itemId: null, value: 1 }
     const w = details({ ...FIRE_BALL, sources: [[base(20), tal], []] })
     expect(w.get('button.close').text()).toBe('Fermer')
-    expect(rows(w).map((r) => r[0])).toEqual([
-      'Required level',
-      'Prerequisites',
-      'Points invested',
-      'Level, weapon set I',
-      'Level, weapon set II',
+    expect(w.get('.origin').text()).toBe('Fire Spells')
+    expect(rows(w)).toEqual([
+      ['Type', 'Fire'],
+      ['Niveau requis', '12'],
+      ['Prérequis', 'Fire Bolt, Warmth'],
+      ['Points investis', '20'],
+      ["Niveau, jeu d'armes I", '23'],
+      ["Niveau, jeu d'armes II", '21'],
+    ])
+    expect(w.get('.composition h5').text()).toBe("Composition du niveau, jeu d'armes I")
+    expect(w.get('.composition').text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
+    expect(details(TELEPORT, null).get('.origin').text()).toBe('Donnée par les objets')
+  })
+  it('libellés dans la langue de l’interface (en), textes du jeu dans celle des objets (fr)', () => {
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    const tal: SourceLine = { kind: 'setBonus', name: 'Garde-robe de Tal Rasha', pieces: 3, itemId: null, value: 1 }
+    const w = details({ ...FIRE_BALL, sources: [[base(20), tal], []] })
+    expect(w.get('button.close').text()).toBe('Close')
+    expect(rows(w)).toEqual([
+      ['Type', 'Feu'],
+      ['Required level', '12'],
+      ['Prerequisites', 'Fire Bolt, Warmth'],
+      ['Points invested', '20'],
+      ['Level, weapon set I', '23'],
+      ['Level, weapon set II', '21'],
     ])
     expect(w.get('.composition h5').text()).toBe('Level composition, weapon set I')
-    expect(w.get('.composition').text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
+    expect(w.get('.composition').text()).toContain('Garde-robe de Tal Rasha (3 pièces)')
     expect(details(TELEPORT, null).get('.origin').text()).toBe('Given by items')
   })
 })

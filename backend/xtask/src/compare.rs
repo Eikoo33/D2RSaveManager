@@ -859,13 +859,13 @@ mod tests {
             &of(&candidate),
             Mode::Reads,
         );
-        assert_eq!((count, gaps), (79, Vec::<String>::new()));
+        assert_eq!((count, gaps), (80, Vec::<String>::new()));
         let first = format!(
             "GET /api/status HTTP/1.0\r\nHost: {}\r\n",
             candidate.authority
         );
         assert!(candidate.requests()[2].starts_with(&first));
-        assert_eq!(candidate.requests().len(), 81);
+        assert_eq!(candidate.requests().len(), 82);
     }
 
     /// A folder of golden files whose requests are `(name, method, path, body)`.
@@ -1050,13 +1050,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (218, Vec::<String>::new()));
+        assert_eq!((count, gaps), (220, Vec::<String>::new()));
         let requests = candidate.requests();
-        assert!(requests[77].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[137].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[138].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[142].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 221);
+        assert!(requests[78].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
+        assert!(requests[138].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[139].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[143].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 223);
     }
 
     /// `cargo xtask <args>` in `workspace`, whose golden files are `GET /api/<name>`: exit code
@@ -1094,7 +1094,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (136 requests)\n".to_owned())
+            (0, "SAME RESPONSES (137 requests)\n".to_owned())
         );
     }
 
@@ -1115,7 +1115,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (275 requests)\n"
+                 SAME RESPONSES (277 requests)\n"
                     .to_owned()
             )
         );
@@ -1256,7 +1256,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (160 requests)\n";
+        expected += "SAME RESPONSES (161 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1299,12 +1299,12 @@ mod tests {
             lines[19].starts_with("GET /api/backup: body at /target: "),
             "{text}"
         );
-        assert!(lines[153].starts_with("POST /api/folders: "), "{text}");
+        assert!(lines[154].starts_with("POST /api/folders: "), "{text}");
         assert!(
-            lines[218].starts_with("after the writes: GET /api/error-unique-not-a-number: "),
+            lines[218].starts_with("after the writes: GET /api/error-stash-missing-id: "),
             "{text}"
         );
-        assert_eq!(lines[219..], ["95 more gaps not shown", "295 gap(s)"]);
+        assert_eq!(lines[219..], ["97 more gaps not shown", "297 gap(s)"]);
     }
 
     #[test]

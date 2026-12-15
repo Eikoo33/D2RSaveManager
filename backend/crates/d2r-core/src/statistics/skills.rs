@@ -2,7 +2,9 @@
 //! show them: the points invested in each skill of its class (the skills section of the
 //! save), raised by the skill bonuses of its active items (`placement::attributes`: the items
 //! it can use, worn with the weapon set or charms of its inventory, and the set bonuses they
-//! make active), with the detail of each level by source.
+//! make active), with the detail of each level by source. A skill without points invested is
+//! only raised when a bonus names it (`item_singleskill`, `item_nonclassskill`); it then gets
+//! every bonus that applies to it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -12,7 +14,7 @@ use d2r_save::item::ItemStat;
 use super::{SkillLevel, Source, detail};
 use crate::codec_tables::CodecTables;
 use crate::placement::attributes::{ItemSource, WeaponSet, character_source_stats};
-use crate::skills_and_classes::SkillsAndClasses;
+use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 
 /// Identifier of `item_addclassskills` (`itemstatcost.txt`), "+N to <class> Skill Levels",
 /// the class in its parameter.
@@ -25,10 +27,17 @@ const NON_CLASS_SKILL: i32 = 97;
 const SINGLE_SKILL: i32 = 107;
 /// Identifier of `item_allskills`, "+N to All Skills".
 const ALL_SKILLS: i32 = 127;
+/// Identifier of `item_elemskill`, "+N to Fire Skills", the element in its parameter (its
+/// row in `elemtypes.txt`): it raises the skills of that element (`EType` of `skills.txt`),
+/// of any class.
+const ELEMENT_SKILLS: i32 = 126;
 /// Identifier of `item_addskill_tab`, "+N to <tab> Skills (<class> Only)", its parameter the
 /// class × 8 + the tab, the tab 0 to 2 being the tree 1 to 3 (`SkillPage` of
 /// `skilldesc.txt`), the order of `StrSkillTab1` to `StrSkillTab3` of `charstats.txt`.
 const SKILL_TAB: i32 = 188;
+/// Identifier of `item_aura`, "Level N <aura> Aura When Equipped", the skill in its parameter
+/// and its level in its value.
+const AURA: i32 = 151;
 
 /// The level of a skill of a character.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -45,11 +54,15 @@ pub struct CharacterSkills {
     /// The skills of its class, in the order of the save
     /// ([`SkillsAndClasses::class_skill_ids`]).
     pub class: Vec<CharacterSkill>,
-    /// The skills its items give that are not skills of its class, sorted by identifier.
+    /// The skills its items name (`item_nonclassskill`) that are not skills of its class,
+    /// raised by the `item_allskills` too, sorted by identifier.
     pub items: Vec<CharacterSkill>,
     /// The skill bonuses of its active items that count for it, by source in the order of
     /// the sources, then by kind.
     pub bonuses: Vec<SkillBonus>,
+    /// The auras its active items give when equipped (`item_aura`), sorted by identifier: of
+    /// the level of the stat alone, the highest of a same aura kept with its source.
+    pub auras: Vec<CharacterSkill>,
 }
 
 /// What a skill bonus of an item raises.
@@ -64,6 +77,11 @@ pub enum SkillBonusKind {
         /// The tree, 1 to 3 (`SkillPage` of `skilldesc.txt`).
         page: u8,
     },
+    /// The skills of an element (`item_elemskill`), of any class.
+    ElementSkills {
+        /// The element, its row in `elemtypes.txt` (1: fire), the `EType` of the skills.
+        element: i32,
+    },
     /// A skill of its class (`item_singleskill`).
     Skill {
         /// Identifier of the skill (`*Id` of `skills.txt`).
@@ -71,6 +89,11 @@ pub enum SkillBonusKind {
     },
     /// A skill of any class (`item_nonclassskill`).
     OtherSkill {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+    },
+    /// An aura when equipped (`item_aura`), its value the level of the aura.
+    Aura {
         /// Identifier of the skill (`*Id` of `skills.txt`).
         skill_id: i32,
     },
@@ -104,14 +127,14 @@ pub fn character_skills(
         .map(|(cell, points)| {
             let skill_id = cell.skill_id;
             let tab = 8 * class_id + i32::from(cell.page) - 1;
+            let element = element_of(skills, skill_id);
+            let raised = points > 0 || is_named(&sources, skill_id);
             let raises = |stat: &ItemStat| match stat.id {
-                NON_CLASS_SKILL => stat.layer == skill_id,
-                // the other bonuses need a point invested (deduced from the game)
-                _ if points == 0 => false,
-                ALL_SKILLS => true,
-                CLASS_SKILLS => stat.layer == class_id,
-                SKILL_TAB => stat.layer == tab,
-                SINGLE_SKILL => stat.layer == skill_id,
+                NON_CLASS_SKILL | SINGLE_SKILL => stat.layer == skill_id,
+                ALL_SKILLS => raised,
+                CLASS_SKILLS => raised && stat.layer == class_id,
+                SKILL_TAB => raised && stat.layer == tab,
+                ELEMENT_SKILLS => raised && element == Some(stat.layer),
                 _ => false,
             };
             skill_level(skill_id, i64::from(points), &sources, raises)
@@ -128,26 +151,84 @@ pub fn character_skills(
     let items = outside
         .into_iter()
         .map(|skill_id| {
-            skill_level(skill_id, 0, &sources, |stat| {
-                stat.id == NON_CLASS_SKILL && stat.layer == skill_id
+            let element = element_of(skills, skill_id);
+            skill_level(skill_id, 0, &sources, |stat| match stat.id {
+                NON_CLASS_SKILL => stat.layer == skill_id,
+                ALL_SKILLS => true,
+                ELEMENT_SKILLS => element == Some(stat.layer),
+                _ => false,
             })
         })
         .filter(|skill| skill.level.with_items > 0)
         .collect();
-    let bonuses = skill_bonuses(&sources, class_id, &class);
+    let bonuses = skill_bonuses(&sources, class_id, &class, |element| {
+        class
+            .iter()
+            .chain(&items)
+            .any(|skill| element_of(skills, skill.skill_id) == Some(element))
+    });
     CharacterSkills {
         class,
         items,
         bonuses,
+        auras: item_auras(&sources),
     }
 }
 
+/// The auras `sources` give when equipped (`item_aura`), sorted by identifier: the level of
+/// an aura is the value of its stat alone, and of a same aura only the highest is kept, the
+/// first source of that level, as the game runs one aura of a kind at a time.
+fn item_auras(sources: &[(ItemSource, Vec<ItemStat>)]) -> Vec<CharacterSkill> {
+    let mut auras: BTreeMap<i32, (i64, &ItemSource)> = BTreeMap::new();
+    for (source, stats) in sources {
+        for stat in stats.iter().filter(|stat| stat.id == AURA) {
+            let level = i64::from(stat.value);
+            let kept = auras.entry(stat.layer).or_insert((level, source));
+            if level > kept.0 {
+                *kept = (level, source);
+            }
+        }
+    }
+    auras
+        .into_iter()
+        .filter(|(_, (level, _))| *level > 0)
+        .map(|(skill_id, (level, source))| CharacterSkill {
+            skill_id,
+            level: SkillLevel {
+                base: 0,
+                with_items: level,
+                detail: detail(vec![(Source::from(source.clone()), level)]),
+            },
+        })
+        .collect()
+}
+
+/// The element of the skill `skill_id` (`EType` of `skills.txt`) as its row in
+/// `elemtypes.txt`, the parameter of `item_elemskill`, read in `skills`; `None` without one.
+fn element_of(skills: &SkillsAndClasses, skill_id: i32) -> Option<i32> {
+    skills
+        .skill_element(skill_id)
+        .map(SkillElement::elemtypes_row)
+}
+
+/// Whether a stat of `sources` names the skill `skill_id` (`item_singleskill` or
+/// `item_nonclassskill`): a skill without points invested is only raised by the items when
+/// one of them names it.
+fn is_named(sources: &[(ItemSource, Vec<ItemStat>)], skill_id: i32) -> bool {
+    sources
+        .iter()
+        .flat_map(|(_, stats)| stats)
+        .any(|stat| matches!(stat.id, NON_CLASS_SKILL | SINGLE_SKILL) && stat.layer == skill_id)
+}
+
 /// The skill bonuses of `sources` that count for a character of class `class_id`, of skills
-/// `class`: by source, the stats of a same kind summed, the bonuses at 0 left out.
+/// `class`, an element bonus when it `has_element`: by source, the stats of a same kind
+/// summed, the bonuses at 0 left out.
 fn skill_bonuses(
     sources: &[(ItemSource, Vec<ItemStat>)],
     class_id: i32,
     class: &[CharacterSkill],
+    has_element: impl Fn(i32) -> bool,
 ) -> Vec<SkillBonus> {
     let kind_of = |stat: &ItemStat| match stat.id {
         ALL_SKILLS => Some(SkillBonusKind::AllSkills),
@@ -156,12 +237,18 @@ fn skill_bonuses(
             .ok()
             .filter(|tab| *tab < 3)
             .map(|tab| SkillBonusKind::Tree { page: tab + 1 }),
+        ELEMENT_SKILLS if has_element(stat.layer) => Some(SkillBonusKind::ElementSkills {
+            element: stat.layer,
+        }),
         SINGLE_SKILL if class.iter().any(|skill| skill.skill_id == stat.layer) => {
             Some(SkillBonusKind::Skill {
                 skill_id: stat.layer,
             })
         }
         NON_CLASS_SKILL => Some(SkillBonusKind::OtherSkill {
+            skill_id: stat.layer,
+        }),
+        AURA => Some(SkillBonusKind::Aura {
             skill_id: stat.layer,
         }),
         _ => None,
@@ -223,9 +310,12 @@ mod tests {
 
     use super::{CharacterSkill, CharacterSkills, SkillBonus, SkillBonusKind, character_skills};
     use crate::codec_tables::CodecTables;
+    use crate::describe::item_describer::ItemDescriber;
+    use crate::language::Language;
     use crate::placement::attributes::WeaponSet;
-    use crate::skills_and_classes::SkillsAndClasses;
+    use crate::skills_and_classes::{SkillsAndClasses, tree_name};
     use crate::statistics::{Contribution, SkillLevel, Source};
+    use crate::string_table::StringTable;
 
     /// Identifier of the first skill of the Amazon, Magic Arrow (`skills.txt`).
     const MAGIC_ARROW: i32 = 6;
@@ -235,6 +325,21 @@ mod tests {
     const CLASS_SKILLS: i32 = 83;
     /// Identifier of `item_allskills`.
     const ALL_SKILLS: i32 = 127;
+    /// Identifier of Exploding Arrow, a fire skill of the Amazon.
+    const EXPLODING_ARROW: i32 = 16;
+    /// Identifier of Fire Bolt, a fire skill of the Sorceress.
+    const FIRE_BOLT: i32 = 36;
+    /// Identifier of `item_elemskill`, its parameter the element.
+    const ELEMENT_SKILLS: i32 = 126;
+    /// The fire element (row of `elemtypes.txt`).
+    const FIRE: i32 = 1;
+    /// Identifiers of Fire Ball, Fire Wall, Meteor and Fire Mastery, skills of the Sorceress.
+    const FIRE_BALL: i32 = 47;
+    const FIRE_WALL: i32 = 51;
+    const METEOR: i32 = 56;
+    const FIRE_MASTERY: i32 = 61;
+    /// Identifier of Teeth, a skill of the Necromancer.
+    const TEETH: i32 = 67;
     /// Identifier of the strength stat.
     const STRENGTH: i32 = 0;
     /// Identifier of Teleport, a skill of the Sorceress.
@@ -369,6 +474,7 @@ mod tests {
                 class: expected,
                 items: vec![],
                 bonuses: vec![],
+                auras: vec![],
             }
         );
     }
@@ -492,7 +598,7 @@ mod tests {
     }
 
     #[test]
-    fn a_skill_without_points_only_gets_the_bonuses_to_that_skill_of_any_class() {
+    fn a_skill_without_points_and_no_bonus_naming_it_stays_at_0() {
         let items = vec![worn(
             "amu",
             2,
@@ -500,15 +606,45 @@ mod tests {
                 (ALL_SKILLS, 0, 1),
                 (CLASS_SKILLS, AMAZON, 1),
                 (SKILL_TAB, AMAZON << 3, 1),
-                (SINGLE_SKILL, MAGIC_ARROW, 1),
-                (SKILL, MAGIC_ARROW, 2),
             ],
         )];
         let skills = first_set(&amazon(&[], items));
         assert_eq!(
             level_of(&skills, MAGIC_ARROW),
-            skill(MAGIC_ARROW, 0, 2, &[(Source::Item { index: 0 }, 2)])
+            skill(MAGIC_ARROW, 0, 0, &[])
         );
+    }
+
+    #[test]
+    fn a_skill_without_points_named_by_a_bonus_gets_every_bonus_of_its_class() {
+        let items = vec![
+            // +2 to Magic Arrow (Amazon Only)
+            worn("amu", 2, &[(SINGLE_SKILL, MAGIC_ARROW, 2)]),
+            // +1 to all skills, +1 to Amazon skills, +1 to Bow and Crossbow Skills
+            worn(
+                "cap",
+                1,
+                &[
+                    (ALL_SKILLS, 0, 1),
+                    (CLASS_SKILLS, AMAZON, 1),
+                    (SKILL_TAB, AMAZON << 3, 1),
+                ],
+            ),
+        ];
+        let skills = first_set(&amazon(&[], items));
+        assert_eq!(
+            level_of(&skills, MAGIC_ARROW),
+            skill(
+                MAGIC_ARROW,
+                0,
+                5,
+                &[
+                    (Source::Item { index: 1 }, 3),
+                    (Source::Item { index: 0 }, 2)
+                ]
+            )
+        );
+        // Fire Arrow, no point, no bonus naming it: nothing
         assert_eq!(level_of(&skills, FIRE_ARROW), skill(FIRE_ARROW, 0, 0, &[]));
     }
 
@@ -521,7 +657,8 @@ mod tests {
                 1,
                 &[(SKILL, BATTLE_ORDERS, 1), (SKILL, BATTLE_COMMAND, 1)],
             ),
-            // +2 to Teleport, +1 to Magic Arrow: a skill of the class, in the trees
+            // +2 to Teleport, +1 to Magic Arrow: a skill of the class, in the trees, with
+            // the +1 to all skills
             worn(
                 "amu",
                 2,
@@ -531,32 +668,42 @@ mod tests {
                     (ALL_SKILLS, 0, 1),
                 ],
             ),
-            // +1 to Teleport; -1 to Battle Command: a skill brought back to 0 is not listed
+            // +1 to Teleport; -2 to Battle Command: a skill brought back to 0, the +1 to all
+            // skills counted, is not listed
             worn(
                 "rin",
                 6,
-                &[(SKILL, TELEPORT, 1), (SKILL, BATTLE_COMMAND, -1)],
+                &[(SKILL, TELEPORT, 1), (SKILL, BATTLE_COMMAND, -2)],
             ),
         ];
         let skills = first_set(&amazon(&[], items));
+        // named by their bonuses, they get the +1 to all skills too
         assert_eq!(
             skills.items,
             vec![
                 skill(
                     TELEPORT,
                     0,
-                    3,
+                    4,
                     &[
-                        (Source::Item { index: 1 }, 2),
+                        (Source::Item { index: 1 }, 3),
                         (Source::Item { index: 2 }, 1)
                     ]
                 ),
-                skill(BATTLE_ORDERS, 0, 1, &[(Source::Item { index: 0 }, 1)]),
+                skill(
+                    BATTLE_ORDERS,
+                    0,
+                    2,
+                    &[
+                        (Source::Item { index: 0 }, 1),
+                        (Source::Item { index: 1 }, 1)
+                    ]
+                ),
             ]
         );
         assert_eq!(
             level_of(&skills, MAGIC_ARROW),
-            skill(MAGIC_ARROW, 0, 1, &[(Source::Item { index: 1 }, 1)])
+            skill(MAGIC_ARROW, 0, 2, &[(Source::Item { index: 1 }, 2)])
         );
     }
 
@@ -717,6 +864,242 @@ mod tests {
     }
 
     #[test]
+    fn an_element_bonus_raises_the_raised_skills_of_its_element_of_any_class() {
+        let items = vec![
+            // +2 to Fire Bolt, a fire skill of the Sorceress, +1 to Teleport, of no element
+            worn("amu", 2, &[(SKILL, FIRE_BOLT, 2), (SKILL, TELEPORT, 1)]),
+            // +1 to Fire Skills
+            worn("lgl", 10, &[(ELEMENT_SKILLS, FIRE, 1)]),
+        ];
+        // Magic Arrow (no element) and Fire Arrow (fire) learned, Exploding Arrow (fire) not
+        let skills = first_set(&amazon(&[(0, 1), (1, 1)], items));
+        let amulet = || Source::Item { index: 0 };
+        let gloves = || Source::Item { index: 1 };
+        assert_eq!(
+            level_of(&skills, MAGIC_ARROW),
+            skill(MAGIC_ARROW, 1, 1, &[(Source::Base, 1)])
+        );
+        assert_eq!(
+            level_of(&skills, FIRE_ARROW),
+            skill(FIRE_ARROW, 1, 2, &[(Source::Base, 1), (gloves(), 1)])
+        );
+        assert_eq!(
+            level_of(&skills, EXPLODING_ARROW),
+            skill(EXPLODING_ARROW, 0, 0, &[])
+        );
+        assert_eq!(
+            skills.items,
+            vec![
+                skill(FIRE_BOLT, 0, 3, &[(amulet(), 2), (gloves(), 1)]),
+                skill(TELEPORT, 0, 1, &[(amulet(), 1)]),
+            ]
+        );
+        assert_eq!(
+            skills.bonuses.last(),
+            Some(&bonus(
+                SkillBonusKind::ElementSkills { element: FIRE },
+                1,
+                gloves()
+            ))
+        );
+    }
+
+    #[test]
+    fn an_element_bonus_counts_only_with_a_skill_of_its_element() {
+        // a Barbarian, no fire skill of his own: +1 to Fire Skills is not listed
+        let gloves = worn("lgl", 10, &[(ELEMENT_SKILLS, FIRE, 1)]);
+        let barbarian = Character {
+            class_id: 4,
+            ..amazon(&[(0, 1)], vec![gloves.clone()])
+        };
+        assert_eq!(first_set(&barbarian).bonuses, vec![]);
+        // with Fire Bolt from an item, it is
+        let amulet = worn("amu", 2, &[(SKILL, FIRE_BOLT, 1)]);
+        let barbarian = Character {
+            items: vec![gloves, amulet],
+            ..barbarian
+        };
+        assert_eq!(
+            first_set(&barbarian).bonuses,
+            vec![
+                bonus(
+                    SkillBonusKind::OtherSkill {
+                        skill_id: FIRE_BOLT
+                    },
+                    1,
+                    Source::Item { index: 1 }
+                ),
+                bonus(
+                    SkillBonusKind::ElementSkills { element: FIRE },
+                    1,
+                    Source::Item { index: 0 }
+                ),
+            ]
+        );
+    }
+
+    /// For each class and each of its tabs: the text the game gives to `item_addskill_tab` of
+    /// that class and tab, the name of the tree the game shows, and the first skill of that
+    /// tree (the skill trees of the game: Magic Arrow is a Bow and Crossbow skill...).
+    const TABS: [(u8, i32, &str, &str, i32); 24] = [
+        (0, 0, "+1 to Bow and Crossbow Skills", "Bow and Crossbow", 6),
+        (
+            0,
+            1,
+            "+1 to Passive and Magic Skills",
+            "Passive and Magic",
+            8,
+        ),
+        (
+            0,
+            2,
+            "+1 to Javelin and Spear Skills",
+            "Javelin and Spear",
+            10,
+        ),
+        (1, 0, "+1 to Fire Skills", "Fire Spells", 36),
+        (1, 1, "+1 to Lightning Skills", "Lightning Spells", 38),
+        (1, 2, "+1 to Cold Skills", "Cold Spells", 39),
+        (2, 0, "+1 to Curses", "Curses", 66),
+        (2, 1, "+1 to Poison and Bone Skills", "Poison and Bone", 67),
+        (2, 2, "+1 to Summoning Skills", "Summoning", 70),
+        (3, 0, "+1 to Combat Skills", "Combat Skills", 96),
+        (3, 1, "+1 to Offensive Auras", "Offensive Auras", 98),
+        (3, 2, "+1 to Defensive Auras", "Defensive Auras", 99),
+        (4, 0, "+1 to Combat Skills", "Combat Skills", 126),
+        (4, 1, "+1 to Masteries", "Combat Masteries", 127),
+        (4, 2, "+1 to Warcries", "Warcries", 130),
+        (5, 0, "+1 to Summoning Skills", "Summoning", 221),
+        (5, 1, "+1 to Shape Shifting Skills", "Shape Shifting", 223),
+        (5, 2, "+1 to Elemental Skills", "Elemental", 225),
+        (6, 0, "+1 to Traps", "Traps", 251),
+        (6, 1, "+1 to Shadow Disciplines", "Shadow Disciplines", 252),
+        (6, 2, "+1 to Martial Arts", "Martial Arts", 254),
+        (7, 0, "+1 to Demon Skills", "Demon", 373),
+        (7, 1, "+1 to Eldritch Skills", "Eldritch", 383),
+        (7, 2, "+1 to Chaos Skills", "Chaos", 393),
+    ];
+
+    #[test]
+    fn the_tab_of_a_tab_bonus_is_the_tree_of_its_page_for_every_class() {
+        let describer = ItemDescriber::game();
+        let strings = StringTable::game();
+        let game = SkillsAndClasses::game();
+        for (class_id, tab, text, tree, first_skill) in TABS {
+            let layer = 8 * i32::from(class_id) + tab;
+            let stat = ItemStat {
+                id: SKILL_TAB,
+                layer,
+                value: 1,
+            };
+            // the game describes the bonus as a bonus of that tab of that class
+            let lines = describer.describe_stats(std::slice::from_ref(&stat), 90, Language::En);
+            assert!(lines[0].starts_with(text), "{class_id} {tab}: {lines:?}");
+            // a character of that class with a point in every skill
+            let character = Character {
+                class_id,
+                ..amazon(&[], vec![worn("amu", 2, &[(SKILL_TAB, layer, 1)])])
+            };
+            let character = Character {
+                skills: [1; 30],
+                ..character
+            };
+            let skills = first_set(&character);
+            let raised: Vec<i32> = skills
+                .class
+                .iter()
+                .filter(|skill| skill.level.with_items == 2)
+                .map(|skill| skill.skill_id)
+                .collect();
+            // the skills raised are those of the page tab + 1, the tree of that name
+            let page = u8::try_from(tab + 1).expect("a page");
+            let of_the_page: Vec<i32> = game
+                .class_skill_tree(class_id)
+                .into_iter()
+                .filter(|cell| cell.page == page)
+                .map(|cell| cell.skill_id)
+                .collect();
+            assert_eq!(raised, of_the_page, "{class_id} {tab}");
+            assert!(raised.contains(&first_skill), "{class_id} {tab}");
+            assert_eq!(tree_name(strings, class_id, page, Language::En), tree);
+            assert_eq!(
+                skills.bonuses,
+                vec![bonus(
+                    SkillBonusKind::Tree { page },
+                    1,
+                    Source::Item { index: 0 }
+                )]
+            );
+        }
+    }
+
+    #[test]
+    fn the_partial_and_full_set_bonuses_raise_the_skills_they_name() {
+        // Trang-Oul's Avatar on a Necromancer: +18 to Fire Ball with 2 pieces, +13 to Fire
+        // Wall with 3, +10 to Meteor with 4, +3 to Necromancer skills and +3 to Fire Mastery
+        // with the 5 (`sets.txt`)
+        let pieces = || {
+            vec![
+                set_piece("uh9", 85, 1, &[]),
+                set_piece("xul", 86, 3, &[]),
+                set_piece("ne9", 87, 5, &[]),
+                set_piece("xmg", 88, 10, &[]),
+                set_piece("utc", 89, 8, &[]),
+            ]
+        };
+        let necromancer = |items: Vec<Item>| Character {
+            class_id: 2,
+            level: 90,
+            strength: 200,
+            // a point in Teeth
+            ..amazon(&[(1, 1)], items)
+        };
+        let set = |pieces| Source::SetBonus {
+            set_key: "Trang-Oul's Avatar".to_owned(),
+            pieces,
+        };
+        // three pieces: Fire Ball and Fire Wall
+        let three = first_set(&necromancer(pieces().into_iter().take(3).collect()));
+        assert_eq!(
+            three.items,
+            vec![
+                skill(FIRE_BALL, 0, 18, &[(set(3), 18)]),
+                skill(FIRE_WALL, 0, 13, &[(set(3), 13)]),
+            ]
+        );
+        assert_eq!(
+            level_of(&three, TEETH),
+            skill(TEETH, 1, 1, &[(Source::Base, 1)])
+        );
+        // the five: Meteor, Fire Mastery and the Necromancer skills too
+        let five = first_set(&necromancer(pieces()));
+        assert_eq!(
+            five.items,
+            vec![
+                skill(FIRE_BALL, 0, 18, &[(set(5), 18)]),
+                skill(FIRE_WALL, 0, 13, &[(set(5), 13)]),
+                skill(METEOR, 0, 10, &[(set(5), 10)]),
+                skill(FIRE_MASTERY, 0, 3, &[(set(5), 3)]),
+            ]
+        );
+        assert_eq!(
+            level_of(&five, TEETH),
+            skill(TEETH, 1, 4, &[(Source::Base, 1), (set(5), 3)])
+        );
+        let other = |skill_id| SkillBonusKind::OtherSkill { skill_id };
+        assert_eq!(
+            five.bonuses,
+            vec![
+                bonus(SkillBonusKind::ClassSkills, 3, set(5)),
+                bonus(other(FIRE_BALL), 18, set(5)),
+                bonus(other(FIRE_WALL), 13, set(5)),
+                bonus(other(METEOR), 10, set(5)),
+                bonus(other(FIRE_MASTERY), 3, set(5)),
+            ]
+        );
+    }
+
+    #[test]
     fn each_weapon_set_counts_its_own_hands() {
         let character = amazon(
             &[(0, 1)],
@@ -737,5 +1120,95 @@ mod tests {
         };
         assert_eq!(levels(WeaponSet::First), (2, vec![]));
         assert_eq!(levels(WeaponSet::Second), (3, vec![TELEPORT]));
+    }
+
+    /// Identifier of `item_aura`, "Level N <aura> Aura When Equipped", its parameter the skill.
+    const AURA: i32 = 151;
+    /// Identifiers of Might, Holy Fire, Meditation and Fanaticism, auras of the Paladin.
+    const MIGHT: i32 = 98;
+    const HOLY_FIRE: i32 = 102;
+    const MEDITATION: i32 = 120;
+    const FANATICISM: i32 = 122;
+
+    #[test]
+    fn the_item_auras_keep_the_level_of_their_stat_the_highest_of_a_same_aura_with_its_source() {
+        let items = vec![
+            // Level 1 Fanaticism, +3 to all skills, +1 to fire skills: they raise no aura
+            worn(
+                "hax",
+                4,
+                &[
+                    (AURA, FANATICISM, 1),
+                    (ALL_SKILLS, 0, 3),
+                    (ELEMENT_SKILLS, FIRE, 1),
+                    (CLASS_SKILLS, AMAZON, 1),
+                ],
+            ),
+            // Level 3 Fanaticism and level 2 Holy Fire: the highest Fanaticism is kept
+            worn("amu", 2, &[(AURA, FANATICISM, 3), (AURA, HOLY_FIRE, 2)]),
+            // Level 3 Fanaticism again: a tie keeps the first source
+            worn("rin", 6, &[(AURA, FANATICISM, 3), (AURA, MEDITATION, 0)]),
+            // an aura on an item it cannot use: nothing
+            worn("ba1", 1, &[(AURA, MIGHT, 5)]),
+            // Level 4 Holy Fire on the gloves, after the amulet: the higher level wins
+            worn("lgl", 10, &[(AURA, HOLY_FIRE, 4)]),
+        ];
+        let skills = first_set(&amazon(&[], items));
+        let amulet = || Source::Item { index: 1 };
+        let gloves = || Source::Item { index: 4 };
+        assert_eq!(
+            skills.auras,
+            vec![
+                skill(HOLY_FIRE, 0, 4, &[(gloves(), 4)]),
+                skill(FANATICISM, 0, 3, &[(amulet(), 3)]),
+            ]
+        );
+        assert_eq!(skills.items, vec![]);
+    }
+
+    #[test]
+    fn every_aura_of_an_active_item_is_a_bonus_of_its_source() {
+        let items = vec![
+            worn("hax", 4, &[(AURA, FANATICISM, 1), (ALL_SKILLS, 0, 1)]),
+            worn("amu", 2, &[(AURA, FANATICISM, 3), (AURA, MEDITATION, 0)]),
+        ];
+        let skills = first_set(&amazon(&[], items));
+        let aura = |skill_id| SkillBonusKind::Aura { skill_id };
+        assert_eq!(
+            skills.bonuses,
+            vec![
+                // the sources in the order of the slots: the amulet, then the weapon
+                bonus(aura(FANATICISM), 3, Source::Item { index: 1 }),
+                bonus(SkillBonusKind::AllSkills, 1, Source::Item { index: 0 }),
+                bonus(aura(FANATICISM), 1, Source::Item { index: 0 }),
+            ]
+        );
+    }
+
+    #[test]
+    fn an_item_aura_of_a_skill_of_its_class_is_apart_from_that_skill() {
+        // a Paladin, 5 points in Fanaticism (index 26 in the order of the save), +1 to all
+        // skills and a level 2 Fanaticism aura
+        let mut points = [0; 30];
+        points[26] = 5;
+        let paladin = Character {
+            class_id: 3,
+            skills: points,
+            ..amazon(
+                &[],
+                vec![worn("hax", 4, &[(AURA, FANATICISM, 2), (ALL_SKILLS, 0, 1)])],
+            )
+        };
+        let skills = first_set(&paladin);
+        let weapon = || Source::Item { index: 0 };
+        assert_eq!(
+            level_of(&skills, FANATICISM),
+            skill(FANATICISM, 5, 6, &[(Source::Base, 5), (weapon(), 1)])
+        );
+        assert_eq!(skills.items, vec![]);
+        assert_eq!(
+            skills.auras,
+            vec![skill(FANATICISM, 0, 2, &[(weapon(), 2)])]
+        );
     }
 }

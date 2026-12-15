@@ -7,10 +7,13 @@ import StatSources from './StatSources.vue'
 
 /**
  * colonne de droite de l'onglet Compétences : le détail de la compétence choisie, son arbre (ou « donnée par les
- * objets », `tree` nul), puis, pour une compétence d'arbre, son niveau requis, ses prérequis et ses points investis,
- * enfin son niveau avec chaque jeu d'armes, celui affiché distingué, et la composition de ce niveau (`StatSources`,
- * comme l'infobulle de l'arbre, ici dans la colonne). Ses textes suivent la langue des objets (`tItem`), sauf
- * « Fermer », de l'interface. Le nom d'un objet de la composition est cliquable : `pick` demande à montrer l'objet
+ * objets », `tree` nul, ou « aura donnée par un objet » pour une aura d'un objet), puis son type (l'élément de ses
+ * dégâts, dans sa couleur du jeu, s'il en a un), pour une compétence d'arbre, son niveau requis, ses prérequis et ses
+ * points investis, enfin son niveau avec chaque jeu d'armes, celui affiché distingué, et la composition de ce niveau
+ * (`StatSources`, comme l'infobulle de l'arbre, ici dans la colonne). Ses libellés (« Fermer », « Type », « Niveau requis »…, le titre de la composition) suivent la
+ * langue de l'interface (`t`, demande de l'utilisateur, 2026-12-15) ; ce qui vient du jeu suit celle des objets : noms
+ * de la compétence, de son arbre et de ses prérequis (du serveur), valeur de l'élément (`tItem`) et lignes de la
+ * composition (`item-texts`). Le nom d'un objet de la composition est cliquable : `pick` demande à montrer l'objet
  * dans la fiche.
  */
 const props = defineProps<{ skill: SkillCell | ItemSkillLine; tree: SkillTree | null; weaponSet: number }>()
@@ -22,15 +25,22 @@ const SETS = ['I', 'II']
 /** niveau du jeu d'armes affiché : sa composition n'est montrée que s'il n'est pas nul */
 const level = computed(() => props.skill.levels[props.weaponSet])
 
+/** origine sous le nom : l'arbre d'une compétence d'arbre, sinon compétence ou aura des objets */
+const origin = computed(() => {
+  const s = props.skill
+  if ('base' in s) return props.tree!.name
+  return t(s.aura ? 'skills.detail.aura' : 'skills.detail.fromItems')
+})
+
 /** compétence d'un arbre : ses lignes propres (prérequis seulement s'il y en a) ; aucune pour celle des objets */
 const treeRows = computed(() => {
   const s = props.skill
   if (!('base' in s)) return []
   const names = s.requires.map((id) => props.tree!.skills.find((c) => c.id === id)!.name)
   return [
-    { label: tItem('skills.detail.requiredLevel'), value: String(s.requiredLevel) },
-    ...(names.length ? [{ label: tItem('skills.detail.requires'), value: names.join(', ') }] : []),
-    { label: tItem('skills.detail.base'), value: String(s.base) },
+    { label: t('skills.detail.requiredLevel'), value: String(s.requiredLevel) },
+    ...(names.length ? [{ label: t('skills.detail.requires'), value: names.join(', ') }] : []),
+    { label: t('skills.detail.base'), value: String(s.base) },
   ]
 })
 </script>
@@ -49,21 +59,25 @@ const treeRows = computed(() => {
       <span v-else class="skill-icon no-image">{{ skill.name }}</span>
       <div>
         <h4>{{ skill.name }}</h4>
-        <div class="origin muted">{{ tree ? tree.name : tItem('skills.detail.fromItems') }}</div>
+        <div class="origin muted">{{ origin }}</div>
       </div>
     </div>
     <table class="facts">
+      <tr v-if="skill.element">
+        <th>{{ t('skills.detail.element') }}</th>
+        <td class="damage" :class="skill.element">{{ tItem(`skills.element.${skill.element}`) }}</td>
+      </tr>
       <tr v-for="r in treeRows" :key="r.label">
         <th>{{ r.label }}</th>
         <td>{{ r.value }}</td>
       </tr>
       <tr v-for="(n, i) in skill.levels" :key="i" class="level" :class="{ shown: i === weaponSet }">
-        <th>{{ tItem('skills.detail.level', { set: SETS[i] }) }}</th>
+        <th>{{ t('skills.detail.level', { set: SETS[i] }) }}</th>
         <td>{{ n }}</td>
       </tr>
     </table>
     <div v-if="level" class="composition">
-      <h5>{{ tItem('skills.detail.composition', { set: SETS[weaponSet] }) }}</h5>
+      <h5>{{ t('skills.detail.composition', { set: SETS[weaponSet] }) }}</h5>
       <StatSources
         :lines="skill.sources[weaponSet]"
         :total="level"

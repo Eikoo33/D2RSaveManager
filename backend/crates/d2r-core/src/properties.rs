@@ -34,12 +34,21 @@ fn implied_stats(function: i32) -> &'static [&'static str] {
 /// property (`dmg-fire`, `dmg-norm`…).
 const MAX_DAMAGE: i32 = 16;
 
+/// Functions of a property whose stat takes the parameter of the property as its layer: a
+/// class skill tab (10, `skilltab`) or a skill (22, `oskill`, `aura`).
+const LAYER_FROM_PARAM: [i32; 2] = [10, 22];
+
+/// Function of a property whose stat takes the `val` of its row as its layer: the class of
+/// `item_addclassskills` (`sor`, `war`…), the element of `item_elemskill` (`fireskill`).
+const LAYER_FROM_VAL: i32 = 21;
+
 /// A property of a row of a table: its code, its parameter and its value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Property {
     /// Code of the property (`code` of `properties.txt`).
     pub code: String,
-    /// Its parameter, 0 if empty or not a number.
+    /// Its parameter, 0 if empty or not a number (a skill named in `sets.txt`: its
+    /// identifier).
     pub param: i32,
     /// Its value: the minimum of the row (the tables read give a fixed value, minimum and
     /// maximum alike, but for a range of damage).
@@ -49,10 +58,21 @@ pub struct Property {
     pub max: i32,
 }
 
+/// A stat of a property code: its function, its name and its value.
+struct PropertyStat {
+    /// Function (`func<n>`).
+    function: i32,
+    /// Name of the stat (`stat<n>`).
+    stat: String,
+    /// Value of the row (`val<n>`), 0 if empty.
+    val: i32,
+}
+
 /// The stats of each property code.
 pub struct Properties {
-    /// The function (`func1` to `func7`) and the stat name (`stat1` to `stat7`) of each code.
-    by_code: HashMap<String, Vec<(i32, String)>>,
+    /// The function (`func1` to `func7`), the stat name (`stat1` to `stat7`) and the value
+    /// (`val1` to `val7`) of each code.
+    by_code: HashMap<String, Vec<PropertyStat>>,
 }
 
 impl Properties {
@@ -67,11 +87,10 @@ impl Properties {
         let by_code = (0..table.size())
             .map(|row| {
                 let stats = (1..=7)
-                    .map(|n| {
-                        (
-                            table.get_int(row, &format!("func{n}")),
-                            table.get(row, &format!("stat{n}")).to_owned(),
-                        )
+                    .map(|n| PropertyStat {
+                        function: table.get_int(row, &format!("func{n}")),
+                        stat: table.get(row, &format!("stat{n}")).to_owned(),
+                        val: table.get_int(row, &format!("val{n}")),
                     })
                     .collect();
                 (table.get(row, "code").to_owned(), stats)
@@ -83,32 +102,34 @@ impl Properties {
     /// The stats `property` gives, their identifiers from `tables`: each stat of its code and
     /// the stats its functions imply (see [`implied_stats`]), valued `param` by the function 17
     /// (a value per character level), `max` by the function 16 (a maximum damage) and `value`
-    /// otherwise; none for an unknown code, a stat
-    /// without name or unknown.
+    /// otherwise, on the layer `val` of its row by the function 21 (a class, an element),
+    /// `param` by the functions 10 and 22 (a skill tab, a skill) and 0 otherwise; none for an
+    /// unknown code, a stat without name or unknown.
     pub fn stats(&self, tables: &CodecTables, property: &Property) -> Vec<ItemStat> {
         self.by_code
             .get(&property.code)
             .into_iter()
             .flatten()
-            .flat_map(|(function, stat)| {
-                implied_stats(*function)
+            .flat_map(|definition| {
+                implied_stats(definition.function)
                     .iter()
                     .copied()
-                    .chain([stat.as_str()])
-                    .map(move |stat| (function, stat))
+                    .chain([definition.stat.as_str()])
+                    .map(move |stat| (definition, stat))
             })
-            .filter_map(|(function, stat)| {
+            .filter_map(|(definition, stat)| {
                 let id = tables.stat_id(stat)?;
-                let value = match *function {
+                let value = match definition.function {
                     PER_LEVEL => property.param,
                     MAX_DAMAGE => property.max,
                     _ => property.value,
                 };
-                Some(ItemStat {
-                    id,
-                    layer: 0,
-                    value,
-                })
+                let layer = match definition.function {
+                    LAYER_FROM_VAL => definition.val,
+                    function if LAYER_FROM_PARAM.contains(&function) => property.param,
+                    _ => 0,
+                };
+                Some(ItemStat { id, layer, value })
             })
             .collect()
     }
@@ -209,5 +230,33 @@ mod tests {
             .map(|ItemStat { id, value, .. }| (id, value))
             .collect();
         assert_eq!(stats, [(48, 5), (49, 30)]);
+    }
+
+    #[test]
+    fn a_skill_property_gives_its_stat_with_the_class_the_element_the_skill_or_the_tab() {
+        let stats = |code: &str, param: i32, value: i32| -> Vec<(i32, i32, i32)> {
+            let property = Property {
+                code: code.to_owned(),
+                param,
+                value,
+                max: value,
+            };
+            Properties::game()
+                .stats(CodecTables::game(), &property)
+                .into_iter()
+                .map(|ItemStat { id, layer, value }| (id, layer, value))
+                .collect()
+        };
+        // function 21: the layer is `val1`, the class of `item_addclassskills`, the element
+        // of `item_elemskill`
+        assert_eq!(stats("ama", 0, 1), [(83, 0, 1)]);
+        assert_eq!(stats("sor", 0, 3), [(83, 1, 3)]);
+        assert_eq!(stats("war", 0, 2), [(83, 7, 2)]);
+        assert_eq!(stats("fireskill", 0, 2), [(126, 1, 2)]);
+        // functions 22 and 10: the layer is the parameter, a skill or a class tab
+        assert_eq!(stats("oskill", 54, 2), [(97, 54, 2)]);
+        assert_eq!(stats("skilltab", 10, 1), [(188, 10, 1)]);
+        // the other functions: no layer
+        assert_eq!(stats("str", 7, 10), [(0, 0, 10)]);
     }
 }

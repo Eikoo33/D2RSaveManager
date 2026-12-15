@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use d2r_save::txt_table::TxtTable;
+use serde::Serialize;
 
 use crate::language::Language;
 use crate::string_table::StringTable;
@@ -63,6 +64,20 @@ pub fn tree_name(strings: &StringTable, class_id: u8, page: u8, language: Langua
         .to_owned()
 }
 
+/// Key of the text of `item_elemskill` (`descstrpos` of `itemstatcost.txt`), "%+d to Fire
+/// Skills": the game gives it whatever the element.
+const ELEMENT_SKILLS_KEY: &str = "ModStr3i";
+
+/// What a bonus to the skills of an element raises, as the game words it without its value
+/// ("to Fire Skills", "aux compétences de Feu"), in `language`.
+pub fn element_skills_name(strings: &StringTable, language: Language) -> String {
+    strings
+        .get(ELEMENT_SKILLS_KEY, language)
+        .replace("%+d", "")
+        .trim()
+        .to_owned()
+}
+
 /// A skill of `skills.txt`.
 #[derive(Debug, PartialEq)]
 pub struct SkillDef {
@@ -75,6 +90,38 @@ pub struct SkillDef {
     pub class_id: i32,
     /// Level required to learn the skill (`reqlevel`, 0 if empty).
     pub level_req: i32,
+    /// Damage element of the skill (`EType`), `None` without one.
+    pub element: Option<SkillElement>,
+}
+
+/// The damage element of a skill (`EType` of `skills.txt`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SkillElement {
+    /// Fire damage (`fire`).
+    Fire,
+    /// Cold damage (`cold`).
+    Cold,
+    /// Lightning damage (`ltng`).
+    Lightning,
+    /// Poison damage (`pois`).
+    Poison,
+    /// Magic damage (`mag`).
+    Magic,
+}
+
+impl SkillElement {
+    /// Its row in `elemtypes.txt`, the parameter of `item_elemskill` ("+N to Fire Skills",
+    /// `fireskill` of `properties.txt`: 1).
+    pub fn elemtypes_row(self) -> i32 {
+        match self {
+            SkillElement::Fire => 1,
+            SkillElement::Lightning => 2,
+            SkillElement::Magic => 3,
+            SkillElement::Cold => 4,
+            SkillElement::Poison => 5,
+        }
+    }
 }
 
 /// A skill in the skill tree of its class.
@@ -190,6 +237,11 @@ impl SkillsAndClasses {
             .unwrap_or_default()
     }
 
+    /// Damage element of skill `id`, `None` for a skill without one or unknown.
+    pub fn skill_element(&self, id: i32) -> Option<SkillElement> {
+        self.skill(id)?.element
+    }
+
     /// Class `class_id`, `None` out of bounds.
     pub fn class_def(&self, class_id: i32) -> Option<&ClassDef> {
         self.classes.get(usize::try_from(class_id).ok()?)
@@ -243,6 +295,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
             name_key: name_key.to_owned(),
             class_id,
             level_req,
+            element: element(table.get(row, "EType")),
         };
         definitions.insert(id, skill);
         cells.insert(id, cell);
@@ -252,6 +305,19 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         ids_by_name,
         cells,
         classes: Vec::new(),
+    }
+}
+
+/// Damage element of code `code` (`EType` of `skills.txt`), `None` for an empty code or a
+/// code that is not a damage element (`stun`).
+fn element(code: &str) -> Option<SkillElement> {
+    match code {
+        "fire" => Some(SkillElement::Fire),
+        "cold" => Some(SkillElement::Cold),
+        "ltng" => Some(SkillElement::Lightning),
+        "pois" => Some(SkillElement::Poison),
+        "mag" => Some(SkillElement::Magic),
+        _ => None,
     }
 }
 
@@ -283,7 +349,10 @@ fn parse_classes(charstats: &str) -> Vec<ClassDef> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ClassDef, SkillDef, SkillTreeCell, SkillsAndClasses, class_name, tree_name};
+    use super::{
+        ClassDef, SkillDef, SkillElement, SkillTreeCell, SkillsAndClasses, class_name,
+        element_skills_name, tree_name,
+    };
     use crate::language::Language::{En, Fr};
     use crate::string_table::StringTable;
 
@@ -375,7 +444,31 @@ mod tests {
                 name_key: "skillname54".to_owned(),
                 class_id: 1,
                 level_req: 18,
+                element: None,
             })
+        );
+    }
+
+    #[test]
+    fn a_bonus_to_the_skills_of_an_element_is_worded_as_the_game_words_it_without_its_value() {
+        let strings = StringTable::game();
+        assert_eq!(element_skills_name(strings, En), "to Fire Skills");
+        assert_eq!(element_skills_name(strings, Fr), "aux compétences de Feu");
+    }
+
+    #[test]
+    fn an_element_is_known_by_its_row_in_elemtypes() {
+        // `elemtypes.txt`: 0 none, 1 fire, 2 lightning, 3 magic, 4 cold, 5 poison
+        assert_eq!(
+            [
+                SkillElement::Fire,
+                SkillElement::Lightning,
+                SkillElement::Magic,
+                SkillElement::Cold,
+                SkillElement::Poison,
+            ]
+            .map(SkillElement::elemtypes_row),
+            [1, 2, 3, 4, 5]
         );
     }
 
@@ -457,6 +550,7 @@ mod tests {
                 name_key: "skillnameB".to_owned(),
                 class_id: 1,
                 level_req: 0,
+                element: None,
             })
         );
         assert_eq!(
@@ -623,6 +717,38 @@ mod tests {
         );
         assert_eq!(tables.class_skill_ids(7).first(), Some(&373));
         assert_eq!(tables.class_skill_ids(7).last(), Some(&402));
+    }
+
+    /// The damage element of skills of every class, the Warlock included, and of skills of
+    /// no class, from `EType`: `stun` is no damage element.
+    #[test]
+    fn damage_elements_of_the_game() {
+        let tables = SkillsAndClasses::game();
+        let cases = [
+            ("Poison Javelin", Some(SkillElement::Poison)),
+            ("Lightning Fury", Some(SkillElement::Lightning)),
+            ("Fire Bolt", Some(SkillElement::Fire)),
+            ("Frost Nova", Some(SkillElement::Cold)),
+            ("Nova", Some(SkillElement::Lightning)),
+            ("Teleport", None),
+            ("Bone Spear", Some(SkillElement::Magic)),
+            ("Poison Nova", Some(SkillElement::Poison)),
+            ("Blessed Hammer", Some(SkillElement::Magic)),
+            ("Holy Freeze", Some(SkillElement::Cold)),
+            ("Bash", None),
+            ("Stun", None),
+            ("Armageddon", Some(SkillElement::Fire)),
+            ("Psychic Hammer", Some(SkillElement::Magic)),
+            ("Mind Blast", None),
+            ("Eldritch Blast", Some(SkillElement::Magic)),
+            ("Attack", None),
+            ("DiabCold", Some(SkillElement::Magic)),
+        ];
+        for (name, element) in cases {
+            let id = tables.skill_named(name).expect(name).id;
+            assert_eq!(tables.skill_element(id), element, "{name}");
+        }
+        assert_eq!(tables.skill_element(-1), None);
     }
 
     #[test]

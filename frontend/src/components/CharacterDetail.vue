@@ -44,6 +44,8 @@ import FolderBadge from './FolderBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
+import { provideSourceTones } from '../charmTones'
+import { skillKey } from '../skillKeys'
 
 const props = defineProps<{
   character: CharacterInfo
@@ -54,6 +56,8 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>()
 
 const items = ref<ItemRecord[]>([])
+/** sources charmes colorées dans les compositions des onglets (statistiques, compétences), d'après ces objets */
+provideSourceTones(items)
 /** cases des grilles prises par des objets cachés (objets divers non listés) */
 const hiddenCells = ref<OccupiedCells[]>([])
 /** objets cachés des grilles et de l'équipement : dans les layouts seulement, jamais dans la liste */
@@ -155,23 +159,23 @@ const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'o
 const selectedQuest = ref<string | null>(null)
 /**
  * compétence choisie dans l'onglet Compétences, détaillée dans la colonne de droite (le résumé des compétences si
- * aucune) ; oubliée en quittant l'onglet, comme la quête choisie
+ * aucune), par sa clé (`skillKey`) ; oubliée en quittant l'onglet, comme la quête choisie
  */
-const selectedSkill = ref<number | null>(null)
+const selectedSkill = ref<string | null>(null)
 watch(shownTab, () => {
   selectedQuest.value = null
   selectedSkill.value = null
 })
 /**
- * compétence choisie cherchée dans la fiche lue (une relecture la suit) avec son arbre, nul pour une compétence des
- * objets ; aucune si elle n'y est plus : la colonne revient au résumé
+ * compétence choisie cherchée dans la fiche lue (une relecture la suit) avec son arbre, nul pour une compétence ou une
+ * aura des objets ; aucune si elle n'y est plus : la colonne revient au résumé
  */
 const chosenSkill = computed(() => {
   for (const tree of skills.value.trees) {
-    const skill = tree.skills.find((s) => s.id === selectedSkill.value)
+    const skill = tree.skills.find((s) => skillKey(s) === selectedSkill.value)
     if (skill) return { skill, tree }
   }
-  const skill = skills.value.itemSkills.find((s) => s.id === selectedSkill.value)
+  const skill = skills.value.itemSkills.find((s) => skillKey(s) === selectedSkill.value)
   return skill ? { skill, tree: null } : null
 })
 

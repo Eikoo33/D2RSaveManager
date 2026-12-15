@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 67,
-      "entryTotal": 60,
+      "total": 83,
+      "entryTotal": 75,
       "page": 0,
       "size": 5,
       "entries": [
@@ -180,6 +180,61 @@
           ]
         },
         {
+          "key": "item:/Valhara#18",
+          "items": [
+            {
+              "id": "/Valhara#18",
+              "item": {
+                "name": "Amber Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "Lightning Resist +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 5,
+              "y": 0,
+              "contentHash": "41acfb18cf792458"
+            }
+          ]
+        },
+        {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#57",
           "items": [
             {
@@ -233,61 +288,6 @@
               "contentHash": "6bcf1cac957cadf0"
             }
           ]
-        },
-        {
-          "key": "item:/Lydia#20",
-          "items": [
-            {
-              "id": "/Lydia#20",
-              "item": {
-                "name": "Cobalt Small Charm of Dexterity",
-                "baseName": "Small Charm",
-                "code": "cm1",
-                "category": "char",
-                "categoryLabel": "Charms",
-                "quality": "magic",
-                "qualityLabel": "Magic",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 20,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+2 to Dexterity",
-                  "Cold Resist +9%"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [],
-                "graphic": 1
-              },
-              "ownerType": "character",
-              "ownerId": "/Lydia",
-              "ownerName": "Lydia",
-              "ownerClass": "Amazon",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventory",
-              "x": 7,
-              "y": 3,
-              "contentHash": "98b1e2ff8d4d591b"
-            }
-          ]
         }
       ],
       "categories": [
@@ -309,27 +309,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -339,39 +339,39 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 13
+          "count": 15
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 54
+          "count": 68
         }
       ],
       "owners": [
@@ -379,6 +379,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 19
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 16
         },
         {
           "key": "/Eikar",
@@ -410,17 +415,17 @@
         {
           "key": "cm1",
           "label": "Small Charm",
-          "count": 44
+          "count": 52
         },
         {
           "key": "cm2",
           "label": "Large Charm",
-          "count": 3
+          "count": 4
         },
         {
           "key": "cm3,cs2",
           "label": "Grand Charm",
-          "count": 20
+          "count": 27
         }
       ]
     }

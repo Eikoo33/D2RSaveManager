@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 33,
-      "entryTotal": 17,
+      "total": 36,
+      "entryTotal": 20,
       "page": 0,
       "size": 100,
       "entries": [
@@ -245,6 +245,68 @@
               "x": 6,
               "y": 0,
               "contentHash": "15b4643d4daaf119"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#35",
+          "items": [
+            {
+              "id": "/Valhara#35",
+              "item": {
+                "name": "Cercle inéluctable",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 48,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+54 au score d’attaque",
+                  "4% de mana volé à chaque coup",
+                  "+12 à la Dextérité",
+                  "+3 à l’Énergie",
+                  "Résistance à la Foudre : +24%",
+                  "Résistance au Poison : +8%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau gauche",
+              "x": 7,
+              "y": 0,
+              "contentHash": "45fad8f096619874"
             }
           ]
         },
@@ -1835,6 +1897,129 @@
           ]
         },
         {
+          "key": "item:/Valhara#21",
+          "items": [
+            {
+              "id": "/Valhara#21",
+              "item": {
+                "name": "Tour de la bête",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 24,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+117 au score d’attaque",
+                  "+22 au Mana",
+                  "Résistance à la Foudre : +8%",
+                  "Dégâts magiques réduits de 2",
+                  "Niveau 4 Sceau : Léthargie (24/30 charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 5,
+              "contentHash": "c2c801cb8665a969"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#34",
+          "items": [
+            {
+              "id": "/Valhara#34",
+              "item": {
+                "name": "Tour de la Mort",
+                "baseName": "Anneau",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Anneaux",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 74,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+6 aux dégâts min.",
+                  "+63 au score d’attaque",
+                  "6% de mana volé à chaque coup",
+                  "+34 au Mana",
+                  "Résistance à la Foudre : +10%",
+                  "6% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Anneau droit",
+              "x": 6,
+              "y": 0,
+              "contentHash": "b71d142f5d408304"
+            }
+          ]
+        },
+        {
           "key": "item:/Eikar#21",
           "items": [
             {
@@ -1977,27 +2162,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -2007,27 +2192,27 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
@@ -2039,7 +2224,7 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 10
+          "count": 13
         }
       ],
       "owners": [
@@ -2064,6 +2249,11 @@
           "count": 3
         },
         {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 3
+        },
+        {
           "key": "/Eikar",
           "label": "Eikar",
           "count": 2
@@ -2078,7 +2268,7 @@
         {
           "key": "rin",
           "label": "Anneau",
-          "count": 33
+          "count": 36
         }
       ]
     }

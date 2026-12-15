@@ -107,31 +107,41 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 SkillTrees      { trees: SkillTree[3], itemSkills: ItemSkillLine[], bonuses: [SkillBonus[], SkillBonus[]] }
                   // trees: those of its class in the game's order (SkillPage 1 to 3 of skilldesc.txt);
                   // itemSkills: the skills of its items (item_nonclassskill) that are not skills of its class, of a
-                  // level above 0 with weapon set I or II, sorted by id;
+                  // level above 0 with weapon set I or II, and the auras its items give when equipped (item_aura,
+                  // aura: true), even of a skill of its class; sorted by id, a skill before the aura of that skill;
                   // bonuses: the skill bonuses of the active items with weapon set I, then II (the summary of the
                   // Skills tab), sorted by kind (enum order), value descending, source name, then target
-SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill', value: number,
+SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'elementSkills' | 'skill' | 'otherSkill' | 'aura', value: number,
                   target: string | null, source: 'item' | 'ownSetBonus' | 'setBonus', name: string,
                   itemId: string | null, pieces: number | null }
                   // kind: item_allskills, item_addclassskills of its class, item_addskill_tab of its class,
-                  // item_singleskill of a skill of its class, item_nonclassskill (rules in business-rules.md);
+                  // item_elemskill (Magefist's +1 to Fire Skills), item_singleskill of a skill of its class,
+                  // item_nonclassskill, item_aura (an aura when equipped, value its level; rules in business-rules.md);
                   // value: the levels it adds, the stats of a same source and kind summed, never 0; target: the
-                  // tree (tree) or skill (skill, otherSkill) name in the item language, null otherwise;
+                  // tree (tree) or skill (skill, otherSkill, aura) name in the item language, for elementSkills the
+                  // text of the game without its value ("to Fire Skills", « aux compétences de Feu »), null
+                  // otherwise;
                   // source, name, itemId, pieces: its source as in SourceLine (kind, item or set name in the
                   // item language, ItemRecord.id of the item, null for a whole set, active pieces of a whole set)
 SkillTree       { name: string, skills: SkillCell[] }
                   // name: SkillCategory<class><n> of skills.json, in the item language; skills: in save order (by id)
-SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requires: number[], base,
+SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requires: number[], element, base,
                   levels: [number, number], sources: [SourceLine[], SourceLine[]] }
                   // id: *Id of skills.txt; name: in the item language; icon: skill column of skills.txt in lower
                   // case, letters and digits only; row / column: SkillRow / SkillColumn of skilldesc.txt;
-                  // requiredLevel: reqlevel; requires: ids of reqskill1 to reqskill3; base: the points invested;
+                  // requiredLevel: reqlevel; requires: ids of reqskill1 to reqskill3;
+                  // element: SkillElement, its damage element; base: the points invested;
                   // levels: the level with the active items of weapon set I, then II (d2r-core statistics::skills,
                   // rules in business-rules.md); sources: their parts, a base line when base > 0, then each item
                   // and set bonus, named in the item language, adding up to the level
-ItemSkillLine   { id, name, icon, levels: [number, number], sources: [SourceLine[], SourceLine[]] }
+ItemSkillLine   { id, name, icon, element, aura: boolean, levels: [number, number], sources: [SourceLine[], SourceLine[]] }
                   // as SkillCell; levels 0 and sources [] for a weapon set that does not give the skill; icon empty
-                  // for a skill unknown to skills.txt
+                  // and element null for a skill unknown to skills.txt; aura: an aura its items give when equipped
+                  // (item_aura), its level the value of the stat alone, the highest of the items giving it, with
+                  // the source of that item only
+SkillElement    'fire' | 'cold' | 'lightning' | 'poison' | 'magic' | null
+                  // EType of skills.txt: fire, cold, ltng, pois, mag; null when EType is empty or is not a damage
+                  // element (stun) (d2r-core skills_and_classes::SkillElement, rule in business-rules.md)
 QuestAct        { act: 1–5, quests: QuestLine[], waypoints: WaypointLine[] }
                   // quests: those of the act in save order (6, 3 in act IV); waypoints: those of the act in the bit
                   // order of the save (9, 3 in act IV)

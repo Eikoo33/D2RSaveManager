@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 24,
-      "entryTotal": 13,
+      "total": 25,
+      "entryTotal": 14,
       "page": 0,
       "size": 100,
       "entries": [
@@ -322,6 +322,68 @@
               "x": 6,
               "y": 0,
               "contentHash": "ce3af267b0271734"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#35",
+          "items": [
+            {
+              "id": "/Valhara#35",
+              "item": {
+                "name": "Doom Circle",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 48,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+54 to Attack Rating",
+                  "4% Mana stolen per hit",
+                  "+12 to Dexterity",
+                  "+3 to Energy",
+                  "Lightning Resist +24%",
+                  "Poison Resist +8%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "45fad8f096619874"
             }
           ]
         },
@@ -1481,7 +1543,7 @@
         {
           "key": "ring",
           "label": "Rings",
-          "count": 21
+          "count": 22
         },
         {
           "key": "tors",
@@ -1508,7 +1570,7 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 6
+          "count": 7
         }
       ],
       "owners": [
@@ -1546,6 +1608,11 @@
           "key": "/MuleItemV",
           "label": "MuleItemV",
           "count": 2
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 1
         }
       ],
       "codes": []

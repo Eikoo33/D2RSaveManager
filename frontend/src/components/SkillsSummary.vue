@@ -2,13 +2,17 @@
 import { computed } from 'vue'
 import type { SkillBonus, SkillTrees } from '../api'
 import { t, tItem, type Key } from '../i18n'
+import { useSourceTone } from '../charmTones'
 
 /**
  * colonne de droite de l'onglet Compétences sans compétence choisie : le résumé, comme celui des quêtes. Les points
  * investis par arbre puis leur total, enfin les bonus de compétences des objets du jeu d'armes affiché, chacun avec sa
- * source (objet, bonus de set), nommée comme les lignes du détail d'une statistique. Ses textes suivent la langue des
- * objets (`tItem`), sauf l'invitation à choisir une compétence, du site. Le nom d'un objet source est cliquable :
- * `pick` demande à montrer l'objet dans la fiche ; un set complet reste du texte.
+ * source (objet, bonus de set), nommée comme les lignes du détail d'une statistique. Les libellés du site (invitation à
+ * choisir une compétence, titres des panneaux, total, ligne sans bonus) suivent la langue de l'interface (`t`) ; ce qui
+ * vient du jeu (arbres, textes des bonus, classes, sources) celle des objets (`tItem`). Le nom d'un objet source est
+ * cliquable : `pick` demande à montrer l'objet dans la fiche ; un set complet reste du texte. La ligne entière d'un
+ * bonus de set prend la couleur du jeu (bonus propre d'un objet en vert de set, set complet en or), celle d'un bonus
+ * venu d'un charme sa couleur (`useSourceTone`, comme dans le détail d'une statistique).
  */
 const props = defineProps<{ skills: SkillTrees; weaponSet: number; classId: number }>()
 /** objet à montrer (son `ItemRecord.id`) */
@@ -35,13 +39,17 @@ const bonusText = (b: SkillBonus) => {
 }
 /** source d'un bonus, avec les libellés du détail d'une statistique */
 const sourceText = (b: SkillBonus) => tItem(`stats.source.${b.source}`, { name: b.name, pieces: b.pieces })
+/** bonus d'un set : le bonus propre d'un objet en vert de set, celui d'un set complet en or du jeu (ÿc4) */
+const set = (b: SkillBonus) => ({ 'q-set': b.source === 'ownSetBonus', 'q-set-bonus': b.source === 'setBonus' })
+/** couleur d'un bonus venu d'un charme */
+const tone = useSourceTone()
 </script>
 
 <template>
   <div class="summary">
     <p class="hint faint">{{ t('skills.detail.pick') }}</p>
     <section class="points panel">
-      <h4 class="panel-title">{{ tItem('skills.summary.points') }}</h4>
+      <h4 class="panel-title">{{ t('skills.summary.points') }}</h4>
       <table class="points">
         <tbody>
           <tr v-for="(tree, i) in trees" :key="i">
@@ -49,17 +57,17 @@ const sourceText = (b: SkillBonus) => tItem(`stats.source.${b.source}`, { name: 
             <td>{{ tree.points }}</td>
           </tr>
           <tr class="total">
-            <th>{{ tItem('skills.summary.total') }}</th>
+            <th>{{ t('skills.summary.total') }}</th>
             <td>{{ total }}</td>
           </tr>
         </tbody>
       </table>
     </section>
     <section class="bonuses panel">
-      <h4 class="panel-title">{{ tItem('skills.summary.bonuses', { set: SETS[weaponSet] }) }}</h4>
+      <h4 class="panel-title">{{ t('skills.summary.bonuses', { set: SETS[weaponSet] }) }}</h4>
       <table v-if="bonuses.length" class="bonuses">
         <tbody>
-          <tr v-for="(b, i) in bonuses" :key="i" :class="{ 'q-set': b.source !== 'item' }">
+          <tr v-for="(b, i) in bonuses" :key="i" :class="[set(b), tone(b.itemId)]">
             <th>{{ bonusText(b) }}</th>
             <td>
               <button v-if="b.itemId" type="button" class="link" @click="emit('pick', b.itemId)">
@@ -70,7 +78,7 @@ const sourceText = (b: SkillBonus) => tItem(`stats.source.${b.source}`, { name: 
           </tr>
         </tbody>
       </table>
-      <p v-else class="none muted">{{ tItem('skills.summary.noBonus') }}</p>
+      <p v-else class="none muted">{{ t('skills.summary.noBonus') }}</p>
     </section>
   </div>
 </template>
@@ -108,11 +116,14 @@ td {
 .total > * {
   font-weight: 600;
 }
-/* bonus : le bonus au texte, sa source estompée ; un bonus de set en vert de set, comme dans le détail */
+/* bonus : le bonus au texte, sa source estompée ; un bonus propre de set en vert de set, celui d'un set complet en or
+   du jeu, celui d'un charme dans sa couleur (ligne entière), comme dans le détail */
 .bonuses td {
   color: var(--muted);
 }
-.bonuses .q-set > * {
+.bonuses .q-set > *,
+.bonuses .q-set-bonus > *,
+.bonuses [class*='tone-'] > * {
   color: inherit;
 }
 </style>
