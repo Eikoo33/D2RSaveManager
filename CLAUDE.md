@@ -163,3 +163,9 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Visual check**: a temporary page `frontend/public/zz-shot.html` shows the application in an iframe and clicks through the interface, then headless Edge takes the screenshot (`--headless=new --screenshot=… --virtual-time-budget=…`). Delete this page afterwards. CSS transitions stay frozen in headless mode. Pitfalls:
   - Vite refuses a second server on the project if the user has their own running (`Found another Vite dev process`): do not work around it, have the test backend serve a copy of the built front end (`--d2r.web-dir=<copy of dist>/`, the `zz-shot.html` page included);
   - delete the old screenshot before taking a new one, otherwise an Edge failure goes unnoticed.
+
+<!-- groma:start -->
+## Groma
+
+This project uses Groma. Before you scan, inspect, or curate architecture, or change files for a Backlog task, run `groma agent-instructions` and read the guide it names for that job. When it reports a first scan, ask the user whether they want you to curate the architecture. Do not edit Groma-owned architecture files directly.
+<!-- groma:end -->
