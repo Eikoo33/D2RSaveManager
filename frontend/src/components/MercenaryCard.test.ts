@@ -70,8 +70,8 @@ describe('carte du mercenaire', () => {
   })
 
   it("écrit le nom de la variante quand sa compétence n'a pas d'icône", () => {
-    const w = card({ variant: 'Jab', variantSkill: 'Jab' })
-    expect(text(w, '.merc-hire')).toBe('Jab lvl 20')
+    const w = card({ variant: 'Not A Skill', variantSkill: 'Not A Skill' })
+    expect(text(w, '.merc-hire')).toBe('Not A Skill lvl 20')
     expect(w.find('.skill-icon').exists()).toBe(false)
     expect(text(card({ variantSkill: '', ...NO_SKILL_LEVEL }), '.merc-hire')).toBe('Prayer')
   })

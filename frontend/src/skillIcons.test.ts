@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { skillIcon } from './skillIcons'
 import chillingArmor from './assets/skills/chillingarmor.png'
 import holyFreeze from './assets/skills/holyfreeze.png'
+import whirlwind from './assets/skills/whirlwind.png'
+import tornado from './assets/skills/tornado.png'
+import venom from './assets/skills/venom.png'
+import hexBane from './assets/skills/hexbane.png'
 
 /** compétences de variante des mercenaires (colonne `skill` de skills.txt) */
 const VARIANT_SKILLS = [
@@ -27,8 +31,15 @@ describe('icônes des compétences', () => {
     expect(VARIANT_SKILLS.filter((skill) => !skillIcon(skill))).toEqual([])
   })
 
+  it('trouve les compétences des classes : Barbare, Druide, Assassin, Warlock', () => {
+    expect(skillIcon('Whirlwind')).toBe(whirlwind)
+    expect(skillIcon('Tornado')).toBe(tornado)
+    expect(skillIcon('Venom')).toBe(venom)
+    expect(skillIcon('Hex Bane')).toBe(hexBane)
+  })
+
   it('ne trouve rien pour une compétence sans image ou un identifiant vide', () => {
-    expect(skillIcon('Jab')).toBeUndefined()
+    expect(skillIcon('Not A Skill')).toBeUndefined()
     expect(skillIcon('')).toBeUndefined()
   })
 })
