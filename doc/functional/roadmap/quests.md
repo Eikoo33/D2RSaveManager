@@ -47,6 +47,8 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 
 - **Legend** (user request, 2026-12-15: "add a legend"; placement and wording: orchestrator choice): in the right column of the tab, below the summary or the detail of a chosen quest, in its own frame titled "Légende" / "Legend" (user decision, 2026-12-15: "on the right, below the detail, and frame it"; first placed above the tables), with the marks in their colours: ✔ done (waypoint: activated), ◐ started, nothing: not started, ★ reward to collect.
 
+- **Names no longer cut** (user decision, 2026-12-15, among "narrower columns + two lines", "narrower columns only", "higher threshold"): side by side, the quest names were cut ("Le cimetière des S…"); the difficulty columns shrink to the width of their marks and header, and a name still too long wraps onto a second line instead of being cut.
+
 ## Increments
 
 | # | Increment | Owner | State |
@@ -63,3 +65,4 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 | Q10 | Front end: quest icons 36 px, both tables framed | frontend-developer | done (ec27d11; runner: 1054 tests, 100% lines and branches, build OK) |
 | Q11 | Front end: right column of the tab, summary (rewards to collect, unfinished quests by difficulty) and detail of a clicked quest; `QuestDetails`, `RG-QUE-02` | frontend-developer | done (113f94a; runner on the merged branch: 1071 tests, 100% lines and branches, build OK) |
 | Q12 | Front end: legend of the marks, framed, in the right column below the summary / detail | frontend-developer | to do |
+| Q13 | Front end: narrower difficulty columns, quest and waypoint names wrapping instead of being cut | frontend-developer | to do |
