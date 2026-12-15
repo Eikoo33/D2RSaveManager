@@ -1,6 +1,8 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { SkillBonus, SkillCell, SkillTrees, Status } from '../api'
+import { defineComponent, h, ref } from 'vue'
+import type { ItemRecord, SkillBonus, SkillCell, SkillTrees, Status } from '../api'
+import { provideSourceTones } from '../charmTones'
 import { store } from '../store'
 import SkillsSummary from './SkillsSummary.vue'
 
@@ -120,6 +122,28 @@ describe('résumé des compétences', () => {
     await links[1].trigger('click')
     await links[0].trigger('click')
     expect(w.emitted('pick')).toEqual([['amu'], ['shako']])
+  })
+
+  it("la ligne entière d'un bonus venu d'un charme prend sa couleur ; les autres sources gardent la leur", () => {
+    const bonuses: SkillBonus[] = [
+      bonus({ name: 'Grand Charm', itemId: 'c' }),
+      bonus({ name: 'Hellfire Torch', itemId: 't' }),
+      bonus({ name: 'Annihilus', itemId: 'a' }),
+      bonus({ name: 'Harlequin Crest', itemId: 's' }),
+      bonus({ source: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3 }),
+    ]
+    const record = (id: string, category: string, uniqueId: number | null = null) =>
+      ({ id, item: { category, uniqueId } }) as unknown as ItemRecord
+    const Sheet = defineComponent(() => {
+      provideSourceTones(
+        ref([record('c', 'char'), record('t', 'char', 400), record('a', 'char', 381), record('s', 'helm')]),
+      )
+      return () => h(SkillsSummary, { skills: { ...SKILLS, bonuses: [bonuses, []] }, weaponSet: 0, classId: 1 })
+    })
+    const tones = mount(Sheet)
+      .findAll('table.bonuses tr')
+      .map((r) => r.classes().filter((c) => c.startsWith('tone-')))
+    expect(tones).toEqual([['tone-charm'], ['tone-torch'], ['tone-annihilus'], [], []])
   })
 
   it('sans nom de classe connu, des compétences de classe sans la nommer', () => {

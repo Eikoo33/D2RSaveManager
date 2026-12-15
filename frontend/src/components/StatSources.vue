@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { DamageLine, DamageSourceLine, SourceLine } from '../api'
 import { formatNumber, t, tItem } from '../i18n'
+import { useSourceTone } from '../charmTones'
 
 /**
  * Infobulle du détail d'une valeur avec objets : une ligne par source, dans l'ordre reçu (libellé puis part signée ;
@@ -11,7 +12,8 @@ import { formatNumber, t, tItem } from '../i18n'
  * couleur du type), les sources du seul physique (classe `sub` : libellé en retrait, estompé), puis le total de tous.
  * Ses libellés sont dans la langue de l'interface, ou dans celle des objets avec `itemTexts` (onglet Compétences).
  * Avec `pickable` (colonne de droite de l'onglet Compétences), le nom d'un objet est un bouton en lien qui émet `pick`
- * avec son identifiant ; une ligne sans objet (base, set complet) reste du texte.
+ * avec son identifiant ; une ligne sans objet (base, set complet) reste du texte. La ligne entière d'un charme prend
+ * sa couleur (`useSourceTone` : charme, Torche de l'Enfer, Annihilus), d'après les objets fournis par la fiche.
  */
 const props = withDefaults(
   defineProps<{
@@ -63,6 +65,9 @@ const signed = (l: SourceLine | DamageSourceLine, n: number) => (l.kind !== 'bas
 const pickId = (l: SourceLine | DamageSourceLine) => (props.pickable ? (l as SourceLine).itemId : null)
 /** bonus d'un set (propre à un objet ou d'un set complet) : en vert de set */
 const set = (l: SourceLine | DamageSourceLine) => ({ 'q-set': l.kind === 'ownSetBonus' || l.kind === 'setBonus' })
+/** couleur d'une source charme ; une part de dégâts n'a pas d'objet */
+const sourceTone = useSourceTone()
+const tone = (l: SourceLine | DamageSourceLine) => sourceTone((l as SourceLine).itemId)
 </script>
 
 <template>
@@ -83,7 +88,7 @@ const set = (l: SourceLine | DamageSourceLine) => ({ 'q-set': l.kind === 'ownSet
               {{ formatNumber(n) }}
             </td>
           </tr>
-          <tr v-for="(l, i) in s.lines" :key="i" :class="[set(l), { sub: s.head }]">
+          <tr v-for="(l, i) in s.lines" :key="i" :class="[set(l), tone(l), { sub: s.head }]">
             <th>
               <button v-if="pickId(l)" type="button" class="link" @click="emit('pick', pickId(l)!)">
                 {{ label(l) }}
