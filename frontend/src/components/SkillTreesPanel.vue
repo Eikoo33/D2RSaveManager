@@ -17,11 +17,12 @@ defineProps<{ skills: SkillTrees }>()
 const weaponSet = defineModel<number>('weaponSet', { required: true })
 
 /**
- * grille d'un arbre, en pixels : colonnes de 64, lignes de 96, icône de 40 à 4 du haut de sa case. Une case occupe
- * 58 px (icône, écart de 2, carré du niveau de 16) : les 38 restants laissent voir la flèche vers la ligne suivante
+ * grille d'un arbre, en pixels : colonnes de 64, lignes de 84, icône de 40 à 4 du haut de sa case. Une case occupe
+ * 58 px (icône, écart de 2, carré du niveau de 16) : les 26 restants laissent voir la flèche vers la ligne suivante
+ * (retour de l'utilisateur, 2026-12-15 : 72 trop serré, 96 trop étiré)
  */
 const COLUMN = 64
-const ROW = 96
+const ROW = 84
 const ICON = 40
 const ICON_TOP = 4
 const WIDTH = 3 * COLUMN

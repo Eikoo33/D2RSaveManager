@@ -94,11 +94,11 @@ describe('arbres de compétences', () => {
     expect(skill(w, 'Fire Bolt').get('.skill-icon.no-image').text()).toBe('Fire Bolt')
   })
 
-  it('donne à la grille 6 lignes de 96 px, assez pour que la flèche vers la ligne suivante se voie', () => {
+  it('donne à la grille 6 lignes de 84 px, assez pour que la flèche vers la ligne suivante se voie', () => {
     const grid = panel().get('.tree .grid')
-    expect(grid.attributes('style')).toContain('height: 576px')
-    expect(grid.attributes('style')).toContain('--row: 96px')
-    expect(grid.get('svg.arrows').attributes('height')).toBe('576')
+    expect(grid.attributes('style')).toContain('height: 504px')
+    expect(grid.attributes('style')).toContain('--row: 84px')
+    expect(grid.get('svg.arrows').attributes('height')).toBe('504')
   })
 
   it('trace une flèche du centre de l’icône de chaque prérequis jusqu’au bord de celle de la compétence', () => {
@@ -107,12 +107,12 @@ describe('arbres de compétences', () => {
       const a = l.attributes()
       return [a.x1, a.y1, a.x2, a.y2].map(Number)
     })
-    // colonnes de 64 px (centre à 32 + 64 × (colonne - 1)), lignes de 96 px, icône de 40 px à 4 px du haut : le
-    // centre d'une icône est à 24 + 96 × (ligne - 1) ; la pointe s'arrête là où le trait entre dans l'icône
-    expect(arrows[0]).toEqual([96, 24, 96, 196])
-    expect(arrows[1].slice(0, 3)).toEqual([96, 216, 160 - (64 * 20) / 192])
-    expect(arrows[1][3]).toBe(388)
-    expect(arrows[2]).toEqual([160, 120, 160, 388])
+    // colonnes de 64 px (centre à 32 + 64 × (colonne - 1)), lignes de 84 px, icône de 40 px à 4 px du haut : le
+    // centre d'une icône est à 24 + 84 × (ligne - 1) ; la pointe s'arrête là où le trait entre dans l'icône
+    expect(arrows[0]).toEqual([96, 24, 96, 172])
+    expect(arrows[1].slice(0, 3)).toEqual([96, 192, 160 - (64 * 20) / 168])
+    expect(arrows[1][3]).toBe(340)
+    expect(arrows[2]).toEqual([160, 108, 160, 340])
     expect(w.findAll('.tree')[1].findAll('line.arrow')).toHaveLength(0)
   })
 
