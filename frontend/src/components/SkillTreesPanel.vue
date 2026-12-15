@@ -41,7 +41,8 @@ const centerY = (row: number) => (row - 1) * ROW + ICON_TOP + ICON / 2
 /**
  * flèches d'un arbre : du centre de l'icône de chaque prérequis (le trait passe sous les icônes, il semble en sortir)
  * jusqu'au bord de celle de la compétence, là où le segment entre les deux centres entre dans son carré : sa pointe
- * reste visible. Le segment est ramené vers le centre d'arrivée dans le rapport demi-côté / plus grand écart
+ * reste visible. Le segment est ramené vers le centre d'arrivée dans le rapport demi-côté / plus grand écart. Une
+ * flèche vers une compétence sans niveau pour le jeu d'armes affiché est grisée (`inactive`, trait et pointe)
  */
 const arrows = (tree: SkillTree) =>
   tree.skills.flatMap((s) =>
@@ -49,7 +50,8 @@ const arrows = (tree: SkillTree) =>
       const from = tree.skills.find((p) => p.id === id)!
       const [x1, y1, x2, y2] = [centerX(from.column), centerY(from.row), centerX(s.column), centerY(s.row)]
       const ratio = ICON / 2 / Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2))
-      return { key: `${id}-${s.id}`, x1, y1, x2: x2 + (x1 - x2) * ratio, y2: y2 + (y1 - y2) * ratio }
+      const inactive = !level(s)
+      return { key: `${id}-${s.id}`, x1, y1, x2: x2 + (x1 - x2) * ratio, y2: y2 + (y1 - y2) * ratio, inactive }
     }),
   )
 
@@ -87,9 +89,12 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
             <!-- les flèches d'abord : les cases des compétences, positionnées, sont peintes par-dessus -->
             <svg class="arrows" :width="WIDTH" :height="HEIGHT" aria-hidden="true">
               <defs>
-                <!-- pointe de flèche, une par arbre (identifiant unique dans la page) -->
+                <!-- pointes de flèche, normale et grisée, une paire par arbre (identifiants uniques dans la page) -->
                 <marker
-                  :id="`skill-arrow-${k}`"
+                  v-for="suffix in ['', '-inactive']"
+                  :id="`skill-arrow-${k}${suffix}`"
+                  :key="suffix"
+                  :class="{ inactive: suffix }"
                   viewBox="0 0 8 8"
                   refX="8"
                   refY="4"
@@ -104,11 +109,12 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
                 v-for="a in arrows(tree)"
                 :key="a.key"
                 class="arrow"
+                :class="{ inactive: a.inactive }"
                 :x1="a.x1"
                 :y1="a.y1"
                 :x2="a.x2"
                 :y2="a.y2"
-                :marker-end="`url(#skill-arrow-${k})`"
+                :marker-end="`url(#skill-arrow-${k}${a.inactive ? '-inactive' : ''})`"
               />
             </svg>
             <div
@@ -264,6 +270,13 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
 }
 marker path {
   fill: var(--gold-dim);
+}
+/* flèche vers une compétence sans niveau pour le jeu d'armes affiché : grisée, sa pointe (second marqueur) aussi */
+.arrow.inactive {
+  stroke: var(--faint);
+}
+marker.inactive path {
+  fill: var(--faint);
 }
 /* case d'une compétence : son icône à 4 px du haut, son niveau dessous */
 .skill {
