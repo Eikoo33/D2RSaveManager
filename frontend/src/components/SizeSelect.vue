@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
+import { useDropdown } from '../dropdown'
 import { ITEM_SIZES } from '../freeSpace'
 import { t } from '../i18n'
 
@@ -23,26 +24,17 @@ const options = computed<Option[]>(() => [
 ])
 const current = computed(() => options.value.find((o) => o.value === props.modelValue) ?? options.value[0])
 
-const open = ref(false)
-const active = ref(0)
 const root = ref<HTMLElement | null>(null)
+const { open, show: openList, close } = useDropdown(root)
+const active = ref(0)
 const list = ref<HTMLElement | null>(null)
 
-function onOutside(e: MouseEvent) {
-  if (root.value && !root.value.contains(e.target as Node)) close()
-}
 async function show() {
-  open.value = true
   active.value = Math.max(0, options.value.indexOf(current.value))
-  document.addEventListener('mousedown', onOutside)
+  openList()
   await nextTick()
   list.value?.focus()
 }
-function close() {
-  open.value = false
-  document.removeEventListener('mousedown', onOutside)
-}
-onBeforeUnmount(close)
 
 function choose(o: Option) {
   emit('update:modelValue', o.value)

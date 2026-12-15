@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from 'vue'
-import { api, instantMs, type BackupOverview, type BackupRun, type RunPage } from '../api'
+import { computed, ref } from 'vue'
+import { api, instantMs, type BackupOverview, type BackupRun } from '../api'
 import HistoryPager from './HistoryPager.vue'
+import { usePagedHistory } from '../pagedHistory'
+import { usePolling } from '../polling'
 import { toast, toastError } from '../store'
 import { formatBytes, formatDate, formatDuration, formatNumber, t, type Key } from '../i18n'
 
@@ -110,32 +112,14 @@ function gitLabel(r: BackupRun): string {
 }
 
 // historique paginé : 20 lignes par défaut, taille mémorisée
-const runs = ref<RunPage<BackupRun> | null>(null)
-const page = ref(0)
-const size = ref(Number(localStorage.getItem('d2r.backupPageSize')) || 20)
-
-async function loadRuns() {
-  const r = await api.backupRuns(page.value, size.value)
-  // page devenue vide (historique raccourci) : retour à la dernière page
-  if (!r.items.length && r.total && page.value > 0) {
-    page.value = Math.max(0, Math.ceil(r.total / size.value) - 1)
-    return loadRuns()
-  }
-  runs.value = r
-}
-
-function setPage(p: number) {
-  page.value = p
-  void loadRuns().catch(toastError)
-}
-
-function setSize(s: number) {
-  // garde la première ligne affichée visible
-  page.value = Math.floor((page.value * size.value) / s)
-  size.value = s
-  localStorage.setItem('d2r.backupPageSize', String(s))
-  void loadRuns().catch(toastError)
-}
+const {
+  history: runs,
+  page,
+  size,
+  load: loadRuns,
+  setPage,
+  setSize,
+} = usePagedHistory<BackupRun>('d2r.backupPageSize', (p, s) => api.backupRuns(p, s))
 
 async function load() {
   try {
@@ -158,28 +142,7 @@ async function refresh() {
   }
 }
 
-let timer: number | undefined
-function startPolling() {
-  stopPolling()
-  timer = window.setInterval(refresh, 5000)
-}
-function stopPolling() {
-  if (timer !== undefined) window.clearInterval(timer)
-  timer = undefined
-}
-let mounted = false
-onMounted(async () => {
-  await load()
-  mounted = true
-  startPolling()
-})
-onActivated(() => {
-  if (!mounted) return
-  void refresh()
-  startPolling()
-})
-onDeactivated(stopPolling)
-onUnmounted(stopPolling)
+usePolling(load, refresh)
 
 // ------------------------------------------------------------------ actions
 async function saveBackup() {
