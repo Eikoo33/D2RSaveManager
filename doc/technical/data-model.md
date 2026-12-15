@@ -112,13 +112,13 @@ SkillTrees      { trees: SkillTree[3], itemSkills: ItemSkillLine[], bonuses: [Sk
                   // Skills tab), sorted by kind (enum order), value descending, source name, then target
 SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill', value: number,
                   target: string | null, source: 'item' | 'ownSetBonus' | 'setBonus', name: string,
-                  pieces: number | null }
+                  itemId: string | null, pieces: number | null }
                   // kind: item_allskills, item_addclassskills of its class, item_addskill_tab of its class,
                   // item_singleskill of a skill of its class, item_nonclassskill (rules in business-rules.md);
                   // value: the levels it adds, the stats of a same source and kind summed, never 0; target: the
                   // tree (tree) or skill (skill, otherSkill) name in the item language, null otherwise;
-                  // source, name, pieces: its source as in SourceLine (kind, item or set name in the item
-                  // language, active pieces of a whole set)
+                  // source, name, itemId, pieces: its source as in SourceLine (kind, item or set name in the
+                  // item language, ItemRecord.id of the item, null for a whole set, active pieces of a whole set)
 SkillTree       { name: string, skills: SkillCell[] }
                   // name: SkillCategory<class><n> of skills.json, in the item language; skills: in save order (by id)
 SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requires: number[], base,
@@ -194,14 +194,15 @@ DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | 
                   // poison: min / max are the total damage over its length, seconds its length (the average of its
                   // sources, 25 frames per second); seconds null for the other kinds
 DamageSourceLine { kind: "base" | "item" | "ownSetBonus" | "setBonus" | "percent" | "strength" | "dexterity"
-                  | "rounding", name: string | null, pieces: number | null, min, max }
+                  | "rounding", name: string | null, itemId: string | null, pieces: number | null, min, max }
                   // the lines of a DamageLine add up to its min and to its max (a line at 0 on both left out), in
                   // order: base (the damage of its type, hireling.txt Dmg-Min / Dmg-Max / Dmg/Lvl; physical only),
                   // item / ownSetBonus / setBonus as in SourceLine (the weapon's item line holds its base damage
                   // raised by its own enhanced damage, plus its flat damage), then for the physical damage only:
                   // strength / dexterity (the damage the attribute gives with the weapon, weapons.txt StrBonus /
                   // DexBonus), percent (the damage the enhanced damage of the items other than the weapon gives),
-                  // rounding; name: the item or set name in the item language, null otherwise; pieces: setBonus only
+                  // rounding; name: the item or set name in the item language, null otherwise; itemId: as in
+                  // SourceLine; pieces: setBonus only
 StatValues      { strength, dexterity, vitality: number | null, energy: number | null, life, mana: number | null,
                   stamina: number | null,
                   resistances: { fire, cold, lightning, poison: [normal, nightmare, hell] },
@@ -223,14 +224,16 @@ StatBreakdown   { strength, dexterity, vitality, energy, life, mana, stamina: So
                   // [] for a null value (vitality, energy, mana, stamina of a mercenary); made from
                   // d2r-core statistics::character_breakdown / mercenary_breakdown at scan time
 SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"percent"|"rounding"|"penalty"|"cap",
-                  name: string | null, pieces: number | null, value }
+                  name: string | null, itemId: string | null, pieces: number | null, value }
                   // kind: base value; the scrolls of Anya's quest read in that difficulty or a previous one
                   // (resistances of a character, +10 each); an active item (its own stats, runeword, socketed
                   // items); the own set bonuses
                   // of an active set item; the bonuses of a whole set; the percent bonuses of life / mana; the
                   // rounding; the penalty of the difficulty; the bound of a resistance (its maximum, or -100)
                   // name: the item (item, ownSetBonus) as the describer names it, or the set (setBonus), in the item
-                  // language (itemLanguage); null otherwise. pieces: setBonus only, the active pieces of the set
+                  // language (itemLanguage); null otherwise. itemId: the ItemRecord.id of that item (item,
+                  // ownSetBonus) among the items of its wearer (CharacterDetail.items, or hiddenItems for a hidden
+                  // one), to open it (Skills tab); null otherwise. pieces: setBonus only, the active pieces of the set
                   // order: base, quest, the items (worn by slot, then the charms) each followed by its own set bonuses, the
                   // whole sets, then percent / rounding, or rounding / penalty / cap; a part at 0 is left out
 OccupiedCells   { code, location: "inventory"|"stash"|"cube"|"stash-tab-<n>", x, y, width, height }   // cells taken by a hidden item; code: base code of the item (hp5, tbk, key…), to draw its image

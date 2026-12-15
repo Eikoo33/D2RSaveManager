@@ -13,7 +13,7 @@ use d2r_core::statistics::skills::{
 use d2r_core::string_table::StringTable;
 use serde::Serialize;
 
-use crate::models::statistics::{SourceKind, SourceLine, SourceNames};
+use crate::models::statistics::{NamedSource, SourceKind, SourceLine, SourceNames};
 
 /// The skills of a character: the three trees of its class, then the skills its items give
 /// outside its class. Both empty when its save could not be read.
@@ -50,6 +50,7 @@ pub enum SkillBonusKind {
 /// A skill bonus an active item (or a set bonus) gives to a character, its source named as
 /// a [`SourceLine`].
 #[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct SkillBonus {
     /// What it raises.
     pub kind: SkillBonusKind,
@@ -63,6 +64,8 @@ pub struct SkillBonus {
     /// The name of the item (`item`, `ownSetBonus`) or of the set (`setBonus`), in the item
     /// language.
     pub name: Option<String>,
+    /// The id (`ItemRecord.id`) of the item (`item`, `ownSetBonus`); null for a whole set.
+    pub item_id: Option<String>,
     /// The number of active pieces of the set (`setBonus` only); null otherwise.
     pub pieces: Option<usize>,
 }
@@ -219,13 +222,19 @@ impl SkillNames<'_> {
                         (SkillBonusKind::OtherSkill, Some(self.skill(skill_id)))
                     }
                 };
-                let (source, name, pieces) = self.sources.name(bonus.source.clone());
+                let NamedSource {
+                    kind: source,
+                    name,
+                    item_id,
+                    pieces,
+                } = self.sources.name(bonus.source.clone());
                 SkillBonus {
                     kind,
                     value: bonus.value,
                     target,
                     source,
                     name,
+                    item_id,
                     pieces,
                 }
             })
@@ -276,10 +285,12 @@ mod tests {
     };
     use crate::models::statistics::{SourceKind, SourceLine, SourceNames};
 
-    fn line(kind: SourceKind, name: Option<&str>, value: i64) -> SourceLine {
+    /// A line of `kind` of `value`, of the item of name and id `item`, if any.
+    fn line(kind: SourceKind, item: Option<(&str, &str)>, value: i64) -> SourceLine {
         SourceLine {
             kind,
-            name: name.map(str::to_owned),
+            name: item.map(|(name, _)| name.to_owned()),
+            item_id: item.map(|(_, id)| id.to_owned()),
             pieces: None,
             value,
         }
@@ -304,7 +315,7 @@ mod tests {
                         vec![line(SourceKind::Base, None, 1)],
                         vec![
                             line(SourceKind::Base, None, 1),
-                            line(SourceKind::Item, Some("Arreat's Face"), 1),
+                            line(SourceKind::Item, Some(("Arreat's Face", "/Azula#1")), 1),
                         ],
                     ],
                 }],
@@ -314,7 +325,10 @@ mod tests {
                 name: "Teleport".to_owned(),
                 icon: "teleport".to_owned(),
                 levels: [0, 1],
-                sources: [Vec::new(), vec![line(SourceKind::Item, Some("Enigma"), 1)]],
+                sources: [
+                    Vec::new(),
+                    vec![line(SourceKind::Item, Some(("Enigma", "/Azula#2")), 1)],
+                ],
             }],
             bonuses: [
                 Vec::new(),
@@ -324,6 +338,7 @@ mod tests {
                     target: Some("Teleport".to_owned()),
                     source: SourceKind::Item,
                     name: Some("Enigma".to_owned()),
+                    item_id: Some("/Azula#2".to_owned()),
                     pieces: None,
                 }],
             ],
@@ -332,9 +347,9 @@ mod tests {
             serde_json::to_string(&trees).expect("serializable"),
             concat!(
                 r#"{"trees":[{"name":"Combat Skills","skills":[{"id":139,"name":"Stun","icon":"stun","row":2,"column":2,"requiredLevel":6,"requires":[126],"base":1,"levels":[1,2],"#,
-                r#""sources":[[{"kind":"base","name":null,"pieces":null,"value":1}],[{"kind":"base","name":null,"pieces":null,"value":1},{"kind":"item","name":"Arreat's Face","pieces":null,"value":1}]]}]}],"#,
-                r#""itemSkills":[{"id":54,"name":"Teleport","icon":"teleport","levels":[0,1],"sources":[[],[{"kind":"item","name":"Enigma","pieces":null,"value":1}]]}],"#,
-                r#""bonuses":[[],[{"kind":"otherSkill","value":1,"target":"Teleport","source":"item","name":"Enigma","pieces":null}]]}"#
+                r#""sources":[[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1}],[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1},{"kind":"item","name":"Arreat's Face","itemId":"/Azula#1","pieces":null,"value":1}]]}]}],"#,
+                r#""itemSkills":[{"id":54,"name":"Teleport","icon":"teleport","levels":[0,1],"sources":[[],[{"kind":"item","name":"Enigma","itemId":"/Azula#2","pieces":null,"value":1}]]}],"#,
+                r#""bonuses":[[],[{"kind":"otherSkill","value":1,"target":"Teleport","source":"item","name":"Enigma","itemId":"/Azula#2","pieces":null}]]}"#
             )
         );
     }
@@ -384,6 +399,7 @@ mod tests {
     /// index and key.
     fn trees_of(class_id: u8, levels: [CharacterSkills; 2], language: Language) -> SkillTrees {
         let item = |index: usize| format!("item {index}");
+        let item_id = |index: usize| format!("#{index}");
         let set = |key: &str| format!("set {key}");
         SkillTrees::new(
             class_id,
@@ -394,6 +410,7 @@ mod tests {
                 language,
                 sources: &SourceNames {
                     item: &item,
+                    item_id: &item_id,
                     set: &set,
                 },
             },
@@ -505,7 +522,7 @@ mod tests {
                 &[
                     vec![
                         line(SourceKind::Base, None, 1),
-                        line(SourceKind::Item, Some("item 3"), 2)
+                        line(SourceKind::Item, Some(("item 3", "#3")), 2)
                     ],
                     vec![line(SourceKind::Base, None, 1)],
                 ]
@@ -529,6 +546,7 @@ mod tests {
             Some(&SourceLine {
                 kind: SourceKind::SetBonus,
                 name: Some("set Bul-Kathos' Children".to_owned()),
+                item_id: None,
                 pieces: Some(2),
                 value: 2,
             })
@@ -556,7 +574,10 @@ mod tests {
                     name: "Fire Bolt".to_owned(),
                     icon: "firebolt".to_owned(),
                     levels: [1, 0],
-                    sources: [vec![line(SourceKind::Item, Some("item 5"), 1)], Vec::new()],
+                    sources: [
+                        vec![line(SourceKind::Item, Some(("item 5", "#5")), 1)],
+                        Vec::new()
+                    ],
                 },
                 ItemSkillLine {
                     id: 54,
@@ -564,8 +585,8 @@ mod tests {
                     icon: "teleport".to_owned(),
                     levels: [1, 2],
                     sources: [
-                        vec![line(SourceKind::Item, Some("item 7"), 1)],
-                        vec![line(SourceKind::Item, Some("item 8"), 2)],
+                        vec![line(SourceKind::Item, Some(("item 7", "#7")), 1)],
+                        vec![line(SourceKind::Item, Some(("item 8", "#8")), 2)],
                     ],
                 },
             ]
@@ -602,12 +623,12 @@ mod tests {
     }
 
     /// Bonus `kind` of `value` to `target`, given by the source `source` named `name`, of
-    /// `pieces` active pieces.
+    /// item id `item_id` and of `pieces` active pieces.
     fn named(
         kind: SkillBonusKind,
         value: i64,
         target: Option<&str>,
-        (source, name, pieces): (SourceKind, String, Option<usize>),
+        (source, name, item_id, pieces): (SourceKind, String, Option<String>, Option<usize>),
     ) -> SkillBonus {
         SkillBonus {
             kind,
@@ -615,6 +636,7 @@ mod tests {
             target: target.map(str::to_owned),
             source,
             name: Some(name),
+            item_id,
             pieces,
         }
     }
@@ -643,7 +665,14 @@ mod tests {
         let mut second = barbarian(None, Vec::new());
         second.bonuses = vec![core_bonus(CoreKind::AllSkills, 3, item(6))];
         let trees = trees_of(4, [first, second], Language::En);
-        let item = |index: usize| (SourceKind::Item, format!("item {index}"), None);
+        let item = |index: usize| {
+            (
+                SourceKind::Item,
+                format!("item {index}"),
+                Some(format!("#{index}")),
+                None,
+            )
+        };
         assert_eq!(
             trees.bonuses,
             [
@@ -655,6 +684,7 @@ mod tests {
                         (
                             SourceKind::SetBonus,
                             "set Bul-Kathos' Children".to_owned(),
+                            None,
                             Some(2)
                         )
                     ),
@@ -664,7 +694,12 @@ mod tests {
                         SkillBonusKind::ClassSkills,
                         1,
                         None,
-                        (SourceKind::OwnSetBonus, "item 4".to_owned(), None)
+                        (
+                            SourceKind::OwnSetBonus,
+                            "item 4".to_owned(),
+                            Some("#4".to_owned()),
+                            None
+                        )
                     ),
                     named(SkillBonusKind::Tree, 1, Some("Combat Masteries"), item(1)),
                     named(SkillBonusKind::Skill, 2, Some("Bash"), item(0)),

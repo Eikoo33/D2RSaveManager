@@ -361,6 +361,7 @@ mod tests {
             variant_skill_level_sources: vec![SourceLine {
                 kind: SourceKind::Base,
                 name: None,
+                item_id: None,
                 pieces: None,
                 value: 16,
             }],

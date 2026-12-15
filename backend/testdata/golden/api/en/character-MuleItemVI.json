@@ -2028,6 +2028,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 30
               }
@@ -2036,6 +2037,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 20
               }
@@ -2044,6 +2046,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -2052,6 +2055,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 10
               }
@@ -2060,6 +2064,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 55
               }
@@ -2068,6 +2073,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 10
               }
@@ -2076,6 +2082,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 92
               }
@@ -2087,6 +2094,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2095,6 +2103,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2106,6 +2115,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2114,6 +2124,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2125,6 +2136,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2133,6 +2145,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2144,6 +2157,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2152,6 +2166,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2174,6 +2189,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 30
               }
@@ -2182,6 +2198,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 20
               }
@@ -2190,6 +2207,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -2198,6 +2216,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 10
               }
@@ -2206,6 +2225,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 55
               }
@@ -2214,6 +2234,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 10
               }
@@ -2222,6 +2243,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 92
               }
@@ -2233,6 +2255,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2241,6 +2264,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2252,6 +2276,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2260,6 +2285,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2271,6 +2297,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2279,6 +2306,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2290,6 +2318,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2298,6 +2327,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
