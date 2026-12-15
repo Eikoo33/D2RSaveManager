@@ -5728,12 +5728,84 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  5,
+                  5
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -5748,12 +5820,84 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  5,
+                  5
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -5768,12 +5912,84 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  5,
+                  5
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6397,12 +6613,28 @@
                 "requires": [],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6417,12 +6649,28 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6435,12 +6683,28 @@
                 "requires": [],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6455,12 +6719,28 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6475,12 +6755,28 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6496,12 +6792,28 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6516,12 +6828,28 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6536,12 +6864,28 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6556,12 +6900,28 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               },
               {
@@ -6576,12 +6936,28 @@
                 ],
                 "base": 0,
                 "levels": [
-                  0,
-                  0
+                  1,
+                  1
                 ],
                 "sources": [
-                  [],
-                  []
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
                 ]
               }
             ]

@@ -105,13 +105,10 @@ pub fn character_skills(
             let skill_id = cell.skill_id;
             let tab = 8 * class_id + i32::from(cell.page) - 1;
             let raises = |stat: &ItemStat| match stat.id {
-                NON_CLASS_SKILL => stat.layer == skill_id,
-                // the other bonuses need a point invested (deduced from the game)
-                _ if points == 0 => false,
+                NON_CLASS_SKILL | SINGLE_SKILL => stat.layer == skill_id,
                 ALL_SKILLS => true,
                 CLASS_SKILLS => stat.layer == class_id,
                 SKILL_TAB => stat.layer == tab,
-                SINGLE_SKILL => stat.layer == skill_id,
                 _ => false,
             };
             skill_level(skill_id, i64::from(points), &sources, raises)
@@ -492,7 +489,7 @@ mod tests {
     }
 
     #[test]
-    fn a_skill_without_points_only_gets_the_bonuses_to_that_skill_of_any_class() {
+    fn a_skill_without_points_gets_every_bonus_of_its_class() {
         let items = vec![worn(
             "amu",
             2,
@@ -507,9 +504,12 @@ mod tests {
         let skills = first_set(&amazon(&[], items));
         assert_eq!(
             level_of(&skills, MAGIC_ARROW),
-            skill(MAGIC_ARROW, 0, 2, &[(Source::Item { index: 0 }, 2)])
+            skill(MAGIC_ARROW, 0, 6, &[(Source::Item { index: 0 }, 6)])
         );
-        assert_eq!(level_of(&skills, FIRE_ARROW), skill(FIRE_ARROW, 0, 0, &[]));
+        assert_eq!(
+            level_of(&skills, FIRE_ARROW),
+            skill(FIRE_ARROW, 0, 3, &[(Source::Item { index: 0 }, 3)])
+        );
     }
 
     #[test]
@@ -521,7 +521,8 @@ mod tests {
                 1,
                 &[(SKILL, BATTLE_ORDERS, 1), (SKILL, BATTLE_COMMAND, 1)],
             ),
-            // +2 to Teleport, +1 to Magic Arrow: a skill of the class, in the trees
+            // +2 to Teleport, +1 to Magic Arrow: a skill of the class, in the trees, with
+            // the +1 to all skills
             worn(
                 "amu",
                 2,
@@ -556,7 +557,7 @@ mod tests {
         );
         assert_eq!(
             level_of(&skills, MAGIC_ARROW),
-            skill(MAGIC_ARROW, 0, 1, &[(Source::Item { index: 1 }, 1)])
+            skill(MAGIC_ARROW, 0, 2, &[(Source::Item { index: 1 }, 2)])
         );
     }
 
