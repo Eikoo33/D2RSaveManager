@@ -38,6 +38,8 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 - **Anya's reward named** (user decision, 2026-12-15, after the screenshot of Eikar's tab): Betrayal of Harrogath (index 24, `a5q4`) with bit 1 set and bit 0 clear gives the reward `personalize` (Anya personalizes an item; to be confirmed in the game), shown as "Personnalisation d'Anya disponible" / "Anya's personalization available"; the API enum of `QuestStatus.reward` gains `personalize`.
 - **Side by side on a wide window** (user decision, 2026-12-15): the quests table and the waypoints table side by side when the tab is wide enough for both, stacked otherwise. Threshold kept by the user (2026-12-15, among keeping it, compact waypoints, stacked only): each table at least 340 px, side by side from a tab of 696 px (a window of about 1,670 px with the character list open), so that the names stay readable.
 
+- **Tab name** (user request, 2026-12-15: "rename the tab to 'Quests and waystone', in the interface language"): "Quests and Waypoints" / "Quêtes et points de passage" (orchestrator choice: the game's word for a waystone is *Waypoint* / *Point de passage*, already used by the second table).
+
 ## Increments
 
 | # | Increment | Owner | State |
@@ -50,3 +52,4 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 | Q6 | `d2r-core` `quest_status`: reward `personalize` for Betrayal of Harrogath | rust-developer | done (37d7d4c; runner: GATES OK, 2142 tests; mutants of `quest_status.rs`: none missed) |
 | Q7 | Front end: label of `personalize`, quests and waypoints side by side on a wide window | frontend-developer | done (1359954; runner: 1054 tests, 100% lines and branches, build OK) |
 | Q8 | Golden files and `openapi.yaml` (enum `personalize`), after Q4 and Q6 | rust-developer | to do |
+| Q9 | Front end: tab renamed "Quests and Waypoints" / "Quêtes et points de passage" | frontend-developer | to do |
