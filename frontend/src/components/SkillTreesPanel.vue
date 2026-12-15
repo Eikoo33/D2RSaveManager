@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import type { ItemSkillLine, SkillCell, SkillTree, SkillTrees } from '../api'
 import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
+import { skillKey } from '../skillKeys'
 import StatSources from './StatSources.vue'
 
 /**
@@ -12,14 +13,16 @@ import StatSources from './StatSources.vue'
  * d'armes affiché (rien à 0, en bleu quand les objets le montent, dans un carré en pointillés quand il ne vient que
  * des objets), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, dans
  * un cadre comme le leur, les compétences données par les objets hors de la classe qui ont un niveau pour le jeu d'armes
- * affiché (le cadre disparaît quand aucune n'en a), chacune comme dans un arbre et son nom dessous. Les textes de l'onglet suivent la langue des objets (`tItem`, compositions comprises), sauf le choix du
- * jeu d'armes, de l'interface. L'icône d'une compétence est un bouton : il la choisit, détaillée dans la colonne de
- * droite de la fiche (`SkillDetails`).
+ * affiché (le cadre disparaît quand aucune n'en a), chacune comme dans un arbre et son nom dessous ; une aura donnée
+ * par un objet y figure aussi, à son niveau, la mention « Aura » sous son nom. Les textes de l'onglet suivent la langue
+ * des objets (`tItem`, compositions comprises), sauf le choix du jeu d'armes et la mention « Aura », de l'interface.
+ * L'icône d'une compétence est un bouton : il la choisit, détaillée dans la colonne de droite de la fiche
+ * (`SkillDetails`). Le choix est une clé (`skillKey`) : une compétence et l'aura de même id se choisissent à part.
  */
-const props = defineProps<{ skills: SkillTrees; selectedId?: number | null }>()
-/** compétence choisie ; null quand on choisit de nouveau celle qui l'est déjà */
-const emit = defineEmits<{ select: [id: number | null] }>()
-const choose = (id: number) => emit('select', id === props.selectedId ? null : id)
+const props = defineProps<{ skills: SkillTrees; selectedId?: string | null }>()
+/** clé de la compétence choisie ; null quand on choisit de nouveau celle qui l'est déjà */
+const emit = defineEmits<{ select: [key: string | null] }>()
+const choose = (key: string) => emit('select', key === props.selectedId ? null : key)
 /** jeu d'armes affiché (0 = I, 1 = II), partagé avec les autres onglets de la fiche */
 const weaponSet = defineModel<number>('weaponSet', { required: true })
 
@@ -134,10 +137,15 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
               v-for="s in tree.skills"
               :key="s.id"
               class="skill"
-              :class="{ unlearned: !level(s), 'from-items': fromItems(s), selected: s.id === selectedId }"
+              :class="{ unlearned: !level(s), 'from-items': fromItems(s), selected: skillKey(s) === selectedId }"
               :style="{ gridArea: `${s.row} / ${s.column}` }"
             >
-              <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
+              <button
+                type="button"
+                class="pick"
+                :aria-pressed="skillKey(s) === selectedId"
+                @click="choose(skillKey(s))"
+              >
                 <img
                   v-if="skillIcon(s.icon)"
                   class="skill-icon"
@@ -172,17 +180,22 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
       </div>
       <!-- compétences données par les objets hors de la classe, pour le jeu d'armes affiché : un cadre comme un arbre,
            chacune comme dans un arbre (icône, carré du niveau), son nom écrit dessous faute de place dans un arbre pour
-           la reconnaître -->
+           la reconnaître ; une aura d'un objet, la mention « Aura » sous son nom -->
       <section v-if="itemSkills.length" class="item-skills panel">
         <h4 class="panel-title">{{ tItem('skills.fromItems') }}</h4>
         <div class="cells">
           <div
             v-for="s in itemSkills"
-            :key="s.id"
+            :key="skillKey(s)"
             class="skill item-skill from-items"
-            :class="{ selected: s.id === selectedId }"
+            :class="{ selected: skillKey(s) === selectedId, 'item-aura': s.aura }"
           >
-            <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
+            <button
+              type="button"
+              class="pick"
+              :aria-pressed="skillKey(s) === selectedId"
+              @click="choose(skillKey(s))"
+            >
               <img
                 v-if="skillIcon(s.icon)"
                 class="skill-icon"
@@ -196,20 +209,21 @@ const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)
             <span
               class="level raised"
               tabindex="0"
-              @mouseenter="shown = `item-${s.id}`"
-              @focus="shown = `item-${s.id}`"
+              @mouseenter="shown = skillKey(s)"
+              @focus="shown = skillKey(s)"
               @mouseleave="hide"
               @blur="hide"
             >
               {{ level(s) }}
               <StatSources
-                v-if="shown === `item-${s.id}`"
+                v-if="shown === skillKey(s)"
                 :lines="s.sources[weaponSet]"
                 :total="level(s)"
                 item-texts
               />
             </span>
             <span class="name">{{ s.name }}</span>
+            <span v-if="s.aura" class="aura faint">{{ t('skills.aura') }}</span>
           </div>
         </div>
       </section>
@@ -463,5 +477,11 @@ marker.inactive path {
 }
 .item-skill.selected .name {
   color: var(--gold);
+}
+/* mention « Aura » d'une aura d'un objet, sous son nom : plus petite, estompée, en petites capitales */
+.item-skill .aura {
+  font-size: 9px;
+  line-height: 1.1;
+  font-variant: small-caps;
 }
 </style>

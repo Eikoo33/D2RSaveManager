@@ -337,11 +337,11 @@ export interface SkillTrees {
  * compétences de Feu » : la statistique `item_elemskill` du jeu)
  */
 export interface SkillBonus {
-  kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill' | 'elementSkills'
-  /** niveaux ajoutés, jamais 0 */
+  kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill' | 'elementSkills' | 'aura'
+  /** niveaux ajoutés, jamais 0 ; aura : son niveau */
   value: number
   /**
-   * nom de l'arbre (tree) ou de la compétence (skill, otherSkill), ou texte du jeu sans la valeur (elementSkills :
+   * nom de l'arbre (tree) ou de la compétence (skill, otherSkill, aura), ou texte du jeu sans la valeur (elementSkills :
    * « to Fire Skills »), dans la langue des objets ; null sinon
    */
   target: string | null
@@ -386,11 +386,19 @@ export interface SkillCell {
 /** élément des dégâts d'une compétence (classe `damage <élément>` de `style.css`, clé `skills.element.<élément>`) */
 export type SkillElement = 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
 
-/** compétence donnée par les objets hors de la classe */
+/**
+ * compétence donnée par les objets hors de la classe, ou aura donnée par un objet (`aura`) : une même compétence peut
+ * figurer deux fois, compétence puis aura (lignes triées par id)
+ */
 export interface ItemSkillLine {
   id: number
   name: string
   icon: string
+  /**
+   * aura donnée par un objet (statistique `item_aura`) : son niveau est celui écrit sur l'objet, qu'aucun bonus de
+   * compétences ne monte
+   */
+  aura: boolean
   levels: [number, number]
   sources: [SourceLine[], SourceLine[]]
   /** élément des dégâts, comme `SkillCell.element` */

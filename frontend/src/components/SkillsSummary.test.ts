@@ -166,6 +166,18 @@ describe('résumé des compétences', () => {
     expect(rows(fire('aux compétences de Feu'), 'bonuses')).toEqual([['+1 aux compétences de Feu', 'Magefist']])
   })
 
+  it("aura d'un objet : son niveau et son nom comme dans le jeu, dans la langue des objets", () => {
+    const aura = (target: string) =>
+      summary({
+        ...SKILLS,
+        bonuses: [[bonus({ kind: 'aura', value: 1, target, name: 'Faith', itemId: 'bow' })], []],
+      })
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    expect(rows(aura('Fanaticism'), 'bonuses')).toEqual([['Level 1 Fanaticism Aura When Equipped', 'Faith']])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(rows(aura('Fanatisme'), 'bonuses')).toEqual([['Aura Fanatisme de niveau 1 quand équipé', 'Faith']])
+  })
+
   it('sans bonus des objets, le dit en une ligne', () => {
     const w = summary({ ...SKILLS, bonuses: [[], SET_I] })
     expect(w.find('table.bonuses').exists()).toBe(false)
