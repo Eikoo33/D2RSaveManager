@@ -14,6 +14,7 @@ use crate::models::saves::{
     CarryConflict, CharacterExperience, CharacterInfo, FolderInfo, MercenaryInfo, OccupiedCells,
     StashInfo,
 };
+use crate::models::skills::SkillTrees;
 use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
@@ -71,6 +72,8 @@ pub struct Snapshot {
     pub mercenaries: HashMap<String, MercenaryInfo>,
     /// Quests and waypoints of each character, by its identifier.
     pub quests: HashMap<String, Vec<QuestAct>>,
+    /// Skill trees of each character, by its identifier.
+    pub skills: HashMap<String, SkillTrees>,
     /// Signature of each character and shared stash, in the order of the walk.
     pub signatures: Vec<Signature>,
 }
@@ -131,6 +134,7 @@ pub fn scan_saves(
             mercenary_stats: HashMap::new(),
             mercenaries: HashMap::new(),
             quests: HashMap::new(),
+            skills: HashMap::new(),
             signatures: Vec::new(),
         },
     };
@@ -290,6 +294,9 @@ impl Walk<'_> {
         snapshot
             .quests
             .insert(detail.character.id.clone(), detail.quests);
+        snapshot
+            .skills
+            .insert(detail.character.id.clone(), detail.skills);
         snapshot.characters.push(detail.character);
     }
 
@@ -457,6 +464,7 @@ mod tests {
 
     use super::{Snapshot, path_hash, quick_fingerprint, scan_saves};
     use crate::models::saves::FolderInfo;
+    use crate::models::skills::SkillTrees;
     use crate::save_store::SaveStore;
     use crate::scan::character_scan::scan_character;
     use crate::scan::parse_cache::{CacheStats, SaveCache};
@@ -539,6 +547,7 @@ mod tests {
                 mercenary_stats: HashMap::new(),
                 mercenaries: HashMap::new(),
                 quests: HashMap::new(),
+                skills: HashMap::new(),
                 signatures: Vec::new(),
             }
         );
@@ -752,6 +761,11 @@ mod tests {
         assert_eq!(
             snapshot.quests,
             HashMap::from([("Archive/Eikar".to_owned(), eikar.quests)])
+        );
+        assert_ne!(eikar.skills, SkillTrees::default());
+        assert_eq!(
+            snapshot.skills,
+            HashMap::from([("Archive/Eikar".to_owned(), eikar.skills)])
         );
         assert_eq!(
             (snapshot.characters, snapshot.stashes),

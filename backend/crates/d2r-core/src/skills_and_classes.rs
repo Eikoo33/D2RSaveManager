@@ -181,6 +181,15 @@ impl SkillsAndClasses {
             .to_owned()
     }
 
+    /// Key of the icon of skill `id` ([`SkillTreeCell::icon`]), empty if the skill is
+    /// unknown.
+    pub fn skill_icon(&self, id: i32) -> String {
+        self.cells
+            .get(&id)
+            .map(|cell| cell.icon.clone())
+            .unwrap_or_default()
+    }
+
     /// Class `class_id`, `None` out of bounds.
     pub fn class_def(&self, class_id: i32) -> Option<&ClassDef> {
         self.classes.get(usize::try_from(class_id).ok()?)
@@ -341,6 +350,14 @@ mod tests {
         assert_eq!(tables.skill_name(strings, 54, En), "Teleport");
         assert_eq!(tables.skill_name(strings, 382, Fr), "Lier un démon");
         assert_eq!(tables.skill_name(strings, -1, En), "?");
+    }
+
+    #[test]
+    fn the_icon_of_a_skill_of_any_class_is_its_key_and_an_unknown_skill_has_none() {
+        let tables = SkillsAndClasses::game();
+        assert_eq!(tables.skill_icon(54), "teleport");
+        assert_eq!(tables.skill_icon(114), "holyfreeze");
+        assert_eq!(tables.skill_icon(-1), "");
     }
 
     #[test]

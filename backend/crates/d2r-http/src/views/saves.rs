@@ -9,6 +9,7 @@ use d2r_app::models::saves::{
     CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
     OccupiedCells, StashInfo,
 };
+use d2r_app::models::skills::SkillTrees;
 use d2r_app::models::statistics::{CharacterStats, MercenaryStats};
 use d2r_app::scan::SaveError;
 use d2r_core::language::Language;
@@ -119,6 +120,9 @@ pub(super) struct CharacterDetailView<'a> {
     pub mercenary: Option<&'a MercenaryInfo>,
     /// Its quests and waypoints by act, empty if its save could not be read.
     pub quests: &'a [QuestAct],
+    /// Its skill trees and the skills its items give outside its class, empty if its save
+    /// could not be read.
+    pub skills: &'a SkillTrees,
 }
 
 impl<'a> CharacterDetailView<'a> {
@@ -135,6 +139,7 @@ impl<'a> CharacterDetailView<'a> {
             mercenary_stats: detail.mercenary_stats.as_ref(),
             mercenary: detail.mercenary.as_ref(),
             quests: &detail.quests,
+            skills: &detail.skills,
         }
     }
 }
@@ -223,6 +228,7 @@ mod tests {
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
         OccupiedCells, StashInfo,
     };
+    use d2r_app::models::skills::{SkillTree, SkillTrees};
     use d2r_app::models::statistics::{
         CharacterStats, MercenaryDefense, MercenaryStats, StatBreakdown, StatValues,
     };
@@ -361,13 +367,20 @@ mod tests {
                 next_level_experience: None,
             }),
             quests: QuestAct::all(&[[0; 27]; 3], &[[false; 39]; 3], Language::En),
+            skills: SkillTrees {
+                trees: vec![SkillTree {
+                    name: "Demonic".to_owned(),
+                    skills: Vec::new(),
+                }],
+                item_skills: Vec::new(),
+            },
         };
         let character = CharacterView::of(&detail.character, Language::En);
         assert_eq!(
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{}}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{},"skills":{{"trees":[{{"name":"Demonic","skills":[]}}],"itemSkills":[]}}}}"#,
                 serde_json::to_string(&character).expect("serializable"),
                 serde_json::to_string(&detail.hidden_items).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),

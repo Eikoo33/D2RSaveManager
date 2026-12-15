@@ -8,4 +8,5 @@ pub mod items;
 pub mod quests;
 pub mod saves;
 pub mod sets_and_uniques;
+pub mod skills;
 pub mod statistics;

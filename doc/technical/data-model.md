@@ -4,7 +4,7 @@
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo`), `quests.rs` (`QuestAct`, `QuestLine`, `WaypointLine`; `QuestStatus` is `d2r_core::quest_status::QuestStatus`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo`), `quests.rs` (`QuestAct`, `QuestLine`, `WaypointLine`; `QuestStatus` is `d2r_core::quest_status::QuestStatus`), `skills.rs` (`SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, made from the skill levels of `d2r_core::statistics::skills` of both weapon sets, their sources as `SourceLine`s), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
 - the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
@@ -78,7 +78,8 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
                   // NO_CUBE refusal of the item move (d2r-core placement::occupancy::has_cube); false for an unreadable file
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[],
                   inventoryCarryConflicts: CarryConflict[], experience: CharacterExperience | null, stats: CharacterStats,
-                  mercenaryStats: MercenaryStats | null, mercenary: MercenaryInfo | null, quests: QuestAct[] }
+                  mercenaryStats: MercenaryStats | null, mercenary: MercenaryInfo | null, quests: QuestAct[],
+                  skills: SkillTrees }
                   // hiddenItems: the hidden items (miscellaneous items while showMiscItems is false) of the
                   // inventory, personal stash, cube and equipment (not those of the belt, the cursor or stored
                   // elsewhere), as full records (id, contentHash, location, x / y, item in the item language), for
@@ -100,6 +101,26 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
                   // quests: its quests and waypoints, the five acts in order (RG-QUE-01), names in the interface
                   // language; [] when its save could not be read (the quests and waypoints sections come before
                   // the items: a save read far enough to give a character always gives them)
+                  // skills: its skill trees and the skills its items give outside its class; { trees: [],
+                  // itemSkills: [] } when its save could not be read (a file cut in the skills section is
+                  // unreadable as a whole); for a class unknown to the game, three trees named "?" without skills
+SkillTrees      { trees: SkillTree[3], itemSkills: ItemSkillLine[] }
+                  // trees: those of its class in the game's order (SkillPage 1 to 3 of skilldesc.txt);
+                  // itemSkills: the skills of its items (item_nonclassskill) that are not skills of its class, of a
+                  // level above 0 with weapon set I or II, sorted by id
+SkillTree       { name: string, skills: SkillCell[] }
+                  // name: SkillCategory<class><n> of skills.json, in the interface language; skills: in save order (by id)
+SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requires: number[], base,
+                  levels: [number, number], sources: [SourceLine[], SourceLine[]] }
+                  // id: *Id of skills.txt; name: in the interface language; icon: skill column of skills.txt in lower
+                  // case, letters and digits only; row / column: SkillRow / SkillColumn of skilldesc.txt;
+                  // requiredLevel: reqlevel; requires: ids of reqskill1 to reqskill3; base: the points invested;
+                  // levels: the level with the active items of weapon set I, then II (d2r-core statistics::skills,
+                  // rules in business-rules.md); sources: their parts, a base line when base > 0, then each item
+                  // and set bonus, named in the item language, adding up to the level
+ItemSkillLine   { id, name, icon, levels: [number, number], sources: [SourceLine[], SourceLine[]] }
+                  // as SkillCell; levels 0 and sources [] for a weapon set that does not give the skill; icon empty
+                  // for a skill unknown to skills.txt
 QuestAct        { act: 1–5, quests: QuestLine[], waypoints: WaypointLine[] }
                   // quests: those of the act in save order (6, 3 in act IV); waypoints: those of the act in the bit
                   // order of the save (9, 3 in act IV)

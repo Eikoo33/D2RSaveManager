@@ -84,6 +84,7 @@ pub fn character(
         mercenary_stats: snapshot.mercenary_stats.get(&info.id).cloned(),
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
         quests: snapshot.quests.get(&info.id).cloned().unwrap_or_default(),
+        skills: snapshot.skills.get(&info.id).cloned().unwrap_or_default(),
     })
 }
 
@@ -239,6 +240,7 @@ mod tests {
         OccupiedCells, StashDetail,
     };
     use crate::models::sets_and_uniques::SetOwner;
+    use crate::models::skills::{SkillTree, SkillTrees};
     use crate::models::statistics::{
         CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
         StatValues,
@@ -375,6 +377,17 @@ mod tests {
         QuestAct::all(&[[0; 27]; 3], &[[false; 39]; 3], Language::En)
     }
 
+    /// The skill trees of a character, one tree without skills.
+    fn skills() -> SkillTrees {
+        SkillTrees {
+            trees: vec![SkillTree {
+                name: "Demonic".to_owned(),
+                skills: Vec::new(),
+            }],
+            item_skills: Vec::new(),
+        }
+    }
+
     fn cells(x: u16) -> OccupiedCells {
         OccupiedCells {
             code: "hp1".to_owned(),
@@ -410,6 +423,7 @@ mod tests {
             mercenary_stats: HashMap::from([("/Azula".to_owned(), mercenary_stats())]),
             mercenaries: HashMap::from([("/Azula".to_owned(), mercenary())]),
             quests: HashMap::from([("/Azula".to_owned(), quests())]),
+            skills: HashMap::from([("/Azula".to_owned(), skills())]),
             signatures: Vec::new(),
         }
     }
@@ -549,6 +563,7 @@ mod tests {
                 mercenary_stats: Some(mercenary_stats()),
                 mercenary: Some(mercenary()),
                 quests: quests(),
+                skills: skills(),
             }
         );
         let lydia = character(&library, "mULES", "lydia").expect("found");
@@ -567,6 +582,7 @@ mod tests {
             (None, CharacterStats::default(), None, None)
         );
         assert_eq!(lydia.quests, []);
+        assert_eq!(lydia.skills, SkillTrees::default());
         assert_eq!(character(&library, "Old", "Zed").expect("found").items, []);
     }
 

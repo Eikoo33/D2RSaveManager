@@ -97,6 +97,7 @@ mod tests {
     use d2r_app::models::saves::{
         CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
     };
+    use d2r_app::models::skills::SkillTrees;
     use d2r_app::models::statistics::CharacterStats;
     use d2r_app::scan::search_index::IndexedItem;
     use d2r_app::scan::snapshot::Snapshot;
@@ -234,6 +235,7 @@ mod tests {
             mercenary_stats: None,
             mercenary: None,
             quests: Vec::new(),
+            skills: SkillTrees::default(),
         };
         let expected = text(&CharacterDetailView::of(&detail, Language::Fr));
         let body = CharacterDetailBody {
