@@ -152,6 +152,20 @@ describe('résumé des compétences', () => {
     expect(rows(w, 'bonuses')).toEqual([['+1 to class skills', 'Harlequin Crest']])
   })
 
+  it("compétences d'un élément : le texte du jeu après la valeur, source en lien ; en français aussi", async () => {
+    const fire = (target: string) =>
+      summary({
+        ...SKILLS,
+        bonuses: [[bonus({ kind: 'elementSkills', value: 1, target, name: 'Magefist', itemId: 'gloves' })], []],
+      })
+    const w = fire('to Fire Skills')
+    expect(rows(w, 'bonuses')).toEqual([['+1 to Fire Skills', 'Magefist']])
+    await w.get('table.bonuses td button.link').trigger('click')
+    expect(w.emitted('pick')).toEqual([['gloves']])
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    expect(rows(fire('aux compétences de Feu'), 'bonuses')).toEqual([['+1 aux compétences de Feu', 'Magefist']])
+  })
+
   it('sans bonus des objets, le dit en une ligne', () => {
     const w = summary({ ...SKILLS, bonuses: [[], SET_I] })
     expect(w.find('table.bonuses').exists()).toBe(false)
