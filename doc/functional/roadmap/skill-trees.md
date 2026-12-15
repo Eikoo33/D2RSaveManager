@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/skill-trees`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-15): S1 done and merged; S2, S5 and S6 in progress.**
+**State (2026-12-15): S1 and S2 done and merged; S3, S5 and S6 in progress.**
 
 ## Goal
 
@@ -37,8 +37,8 @@ User's request (2026-12-15): a new tab of the character sheet with the skill tre
 | # | Scope | State |
 |---|---|---|
 | S1 | `d2r-save`: read the skills section (`if` marker, then as many bytes as the skill count of the header, 30 in every save seen; the first 30 kept, the rest skipped, missing ones 0): `Character.skills`; a file cut inside these bytes is a fatal `EndOfFile` | done (runner: `GATES OK`, 2153 tests) |
-| S2 | `d2r-core`: tree layout of a class from `skills.txt` / `skilldesc.txt` (page, row, column, prerequisites, required level, icon key) and the names of the skills and trees in a language | started |
-| S3 | `d2r-core`: skill levels of a character by weapon set, with their sources, and the skills from items outside the class | after S1, S2 |
+| S2 | `d2r-core`: tree layout of a class from `skills.txt` / `skilldesc.txt` (page, row, column, prerequisites, required level, icon key) and the names of the skills and trees in a language (`class_skill_ids`, `class_skill_tree`, `skill_name`, `tree_name`; tree titles from `SkillCategory<Cl><n>` of `skills.json`, page order deduced from their skills; 8 classes × 30 skills, Warlock included) | done (runner: `GATES OK`, 2154 tests) |
+| S3 | `d2r-core`: skill levels of a character by weapon set, with their sources, and the skills from items outside the class | started |
 | S4 | `d2r-app` / `d2r-http`: `CharacterDetail.skills`, golden files, `openapi.yaml`, `api.md`, `data-model.md` | after S3 |
 | S5 | front end: the ~210 skill icons from diablo2.io, `skillIcons.ts` | started |
 | S6 | front end: Skills tab (`SkillTreesPanel`): three trees, arrows, levels normal / blue, tooltip, skills from items, hidden for mules, i18n | started |
