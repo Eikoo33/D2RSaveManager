@@ -3,9 +3,9 @@ import { ref } from 'vue'
 import type { ItemRecord } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
-import { itemTypeIcon } from '../itemTypeIcons'
+import { recordIcon } from '../itemTypeIcons'
 import { isPicked } from '../selection'
-import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../itemDrag'
+import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startRecordDrag } from '../itemDrag'
 import BufferMark from './BufferMark.vue'
 
 /** emplacement de la poupée : position et taille en cases ; numéros du jeu (arme principale, puis secondaire) */
@@ -60,7 +60,7 @@ function dragOver(e: DragEvent) {
 }
 
 function dragStart(e: DragEvent, r: ItemRecord) {
-  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight, r.item.equipSlots)
+  startRecordDrag(e, r)
   emit('drag', r)
 }
 
@@ -97,7 +97,6 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
     n == null || n >= max ? '100%' : `calc((100% - ${(max - 1) * GAP}px) / ${max} * ${n} + ${(n - 1) * GAP}px)`
   return { width: size(r.item.invWidth, slot.w), height: size(r.item.invHeight, slot.h) }
 }
-const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.item)
 </script>
 
 <template>
@@ -127,9 +126,9 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
         @dragstart="dragStart($event, slotItem(slot)!)"
         @dragend="endItemDrag"
       >
-        <img v-if="icon(slotItem(slot)!).kind === 'image'" :src="(icon(slotItem(slot)!) as { src: string }).src" alt="" />
+        <img v-if="recordIcon(slotItem(slot)!).kind === 'image'" :src="(recordIcon(slotItem(slot)!) as { src: string }).src" alt="" />
         <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-          <path v-for="(d, i) in (icon(slotItem(slot)!) as { paths: string[] }).paths" :key="i" :d="d" />
+          <path v-for="(d, i) in (recordIcon(slotItem(slot)!) as { paths: string[] }).paths" :key="i" :d="d" />
         </svg>
         <BufferMark class="corner" :item-id="slotItem(slot)!.id" />
       </button>

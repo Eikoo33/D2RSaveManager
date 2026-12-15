@@ -4,6 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { api, type ItemRecord, type OccupiedCells, type StashInfo } from '../api'
 import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t } from '../i18n'
+import { normalizeSearchText } from '../searchText'
 import ItemTooltip from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
@@ -230,21 +231,15 @@ const tabs = computed(() => {
   return [...map.values()].sort((a, b) => tabOrder(a.key) - tabOrder(b.key))
 })
 
-const norm = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/\p{M}+/gu, '')
-    .toLowerCase()
-
 const groups = computed(() => {
-  const terms = norm(filter.value.trim()).split(/\s+/).filter(Boolean)
+  const terms = normalizeSearchText(filter.value.trim()).split(/\s+/).filter(Boolean)
   return tabs.value
     .filter((g) => !tab.value || g.key === tab.value)
     .map((g) => {
       const list = items.value.filter((r) => {
         if (r.location !== g.key) return false
         if (!terms.length) return true
-        const text = norm([r.item.name, r.item.baseName, ...r.item.properties].join(' '))
+        const text = normalizeSearchText([r.item.name, r.item.baseName, ...r.item.properties].join(' '))
         return terms.every((term) => text.includes(term))
       })
       const special = isSpecial(g.key)

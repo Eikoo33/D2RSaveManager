@@ -14,6 +14,7 @@ import {
 import { alertDialog } from '../dialogs'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import { t } from '../i18n'
+import { ownerLabel } from '../ownerLabel'
 import { isOwnSpot } from '../itemDrag'
 import { unservedCells } from '../hiddenItems'
 import { unpick } from '../selection'
@@ -97,8 +98,6 @@ const title = computed(() =>
     : t('itemMove.title', { n: props.items.length }),
 )
 
-const ownerLabel = (o: { name: string; folder: string; archived: boolean }) =>
-  o.archived ? t('itemMove.archivedOwner', { name: o.name, folder: o.folder }) : o.name
 /** propriétaire d'un objet choisi, nommé comme dans la liste des propriétaires */
 const itemOwner = (r: ItemRecord) => ownerLabel({ name: r.ownerName, folder: r.folder, archived: r.archived })
 
