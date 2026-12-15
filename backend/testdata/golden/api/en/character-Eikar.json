@@ -6260,7 +6260,93 @@
             ]
           }
         ],
-        "itemSkills": []
+        "itemSkills": [],
+        "bonuses": [
+          [
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Harlequin Crest",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Mara's Kaleidoscope",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Arachnid Mesh",
+              "pieces": null
+            },
+            {
+              "kind": "classSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Measured Wrath",
+              "pieces": null
+            },
+            {
+              "kind": "skill",
+              "value": 2,
+              "target": "Flame Wave",
+              "source": "item",
+              "name": "Measured Wrath",
+              "pieces": null
+            },
+            {
+              "kind": "skill",
+              "value": 2,
+              "target": "Ring of Fire",
+              "source": "item",
+              "name": "Measured Wrath",
+              "pieces": null
+            },
+            {
+              "kind": "skill",
+              "value": 1,
+              "target": "Summon Tainted",
+              "source": "item",
+              "name": "Measured Wrath",
+              "pieces": null
+            }
+          ],
+          [
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Harlequin Crest",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Mara's Kaleidoscope",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Arachnid Mesh",
+              "pieces": null
+            }
+          ]
+        ]
       }
     }
   }

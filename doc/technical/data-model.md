@@ -102,12 +102,23 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
                   // language; [] when its save could not be read (the quests and waypoints sections come before
                   // the items: a save read far enough to give a character always gives them)
                   // skills: its skill trees and the skills its items give outside its class; { trees: [],
-                  // itemSkills: [] } when its save could not be read (a file cut in the skills section is
+                  // itemSkills: [], bonuses: [[], []] } when its save could not be read (a file cut in the skills section is
                   // unreadable as a whole); for a class unknown to the game, three trees named "?" without skills
-SkillTrees      { trees: SkillTree[3], itemSkills: ItemSkillLine[] }
+SkillTrees      { trees: SkillTree[3], itemSkills: ItemSkillLine[], bonuses: [SkillBonus[], SkillBonus[]] }
                   // trees: those of its class in the game's order (SkillPage 1 to 3 of skilldesc.txt);
                   // itemSkills: the skills of its items (item_nonclassskill) that are not skills of its class, of a
-                  // level above 0 with weapon set I or II, sorted by id
+                  // level above 0 with weapon set I or II, sorted by id;
+                  // bonuses: the skill bonuses of the active items with weapon set I, then II (the summary of the
+                  // Skills tab), sorted by kind (enum order), value descending, source name, then target
+SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill', value: number,
+                  target: string | null, source: 'item' | 'ownSetBonus' | 'setBonus', name: string,
+                  pieces: number | null }
+                  // kind: item_allskills, item_addclassskills of its class, item_addskill_tab of its class,
+                  // item_singleskill of a skill of its class, item_nonclassskill (rules in business-rules.md);
+                  // value: the levels it adds, the stats of a same source and kind summed, never 0; target: the
+                  // tree (tree) or skill (skill, otherSkill) name in the item language, null otherwise;
+                  // source, name, pieces: its source as in SourceLine (kind, item or set name in the item
+                  // language, active pieces of a whole set)
 SkillTree       { name: string, skills: SkillCell[] }
                   // name: SkillCategory<class><n> of skills.json, in the item language; skills: in save order (by id)
 SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requires: number[], base,

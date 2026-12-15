@@ -3754,7 +3754,11 @@
             ]
           }
         ],
-        "itemSkills": []
+        "itemSkills": [],
+        "bonuses": [
+          [],
+          []
+        ]
       }
     }
   }

@@ -6260,7 +6260,93 @@
             ]
           }
         ],
-        "itemSkills": []
+        "itemSkills": [],
+        "bonuses": [
+          [
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Cimier arlequin",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Kaléidoscope de Mara",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Maillon de l’araignée",
+              "pieces": null
+            },
+            {
+              "kind": "classSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Colère mesurée",
+              "pieces": null
+            },
+            {
+              "kind": "skill",
+              "value": 2,
+              "target": "Cercle de feu",
+              "source": "item",
+              "name": "Colère mesurée",
+              "pieces": null
+            },
+            {
+              "kind": "skill",
+              "value": 2,
+              "target": "Vague de flammes",
+              "source": "item",
+              "name": "Colère mesurée",
+              "pieces": null
+            },
+            {
+              "kind": "skill",
+              "value": 1,
+              "target": "Invocation de corrompu",
+              "source": "item",
+              "name": "Colère mesurée",
+              "pieces": null
+            }
+          ],
+          [
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Cimier arlequin",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Kaléidoscope de Mara",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Maillon de l’araignée",
+              "pieces": null
+            }
+          ]
+        ]
       }
     }
   }

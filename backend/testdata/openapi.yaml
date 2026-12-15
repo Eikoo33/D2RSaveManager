@@ -1482,7 +1482,7 @@ components:
       description: 'the skills of a character: the three trees of its class, then the skills its items give outside its class'
       type: object
       additionalProperties: false
-      required: [trees, itemSkills]
+      required: [trees, itemSkills, bonuses]
       properties:
         trees:
           description: 'the trees of its class in the order of the game (SkillPage 1 to 3 of skilldesc.txt): exactly three, none when its save could not be read; for a class unknown to the game, three trees named ? without skills'
@@ -1492,6 +1492,37 @@ components:
           description: 'the skills its items give (item_nonclassskill) that are not skills of its class, of a level above 0 with one of the weapon sets, sorted by id'
           type: array
           items: { $ref: '#/components/schemas/ItemSkillLine' }
+        bonuses:
+          description: 'the skill bonuses of its active items with the weapon set I, then II (exactly two lists, empty when its save could not be read), sorted by kind (in the order of its enum), then by value from the highest, then by source name, then by target'
+          type: array
+          minItems: 2
+          items:
+            type: array
+            items: { $ref: '#/components/schemas/SkillBonus' }
+    SkillBonus:
+      description: 'a skill bonus an active item, its own set bonuses or a whole set give to a character, only those that count for its class; one line per source, kind and target, the stats of a same source summed, never 0'
+      type: object
+      additionalProperties: false
+      required: [kind, value, target, source, name, pieces]
+      properties:
+        kind:
+          description: 'allSkills: +N to all skills (item_allskills); classSkills: +N to the skills of its class (item_addclassskills of its class); tree: +N to a tree of its class (item_addskill_tab); skill: +N to a skill of its class (item_singleskill); otherSkill: +N to a skill of any class (item_nonclassskill, oskill)'
+          type: string
+          enum: [allSkills, classSkills, tree, skill, otherSkill]
+        value: { type: integer, format: int64, description: 'the levels it adds, never 0' }
+        target:
+          description: 'name of the tree (tree) or of the skill (skill, otherSkill) in the item language, ? if unknown; null otherwise'
+          type: [string, 'null']
+        source:
+          description: 'the kind of its source, as SourceLine.kind'
+          type: string
+          enum: [item, ownSetBonus, setBonus]
+        name: { type: string, description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language, as SourceLine.name' }
+        pieces:
+          description: 'setBonus only: number of active pieces of the set; null otherwise'
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
     SkillTree:
       description: 'a skill tree of a class, a grid of 6 rows and 3 columns'
       type: object
