@@ -266,7 +266,21 @@ describe('compétences des objets', () => {
   })
 
   it('en français', () => {
-    store.status = { language: 'fr' } as Status
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     expect(list(panel(WITH_ITEMS)).get('.panel-title').text()).toBe('Compétences des objets')
+  })
+
+  it('ses textes suivent la langue des objets, le choix du jeu d’armes celle de l’interface', async () => {
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, value: 1 }
+    const ball = { ...FIRE_BALL, sources: [[base(20), tal], []] as [SourceLine[], SourceLine[]] }
+    const fire = { name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, ball, METEOR] }
+    const w = panel({ trees: [fire, ...SKILLS.trees.slice(1)], itemSkills: [{ ...TELEPORT, sources: [[tal], []] }] })
+    expect(list(w).get('.panel-title').text()).toBe('Skills from items')
+    expect(w.get('.swap button').attributes('title')).toBe("Jeu d'armes I")
+    await list(w).get('.level').trigger('mouseenter')
+    expect(list(w).text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
+    await skill(w, 'Fire Ball').get('.level').trigger('mouseenter')
+    expect(skill(w, 'Fire Ball').text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
   })
 })

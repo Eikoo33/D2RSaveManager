@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { DamageLine, DamageSourceLine, SourceLine } from '../api'
-import { formatNumber, t } from '../i18n'
+import { formatNumber, t, tItem } from '../i18n'
 
 /**
  * Infobulle du détail d'une valeur avec objets : une ligne par source, dans l'ordre reçu (libellé puis part signée ;
@@ -9,6 +9,7 @@ import { formatNumber, t } from '../i18n'
  * objets. Pour des dégâts, deux colonnes de parts, le minimum et le maximum, sous leur en-tête ; avec `damage`, une
  * section par type : son titre (nom, avec la durée du poison, puis minimum et maximum dans leurs colonnes, dans la
  * couleur du type), les sources du seul physique (classe `sub` : libellé en retrait, estompé), puis le total de tous.
+ * Ses libellés sont dans la langue de l'interface, ou dans celle des objets avec `itemTexts` (onglet Compétences).
  */
 const props = withDefaults(
   defineProps<{
@@ -21,9 +22,14 @@ const props = withDefaults(
     percent?: boolean
     /** défense ou dégâts : la ligne `percent` est la défense ou les dégâts améliorés, pas un pourcentage du maximum */
     enhanced?: 'defense' | 'damage'
+    /** libellés dans la langue des objets (`tItem`) au lieu de celle de l'interface */
+    itemTexts?: boolean
   }>(),
   { lines: () => [] },
 )
+
+/** texte d'un libellé, dans la langue choisie par `itemTexts` */
+const tr: typeof t = (key, params) => (props.itemTexts ? tItem : t)(key, params)
 
 /** section d'un type de dégâts : son titre ; seul le physique détaille ses sources */
 const section = (d: DamageLine) => ({ head: d, lines: d.kind === 'physical' ? d.sources : [] })
@@ -32,16 +38,16 @@ const sections = computed(() => props.damage?.map(section) ?? [{ head: null, lin
 /** titre d'un type de dégâts : son nom, avec la durée du poison */
 const heading = (d: DamageLine) =>
   d.seconds === null
-    ? t(`stats.damage.${d.kind}`)
-    : t('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
+    ? tr(`stats.damage.${d.kind}`)
+    : tr('stats.damage.poisonLength', { seconds: formatNumber(d.seconds) })
 
 /** deux colonnes de parts (minimum, maximum) pour des dégâts */
 const ranged = computed(() => typeof props.total !== 'number')
-const show = (n: number) => (props.percent ? t('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
+const show = (n: number) => (props.percent ? tr('stats.percent', { n: formatNumber(n) }) : formatNumber(n))
 const label = (l: SourceLine | DamageSourceLine) =>
   l.kind === 'percent' && props.enhanced
-    ? t(`stats.source.enhanced.${props.enhanced}`)
-    : t(`stats.source.${l.kind}`, { name: l.name, pieces: l.pieces })
+    ? tr(`stats.source.enhanced.${props.enhanced}`)
+    : tr(`stats.source.${l.kind}`, { name: l.name, pieces: l.pieces })
 /** parts d'une ligne : sa valeur, ou son minimum et son maximum */
 const parts = (l: SourceLine | DamageSourceLine) => ('value' in l ? [l.value] : [l.min, l.max])
 const totals = computed(() => (typeof props.total === 'number' ? [props.total] : [props.total.min, props.total.max]))
@@ -57,8 +63,8 @@ const set = (l: SourceLine | DamageSourceLine) => ({ 'q-set': l.kind === 'ownSet
       <thead v-if="ranged">
         <tr>
           <th />
-          <th>{{ t('stats.source.min') }}</th>
-          <th>{{ t('stats.source.max') }}</th>
+          <th>{{ tr('stats.source.min') }}</th>
+          <th>{{ tr('stats.source.max') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -75,7 +81,7 @@ const set = (l: SourceLine | DamageSourceLine) => ({ 'q-set': l.kind === 'ownSet
           </tr>
         </template>
         <tr class="total">
-          <th>{{ t('stats.source.total') }}</th>
+          <th>{{ tr('stats.source.total') }}</th>
           <td v-for="(n, j) in totals" :key="j">{{ show(n) }}</td>
         </tr>
       </tbody>

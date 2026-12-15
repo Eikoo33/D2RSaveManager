@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { ItemSkillLine, SkillCell, SkillTree } from '../api'
-import { t } from '../i18n'
+import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
 import StatSources from './StatSources.vue'
 
@@ -9,7 +9,8 @@ import StatSources from './StatSources.vue'
  * colonne de droite de l'onglet Compétences : le détail de la compétence choisie, son arbre (ou « donnée par les
  * objets », `tree` nul), puis, pour une compétence d'arbre, son niveau requis, ses prérequis et ses points investis,
  * enfin son niveau avec chaque jeu d'armes, celui affiché distingué, et la composition de ce niveau (`StatSources`,
- * comme l'infobulle de l'arbre, ici dans la colonne)
+ * comme l'infobulle de l'arbre, ici dans la colonne). Ses textes suivent la langue des objets (`tItem`), sauf
+ * « Fermer », de l'interface.
  */
 const props = defineProps<{ skill: SkillCell | ItemSkillLine; tree: SkillTree | null; weaponSet: number }>()
 /** retour à la fiche de l'objet */
@@ -26,9 +27,9 @@ const treeRows = computed(() => {
   if (!('base' in s)) return []
   const names = s.requires.map((id) => props.tree!.skills.find((c) => c.id === id)!.name)
   return [
-    { label: t('skills.detail.requiredLevel'), value: String(s.requiredLevel) },
-    ...(names.length ? [{ label: t('skills.detail.requires'), value: names.join(', ') }] : []),
-    { label: t('skills.detail.base'), value: String(s.base) },
+    { label: tItem('skills.detail.requiredLevel'), value: String(s.requiredLevel) },
+    ...(names.length ? [{ label: tItem('skills.detail.requires'), value: names.join(', ') }] : []),
+    { label: tItem('skills.detail.base'), value: String(s.base) },
   ]
 })
 </script>
@@ -47,7 +48,7 @@ const treeRows = computed(() => {
       <span v-else class="skill-icon no-image">{{ skill.name }}</span>
       <div>
         <h4>{{ skill.name }}</h4>
-        <div class="origin muted">{{ tree ? tree.name : t('skills.detail.fromItems') }}</div>
+        <div class="origin muted">{{ tree ? tree.name : tItem('skills.detail.fromItems') }}</div>
       </div>
     </div>
     <table class="facts">
@@ -56,13 +57,13 @@ const treeRows = computed(() => {
         <td>{{ r.value }}</td>
       </tr>
       <tr v-for="(n, i) in skill.levels" :key="i" class="level" :class="{ shown: i === weaponSet }">
-        <th>{{ t('skills.detail.level', { set: SETS[i] }) }}</th>
+        <th>{{ tItem('skills.detail.level', { set: SETS[i] }) }}</th>
         <td>{{ n }}</td>
       </tr>
     </table>
     <div v-if="level" class="composition">
-      <h5>{{ t('skills.detail.composition', { set: SETS[weaponSet] }) }}</h5>
-      <StatSources :lines="skill.sources[weaponSet]" :total="level" />
+      <h5>{{ tItem('skills.detail.composition', { set: SETS[weaponSet] }) }}</h5>
+      <StatSources :lines="skill.sources[weaponSet]" :total="level" item-texts />
     </div>
   </section>
 </template>

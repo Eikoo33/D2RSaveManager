@@ -123,7 +123,7 @@ describe('détail d’une compétence', () => {
   })
 
   it('en français', () => {
-    store.status = { language: 'fr' } as Status
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
     const w = details()
     expect(w.get('button.close').text()).toBe('Fermer')
     expect(rows(w).map((r) => r[0])).toEqual([
@@ -135,5 +135,21 @@ describe('détail d’une compétence', () => {
     ])
     expect(w.get('.composition h5').text()).toBe("Composition du niveau, jeu d'armes I")
     expect(details(TELEPORT, null).get('.origin').text()).toBe('Donnée par les objets')
+  })
+  it('ses textes suivent la langue des objets, « Fermer » celle de l’interface', () => {
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, value: 1 }
+    const w = details({ ...FIRE_BALL, sources: [[base(20), tal], []] })
+    expect(w.get('button.close').text()).toBe('Fermer')
+    expect(rows(w).map((r) => r[0])).toEqual([
+      'Required level',
+      'Prerequisites',
+      'Points invested',
+      'Level, weapon set I',
+      'Level, weapon set II',
+    ])
+    expect(w.get('.composition h5').text()).toBe('Level composition, weapon set I')
+    expect(w.get('.composition').text()).toContain('Tal Rasha’s Wrappings (3 pieces)')
+    expect(details(TELEPORT, null).get('.origin').text()).toBe('Given by items')
   })
 })

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { ItemSkillLine, SkillCell, SkillTree, SkillTrees } from '../api'
-import { t } from '../i18n'
+import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
 import StatSources from './StatSources.vue'
 
@@ -10,8 +10,10 @@ import StatSources from './StatSources.vue'
  * étroit), chacun dans sa grille de 6 lignes × 3 colonnes comme dans le jeu, une flèche de chaque prérequis vers la
  * compétence ; sous chaque compétence son niveau pour le jeu d'armes affiché (rien à 0, en bleu quand les objets le
  * montent), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, les
- * compétences données par les objets hors de la classe. L'icône d'une compétence (avec son nom dans la liste des
- * objets) est un bouton : il la choisit, détaillée dans la colonne de droite de la fiche (`SkillDetails`).
+ * compétences données par les objets hors de la classe. Les textes de l'onglet suivent la langue des objets (`tItem`,
+ * compositions comprises), sauf le choix du jeu d'armes, de l'interface. L'icône d'une compétence (avec son nom
+ * dans la liste des objets) est un bouton : il la choisit, détaillée dans la colonne de droite de la fiche
+ * (`SkillDetails`).
  */
 const props = defineProps<{ skills: SkillTrees; selectedId?: number | null }>()
 /** compétence choisie ; null quand on choisit de nouveau celle qui l'est déjà */
@@ -135,14 +137,19 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
               @blur="hide"
             >
               {{ level(s) }}
-              <StatSources v-if="shown === `${k}-${s.id}`" :lines="s.sources[weaponSet]" :total="level(s)" />
+              <StatSources
+                v-if="shown === `${k}-${s.id}`"
+                :lines="s.sources[weaponSet]"
+                :total="level(s)"
+                item-texts
+              />
             </span>
           </div>
         </div>
       </section>
     </div>
     <section v-if="skills.itemSkills.length" class="item-skills panel">
-      <h4 class="panel-title">{{ t('skills.fromItems') }}</h4>
+      <h4 class="panel-title">{{ tItem('skills.fromItems') }}</h4>
       <div v-for="s in skills.itemSkills" :key="s.id" class="item-skill" :class="{ selected: s.id === selectedId }">
         <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
           <img
@@ -166,7 +173,12 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
           @blur="hide"
         >
           {{ level(s) }}
-          <StatSources v-if="shown === `item-${s.id}`" :lines="s.sources[weaponSet]" :total="level(s)" />
+          <StatSources
+            v-if="shown === `item-${s.id}`"
+            :lines="s.sources[weaponSet]"
+            :total="level(s)"
+            item-texts
+          />
         </span>
       </div>
     </section>
