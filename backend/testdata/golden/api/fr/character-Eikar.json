@@ -3975,7 +3975,842 @@
         "experience": 110609912,
         "levelExperience": 109124600,
         "nextLevelExperience": 112632000
-      }
+      },
+      "quests": [
+        {
+          "act": 1,
+          "quests": [
+            {
+              "id": "a1q1",
+              "name": "Le repaire du Mal",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q2",
+              "name": "Le cimetière des Sœurs",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "started",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q3",
+              "name": "Outils du métier",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": "imbue"
+                },
+                {
+                  "state": "done",
+                  "reward": "imbue"
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q4",
+              "name": "À la recherche de Cain",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q5",
+              "name": "La Tour oubliée",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q6",
+              "name": "Le carnage des Sœurs",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Le Camp des Rogues",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Plaines gelées",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Champ de pierres",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Bois obscur",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Marais sombre",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Cloître extérieur",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Prison niv. 1",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Le Cloître intérieur",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Catacombes niv. 2",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 2,
+          "quests": [
+            {
+              "id": "a2q1",
+              "name": "Le Repaire de Radament",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q2",
+              "name": "Le Bâton horadrique",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q3",
+              "name": "Soleil maudit",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q4",
+              "name": "Le Sanctuaire des Arcanes",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q5",
+              "name": "L’Invocateur",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q6",
+              "name": "Les Sept Tombeaux",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Lut Gholein",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Égouts niv. 2",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Collines arides",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Couloirs des morts niv. 2",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "L’Oasis lointaine",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Ville oubliée",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Les Caves du Palais niv. 1",
+              "active": [
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "name": "Le Sanctuaire des Arcanes",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Canyon des Mages",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 3,
+          "quests": [
+            {
+              "id": "a3q1",
+              "name": "Livre de Lam Esen",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q2",
+              "name": "La Volonté de Khalim",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q3",
+              "name": "Anciennes croyances",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q4",
+              "name": "L’Oiseau de Feu",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q5",
+              "name": "Le Temple noirci",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q6",
+              "name": "Le Gardien",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Les Quais de Kurast",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Forêt de l’Araignée",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Grand marais",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "La Jungle de l’Écorcheur",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Kurast - La ville basse",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Bazar de Kurast",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Kurast - La ville haute",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Travincal",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Prison de la Haine niv. 2",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 4,
+          "quests": [
+            {
+              "id": "a4q1",
+              "name": "L’ange déchu",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a4q2",
+              "name": "Fin de la terreur",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a4q3",
+              "name": "La forge des Enfers",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "La forteresse de Pandémonium",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Ville des damnés",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Rivière de feu",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 5,
+          "quests": [
+            {
+              "id": "a5q1",
+              "name": "Le siège d’Harrogath",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q2",
+              "name": "Sauvetage au mont Arreat",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q3",
+              "name": "Prison de glace",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q4",
+              "name": "Le traître d’Harrogath",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": "personalize"
+                },
+                {
+                  "state": "done",
+                  "reward": "personalize"
+                }
+              ]
+            },
+            {
+              "id": "a5q5",
+              "name": "Rite de passage",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q6",
+              "name": "Crépuscule de la Destruction",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Harrogath",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Les Hautes-Glaces",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Le Mont Arreat",
+              "active": [
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "name": "Le Passage Cristallin",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Les Corridors de la Souffrance",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "La Piste des Glaces",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "La Toundra Glacée",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Le Chemin des Anciens",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Donjon de la Pierre-Monde niv. 2",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            }
+          ]
+        }
+      ]
     }
   }
 }

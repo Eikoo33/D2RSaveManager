@@ -9,6 +9,7 @@ use d2r_core::save_files::{base_name, extension};
 use d2r_core::translations::text;
 
 use crate::models::items::ItemRecord;
+use crate::models::quests::QuestAct;
 use crate::models::saves::{
     CarryConflict, CharacterExperience, CharacterInfo, FolderInfo, MercenaryInfo, OccupiedCells,
     StashInfo,
@@ -68,6 +69,8 @@ pub struct Snapshot {
     /// The mercenary of each character that has a known one, by the identifier of the
     /// character.
     pub mercenaries: HashMap<String, MercenaryInfo>,
+    /// Quests and waypoints of each character, by its identifier.
+    pub quests: HashMap<String, Vec<QuestAct>>,
     /// Signature of each character and shared stash, in the order of the walk.
     pub signatures: Vec<Signature>,
 }
@@ -127,6 +130,7 @@ pub fn scan_saves(
             stats: HashMap::new(),
             mercenary_stats: HashMap::new(),
             mercenaries: HashMap::new(),
+            quests: HashMap::new(),
             signatures: Vec::new(),
         },
     };
@@ -283,6 +287,9 @@ impl Walk<'_> {
                 .mercenaries
                 .insert(detail.character.id.clone(), mercenary);
         }
+        snapshot
+            .quests
+            .insert(detail.character.id.clone(), detail.quests);
         snapshot.characters.push(detail.character);
     }
 
@@ -531,6 +538,7 @@ mod tests {
                 stats: HashMap::new(),
                 mercenary_stats: HashMap::new(),
                 mercenaries: HashMap::new(),
+                quests: HashMap::new(),
                 signatures: Vec::new(),
             }
         );
@@ -739,6 +747,11 @@ mod tests {
                 "Archive/Eikar".to_owned(),
                 eikar.mercenary.expect("a known mercenary")
             )])
+        );
+        assert_ne!(eikar.quests, []);
+        assert_eq!(
+            snapshot.quests,
+            HashMap::from([("Archive/Eikar".to_owned(), eikar.quests)])
         );
         assert_eq!(
             (snapshot.characters, snapshot.stashes),

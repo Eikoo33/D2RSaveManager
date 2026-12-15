@@ -190,6 +190,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         stats: Default::default(),
         mercenary_stats: Default::default(),
         mercenaries: Default::default(),
+        quests: Default::default(),
         signatures: Vec::new(),
     }
 }

@@ -4,7 +4,7 @@
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo`), `quests.rs` (`QuestAct`, `QuestLine`, `WaypointLine`; `QuestStatus` is `d2r_core::quest_status::QuestStatus`), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
 - the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
@@ -78,7 +78,7 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
                   // NO_CUBE refusal of the item move (d2r-core placement::occupancy::has_cube); false for an unreadable file
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[],
                   inventoryCarryConflicts: CarryConflict[], experience: CharacterExperience | null, stats: CharacterStats,
-                  mercenaryStats: MercenaryStats | null, mercenary: MercenaryInfo | null }
+                  mercenaryStats: MercenaryStats | null, mercenary: MercenaryInfo | null, quests: QuestAct[] }
                   // hiddenItems: the hidden items (miscellaneous items while showMiscItems is false) of the
                   // inventory, personal stash, cube and equipment (not those of the belt, the cursor or stored
                   // elsewhere), as full records (id, contentHash, location, x / y, item in the item language), for
@@ -97,6 +97,20 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
                   // (hireling.txt) and experience
                   // mercenary: identity of its mercenary (mercenary information, EF-PERS-10), null without a mercenary
                   // or with a type unknown to hireling.txt
+                  // quests: its quests and waypoints, the five acts in order (RG-QUE-01), names in the interface
+                  // language; [] when its save could not be read (the quests and waypoints sections come before
+                  // the items: a save read far enough to give a character always gives them)
+QuestAct        { act: 1–5, quests: QuestLine[], waypoints: WaypointLine[] }
+                  // quests: those of the act in save order (6, 3 in act IV); waypoints: those of the act in the bit
+                  // order of the save (9, 3 in act IV)
+QuestLine       { id: string, name: string, difficulties: QuestStatus[3] }
+                  // id: stable key a<act>q<n> (a1q1 … a5q6, save order); name: quests.json title (qstsa<act>q<n>);
+                  // difficulties: Normal, Nightmare, Hell
+QuestStatus     { state: 'done' | 'started' | 'notStarted', reward: 'pending' | 'imbue' | 'socket' | 'personalize' | 'scroll' | null }
+                  // state and reward not collected yet of a quest in a difficulty, from its saved word (RG-QUE-01;
+                  // d2r-core quest_status; bits in business-rules.md, "Quests and waypoints")
+WaypointLine    { name: string, active: boolean[3] }
+                  // name: area name (levels.json); active: in Normal, Nightmare, Hell
 CharacterExperience { experience, levelExperience, nextLevelExperience: number | null }
                   // experience: the experience of the save; levelExperience: the experience that reaches its level
                   // (CharacterInfo.level); nextLevelExperience: the one that reaches the next level, null at level 99

@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use d2r_save::bit_reader::BitReader;
-use d2r_save::character::{Character, read_d2s};
+use d2r_save::character::{Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
 use d2r_save::codec_tables::CodecTables;
 use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
@@ -112,6 +112,32 @@ fn reads_anya_s_scrolls_of_the_reference_characters() {
         ("TotoI.d2s", [false; 3]),
     ] {
         assert_eq!(read(file).anya_scrolls, anya_scrolls, "{file}");
+    }
+}
+
+#[test]
+fn reads_the_quests_and_waypoints_of_the_reference_characters() {
+    let eikar = read("Eikar.d2s");
+    // Normal: Sisters' Burial Grounds, Tools of the Trade; Nightmare: Sisters' Burial Grounds
+    assert_eq!(
+        (eikar.quests[0][1], eikar.quests[0][2], eikar.quests[1][1]),
+        (0x101D, 0x804A, 0x000C)
+    );
+    // Hell waypoint bytes `ff ff ff ff 7f`: the 39 waypoints
+    assert_eq!(read("Ilda.d2s").waypoints[2], [true; WAYPOINT_COUNT]);
+    // the mules never left the Rogue Encampment
+    let mut encampment_only = [false; WAYPOINT_COUNT];
+    encampment_only[0] = true;
+    for file in [
+        "Mule-OneHand.d2s",
+        "MuleItemIII.d2s",
+        "MuleItemV.d2s",
+        "MuleItemVI.d2s",
+        "TotoI.d2s",
+    ] {
+        let mule = read(file);
+        assert_eq!(mule.quests, [[0; QUEST_COUNT]; 3], "{file}");
+        assert_eq!(mule.waypoints, [encampment_only; 3], "{file}");
     }
 }
 

@@ -26,13 +26,31 @@ const QUESTS_MARKER: u32 = 0x216F_6F57;
 const QUESTS_HEADER_SIZE: usize = 6;
 /// Bytes of the quest data of a difficulty (Normal, Nightmare, Hell, in this order).
 const QUESTS_PER_DIFFICULTY: usize = 96;
-/// Offset of the "Prison of Ice" quest word (Anya, act 5 quest 3) in the quest data of a
-/// difficulty.
-const PRISON_OF_ICE_OFFSET: usize = 74;
+/// Index of the "Prison of Ice" quest (Anya, act V quest 3) among the quests of a difficulty.
+const PRISON_OF_ICE: usize = 23;
 /// Bit of the "Prison of Ice" quest word set once the scroll of resistance is read.
 const SCROLL_OF_RESISTANCE_READ: u16 = 1 << 7;
+/// Number of quests of a difficulty (six per act, three in act IV).
+pub const QUEST_COUNT: usize = 27;
+/// Byte offsets of the quest words (little-endian, 16 bits) in the quest data of a
+/// difficulty, in the order of the game: act I 1 to 6, act II 1 to 6, act III 1 to 6,
+/// act IV 1 to 3, act V 1 to 6 (source: dschu012/d2s, `src/d2/versions/default_header.ts`).
+const QUEST_OFFSETS: [usize; QUEST_COUNT] = [
+    2, 4, 6, 8, 10, 12, 18, 20, 22, 24, 26, 28, 34, 36, 38, 40, 42, 44, 50, 52, 54, 70, 72, 74, 76,
+    78, 80,
+];
 /// Marker of the waypoints section, `WS`.
 const WAYPOINTS_MARKER: u32 = 0x5357;
+/// Bytes of the waypoints section after its marker and before the waypoint data.
+const WAYPOINTS_HEADER_SIZE: usize = 6;
+/// Bytes of the waypoint data of a difficulty (Normal, Nightmare, Hell, in this order).
+const WAYPOINTS_PER_DIFFICULTY: usize = 24;
+/// Bytes of the waypoint data of a difficulty before its waypoint field.
+const WAYPOINT_FIELD_OFFSET: usize = 2;
+/// Number of waypoints of a difficulty: bits of the waypoint field, least significant bit
+/// of its first byte first, from the Rogue Encampment (0) to the Worldstone Keep Level 2 (38)
+/// (source: dschu012/d2s, `src/d2/versions/default_header.ts`).
+pub const WAYPOINT_COUNT: usize = 39;
 /// Marker of the NPCs section.
 const NPCS_MARKER: u32 = 0x7701;
 /// Marker of the stats section, `gf`.
@@ -75,7 +93,7 @@ const STAT_STASH_GOLD: u32 = 15;
 const FIXED_POINT_FRACTION_BITS: u32 = 8;
 
 /// Character read from a `.d2s` file.
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Character {
     /// Save format version.
     pub version: u32,
@@ -138,6 +156,12 @@ pub struct Character {
     /// Anya's scroll of resistance read, in Normal, Nightmare and Hell (quest "Prison of
     /// Ice", act 5).
     pub anya_scrolls: [bool; 3],
+    /// Quest words, by difficulty (Normal, Nightmare, Hell) then quest, in the order of the
+    /// game: act I quests 1 to 6, act II 1 to 6, act III 1 to 6, act IV 1 to 3, act V 1 to 6.
+    pub quests: [[u16; QUEST_COUNT]; 3],
+    /// Active waypoints, by difficulty (Normal, Nightmare, Hell) then waypoint, from the
+    /// Rogue Encampment (0) to the Worldstone Keep Level 2 (38).
+    pub waypoints: [[bool; WAYPOINT_COUNT]; 3],
     /// Items of the character.
     pub items: Vec<Item>,
     /// Where the item list of the character lies; none if it could not be read entirely.
@@ -153,6 +177,52 @@ pub struct Character {
     pub golem_items: Vec<Item>,
     /// Error that stopped the reading of the items; the items read before it are kept.
     pub item_error: Option<ReadError>,
+}
+
+/// Empty character: every field zero, false, empty or absent (written by hand, the standard
+/// library giving no default to an array of more than 32 elements, such as the waypoints).
+impl Default for Character {
+    fn default() -> Character {
+        Character {
+            version: Default::default(),
+            name: Default::default(),
+            class_id: Default::default(),
+            level: Default::default(),
+            hardcore: Default::default(),
+            dead: Default::default(),
+            expansion: Default::default(),
+            ladder: Default::default(),
+            game_version: Default::default(),
+            last_save_time: Default::default(),
+            strength: Default::default(),
+            dexterity: Default::default(),
+            energy: Default::default(),
+            vitality: Default::default(),
+            unused_stat_points: Default::default(),
+            unused_skill_points: Default::default(),
+            max_life: Default::default(),
+            max_mana: Default::default(),
+            max_stamina: Default::default(),
+            experience: Default::default(),
+            gold: Default::default(),
+            stash_gold: Default::default(),
+            has_mercenary: Default::default(),
+            mercenary_type: Default::default(),
+            mercenary_experience: Default::default(),
+            mercenary_name: Default::default(),
+            mercenary_dead: Default::default(),
+            anya_scrolls: Default::default(),
+            quests: Default::default(),
+            waypoints: [[false; WAYPOINT_COUNT]; 3],
+            items: Default::default(),
+            item_list: Default::default(),
+            corpse_items: Default::default(),
+            merc_items: Default::default(),
+            merc_item_list: Default::default(),
+            golem_items: Default::default(),
+            item_error: Default::default(),
+        }
+    }
 }
 
 /// Reads a `.d2s` file, with the codec tables of its version.
@@ -176,7 +246,8 @@ pub fn read_d2s(bytes: &[u8]) -> Result<Character, ReadError> {
     };
     let skill_count = read_character_section(&mut reader, &mut character, version)?;
     read_quests(&mut reader, &mut character)?;
-    skip_waypoints_npcs(&mut reader)?;
+    read_waypoints(&mut reader, &mut character)?;
+    skip_npcs(&mut reader)?;
     read_stats(&mut reader, &mut character, tables)?;
     expect_marker(&mut reader, 16, SKILLS_MARKER, Section::Skills)?;
     reader.skip_bytes(skill_count);
@@ -310,23 +381,40 @@ fn read_character_section(
     Ok(usize::from(skill_count))
 }
 
-/// Quests section (`Woo!`): keeps, for each difficulty, whether Anya's scroll of resistance
-/// was read.
+/// Quests section (`Woo!`): keeps the quest words of each difficulty, and whether Anya's
+/// scroll of resistance was read.
 fn read_quests(reader: &mut BitReader<'_>, character: &mut Character) -> Result<(), ReadError> {
     expect_marker(reader, 32, QUESTS_MARKER, Section::Quests)?;
     reader.skip_bytes(QUESTS_HEADER_SIZE);
-    for scroll_read in &mut character.anya_scrolls {
-        reader.skip_bytes(PRISON_OF_ICE_OFFSET);
-        *scroll_read = reader.read_u16()? & SCROLL_OF_RESISTANCE_READ != 0;
-        reader.skip_bytes(QUESTS_PER_DIFFICULTY - PRISON_OF_ICE_OFFSET - 2);
+    for (words, scroll_read) in character.quests.iter_mut().zip(&mut character.anya_scrolls) {
+        let start = reader.byte_position();
+        for (word, offset) in words.iter_mut().zip(QUEST_OFFSETS) {
+            reader.set_byte_position(start + offset);
+            *word = reader.read_u16()?;
+        }
+        reader.set_byte_position(start + QUESTS_PER_DIFFICULTY);
+        *scroll_read = words[PRISON_OF_ICE] & SCROLL_OF_RESISTANCE_READ != 0;
     }
     Ok(())
 }
 
-/// Skips the waypoints and NPCs sections, after checking their markers.
-fn skip_waypoints_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadError> {
+/// Waypoints section (`WS`): keeps the active waypoints of each difficulty.
+fn read_waypoints(reader: &mut BitReader<'_>, character: &mut Character) -> Result<(), ReadError> {
     expect_marker(reader, 16, WAYPOINTS_MARKER, Section::Waypoints)?;
-    reader.skip_bytes(80 - 2);
+    reader.skip_bytes(WAYPOINTS_HEADER_SIZE);
+    for waypoints in &mut character.waypoints {
+        let start = reader.byte_position();
+        reader.skip_bytes(WAYPOINT_FIELD_OFFSET);
+        for active in waypoints {
+            *active = reader.read_bool()?;
+        }
+        reader.set_byte_position(start + WAYPOINTS_PER_DIFFICULTY);
+    }
+    Ok(())
+}
+
+/// Skips the NPCs section, after checking its marker.
+fn skip_npcs(reader: &mut BitReader<'_>) -> Result<(), ReadError> {
     expect_marker(reader, 16, NPCS_MARKER, Section::Npcs)?;
     reader.skip_bytes(52 - 2);
     Ok(())
@@ -369,7 +457,7 @@ fn read_stats(
 
 #[cfg(test)]
 mod tests {
-    use super::{Character, read_d2s};
+    use super::{Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
     use crate::bit_writer::BitWriter;
     use crate::error::{ReadError, Section};
     use crate::item::tests::{
@@ -418,6 +506,9 @@ mod tests {
         /// version and the size), value.
         quest_words: Vec<(usize, u16)>,
         waypoints_marker: u64,
+        /// Bytes of the waypoints section: offset in the waypoint data (after the marker),
+        /// value.
+        waypoint_bytes: Vec<(usize, u8)>,
         npc_marker: u64,
         stats_marker: u64,
         skills_marker: u64,
@@ -448,6 +539,7 @@ mod tests {
                 quests_marker: 0x216F_6F57,
                 quest_words: Vec::new(),
                 waypoints_marker: 0x5357,
+                waypoint_bytes: Vec::new(),
                 npc_marker: 0x7701,
                 stats_marker: 0x6667,
                 skills_marker: 0x6669,
@@ -511,7 +603,7 @@ mod tests {
                 .write(self.quests_marker, 32)
                 .write_bytes(&self.quest_data())
                 .write(self.waypoints_marker, 16)
-                .write_bytes(&[0; 80 - 2])
+                .write_bytes(&self.waypoint_data())
                 .write(self.npc_marker, 16)
                 .write_bytes(&[0; 52 - 2])
                 .write(self.stats_marker, 16)
@@ -533,6 +625,15 @@ mod tests {
             .concat();
             for &(offset, word) in &self.quest_words {
                 data[6 + offset..8 + offset].copy_from_slice(&word.to_le_bytes());
+            }
+            data
+        }
+
+        /// Waypoints section after its marker.
+        fn waypoint_data(&self) -> Vec<u8> {
+            let mut data = vec![0; 80 - 2];
+            for &(offset, byte) in &self.waypoint_bytes {
+                data[offset] = byte;
             }
             data
         }
@@ -584,6 +685,8 @@ mod tests {
             mercenary_name: None,
             mercenary_dead: None,
             anya_scrolls: [false; 3],
+            quests: [[0; QUEST_COUNT]; 3],
+            waypoints: [[false; WAYPOINT_COUNT]; 3],
             items: vec![expected_rune(0, d2s.first_item_start())],
             item_list: Some(rune_list_span(d2s.first_item_start() - 2, 1)),
             corpse_items: Vec::new(),
@@ -708,26 +811,95 @@ mod tests {
                 ..D2s::default()
             };
             assert_eq!(
-                read_d2s(&d2s.bytes()),
-                Ok(Character {
-                    anya_scrolls,
-                    ..expected()
-                }),
+                read_d2s(&d2s.bytes()).unwrap().anya_scrolls,
+                anya_scrolls,
                 "words {words:x?}"
             );
         }
     }
 
+    /// Byte offsets of the quest words in the quest data of a difficulty, in the order of
+    /// the game (dschu012/d2s, `src/d2/versions/default_header.ts`).
+    const QUEST_OFFSETS: [usize; QUEST_COUNT] = [
+        2, 4, 6, 8, 10, 12, 18, 20, 22, 24, 26, 28, 34, 36, 38, 40, 42, 44, 50, 52, 54, 70, 72, 74,
+        76, 78, 80,
+    ];
+
+    /// A distinct word for each quest of each difficulty, its two bytes different.
+    fn distinct_word(difficulty: usize, quest: usize) -> u16 {
+        u16::try_from(difficulty * QUEST_COUNT + quest + 1).unwrap() * 0x0101
+    }
+
     #[test]
-    fn the_words_around_the_prison_of_ice_do_not_count() {
-        // every word of the quest data set, but those of the "Prison of Ice"
+    fn reads_the_27_quest_words_of_each_difficulty() {
+        let quest_words = (0..3)
+            .flat_map(|d| {
+                QUEST_OFFSETS
+                    .iter()
+                    .enumerate()
+                    .map(move |(q, offset)| (96 * d + offset, distinct_word(d, q)))
+            })
+            .collect();
+        let d2s = D2s {
+            quest_words,
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()).unwrap().quests,
+            std::array::from_fn(|d| std::array::from_fn(|q| distinct_word(d, q)))
+        );
+    }
+
+    #[test]
+    fn the_words_between_the_quests_do_not_count() {
+        // every word of the quest data set, but those of the quests
         let quest_words = (0..3 * 96)
             .step_by(2)
-            .filter(|offset| !(0..3).any(|d| prison_of_ice(d) == *offset))
+            .filter(|offset| !QUEST_OFFSETS.contains(&(offset % 96)))
             .map(|offset| (offset, 0xFFFF))
             .collect();
         let d2s = D2s {
             quest_words,
+            ..D2s::default()
+        };
+        assert_eq!(read_d2s(&d2s.bytes()), Ok(expected()));
+    }
+
+    /// Bytes of the waypoint field of a difficulty (39 bits, least significant first, after
+    /// 6 bytes and then 2 bytes of the difficulty).
+    fn waypoint_field(difficulty: usize, field: u64) -> Vec<(usize, u8)> {
+        (0..5)
+            .map(|byte| (6 + 24 * difficulty + 2 + byte, field.to_le_bytes()[byte]))
+            .collect()
+    }
+
+    /// Waypoints of a field: bit `i` for waypoint `i`.
+    fn waypoints_of(field: u64) -> [bool; WAYPOINT_COUNT] {
+        std::array::from_fn(|i| field >> i & 1 != 0)
+    }
+
+    #[test]
+    fn reads_the_39_waypoints_of_each_difficulty() {
+        let fields = [0x00_0000_0001, 0x40_0000_0000, 0x2A_D5AA_55A5];
+        let d2s = D2s {
+            waypoint_bytes: (0..3).flat_map(|d| waypoint_field(d, fields[d])).collect(),
+            ..D2s::default()
+        };
+        assert_eq!(
+            read_d2s(&d2s.bytes()).unwrap().waypoints,
+            fields.map(waypoints_of)
+        );
+    }
+
+    #[test]
+    fn the_bytes_around_the_waypoint_fields_do_not_count() {
+        // every bit of the waypoint data set, but those of the three 39-bit fields
+        let waypoint_bytes = (0..80 - 2)
+            .map(|offset| (offset, 0xFF))
+            .chain((0..3).flat_map(|d| waypoint_field(d, 0x80_0000_0000)))
+            .collect();
+        let d2s = D2s {
+            waypoint_bytes,
             ..D2s::default()
         };
         assert_eq!(read_d2s(&d2s.bytes()), Ok(expected()));
@@ -1220,6 +1392,34 @@ mod tests {
         assert_eq!(
             read_d2s(&d2s.bytes()),
             Err(ReadError::UnknownStat { id: 510 })
+        );
+    }
+
+    #[test]
+    fn a_file_cut_in_a_quest_word_or_a_waypoint_field_is_refused() {
+        let bytes = D2s::default().bytes();
+        let start = |marker: &[u8]| {
+            bytes
+                .windows(marker.len())
+                .position(|window| window == marker)
+                .unwrap()
+        };
+        // first quest word: marker, version and size, then 2 bytes
+        let quest_word = start(b"Woo!") + 4 + 6 + 2;
+        // first waypoint field: marker, 6 bytes, then 2 bytes
+        let waypoint_field = start(b"WS") + 2 + 6 + 2;
+        // a word is read whole, a waypoint field bit by bit
+        assert_eq!(
+            read_d2s(&bytes[..quest_word + 1]),
+            Err(ReadError::EndOfFile {
+                bit: quest_word as u64 * 8
+            })
+        );
+        assert_eq!(
+            read_d2s(&bytes[..waypoint_field + 1]),
+            Err(ReadError::EndOfFile {
+                bit: (waypoint_field as u64 + 1) * 8
+            })
         );
     }
 

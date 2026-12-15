@@ -315,6 +315,38 @@ export interface CharacterDetail {
   mercenary: MercenaryInfo | null
   /** expérience du personnage ; son niveau est `character.level` */
   experience: CharacterExperience | null
+  /** quêtes et points de passage, les 5 actes dans l'ordre ; vide si les sections de la sauvegarde sont illisibles */
+  quests: QuestAct[]
+}
+
+/** quêtes et points de passage d'un acte : onglet Quêtes et points de passage de la fiche */
+export interface QuestAct {
+  /** 1 à 5 */
+  act: number
+  quests: QuestLine[]
+  waypoints: WaypointLine[]
+}
+
+/** une quête et son état dans chaque difficulté */
+export interface QuestLine {
+  /** clé stable `a1q1` … `a5q6`, ordre de la sauvegarde */
+  id: string
+  /** nom dans la langue de l'interface */
+  name: string
+  /** Normal, Cauchemar, Enfer */
+  difficulties: QuestStatus[]
+}
+
+export interface QuestStatus {
+  state: 'done' | 'started' | 'notStarted'
+  /** récompense pas encore prise, null si aucune */
+  reward: 'pending' | 'imbue' | 'socket' | 'scroll' | 'personalize' | null
+}
+
+/** un point de passage et s'il est activé dans chaque difficulté (Normal, Cauchemar, Enfer) */
+export interface WaypointLine {
+  name: string
+  active: boolean[]
 }
 
 /** expérience du personnage : barre de progression vers le niveau suivant de l'onglet Personnage */

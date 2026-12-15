@@ -671,6 +671,7 @@ describe('onglet Characters', () => {
         mercenaryStats: null,
         mercenary: null,
         experience: null,
+        quests: [],
       }))
     })
     const size = async (w: P, value: string) => {

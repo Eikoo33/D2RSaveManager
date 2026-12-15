@@ -6,6 +6,7 @@ use d2r_core::statistics::SkillLevel;
 use serde::Serialize;
 
 use crate::models::items::ItemRecord;
+use crate::models::quests::QuestAct;
 use crate::models::statistics::{CharacterStats, MercenaryStats, SourceLine, SourceNames};
 use crate::scan::SaveError;
 use crate::time::timestamp::Timestamp;
@@ -109,7 +110,7 @@ pub struct StashInfo {
 /// limited uniques its inventory holds more than once (RG-DEP-02), to warn of them.
 /// `experience`: its experience and the experience of its level and of the next one.
 /// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
-/// EF-PERS-09).
+/// EF-PERS-09). `quests`: its quests and waypoints by act (RG-QUE-01).
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CharacterDetail {
@@ -133,6 +134,9 @@ pub struct CharacterDetail {
     /// Its mercenary as the game names it, in the interface language; none without a
     /// mercenary or with a type unknown to the game.
     pub mercenary: Option<MercenaryInfo>,
+    /// Its quests and waypoints, the five acts in order; empty when its save could not be
+    /// read.
+    pub quests: Vec<QuestAct>,
 }
 
 /// The experience of a character, with the experience that reaches its level and the next one
@@ -360,11 +364,12 @@ mod tests {
             stats: CharacterStats::default(),
             mercenary_stats: None,
             mercenary: None,
+            quests: Vec::new(),
         };
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[]}}"#
             )
         );
     }
