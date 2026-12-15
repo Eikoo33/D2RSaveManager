@@ -35,6 +35,9 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 
 - **Display** (frontend developer's choices, 2026-12-15, recorded in `ui-design.md`): two stacked tables in the style of the statistics, quests then waypoints, acts as gold Georgia headings; quest row: 24 px icon and name, then one centred cell per difficulty: ✔ done, ◐ started (muted), empty not started, a ★ next to the state for a reward to collect, in the warning yellow `#ffcc66` (`--gold` meaning selected / active); state and reward in words in the `title` / `aria-label` only; waypoints ✔ when active; no quests read: "Quêtes illisibles pour ce personnage" / "Quests unreadable for this character".
 
+- **Anya's reward named** (user decision, 2026-12-15, after the screenshot of Eikar's tab): Betrayal of Harrogath (index 24, `a5q4`) with bit 1 set and bit 0 clear gives the reward `personalize` (Anya personalizes an item; to be confirmed in the game), shown as "Personnalisation d'Anya disponible" / "Anya's personalization available"; the API enum of `QuestStatus.reward` gains `personalize`.
+- **Side by side on a wide window** (user decision, 2026-12-15): the quests table and the waypoints table side by side when the tab is wide enough for both, stacked otherwise.
+
 ## Increments
 
 | # | Increment | Owner | State |
@@ -44,3 +47,6 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 | Q3 | `d2r-core`: state and reward of a quest from its word (rules above), `quest_status` module, `RG-QUE-01` | rust-developer | done (d9e07c2, runner: GATES OK, 2130 tests, mutants: none missed) |
 | Q4 | `d2r-app` / `d2r-http`: `CharacterDetail.quests`, golden files, `openapi.yaml` | rust-developer | to do |
 | Q5 | Front end: Quests tab (grid by act, three difficulty columns, quests with their icon then waypoints), i18n, not for mules; `QuestsPanel`, `questIcons.ts` | frontend-developer | done (59d81fc; runner: 1054 tests, 100% lines and branches, build OK) |
+| Q6 | `d2r-core` `quest_status`: reward `personalize` for Betrayal of Harrogath | rust-developer | to do |
+| Q7 | Front end: label of `personalize`, quests and waypoints side by side on a wide window | frontend-developer | to do |
+| Q8 | Golden files and `openapi.yaml` (enum `personalize`), after Q4 and Q6 | rust-developer | to do |
