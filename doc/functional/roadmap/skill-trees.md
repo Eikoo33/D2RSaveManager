@@ -1,0 +1,44 @@
+# Skill trees
+
+> Working file of the feature (branch `feature/skill-trees`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
+
+**State (2026-12-15): decisions taken; S1, S2, S5 and S6 started.**
+
+## Goal
+
+User's request (2026-12-15): a new tab of the character sheet with the skill trees of the character, laid out as in the game; the level of a skill written in the normal colour when it is only the points invested, in blue when items raise it; a tooltip that shows how the current level is made up.
+
+## Decisions taken
+
+- **Layout** (user decision, 2026-12-15, among "three trees side by side" and "one tree at a time, as in the game"): a new **Skills** tab of the character sheet showing the three trees of the class side by side, each as in the game: a grid of 6 rows × 3 columns (`SkillRow`, `SkillColumn` of `skilldesc.txt`), the icon of each skill, arrows from each prerequisite (`reqskill1` to `reqskill3` of `skills.txt`); stacked when the tab is too narrow, like the tables of the Quests tab.
+- **Level** (user request): under each skill, its current level; written in the normal colour when it equals the points invested, in blue when items raise it. A skill without points nor bonus shows no level (as in the game).
+- **What counts** (user decision, 2026-12-15, among "usable items, by source" and "by kind of bonus"): the points invested (skills section of the save), plus the skill bonuses of the active items the character can use, the same items as its statistics (`attributes` `counted`: worn items of the weapon set shown and charms of the inventory; an item drawn in red gives nothing), set bonuses included: `item_allskills` (+all skills), `item_addclassskills` (+class skills, the class of the character only), `item_addskill_tab` (+skill tab, a tab of its class only), `item_singleskill` (+a skill, class only), `item_nonclassskill` (+a skill from an item, any class).
+- **Unlearned skill** (orchestrator choice, deduced from the game, to be confirmed in the game): a skill without points invested only receives the `item_nonclassskill` bonuses; the other bonuses need at least one point.
+- **Tooltip** (user decision): hovering a level shows its composition, one line per source, like the detail of the statistics: the points invested (`base`), then each item, set bonus, with its value.
+- **Weapon set**: the levels follow the weapon set I / II shown, like the statistics (same toggle).
+- **Skills from items outside the class** (user decision, 2026-12-15): the skills an item gives that are not skills of the class (for example Teleport of Enigma on a Barbarian) are listed under the trees ("Skills from items") with their level and its tooltip.
+- **Not for mules** (user decision, 2026-12-15): like the Quests tab, the Skills tab is not offered on the sheet of a mule.
+- **Icons** (user decision, 2026-12-15): the game's skill icons from [diablo2.io](https://diablo2.io/skills/), like the 14 icons of the mercenary card, in `frontend/src/assets/skills/`, one file per skill named after the `skill` column of `skills.txt` in lower case without spaces.
+- **Names** (orchestrator choice): skill and tree names in the interface language (like the quests), the names of the source items and sets in the item language (like the statistics).
+- **API** (orchestrator choice, 2026-12-15): `CharacterDetail.skills: SkillTrees`:
+  - `SkillTrees { trees: SkillTree[3], itemSkills: ItemSkillLine[] }`, the trees in the game's order (`SkillPage` 1 to 3);
+  - `SkillTree { name, skills: SkillCell[] }`;
+  - `SkillCell { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requires: number[] (ids of its prerequisites), base, levels: [number, number], sources: [SourceLine[], SourceLine[]] }`: `levels` and `sources` by weapon set (I, II), `sources` starting with a `base` line when `base` > 0;
+  - `ItemSkillLine { id, name, icon, levels: [number, number], sources: [SourceLine[], SourceLine[]] }`, only the skills whose level is above 0 in one of the sets;
+  - `SourceLine` is the type of the detail of the statistics (`kind`, `name`, `pieces`, `value`).
+
+## Open questions
+
+- To be confirmed in the game: the unlearned skill rule above; whether the game shows a level on a skill with 0 points raised only by `item_nonclassskill`.
+
+## Increments
+
+| # | Scope | State |
+|---|---|---|
+| S1 | `d2r-save`: read the skills section (`if` marker, 30 bytes of points invested, in the order of the class skills): `Character.skills` | started |
+| S2 | `d2r-core`: tree layout of a class from `skills.txt` / `skilldesc.txt` (page, row, column, prerequisites, required level, icon key) and the names of the skills and trees in a language | started |
+| S3 | `d2r-core`: skill levels of a character by weapon set, with their sources, and the skills from items outside the class | after S1, S2 |
+| S4 | `d2r-app` / `d2r-http`: `CharacterDetail.skills`, golden files, `openapi.yaml`, `api.md`, `data-model.md` | after S3 |
+| S5 | front end: the ~210 skill icons from diablo2.io, `skillIcons.ts` | started |
+| S6 | front end: Skills tab (`SkillTreesPanel`): three trees, arrows, levels normal / blue, tooltip, skills from items, hidden for mules, i18n | started |
+| S7 | user guide (text, screenshot, PDF), documents of their category, final check | last |
