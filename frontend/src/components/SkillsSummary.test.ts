@@ -172,12 +172,20 @@ describe('résumé des compétences', () => {
     expect(w.get('.bonuses .none').text()).toBe('No skill bonus from items.')
   })
 
-  it('textes dans la langue des objets, l’invitation dans celle de l’interface', () => {
+  it('titres, total et ligne sans bonus dans la langue de l’interface ; bonus et sources dans celle des objets', () => {
     store.status = { language: 'fr', itemLanguage: 'en' } as Status
     const w = summary()
     expect(w.get('.hint').text()).toBe('Cliquez sur une compétence pour voir le détail de son niveau.')
-    expect(w.get('.points .panel-title').text()).toBe('Points invested')
+    expect(w.get('.points .panel-title').text()).toBe('Points investis')
+    expect(w.get('.bonuses .panel-title').text()).toBe("Bonus de compétences des objets, jeu d'armes I")
     expect(rows(w, 'bonuses')[1]).toEqual(['+1 to Sorceress Skills', 'Tal Rasha’s Adjudication (set bonus)'])
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    const v = summary()
+    expect(v.get('.points .panel-title').text()).toBe('Points invested')
+    expect(rows(v, 'points').at(-1)).toEqual(['Total', '42'])
+    expect(v.get('.bonuses .panel-title').text()).toBe('Skill bonuses from items, weapon set I')
+    expect(rows(v, 'bonuses')[2]).toEqual(['+2 à Fire Spells', 'Tal Rasha’s Wrappings (3 pièces)'])
+    expect(summary({ ...SKILLS, bonuses: [[], []] }).get('.bonuses .none').text()).toBe('No skill bonus from items.')
   })
 
   it('en français', () => {
