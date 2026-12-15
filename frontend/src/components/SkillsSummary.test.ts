@@ -20,6 +20,7 @@ const cell = (id: number, base: number): SkillCell => ({
   base,
   levels: [base, base],
   sources: [[], []],
+  element: null,
 })
 
 /** bonus de compétence ; `over` remplace les champs donnés */

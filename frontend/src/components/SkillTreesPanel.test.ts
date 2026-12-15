@@ -22,6 +22,7 @@ const cell = (over: Partial<SkillCell> = {}): SkillCell => ({
   base: 0,
   levels: [0, 0],
   sources: [[], []],
+  element: null,
   ...over,
 })
 
@@ -49,6 +50,7 @@ const TELEPORT: ItemSkillLine = {
   icon: 'teleport',
   levels: [1, 0],
   sources: [[item('Enigma', 1)], []],
+  element: null,
 }
 
 const SKILLS: SkillTrees = {

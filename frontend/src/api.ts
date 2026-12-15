@@ -375,7 +375,12 @@ export interface SkillCell {
   levels: [number, number]
   /** composition de ce niveau, par jeu d'armes ; commence par une ligne `base` quand `base` > 0 */
   sources: [SourceLine[], SourceLine[]]
+  /** élément des dégâts de la compétence, nul si elle n'en inflige pas d'élémentaire ni de magiques */
+  element: SkillElement | null
 }
+
+/** élément des dégâts d'une compétence (classe `damage <élément>` de `style.css`, clé `skills.element.<élément>`) */
+export type SkillElement = 'fire' | 'cold' | 'lightning' | 'poison' | 'magic'
 
 /** compétence donnée par les objets hors de la classe */
 export interface ItemSkillLine {
@@ -384,6 +389,8 @@ export interface ItemSkillLine {
   icon: string
   levels: [number, number]
   sources: [SourceLine[], SourceLine[]]
+  /** élément des dégâts, comme `SkillCell.element` */
+  element: SkillElement | null
 }
 
 /** quêtes et points de passage d'un acte : onglet Quêtes et points de passage de la fiche */
