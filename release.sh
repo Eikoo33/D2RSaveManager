@@ -92,8 +92,25 @@ require_main() {
   [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || die "a release is made from main (current branch: $(git rev-parse --abbrev-ref HEAD))"
 }
 
+# Every tracked text file that carries the version must be one release.sh updates: a new one (another
+# manifest, an installer that stops reading Cargo.toml…) stops the release until it is added to
+# VERSION_FILES, set_version and doc/development/release.md (step 2). Binary files (the PDF) are left out.
+# Only run on a beta version (prepare): X.Y.0-beta is distinctive, while X.Y.0 also appears as an example
+# in code and documents, and as the version of dependencies in the lockfiles.
+check_version_files() {
+  local v="$1" file known bad=()
+  while IFS= read -r file; do
+    known=0
+    for f in "${VERSION_FILES[@]}"; do [ "$file" = "$f" ] && { known=1; break; }; done
+    [ "$known" = 1 ] || bad+=("$file")
+  done < <(git grep -l -I -F "$v" -- . ':!doc/versions' ':!README.md' || true)
+  [ "${#bad[@]}" = 0 ] || die "version $v also found in ${bad[*]}: release.sh does not update it; add it to VERSION_FILES and set_version, and to step 2 of doc/development/release.md"
+}
+
 set_version() {
-  local v="$1"
+  local v="$1" old
+  old="$(current_version)"
+  [[ "$old" == *-beta ]] && check_version_files "$old"
   step "Version $v in Cargo.toml, package.json, package-lock.json and both openapi.yaml"
   sed -i '/^\[workspace.package\]/,/^\[/s/^version = ".*"$/version = "'"$v"'"/' backend/Cargo.toml
   node -e '
@@ -109,6 +126,9 @@ set_version() {
   step "Cargo.lock refreshed (cargo update --workspace --offline)"
   (cd backend && cargo.exe update --workspace --offline)
   check_version "$v"
+  if [[ "$old" == *-beta ]] && git grep -q -I -F "$old" -- "${VERSION_FILES[@]}"; then
+    die "version $old still present in: $(git grep -l -I -F "$old" -- "${VERSION_FILES[@]}" | paste -sd' ' -)"
+  fi
 }
 
 check_version() {
