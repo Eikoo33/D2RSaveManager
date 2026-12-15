@@ -34,6 +34,7 @@ import BufferToggle from './BufferToggle.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
+import QuestDetails from './QuestDetails.vue'
 import QuestsPanel from './QuestsPanel.vue'
 import FolderBadge from './FolderBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
@@ -137,6 +138,12 @@ const tabs = computed<Tab[]>(() => [
  * une mule)
  */
 const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'overview'))
+/**
+ * quête choisie dans l'onglet Quêtes et points de passage, détaillée dans la colonne de droite (le résumé si aucune) ;
+ * oubliée en quittant l'onglet, donc aussi au changement de personnage (retour à la Vue globale)
+ */
+const selectedQuest = ref<string | null>(null)
+watch(shownTab, () => (selectedQuest.value = null))
 
 // groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
@@ -444,7 +451,7 @@ async function restore() {
         </div>
         <!-- Quêtes et points de passage : la grille des quêtes par acte, puis celle des points de passage -->
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
-          <QuestsPanel :quests="quests" />
+          <QuestsPanel :quests="quests" :selected-id="selectedQuest" @select="selectedQuest = $event" />
         </div>
         <!-- Mercenaire : sa carte, sa poupée (aucune pour une mule) puis ses statistiques -->
         <div v-else class="tab-panel" role="tabpanel">
@@ -479,11 +486,20 @@ async function restore() {
         </div>
       </div>
       <div class="preview-column">
+        <!-- sur l'onglet des quêtes, leur résumé ou la quête choisie ; ailleurs, la fiche de l'objet choisi -->
         <div class="preview">
-          <ItemTooltip v-if="selected" :item="selected.item" :wearer="wearer" />
-          <ItemSize v-if="selected" :item="selected.item" />
-          <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
-          <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <QuestDetails
+            v-if="shownTab === 'quests'"
+            :quests="quests"
+            :selected-id="selectedQuest"
+            @back="selectedQuest = null"
+          />
+          <template v-else-if="selected">
+            <ItemTooltip :item="selected.item" :wearer="wearer" />
+            <ItemSize :item="selected.item" />
+            <SetPanel :item="selected.item" :item-id="selected.id" />
+            <UniquePanel :item="selected.item" :item-id="selected.id" />
+          </template>
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>
         </div>
       </div>

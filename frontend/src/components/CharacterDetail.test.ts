@@ -457,7 +457,17 @@ describe('fiche du personnage', () => {
       const QUESTS = [
         {
           act: 1,
-          quests: [{ id: 'a1q1', name: 'Den of Evil', difficulties: [{ state: 'done', reward: null }] }],
+          quests: [
+            {
+              id: 'a1q1',
+              name: 'Den of Evil',
+              difficulties: [
+                { state: 'done', reward: null },
+                { state: 'done', reward: null },
+                { state: 'notStarted', reward: null },
+              ],
+            },
+          ],
           waypoints: [],
         },
       ]
@@ -469,6 +479,52 @@ describe('fiche du personnage', () => {
         expect(tabPanel(w).getComponent({ name: 'QuestsPanel' }).props('quests')).toEqual(QUESTS)
         expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
         expect(w.find('.list').exists()).toBe(false)
+      })
+
+      /** grille de l'onglet et colonne de droite : la quête choisie qu'elles reçoivent */
+      const chosen = (w: W) => [
+        w.getComponent({ name: 'QuestsPanel' }).props('selectedId'),
+        w.getComponent({ name: 'QuestDetails' }).props('selectedId'),
+      ]
+      /** quête choisie dans la grille */
+      const choose = async (w: W, id: string | null) => {
+        w.getComponent({ name: 'QuestsPanel' }).vm.$emit('select', id)
+        await flushPromises()
+      }
+
+      it('la colonne de droite montre le résumé des quêtes à la place de la fiche de l’objet', async () => {
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
+        const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
+        const details = w.get('.preview').getComponent({ name: 'QuestDetails' })
+        expect(details.props()).toEqual({ quests: QUESTS, selectedId: null })
+        expect(w.find('.preview .empty').exists()).toBe(false)
+      })
+
+      it('une quête choisie dans la grille est détaillée à droite, jusqu’au retour au résumé', async () => {
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
+        const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
+        await choose(w, 'a1q1')
+        expect(chosen(w)).toEqual(['a1q1', 'a1q1'])
+        await choose(w, null)
+        expect(chosen(w)).toEqual([null, null])
+        await choose(w, 'a1q1')
+        w.getComponent({ name: 'QuestDetails' }).vm.$emit('back')
+        await flushPromises()
+        expect(chosen(w)).toEqual([null, null])
+      })
+
+      it('le choix est oublié quand on change d’onglet ou de personnage', async () => {
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, quests: QUESTS } as never)
+        const w = await sheet(CHARACTER, {}, 'Quests and Waypoints')
+        await choose(w, 'a1q1')
+        await openTab(w, 'Items')
+        await openTab(w, 'Quests and Waypoints')
+        expect(chosen(w)).toEqual([null, null])
+        await choose(w, 'a1q1')
+        await w.setProps({ character: { ...CHARACTER, id: 'other', name: 'Other' } })
+        await flushPromises()
+        await openTab(w, 'Quests and Waypoints')
+        expect(chosen(w)).toEqual([null, null])
       })
 
       it('n’est pas proposé pour une mule, et revient à la Vue globale si on y était', async () => {

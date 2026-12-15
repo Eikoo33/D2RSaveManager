@@ -50,7 +50,8 @@ beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
 })
 
-const panel = (quests: QuestAct[] = ACTS) => mount(QuestsPanel, { props: { quests } })
+const panel = (quests: QuestAct[] = ACTS, selectedId: string | null = null) =>
+  mount(QuestsPanel, { props: { quests, selectedId } })
 type W = ReturnType<typeof panel>
 /** texte d'une cellule, espaces regroupés */
 const text = (s: string) => s.replace(/\s+/g, ' ').trim()
@@ -171,5 +172,47 @@ describe('panneau des quêtes', () => {
     expect(w.findAll('table.waypoints tbody tr')[2].findAll('td [role="img"]').map((c) => c.attributes('title')))
       .toEqual(['Activé', 'Non activé', 'Non activé'])
     expect(panel([]).get('.none').text()).toBe('Quêtes illisibles pour ce personnage')
+  })
+})
+
+describe('choix d’une quête', () => {
+  /** lignes de quêtes (sans les titres d'acte) */
+  const questRows = (w: W) => w.findAll('table.quests tbody tr:not(.act)')
+
+  it('chaque ligne de quête se choisit au clavier ; la quête choisie est marquée', () => {
+    const w = panel(ACTS, 'a1q3')
+    expect(questRows(w).map((tr) => [tr.attributes('tabindex'), tr.attributes('aria-selected')])).toEqual([
+      ['0', 'false'],
+      ['0', 'true'],
+      ['0', 'false'],
+      ['0', 'false'],
+      ['0', 'false'],
+      ['0', 'false'],
+    ])
+    expect(questRows(w)[1].classes()).toContain('selected')
+    expect(questRows(w)[0].classes()).not.toContain('selected')
+    expect(w.findAll('table.waypoints tr[tabindex]')).toHaveLength(0)
+  })
+
+  it('un clic, Entrée ou Espace sur une ligne la choisit', async () => {
+    const w = panel()
+    await questRows(w)[0].trigger('click')
+    await questRows(w)[2].trigger('keydown', { key: 'Enter' })
+    await questRows(w)[3].trigger('keydown', { key: ' ' })
+    expect(w.emitted('select')).toEqual([['a1q1'], ['a5q2'], ['a5q3']])
+  })
+
+  it('choisir de nouveau la quête choisie revient au résumé', async () => {
+    const w = panel(ACTS, 'a1q1')
+    await questRows(w)[0].trigger('click')
+    await questRows(w)[0].trigger('keydown', { key: 'Enter' })
+    expect(w.emitted('select')).toEqual([[null], [null]])
+  })
+
+  it('Espace ne fait pas défiler la page', () => {
+    const w = panel()
+    const e = new KeyboardEvent('keydown', { key: ' ', cancelable: true })
+    questRows(w)[0].element.dispatchEvent(e)
+    expect(e.defaultPrevented).toBe(true)
   })
 })

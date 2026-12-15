@@ -3,14 +3,20 @@ import type { QuestAct, QuestStatus } from '../api'
 import { t } from '../i18n'
 import { questIcon } from '../questIcons'
 
-/** quêtes et points de passage du personnage, les cinq actes dans l'ordre (aucun si la sauvegarde est illisible) */
-defineProps<{ quests: QuestAct[] }>()
+/**
+ * quêtes et points de passage du personnage, les cinq actes dans l'ordre (aucun si la sauvegarde est illisible) ;
+ * quête choisie, détaillée dans la colonne de droite de la fiche
+ */
+const props = defineProps<{ quests: QuestAct[]; selectedId?: string | null }>()
+/** quête choisie d'un clic (ou Entrée, Espace) sur sa ligne ; null quand on choisit de nouveau la quête choisie */
+const emit = defineEmits<{ select: [id: string | null] }>()
 
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
 const ROMAN = ['I', 'II', 'III', 'IV', 'V']
 /** marque de chaque état : terminée, commencée, rien pour une quête pas commencée */
 const MARK: Record<QuestStatus['state'], string> = { done: '✔', started: '◐', notStarted: '' }
 
+const choose = (id: string) => emit('select', id === props.selectedId ? null : id)
 const actLabel = (act: number) => t('quests.act', { act: ROMAN[act - 1] })
 const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' : 'quests.waypoint.inactive')
 </script>
@@ -29,7 +35,16 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
         <tr class="act">
           <th colspan="4">{{ actLabel(a.act) }}</th>
         </tr>
-        <tr v-for="q in a.quests" :key="q.id">
+        <tr
+          v-for="q in a.quests"
+          :key="q.id"
+          :class="{ selected: q.id === selectedId }"
+          tabindex="0"
+          :aria-selected="q.id === selectedId"
+          @click="choose(q.id)"
+          @keydown.enter="choose(q.id)"
+          @keydown.space.prevent="choose(q.id)"
+        >
           <th class="name">
             <img v-if="questIcon(q.id)" class="quest-icon" :src="questIcon(q.id)" :alt="q.name" draggable="false" />
             {{ q.name }}
@@ -163,5 +178,15 @@ tbody tr:not(.act):hover {
 }
 .none {
   margin: 2px 4px;
+}
+/* quête choisie, détaillée dans la colonne de droite : le fond des lignes survolées, un filet d'or (choisi) à gauche */
+tbody tr[tabindex] {
+  cursor: pointer;
+}
+tbody tr.selected {
+  background: var(--panel-3);
+}
+tbody tr.selected > :first-child {
+  box-shadow: inset 2px 0 0 var(--gold);
 }
 </style>
