@@ -99,12 +99,11 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 
 <style scoped>
 /* deux grilles au style des tableaux de statistiques, chacune encadrée comme un panneau de la fiche (.panel : fond,
-   bordure, rayon, marge intérieure), côte à côte quand le panneau a la place pour les deux (2 × (360 + cadre) + 16 =
-   788 px), l'une sous l'autre sinon : le retour à la ligne suit la largeur du panneau, pas celle de la fenêtre. Base de
-   360 px (340 avant l'icône de 36 px) : la colonne des noms garde sa largeur au seuil. Même base et même plafond
-   (620 px de contenu) pour les deux : elles ont toujours la même largeur, et leurs colonnes des difficultés, de largeur
-   relative, restent alignées d'une grille à l'autre. Bordures séparées (espacement nul) : seules elles gardent le
-   rayon du cadre */
+   bordure, rayon, marge intérieure), côte à côte quand le panneau a la place pour les deux (2 × (340 + cadre) + 16 =
+   748 px), l'une sous l'autre sinon : le retour à la ligne suit la largeur du panneau, pas celle de la fenêtre. Base de
+   340 px (360 avant Q13) : au seuil, la colonne des noms garde 148 px et aucun nom ne prend plus de deux lignes. Même
+   base et même plafond (620 px de contenu) pour les deux : elles ont toujours la même largeur. Bordures séparées
+   (espacement nul) : seules elles gardent le rayon du cadre */
 .quests-panel {
   display: flex;
   flex-wrap: wrap;
@@ -112,7 +111,7 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
   gap: 16px;
 }
 table {
-  flex: 1 1 calc(360px + var(--panel-frame));
+  flex: 1 1 calc(340px + var(--panel-frame));
   width: 100%;
   max-width: calc(620px + var(--panel-frame));
   border-collapse: separate;
@@ -124,8 +123,11 @@ table {
   border-radius: var(--radius);
   padding: 10px 12px;
 }
+/* colonnes des difficultés : la largeur de leur contenu le plus large, l'en-tête « Cauchemar » (55 px en 11 px ;
+   « Nightmare » 52) devant « ✔ ★ » (26 px), plus la marge intérieure ; une largeur fixe les aligne d'une grille à
+   l'autre, la colonne des noms prend le reste */
 tr > :not(:first-child) {
-  width: 18%;
+  width: 64px;
 }
 th,
 td {
@@ -153,17 +155,22 @@ thead th:first-child {
 }
 .name {
   text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
-/* icône de 36 px : elle fixe la hauteur d'une ligne de quête (40 px avec la marge intérieure), le nom et les marques
-   des difficultés restent centrés verticalement sur elle */
+/* nom trop long : il passe à la ligne (jamais coupé). L'icône de 36 px, placée dans la marge gauche de la cellule et
+   centrée verticalement, reste à côté du nom sur toute sa hauteur ; une ligne de quête fait au moins 40 px (icône et
+   marge intérieure), le nom et les marques des difficultés restent centrés verticalement */
+.quests .name {
+  position: relative;
+  height: 40px;
+  padding-left: 46px;
+}
 .quest-icon {
+  position: absolute;
+  top: 50%;
+  left: 4px;
   width: 36px;
   height: 36px;
-  margin-right: 6px;
-  vertical-align: middle;
+  transform: translateY(-50%);
 }
 td {
   text-align: center;
