@@ -57,7 +57,7 @@ const SKILLS: SkillTrees = {
     { name: 'Lightning Spells', skills: [cell({ id: 38, name: 'Charged Bolt' })] },
     { name: 'Cold Spells', skills: [cell({ id: 39, name: 'Ice Bolt' })] },
   ],
-  itemSkills: [],
+  itemSkills: [],  bonuses: [[], []],
 }
 
 const panel = (skills: SkillTrees = SKILLS, weaponSet = 0, selectedId: number | null = null): W =>
@@ -283,7 +283,11 @@ describe('compétences des objets', () => {
     const tal: SourceLine = { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3, value: 1 }
     const ball = { ...FIRE_BALL, sources: [[base(20), tal], []] as [SourceLine[], SourceLine[]] }
     const fire = { name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, ball, METEOR] }
-    const w = panel({ trees: [fire, ...SKILLS.trees.slice(1)], itemSkills: [{ ...TELEPORT, sources: [[tal], []] }] })
+    const w = panel({
+      ...SKILLS,
+      trees: [fire, ...SKILLS.trees.slice(1)],
+      itemSkills: [{ ...TELEPORT, sources: [[tal], []] }],
+    })
     expect(list(w).get('.panel-title').text()).toBe('Skills from items')
     expect(w.get('.swap button').attributes('title')).toBe("Jeu d'armes I")
     await list(w).get('.level').trigger('mouseenter')

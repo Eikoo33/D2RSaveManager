@@ -39,6 +39,7 @@ import QuestDetails from './QuestDetails.vue'
 import QuestsPanel from './QuestsPanel.vue'
 import SkillDetails from './SkillDetails.vue'
 import SkillTreesPanel from './SkillTreesPanel.vue'
+import SkillsSummary from './SkillsSummary.vue'
 import FolderBadge from './FolderBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
@@ -72,7 +73,7 @@ const experience = ref<CharacterExperience | null>(null)
 /** quêtes et points de passage, par acte : l'onglet Quêtes et points de passage */
 const quests = ref<QuestAct[]>([])
 /** arbres de compétences et compétences des objets : l'onglet Compétences */
-const skills = ref<SkillTrees>({ trees: [], itemSkills: [] })
+const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
 /** jeu d'armes affiché par le layout (0 = I, 1 = II) : ses statistiques avec objets, sa force et sa dextérité */
 const weaponSet = ref(0)
 const loading = ref(false)
@@ -153,8 +154,8 @@ const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'o
  */
 const selectedQuest = ref<string | null>(null)
 /**
- * compétence choisie dans l'onglet Compétences, détaillée dans la colonne de droite à la place de la fiche de l'objet ;
- * oubliée en quittant l'onglet, comme la quête choisie
+ * compétence choisie dans l'onglet Compétences, détaillée dans la colonne de droite (le résumé des compétences si
+ * aucune) ; oubliée en quittant l'onglet, comme la quête choisie
  */
 const selectedSkill = ref<number | null>(null)
 watch(shownTab, () => {
@@ -163,7 +164,7 @@ watch(shownTab, () => {
 })
 /**
  * compétence choisie cherchée dans la fiche lue (une relecture la suit) avec son arbre, nul pour une compétence des
- * objets ; aucune si elle n'y est plus : la colonne revient à la fiche de l'objet
+ * objets ; aucune si elle n'y est plus : la colonne revient au résumé
  */
 const chosenSkill = computed(() => {
   for (const tree of skills.value.trees) {
@@ -525,7 +526,7 @@ async function restore() {
       </div>
       <div class="preview-column">
         <!-- sur l'onglet des quêtes, leur résumé ou la quête choisie ; sur celui des compétences, la compétence
-             choisie ; ailleurs (ou sans compétence choisie), la fiche de l'objet choisi -->
+             choisie ou leur résumé, jamais la fiche d'un objet ; ailleurs, la fiche de l'objet choisi -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
@@ -540,14 +541,20 @@ async function restore() {
             :weapon-set="weaponSet"
             @back="selectedSkill = null"
           />
+          <SkillsSummary
+            v-else-if="shownTab === 'skills'"
+            :skills="skills"
+            :weapon-set="weaponSet"
+            :class-id="character.classId"
+          />
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />
             <ItemSize :item="selected.item" />
             <SetPanel :item="selected.item" :item-id="selected.id" />
             <UniquePanel :item="selected.item" :item-id="selected.id" />
           </template>
-          <!-- invitation : sur l'onglet des compétences, à en choisir une ; ailleurs, à choisir un objet -->
-          <div v-else class="empty faint">{{ t(shownTab === 'skills' ? 'skills.detail.pick' : 'detail.pick') }}</div>
+          <!-- invitation à choisir un objet -->
+          <div v-else class="empty faint">{{ t('detail.pick') }}</div>
         </div>
       </div>
     </div>

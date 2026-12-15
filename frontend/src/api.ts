@@ -327,6 +327,25 @@ export interface SkillTrees {
   trees: SkillTree[]
   /** compétences données par les objets hors de la classe, de niveau non nul dans un des jeux d'armes */
   itemSkills: ItemSkillLine[]
+  /** bonus de compétences des objets actifs, par jeu d'armes (I, II), triés par le backend : résumé de l'onglet */
+  bonuses: [SkillBonus[], SkillBonus[]]
+}
+
+/**
+ * bonus de compétences d'une source : toutes les compétences, celles de la classe, d'un arbre, d'une compétence de la
+ * classe ou d'une compétence quelconque (`otherSkill`)
+ */
+export interface SkillBonus {
+  kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill'
+  /** niveaux ajoutés, jamais 0 */
+  value: number
+  /** nom de l'arbre (tree) ou de la compétence (skill, otherSkill), dans la langue des objets ; null sinon */
+  target: string | null
+  /** source, nommée comme une ligne `SourceLine` : objet, bonus propre d'un objet de set, set complet */
+  source: 'item' | 'ownSetBonus' | 'setBonus'
+  name: string
+  /** setBonus seulement : nombre de pièces portées */
+  pieces: number | null
 }
 
 /** un arbre de compétences : son nom (langue de l'interface) et ses compétences, placées dans sa grille de 6 × 3 */
