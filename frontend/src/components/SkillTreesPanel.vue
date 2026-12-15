@@ -24,22 +24,22 @@ const ICON_TOP = 4
 const WIDTH = 3 * COLUMN
 const HEIGHT = 6 * ROW
 
-/** centre horizontal d'une colonne ; haut de l'icône d'une ligne */
+/** centre d'une icône : celui de sa colonne, à mi-hauteur de l'icône de sa ligne */
 const centerX = (column: number) => (column - 0.5) * COLUMN
-const iconTop = (row: number) => (row - 1) * ROW + ICON_TOP
+const centerY = (row: number) => (row - 1) * ROW + ICON_TOP + ICON / 2
 
-/** flèches d'un arbre : du bas de l'icône de chaque prérequis au haut de celle de la compétence */
+/**
+ * flèches d'un arbre : du centre de l'icône de chaque prérequis (le trait passe sous les icônes, il semble en sortir)
+ * jusqu'au bord de celle de la compétence, là où le segment entre les deux centres entre dans son carré : sa pointe
+ * reste visible. Le segment est ramené vers le centre d'arrivée dans le rapport demi-côté / plus grand écart
+ */
 const arrows = (tree: SkillTree) =>
   tree.skills.flatMap((s) =>
     s.requires.map((id) => {
       const from = tree.skills.find((p) => p.id === id)!
-      return {
-        key: `${id}-${s.id}`,
-        x1: centerX(from.column),
-        y1: iconTop(from.row) + ICON,
-        x2: centerX(s.column),
-        y2: iconTop(s.row),
-      }
+      const [x1, y1, x2, y2] = [centerX(from.column), centerY(from.row), centerX(s.column), centerY(s.row)]
+      const ratio = ICON / 2 / Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2))
+      return { key: `${id}-${s.id}`, x1, y1, x2: x2 + (x1 - x2) * ratio, y2: y2 + (y1 - y2) * ratio }
     }),
   )
 
@@ -71,13 +71,14 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
       <section v-for="(tree, k) in skills.trees" :key="k" class="tree panel">
         <h4 class="panel-title">{{ tree.name }}</h4>
         <div class="grid" :style="{ width: `${WIDTH}px`, height: `${HEIGHT}px` }">
+          <!-- les flèches d'abord : les cases des compétences, positionnées, sont peintes par-dessus -->
           <svg class="arrows" :width="WIDTH" :height="HEIGHT" aria-hidden="true">
             <defs>
               <!-- pointe de flèche, une par arbre (identifiant unique dans la page) -->
               <marker
                 :id="`skill-arrow-${k}`"
                 viewBox="0 0 8 8"
-                refX="7"
+                refX="8"
                 refY="4"
                 markerWidth="6"
                 markerHeight="6"
@@ -116,7 +117,7 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
             <span
               v-if="level(s)"
               class="level"
-              :class="{ raised: raised(s) }"
+              :class="{ raised: raised(s), 'anchor-left': s.column === 1, 'anchor-right': s.column === 3 }"
               tabindex="0"
               @mouseenter="shown = `${k}-${s.id}`"
               @focus="shown = `${k}-${s.id}`"
@@ -193,7 +194,8 @@ const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.bas
 .tree .panel-title {
   text-align: center;
 }
-/* grille de 6 lignes × 3 colonnes ; les flèches dessous, dans un SVG de la taille de la grille */
+/* grille de 6 lignes × 3 colonnes ; les flèches dessous, dans un SVG de la taille de la grille : chaque trait part du
+   centre de l'icône du prérequis, caché par elle (opaque), et s'arrête sur le bord de l'icône de la compétence */
 .grid {
   position: relative;
   display: grid;
@@ -239,10 +241,10 @@ marker path {
   text-align: center;
   color: var(--muted);
 }
-/* compétence sans niveau : estompée, comme dans le jeu */
+/* compétence sans niveau : estompée, comme dans le jeu, assombrie plutôt que transparente pour que les flèches
+   restent cachées dessous */
 .unlearned .skill-icon {
-  opacity: 0.4;
-  filter: grayscale(0.7);
+  filter: grayscale(0.7) brightness(0.45);
 }
 /* niveau : couleur du texte, bleu quand les objets le montent (comme les statistiques) ; composition au survol */
 .level {
@@ -256,11 +258,29 @@ marker path {
 .raised {
   color: var(--blue);
 }
-/* composition centrée sous le niveau */
+/* niveau d'un arbre : petit cartouche opaque, cadré comme l'icône, pour qu'une flèche passe derrière lui */
+.skill .level {
+  padding: 0 4px;
+  line-height: 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel-2);
+}
+/* composition centrée sous le niveau ; ancrée à gauche dans la première colonne, à droite dans la dernière, pour
+   rester dans l'onglet (sa colonne défile, elle couperait ce qui en dépasse) */
 .level :deep(.sources) {
   right: auto;
   left: 50%;
   transform: translateX(-50%);
+}
+.level.anchor-left :deep(.sources) {
+  left: 0;
+  transform: none;
+}
+.level.anchor-right :deep(.sources) {
+  left: auto;
+  right: 0;
+  transform: none;
 }
 /* compétences des objets : une ligne par compétence, icône, nom puis niveau */
 .item-skills {
