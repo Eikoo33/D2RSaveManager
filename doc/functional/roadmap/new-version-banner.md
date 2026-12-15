@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/new-version-banner`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-15): decisions taken, increment N1 done.**
+**State (2026-12-15): increment N1 done, merged into `feature/new-version-banner` and approved by the user on a screenshot. Left: the user guide, then the merge into `main` when the user says the feature is finished.**
 
 ## Goal
 
@@ -18,6 +18,7 @@ User's idea (2026-12-14, [roadmap.md](../roadmap.md)): when the application star
 - **Closing** (user decision, 2026-12-15): a ✕ closes the banner for that version: the version is remembered in the browser (`localStorage`, key `d2r.dismissedVersion`), the banner does not come back for it, and comes back for the next one.
 - **Look** (user's idea, 2026-12-14): the same banner as the one of the unreachable backend (full width under the header, one line, see [ui-design.md](../../technical/ui-design.md) "Banner"), in **turquoise**. It shows after the red and yellow banners when they are present (orchestrator choice).
 - **Text** (orchestrator choice): en "Version {version} is available." then a link "Download" to the release page (new tab); fr "La version {version} est disponible." then "Télécharger". The ✕ is an icon-only `ghost` button whose label is "Ignore this version" / "Ignorer cette version".
+- **Rendering approved** (user, 2026-12-15, on a screenshot in French): turquoise background `#0f3236`, text `#8fe3dc`, underlined link `#b5f0ea`, the ✕ at the right end of the banner.
 
 ## Increments
 
