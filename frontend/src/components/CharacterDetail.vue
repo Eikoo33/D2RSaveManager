@@ -546,7 +546,8 @@ async function restore() {
             <SetPanel :item="selected.item" :item-id="selected.id" />
             <UniquePanel :item="selected.item" :item-id="selected.id" />
           </template>
-          <div v-else class="empty faint">{{ t('detail.pick') }}</div>
+          <!-- invitation : sur l'onglet des compétences, à en choisir une ; ailleurs, à choisir un objet -->
+          <div v-else class="empty faint">{{ t(shownTab === 'skills' ? 'skills.detail.pick' : 'detail.pick') }}</div>
         </div>
       </div>
     </div>

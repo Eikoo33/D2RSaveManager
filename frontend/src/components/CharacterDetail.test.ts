@@ -522,6 +522,17 @@ describe('fiche du personnage', () => {
         expect(w.find('.preview .empty').exists()).toBe(true)
       })
 
+      it('sans compétence ni objet choisi, invite à cliquer sur une compétence ; les autres onglets sur un objet', async () => {
+        const w = await withSkills()
+        expect(w.get('.preview .empty').text()).toBe('Click a skill to see the detail of its level.')
+        await openTab(w, 'Character')
+        expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
+        store.status = { ...store.status, language: 'fr' } as Status
+        await flushPromises()
+        await openTab(w, 'Compétences')
+        expect(w.get('.preview .empty').text()).toBe('Cliquez sur une compétence pour voir le détail de son niveau.')
+      })
+
       it('une compétence choisie est détaillée à droite avec son arbre et le jeu d’armes affiché', async () => {
         const w = await withSkills()
         await choose(w, 36)

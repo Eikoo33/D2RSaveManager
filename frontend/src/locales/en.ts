@@ -361,6 +361,7 @@ const messages = {
   'skills.detail.base': 'Points invested',
   'skills.detail.level': 'Level, weapon set {set}',
   'skills.detail.composition': 'Level composition, weapon set {set}',
+  'skills.detail.pick': 'Click a skill to see the detail of its level.',
   'quests.quest': 'Quest',
   'quests.waypoints': 'Waypoints',
   'quests.act': 'Act {act}',
