@@ -6277,7 +6277,93 @@
             ]
           }
         ],
-        "itemSkills": []
+        "itemSkills": [],
+        "bonuses": [
+          [
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Highlord's Wrath",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm of Maiming",
+              "pieces": null
+            }
+          ],
+          [
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Highlord's Wrath",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm of Maiming",
+              "pieces": null
+            }
+          ]
+        ]
       }
     }
   }

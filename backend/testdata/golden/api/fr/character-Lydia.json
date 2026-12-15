@@ -6277,7 +6277,93 @@
             ]
           }
         ],
-        "itemSkills": []
+        "itemSkills": [],
+        "bonuses": [
+          [
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Courroux du Seigneur",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Arc et arbalète",
+              "source": "item",
+              "name": "Charme majeur de Fletcher",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Arc et arbalète",
+              "source": "item",
+              "name": "Charme majeur de Fletcher",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Arc et arbalète",
+              "source": "item",
+              "name": "Charme majeur de Fletcher",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Arc et arbalète",
+              "source": "item",
+              "name": "Charme majeur de Fletcher d’amputation",
+              "pieces": null
+            }
+          ],
+          [
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Courroux du Seigneur",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Arc et arbalète",
+              "source": "item",
+              "name": "Charme majeur de Fletcher",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Arc et arbalète",
+              "source": "item",
+              "name": "Charme majeur de Fletcher",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Arc et arbalète",
+              "source": "item",
+              "name": "Charme majeur de Fletcher",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Arc et arbalète",
+              "source": "item",
+              "name": "Charme majeur de Fletcher d’amputation",
+              "pieces": null
+            }
+          ]
+        ]
       }
     }
   }

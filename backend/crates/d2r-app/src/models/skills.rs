@@ -2,15 +2,18 @@
 //! level of each skill with the items of each weapon set and its parts, then the skills its
 //! items give outside its class.
 
+use std::cmp::Reverse;
 use std::collections::BTreeSet;
 
 use d2r_core::language::Language;
 use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
-use d2r_core::statistics::skills::{CharacterSkill, CharacterSkills};
+use d2r_core::statistics::skills::{
+    CharacterSkill, CharacterSkills, SkillBonus as CoreBonus, SkillBonusKind as CoreKind,
+};
 use d2r_core::string_table::StringTable;
 use serde::Serialize;
 
-use crate::models::statistics::{SourceLine, SourceNames};
+use crate::models::statistics::{SourceKind, SourceLine, SourceNames};
 
 /// The skills of a character: the three trees of its class, then the skills its items give
 /// outside its class. Both empty when its save could not be read.
@@ -22,6 +25,46 @@ pub struct SkillTrees {
     /// The skills its items give that are not skills of its class, of a level above 0 with
     /// one of the weapon sets, sorted by identifier.
     pub item_skills: Vec<ItemSkillLine>,
+    /// The skill bonuses of its active items with weapon set I, then II, each with its
+    /// source: by kind, then by value from the highest, then by the name of the source, then
+    /// by the name of the target.
+    pub bonuses: [Vec<SkillBonus>; 2],
+}
+
+/// What a skill bonus raises.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum SkillBonusKind {
+    /// Every skill (`item_allskills`).
+    AllSkills,
+    /// The skills of the class of the character (`item_addclassskills`).
+    ClassSkills,
+    /// The skills of a tree of its class (`item_addskill_tab`).
+    Tree,
+    /// A skill of its class (`item_singleskill`).
+    Skill,
+    /// A skill of any class (`item_nonclassskill`).
+    OtherSkill,
+}
+
+/// A skill bonus an active item (or a set bonus) gives to a character, its source named as
+/// a [`SourceLine`].
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct SkillBonus {
+    /// What it raises.
+    pub kind: SkillBonusKind,
+    /// The levels it adds.
+    pub value: i64,
+    /// The name of the tree (`tree`) or of the skill (`skill`, `otherSkill`), in the item
+    /// language; null otherwise.
+    pub target: Option<String>,
+    /// The kind of its source: `item`, `ownSetBonus` or `setBonus`.
+    pub source: SourceKind,
+    /// The name of the item (`item`, `ownSetBonus`) or of the set (`setBonus`), in the item
+    /// language.
+    pub name: Option<String>,
+    /// The number of active pieces of the set (`setBonus` only); null otherwise.
+    pub pieces: Option<usize>,
 }
 
 /// A skill tree of a class: its name and its skills, placed in its grid of 6 × 3.
@@ -146,11 +189,58 @@ impl SkillTrees {
                 }
             })
             .collect();
-        SkillTrees { trees, item_skills }
+        SkillTrees {
+            trees,
+            item_skills,
+            bonuses: [&first, &second].map(|skills| names.bonuses(class_id, &skills.bonuses)),
+        }
     }
 }
 
 impl SkillNames<'_> {
+    /// The skill bonuses `bonuses` of a character of class `class_id`, named and sorted by
+    /// kind, by value from the highest, by the name of their source, then by the name of
+    /// their target.
+    fn bonuses(&self, class_id: u8, bonuses: &[CoreBonus]) -> Vec<SkillBonus> {
+        let mut named: Vec<SkillBonus> = bonuses
+            .iter()
+            .map(|bonus| {
+                let (kind, target) = match bonus.kind {
+                    CoreKind::AllSkills => (SkillBonusKind::AllSkills, None),
+                    CoreKind::ClassSkills => (SkillBonusKind::ClassSkills, None),
+                    CoreKind::Tree { page } => (
+                        SkillBonusKind::Tree,
+                        Some(tree_name(self.strings, class_id, page, self.language)),
+                    ),
+                    CoreKind::Skill { skill_id } => {
+                        (SkillBonusKind::Skill, Some(self.skill(skill_id)))
+                    }
+                    CoreKind::OtherSkill { skill_id } => {
+                        (SkillBonusKind::OtherSkill, Some(self.skill(skill_id)))
+                    }
+                };
+                let (source, name, pieces) = self.sources.name(bonus.source.clone());
+                SkillBonus {
+                    kind,
+                    value: bonus.value,
+                    target,
+                    source,
+                    name,
+                    pieces,
+                }
+            })
+            .collect();
+        named.sort_by(|a, b| {
+            (a.kind, Reverse(a.value), &a.name, &a.target).cmp(&(
+                b.kind,
+                Reverse(b.value),
+                &b.name,
+                &b.target,
+            ))
+        });
+        named
+    }
+
     /// The name of skill `id`.
     fn skill(&self, id: i32) -> String {
         self.skills.skill_name(self.strings, id, self.language)
@@ -175,11 +265,15 @@ impl SkillNames<'_> {
 mod tests {
     use d2r_core::language::Language;
     use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
-    use d2r_core::statistics::skills::{CharacterSkill, CharacterSkills};
+    use d2r_core::statistics::skills::{
+        CharacterSkill, CharacterSkills, SkillBonus as CoreBonus, SkillBonusKind as CoreKind,
+    };
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
     use d2r_core::string_table::StringTable;
 
-    use super::{ItemSkillLine, SkillCell, SkillNames, SkillTree, SkillTrees};
+    use super::{
+        ItemSkillLine, SkillBonus, SkillBonusKind, SkillCell, SkillNames, SkillTree, SkillTrees,
+    };
     use crate::models::statistics::{SourceKind, SourceLine, SourceNames};
 
     fn line(kind: SourceKind, name: Option<&str>, value: i64) -> SourceLine {
@@ -222,13 +316,25 @@ mod tests {
                 levels: [0, 1],
                 sources: [Vec::new(), vec![line(SourceKind::Item, Some("Enigma"), 1)]],
             }],
+            bonuses: [
+                Vec::new(),
+                vec![SkillBonus {
+                    kind: SkillBonusKind::OtherSkill,
+                    value: 1,
+                    target: Some("Teleport".to_owned()),
+                    source: SourceKind::Item,
+                    name: Some("Enigma".to_owned()),
+                    pieces: None,
+                }],
+            ],
         };
         assert_eq!(
             serde_json::to_string(&trees).expect("serializable"),
             concat!(
                 r#"{"trees":[{"name":"Combat Skills","skills":[{"id":139,"name":"Stun","icon":"stun","row":2,"column":2,"requiredLevel":6,"requires":[126],"base":1,"levels":[1,2],"#,
                 r#""sources":[[{"kind":"base","name":null,"pieces":null,"value":1}],[{"kind":"base","name":null,"pieces":null,"value":1},{"kind":"item","name":"Arreat's Face","pieces":null,"value":1}]]}]}],"#,
-                r#""itemSkills":[{"id":54,"name":"Teleport","icon":"teleport","levels":[0,1],"sources":[[],[{"kind":"item","name":"Enigma","pieces":null,"value":1}]]}]}"#
+                r#""itemSkills":[{"id":54,"name":"Teleport","icon":"teleport","levels":[0,1],"sources":[[],[{"kind":"item","name":"Enigma","pieces":null,"value":1}]]}],"#,
+                r#""bonuses":[[],[{"kind":"otherSkill","value":1,"target":"Teleport","source":"item","name":"Enigma","pieces":null}]]}"#
             )
         );
     }
@@ -270,6 +376,7 @@ mod tests {
                 .map(|id| skill(id, 1, if id == 126 { bash } else { None }))
                 .collect(),
             items,
+            bonuses: Vec::new(),
         }
     }
 
@@ -368,6 +475,7 @@ mod tests {
             SkillTrees {
                 trees: vec![unknown(), unknown(), unknown()],
                 item_skills: Vec::new(),
+                bonuses: Default::default(),
             }
         );
     }
@@ -481,6 +589,90 @@ mod tests {
                 .map(|line| (line.id, line.levels))
                 .collect::<Vec<_>>(),
             [(54, [0, 2])]
+        );
+    }
+
+    /// Core bonus `kind` of `value` levels given by `source`.
+    fn core_bonus(kind: CoreKind, value: i64, source: Source) -> CoreBonus {
+        CoreBonus {
+            kind,
+            value,
+            source,
+        }
+    }
+
+    /// Bonus `kind` of `value` to `target`, given by the source `source` named `name`, of
+    /// `pieces` active pieces.
+    fn named(
+        kind: SkillBonusKind,
+        value: i64,
+        target: Option<&str>,
+        (source, name, pieces): (SourceKind, String, Option<usize>),
+    ) -> SkillBonus {
+        SkillBonus {
+            kind,
+            value,
+            target: target.map(str::to_owned),
+            source,
+            name: Some(name),
+            pieces,
+        }
+    }
+
+    #[test]
+    fn the_bonuses_of_each_weapon_set_are_named_and_sorted_by_kind_value_source_and_target() {
+        let item = |index| Source::Item { index };
+        let mut first = barbarian(None, Vec::new());
+        first.bonuses = vec![
+            core_bonus(CoreKind::OtherSkill { skill_id: 54 }, 1, item(2)),
+            core_bonus(CoreKind::AllSkills, 1, item(5)),
+            core_bonus(CoreKind::Tree { page: 2 }, 1, item(1)),
+            core_bonus(
+                CoreKind::AllSkills,
+                2,
+                Source::SetBonus {
+                    set_key: "Bul-Kathos' Children".to_owned(),
+                    pieces: 2,
+                },
+            ),
+            core_bonus(CoreKind::AllSkills, 1, item(3)),
+            core_bonus(CoreKind::Skill { skill_id: 126 }, 2, item(0)),
+            core_bonus(CoreKind::ClassSkills, 1, Source::OwnSetBonus { index: 4 }),
+            core_bonus(CoreKind::OtherSkill { skill_id: 36 }, 1, item(2)),
+        ];
+        let mut second = barbarian(None, Vec::new());
+        second.bonuses = vec![core_bonus(CoreKind::AllSkills, 3, item(6))];
+        let trees = trees_of(4, [first, second], Language::En);
+        let item = |index: usize| (SourceKind::Item, format!("item {index}"), None);
+        assert_eq!(
+            trees.bonuses,
+            [
+                vec![
+                    named(
+                        SkillBonusKind::AllSkills,
+                        2,
+                        None,
+                        (
+                            SourceKind::SetBonus,
+                            "set Bul-Kathos' Children".to_owned(),
+                            Some(2)
+                        )
+                    ),
+                    named(SkillBonusKind::AllSkills, 1, None, item(3)),
+                    named(SkillBonusKind::AllSkills, 1, None, item(5)),
+                    named(
+                        SkillBonusKind::ClassSkills,
+                        1,
+                        None,
+                        (SourceKind::OwnSetBonus, "item 4".to_owned(), None)
+                    ),
+                    named(SkillBonusKind::Tree, 1, Some("Combat Masteries"), item(1)),
+                    named(SkillBonusKind::Skill, 2, Some("Bash"), item(0)),
+                    named(SkillBonusKind::OtherSkill, 1, Some("Fire Bolt"), item(2)),
+                    named(SkillBonusKind::OtherSkill, 1, Some("Teleport"), item(2)),
+                ],
+                vec![named(SkillBonusKind::AllSkills, 3, None, item(6))],
+            ]
         );
     }
 }
