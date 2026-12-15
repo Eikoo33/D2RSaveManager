@@ -31,14 +31,14 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 
 ## Open questions
 
-- Meaning of the other bits (for example Eikar, Nightmare, Den of Evil `0x000C`: bits 2 and 3 without bit 0, although the character finished Hell), and Akara's respecialisation: to check with the user in the game.
+- Meaning of the other bits (for example Eikar, Nightmare, Den of Evil `0x000C`: bits 2 and 3 without bit 0, although the character finished Hell; bit 15 set on many words of the reference saves: Tools of the Trade `0x804A`, Siege on Harrogath `0x9021`), and Akara's respecialisation: to check with the user in the game.
 
 ## Increments
 
 | # | Increment | Owner | State |
 |---|---|---|---|
-| Q1 | `d2r-save`: read the 27 quest words of each difficulty and the 39 waypoint bits (`Character.quests`, `Character.waypoints`), `anya_scrolls` derived from them | rust-developer | to do |
+| Q1 | `d2r-save`: read the 27 quest words of each difficulty and the 39 waypoint bits (`Character.quests`, `Character.waypoints`), `anya_scrolls` derived from them | rust-developer | done (fa81c77, runner: GATES OK, 104 mutants of `character.rs`, none missed) |
 | Q2 | `d2r-core`: string tables `quests.json` / `levels.json` (reduced) and quest / waypoint names by language | rust-developer | to do |
-| Q3 | `d2r-core`: state and reward of a quest from its word (rules above) | rust-developer | to do |
+| Q3 | `d2r-core`: state and reward of a quest from its word (rules above), `quest_status` module, `RG-QUE-01` | rust-developer | done (d9e07c2, runner: GATES OK, 2130 tests, mutants: none missed) |
 | Q4 | `d2r-app` / `d2r-http`: `CharacterDetail.quests`, golden files, `openapi.yaml` | rust-developer | to do |
 | Q5 | Front end: Quests tab (grid by act, three difficulty columns, quests with their icon then waypoints), i18n | frontend-developer | to do |
