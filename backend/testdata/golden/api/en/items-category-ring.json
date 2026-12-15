@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 33,
-      "entryTotal": 17,
+      "total": 36,
+      "entryTotal": 20,
       "page": 0,
       "size": 100,
       "entries": [
@@ -135,6 +135,67 @@
               "x": 9,
               "y": 1,
               "contentHash": "9f9989cc616776e4"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#21",
+          "items": [
+            {
+              "id": "/Valhara#21",
+              "item": {
+                "name": "Beast Turn",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 24,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+117 to Attack Rating",
+                  "+22 to Mana",
+                  "Lightning Resist +8%",
+                  "Magic Damage Reduced by 2",
+                  "Level 4 Sigil: Lethargy (24/30 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 5,
+              "contentHash": "c2c801cb8665a969"
             }
           ]
         },
@@ -320,6 +381,130 @@
               "x": 6,
               "y": 0,
               "contentHash": "ce3af267b0271734"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#34",
+          "items": [
+            {
+              "id": "/Valhara#34",
+              "item": {
+                "name": "Death Turn",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 74,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+6 to Minimum Damage",
+                  "+63 to Attack Rating",
+                  "6% Mana stolen per hit",
+                  "+34 to Mana",
+                  "Lightning Resist +10%",
+                  "6% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Right ring",
+              "x": 6,
+              "y": 0,
+              "contentHash": "b71d142f5d408304"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#35",
+          "items": [
+            {
+              "id": "/Valhara#35",
+              "item": {
+                "name": "Doom Circle",
+                "baseName": "Ring",
+                "code": "rin",
+                "category": "ring",
+                "categoryLabel": "Rings",
+                "quality": "rare",
+                "qualityLabel": "Rare",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 48,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+54 to Attack Rating",
+                  "4% Mana stolen per hit",
+                  "+12 to Dexterity",
+                  "+3 to Energy",
+                  "Lightning Resist +24%",
+                  "Poison Resist +8%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  6,
+                  7
+                ],
+                "graphic": 3
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Left ring",
+              "x": 7,
+              "y": 0,
+              "contentHash": "45fad8f096619874"
             }
           ]
         },
@@ -1977,27 +2162,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -2007,27 +2192,27 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
@@ -2039,7 +2224,7 @@
         {
           "key": "rare",
           "label": "Rare",
-          "count": 10
+          "count": 13
         }
       ],
       "owners": [
@@ -2064,6 +2249,11 @@
           "count": 3
         },
         {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 3
+        },
+        {
           "key": "/Eikar",
           "label": "Eikar",
           "count": 2
@@ -2078,7 +2268,7 @@
         {
           "key": "rin",
           "label": "Ring",
-          "count": 33
+          "count": 36
         }
       ]
     }

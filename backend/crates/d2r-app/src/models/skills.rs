@@ -25,7 +25,8 @@ pub struct SkillTrees {
     /// The trees of its class, in the order of the game (`SkillPage` 1 to 3).
     pub trees: Vec<SkillTree>,
     /// The skills its items give that are not skills of its class, of a level above 0 with
-    /// one of the weapon sets, sorted by identifier.
+    /// one of the weapon sets, then the auras its items give when equipped (`aura`), even of a
+    /// skill of its class: sorted by identifier, a skill before the aura of the same skill.
     pub item_skills: Vec<ItemSkillLine>,
     /// The skill bonuses of its active items with weapon set I, then II, each with its
     /// source: by kind, then by value from the highest, then by the name of the source, then
@@ -49,6 +50,8 @@ pub enum SkillBonusKind {
     Skill,
     /// A skill of any class (`item_nonclassskill`).
     OtherSkill,
+    /// An aura when equipped (`item_aura`), its value the level of the aura.
+    Aura,
 }
 
 /// A skill bonus an active item (or a set bonus) gives to a character, its source named as
@@ -60,9 +63,9 @@ pub struct SkillBonus {
     pub kind: SkillBonusKind,
     /// The levels it adds.
     pub value: i64,
-    /// The name of the tree (`tree`) or of the skill (`skill`, `otherSkill`), or the text of
-    /// the game for the skills of an element without its value (`elementSkills`: "to Fire
-    /// Skills"), in the item language; null otherwise.
+    /// The name of the tree (`tree`) or of the skill (`skill`, `otherSkill`, `aura`), or the
+    /// text of the game for the skills of an element without its value (`elementSkills`: "to
+    /// Fire Skills"), in the item language; null otherwise.
     pub target: Option<String>,
     /// The kind of its source: `item`, `ownSetBonus` or `setBonus`.
     pub source: SourceKind,
@@ -125,6 +128,9 @@ pub struct ItemSkillLine {
     /// Its damage element (`EType` of `skills.txt`), null without one or for an unknown
     /// skill.
     pub element: Option<SkillElement>,
+    /// Whether it is an aura its items give when equipped (`item_aura`), of the level of the
+    /// stat alone, apart from the same skill given as a skill.
+    pub aura: bool,
     /// Its level with the items of weapon set I, then II.
     pub levels: [i64; 2],
     /// The parts of these levels, adding up to them.
@@ -181,24 +187,29 @@ impl SkillTrees {
                     .collect(),
             })
             .collect();
-        let ids: BTreeSet<i32> = first
-            .items
-            .iter()
-            .chain(&second.items)
-            .map(|skill| skill.skill_id)
-            .collect();
-        let item_skills = ids
+        let lines: BTreeSet<(i32, bool)> = [false, true]
             .into_iter()
-            .map(|id| {
-                let (levels, sources) = names.levels(
-                    [&first, &second]
-                        .map(|skills| skills.items.iter().find(|skill| skill.skill_id == id)),
-                );
+            .flat_map(|aura| {
+                [&first, &second]
+                    .into_iter()
+                    .flat_map(move |skills| item_skills_of(skills, aura))
+                    .map(move |skill| (skill.skill_id, aura))
+            })
+            .collect();
+        let item_skills = lines
+            .into_iter()
+            .map(|(id, aura)| {
+                let (levels, sources) = names.levels([&first, &second].map(|skills| {
+                    item_skills_of(skills, aura)
+                        .iter()
+                        .find(|skill| skill.skill_id == id)
+                }));
                 ItemSkillLine {
                     id,
                     name: names.skill(id),
                     icon: names.skills.skill_icon(id),
                     element: names.skills.skill_element(id),
+                    aura,
                     levels,
                     sources,
                 }
@@ -210,6 +221,12 @@ impl SkillTrees {
             bonuses: [&first, &second].map(|skills| names.bonuses(class_id, &skills.bonuses)),
         }
     }
+}
+
+/// The skills the items give in `skills` outside the class: its item auras when `aura`,
+/// otherwise the skills they name.
+fn item_skills_of(skills: &CharacterSkills, aura: bool) -> &[CharacterSkill] {
+    if aura { &skills.auras } else { &skills.items }
 }
 
 impl SkillNames<'_> {
@@ -236,6 +253,9 @@ impl SkillNames<'_> {
                     }
                     CoreKind::OtherSkill { skill_id } => {
                         (SkillBonusKind::OtherSkill, Some(self.skill(skill_id)))
+                    }
+                    CoreKind::Aura { skill_id } => {
+                        (SkillBonusKind::Aura, Some(self.skill(skill_id)))
                     }
                 };
                 let NamedSource {
@@ -342,6 +362,7 @@ mod tests {
                 name: "Fire Bolt".to_owned(),
                 icon: "firebolt".to_owned(),
                 element: Some(SkillElement::Fire),
+                aura: false,
                 levels: [0, 1],
                 sources: [
                     Vec::new(),
@@ -366,7 +387,7 @@ mod tests {
             concat!(
                 r#"{"trees":[{"name":"Combat Skills","skills":[{"id":139,"name":"Stun","icon":"stun","row":2,"column":2,"requiredLevel":6,"requires":[126],"element":null,"base":1,"levels":[1,2],"#,
                 r#""sources":[[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1}],[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":1},{"kind":"item","name":"Arreat's Face","itemId":"/Azula#1","pieces":null,"value":1}]]}]}],"#,
-                r#""itemSkills":[{"id":36,"name":"Fire Bolt","icon":"firebolt","element":"fire","levels":[0,1],"sources":[[],[{"kind":"item","name":"Enigma","itemId":"/Azula#2","pieces":null,"value":1}]]}],"#,
+                r#""itemSkills":[{"id":36,"name":"Fire Bolt","icon":"firebolt","element":"fire","aura":false,"levels":[0,1],"sources":[[],[{"kind":"item","name":"Enigma","itemId":"/Azula#2","pieces":null,"value":1}]]}],"#,
                 r#""bonuses":[[],[{"kind":"otherSkill","value":1,"target":"Teleport","source":"item","name":"Enigma","itemId":"/Azula#2","pieces":null}]]}"#
             )
         );
@@ -410,6 +431,7 @@ mod tests {
                 .collect(),
             items,
             bonuses: Vec::new(),
+            auras: Vec::new(),
         }
     }
 
@@ -600,6 +622,7 @@ mod tests {
                     name: "Fire Bolt".to_owned(),
                     icon: "firebolt".to_owned(),
                     element: Some(SkillElement::Fire),
+                    aura: false,
                     levels: [1, 0],
                     sources: [
                         vec![line(SourceKind::Item, Some(("item 5", "#5")), 1)],
@@ -611,6 +634,7 @@ mod tests {
                     name: "Teleport".to_owned(),
                     icon: "teleport".to_owned(),
                     element: None,
+                    aura: false,
                     levels: [1, 2],
                     sources: [
                         vec![line(SourceKind::Item, Some(("item 7", "#7")), 1)],
@@ -766,6 +790,66 @@ mod tests {
                 SkillBonusKind::ElementSkills,
                 Some("aux compétences de Feu".to_owned())
             )]
+        );
+    }
+
+    #[test]
+    fn an_aura_bonus_is_named_by_its_skill_after_the_other_kinds() {
+        let mut first = barbarian(None, Vec::new());
+        first.bonuses = vec![
+            core_bonus(
+                CoreKind::Aura { skill_id: 122 },
+                1,
+                Source::Item { index: 4 },
+            ),
+            core_bonus(
+                CoreKind::OtherSkill { skill_id: 54 },
+                1,
+                Source::Item { index: 2 },
+            ),
+        ];
+        let trees = trees_of(4, [first, barbarian(None, Vec::new())], Language::En);
+        assert_eq!(
+            trees.bonuses[0]
+                .iter()
+                .map(|bonus| (bonus.kind, bonus.value, bonus.target.as_deref()))
+                .collect::<Vec<_>>(),
+            [
+                (SkillBonusKind::OtherSkill, 1, Some("Teleport")),
+                (SkillBonusKind::Aura, 1, Some("Fanaticism")),
+            ]
+        );
+        assert_eq!(
+            serde_json::to_string(&SkillBonusKind::Aura).expect("serializable"),
+            r#""aura""#
+        );
+    }
+
+    #[test]
+    fn the_item_auras_are_item_skills_of_their_own_after_the_same_skill_given_as_a_skill() {
+        let mut first = barbarian(None, vec![skill(122, 0, Some((5, 2)))]);
+        first.auras = vec![skill(98, 0, Some((4, 3)))];
+        let mut second = barbarian(None, Vec::new());
+        second.auras = vec![skill(122, 0, Some((6, 1)))];
+        let trees = trees_of(4, [first, second], Language::En);
+        assert_eq!(
+            trees
+                .item_skills
+                .iter()
+                .map(|line| (line.id, line.name.as_str(), line.aura, line.levels))
+                .collect::<Vec<_>>(),
+            [
+                (98, "Might", true, [3, 0]),
+                (122, "Fanaticism", false, [2, 0]),
+                (122, "Fanaticism", true, [0, 1]),
+            ]
+        );
+        assert_eq!(
+            trees.item_skills[2].sources,
+            [
+                Vec::new(),
+                vec![line(SourceKind::Item, Some(("item 6", "#6")), 1)]
+            ]
         );
     }
 }

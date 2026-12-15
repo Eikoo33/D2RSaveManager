@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 457,
-      "entryTotal": 390,
+      "total": 495,
+      "entryTotal": 420,
       "page": 1,
       "size": 10,
       "entries": [
@@ -962,27 +962,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -992,59 +992,59 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 170
+          "count": 182
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 60
+          "count": 61
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 14
+          "count": 19
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 25
+          "count": 29
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 5
+          "count": 6
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 88
+          "count": 102
         },
         {
           "key": "superior",
@@ -1054,7 +1054,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 94
+          "count": 95
         }
       ],
       "owners": [
@@ -1062,6 +1062,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 187
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 38
         },
         {
           "key": "/Lydia",

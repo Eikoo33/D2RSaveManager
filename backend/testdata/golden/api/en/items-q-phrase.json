@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 18,
-      "entryTotal": 15,
+      "total": 28,
+      "entryTotal": 24,
       "page": 0,
       "size": 100,
       "entries": [
@@ -79,6 +79,289 @@
               "x": 8,
               "y": 2,
               "contentHash": "f429f29d55033309"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#18",
+          "items": [
+            {
+              "id": "/Valhara#18",
+              "item": {
+                "name": "Amber Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "Lightning Resist +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 5,
+              "y": 0,
+              "contentHash": "41acfb18cf792458"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#11",
+          "items": [
+            {
+              "id": "/Valhara#11",
+              "item": {
+                "name": "Emerald Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "Poison Resist +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 0,
+              "contentHash": "b7dd16a9c4199f51"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#20",
+          "items": [
+            {
+              "id": "/Valhara#20",
+              "item": {
+                "name": "Fine Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 27,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "+2 to Maximum Damage",
+                  "+11 to Attack Rating"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 7,
+              "y": 0,
+              "contentHash": "4da10c84994f1754"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#1",
+          "items": [
+            {
+              "id": "/Valhara#1",
+              "item": {
+                "name": "Garnet Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 27,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "Fire Resist +8%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 2,
+              "y": 0,
+              "contentHash": "049be7d65c6e79d8"
+            }
+          ]
+        },
+        {
+          "key": "unique:241",
+          "items": [
+            {
+              "id": "/Valhara#16",
+              "item": {
+                "name": "Gore Rider",
+                "baseName": "War Boots",
+                "code": "xhb",
+                "category": "boot",
+                "categoryLabel": "Boots",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 47,
+                "strengthReq": 94,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 54,
+                "durability": 34,
+                "maxDurability": 24,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+30% Faster Run/Walk",
+                  "+15% Chance of Crushing Blow",
+                  "+15% Deadly Strike",
+                  "+10% Chance of Open Wounds",
+                  "+185% Enhanced Defense",
+                  "+20 Maximum Stamina",
+                  "Requirements -25%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 241,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 8,
+              "y": 5,
+              "contentHash": "53f914e56087c4be"
             }
           ]
         },
@@ -194,6 +477,171 @@
               "x": 4,
               "y": 3,
               "contentHash": "83aef5b48a5e7eb2"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#8",
+          "items": [
+            {
+              "id": "/Valhara#8",
+              "item": {
+                "name": "Jade Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 27,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "Poison Resist +9%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 4,
+              "y": 0,
+              "contentHash": "aa37b9ce565361c2"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#19",
+          "items": [
+            {
+              "id": "/Valhara#19",
+              "item": {
+                "name": "Lapis Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 27,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "Cold Resist +6%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 6,
+              "y": 0,
+              "contentHash": "fb89e085bd122123"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#23",
+          "items": [
+            {
+              "id": "/Valhara#23",
+              "item": {
+                "name": "Lapis Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 94,
+                "levelReq": 27,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "Cold Resist +6%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 0,
+              "contentHash": "f8eb8c50c6df1752"
             }
           ]
         },
@@ -493,6 +941,66 @@
               "x": 9,
               "y": 0,
               "contentHash": "1caf739e133d351a"
+            }
+          ]
+        },
+        {
+          "key": "unique:436",
+          "items": [
+            {
+              "id": "/Valhara#26",
+              "item": {
+                "name": "Renewed Bone Break",
+                "baseName": "Grand Charm",
+                "code": "cs2",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 69,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Physical Immunity is Sundered",
+                  "+5% Faster Run/Walk",
+                  "-9% to Enemy Physical Damage Resistance",
+                  "+52 to Mana",
+                  "Damage Reduced by 6",
+                  "Physical Damage Received Increased by 10%",
+                  "25% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 436,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 1,
+              "contentHash": "0c99b1d807992d3b"
             }
           ]
         },
@@ -1036,6 +1544,64 @@
               "x": 8,
               "y": 8,
               "contentHash": "4982d7424858f5a1"
+            },
+            {
+              "id": "/Valhara#37",
+              "item": {
+                "name": "War Traveler",
+                "baseName": "Battle Boots",
+                "code": "xtb",
+                "category": "boot",
+                "categoryLabel": "Boots",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 42,
+                "strengthReq": 95,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 48,
+                "durability": 43,
+                "maxDurability": 18,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+25% Faster Run/Walk",
+                  "Adds 15-25 damage",
+                  "+176% Enhanced Defense",
+                  "+10 to Strength",
+                  "+10 to Vitality",
+                  "40% Slower Stamina Drain",
+                  "Attacker Takes Damage of 5",
+                  "48% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 240,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  9
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Feet",
+              "x": 9,
+              "y": 0,
+              "contentHash": "ab891ba54c53d5e4"
             }
           ]
         },
@@ -1107,7 +1673,7 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 1
+          "count": 9
         },
         {
           "key": "amul",
@@ -1122,7 +1688,7 @@
         {
           "key": "boot",
           "label": "Boots",
-          "count": 12
+          "count": 14
         },
         {
           "key": "belt",
@@ -1134,7 +1700,7 @@
         {
           "key": "unique",
           "label": "Unique",
-          "count": 8
+          "count": 11
         },
         {
           "key": "set",
@@ -1145,9 +1711,19 @@
           "key": "rare",
           "label": "Rare",
           "count": 2
+        },
+        {
+          "key": "magic",
+          "label": "Magic",
+          "count": 7
         }
       ],
       "owners": [
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 10
+        },
         {
           "key": "/MuleItemV",
           "label": "MuleItemV",

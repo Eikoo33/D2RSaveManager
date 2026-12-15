@@ -11,7 +11,7 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 3,
+      "total": 4,
       "entryTotal": 1,
       "page": 0,
       "size": 100,
@@ -255,6 +255,110 @@
               "x": 0,
               "y": 4,
               "contentHash": "a177cadc3f849992"
+            },
+            {
+              "id": "/Valhara#31",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 123,
+                "durability": 5,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "1% Chance to cast level 15 Fade when struck",
+                  "+2 to All Skills",
+                  "+49% Enhanced Damage",
+                  "Adds 10-30 damage",
+                  "-9% to Enemy Physical Damage Resistance",
+                  "+2 to all Attributes",
+                  "+135 to Life (Based on Character Level)",
+                  "+135 to Mana (Based on Character Level)",
+                  "Physical Damage Received Reduced by 10%",
+                  "+3% to Experience Gained",
+                  "25% Extra Gold from Monsters",
+                  "85% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Protector's Stone",
+                    "baseName": "Jewel",
+                    "code": "cjw",
+                    "category": "jewl",
+                    "categoryLabel": "Jewels",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 99,
+                    "levelReq": 75,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "1% Chance to cast level 15 Fade when struck",
+                      "+49% Enhanced Damage",
+                      "Adds 10-30 damage",
+                      "-9% to Enemy Physical Damage Resistance",
+                      "+3% to Experience Gained",
+                      "25% Extra Gold from Monsters",
+                      "35% Better Chance of Getting Magic Items"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 424,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": 4
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Head",
+              "x": 1,
+              "y": 0,
+              "contentHash": "fa2688a0bf5cce52"
             }
           ]
         }
@@ -263,14 +367,14 @@
         {
           "key": "helm",
           "label": "Helms",
-          "count": 3
+          "count": 4
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 3
+          "count": 4
         }
       ],
       "owners": [
@@ -282,6 +386,11 @@
         {
           "key": "/Eikar",
           "label": "Eikar",
+          "count": 1
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
           "count": 1
         }
       ],

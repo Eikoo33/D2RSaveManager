@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 20,
-      "entryTotal": 15,
+      "total": 27,
+      "entryTotal": 22,
       "page": 0,
       "size": 100,
       "entries": [
@@ -927,6 +927,66 @@
           ]
         },
         {
+          "key": "unique:436",
+          "items": [
+            {
+              "id": "/Valhara#26",
+              "item": {
+                "name": "Renewed Bone Break",
+                "baseName": "Grand Charm",
+                "code": "cs2",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 69,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Monster Physical Immunity is Sundered",
+                  "+5% Faster Run/Walk",
+                  "-9% to Enemy Physical Damage Resistance",
+                  "+52 to Mana",
+                  "Damage Reduced by 6",
+                  "Physical Damage Received Increased by 10%",
+                  "25% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 436,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 3,
+              "y": 1,
+              "contentHash": "0c99b1d807992d3b"
+            }
+          ]
+        },
+        {
           "key": "unique:433",
           "items": [
             {
@@ -983,6 +1043,341 @@
               "x": 8,
               "y": 2,
               "contentHash": "32eb50b77e703a08"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#7",
+          "items": [
+            {
+              "id": "/Valhara#7",
+              "item": {
+                "name": "Sharp Grand Charm of Greed",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 21,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+8 to Maximum Damage",
+                  "+52 to Attack Rating",
+                  "23% Extra Gold from Monsters"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 1,
+              "contentHash": "a4ebec5dea9d91de"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#6",
+          "items": [
+            {
+              "id": "/Valhara#6",
+              "item": {
+                "name": "Sharp Grand Charm of Quality",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 98,
+                "levelReq": 33,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+12 to Maximum Damage",
+                  "+69 to Attack Rating"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 8,
+              "y": 1,
+              "contentHash": "22511de6daaf455a"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#17",
+          "items": [
+            {
+              "id": "/Valhara#17",
+              "item": {
+                "name": "Sharp Grand Charm of Strength",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 21,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+9 to Maximum Damage",
+                  "+72 to Attack Rating",
+                  "+5 to Strength"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 5,
+              "y": 1,
+              "contentHash": "771a3936ec20d533"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#4",
+          "items": [
+            {
+              "id": "/Valhara#4",
+              "item": {
+                "name": "Sharp Grand Charm of Sustenance",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 23,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+9 to Maximum Damage",
+                  "+76 to Attack Rating",
+                  "+25 to Life"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 6,
+              "y": 1,
+              "contentHash": "6b744fae861edf6c"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#5",
+          "items": [
+            {
+              "id": "/Valhara#5",
+              "item": {
+                "name": "Sharp Grand Charm of Sustenance",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 37,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10 to Maximum Damage",
+                  "+53 to Attack Rating",
+                  "+29 to Life"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 7,
+              "y": 1,
+              "contentHash": "bf7f4674eb0de2df"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#3",
+          "items": [
+            {
+              "id": "/Valhara#3",
+              "item": {
+                "name": "Sharp Grand Charm of the Glacier",
+                "baseName": "Grand Charm",
+                "code": "cm3",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 21,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+10 to Maximum Damage",
+                  "+57 to Attack Rating",
+                  "Adds 3-7 cold damage"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 4,
+              "y": 1,
+              "contentHash": "27d06a3e7d8a75ee"
             }
           ]
         },
@@ -1115,27 +1510,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -1145,42 +1540,47 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 13
+          "count": 15
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 54
+          "count": 68
         }
       ],
       "owners": [
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 7
+        },
         {
           "key": "/Lydia",
           "label": "Lydia",
@@ -1216,17 +1616,17 @@
         {
           "key": "cm1",
           "label": "Small Charm",
-          "count": 44
+          "count": 52
         },
         {
           "key": "cm2",
           "label": "Large Charm",
-          "count": 3
+          "count": 4
         },
         {
           "key": "cm3,cs2",
           "label": "Grand Charm",
-          "count": 20
+          "count": 27
         }
       ]
     }

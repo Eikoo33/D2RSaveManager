@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 457,
-      "entryTotal": 390,
+      "total": 495,
+      "entryTotal": 420,
       "page": 0,
       "size": 10,
       "entries": [
@@ -855,6 +855,110 @@
               "x": 0,
               "y": 4,
               "contentHash": "a177cadc3f849992"
+            },
+            {
+              "id": "/Valhara#31",
+              "item": {
+                "name": "Harlequin Crest",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 123,
+                "durability": 5,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "1% Chance to cast level 15 Fade when struck",
+                  "+2 to All Skills",
+                  "+49% Enhanced Damage",
+                  "Adds 10-30 damage",
+                  "-9% to Enemy Physical Damage Resistance",
+                  "+2 to all Attributes",
+                  "+135 to Life (Based on Character Level)",
+                  "+135 to Mana (Based on Character Level)",
+                  "Physical Damage Received Reduced by 10%",
+                  "+3% to Experience Gained",
+                  "25% Extra Gold from Monsters",
+                  "85% Better Chance of Getting Magic Items"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Protector's Stone",
+                    "baseName": "Jewel",
+                    "code": "cjw",
+                    "category": "jewl",
+                    "categoryLabel": "Jewels",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 99,
+                    "levelReq": 75,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "1% Chance to cast level 15 Fade when struck",
+                      "+49% Enhanced Damage",
+                      "Adds 10-30 damage",
+                      "-9% to Enemy Physical Damage Resistance",
+                      "+3% to Experience Gained",
+                      "25% Extra Gold from Monsters",
+                      "35% Better Chance of Getting Magic Items"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 424,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": 4
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Head",
+              "x": 1,
+              "y": 0,
+              "contentHash": "fa2688a0bf5cce52"
             }
           ]
         },
@@ -984,27 +1088,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -1014,59 +1118,59 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 170
+          "count": 182
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 60
+          "count": 61
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 14
+          "count": 19
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 25
+          "count": 29
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 5
+          "count": 6
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 88
+          "count": 102
         },
         {
           "key": "superior",
@@ -1076,7 +1180,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 94
+          "count": 95
         }
       ],
       "owners": [
@@ -1084,6 +1188,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 187
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 38
         },
         {
           "key": "/Lydia",

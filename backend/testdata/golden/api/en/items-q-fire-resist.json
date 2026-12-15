@@ -11,8 +11,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 51,
-      "entryTotal": 47,
+      "total": 58,
+      "entryTotal": 50,
       "page": 0,
       "size": 100,
       "entries": [
@@ -144,6 +144,66 @@
               "x": 1,
               "y": 0,
               "contentHash": "3888d1d6ce70bf1b"
+            },
+            {
+              "id": "/Valhara#12",
+              "item": {
+                "name": "Andariel's Visage",
+                "baseName": "Demonhead",
+                "code": "usk",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 83,
+                "strengthReq": 102,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 155,
+                "durability": 12,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "15% Chance to cast level 15 Poison Nova when struck",
+                  "+2 to All Skills",
+                  "+20% Increased Attack Speed",
+                  "10% Life stolen per hit",
+                  "+140% Enhanced Defense",
+                  "+27 to Strength",
+                  "+10% to Maximum Poison Resist",
+                  "Fire Resist -30%",
+                  "Poison Resist +70%",
+                  "Level 3 Venom (5/20 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 345,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 8,
+              "y": 0,
+              "contentHash": "894ba34b539354d3"
             }
           ]
         },
@@ -993,6 +1053,66 @@
               "x": 1,
               "y": 0,
               "contentHash": "520deafc54c534e1"
+            },
+            {
+              "id": "/Valhara#13",
+              "item": {
+                "name": "Demon Limb",
+                "baseName": "Tyrant Club",
+                "code": "7sp",
+                "category": "weap",
+                "categoryLabel": "Weapons",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 86,
+                "levelReq": 63,
+                "strengthReq": 133,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 65,
+                "maxDurability": 65,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+216% Enhanced Damage",
+                  "+123% Damage to Demons",
+                  "Adds 222-333 fire damage",
+                  "12% Life stolen per hit",
+                  "Fire Resist +19%",
+                  "Level 23 Enchant (14/20 Charges)",
+                  "Repairs 1 durability in 20 seconds"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 296,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 6,
+              "y": 3,
+              "contentHash": "71ea0903a8486ccb"
             }
           ]
         },
@@ -1387,6 +1507,61 @@
           ]
         },
         {
+          "key": "item:/Valhara#1",
+          "items": [
+            {
+              "id": "/Valhara#1",
+              "item": {
+                "name": "Garnet Small Charm of Inertia",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 27,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+3% Faster Run/Walk",
+                  "Fire Resist +8%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 2,
+              "y": 0,
+              "contentHash": "049be7d65c6e79d8"
+            }
+          ]
+        },
+        {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#13",
           "items": [
             {
@@ -1612,6 +1787,60 @@
               "x": 7,
               "y": 0,
               "contentHash": "8114d2b4ef1138d2"
+            },
+            {
+              "id": "/Valhara#25",
+              "item": {
+                "name": "Hellfire Torch",
+                "baseName": "Large Charm",
+                "code": "cm2",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "5% Chance to cast level 10 Firestorm on striking",
+                  "+3 to Amazon Skill Levels",
+                  "+20 to all Attributes",
+                  "All Resistances +15",
+                  "+8 to Light Radius",
+                  "Level 30 Hydra (10/10 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 400,
+                "invWidth": 1,
+                "invHeight": 2,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 2,
+              "y": 1,
+              "contentHash": "a2e769d5f2bc93db"
             }
           ]
         },
@@ -1806,6 +2035,67 @@
           ]
         },
         {
+          "key": "unique:235",
+          "items": [
+            {
+              "id": "/Valhara#38",
+              "item": {
+                "name": "Lava Gout",
+                "baseName": "Battle Gauntlets",
+                "code": "xtg",
+                "category": "glov",
+                "categoryLabel": "Gloves",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 42,
+                "strengthReq": 88,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 48,
+                "durability": 35,
+                "maxDurability": 18,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "2% Chance to cast level 10 Enchant on striking",
+                  "+20% Increased Attack Speed",
+                  "Adds 13-46 fire damage",
+                  "+181% Enhanced Defense",
+                  "Fire Resist +24%",
+                  "Half Freeze Duration"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 235,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Equipped — Gloves",
+              "x": 10,
+              "y": 0,
+              "contentHash": "e89f4f595ade8c22"
+            }
+          ]
+        },
+        {
           "key": "set:96",
           "items": [
             {
@@ -1862,6 +2152,61 @@
               "x": 0,
               "y": 2,
               "contentHash": "0cfd3e2f45e00551"
+            },
+            {
+              "id": "/Valhara#9",
+              "item": {
+                "name": "Laying of Hands",
+                "baseName": "Bramble Mitts",
+                "code": "ulg",
+                "category": "glov",
+                "categoryLabel": "Gloves",
+                "quality": "set",
+                "qualityLabel": "Set",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 63,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 58,
+                "durability": 12,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "10% Chance to cast level 3 Holy Bolt on striking",
+                  "+20% Increased Attack Speed",
+                  "+350% Damage to Demons",
+                  "+25 Defense",
+                  "Fire Resist +50%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": "The Disciple",
+                "setItemId": 96,
+                "uniqueId": null,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 0,
+              "y": 0,
+              "contentHash": "22b0dd4dfe414611"
             },
             {
               "id": "Archive/Lydia#7",
@@ -2367,6 +2712,60 @@
               "x": 0,
               "y": 8,
               "contentHash": "0ac897196e547c00"
+            }
+          ]
+        },
+        {
+          "key": "item:/Valhara#2",
+          "items": [
+            {
+              "id": "/Valhara#2",
+              "item": {
+                "name": "Ruby Small Charm",
+                "baseName": "Small Charm",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charms",
+                "quality": "magic",
+                "qualityLabel": "Magic",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 56,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Fire Resist +11%"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 0
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventory",
+              "x": 9,
+              "y": 0,
+              "contentHash": "f47b1628fd78f932"
             }
           ]
         },
@@ -3379,7 +3778,7 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 13
+          "count": 16
         },
         {
           "key": "ring",
@@ -3394,7 +3793,7 @@
         {
           "key": "helm",
           "label": "Helms",
-          "count": 3
+          "count": 4
         },
         {
           "key": "tors",
@@ -3409,7 +3808,7 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 3
+          "count": 5
         },
         {
           "key": "boot",
@@ -3424,19 +3823,19 @@
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 10
+          "count": 11
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 20
+          "count": 24
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 10
+          "count": 11
         },
         {
           "key": "runeword",
@@ -3456,7 +3855,7 @@
         {
           "key": "magic",
           "label": "Magic",
-          "count": 11
+          "count": 13
         }
       ],
       "owners": [
@@ -3468,6 +3867,11 @@
         {
           "key": "/Eikar",
           "label": "Eikar",
+          "count": 7
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
           "count": 7
         },
         {

@@ -47,6 +47,17 @@
           "archived": false,
           "location": "stash-tab-2",
           "locationLabel": "Tab 2"
+        },
+        {
+          "itemId": "/Valhara#25",
+          "ownerType": "character",
+          "ownerId": "/Valhara",
+          "ownerName": "Valhara",
+          "ownerClass": "Amazon",
+          "folder": "",
+          "archived": false,
+          "location": "inventory",
+          "locationLabel": "Inventory"
         }
       ]
     }
