@@ -1,0 +1,268 @@
+#!/usr/bin/env bash
+# Automates the mechanical steps of a release (doc/development/release.md), from WSL, on `main`.
+# The documentation of the version (README title and history, version-history.md entry, release note
+# doc/versions/release-notes/<tag>.md, roadmap) is written beforehand: the script checks it, it does not write it.
+#
+# Usage:
+#   ./release.sh X.Y [options]            the whole release: prepare, checks, publish, then the next beta
+#   ./release.sh prepare X.Y [options]    checks the documentation, bumps the version, Cargo.lock, user guide PDF
+#   ./release.sh publish X.Y [options]    commit "release: …", tag, confirmation, push of main and of the tag, workflow followed
+#   ./release.sh beta X.Y [options]       next beta version after the release X.Y, committed (never pushed)
+# Options:
+#   --skip-checks   do not run cargo xtask verify --without-mutants, npm run test:coverage, npm run build
+#                   (the checks are then run separately, by the test runners when Claude makes the release)
+#   --yes           push without asking for confirmation
+#   --no-watch      do not follow the release.yml workflow after the push
+#   --next-major    the next beta is (X+1).0.0-beta instead of X.(Y+1).0-beta
+#   --no-commit     beta only: bump the version without checks nor commit (checks and commit done separately)
+# Variables: RELEASE_REMOTE (push target, git@github.com:Eikoo33/D2RSaveManager.git by default),
+#            RELEASE_TRAILER (line appended to the commit messages, for example a Co-Authored-By line).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+REMOTE="${RELEASE_REMOTE:-git@github.com:Eikoo33/D2RSaveManager.git}"
+
+die() { echo "✗ $*" >&2; exit 1; }
+step() { echo "▸ $*"; }
+usage() { sed -n '5,19p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+
+# ---- Arguments ----
+COMMAND=all TAG="" CHECKS=1 YES=0 WATCH=1 MAJOR=0 COMMIT=1
+case "${1:-}" in
+  prepare|publish|beta) COMMAND="$1"; shift ;;
+  -h|--help|"") usage 0 ;;
+esac
+for arg in "$@"; do
+  case "$arg" in
+    --skip-checks) CHECKS=0 ;;
+    --yes) YES=1 ;;
+    --no-watch) WATCH=0 ;;
+    --next-major) MAJOR=1 ;;
+    --no-commit) COMMIT=0 ;;
+    -h|--help) usage 0 ;;
+    -*) die "unknown option: $arg" ;;
+    *) [ -z "$TAG" ] || die "one version only: $TAG, $arg"; TAG="$arg" ;;
+  esac
+done
+[ -n "$TAG" ] || usage 1
+[[ "$TAG" =~ ^([0-9]+)\.([0-9]+)(\.([0-9]+))?$ ]] || die "version $TAG: expected X.Y or X.Y.Z"
+MAJ="${BASH_REMATCH[1]}" MIN="${BASH_REMATCH[2]}"
+VERSION="$MAJ.$MIN.${BASH_REMATCH[4]:-0}"   # tag 1.4 → version 1.4.0; tag 1.4.1 → 1.4.1
+if [ "$MAJOR" = 1 ]; then BETA_SHORT="$((MAJ + 1)).0"; else BETA_SHORT="$MAJ.$((MIN + 1))"; fi
+BETA="$BETA_SHORT.0-beta"
+
+# ---- Tools: Node.js in ~/.local/opt, cargo.exe from the Windows profile, gh in ~/.local/opt/gh ----
+OPT="$HOME/.local/opt"
+for d in "$OPT"/node-v*; do [ -x "$d/bin/node" ] && PATH="$d/bin:$PATH"; done
+[ -x "$OPT/gh/bin/gh" ] && PATH="$OPT/gh/bin:$PATH"
+if ! command -v cargo.exe >/dev/null; then
+  PROFILE="$(wslpath "$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')")"
+  PATH="$PROFILE/.cargo/bin:$PATH"
+fi
+export PATH
+command -v cargo.exe >/dev/null || die "cargo.exe not found (install rustup under Windows)"
+command -v node >/dev/null || die "Node.js not found"
+
+cd "$ROOT"
+VERSION_FILES=(backend/Cargo.toml backend/Cargo.lock frontend/package.json frontend/package-lock.json
+  doc/technical/openapi.yaml backend/testdata/openapi.yaml)
+PDF=frontend/public/user-guide.pdf
+
+# ---- Helpers ----
+current_version() { sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' backend/Cargo.toml; }
+
+# Every file of the working tree that differs from HEAD (modified, added, deleted or untracked)
+changed_files() { git status --porcelain --untracked-files=all | sed 's/^...//; s/.* -> //'; }
+
+# Fails when a change lies outside the paths given (glob patterns)
+only_changes_in() {
+  local file pattern ok bad=()
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    ok=0
+    for pattern in "$@"; do
+      # shellcheck disable=SC2053
+      [[ "$file" == $pattern ]] && { ok=1; break; }
+    done
+    [ "$ok" = 1 ] || bad+=("$file")
+  done < <(changed_files)
+  [ "${#bad[@]}" = 0 ] || die "changes outside the release, commit or set them aside first: ${bad[*]}"
+}
+
+require_main() {
+  [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || die "a release is made from main (current branch: $(git rev-parse --abbrev-ref HEAD))"
+}
+
+set_version() {
+  local v="$1"
+  step "Version $v in Cargo.toml, package.json, package-lock.json and both openapi.yaml"
+  sed -i '/^\[workspace.package\]/,/^\[/s/^version = ".*"$/version = "'"$v"'"/' backend/Cargo.toml
+  node -e '
+    const fs = require("fs"), v = process.argv[1];
+    for (const f of ["frontend/package.json", "frontend/package-lock.json"]) {
+      const text = fs.readFileSync(f, "utf8"), json = JSON.parse(text);
+      json.version = v;
+      if (json.packages && json.packages[""]) json.packages[""].version = v;
+      fs.writeFileSync(f, JSON.stringify(json, null, 2) + (text.endsWith("\n") ? "\n" : ""));
+    }' "$v"
+  sed -i '0,/^  version: .*$/s//  version: '"$v"'/' doc/technical/openapi.yaml
+  sed -i '0,/^  version: .*$/s//  version: '"$v"'/' backend/testdata/openapi.yaml
+  step "Cargo.lock refreshed (cargo update --workspace --offline)"
+  (cd backend && cargo.exe update --workspace --offline)
+  check_version "$v"
+}
+
+check_version() {
+  local v="$1" f
+  [ "$(current_version)" = "$v" ] || die "backend/Cargo.toml: version $(current_version), expected $v"
+  for f in frontend/package.json frontend/package-lock.json; do
+    node -e '
+      const j = require(require("path").resolve(process.argv[1])), v = process.argv[2];
+      if (j.version !== v || (j.packages && j.packages[""] && j.packages[""].version !== v)) process.exit(1);' "$f" "$v" \
+      || die "$f: version different from $v"
+  done
+  grep -q "^  version: $v\$" doc/technical/openapi.yaml || die "doc/technical/openapi.yaml: info.version different from $v"
+  cmp -s doc/technical/openapi.yaml backend/testdata/openapi.yaml || die "the two openapi.yaml differ"
+  grep -A2 '^name = "d2r-server"' backend/Cargo.lock | grep -q "^version = \"$v\"\$" \
+    || die "backend/Cargo.lock: d2r-server is not at $v"
+}
+
+run_checks() {
+  if [ "$CHECKS" = 0 ]; then
+    step "Checks skipped (--skip-checks): run them before the commit"
+    return
+  fi
+  step "Check: cargo xtask verify --without-mutants"
+  (cd backend && cargo.exe xtask verify --without-mutants)
+  step "Check: npm run test:coverage"
+  (cd frontend && npm run test:coverage)
+  step "Check: npm run build"
+  (cd frontend && npm run build)
+}
+
+trailer() { [ -z "${RELEASE_TRAILER:-}" ] || printf '\n%s\n' "$RELEASE_TRAILER"; }
+
+checks_line() {
+  if [ "$CHECKS" = 1 ]; then
+    echo "- Checks: cargo xtask verify --without-mutants, npm run test:coverage and npm run build passed (release.sh)"
+  fi
+}
+
+# ---- prepare ----
+prepare() {
+  require_main
+  only_changes_in README.md CLAUDE.md llm.md 'doc/*'
+  git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "the tag $TAG already exists locally"
+  if git ls-remote --exit-code --tags "$REMOTE" "refs/tags/$TAG" >/dev/null 2>&1; then
+    die "the tag $TAG already exists on $REMOTE"
+  fi
+
+  step "Documentation of $TAG"
+  local note="doc/versions/release-notes/$TAG.md"
+  [ -s "$note" ] || die "$note is missing or empty (release note, see doc/development/release.md)"
+  grep -q "^## $TAG\$" doc/versions/version-history.md || die "doc/versions/version-history.md has no entry \"## $TAG\""
+  [ "$(head -1 README.md)" = "# D2R Save Manager — v$TAG" ] || die "README.md: the title is not \"# D2R Save Manager — v$TAG\""
+  local history
+  history="$(sed -n '/^## Version history/,/^## /p' README.md | grep '^### ' || true)"
+  [ "$(head -1 <<<"$history")" = "### $TAG" ] || die "README.md: the version history does not start with \"### $TAG\""
+  [ "$(wc -l <<<"$history")" -le 3 ] || die "README.md: the version history keeps the last three versions only"
+
+  set_version "$VERSION"
+  step "User guide PDF (version $VERSION on its title page)"
+  (cd frontend && npm run user-guide:pdf)
+}
+
+# ---- publish ----
+publish() {
+  require_main
+  check_version "$VERSION"
+  only_changes_in README.md CLAUDE.md llm.md 'doc/*' "${VERSION_FILES[@]}" "$PDF"
+  [ -s "doc/versions/release-notes/$TAG.md" ] || die "doc/versions/release-notes/$TAG.md is missing or empty"
+  git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "the tag $TAG already exists locally"
+
+  local previous docs
+  previous="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+  git add -- "${VERSION_FILES[@]}" "$PDF" README.md CLAUDE.md llm.md doc
+  docs="$(git diff --cached --name-only -- README.md CLAUDE.md llm.md doc | { grep -v "^doc/technical/openapi.yaml$" || true; } | paste -sd, - | sed 's/,/, /g')"
+  step "Commit \"release: D2R Save Manager v$TAG\""
+  git commit -q -F - <<EOF
+release: D2R Save Manager v$TAG
+
+- Version $VERSION: backend/Cargo.toml and Cargo.lock, frontend/package.json and package-lock.json, both openapi.yaml
+- User guide: version $VERSION on its title page, PDF regenerated
+- Documents: ${docs:-none}
+$(checks_line)
+$(trailer)
+EOF
+  git tag "$TAG"
+
+  echo
+  echo "Release $TAG (version $VERSION), commit $(git rev-parse --short HEAD) tagged $TAG."
+  if [ -n "$previous" ]; then
+    echo "Commits since $previous: $(git rev-list --count "$previous..HEAD")"
+  fi
+  echo "Pushing main and the tag $TAG to $REMOTE publishes the GitHub release."
+  if [ "$YES" = 0 ]; then
+    local answer
+    read -r -p "Push now? [y/N] " answer
+    if [[ ! "$answer" =~ ^[yYoO]$ ]]; then
+      echo "Not pushed. To push later: git push $REMOTE main $TAG"
+      echo "To undo: git tag -d $TAG && git reset --hard HEAD~1"
+      exit 1
+    fi
+  fi
+  step "Push of main and of the tag $TAG"
+  git push "$REMOTE" main "$TAG"
+  watch_workflow
+}
+
+watch_workflow() {
+  [ "$WATCH" = 1 ] || return 0
+  command -v gh >/dev/null || { echo "gh not found: follow the release.yml workflow on GitHub"; return 0; }
+  step "Following release.yml"
+  local id="" i
+  for i in $(seq 1 30); do
+    id="$(gh run list --workflow release.yml --limit 5 --json databaseId,headBranch \
+      --jq ".[] | select(.headBranch == \"$TAG\") | .databaseId" 2>/dev/null | head -1 || true)"
+    [ -n "$id" ] && break
+    sleep 5
+  done
+  [ -n "$id" ] || { echo "No release.yml run found for $TAG: look at the Actions tab"; WORKFLOW_FAILED=1; return 0; }
+  if gh run watch "$id" --exit-status; then
+    gh release view "$TAG" --json url --jq .url || true
+  else
+    echo "✗ release.yml failed (run $id): see doc/development/release.md, \"If the workflow fails\""
+    WORKFLOW_FAILED=1
+  fi
+}
+
+# ---- beta ----
+beta() {
+  require_main
+  only_changes_in
+  [ "$(current_version)" = "$VERSION" ] || die "the next beta follows the release $VERSION (current version: $(current_version))"
+  set_version "$BETA"
+  if [ "$COMMIT" = 0 ]; then
+    step "Version $BETA set, not committed (--no-commit): run the checks, then commit \"update: version $BETA_SHORT-beta\""
+    return
+  fi
+  run_checks
+  git add -- "${VERSION_FILES[@]}"
+  step "Commit \"update: version $BETA_SHORT-beta\" (not pushed)"
+  git commit -q -F - <<EOF
+update: version $BETA_SHORT-beta
+
+- Version $BETA: backend/Cargo.toml and Cargo.lock, frontend/package.json and package-lock.json, both openapi.yaml
+$(checks_line)
+$(trailer)
+EOF
+}
+
+WORKFLOW_FAILED=0
+case "$COMMAND" in
+  prepare) prepare; run_checks ;;
+  publish) publish ;;
+  beta) beta ;;
+  all) prepare; run_checks; publish; beta ;;
+esac
+[ "$WORKFLOW_FAILED" = 0 ] || exit 2
+echo "✓ Done ($COMMAND $TAG)."
