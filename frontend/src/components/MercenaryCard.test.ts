@@ -15,7 +15,7 @@ const MERC: MercenaryInfo = {
   variantSkill: 'Prayer',
   variantSkillLevel: 20,
   variantSkillLevelWithItems: 20,
-  variantSkillLevelSources: [{ kind: 'base', name: null, pieces: null, value: 20 }],
+  variantSkillLevelSources: [{ kind: 'base', name: null, pieces: null, itemId: null, value: 20 }],
   dead: false,
   level: 94,
   experience: 1_250_000,
@@ -27,10 +27,10 @@ const MERC: MercenaryInfo = {
 const NO_SKILL_LEVEL = { variantSkillLevel: 0, variantSkillLevelWithItems: 0, variantSkillLevelSources: [] }
 /** niveau 20 monté à 24 par les objets : deux objets et un bonus de set */
 const RAISED: SourceLine[] = [
-  { kind: 'base', name: null, pieces: null, value: 20 },
-  { kind: 'item', name: 'Insight', pieces: null, value: 1 },
-  { kind: 'item', name: 'Treachery', pieces: null, value: 2 },
-  { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 2, value: 1 },
+  { kind: 'base', name: null, pieces: null, itemId: null, value: 20 },
+  { kind: 'item', name: 'Insight', pieces: null, itemId: null, value: 1 },
+  { kind: 'item', name: 'Treachery', pieces: null, itemId: null, value: 2 },
+  { kind: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 2, itemId: null, value: 1 },
 ]
 
 const card = (over: Partial<MercenaryInfo> = {}) => mount(MercenaryCard, { props: { mercenary: { ...MERC, ...over } } })

@@ -605,6 +605,21 @@ describe('fiche du personnage', () => {
         expect(summary(w).props('skills')).toEqual(SKILLS)
       })
 
+      it('un objet cliqué dans la colonne est montré dans l’onglet Objets, sélectionné, groupe déplié', async () => {
+        const w = await withSkills()
+        summary(w).vm.$emit('pick', 'potion')
+        await flushPromises()
+        expect(currentTab(w)).toBe('Items')
+        expect(w.get('.list .item.sel').text()).toContain('potion')
+        expect(tooltipItem(w).props('item')).toMatchObject({ name: 'potion' })
+        await openTab(w, 'Skills')
+        await choose(w, 36)
+        detail(w).vm.$emit('pick', 'Jah')
+        await flushPromises()
+        expect(currentTab(w)).toBe('Items')
+        expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Jah' })
+      })
+
       it('n’est pas proposé pour une mule, et revient à la Vue globale si on y était', async () => {
         const w = await sheet(CHARACTER, {}, 'Skills')
         store.status = { language: 'en', muleRegex: '^Azu' } as Status
@@ -1100,7 +1115,7 @@ describe('fiche du personnage', () => {
   })
 
   describe('onglets Personnage et Mercenaire', () => {
-    const line = (value: number) => ({ kind: 'item' as const, name: 'Shako', pieces: null, value })
+    const line = (value: number) => ({ kind: 'item' as const, name: 'Shako', pieces: null, itemId: null, value })
     const SET_I = statValues({ strength: 45 })
     const SET_II = statValues({ strength: 60 })
     const STATS: CharacterStats = {
@@ -1129,7 +1144,7 @@ describe('fiche du personnage', () => {
       variantSkill: 'Prayer',
       variantSkillLevel: 15,
       variantSkillLevelWithItems: 15,
-      variantSkillLevelSources: [{ kind: 'base', name: null, pieces: null, value: 15 }],
+      variantSkillLevelSources: [{ kind: 'base', name: null, pieces: null, itemId: null, value: 15 }],
       dead: false,
       level: 72,
       experience: 150,

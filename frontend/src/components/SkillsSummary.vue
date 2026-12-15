@@ -7,9 +7,12 @@ import { t, tItem, type Key } from '../i18n'
  * colonne de droite de l'onglet Compétences sans compétence choisie : le résumé, comme celui des quêtes. Les points
  * investis par arbre puis leur total, enfin les bonus de compétences des objets du jeu d'armes affiché, chacun avec sa
  * source (objet, bonus de set), nommée comme les lignes du détail d'une statistique. Ses textes suivent la langue des
- * objets (`tItem`), sauf l'invitation à choisir une compétence, du site.
+ * objets (`tItem`), sauf l'invitation à choisir une compétence, du site. Le nom d'un objet source est cliquable :
+ * `pick` demande à montrer l'objet dans la fiche ; un set complet reste du texte.
  */
 const props = defineProps<{ skills: SkillTrees; weaponSet: number; classId: number }>()
+/** objet à montrer (son `ItemRecord.id`) */
+const emit = defineEmits<{ pick: [itemId: string] }>()
 
 const SETS = ['I', 'II']
 /** clé du nom de chaque classe, dans l'ordre des identifiants de classe du jeu */
@@ -58,7 +61,12 @@ const sourceText = (b: SkillBonus) => tItem(`stats.source.${b.source}`, { name: 
         <tbody>
           <tr v-for="(b, i) in bonuses" :key="i" :class="{ 'q-set': b.source !== 'item' }">
             <th>{{ bonusText(b) }}</th>
-            <td>{{ sourceText(b) }}</td>
+            <td>
+              <button v-if="b.itemId" type="button" class="link" @click="emit('pick', b.itemId)">
+                {{ sourceText(b) }}
+              </button>
+              <template v-else>{{ sourceText(b) }}</template>
+            </td>
           </tr>
         </tbody>
       </table>

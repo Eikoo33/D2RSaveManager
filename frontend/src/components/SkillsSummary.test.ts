@@ -28,6 +28,7 @@ const bonus = (over: Partial<SkillBonus>): SkillBonus => ({
   source: 'item',
   name: 'Harlequin Crest',
   pieces: null,
+  itemId: null,
   ...over,
 })
 
@@ -97,6 +98,28 @@ describe('résumé des compétences', () => {
     expect(set).toEqual([false, true, true, false, false])
     expect(rows(summary(SKILLS, 1), 'bonuses')).toEqual([['+1 to All Skills', 'Spirit']])
     expect(summary(SKILLS, 1).get('.bonuses .panel-title').text()).toBe('Skill bonuses from items, weapon set II')
+  })
+
+  it('source d’un bonus : nom d’objet en bouton qui demande à montrer l’objet ; set complet en texte', async () => {
+    const bonuses: SkillBonus[] = [
+      bonus({ name: 'Harlequin Crest', itemId: 'shako' }),
+      bonus({ source: 'ownSetBonus', name: 'Tal Rasha’s Adjudication', itemId: 'amu' }),
+      bonus({ source: 'setBonus', name: 'Tal Rasha’s Wrappings', pieces: 3 }),
+    ]
+    const w = summary({ ...SKILLS, bonuses: [bonuses, []] })
+    expect(rows(w, 'bonuses').map((r) => r[1])).toEqual([
+      'Harlequin Crest',
+      'Tal Rasha’s Adjudication (set bonus)',
+      'Tal Rasha’s Wrappings (3 pieces)',
+    ])
+    const links = w.findAll('table.bonuses td button.link')
+    expect(links.map((b) => [b.text(), b.attributes('type')])).toEqual([
+      ['Harlequin Crest', 'button'],
+      ['Tal Rasha’s Adjudication (set bonus)', 'button'],
+    ])
+    await links[1].trigger('click')
+    await links[0].trigger('click')
+    expect(w.emitted('pick')).toEqual([['amu'], ['shako']])
   })
 
   it('sans nom de classe connu, des compétences de classe sans la nommer', () => {
