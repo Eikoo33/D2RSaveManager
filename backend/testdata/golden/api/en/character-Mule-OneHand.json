@@ -2948,6 +2948,7 @@
                 "column": 2,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -2966,6 +2967,7 @@
                 "column": 3,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -2984,6 +2986,7 @@
                 "column": 1,
                 "requiredLevel": 6,
                 "requires": [],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -3004,6 +3007,7 @@
                 "requires": [
                   41
                 ],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -3024,6 +3028,7 @@
                 "requires": [
                   36
                 ],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -3044,6 +3049,7 @@
                 "requires": [
                   46
                 ],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -3065,6 +3071,7 @@
                   37,
                   47
                 ],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -3086,6 +3093,7 @@
                   47,
                   51
                 ],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -3104,6 +3112,7 @@
                 "column": 2,
                 "requiredLevel": 30,
                 "requires": [],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -3124,6 +3133,7 @@
                 "requires": [
                   52
                 ],
+                "element": "fire",
                 "base": 0,
                 "levels": [
                   0,
@@ -3147,6 +3157,7 @@
                 "column": 2,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -3165,6 +3176,7 @@
                 "column": 1,
                 "requiredLevel": 6,
                 "requires": [],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -3183,6 +3195,7 @@
                 "column": 3,
                 "requiredLevel": 6,
                 "requires": [],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -3203,6 +3216,7 @@
                 "requires": [
                   42
                 ],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -3223,6 +3237,7 @@
                 "requires": [
                   38
                 ],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -3243,6 +3258,7 @@
                 "requires": [
                   49
                 ],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -3263,6 +3279,7 @@
                 "requires": [
                   43
                 ],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
@@ -3284,6 +3301,7 @@
                   48,
                   53
                 ],
+                "element": "lightning",
                 "base": 0,
                 "levels": [
                   0,
@@ -3305,6 +3323,7 @@
                   54,
                   53
                 ],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
@@ -3323,6 +3342,7 @@
                 "column": 2,
                 "requiredLevel": 30,
                 "requires": [],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
@@ -3346,6 +3366,7 @@
                 "column": 2,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": "cold",
                 "base": 0,
                 "levels": [
                   0,
@@ -3364,6 +3385,7 @@
                 "column": 3,
                 "requiredLevel": 1,
                 "requires": [],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
@@ -3382,6 +3404,7 @@
                 "column": 1,
                 "requiredLevel": 6,
                 "requires": [],
+                "element": "cold",
                 "base": 0,
                 "levels": [
                   0,
@@ -3402,6 +3425,7 @@
                 "requires": [
                   39
                 ],
+                "element": "cold",
                 "base": 0,
                 "levels": [
                   0,
@@ -3423,6 +3447,7 @@
                   45,
                   40
                 ],
+                "element": "cold",
                 "base": 0,
                 "levels": [
                   0,
@@ -3443,6 +3468,7 @@
                 "requires": [
                   45
                 ],
+                "element": "cold",
                 "base": 0,
                 "levels": [
                   0,
@@ -3464,6 +3490,7 @@
                   44,
                   55
                 ],
+                "element": "cold",
                 "base": 0,
                 "levels": [
                   0,
@@ -3484,6 +3511,7 @@
                 "requires": [
                   50
                 ],
+                "element": "cold",
                 "base": 0,
                 "levels": [
                   0,
@@ -3504,6 +3532,7 @@
                 "requires": [
                   59
                 ],
+                "element": "cold",
                 "base": 0,
                 "levels": [
                   0,
@@ -3522,6 +3551,7 @@
                 "column": 2,
                 "requiredLevel": 30,
                 "requires": [],
+                "element": null,
                 "base": 0,
                 "levels": [
                   0,
