@@ -14,6 +14,43 @@ The application runs entirely on your machine, in your browser, and only listens
 
 The full user guide (features, getting started, usage, settings, limitations) is in [doc/functional/user-guide.md](doc/functional/user-guide.md).
 
+## Screenshots
+
+Screenshots of the [user guide](doc/functional/user-guide.md), taken on the reference saves; click one to see it full size.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/characters.png"><img src="doc/functional/images/user-guide/characters.png" alt="The Characters tab"></a><br><sub>The Characters tab</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/character-sheet.png"><img src="doc/functional/images/user-guide/character-sheet.png" alt="The sheet of a character"></a><br><sub>The sheet of a character</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/stat-sources.png"><img src="doc/functional/images/user-guide/stat-sources.png" alt="The detail of a statistic"></a><br><sub>The detail of a statistic</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/character-layout.png"><img src="doc/functional/images/user-guide/character-layout.png" alt="The layout of a character"></a><br><sub>The layout of a character</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/skills-summary.png"><img src="doc/functional/images/user-guide/skills-summary.png" alt="The skills of a character"></a><br><sub>The skills of a character</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/skills.png"><img src="doc/functional/images/user-guide/skills.png" alt="The detail of a skill"></a><br><sub>The detail of a skill</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/quests.png"><img src="doc/functional/images/user-guide/quests.png" alt="The quests of a character"></a><br><sub>The quests of a character</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/mule-space.png"><img src="doc/functional/images/user-guide/mule-space.png" alt="The sheet of a mule"></a><br><sub>The sheet of a mule</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/stash-sheet.png"><img src="doc/functional/images/user-guide/stash-sheet.png" alt="The sheet of a shared stash"></a><br><sub>The sheet of a shared stash</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/items.png"><img src="doc/functional/images/user-guide/items.png" alt="The Items tab"></a><br><sub>The Items tab</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/item-search.png"><img src="doc/functional/images/user-guide/item-search.png" alt="A search"></a><br><sub>A search</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/export.png"><img src="doc/functional/images/user-guide/export.png" alt="The Full export menu"></a><br><sub>The Full export menu</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/move-to.png"><img src="doc/functional/images/user-guide/move-to.png" alt="The Move to window"></a><br><sub>The Move to window</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/transfer.png"><img src="doc/functional/images/user-guide/transfer.png" alt="The Transfer tab"></a><br><sub>The Transfer tab</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/archive.png"><img src="doc/functional/images/user-guide/archive.png" alt="An archive folder"></a><br><sub>An archive folder</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/backups.png"><img src="doc/functional/images/user-guide/backups.png" alt="The Backups tab"></a><br><sub>The Backups tab</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/scans.png"><img src="doc/functional/images/user-guide/scans.png" alt="The Scans tab"></a><br><sub>The Scans tab</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/settings.png"><img src="doc/functional/images/user-guide/settings.png" alt="The Settings window"></a><br><sub>The Settings window</sub></td>
+  </tr>
+</table>
+
 ## Installation
 
 Download `D2RSaveManager-setup-<version>.exe` from the [GitHub releases](https://github.com/Eikoo33/D2RSaveManager/releases) and run it: it installs the application for the current user, without administrator rights, starts it at logon with a notification-area icon; you choose its folder. The git backup of the saves needs [Git for Windows](https://git-scm.com/download/win), not included. Then open http://127.0.0.1:8080/ (or the Start menu shortcut).

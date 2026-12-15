@@ -98,7 +98,7 @@ The screenshots of the [user guide](../functional/user-guide.md) (`doc/functiona
 2. Start a copy of the built server on that copy (see [Running without touching the real saves](#running-without-touching-the-real-saves)), port other than 8080, `--d2r.language=en --d2r.item-language=en`, serving a copy of `frontend/dist/`.
 3. Add to that copy of `dist/` a page `zz-shot.html` that loads the application in a full-size iframe, presets the tab through `localStorage` (`tab`: `characters`, `items`, `transfer`, `backup`, `scans`; a tab clicked in headless mode keeps the highlight of the former one, the CSS transitions being frozen), then runs the clicks of one scenario (open a card, type a search, tick items and open **Move to…**, choose owners in the Transfer tab, hover a statistic or a tile).
 4. Take each screenshot with headless Edge: `msedge.exe --headless=new --disable-gpu --hide-scrollbars --window-size=1440,900 --virtual-time-budget=14000 --screenshot=<file> "http://127.0.0.1:<port>/zz-shot.html?s=<scenario>&t=<tab>"` (a taller window for the sheets: 1000 to 1500 px), one Edge profile per screenshot, the former file deleted first.
-5. Look at every screenshot before copying it into `doc/functional/images/user-guide/`, then stop the server (`--quit`) and delete the copies (the `C:\Users\Public` folders included).
+5. Look at every screenshot before copying it into `doc/functional/images/user-guide/` (the README shows them too, as a gallery of thumbnails: a new screenshot is added to its table, a removed one taken out of it), then stop the server (`--quit`) and delete the copies (the `C:\Users\Public` folders included).
 
 ## User guide as a PDF
 
