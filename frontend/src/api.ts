@@ -340,7 +340,7 @@ export interface QuestLine {
 export interface QuestStatus {
   state: 'done' | 'started' | 'notStarted'
   /** récompense pas encore prise, null si aucune */
-  reward: 'pending' | 'imbue' | 'socket' | 'scroll' | null
+  reward: 'pending' | 'imbue' | 'socket' | 'scroll' | 'personalize' | null
 }
 
 /** un point de passage et s'il est activé dans chaque difficulté (Normal, Cauchemar, Enfer) */
