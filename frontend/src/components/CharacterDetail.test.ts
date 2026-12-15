@@ -63,6 +63,7 @@ const EMPTY_SHEET = {
   mercenary: null,
   experience: null,
   quests: [],
+  skills: { trees: [], itemSkills: [] },
 }
 
 /** vue du tampon renvoyée par l'API */
@@ -328,6 +329,7 @@ describe('fiche du personnage', () => {
       inventoryCarryConflicts: [],
       stats: STATS,
       mercenaryStats: null,
+      skills: { trees: [], itemSkills: [] },
     } as never)
   })
 
@@ -366,15 +368,16 @@ describe('fiche du personnage', () => {
 
     it('ouvre la fiche sur la Vue globale : un seul layout entier, sans liste ni barre d’actions', async () => {
       const w = await overview()
-      expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Quests and Waypoints', 'Items'])
+      expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Skills', 'Quests and Waypoints', 'Items'])
       expect(currentTab(w)).toBe('Overview')
       expect(w.findAll('[role="tab"]').map((b) => b.attributes('aria-selected'))).toEqual([
         'true',
         'false',
         'false',
         'false',
+        'false',
       ])
-      expect(w.findAll('[role="tab"]').map((b) => b.classes('on'))).toEqual([true, false, false, false])
+      expect(w.findAll('[role="tab"]').map((b) => b.classes('on'))).toEqual([true, false, false, false, false])
       const parts = w.findAllComponents({ name: 'CharacterLayout' }).map((c) => c.props('part'))
       expect(parts).toEqual([undefined])
       expect(overviewLayout(w).props()).toMatchObject({ name: 'Azula', items: ITEMS, hasMercenary: false })
@@ -387,7 +390,7 @@ describe('fiche du personnage', () => {
     it('montre aussi la poupée du mercenaire, dans le même layout, et son onglet', async () => {
       vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
       const w = await overview(WITH_MERC)
-      expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Mercenary', 'Quests and Waypoints', 'Items'])
+      expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Mercenary', 'Skills', 'Quests and Waypoints', 'Items'])
       expect(w.findAllComponents({ name: 'CharacterLayout' })).toHaveLength(1)
       expect(overviewLayout(w).props()).toMatchObject({ items: MERC_SHEET.items, hasMercenary: true })
     })
@@ -441,7 +444,7 @@ describe('fiche du personnage', () => {
       vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS } as never)
       await w.setProps({ character: { ...CHARACTER } })
       await flushPromises()
-      expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Quests and Waypoints', 'Items'])
+      expect(tabLabels(w)).toEqual(['Overview', 'Character', 'Skills', 'Quests and Waypoints', 'Items'])
       expect(currentTab(w)).toBe('Overview')
       expect(overviewLayout(w).exists()).toBe(true)
     })
@@ -450,7 +453,50 @@ describe('fiche du personnage', () => {
       store.status = { language: 'fr', muleRegex: '' } as Status
       vi.spyOn(api, 'character').mockResolvedValue(MERC_SHEET as never)
       const w = await overview(WITH_MERC)
-      expect(tabLabels(w)).toEqual(['Vue globale', 'Personnage', 'Mercenaire', 'Quêtes et points de passage', 'Objets'])
+      expect(tabLabels(w)).toEqual([
+        'Vue globale',
+        'Personnage',
+        'Mercenaire',
+        'Compétences',
+        'Quêtes et points de passage',
+        'Objets',
+      ])
+    })
+
+    describe('onglet Compétences', () => {
+      const SKILLS = {
+        trees: [{ name: 'Fire Spells', skills: [] }],
+        itemSkills: [],
+      }
+      const skillsPanel = (w: W) => tabPanel(w).getComponent({ name: 'SkillTreesPanel' })
+
+      it('montre les arbres de compétences lus avec la fiche, pour le jeu d’armes affiché', async () => {
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, skills: SKILLS } as never)
+        const w = await sheet(CHARACTER, {}, 'Skills')
+        expect(currentTab(w)).toBe('Skills')
+        expect(skillsPanel(w).props()).toEqual({ skills: SKILLS, weaponSet: 0 })
+        expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+        expect(w.find('.list').exists()).toBe(false)
+      })
+
+      it('partage le jeu d’armes avec les autres onglets', async () => {
+        vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, skills: SKILLS } as never)
+        const w = await sheet(CHARACTER, {}, 'Skills')
+        skillsPanel(w).vm.$emit('update:weaponSet', 1)
+        await flushPromises()
+        expect(skillsPanel(w).props('weaponSet')).toBe(1)
+        await openTab(w, 'Overview')
+        expect(overviewLayout(w).props('weaponSet')).toBe(1)
+      })
+
+      it('n’est pas proposé pour une mule, et revient à la Vue globale si on y était', async () => {
+        const w = await sheet(CHARACTER, {}, 'Skills')
+        store.status = { language: 'en', muleRegex: '^Azu' } as Status
+        await flushPromises()
+        expect(tabLabels(w)).not.toContain('Skills')
+        expect(currentTab(w)).toBe('Overview')
+        expect(w.findComponent({ name: 'SkillTreesPanel' }).exists()).toBe(false)
+      })
     })
 
     describe('onglet Quêtes et points de passage', () => {

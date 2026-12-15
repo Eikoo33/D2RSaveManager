@@ -317,6 +317,52 @@ export interface CharacterDetail {
   experience: CharacterExperience | null
   /** quêtes et points de passage, les 5 actes dans l'ordre ; vide si les sections de la sauvegarde sont illisibles */
   quests: QuestAct[]
+  /** arbres de compétences de la classe et compétences données par les objets : onglet Compétences de la fiche */
+  skills: SkillTrees
+}
+
+/** compétences d'un personnage : les trois arbres de sa classe, puis les compétences des objets hors de sa classe */
+export interface SkillTrees {
+  /** les trois arbres, dans l'ordre du jeu */
+  trees: SkillTree[]
+  /** compétences données par les objets hors de la classe, de niveau non nul dans un des jeux d'armes */
+  itemSkills: ItemSkillLine[]
+}
+
+/** un arbre de compétences : son nom (langue de l'interface) et ses compétences, placées dans sa grille de 6 × 3 */
+export interface SkillTree {
+  name: string
+  skills: SkillCell[]
+}
+
+/** une compétence d'un arbre */
+export interface SkillCell {
+  id: number
+  /** nom, dans la langue de l'interface */
+  name: string
+  /** clé de son icône (`skillIcon`) */
+  icon: string
+  /** ligne (1 à 6) et colonne (1 à 3) de l'arbre */
+  row: number
+  column: number
+  requiredLevel: number
+  /** ids des compétences prérequises, du même arbre */
+  requires: number[]
+  /** points investis */
+  base: number
+  /** niveau avec objets, par jeu d'armes (I, II) */
+  levels: [number, number]
+  /** composition de ce niveau, par jeu d'armes ; commence par une ligne `base` quand `base` > 0 */
+  sources: [SourceLine[], SourceLine[]]
+}
+
+/** compétence donnée par les objets hors de la classe */
+export interface ItemSkillLine {
+  id: number
+  name: string
+  icon: string
+  levels: [number, number]
+  sources: [SourceLine[], SourceLine[]]
 }
 
 /** quêtes et points de passage d'un acte : onglet Quêtes et points de passage de la fiche */

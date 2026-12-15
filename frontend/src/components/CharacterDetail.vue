@@ -12,6 +12,7 @@ import {
   type MercenaryStats,
   type OccupiedCells,
   type QuestAct,
+  type SkillTrees,
 } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, lang, t } from '../i18n'
@@ -36,6 +37,7 @@ import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
 import QuestDetails from './QuestDetails.vue'
 import QuestsPanel from './QuestsPanel.vue'
+import SkillTreesPanel from './SkillTreesPanel.vue'
 import FolderBadge from './FolderBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
@@ -68,6 +70,8 @@ const mercenary = ref<MercenaryInfo | null>(null)
 const experience = ref<CharacterExperience | null>(null)
 /** quêtes et points de passage, par acte : l'onglet Quêtes et points de passage */
 const quests = ref<QuestAct[]>([])
+/** arbres de compétences et compétences des objets : l'onglet Compétences */
+const skills = ref<SkillTrees>({ trees: [], itemSkills: [] })
 /** jeu d'armes affiché par le layout (0 = I, 1 = II) : ses statistiques avec objets, sa force et sa dextérité */
 const weaponSet = ref(0)
 const loading = ref(false)
@@ -94,6 +98,7 @@ async function load() {
     mercenary.value = res.mercenary
     experience.value = res.experience
     quests.value = res.quests
+    skills.value = res.skills
     selected.value = null
     prunePicks(props.character.id, [...res.items, ...res.hiddenItems])
   } catch (e) {
@@ -122,15 +127,18 @@ const showMercenary = computed(
     items.value.some((r) => r.location === 'mercenary'),
 )
 
-type Tab = 'overview' | 'character' | 'mercenary' | 'quests' | 'items'
+type Tab = 'overview' | 'character' | 'mercenary' | 'skills' | 'quests' | 'items'
 /** onglet choisi : la vue globale à l'ouverture de la fiche et à chaque changement de personnage (non retenu) */
 const tab = ref<Tab>('overview')
-/** onglets proposés : celui du mercenaire seulement quand il a un bloc, celui des quêtes sauf pour une mule */
+/**
+ * onglets proposés : celui du mercenaire seulement quand il a un bloc, ceux des compétences et des quêtes sauf pour une
+ * mule
+ */
 const tabs = computed<Tab[]>(() => [
   'overview',
   'character',
   ...(showMercenary.value ? ['mercenary' as const] : []),
-  ...(mule.value ? [] : ['quests' as const]),
+  ...(mule.value ? [] : ['skills' as const, 'quests' as const]),
   'items',
 ])
 /**
@@ -448,6 +456,10 @@ async function restore() {
               </div>
             </div>
           </section>
+        </div>
+        <!-- Compétences : les trois arbres de la classe et les compétences des objets, pour le jeu d'armes affiché -->
+        <div v-else-if="shownTab === 'skills'" class="tab-panel" role="tabpanel">
+          <SkillTreesPanel v-model:weapon-set="weaponSet" :skills="skills" />
         </div>
         <!-- Quêtes et points de passage : la grille des quêtes par acte, puis celle des points de passage -->
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">

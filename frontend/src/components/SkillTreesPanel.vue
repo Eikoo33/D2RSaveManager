@@ -1,0 +1,289 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import type { ItemSkillLine, SkillCell, SkillTree, SkillTrees } from '../api'
+import { t } from '../i18n'
+import { skillIcon } from '../skillIcons'
+import StatSources from './StatSources.vue'
+
+/**
+ * Onglet Compétences de la fiche : les trois arbres de la classe côte à côte (passant à la ligne quand l'onglet est
+ * étroit), chacun dans sa grille de 6 lignes × 3 colonnes comme dans le jeu, une flèche de chaque prérequis vers la
+ * compétence ; sous chaque compétence son niveau pour le jeu d'armes affiché (rien à 0, en bleu quand les objets le
+ * montent), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, les
+ * compétences données par les objets hors de la classe.
+ */
+defineProps<{ skills: SkillTrees }>()
+/** jeu d'armes affiché (0 = I, 1 = II), partagé avec les autres onglets de la fiche */
+const weaponSet = defineModel<number>('weaponSet', { required: true })
+
+/** grille d'un arbre, en pixels : colonnes de 64, lignes de 72, icône de 40 à 4 du haut de sa case */
+const COLUMN = 64
+const ROW = 72
+const ICON = 40
+const ICON_TOP = 4
+const WIDTH = 3 * COLUMN
+const HEIGHT = 6 * ROW
+
+/** centre horizontal d'une colonne ; haut de l'icône d'une ligne */
+const centerX = (column: number) => (column - 0.5) * COLUMN
+const iconTop = (row: number) => (row - 1) * ROW + ICON_TOP
+
+/** flèches d'un arbre : du bas de l'icône de chaque prérequis au haut de celle de la compétence */
+const arrows = (tree: SkillTree) =>
+  tree.skills.flatMap((s) =>
+    s.requires.map((id) => {
+      const from = tree.skills.find((p) => p.id === id)!
+      return {
+        key: `${id}-${s.id}`,
+        x1: centerX(from.column),
+        y1: iconTop(from.row) + ICON,
+        x2: centerX(s.column),
+        y2: iconTop(s.row),
+      }
+    }),
+  )
+
+/** niveau survolé ou focalisé (clé de sa compétence) : sa composition est montrée */
+const shown = ref<string | null>(null)
+const hide = () => (shown.value = null)
+
+/** niveau du jeu d'armes affiché, et vrai si les objets le montent au-dessus des points investis */
+const level = (s: SkillCell | ItemSkillLine) => s.levels[weaponSet.value]
+const raised = (s: SkillCell | ItemSkillLine) => level(s) > ('base' in s ? s.base : 0)
+</script>
+
+<template>
+  <div class="skill-trees">
+    <div class="swap">
+      <button
+        v-for="(label, i) in ['I', 'II']"
+        :key="label"
+        type="button"
+        class="ghost small"
+        :class="{ on: weaponSet === i }"
+        :title="t('layout.weaponSet', { n: label })"
+        @click="weaponSet = i"
+      >
+        {{ label }}
+      </button>
+    </div>
+    <div class="trees">
+      <section v-for="(tree, k) in skills.trees" :key="k" class="tree panel">
+        <h4 class="panel-title">{{ tree.name }}</h4>
+        <div class="grid" :style="{ width: `${WIDTH}px`, height: `${HEIGHT}px` }">
+          <svg class="arrows" :width="WIDTH" :height="HEIGHT" aria-hidden="true">
+            <defs>
+              <!-- pointe de flèche, une par arbre (identifiant unique dans la page) -->
+              <marker
+                :id="`skill-arrow-${k}`"
+                viewBox="0 0 8 8"
+                refX="7"
+                refY="4"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto"
+              >
+                <path d="M0,0 L8,4 L0,8 z" />
+              </marker>
+            </defs>
+            <line
+              v-for="a in arrows(tree)"
+              :key="a.key"
+              class="arrow"
+              :x1="a.x1"
+              :y1="a.y1"
+              :x2="a.x2"
+              :y2="a.y2"
+              :marker-end="`url(#skill-arrow-${k})`"
+            />
+          </svg>
+          <div
+            v-for="s in tree.skills"
+            :key="s.id"
+            class="skill"
+            :class="{ unlearned: !level(s) }"
+            :style="{ gridArea: `${s.row} / ${s.column}` }"
+          >
+            <img
+              v-if="skillIcon(s.icon)"
+              class="skill-icon"
+              :src="skillIcon(s.icon)"
+              :alt="s.name"
+              :title="s.name"
+              draggable="false"
+            />
+            <span v-else class="skill-icon no-image">{{ s.name }}</span>
+            <span
+              v-if="level(s)"
+              class="level"
+              :class="{ raised: raised(s) }"
+              tabindex="0"
+              @mouseenter="shown = `${k}-${s.id}`"
+              @focus="shown = `${k}-${s.id}`"
+              @mouseleave="hide"
+              @blur="hide"
+            >
+              {{ level(s) }}
+              <StatSources v-if="shown === `${k}-${s.id}`" :lines="s.sources[weaponSet]" :total="level(s)" />
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section v-if="skills.itemSkills.length" class="item-skills panel">
+      <h4 class="panel-title">{{ t('skills.fromItems') }}</h4>
+      <div v-for="s in skills.itemSkills" :key="s.id" class="item-skill">
+        <img
+          v-if="skillIcon(s.icon)"
+          class="skill-icon"
+          :src="skillIcon(s.icon)"
+          :alt="s.name"
+          :title="s.name"
+          draggable="false"
+        />
+        <span class="name">{{ s.name }}</span>
+        <span
+          v-if="level(s)"
+          class="level"
+          :class="{ raised: raised(s) }"
+          tabindex="0"
+          @mouseenter="shown = `item-${s.id}`"
+          @focus="shown = `item-${s.id}`"
+          @mouseleave="hide"
+          @blur="hide"
+        >
+          {{ level(s) }}
+          <StatSources v-if="shown === `item-${s.id}`" :lines="s.sources[weaponSet]" :total="level(s)" />
+        </span>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.skill-trees {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* choix du jeu d'armes, comme sur la poupée de l'onglet Personnage, aligné à droite au-dessus des arbres */
+.swap {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.swap button {
+  padding: 1px 8px;
+  font-size: 11px;
+}
+.swap button.on {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+}
+/* trois arbres de largeur fixe (la grille du jeu), côte à côte, passant à la ligne quand l'onglet est étroit */
+.trees {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.tree {
+  flex: none;
+}
+.tree .panel-title {
+  text-align: center;
+}
+/* grille de 6 lignes × 3 colonnes ; les flèches dessous, dans un SVG de la taille de la grille */
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(6, 72px);
+}
+.arrows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.arrow {
+  stroke: var(--gold-dim);
+  stroke-width: 2;
+}
+marker path {
+  fill: var(--gold-dim);
+}
+/* case d'une compétence : son icône à 4 px du haut, son niveau dessous */
+.skill {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-top: 4px;
+}
+/* icône carrée, coins arrondis comme dans le jeu ; sans image, le nom écrit dans le même cadre */
+.skill-icon {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel-2);
+}
+.no-image {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 9px;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--muted);
+}
+/* compétence sans niveau : estompée, comme dans le jeu */
+.unlearned .skill-icon {
+  opacity: 0.4;
+  filter: grayscale(0.7);
+}
+/* niveau : couleur du texte, bleu quand les objets le montent (comme les statistiques) ; composition au survol */
+.level {
+  position: relative;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  cursor: help;
+}
+.raised {
+  color: var(--blue);
+}
+/* composition centrée sous le niveau */
+.level :deep(.sources) {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+/* compétences des objets : une ligne par compétence, icône, nom puis niveau */
+.item-skills {
+  align-self: flex-start;
+  min-width: 240px;
+}
+.item-skill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 13px;
+}
+.item-skill .skill-icon {
+  width: 32px;
+  height: 32px;
+}
+.item-skill .name {
+  flex: 1;
+}
+.item-skill .level :deep(.sources) {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+</style>
