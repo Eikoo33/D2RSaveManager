@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { ref } from 'vue'
 import { api, EXPORT_FORMATS } from '../api'
+import { useDropdown } from '../dropdown'
 import { t } from '../i18n'
 
 /**
@@ -8,21 +9,8 @@ import { t } from '../i18n'
  * Chaque format est un lien de téléchargement : le navigateur suit l'URL et le backend nomme le fichier.
  * L'export contient tout l'inventaire, quels que soient la recherche et les filtres : le bouton est toujours actif.
  */
-const open = ref(false)
 const root = ref<HTMLElement | null>(null)
-
-function onOutside(e: MouseEvent) {
-  if (!root.value!.contains(e.target as Node)) close()
-}
-function show() {
-  open.value = true
-  document.addEventListener('mousedown', onOutside)
-}
-function close() {
-  open.value = false
-  document.removeEventListener('mousedown', onOutside)
-}
-onBeforeUnmount(close)
+const { open, show, close } = useDropdown(root)
 </script>
 
 <template>
