@@ -1,0 +1,35 @@
+---
+type: C4 Component
+title: Character sheet
+status: stable
+groma:
+  id: character-sheet
+  parent: frontend
+  code:
+    - scanner: vue
+      file: frontend/src/components/CharacterDetail.vue
+    - scanner: vue
+      file: frontend/src/components/FreeSpacePanel.vue
+    - scanner: typescript
+      file: frontend/src/freeSpace.ts
+    - scanner: vue
+      file: frontend/src/freeSpace.ts
+    - scanner: vue
+      file: frontend/src/components/CarryConflicts.vue
+  technology: Vue
+description: 'The tabs of a character: overview, character, mercenary, quests, items'
+---
+
+Opens a character from its card: header, tabs, the item card column on the right, the free space of a mule and the carry conflicts of limited charms.
+
+## Relationships
+
+| Source | Target | Description | Technology |
+| --- | --- | --- | --- |
+| [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Loads a character | TypeScript |
+| [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | [frontend/src/components/QuestsPanel.vue](../../../../../../frontend/src/components/QuestsPanel.vue) | Shows the quests | Vue |
+| [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | [frontend/src/components/StatsPanel.vue](../../../../../../frontend/src/components/StatsPanel.vue) | Shows the statistics | Vue |
+| [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | [frontend/src/components/CharacterLayout.vue](../../../../../../frontend/src/components/CharacterLayout.vue) | Draws the layout | Vue |
+| [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | [frontend/src/components/ItemTooltip.vue](../../../../../../frontend/src/components/ItemTooltip.vue) | Shows the item card | Vue |
+| [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | [frontend/src/components/FolderBadge.vue](../../../../../../frontend/src/components/FolderBadge.vue) | Shows the save's folder | Vue |
+| [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | [frontend/src/collapsedGroups.ts](../../../../../../frontend/src/collapsedGroups.ts) | Collapses item groups | Vue, localStorage |
