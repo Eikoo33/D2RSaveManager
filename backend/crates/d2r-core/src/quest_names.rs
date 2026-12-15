@@ -189,7 +189,8 @@ mod tests {
                 .map(|index| quest_name(index, language))
                 .chain((0..WAYPOINT_COUNT).map(|index| waypoint_name(index, language)));
             for name in names {
-                assert!(!name.is_empty() && name.trim() == name, "{name:?}");
+                assert_ne!(name, "");
+                assert_eq!(name.trim(), name);
             }
         }
     }
