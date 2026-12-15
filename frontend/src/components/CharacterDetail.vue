@@ -37,6 +37,7 @@ import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
 import QuestDetails from './QuestDetails.vue'
 import QuestsPanel from './QuestsPanel.vue'
+import SkillDetails from './SkillDetails.vue'
 import SkillTreesPanel from './SkillTreesPanel.vue'
 import FolderBadge from './FolderBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
@@ -151,7 +152,27 @@ const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'o
  * oubliée en quittant l'onglet, donc aussi au changement de personnage (retour à la Vue globale)
  */
 const selectedQuest = ref<string | null>(null)
-watch(shownTab, () => (selectedQuest.value = null))
+/**
+ * compétence choisie dans l'onglet Compétences, détaillée dans la colonne de droite à la place de la fiche de l'objet ;
+ * oubliée en quittant l'onglet, comme la quête choisie
+ */
+const selectedSkill = ref<number | null>(null)
+watch(shownTab, () => {
+  selectedQuest.value = null
+  selectedSkill.value = null
+})
+/**
+ * compétence choisie cherchée dans la fiche lue (une relecture la suit) avec son arbre, nul pour une compétence des
+ * objets ; aucune si elle n'y est plus : la colonne revient à la fiche de l'objet
+ */
+const chosenSkill = computed(() => {
+  for (const tree of skills.value.trees) {
+    const skill = tree.skills.find((s) => s.id === selectedSkill.value)
+    if (skill) return { skill, tree }
+  }
+  const skill = skills.value.itemSkills.find((s) => s.id === selectedSkill.value)
+  return skill ? { skill, tree: null } : null
+})
 
 // groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
@@ -459,7 +480,12 @@ async function restore() {
         </div>
         <!-- Compétences : les trois arbres de la classe et les compétences des objets, pour le jeu d'armes affiché -->
         <div v-else-if="shownTab === 'skills'" class="tab-panel" role="tabpanel">
-          <SkillTreesPanel v-model:weapon-set="weaponSet" :skills="skills" />
+          <SkillTreesPanel
+            v-model:weapon-set="weaponSet"
+            :skills="skills"
+            :selected-id="selectedSkill"
+            @select="selectedSkill = $event"
+          />
         </div>
         <!-- Quêtes et points de passage : la grille des quêtes par acte, puis celle des points de passage -->
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
@@ -498,13 +524,21 @@ async function restore() {
         </div>
       </div>
       <div class="preview-column">
-        <!-- sur l'onglet des quêtes, leur résumé ou la quête choisie ; ailleurs, la fiche de l'objet choisi -->
+        <!-- sur l'onglet des quêtes, leur résumé ou la quête choisie ; sur celui des compétences, la compétence
+             choisie ; ailleurs (ou sans compétence choisie), la fiche de l'objet choisi -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
             :quests="quests"
             :selected-id="selectedQuest"
             @back="selectedQuest = null"
+          />
+          <SkillDetails
+            v-else-if="shownTab === 'skills' && chosenSkill"
+            :skill="chosenSkill.skill"
+            :tree="chosenSkill.tree"
+            :weapon-set="weaponSet"
+            @back="selectedSkill = null"
           />
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />

@@ -60,8 +60,8 @@ const SKILLS: SkillTrees = {
   itemSkills: [],
 }
 
-const panel = (skills: SkillTrees = SKILLS, weaponSet = 0): W =>
-  mount(SkillTreesPanel, { props: { skills, weaponSet } })
+const panel = (skills: SkillTrees = SKILLS, weaponSet = 0, selectedId: number | null = null): W =>
+  mount(SkillTreesPanel, { props: { skills, weaponSet, selectedId } })
 /** cellule de la compétence nommée (nom écrit, ou texte de remplacement de son icône) */
 const skill = (w: W, name: string) =>
   w.findAll('.skill').find((c) => c.text().includes(name) || c.find(`img[alt="${name}"]`).exists())!
@@ -192,6 +192,36 @@ describe('arbres de compétences', () => {
     expect(w.findAllComponents({ name: 'StatSources' })).toHaveLength(1)
     await skill(w, 'Fire Ball').get('.level').trigger('blur')
     expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
+  })
+})
+
+describe('choix d’une compétence, détaillée dans la colonne de droite', () => {
+  it('l’icône est un bouton : un clic émet la compétence choisie, même sans niveau', async () => {
+    const w = panel()
+    const button = skill(w, 'Fire Ball').get('button.pick')
+    expect(button.attributes('type')).toBe('button')
+    await button.trigger('click')
+    await skill(w, 'Warmth').get('button.pick').trigger('click')
+    expect(w.emitted('select')).toEqual([[47], [37]])
+  })
+
+  it('distingue la compétence choisie ; la choisir de nouveau émet null', async () => {
+    const w = panel(SKILLS, 0, 47)
+    const pressed = (name: string) => skill(w, name).get('button.pick').attributes('aria-pressed')
+    expect(skill(w, 'Fire Ball').classes()).toContain('selected')
+    expect(skill(w, 'Fire Bolt').classes()).not.toContain('selected')
+    expect([pressed('Fire Ball'), pressed('Fire Bolt')]).toEqual(['true', 'false'])
+    await skill(w, 'Fire Ball').get('button.pick').trigger('click')
+    expect(w.emitted('select')).toEqual([[null]])
+  })
+
+  it('une compétence des objets se choisit de même par son icône et son nom', async () => {
+    const w = panel({ ...SKILLS, itemSkills: [TELEPORT] }, 0, 54)
+    const line = w.get('.item-skill')
+    expect(line.classes()).toContain('selected')
+    expect(line.get('button.pick').text()).toContain('Teleport')
+    await line.get('button.pick').trigger('click')
+    expect(w.emitted('select')).toEqual([[null]])
   })
 })
 
