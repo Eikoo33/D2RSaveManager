@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/quests`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-15): in progress.**
+**State (2026-12-15): in progress; Q1, Q2, Q3 and Q5 done and merged into `feature/quests`, Q4 (API) to do, then the in-game checks of the open questions.**
 
 ## Goal
 
@@ -33,12 +33,14 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 
 - Meaning of the other bits (for example Eikar, Nightmare, Den of Evil `0x000C`: bits 2 and 3 without bit 0, although the character finished Hell; bit 15 set on many words of the reference saves: Tools of the Trade `0x804A`, Siege on Harrogath `0x9021`), and Akara's respecialisation: to check with the user in the game.
 
+- **Display** (frontend developer's choices, 2026-12-15, recorded in `ui-design.md`): two stacked tables in the style of the statistics, quests then waypoints, acts as gold Georgia headings; quest row: 24 px icon and name, then one centred cell per difficulty: ✔ done, ◐ started (muted), empty not started, a ★ next to the state for a reward to collect, in the warning yellow `#ffcc66` (`--gold` meaning selected / active); state and reward in words in the `title` / `aria-label` only; waypoints ✔ when active; no quests read: "Quêtes illisibles pour ce personnage" / "Quests unreadable for this character".
+
 ## Increments
 
 | # | Increment | Owner | State |
 |---|---|---|---|
 | Q1 | `d2r-save`: read the 27 quest words of each difficulty and the 39 waypoint bits (`Character.quests`, `Character.waypoints`), `anya_scrolls` derived from them | rust-developer | done (fa81c77, runner: GATES OK, 104 mutants of `character.rs`, none missed) |
-| Q2 | `d2r-core`: string tables `quests.json` / `levels.json` (reduced) and quest / waypoint names by language | rust-developer | to do |
+| Q2 | `d2r-core`: string tables `quests.json` / `levels.json` (reduced) and quest / waypoint names by language, `quest_names` module | rust-developer | done (8a91435, ab24764; runner: GATES OK, 2122 tests; mutants of `quest_names.rs`: none missed) |
 | Q3 | `d2r-core`: state and reward of a quest from its word (rules above), `quest_status` module, `RG-QUE-01` | rust-developer | done (d9e07c2, runner: GATES OK, 2130 tests, mutants: none missed) |
 | Q4 | `d2r-app` / `d2r-http`: `CharacterDetail.quests`, golden files, `openapi.yaml` | rust-developer | to do |
-| Q5 | Front end: Quests tab (grid by act, three difficulty columns, quests with their icon then waypoints), i18n | frontend-developer | to do |
+| Q5 | Front end: Quests tab (grid by act, three difficulty columns, quests with their icon then waypoints), i18n, not for mules; `QuestsPanel`, `questIcons.ts` | frontend-developer | done (59d81fc; runner: 1054 tests, 100% lines and branches, build OK) |
