@@ -109,10 +109,10 @@ SkillTrees      { trees: SkillTree[3], itemSkills: ItemSkillLine[] }
                   // itemSkills: the skills of its items (item_nonclassskill) that are not skills of its class, of a
                   // level above 0 with weapon set I or II, sorted by id
 SkillTree       { name: string, skills: SkillCell[] }
-                  // name: SkillCategory<class><n> of skills.json, in the interface language; skills: in save order (by id)
+                  // name: SkillCategory<class><n> of skills.json, in the item language; skills: in save order (by id)
 SkillCell       { id, name, icon, row: 1–6, column: 1–3, requiredLevel, requires: number[], base,
                   levels: [number, number], sources: [SourceLine[], SourceLine[]] }
-                  // id: *Id of skills.txt; name: in the interface language; icon: skill column of skills.txt in lower
+                  // id: *Id of skills.txt; name: in the item language; icon: skill column of skills.txt in lower
                   // case, letters and digits only; row / column: SkillRow / SkillColumn of skilldesc.txt;
                   // requiredLevel: reqlevel; requires: ids of reqskill1 to reqskill3; base: the points invested;
                   // levels: the level with the active items of weapon set I, then II (d2r-core statistics::skills,

@@ -27,7 +27,7 @@ pub struct SkillTrees {
 /// A skill tree of a class: its name and its skills, placed in its grid of 6 × 3.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct SkillTree {
-    /// Its name, in the interface language.
+    /// Its name, in the item language.
     pub name: String,
     /// Its skills, in the order of the save.
     pub skills: Vec<SkillCell>,
@@ -39,7 +39,7 @@ pub struct SkillTree {
 pub struct SkillCell {
     /// Identifier of the skill (`*Id` of `skills.txt`).
     pub id: i32,
-    /// Its name, in the interface language.
+    /// Its name, in the item language.
     pub name: String,
     /// Key of its icon (`frontend/src/assets/skills/`).
     pub icon: String,
@@ -65,7 +65,7 @@ pub struct SkillCell {
 pub struct ItemSkillLine {
     /// Identifier of the skill (`*Id` of `skills.txt`).
     pub id: i32,
-    /// Its name, in the interface language.
+    /// Its name, in the item language.
     pub name: String,
     /// Key of its icon (`frontend/src/assets/skills/`), empty for an unknown skill.
     pub icon: String,
@@ -81,9 +81,9 @@ pub struct SkillNames<'a> {
     pub skills: &'a SkillsAndClasses,
     /// The strings of the game.
     pub strings: &'a StringTable,
-    /// The interface language, of the names of the skills and of the trees.
+    /// The item language, of the names of the skills and of the trees.
     pub language: Language,
-    /// The names of the sources, in the item language.
+    /// The names of the sources, in the same language.
     pub sources: &'a SourceNames<'a>,
 }
 
@@ -294,7 +294,7 @@ mod tests {
     }
 
     #[test]
-    fn the_three_trees_of_the_class_hold_its_skills_by_page_named_in_the_interface_language() {
+    fn the_three_trees_of_the_class_hold_its_skills_by_page_named_in_the_given_language() {
         let tables = SkillsAndClasses::game();
         let strings = StringTable::game();
         let trees = trees_of(

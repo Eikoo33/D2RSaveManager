@@ -115,7 +115,7 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
 - **Backend texts**: every text the backend writes for the user goes into `backend/crates/d2r-core/translations/en.json` **and** `fr.json` (same keys, same `{parameters}`, keys sorted, each key used as a literal in `crates/*/src`: tests of `d2r_core::translations` check all four), looked up with `translations::text` / `text_with`; never a French / English pair in the code. Logs and game texts excepted.
 - **Two languages**:
   - `language` (interface): site texts (`t()`, `lang`), locations, tabs, classes, errors;
-  - `itemLanguage` (items): everything the describer produces, the searched text (`itemLang` on the front end) and the labels of an item's card (`ItemTooltip`: `tItem()` instead of `t()`).
+  - `itemLanguage` (items): everything the describer produces, the searched text (`itemLang` on the front end) and the labels of an item's card (`ItemTooltip`: `tItem()` instead of `t()`), and the Skills tab of a character (skill and tree names, sources).
   In the backend, the language is always an argument (`Languages { ui, items }` of the scan): `ui` labels and `items` describes; do not mix them up.
 - **Item positions** (`ItemRecord.x/y`):
   - for an equipped item (`location: 'equipped'`), `x` is the slot number: 1 head, 2 neck, 3 torso, 4 right hand, 5 left hand, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 and 12 secondary weapons;

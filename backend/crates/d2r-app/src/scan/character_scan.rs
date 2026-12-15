@@ -356,7 +356,7 @@ fn skill_trees(
         &SkillNames {
             skills: describer.skills_and_classes,
             strings: describer.strings,
-            language: languages.ui,
+            language: languages.items,
             sources: &SourceNames {
                 item: &item,
                 set: &set,
@@ -608,7 +608,7 @@ mod tests {
     }
 
     #[test]
-    fn the_skill_trees_are_named_in_the_interface_language_and_their_sources_in_the_item_one() {
+    fn the_skill_trees_their_skills_and_their_sources_are_named_in_the_item_language() {
         let french_interface = Languages {
             ui: Language::Fr,
             items: Language::En,
@@ -622,7 +622,7 @@ mod tests {
                 .map(|tree| tree.name.clone())
                 .collect::<Vec<_>>(),
             (1..=3)
-                .map(|page| tree_name(strings, 7, page, Language::Fr))
+                .map(|page| tree_name(strings, 7, page, Language::En))
                 .collect::<Vec<_>>()
         );
         // Ring of Fire, 20 points
@@ -646,7 +646,7 @@ mod tests {
                 &ring_of_fire.sources[1]
             ),
             (
-                SkillsAndClasses::game().skill_name(strings, 394, Language::Fr),
+                SkillsAndClasses::game().skill_name(strings, 394, Language::En),
                 20,
                 [28, 25],
                 &vec![
