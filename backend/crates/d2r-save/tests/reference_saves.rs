@@ -118,7 +118,7 @@ fn reads_anya_s_scrolls_of_the_reference_characters() {
 #[test]
 fn reads_the_quests_and_waypoints_of_the_reference_characters() {
     let eikar = read("Eikar.d2s");
-    // Normal: Den of Evil, Tools of the Trade; Nightmare: Den of Evil
+    // Normal: Sisters' Burial Grounds, Tools of the Trade; Nightmare: Sisters' Burial Grounds
     assert_eq!(
         (eikar.quests[0][1], eikar.quests[0][2], eikar.quests[1][1]),
         (0x101D, 0x804A, 0x000C)

@@ -4058,7 +4058,842 @@
         "experience": 100734770,
         "levelExperience": 100730400,
         "nextLevelExperience": 103968000
-      }
+      },
+      "quests": [
+        {
+          "act": 1,
+          "quests": [
+            {
+              "id": "a1q1",
+              "name": "Den of Evil",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q2",
+              "name": "Sisters' Burial Grounds",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q3",
+              "name": "Tools of the Trade",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": "imbue"
+                },
+                {
+                  "state": "done",
+                  "reward": "imbue"
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q4",
+              "name": "The Search for Cain",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q5",
+              "name": "The Forgotten Tower",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a1q6",
+              "name": "Sisters to the Slaughter",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Rogue Encampment",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Cold Plains",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Stony Field",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Dark Wood",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Black Marsh",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Outer Cloister",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Jail Level 1",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Inner Cloister",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Catacombs Level 2",
+              "active": [
+                true,
+                false,
+                false
+              ]
+            }
+          ]
+        },
+        {
+          "act": 2,
+          "quests": [
+            {
+              "id": "a2q1",
+              "name": "Radament's Lair",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q2",
+              "name": "The Horadric Staff",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q3",
+              "name": "Tainted Sun",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q4",
+              "name": "Arcane Sanctuary",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q5",
+              "name": "The Summoner",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a2q6",
+              "name": "The Seven Tombs",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Lut Gholein",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Sewers Level 2",
+              "active": [
+                false,
+                false,
+                false
+              ]
+            },
+            {
+              "name": "Dry Hills",
+              "active": [
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "name": "Halls of the Dead Level 2",
+              "active": [
+                true,
+                false,
+                false
+              ]
+            },
+            {
+              "name": "Far Oasis",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Lost City",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Palace Cellar Level 1",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Arcane Sanctuary",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Canyon of the Magi",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 3,
+          "quests": [
+            {
+              "id": "a3q1",
+              "name": "Lam Esen's Tome",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q2",
+              "name": "Khalim's Will",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q3",
+              "name": "Blade of the Old Religion",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q4",
+              "name": "The Golden Bird",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q5",
+              "name": "The Blackened Temple",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a3q6",
+              "name": "The Guardian",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Kurast Docks",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Spider Forest",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Great Marsh",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Flayer Jungle",
+              "active": [
+                false,
+                false,
+                true
+              ]
+            },
+            {
+              "name": "Lower Kurast",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Kurast Bazaar",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Upper Kurast",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Travincal",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Durance of Hate Level 2",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 4,
+          "quests": [
+            {
+              "id": "a4q1",
+              "name": "The Fallen Angel",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a4q2",
+              "name": "Terror's End",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a4q3",
+              "name": "Hell's Forge",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "The Pandemonium Fortress",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "City of the Damned",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "River of Flame",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "act": 5,
+          "quests": [
+            {
+              "id": "a5q1",
+              "name": "Siege on Harrogath",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q2",
+              "name": "Rescue on Mount Arreat",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q3",
+              "name": "Prison of Ice",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q4",
+              "name": "Betrayal of Harrogath",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": "pending"
+                },
+                {
+                  "state": "done",
+                  "reward": "pending"
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q5",
+              "name": "Rite of Passage",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            },
+            {
+              "id": "a5q6",
+              "name": "Eve of Destruction",
+              "difficulties": [
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                },
+                {
+                  "state": "done",
+                  "reward": null
+                }
+              ]
+            }
+          ],
+          "waypoints": [
+            {
+              "name": "Harrogath",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Frigid Highlands",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Arreat Plateau",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Crystalline Passage",
+              "active": [
+                true,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Halls of Pain",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Glacial Trail",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Frozen Tundra",
+              "active": [
+                true,
+                true,
+                false
+              ]
+            },
+            {
+              "name": "The Ancients' Way",
+              "active": [
+                false,
+                true,
+                true
+              ]
+            },
+            {
+              "name": "Worldstone Keep Level 2",
+              "active": [
+                true,
+                false,
+                true
+              ]
+            }
+          ]
+        }
+      ]
     }
   }
 }

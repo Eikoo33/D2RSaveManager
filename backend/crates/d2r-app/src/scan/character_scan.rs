@@ -22,6 +22,7 @@ use d2r_save::character::Character;
 use d2r_save::item::Item;
 
 use crate::models::items::{ItemRecord, OwnerKind};
+use crate::models::quests::QuestAct;
 use crate::models::saves::{
     CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
 };
@@ -131,6 +132,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         stats: CharacterStats::default(),
         mercenary_stats: None,
         mercenary: None,
+        quests: Vec::new(),
     }
 }
 
@@ -233,6 +235,7 @@ fn readable(
         stats,
         mercenary_stats,
         mercenary,
+        quests: QuestAct::all(&character.quests, &character.waypoints, languages.ui),
     }
 }
 
@@ -351,6 +354,7 @@ mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language;
     use d2r_core::move_buffer::content_hash;
+    use d2r_core::quest_status::QuestState;
     use d2r_core::scan_labels::Location;
     use d2r_core::statistics::{character_statistics, mercenary_statistics};
     use d2r_save::error::ReadError;
@@ -360,6 +364,7 @@ mod tests {
 
     use super::{Source, readable, scan_character};
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::models::quests::QuestAct;
     use crate::models::saves::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
         OccupiedCells,
@@ -454,6 +459,7 @@ mod tests {
                 stats: CharacterStats::default(),
                 mercenary_stats: None,
                 mercenary: None,
+                quests: Vec::new(),
             }
         );
     }
@@ -535,6 +541,28 @@ mod tests {
         id.rsplit_once('#')
             .and_then(|(_, number)| number.parse().ok())
             .expect("numbered record")
+    }
+
+    #[test]
+    fn the_quests_and_waypoints_of_the_save_are_named_in_the_interface_language() {
+        let character = read_d2s(EIKAR).expect("reference save");
+        let french_interface = Languages {
+            ui: Language::Fr,
+            items: Language::En,
+        };
+        let quests = eikar("", french_interface).quests;
+        assert_eq!(
+            quests,
+            QuestAct::all(&character.quests, &character.waypoints, Language::Fr)
+        );
+        // Normal: Sisters' Burial Grounds done
+        assert_eq!(
+            (
+                quests[0].quests[1].name.as_str(),
+                quests[0].quests[1].difficulties[0].state
+            ),
+            ("Le cimetière des Sœurs", QuestState::Done)
+        );
     }
 
     #[test]

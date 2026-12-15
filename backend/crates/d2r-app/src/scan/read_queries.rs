@@ -83,6 +83,7 @@ pub fn character(
         stats: snapshot.stats.get(&info.id).cloned().unwrap_or_default(),
         mercenary_stats: snapshot.mercenary_stats.get(&info.id).cloned(),
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
+        quests: snapshot.quests.get(&info.id).cloned().unwrap_or_default(),
     })
 }
 
@@ -232,6 +233,7 @@ mod tests {
         stash, unique_info,
     };
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::models::quests::QuestAct;
     use crate::models::saves::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
         OccupiedCells, StashDetail,
@@ -368,6 +370,11 @@ mod tests {
         }
     }
 
+    /// The quests and waypoints of a character that started none of them.
+    fn quests() -> Vec<QuestAct> {
+        QuestAct::all(&[[0; 27]; 3], &[[false; 39]; 3], Language::En)
+    }
+
     fn cells(x: u16) -> OccupiedCells {
         OccupiedCells {
             code: "hp1".to_owned(),
@@ -402,6 +409,7 @@ mod tests {
             stats: HashMap::from([("/Azula".to_owned(), stats())]),
             mercenary_stats: HashMap::from([("/Azula".to_owned(), mercenary_stats())]),
             mercenaries: HashMap::from([("/Azula".to_owned(), mercenary())]),
+            quests: HashMap::from([("/Azula".to_owned(), quests())]),
             signatures: Vec::new(),
         }
     }
@@ -540,6 +548,7 @@ mod tests {
                 stats: stats(),
                 mercenary_stats: Some(mercenary_stats()),
                 mercenary: Some(mercenary()),
+                quests: quests(),
             }
         );
         let lydia = character(&library, "mULES", "lydia").expect("found");
@@ -557,6 +566,7 @@ mod tests {
             ),
             (None, CharacterStats::default(), None, None)
         );
+        assert_eq!(lydia.quests, []);
         assert_eq!(character(&library, "Old", "Zed").expect("found").items, []);
     }
 
