@@ -106,7 +106,7 @@ QuestAct        { act: 1–5, quests: QuestLine[], waypoints: WaypointLine[] }
 QuestLine       { id: string, name: string, difficulties: QuestStatus[3] }
                   // id: stable key a<act>q<n> (a1q1 … a5q6, save order); name: quests.json title (qstsa<act>q<n>);
                   // difficulties: Normal, Nightmare, Hell
-QuestStatus     { state: 'done' | 'started' | 'notStarted', reward: 'pending' | 'imbue' | 'socket' | 'scroll' | null }
+QuestStatus     { state: 'done' | 'started' | 'notStarted', reward: 'pending' | 'imbue' | 'socket' | 'personalize' | 'scroll' | null }
                   // state and reward not collected yet of a quest in a difficulty, from its saved word (RG-QUE-01;
                   // d2r-core quest_status; bits in business-rules.md, "Quests and waypoints")
 WaypointLine    { name: string, active: boolean[3] }

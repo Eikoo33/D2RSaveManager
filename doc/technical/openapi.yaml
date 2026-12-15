@@ -1510,7 +1510,7 @@ components:
       required: [state, reward]
       properties:
         state: { type: string, enum: [done, started, notStarted], description: 'done: completed or requirements met; started: any other bit set; notStarted: nothing saved' }
-        reward: { type: [string, 'null'], enum: [pending, imbue, socket, scroll, null], description: "reward not collected yet: imbue (Charsi, Tools of the Trade), socket (Larzuk, Siege on Harrogath), scroll (Anya's scroll of resistance not read, Prison of Ice), pending (another quest whose requirements are met); null if none" }
+        reward: { type: [string, 'null'], enum: [pending, imbue, socket, personalize, scroll, null], description: "reward not collected yet: imbue (Charsi, Tools of the Trade), socket (Larzuk, Siege on Harrogath), personalize (Anya's personalization, Betrayal of Harrogath), scroll (Anya's scroll of resistance not read, Prison of Ice), pending (another quest whose requirements are met); null if none" }
     WaypointLine:
       description: 'a waypoint of a character, in the three difficulties'
       type: object

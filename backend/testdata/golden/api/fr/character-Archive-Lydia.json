@@ -4769,11 +4769,11 @@
               "difficulties": [
                 {
                   "state": "done",
-                  "reward": "pending"
+                  "reward": "personalize"
                 },
                 {
                   "state": "done",
-                  "reward": "pending"
+                  "reward": "personalize"
                 },
                 {
                   "state": "done",
