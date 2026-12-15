@@ -13,7 +13,7 @@ import StatSources from './StatSources.vue'
  * « Fermer », de l'interface.
  */
 const props = defineProps<{ skill: SkillCell | ItemSkillLine; tree: SkillTree | null; weaponSet: number }>()
-/** retour à la fiche de l'objet */
+/** retour au résumé des compétences */
 const emit = defineEmits<{ back: [] }>()
 
 const SETS = ['I', 'II']

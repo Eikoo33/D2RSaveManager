@@ -63,7 +63,7 @@ const EMPTY_SHEET = {
   mercenary: null,
   experience: null,
   quests: [],
-  skills: { trees: [], itemSkills: [] },
+  skills: { trees: [], itemSkills: [], bonuses: [[], []] },
 }
 
 /** vue du tampon renvoyée par l'API */
@@ -329,7 +329,7 @@ describe('fiche du personnage', () => {
       inventoryCarryConflicts: [],
       stats: STATS,
       mercenaryStats: null,
-      skills: { trees: [], itemSkills: [] },
+      skills: { trees: [], itemSkills: [], bonuses: [[], []] },
     } as never)
   })
 
@@ -467,6 +467,7 @@ describe('fiche du personnage', () => {
       const SKILLS = {
         trees: [{ name: 'Fire Spells', skills: [] }],
         itemSkills: [],
+        bonuses: [[], []],
       }
       const skillsPanel = (w: W) => tabPanel(w).getComponent({ name: 'SkillTreesPanel' })
 
@@ -504,7 +505,7 @@ describe('fiche du personnage', () => {
       }
       const TELEPORT = { id: 54, name: 'Teleport', icon: 'teleport', levels: [1, 0], sources: [[], []] }
       const FIRE = { name: 'Fire Spells', skills: [BOLT] }
-      const WITH_SKILLS = { trees: [FIRE], itemSkills: [TELEPORT] }
+      const WITH_SKILLS = { trees: [FIRE], itemSkills: [TELEPORT], bonuses: [[], []] }
       const withSkills = async (skills: unknown = WITH_SKILLS) => {
         vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET, items: ITEMS, skills } as never)
         return sheet(CHARACTER, {}, 'Skills')
@@ -515,22 +516,30 @@ describe('fiche du personnage', () => {
         await flushPromises()
       }
       const detail = (w: W) => w.get('.preview').findComponent({ name: 'SkillDetails' })
+      const summary = (w: W) => w.get('.preview').findComponent({ name: 'SkillsSummary' })
 
-      it('sans compétence choisie, la colonne de droite reste celle de l’objet', async () => {
+      it('sans compétence choisie, le résumé du jeu d’armes affiché, jamais la fiche de l’objet', async () => {
         const w = await withSkills()
+        await openTab(w, 'Overview')
+        overviewLayout(w).vm.$emit('select', ITEMS[0])
+        await flushPromises()
+        expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(true)
+        await openTab(w, 'Skills')
+        expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(false)
+        expect(w.find('.preview .empty').exists()).toBe(false)
         expect(detail(w).exists()).toBe(false)
-        expect(w.find('.preview .empty').exists()).toBe(true)
+        expect(summary(w).props()).toEqual({ skills: WITH_SKILLS, weaponSet: 0, classId: 1 })
+        skillsPanel(w).vm.$emit('update:weaponSet', 1)
+        await flushPromises()
+        expect(summary(w).props('weaponSet')).toBe(1)
+        await openTab(w, 'Character')
+        expect(w.findComponent({ name: 'ItemTooltip' }).exists()).toBe(true)
       })
 
-      it('sans compétence ni objet choisi, invite à cliquer sur une compétence ; les autres onglets sur un objet', async () => {
+      it('les autres onglets invitent toujours à cliquer sur un objet', async () => {
         const w = await withSkills()
-        expect(w.get('.preview .empty').text()).toBe('Click a skill to see the detail of its level.')
         await openTab(w, 'Character')
         expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
-        store.status = { ...store.status, language: 'fr' } as Status
-        await flushPromises()
-        await openTab(w, 'Compétences')
-        expect(w.get('.preview .empty').text()).toBe('Cliquez sur une compétence pour voir le détail de son niveau.')
       })
 
       it('une compétence choisie est détaillée à droite avec son arbre et le jeu d’armes affiché', async () => {
@@ -538,7 +547,7 @@ describe('fiche du personnage', () => {
         await choose(w, 36)
         expect(skillsPanel(w).props('selectedId')).toBe(36)
         expect(detail(w).props()).toEqual({ skill: BOLT, tree: FIRE, weaponSet: 0 })
-        expect(w.find('.preview .empty').exists()).toBe(false)
+        expect(w.get('.preview').findComponent({ name: 'SkillsSummary' }).exists()).toBe(false)
         skillsPanel(w).vm.$emit('update:weaponSet', 1)
         await flushPromises()
         expect(detail(w).props('weaponSet')).toBe(1)
@@ -550,15 +559,17 @@ describe('fiche du personnage', () => {
         expect(detail(w).props()).toMatchObject({ skill: TELEPORT, tree: null })
       })
 
-      it('la choisir de nouveau ou « Fermer » rend la colonne à l’objet', async () => {
+      it('la choisir de nouveau ou « Fermer » revient au résumé', async () => {
         const w = await withSkills()
         await choose(w, 36)
         await choose(w, null)
         expect(detail(w).exists()).toBe(false)
+        expect(summary(w).exists()).toBe(true)
         await choose(w, 36)
         detail(w).vm.$emit('back')
         await flushPromises()
         expect(detail(w).exists()).toBe(false)
+        expect(summary(w).exists()).toBe(true)
         expect(skillsPanel(w).props('selectedId')).toBeNull()
       })
 
@@ -575,14 +586,14 @@ describe('fiche du personnage', () => {
         expect(skillsPanel(w).props('selectedId')).toBeNull()
       })
 
-      it('suit la fiche relue ; une compétence disparue rend la colonne à l’objet', async () => {
+      it('suit la fiche relue ; une compétence disparue revient au résumé', async () => {
         const w = await withSkills()
         await choose(w, 36)
         const raised = { ...BOLT, levels: [3, 3] }
         vi.spyOn(api, 'character').mockResolvedValue({
           ...EMPTY_SHEET,
           items: ITEMS,
-          skills: { trees: [{ ...FIRE, skills: [raised] }], itemSkills: [] },
+          skills: { trees: [{ ...FIRE, skills: [raised] }], itemSkills: [], bonuses: [[], []] },
         } as never)
         await w.setProps({ character: { ...CHARACTER } })
         await flushPromises()
@@ -591,7 +602,7 @@ describe('fiche du personnage', () => {
         await w.setProps({ character: { ...CHARACTER } })
         await flushPromises()
         expect(detail(w).exists()).toBe(false)
-        expect(w.find('.preview .empty').exists()).toBe(true)
+        expect(summary(w).props('skills')).toEqual(SKILLS)
       })
 
       it('n’est pas proposé pour une mule, et revient à la Vue globale si on y était', async () => {
