@@ -378,6 +378,7 @@ const messages = {
   'skills.bonus.tree': '+{value} to {target}',
   'skills.bonus.skill': '+{value} to {target}',
   'skills.bonus.otherSkill': '+{value} to {target}',
+  'skills.bonus.elementSkills': '+{value} {target}',
   'skills.class.amazon': 'Amazon',
   'skills.class.sorceress': 'Sorceress',
   'skills.class.necromancer': 'Necromancer',

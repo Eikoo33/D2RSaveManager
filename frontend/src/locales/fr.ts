@@ -375,6 +375,7 @@ const messages: Record<Key, string> = {
   'skills.bonus.tree': '+{value} à {target}',
   'skills.bonus.skill': '+{value} à {target}',
   'skills.bonus.otherSkill': '+{value} à {target}',
+  'skills.bonus.elementSkills': '+{value} {target}',
   'skills.class.amazon': 'Amazone',
   'skills.class.sorceress': 'Sorcière',
   'skills.class.necromancer': 'Nécromancien',

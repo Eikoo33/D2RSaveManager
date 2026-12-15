@@ -333,13 +333,17 @@ export interface SkillTrees {
 
 /**
  * bonus de compétences d'une source : toutes les compétences, celles de la classe, d'un arbre, d'une compétence de la
- * classe ou d'une compétence quelconque (`otherSkill`)
+ * classe, d'une compétence quelconque (`otherSkill`) ou celles d'un élément de dégâts (`elementSkills`, « +1 aux
+ * compétences de Feu » : la statistique `item_elemskill` du jeu)
  */
 export interface SkillBonus {
-  kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill'
+  kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill' | 'elementSkills'
   /** niveaux ajoutés, jamais 0 */
   value: number
-  /** nom de l'arbre (tree) ou de la compétence (skill, otherSkill), dans la langue des objets ; null sinon */
+  /**
+   * nom de l'arbre (tree) ou de la compétence (skill, otherSkill), ou texte du jeu sans la valeur (elementSkills :
+   * « to Fire Skills »), dans la langue des objets ; null sinon
+   */
   target: string | null
   /** source, nommée comme une ligne `SourceLine` : objet, bonus propre d'un objet de set, set complet */
   source: 'item' | 'ownSetBonus' | 'setBonus'
