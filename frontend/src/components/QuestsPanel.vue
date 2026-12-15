@@ -83,10 +83,13 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 </template>
 
 <style scoped>
-/* deux grilles au style des tableaux de statistiques, côte à côte quand le panneau a la place pour les deux (2 × 340
-   + 16 px), l'une sous l'autre sinon : le retour à la ligne suit la largeur du panneau, pas celle de la fenêtre.
-   Même base et même plafond (620 px) pour les deux : elles ont toujours la même largeur, et leurs colonnes des
-   difficultés, de largeur relative, restent alignées d'une grille à l'autre */
+/* deux grilles au style des tableaux de statistiques, chacune encadrée comme un panneau de la fiche (.panel : fond,
+   bordure, rayon, marge intérieure), côte à côte quand le panneau a la place pour les deux (2 × (360 + cadre) + 16 =
+   788 px), l'une sous l'autre sinon : le retour à la ligne suit la largeur du panneau, pas celle de la fenêtre. Base de
+   360 px (340 avant l'icône de 36 px) : la colonne des noms garde sa largeur au seuil. Même base et même plafond
+   (620 px de contenu) pour les deux : elles ont toujours la même largeur, et leurs colonnes des difficultés, de largeur
+   relative, restent alignées d'une grille à l'autre. Bordures séparées (espacement nul) : seules elles gardent le
+   rayon du cadre */
 .quests-panel {
   display: flex;
   flex-wrap: wrap;
@@ -94,12 +97,17 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
   gap: 16px;
 }
 table {
-  flex: 1 1 340px;
+  flex: 1 1 calc(360px + var(--panel-frame));
   width: 100%;
-  max-width: 620px;
-  border-collapse: collapse;
+  max-width: calc(620px + var(--panel-frame));
+  border-collapse: separate;
+  border-spacing: 0;
   table-layout: fixed;
   font-size: 12.5px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
 }
 tr > :not(:first-child) {
   width: 18%;
@@ -108,6 +116,7 @@ th,
 td {
   padding: 2px 4px;
   font-weight: normal;
+  vertical-align: middle;
 }
 thead th {
   font-size: 11px;
@@ -133,9 +142,11 @@ thead th:first-child {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* icône de 36 px : elle fixe la hauteur d'une ligne de quête (40 px avec la marge intérieure), le nom et les marques
+   des difficultés restent centrés verticalement sur elle */
 .quest-icon {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   margin-right: 6px;
   vertical-align: middle;
 }
