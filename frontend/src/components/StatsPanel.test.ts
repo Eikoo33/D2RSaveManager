@@ -242,7 +242,7 @@ describe('statistiques d’un porteur', () => {
     const life = () =>
       mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources: breakdown({ life: ALL_KINDS }) } })
 
-    it('nomme chaque sorte de ligne et signe les parts, bonus de set en vert de set', async () => {
+    it('nomme chaque sorte de ligne et signe les parts ; bonus propre en vert de set, set complet en or du jeu', async () => {
       const w = life()
       await row(w, 'Life').get('td.equipped').trigger('mouseenter')
       expect(tip(w)).toEqual([
@@ -257,7 +257,7 @@ describe('statistiques d’un porteur', () => {
         ['Total', '1,234'],
       ])
       const classes = w.findAll('.sources tr').map((tr) => tr.classes())
-      expect(classes).toEqual([[], [], ['q-set'], ['q-set'], [], [], [], [], ['total']])
+      expect(classes).toEqual([[], [], ['q-set'], ['q-set-bonus'], [], [], [], [], ['total']])
     })
 
     it('détaille chaque cellule d’une résistance avec sa difficulté', async () => {
@@ -544,12 +544,13 @@ describe('statistiques d’un porteur', () => {
         ).toEqual(
           ['physical', 'fire', 'cold', 'lightning', 'poison', 'magic'].map((k) => [`damage ${k}`, `damage ${k}`]),
         )
-        expect(w.findAll('.sources tbody tr.q-set')).toHaveLength(2)
+        expect(w.findAll('.sources tbody tr.q-set')).toHaveLength(1)
+        expect(w.findAll('.sources tbody tr.q-set-bonus')).toHaveLength(1)
         expect(w.get('.sources tbody tr:last-child').classes()).toEqual(['total'])
         // les sources du physique sont rattachées à sa section (en retrait) ; ni les titres ni le total
         expect(w.findAll('.sources tbody tr').map((tr) => tr.classes())).toEqual([
           ['section'],
-          ...[[], [], ['q-set'], ['q-set'], [], [], [], []].map((c) => [...c, 'sub']),
+          ...[[], [], ['q-set'], ['q-set-bonus'], [], [], [], []].map((c) => [...c, 'sub']),
           ['section'],
           ['section'],
           ['section'],

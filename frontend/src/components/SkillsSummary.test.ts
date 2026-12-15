@@ -97,8 +97,15 @@ describe('résumé des compétences', () => {
       ['+3 to Frozen Orb', 'Spectral Shard'],
       ['+1 to Teleport', 'Enigma'],
     ])
-    const set = w.findAll('table.bonuses tr').map((r) => r.classes('q-set'))
-    expect(set).toEqual([false, true, true, false, false])
+    // bonus propre d'un objet de set en vert de set, bonus d'un set complet en or du jeu
+    const set = w.findAll('table.bonuses tr').map((r) => [r.classes('q-set'), r.classes('q-set-bonus')])
+    expect(set).toEqual([
+      [false, false],
+      [true, false],
+      [false, true],
+      [false, false],
+      [false, false],
+    ])
     expect(rows(summary(SKILLS, 1), 'bonuses')).toEqual([['+1 to All Skills', 'Spirit']])
     expect(summary(SKILLS, 1).get('.bonuses .panel-title').text()).toBe('Skill bonuses from items, weapon set II')
   })
