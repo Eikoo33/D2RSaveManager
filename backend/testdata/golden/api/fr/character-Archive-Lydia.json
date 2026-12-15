@@ -5729,84 +5729,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  5,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#14",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher d’amputation",
-                      "itemId": "Archive/Lydia#15",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#16",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#19",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#14",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher d’amputation",
-                      "itemId": "Archive/Lydia#15",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#16",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#19",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -5821,84 +5749,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  5,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#14",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher d’amputation",
-                      "itemId": "Archive/Lydia#15",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#16",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#19",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#14",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher d’amputation",
-                      "itemId": "Archive/Lydia#15",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#16",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#19",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -5913,84 +5769,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  5,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#14",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher d’amputation",
-                      "itemId": "Archive/Lydia#15",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#16",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#19",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#14",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher d’amputation",
-                      "itemId": "Archive/Lydia#15",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#16",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Charme majeur de Fletcher",
-                      "itemId": "Archive/Lydia#19",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6614,28 +6398,12 @@
                 "requires": [],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6650,28 +6418,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6684,28 +6436,12 @@
                 "requires": [],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6720,28 +6456,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6756,28 +6476,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6793,28 +6497,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6829,28 +6517,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6865,28 +6537,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6901,28 +6557,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6937,28 +6577,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  1,
-                  1
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Courroux du Seigneur",
-                      "itemId": "Archive/Lydia#44",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               }
             ]

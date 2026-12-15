@@ -2,7 +2,9 @@
 //! show them: the points invested in each skill of its class (the skills section of the
 //! save), raised by the skill bonuses of its active items (`placement::attributes`: the items
 //! it can use, worn with the weapon set or charms of its inventory, and the set bonuses they
-//! make active), with the detail of each level by source.
+//! make active), with the detail of each level by source. A skill without points invested is
+//! only raised when a bonus names it (`item_singleskill`, `item_nonclassskill`); it then gets
+//! every bonus that applies to it.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -45,7 +47,8 @@ pub struct CharacterSkills {
     /// The skills of its class, in the order of the save
     /// ([`SkillsAndClasses::class_skill_ids`]).
     pub class: Vec<CharacterSkill>,
-    /// The skills its items give that are not skills of its class, sorted by identifier.
+    /// The skills its items name (`item_nonclassskill`) that are not skills of its class,
+    /// raised by the `item_allskills` too, sorted by identifier.
     pub items: Vec<CharacterSkill>,
     /// The skill bonuses of its active items that count for it, by source in the order of
     /// the sources, then by kind.
@@ -104,11 +107,12 @@ pub fn character_skills(
         .map(|(cell, points)| {
             let skill_id = cell.skill_id;
             let tab = 8 * class_id + i32::from(cell.page) - 1;
+            let raised = points > 0 || is_named(&sources, skill_id);
             let raises = |stat: &ItemStat| match stat.id {
                 NON_CLASS_SKILL | SINGLE_SKILL => stat.layer == skill_id,
-                ALL_SKILLS => true,
-                CLASS_SKILLS => stat.layer == class_id,
-                SKILL_TAB => stat.layer == tab,
+                ALL_SKILLS => raised,
+                CLASS_SKILLS => raised && stat.layer == class_id,
+                SKILL_TAB => raised && stat.layer == tab,
                 _ => false,
             };
             skill_level(skill_id, i64::from(points), &sources, raises)
@@ -125,8 +129,10 @@ pub fn character_skills(
     let items = outside
         .into_iter()
         .map(|skill_id| {
-            skill_level(skill_id, 0, &sources, |stat| {
-                stat.id == NON_CLASS_SKILL && stat.layer == skill_id
+            skill_level(skill_id, 0, &sources, |stat| match stat.id {
+                NON_CLASS_SKILL => stat.layer == skill_id,
+                ALL_SKILLS => true,
+                _ => false,
             })
         })
         .filter(|skill| skill.level.with_items > 0)
@@ -137,6 +143,16 @@ pub fn character_skills(
         items,
         bonuses,
     }
+}
+
+/// Whether a stat of `sources` names the skill `skill_id` (`item_singleskill` or
+/// `item_nonclassskill`): a skill without points invested is only raised by the items when
+/// one of them names it.
+fn is_named(sources: &[(ItemSource, Vec<ItemStat>)], skill_id: i32) -> bool {
+    sources
+        .iter()
+        .flat_map(|(_, stats)| stats)
+        .any(|stat| matches!(stat.id, NON_CLASS_SKILL | SINGLE_SKILL) && stat.layer == skill_id)
 }
 
 /// The skill bonuses of `sources` that count for a character of class `class_id`, of skills
@@ -489,7 +505,7 @@ mod tests {
     }
 
     #[test]
-    fn a_skill_without_points_gets_every_bonus_of_its_class() {
+    fn a_skill_without_points_and_no_bonus_naming_it_stays_at_0() {
         let items = vec![worn(
             "amu",
             2,
@@ -497,19 +513,46 @@ mod tests {
                 (ALL_SKILLS, 0, 1),
                 (CLASS_SKILLS, AMAZON, 1),
                 (SKILL_TAB, AMAZON << 3, 1),
-                (SINGLE_SKILL, MAGIC_ARROW, 1),
-                (SKILL, MAGIC_ARROW, 2),
             ],
         )];
         let skills = first_set(&amazon(&[], items));
         assert_eq!(
             level_of(&skills, MAGIC_ARROW),
-            skill(MAGIC_ARROW, 0, 6, &[(Source::Item { index: 0 }, 6)])
+            skill(MAGIC_ARROW, 0, 0, &[])
         );
+    }
+
+    #[test]
+    fn a_skill_without_points_named_by_a_bonus_gets_every_bonus_of_its_class() {
+        let items = vec![
+            // +2 to Magic Arrow (Amazon Only)
+            worn("amu", 2, &[(SINGLE_SKILL, MAGIC_ARROW, 2)]),
+            // +1 to all skills, +1 to Amazon skills, +1 to Bow and Crossbow Skills
+            worn(
+                "cap",
+                1,
+                &[
+                    (ALL_SKILLS, 0, 1),
+                    (CLASS_SKILLS, AMAZON, 1),
+                    (SKILL_TAB, AMAZON << 3, 1),
+                ],
+            ),
+        ];
+        let skills = first_set(&amazon(&[], items));
         assert_eq!(
-            level_of(&skills, FIRE_ARROW),
-            skill(FIRE_ARROW, 0, 3, &[(Source::Item { index: 0 }, 3)])
+            level_of(&skills, MAGIC_ARROW),
+            skill(
+                MAGIC_ARROW,
+                0,
+                5,
+                &[
+                    (Source::Item { index: 1 }, 3),
+                    (Source::Item { index: 0 }, 2)
+                ]
+            )
         );
+        // Fire Arrow, no point, no bonus naming it: nothing
+        assert_eq!(level_of(&skills, FIRE_ARROW), skill(FIRE_ARROW, 0, 0, &[]));
     }
 
     #[test]
@@ -532,27 +575,37 @@ mod tests {
                     (ALL_SKILLS, 0, 1),
                 ],
             ),
-            // +1 to Teleport; -1 to Battle Command: a skill brought back to 0 is not listed
+            // +1 to Teleport; -2 to Battle Command: a skill brought back to 0, the +1 to all
+            // skills counted, is not listed
             worn(
                 "rin",
                 6,
-                &[(SKILL, TELEPORT, 1), (SKILL, BATTLE_COMMAND, -1)],
+                &[(SKILL, TELEPORT, 1), (SKILL, BATTLE_COMMAND, -2)],
             ),
         ];
         let skills = first_set(&amazon(&[], items));
+        // named by their bonuses, they get the +1 to all skills too
         assert_eq!(
             skills.items,
             vec![
                 skill(
                     TELEPORT,
                     0,
-                    3,
+                    4,
                     &[
-                        (Source::Item { index: 1 }, 2),
+                        (Source::Item { index: 1 }, 3),
                         (Source::Item { index: 2 }, 1)
                     ]
                 ),
-                skill(BATTLE_ORDERS, 0, 1, &[(Source::Item { index: 0 }, 1)]),
+                skill(
+                    BATTLE_ORDERS,
+                    0,
+                    2,
+                    &[
+                        (Source::Item { index: 0 }, 1),
+                        (Source::Item { index: 1 }, 1)
+                    ]
+                ),
             ]
         );
         assert_eq!(

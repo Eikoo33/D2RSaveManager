@@ -5286,63 +5286,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -5612,63 +5561,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -5683,63 +5581,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -5840,63 +5687,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               }
             ]
@@ -5914,63 +5710,12 @@
                 "requires": [],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -5985,63 +5730,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6224,63 +5918,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6295,63 +5938,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6451,63 +6043,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6522,63 +6063,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6594,63 +6084,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               }
             ]
@@ -6834,63 +6273,12 @@
                 "requires": [],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -6990,63 +6378,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -7146,63 +6483,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               },
               {
@@ -7388,63 +6674,12 @@
                 ],
                 "base": 0,
                 "levels": [
-                  6,
-                  5
+                  0,
+                  0
                 ],
                 "sources": [
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Measured Wrath",
-                      "itemId": "/Eikar#37",
-                      "pieces": null,
-                      "value": 1
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ],
-                  [
-                    {
-                      "kind": "item",
-                      "name": "Harlequin Crest",
-                      "itemId": "/Eikar#13",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Mara's Kaleidoscope",
-                      "itemId": "/Eikar#19",
-                      "pieces": null,
-                      "value": 2
-                    },
-                    {
-                      "kind": "item",
-                      "name": "Arachnid Mesh",
-                      "itemId": "/Eikar#27",
-                      "pieces": null,
-                      "value": 1
-                    }
-                  ]
+                  [],
+                  []
                 ]
               }
             ]
