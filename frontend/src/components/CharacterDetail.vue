@@ -65,7 +65,7 @@ const mercenaryStats = ref<MercenaryStats | null>(null)
 const mercenary = ref<MercenaryInfo | null>(null)
 /** expérience du personnage : son niveau et sa barre en tête de l'onglet Personnage */
 const experience = ref<CharacterExperience | null>(null)
-/** quêtes et points de passage, par acte : l'onglet Quêtes */
+/** quêtes et points de passage, par acte : l'onglet Quêtes et points de passage */
 const quests = ref<QuestAct[]>([])
 /** jeu d'armes affiché par le layout (0 = I, 1 = II) : ses statistiques avec objets, sa force et sa dextérité */
 const weaponSet = ref(0)
@@ -442,7 +442,7 @@ async function restore() {
             </div>
           </section>
         </div>
-        <!-- Quêtes : la grille des quêtes par acte, puis celle des points de passage -->
+        <!-- Quêtes et points de passage : la grille des quêtes par acte, puis celle des points de passage -->
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
           <QuestsPanel :quests="quests" />
         </div>

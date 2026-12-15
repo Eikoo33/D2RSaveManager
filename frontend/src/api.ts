@@ -319,7 +319,7 @@ export interface CharacterDetail {
   quests: QuestAct[]
 }
 
-/** quêtes et points de passage d'un acte : onglet Quêtes de la fiche */
+/** quêtes et points de passage d'un acte : onglet Quêtes et points de passage de la fiche */
 export interface QuestAct {
   /** 1 à 5 */
   act: number
