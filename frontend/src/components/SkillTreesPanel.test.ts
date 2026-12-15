@@ -1,0 +1,215 @@
+import { mount, type VueWrapper } from '@vue/test-utils'
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { ItemSkillLine, SkillCell, SkillTrees, SourceLine, Status } from '../api'
+import { store } from '../store'
+import fireBall from '../assets/skills/fireball.png'
+import SkillTreesPanel from './SkillTreesPanel.vue'
+
+type W = VueWrapper<InstanceType<typeof SkillTreesPanel>>
+
+const base = (value: number): SourceLine => ({ kind: 'base', name: null, pieces: null, value })
+const item = (name: string, value: number): SourceLine => ({ kind: 'item', name, pieces: null, value })
+
+/** compétence d'un arbre ; `over` remplace les champs donnés */
+const cell = (over: Partial<SkillCell> = {}): SkillCell => ({
+  id: 36,
+  name: 'Fire Bolt',
+  icon: 'nosuchskill',
+  row: 1,
+  column: 2,
+  requiredLevel: 1,
+  requires: [],
+  base: 0,
+  levels: [0, 0],
+  sources: [[], []],
+  ...over,
+})
+
+const FIRE_BOLT = cell({ base: 20, levels: [20, 20], sources: [[base(20)], [base(20)]] })
+const FIRE_BALL = cell({
+  id: 47,
+  name: 'Fire Ball',
+  icon: 'fireball',
+  row: 3,
+  column: 2,
+  requiredLevel: 12,
+  requires: [36],
+  base: 20,
+  levels: [23, 21],
+  sources: [
+    [base(20), item('Harlequin Crest', 2), item('Spirit', 1)],
+    [base(20), item('Harlequin Crest', 1)],
+  ],
+})
+const WARMTH = cell({ id: 37, name: 'Warmth', row: 2, column: 3, requiredLevel: 6 })
+const METEOR = cell({ id: 56, name: 'Meteor', row: 5, column: 3, requiredLevel: 24, requires: [47, 37] })
+const TELEPORT: ItemSkillLine = {
+  id: 54,
+  name: 'Teleport',
+  icon: 'teleport',
+  levels: [1, 0],
+  sources: [[item('Enigma', 1)], []],
+}
+
+const SKILLS: SkillTrees = {
+  trees: [
+    { name: 'Fire Spells', skills: [FIRE_BOLT, WARMTH, FIRE_BALL, METEOR] },
+    { name: 'Lightning Spells', skills: [cell({ id: 38, name: 'Charged Bolt' })] },
+    { name: 'Cold Spells', skills: [cell({ id: 39, name: 'Ice Bolt' })] },
+  ],
+  itemSkills: [],
+}
+
+const panel = (skills: SkillTrees = SKILLS, weaponSet = 0): W =>
+  mount(SkillTreesPanel, { props: { skills, weaponSet } })
+/** cellule de la compétence nommée (nom écrit, ou texte de remplacement de son icône) */
+const skill = (w: W, name: string) =>
+  w.findAll('.skill').find((c) => c.text().includes(name) || c.find(`img[alt="${name}"]`).exists())!
+
+beforeEach(() => {
+  store.status = { language: 'en' } as Status
+})
+
+describe('arbres de compétences', () => {
+  it('montre les trois arbres côte à côte, chacun titré de son nom', () => {
+    const w = panel()
+    expect(w.findAll('.tree .panel-title').map((t) => t.text())).toEqual([
+      'Fire Spells',
+      'Lightning Spells',
+      'Cold Spells',
+    ])
+  })
+
+  it('place chaque compétence à sa ligne et à sa colonne', () => {
+    const w = panel()
+    expect(skill(w, 'Fire Ball').attributes('style')).toContain('grid-area: 3 / 2')
+    expect(skill(w, 'Warmth').attributes('style')).toContain('grid-area: 2 / 3')
+  })
+
+  it('montre l’icône de la compétence, son nom en infobulle ; son nom écrit sans image', () => {
+    const w = panel()
+    const icon = skill(w, 'Fire Ball').get('img.skill-icon')
+    expect(icon.attributes()).toMatchObject({ src: fireBall, alt: 'Fire Ball', title: 'Fire Ball' })
+    expect(skill(w, 'Fire Bolt').find('img').exists()).toBe(false)
+    expect(skill(w, 'Fire Bolt').get('.skill-icon.no-image').text()).toBe('Fire Bolt')
+  })
+
+  it('trace une flèche de chaque prérequis vers la compétence, du bas de son icône au haut de l’autre', () => {
+    const w = panel()
+    const arrows = w.findAll('.tree')[0].findAll('line.arrow').map((l) => {
+      const a = l.attributes()
+      return [a.x1, a.y1, a.x2, a.y2].map(Number)
+    })
+    // colonnes de 64 px (centre à 32 + 64 × (colonne - 1)), lignes de 72 px, icône de 40 px à 4 px du haut
+    expect(arrows).toEqual([
+      [96, 44, 96, 148],
+      [96, 188, 160, 292],
+      [160, 116, 160, 292],
+    ])
+    expect(w.findAll('.tree')[1].findAll('line.arrow')).toHaveLength(0)
+  })
+
+  it('n’écrit aucun niveau pour une compétence sans point ni bonus, estompée comme dans le jeu', () => {
+    const w = panel()
+    expect(skill(w, 'Warmth').find('.level').exists()).toBe(false)
+    expect(skill(w, 'Warmth').classes()).toContain('unlearned')
+    expect(skill(w, 'Fire Bolt').classes()).not.toContain('unlearned')
+  })
+
+  it('écrit le niveau dans la couleur du texte quand les objets ne le montent pas, en bleu sinon', () => {
+    const w = panel()
+    const bolt = skill(w, 'Fire Bolt').get('.level')
+    expect(bolt.text()).toBe('20')
+    expect(bolt.classes()).not.toContain('raised')
+    const ball = skill(w, 'Fire Ball').get('.level')
+    expect(ball.text()).toBe('23')
+    expect(ball.classes()).toContain('raised')
+  })
+
+  it('suit le jeu d’armes affiché', () => {
+    const w = panel(SKILLS, 1)
+    expect(skill(w, 'Fire Ball').get('.level').text()).toBe('21')
+  })
+
+  it('montre le choix du jeu d’armes et le transmet', async () => {
+    const w = panel()
+    const buttons = w.findAll('.swap button')
+    expect(buttons.map((b) => [b.text(), b.attributes('title'), b.classes().includes('on')])).toEqual([
+      ['I', 'Weapon set I', true],
+      ['II', 'Weapon set II', false],
+    ])
+    await buttons[1].trigger('click')
+    expect(w.emitted('update:weaponSet')).toEqual([[1]])
+  })
+
+  it('montre la composition du niveau au survol, pour le jeu d’armes affiché', async () => {
+    const w = panel(SKILLS, 1)
+    const level = skill(w, 'Fire Ball').get('.level')
+    expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
+    await level.trigger('mouseenter')
+    expect(level.getComponent({ name: 'StatSources' }).props()).toMatchObject({
+      lines: FIRE_BALL.sources[1],
+      total: 21,
+    })
+    expect(level.text()).toContain('Harlequin Crest')
+    await level.trigger('mouseleave')
+    expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
+  })
+
+  it('montre aussi la composition au focus du clavier, une seule à la fois', async () => {
+    const w = panel()
+    const bolt = skill(w, 'Fire Bolt').get('.level')
+    expect(bolt.attributes('tabindex')).toBe('0')
+    await bolt.trigger('focus')
+    expect(bolt.findComponent({ name: 'StatSources' }).props('total')).toBe(20)
+    await skill(w, 'Fire Ball').get('.level').trigger('focus')
+    expect(w.findAllComponents({ name: 'StatSources' })).toHaveLength(1)
+    await skill(w, 'Fire Ball').get('.level').trigger('blur')
+    expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
+  })
+})
+
+describe('compétences des objets', () => {
+  const WITH_ITEMS = { ...SKILLS, itemSkills: [TELEPORT] }
+  const list = (w: W) => w.get('.item-skills')
+
+  it('aucune liste sans compétence donnée par les objets hors de la classe', () => {
+    expect(panel().find('.item-skills').exists()).toBe(false)
+  })
+
+  it('liste sous les arbres chaque compétence, son nom et son niveau en bleu', () => {
+    const w = panel(WITH_ITEMS)
+    expect(list(w).get('.panel-title').text()).toBe('Skills from items')
+    expect(list(w).get('.name').text()).toBe('Teleport')
+    expect(list(w).get('.level').text()).toBe('1')
+    expect(list(w).get('.level').classes()).toContain('raised')
+  })
+
+  it('montre son icône, avec son nom en infobulle', () => {
+    const w = panel({ ...SKILLS, itemSkills: [{ ...TELEPORT, icon: 'fireball', name: 'Fire Ball' }] })
+    expect(list(w).get('img.skill-icon').attributes()).toMatchObject({ src: fireBall, alt: 'Fire Ball' })
+    expect(panel(WITH_ITEMS).find('.item-skills img').exists()).toBe(false)
+  })
+
+  it('suit le jeu d’armes : aucun niveau là où les objets n’en donnent pas', () => {
+    expect(panel(WITH_ITEMS, 1).find('.item-skills .level').exists()).toBe(false)
+  })
+
+  it('montre la composition du niveau au survol et au focus du clavier', async () => {
+    const w = panel(WITH_ITEMS)
+    await list(w).get('.level').trigger('mouseenter')
+    expect(list(w).getComponent({ name: 'StatSources' }).props()).toMatchObject({
+      lines: TELEPORT.sources[0],
+      total: 1,
+    })
+    await list(w).get('.level').trigger('mouseleave')
+    expect(w.findComponent({ name: 'StatSources' }).exists()).toBe(false)
+    await list(w).get('.level').trigger('focus')
+    expect(list(w).findComponent({ name: 'StatSources' }).exists()).toBe(true)
+  })
+
+  it('en français', () => {
+    store.status = { language: 'fr' } as Status
+    expect(list(panel(WITH_ITEMS)).get('.panel-title').text()).toBe('Compétences des objets')
+  })
+})

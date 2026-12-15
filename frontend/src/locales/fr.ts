@@ -349,6 +349,8 @@ const messages: Record<Key, string> = {
   'detail.tab.mercenary': 'Mercenaire',
   'detail.tab.items': 'Objets',
   'detail.tab.quests': 'Quêtes et points de passage',
+  'detail.tab.skills': 'Compétences',
+  'skills.fromItems': 'Compétences des objets',
   'quests.quest': 'Quête',
   'quests.waypoints': 'Points de passage',
   'quests.act': 'Acte {act}',
