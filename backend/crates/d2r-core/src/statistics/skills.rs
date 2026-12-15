@@ -4,7 +4,7 @@
 //! it can use, worn with the weapon set or charms of its inventory, and the set bonuses they
 //! make active), with the detail of each level by source.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use d2r_save::character::Character;
 use d2r_save::item::ItemStat;
@@ -47,6 +47,44 @@ pub struct CharacterSkills {
     pub class: Vec<CharacterSkill>,
     /// The skills its items give that are not skills of its class, sorted by identifier.
     pub items: Vec<CharacterSkill>,
+    /// The skill bonuses of its active items that count for it, by source in the order of
+    /// the sources, then by kind.
+    pub bonuses: Vec<SkillBonus>,
+}
+
+/// What a skill bonus of an item raises.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum SkillBonusKind {
+    /// Every skill (`item_allskills`).
+    AllSkills,
+    /// The skills of the class of the character (`item_addclassskills`).
+    ClassSkills,
+    /// The skills of a tree of its class (`item_addskill_tab`).
+    Tree {
+        /// The tree, 1 to 3 (`SkillPage` of `skilldesc.txt`).
+        page: u8,
+    },
+    /// A skill of its class (`item_singleskill`).
+    Skill {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+    },
+    /// A skill of any class (`item_nonclassskill`).
+    OtherSkill {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+    },
+}
+
+/// A skill bonus an active item (or a set bonus) gives to a character.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SkillBonus {
+    /// What it raises.
+    pub kind: SkillBonusKind,
+    /// The levels it adds, the sum of the stats of its source of that kind.
+    pub value: i64,
+    /// Where it comes from: an item, its own set bonuses or a whole set.
+    pub source: Source,
 }
 
 /// The skill levels of `character` with the items of `weapon_set`, its skills read in
@@ -96,7 +134,57 @@ pub fn character_skills(
         })
         .filter(|skill| skill.level.with_items > 0)
         .collect();
-    CharacterSkills { class, items }
+    let bonuses = skill_bonuses(&sources, class_id, &class);
+    CharacterSkills {
+        class,
+        items,
+        bonuses,
+    }
+}
+
+/// The skill bonuses of `sources` that count for a character of class `class_id`, of skills
+/// `class`: by source, the stats of a same kind summed, the bonuses at 0 left out.
+fn skill_bonuses(
+    sources: &[(ItemSource, Vec<ItemStat>)],
+    class_id: i32,
+    class: &[CharacterSkill],
+) -> Vec<SkillBonus> {
+    let kind_of = |stat: &ItemStat| match stat.id {
+        ALL_SKILLS => Some(SkillBonusKind::AllSkills),
+        CLASS_SKILLS if stat.layer == class_id => Some(SkillBonusKind::ClassSkills),
+        SKILL_TAB => u8::try_from(stat.layer - 8 * class_id)
+            .ok()
+            .filter(|tab| *tab < 3)
+            .map(|tab| SkillBonusKind::Tree { page: tab + 1 }),
+        SINGLE_SKILL if class.iter().any(|skill| skill.skill_id == stat.layer) => {
+            Some(SkillBonusKind::Skill {
+                skill_id: stat.layer,
+            })
+        }
+        NON_CLASS_SKILL => Some(SkillBonusKind::OtherSkill {
+            skill_id: stat.layer,
+        }),
+        _ => None,
+    };
+    sources
+        .iter()
+        .flat_map(|(source, stats)| {
+            let mut kinds: BTreeMap<SkillBonusKind, i64> = BTreeMap::new();
+            for stat in stats {
+                if let Some(kind) = kind_of(stat) {
+                    *kinds.entry(kind).or_default() += i64::from(stat.value);
+                }
+            }
+            kinds
+                .into_iter()
+                .filter(|(_, value)| *value != 0)
+                .map(|(kind, value)| SkillBonus {
+                    kind,
+                    value,
+                    source: Source::from(source.clone()),
+                })
+        })
+        .collect()
 }
 
 /// The level of the skill `skill_id` of `base` points invested, raised by the stats of
@@ -133,7 +221,7 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
-    use super::{CharacterSkill, CharacterSkills, character_skills};
+    use super::{CharacterSkill, CharacterSkills, SkillBonus, SkillBonusKind, character_skills};
     use crate::codec_tables::CodecTables;
     use crate::placement::attributes::WeaponSet;
     use crate::skills_and_classes::SkillsAndClasses;
@@ -280,6 +368,7 @@ mod tests {
             CharacterSkills {
                 class: expected,
                 items: vec![],
+                bonuses: vec![],
             }
         );
     }
@@ -356,6 +445,21 @@ mod tests {
                     HOWL,
                     2,
                     detail(&[(Source::Base, 1), (Source::Item { index: 0 }, 1)])
+                ),
+            ]
+        );
+        assert_eq!(
+            skills.bonuses,
+            vec![
+                bonus(
+                    SkillBonusKind::Tree { page: 3 },
+                    1,
+                    Source::Item { index: 0 }
+                ),
+                bonus(
+                    SkillBonusKind::Tree { page: 1 },
+                    2,
+                    Source::Item { index: 1 }
                 ),
             ]
         );
@@ -468,6 +572,80 @@ mod tests {
         assert_eq!(skills.items, vec![]);
     }
 
+    /// Bonus `kind` of `value` levels given by `source`.
+    fn bonus(kind: SkillBonusKind, value: i64, source: Source) -> SkillBonus {
+        SkillBonus {
+            kind,
+            value,
+            source,
+        }
+    }
+
+    #[test]
+    fn the_skill_bonuses_that_count_for_the_class_are_listed_by_source_then_kind_summed() {
+        let items = vec![
+            worn(
+                "cap",
+                1,
+                &[
+                    // another class: nothing
+                    (CLASS_SKILLS, SORCERESS, 3),
+                    (SKILL_TAB, BARBARIAN << 3, 1),
+                    (SINGLE_SKILL, BASH, 3),
+                    // a tab outside the three trees: nothing
+                    (SKILL_TAB, AMAZON << 3 | 3, 1),
+                    (STRENGTH, 0, 10),
+                    (SKILL, TELEPORT, 2),
+                    (SINGLE_SKILL, MAGIC_ARROW, 1),
+                    (SKILL_TAB, AMAZON << 3 | 2, 2),
+                    (CLASS_SKILLS, AMAZON, 1),
+                    (ALL_SKILLS, 0, 1),
+                    // the same bonus twice on an item: summed
+                    (SKILL, TELEPORT, 1),
+                ],
+            ),
+            worn(
+                "amu",
+                2,
+                &[
+                    (SKILL, BATTLE_ORDERS, 1),
+                    // bonuses adding up to 0: not listed
+                    (SKILL, MAGIC_ARROW, 1),
+                    (SKILL, MAGIC_ARROW, -1),
+                    (ALL_SKILLS, 0, 2),
+                ],
+            ),
+        ];
+        // no point invested: the bonuses are listed all the same
+        let skills = first_set(&amazon(&[], items));
+        let cap = || Source::Item { index: 0 };
+        let amulet = || Source::Item { index: 1 };
+        assert_eq!(
+            skills.bonuses,
+            vec![
+                bonus(SkillBonusKind::AllSkills, 1, cap()),
+                bonus(SkillBonusKind::ClassSkills, 1, cap()),
+                bonus(SkillBonusKind::Tree { page: 3 }, 2, cap()),
+                bonus(
+                    SkillBonusKind::Skill {
+                        skill_id: MAGIC_ARROW
+                    },
+                    1,
+                    cap()
+                ),
+                bonus(SkillBonusKind::OtherSkill { skill_id: TELEPORT }, 3, cap()),
+                bonus(SkillBonusKind::AllSkills, 2, amulet()),
+                bonus(
+                    SkillBonusKind::OtherSkill {
+                        skill_id: BATTLE_ORDERS
+                    },
+                    1,
+                    amulet()
+                ),
+            ]
+        );
+    }
+
     /// Set item of row `row` of `setitems.txt` and of base `code`, worn on `slot`, with
     /// `stats` (identifier, parameter, value) in its own set bonus list 1.
     fn set_piece(code: &str, row: u16, slot: u8, stats: &[(i32, i32, i32)]) -> Item {
@@ -517,6 +695,24 @@ mod tests {
                     ),
                 ]
             )
+        );
+        assert_eq!(
+            skills.bonuses,
+            vec![
+                bonus(
+                    SkillBonusKind::AllSkills,
+                    1,
+                    Source::OwnSetBonus { index: 0 }
+                ),
+                bonus(
+                    SkillBonusKind::AllSkills,
+                    2,
+                    Source::SetBonus {
+                        set_key: "Hwanin's Majesty".to_owned(),
+                        pieces: 4
+                    }
+                ),
+            ]
         );
     }
 

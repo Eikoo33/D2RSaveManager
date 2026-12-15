@@ -376,7 +376,7 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[],"skills":{{"trees":[],"itemSkills":[]}}}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[],"skills":{{"trees":[],"itemSkills":[],"bonuses":[[],[]]}}}}"#
             )
         );
     }

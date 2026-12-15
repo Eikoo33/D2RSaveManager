@@ -385,6 +385,7 @@ mod tests {
                 skills: Vec::new(),
             }],
             item_skills: Vec::new(),
+            bonuses: Default::default(),
         }
     }
 

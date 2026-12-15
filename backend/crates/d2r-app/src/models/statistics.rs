@@ -252,7 +252,7 @@ impl SourceNames<'_> {
 
     /// The kind of `source`, the name of its item or of its set and the number of active
     /// pieces of its set.
-    fn name(&self, source: Source) -> (SourceKind, Option<String>, Option<usize>) {
+    pub(crate) fn name(&self, source: Source) -> (SourceKind, Option<String>, Option<usize>) {
         match source {
             Source::Base => (SourceKind::Base, None, None),
             Source::Quest => (SourceKind::Quest, None, None),

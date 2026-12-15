@@ -409,7 +409,7 @@ mod tests {
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
         OccupiedCells,
     };
-    use crate::models::skills::SkillTrees;
+    use crate::models::skills::{SkillBonus, SkillBonusKind, SkillTrees};
     use crate::models::statistics::{
         CharacterStats, DamageKind, DamageSourceLine, MercenaryDefense, MercenaryStats, SourceKind,
         SourceLine,
@@ -663,6 +663,37 @@ mod tests {
             )
         );
         assert_eq!(skills.item_skills, []);
+        let bonus = |kind, value, target: Option<&str>, name: &str| SkillBonus {
+            kind,
+            value,
+            target: target.map(str::to_owned),
+            source: SourceKind::Item,
+            name: Some(name.to_owned()),
+            pieces: None,
+        };
+        let all_skills = [
+            bonus(SkillBonusKind::AllSkills, 2, None, "Harlequin Crest"),
+            bonus(SkillBonusKind::AllSkills, 2, None, "Mara's Kaleidoscope"),
+            bonus(SkillBonusKind::AllSkills, 1, None, "Arachnid Mesh"),
+        ];
+        // the weapon of the set I, Measured Wrath, names its skills in the item language
+        let wrath = "Measured Wrath";
+        assert_eq!(
+            skills.bonuses,
+            [
+                [
+                    all_skills.to_vec(),
+                    vec![
+                        bonus(SkillBonusKind::ClassSkills, 1, None, wrath),
+                        bonus(SkillBonusKind::Skill, 2, Some("Flame Wave"), wrath),
+                        bonus(SkillBonusKind::Skill, 2, Some("Ring of Fire"), wrath),
+                        bonus(SkillBonusKind::Skill, 1, Some("Summon Tainted"), wrath),
+                    ],
+                ]
+                .concat(),
+                all_skills.to_vec(),
+            ]
+        );
     }
 
     #[test]
