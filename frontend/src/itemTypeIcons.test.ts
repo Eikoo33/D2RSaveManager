@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { itemTypeIcon } from './itemTypeIcons'
+import type { ItemRecord } from './api'
+import { itemTypeIcon, recordIcon } from './itemTypeIcons'
 
 describe("icône du type d'objet", () => {
   it("prend l'image réelle quand le projet en a une", () => {
@@ -63,5 +64,23 @@ describe("icône du type d'objet", () => {
 
   it('dessine le pictogramme de leur catégorie pour les objets cachés sans image du jeu', () => {
     for (const code of ['bkd', 'g34', 'luv', '0sc']) expect(itemTypeIcon(code, 'misc').kind).toBe('svg')
+  })
+})
+
+describe("icône d'un objet lu", () => {
+  const record = (item: object) => ({ id: 'c1:7', item }) as ItemRecord
+
+  it("est celle de son code et de sa catégorie", () => {
+    expect(recordIcon(record({ code: 'hax', category: 'weap' }))).toEqual(itemTypeIcon('hax', 'weap'))
+  })
+
+  it("tient compte de l'unique et de la variante de l'objet", () => {
+    expect(recordIcon(record({ code: 'cm3', category: 'char', uniqueId: 400 }))).toEqual(
+      itemTypeIcon('cm3', 'char', { uniqueId: 400 }),
+    )
+    expect(recordIcon(record({ code: 'cm1', category: 'char', graphic: 1 }))).toEqual(
+      itemTypeIcon('cm1', 'char', { graphic: 1 }),
+    )
+    expect(recordIcon(record({ code: 'cm1', category: 'char', graphic: 1 }))).not.toEqual(itemTypeIcon('cm1', 'char'))
   })
 })

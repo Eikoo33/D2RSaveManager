@@ -1,36 +1,22 @@
 <script setup lang="ts">
-import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from 'vue'
-import { api, instantMs, type RunPage, type ScanRun } from '../api'
+import { computed, ref } from 'vue'
+import { api, instantMs, type ScanRun } from '../api'
 import HistoryPager from './HistoryPager.vue'
+import { usePagedHistory } from '../pagedHistory'
+import { usePolling } from '../polling'
 import { changed, refreshStatus, store, toast, toastError } from '../store'
 import { formatDate, formatDuration, formatNumber, t, type Key } from '../i18n'
 
 // Onglet Scans : réglages du scan automatique et du scan en continu, historique des scans.
 // historique paginé : 20 lignes par défaut, taille mémorisée
-const scans = ref<RunPage<ScanRun> | null>(null)
-const page = ref(0)
-const size = ref(Number(localStorage.getItem('d2r.scanPageSize')) || 20)
-
-async function loadScans() {
-  const r = await api.scans(page.value, size.value)
-  if (!r.items.length && r.total && page.value > 0) {
-    page.value = Math.max(0, Math.ceil(r.total / size.value) - 1)
-    return loadScans()
-  }
-  scans.value = r
-}
-
-function setPage(p: number) {
-  page.value = p
-  void loadScans().catch(toastError)
-}
-
-function setSize(s: number) {
-  page.value = Math.floor((page.value * size.value) / s)
-  size.value = s
-  localStorage.setItem('d2r.scanPageSize', String(s))
-  void loadScans().catch(toastError)
-}
+const {
+  history: scans,
+  page,
+  size,
+  load: loadScans,
+  setPage,
+  setSize,
+} = usePagedHistory<ScanRun>('d2r.scanPageSize', (p, s) => api.scans(p, s))
 const scanInterval = ref(10)
 const liveSeconds = ref(2)
 const savingScans = ref(false)
@@ -64,28 +50,7 @@ async function refresh() {
   }
 }
 
-let timer: number | undefined
-function startPolling() {
-  stopPolling()
-  timer = window.setInterval(refresh, 5000)
-}
-function stopPolling() {
-  if (timer !== undefined) window.clearInterval(timer)
-  timer = undefined
-}
-let mounted = false
-onMounted(async () => {
-  await load()
-  mounted = true
-  startPolling()
-})
-onActivated(() => {
-  if (!mounted) return
-  void refresh()
-  startPolling()
-})
-onDeactivated(stopPolling)
-onUnmounted(stopPolling)
+usePolling(load, refresh)
 
 async function saveScans() {
   savingScans.value = true

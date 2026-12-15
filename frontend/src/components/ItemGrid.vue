@@ -3,9 +3,9 @@ import { computed, ref } from 'vue'
 import type { ItemRecord, OccupiedCells } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
-import { itemTypeIcon } from '../itemTypeIcons'
+import { recordIcon } from '../itemTypeIcons'
 import { isPicked } from '../selection'
-import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../itemDrag'
+import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startRecordDrag } from '../itemDrag'
 import BufferMark from './BufferMark.vue'
 
 /**
@@ -43,7 +43,7 @@ const area = (x: number, y: number, w: number, h: number) => ({
   gridRow: `${y + 1} / span ${h}`,
 })
 function dragStart(e: DragEvent, r: ItemRecord) {
-  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight, r.item.equipSlots)
+  startRecordDrag(e, r)
   emit('drag', r)
 }
 /** cases de la grille, ligne par ligne : chacune reçoit un dépôt */
@@ -86,7 +86,6 @@ const footprint = computed(() => {
     bad: outside || covers,
   }
 })
-const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.item)
 </script>
 
 <template>
@@ -126,9 +125,9 @@ const icon = (r: ItemRecord) => itemTypeIcon(r.item.code, r.item.category, r.ite
       @dragstart="dragStart($event, r)"
       @dragend="endItemDrag"
     >
-      <img v-if="icon(r).kind === 'image'" :src="(icon(r) as { src: string }).src" alt="" />
+      <img v-if="recordIcon(r).kind === 'image'" :src="(recordIcon(r) as { src: string }).src" alt="" />
       <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-        <path v-for="(d, i) in (icon(r) as { paths: string[] }).paths" :key="i" :d="d" />
+        <path v-for="(d, i) in (recordIcon(r) as { paths: string[] }).paths" :key="i" :d="d" />
       </svg>
       <BufferMark class="corner" :item-id="r.id" />
     </button>
