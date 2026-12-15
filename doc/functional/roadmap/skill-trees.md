@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/skill-trees`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-15): S1, S2, S3, S5 and S6 done and merged; S4 started.**
+**State (2026-12-15): S1 to S6 done and merged; S7 (user guide, final check) left.**
 
 ## Goal
 
@@ -39,7 +39,7 @@ User's request (2026-12-15): a new tab of the character sheet with the skill tre
 | S1 | `d2r-save`: read the skills section (`if` marker, then as many bytes as the skill count of the header, 30 in every save seen; the first 30 kept, the rest skipped, missing ones 0): `Character.skills`; a file cut inside these bytes is a fatal `EndOfFile` | done (runner: `GATES OK`, 2153 tests) |
 | S2 | `d2r-core`: tree layout of a class from `skills.txt` / `skilldesc.txt` (page, row, column, prerequisites, required level, icon key) and the names of the skills and trees in a language (`class_skill_ids`, `class_skill_tree`, `skill_name`, `tree_name`; tree titles from `SkillCategory<Cl><n>` of `skills.json`, page order deduced from their skills; 8 classes × 30 skills, Warlock included) | done (runner: `GATES OK`, 2154 tests) |
 | S3 | `d2r-core`: skill levels of a character by weapon set, with their sources, and the skills from items outside the class (`statistics::character_skills` → `CharacterSkills { class, items }`, `SkillLevel` and `Contribution` of the mercenary skill reused; tab of `item_addskill_tab` = layer − 8 × class, 0..2 = page 1..3, checked on Lydia's grand charms); Eikar Ring of Fire 20 → 28 (I) / 25 (II), Lydia Fire Arrow 20 → 25, Ilda Lightning Mastery 20 → 26 / 22 | done (runner: `GATES OK`, 2170 tests) |
-| S4 | `d2r-app` / `d2r-http`: `CharacterDetail.skills`, golden files, `openapi.yaml`, `api.md`, `data-model.md` | started |
+| S4 | `d2r-app` / `d2r-http`: `CharacterDetail.skills` (`models/skills.rs`: `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`; `Snapshot.skills`; names in the interface language, sources in the item language through `SourceNames`; `SkillsAndClasses::skill_icon`), unreadable save → `{ trees: [], itemSkills: [] }`, golden files (18 character details gain `skills`), `openapi.yaml`, `api.md`, `data-model.md` | done (runner: `GATES OK`, 2179 tests, both `openapi.yaml` identical) |
 | S5 | front end: the skill icons from diablo2.io (`…/styles/zulu/theme/images/items/<image>_graphic.png`, image names matched by displayed skill name), 240 files saved under the backend icon key (8 classes × 30, Warlock included, 112×112 for it, 100×100 for the others); `skillIcons.ts` unchanged | done (runner: 1076 tests, 100% lines and branches, build OK) |
 | S6 | front end: Skills tab (`SkillTreesPanel`): three trees (grid 6×3, 64×72 px cells), SVG arrows from each prerequisite, level hidden at 0, normal when equal to `base`, blue when raised, `StatSources` tooltip on hover / focus, weapon set I / II toggle always shown, "Skills from items" list, hidden for mules, i18n `detail.tab.skills`, `skills.fromItems`; a skill at level 0 is dimmed like an unlearned skill in the game (developer's choice, to confirm with the user) | done (runner: 1094 tests, 55 files, 100% lines and branches, build OK) |
 | S7 | user guide (text, screenshot, PDF), documents of their category, final check | last |
