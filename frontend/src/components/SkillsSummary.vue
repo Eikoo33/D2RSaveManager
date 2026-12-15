@@ -7,10 +7,11 @@ import { useSourceTone } from '../charmTones'
 /**
  * colonne de droite de l'onglet Compétences sans compétence choisie : le résumé, comme celui des quêtes. Les points
  * investis par arbre puis leur total, enfin les bonus de compétences des objets du jeu d'armes affiché, chacun avec sa
- * source (objet, bonus de set), nommée comme les lignes du détail d'une statistique. Ses textes suivent la langue des
- * objets (`tItem`), sauf l'invitation à choisir une compétence, du site. Le nom d'un objet source est cliquable :
- * `pick` demande à montrer l'objet dans la fiche ; un set complet reste du texte. La ligne entière d'un bonus venu
- * d'un charme prend sa couleur (`useSourceTone`, comme dans le détail d'une statistique).
+ * source (objet, bonus de set), nommée comme les lignes du détail d'une statistique. Les libellés du site (invitation à
+ * choisir une compétence, titres des panneaux, total, ligne sans bonus) suivent la langue de l'interface (`t`) ; ce qui
+ * vient du jeu (arbres, textes des bonus, classes, sources) celle des objets (`tItem`). Le nom d'un objet source est
+ * cliquable : `pick` demande à montrer l'objet dans la fiche ; un set complet reste du texte. La ligne entière d'un
+ * bonus venu d'un charme prend sa couleur (`useSourceTone`, comme dans le détail d'une statistique).
  */
 const props = defineProps<{ skills: SkillTrees; weaponSet: number; classId: number }>()
 /** objet à montrer (son `ItemRecord.id`) */
@@ -45,7 +46,7 @@ const tone = useSourceTone()
   <div class="summary">
     <p class="hint faint">{{ t('skills.detail.pick') }}</p>
     <section class="points panel">
-      <h4 class="panel-title">{{ tItem('skills.summary.points') }}</h4>
+      <h4 class="panel-title">{{ t('skills.summary.points') }}</h4>
       <table class="points">
         <tbody>
           <tr v-for="(tree, i) in trees" :key="i">
@@ -53,14 +54,14 @@ const tone = useSourceTone()
             <td>{{ tree.points }}</td>
           </tr>
           <tr class="total">
-            <th>{{ tItem('skills.summary.total') }}</th>
+            <th>{{ t('skills.summary.total') }}</th>
             <td>{{ total }}</td>
           </tr>
         </tbody>
       </table>
     </section>
     <section class="bonuses panel">
-      <h4 class="panel-title">{{ tItem('skills.summary.bonuses', { set: SETS[weaponSet] }) }}</h4>
+      <h4 class="panel-title">{{ t('skills.summary.bonuses', { set: SETS[weaponSet] }) }}</h4>
       <table v-if="bonuses.length" class="bonuses">
         <tbody>
           <tr v-for="(b, i) in bonuses" :key="i" :class="[{ 'q-set': b.source !== 'item' }, tone(b.itemId)]">
@@ -74,7 +75,7 @@ const tone = useSourceTone()
           </tr>
         </tbody>
       </table>
-      <p v-else class="none muted">{{ tItem('skills.summary.noBonus') }}</p>
+      <p v-else class="none muted">{{ t('skills.summary.noBonus') }}</p>
     </section>
   </div>
 </template>
