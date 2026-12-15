@@ -19,8 +19,12 @@ groma:
       symbol: skillIcon
     - scanner: vue
       file: frontend/src/skillIcons.ts
+    - scanner: typescript
+      file: frontend/src/charmTones.ts
+    - scanner: vue
+      file: frontend/src/charmTones.ts
   technology: Vue
 description: Statistics with their sources, mercenary card and experience
 ---
 
-The statistics of the character and its mercenary, base and with items, with the detail of each value on hover; the mercenary card with its variant skill; the experience bar.
+The statistics of the character and its mercenary, base and with items, with the detail of each value on hover; the mercenary card with its variant skill; the experience bar. The colours of a source line in a composition (charms, Hellfire Torch, Annihilus, whole set bonus) are shared with the Skills tab.

@@ -17,7 +17,7 @@ groma:
     - scanner: vue
       file: frontend/src/components/CarryConflicts.vue
   technology: Vue
-description: 'The tabs of a character: overview, character, mercenary, quests, items'
+description: 'The tabs of a character: overview, character, mercenary, skills, quests, items'
 ---
 
 Opens a character from its card: header, tabs, the item card column on the right, the free space of a mule and the carry conflicts of limited charms.

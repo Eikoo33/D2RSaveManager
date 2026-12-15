@@ -18,3 +18,4 @@ The Characters tab and what opens from it: folders, cards, the character sheet a
 - [Quests tab](../systems/d2rsavemanager/containers/frontend/components/quests-tab.md "quests-tab")
 - [Item layouts](../systems/d2rsavemanager/containers/frontend/components/item-layouts.md "item-layouts")
 - [Stash sheet](../systems/d2rsavemanager/containers/frontend/components/stash-sheet.md "stash-sheet")
+- [Skills tab](../systems/d2rsavemanager/containers/frontend/components/skills-tab.md "skills-tab")
