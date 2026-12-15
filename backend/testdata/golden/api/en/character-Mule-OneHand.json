@@ -1775,6 +1775,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 10
               }
@@ -1783,6 +1784,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -1791,6 +1793,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 10
               }
@@ -1799,6 +1802,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 35
               }
@@ -1807,6 +1811,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 40
               }
@@ -1815,6 +1820,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 35
               }
@@ -1823,6 +1829,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 74
               }
@@ -1834,6 +1841,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1842,6 +1850,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1853,6 +1862,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1861,6 +1871,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1872,6 +1883,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1880,6 +1892,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1891,6 +1904,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1899,6 +1913,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1921,6 +1936,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 10
               }
@@ -1929,6 +1945,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -1937,6 +1954,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 10
               }
@@ -1945,6 +1963,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 35
               }
@@ -1953,6 +1972,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 40
               }
@@ -1961,6 +1981,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 35
               }
@@ -1969,6 +1990,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 74
               }
@@ -1980,6 +2002,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1988,6 +2011,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1999,6 +2023,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2007,6 +2032,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2018,6 +2044,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2026,6 +2053,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2037,6 +2065,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2045,6 +2074,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2904,7 +2934,613 @@
             }
           ]
         }
-      ]
+      ],
+      "skills": {
+        "trees": [
+          {
+            "name": "Fire Spells",
+            "skills": [
+              {
+                "id": 36,
+                "name": "Fire Bolt",
+                "icon": "firebolt",
+                "row": 1,
+                "column": 2,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 37,
+                "name": "Warmth",
+                "icon": "warmth",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 41,
+                "name": "Inferno",
+                "icon": "inferno",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 46,
+                "name": "Blaze",
+                "icon": "blaze",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  41
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 47,
+                "name": "Fire Ball",
+                "icon": "fireball",
+                "row": 3,
+                "column": 2,
+                "requiredLevel": 12,
+                "requires": [
+                  36
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 51,
+                "name": "Fire Wall",
+                "icon": "firewall",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  46
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 52,
+                "name": "Enchant",
+                "icon": "enchant",
+                "row": 4,
+                "column": 3,
+                "requiredLevel": 18,
+                "requires": [
+                  37,
+                  47
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 56,
+                "name": "Meteor",
+                "icon": "meteor",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  47,
+                  51
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 61,
+                "name": "Fire Mastery",
+                "icon": "firemastery",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 62,
+                "name": "Hydra",
+                "icon": "hydra",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  52
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Lightning Spells",
+            "skills": [
+              {
+                "id": 38,
+                "name": "Charged Bolt",
+                "icon": "chargedbolt",
+                "row": 1,
+                "column": 2,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 42,
+                "name": "Static Field",
+                "icon": "staticfield",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 43,
+                "name": "Telekinesis",
+                "icon": "telekinesis",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 48,
+                "name": "Nova",
+                "icon": "nova",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  42
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 49,
+                "name": "Lightning",
+                "icon": "lightning",
+                "row": 3,
+                "column": 2,
+                "requiredLevel": 12,
+                "requires": [
+                  38
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 53,
+                "name": "Chain Lightning",
+                "icon": "chainlightning",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  49
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 54,
+                "name": "Teleport",
+                "icon": "teleport",
+                "row": 4,
+                "column": 3,
+                "requiredLevel": 18,
+                "requires": [
+                  43
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 57,
+                "name": "Thunder Storm",
+                "icon": "thunderstorm",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  48,
+                  53
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 58,
+                "name": "Energy Shield",
+                "icon": "energyshield",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  54,
+                  53
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 63,
+                "name": "Lightning Mastery",
+                "icon": "lightningmastery",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Cold Spells",
+            "skills": [
+              {
+                "id": 39,
+                "name": "Ice Bolt",
+                "icon": "icebolt",
+                "row": 1,
+                "column": 2,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 40,
+                "name": "Frozen Armor",
+                "icon": "frozenarmor",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 44,
+                "name": "Frost Nova",
+                "icon": "frostnova",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 45,
+                "name": "Ice Blast",
+                "icon": "iceblast",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  39
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 50,
+                "name": "Shiver Armor",
+                "icon": "shiverarmor",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  45,
+                  40
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 55,
+                "name": "Glacial Spike",
+                "icon": "glacialspike",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  45
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 59,
+                "name": "Blizzard",
+                "icon": "blizzard",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  44,
+                  55
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 60,
+                "name": "Chilling Armor",
+                "icon": "chillingarmor",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  50
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 64,
+                "name": "Frozen Orb",
+                "icon": "frozenorb",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  59
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 65,
+                "name": "Cold Mastery",
+                "icon": "coldmastery",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          }
+        ],
+        "itemSkills": [],
+        "bonuses": [
+          [],
+          []
+        ]
+      }
     }
   }
 }

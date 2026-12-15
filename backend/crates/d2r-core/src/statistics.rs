@@ -18,6 +18,7 @@ use crate::skills_and_classes::SkillsAndClasses;
 
 pub mod damage;
 pub mod defense;
+pub mod skills;
 
 /// A value for each element of the resistances.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -607,13 +608,15 @@ const HIGHEST_RESISTANCE: i64 = 95;
 /// Lowest resistance.
 const LOWEST_RESISTANCE: i64 = -100;
 
-/// The level of the variant skill (`Skill2`) of a mercenary: its base level and its level with
-/// the items it wears, and the parts of the latter.
+/// The level of a skill: of the variant skill (`Skill2`) of a mercenary, or of a skill of a
+/// character ([`skills`]): its base level and its level with the items, and the parts of the
+/// latter.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SkillLevel {
-    /// The level of its type at its level (`hireling.txt`), without the items.
+    /// The level without the items: for a mercenary, the level of its type at its level
+    /// (`hireling.txt`); for a character, the points invested in the skill.
     pub base: i64,
-    /// The level with the items it wears.
+    /// The level with the active items.
     pub with_items: i64,
     /// The parts of the level with the items: the base level, then each source that adds
     /// levels, adding up to it.

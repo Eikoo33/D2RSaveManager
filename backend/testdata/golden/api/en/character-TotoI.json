@@ -1752,6 +1752,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 15
               }
@@ -1760,6 +1761,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -1768,6 +1770,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 15
               }
@@ -1776,6 +1779,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -1784,6 +1788,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 45
               }
@@ -1792,6 +1797,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -1800,6 +1806,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 79
               }
@@ -1811,6 +1818,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1819,6 +1827,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1830,6 +1839,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1838,6 +1848,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1849,6 +1860,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1857,6 +1869,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1868,6 +1881,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1876,6 +1890,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1898,6 +1913,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 15
               }
@@ -1906,6 +1922,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -1914,6 +1931,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 15
               }
@@ -1922,6 +1940,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -1930,6 +1949,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 45
               }
@@ -1938,6 +1958,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 25
               }
@@ -1946,6 +1967,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 79
               }
@@ -1957,6 +1979,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1965,6 +1988,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1976,6 +2000,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -1984,6 +2009,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -1995,6 +2021,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2003,6 +2030,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2014,6 +2042,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2022,6 +2051,7 @@
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2881,7 +2911,621 @@
             }
           ]
         }
-      ]
+      ],
+      "skills": {
+        "trees": [
+          {
+            "name": "Curses",
+            "skills": [
+              {
+                "id": 66,
+                "name": "Amplify Damage",
+                "icon": "amplifydamage",
+                "row": 1,
+                "column": 2,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 71,
+                "name": "Dim Vision",
+                "icon": "dimvision",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 72,
+                "name": "Weaken",
+                "icon": "weaken",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [
+                  66
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 76,
+                "name": "Iron Maiden",
+                "icon": "ironmaiden",
+                "row": 3,
+                "column": 2,
+                "requiredLevel": 12,
+                "requires": [
+                  66
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 77,
+                "name": "Terror",
+                "icon": "terror",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  72
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 81,
+                "name": "Confuse",
+                "icon": "confuse",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  71
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 82,
+                "name": "Life Tap",
+                "icon": "lifetap",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  76
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 86,
+                "name": "Attract",
+                "icon": "attract",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  81
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 87,
+                "name": "Decrepify",
+                "icon": "decrepify",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  77
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 91,
+                "name": "Lower Resist",
+                "icon": "lowerresist",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  82,
+                  87
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Poison and Bone",
+            "skills": [
+              {
+                "id": 67,
+                "name": "Teeth",
+                "icon": "teeth",
+                "row": 1,
+                "column": 2,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 68,
+                "name": "Bone Armor",
+                "icon": "bonearmor",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 73,
+                "name": "Poison Dagger",
+                "icon": "poisondagger",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 74,
+                "name": "Corpse Explosion",
+                "icon": "corpseexplosion",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  67
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 78,
+                "name": "Bone Wall",
+                "icon": "bonewall",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  68
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 83,
+                "name": "Poison Explosion",
+                "icon": "poisonexplosion",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  73,
+                  74
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 84,
+                "name": "Bone Spear",
+                "icon": "bonespear",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  74
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 88,
+                "name": "Bone Prison",
+                "icon": "boneprison",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  78,
+                  84
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 92,
+                "name": "Poison Nova",
+                "icon": "poisonnova",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  83
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 93,
+                "name": "Bone Spirit",
+                "icon": "bonespirit",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  84
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Summoning",
+            "skills": [
+              {
+                "id": 69,
+                "name": "Skeleton Mastery",
+                "icon": "skeletonmastery",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [
+                  70
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 70,
+                "name": "Raise Skeleton",
+                "icon": "raiseskeleton",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 75,
+                "name": "Clay Golem",
+                "icon": "claygolem",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 79,
+                "name": "Golem Mastery",
+                "icon": "golemmastery",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  75
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 80,
+                "name": "Raise Skeletal Mage",
+                "icon": "raiseskeletalmage",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  70
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 85,
+                "name": "Blood Golem",
+                "icon": "bloodgolem",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  75
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 89,
+                "name": "Summon Resist",
+                "icon": "summonresist",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  79
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 90,
+                "name": "Iron Golem",
+                "icon": "irongolem",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  85
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 94,
+                "name": "Fire Golem",
+                "icon": "firegolem",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  90
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 95,
+                "name": "Revive",
+                "icon": "revive",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  80,
+                  90
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          }
+        ],
+        "itemSkills": [],
+        "bonuses": [
+          [],
+          []
+        ]
+      }
     }
   }
 }

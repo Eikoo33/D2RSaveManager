@@ -51,6 +51,10 @@ const WAYPOINT_FIELD_OFFSET: usize = 2;
 /// of its first byte first, from the Rogue Encampment (0) to the Worldstone Keep Level 2 (38)
 /// (source: dschu012/d2s, `src/d2/versions/default_header.ts`).
 pub const WAYPOINT_COUNT: usize = 39;
+/// Number of skills of a class, and of bytes kept from the skills section: the points
+/// invested in each skill of the class, in the order of its skills in `skills.txt` (by
+/// `*Id`).
+pub const CLASS_SKILL_COUNT: usize = 30;
 /// Marker of the NPCs section.
 const NPCS_MARKER: u32 = 0x7701;
 /// Marker of the stats section, `gf`.
@@ -127,6 +131,9 @@ pub struct Character {
     pub unused_stat_points: u32,
     /// Skill points not spent yet.
     pub unused_skill_points: u32,
+    /// Points invested in each skill of the class (hard points, without the bonuses of the
+    /// items), in the order of the skills of the class in `skills.txt` (by `*Id`).
+    pub skills: [u8; CLASS_SKILL_COUNT],
     /// Maximum life without the bonuses of the items, whole part (the save keeps 8 bits of
     /// fraction, the game shows the whole part).
     pub max_life: u32,
@@ -200,6 +207,7 @@ impl Default for Character {
             vitality: Default::default(),
             unused_stat_points: Default::default(),
             unused_skill_points: Default::default(),
+            skills: Default::default(),
             max_life: Default::default(),
             max_mana: Default::default(),
             max_stamina: Default::default(),
@@ -249,8 +257,7 @@ pub fn read_d2s(bytes: &[u8]) -> Result<Character, ReadError> {
     read_waypoints(&mut reader, &mut character)?;
     skip_npcs(&mut reader)?;
     read_stats(&mut reader, &mut character, tables)?;
-    expect_marker(&mut reader, 16, SKILLS_MARKER, Section::Skills)?;
-    reader.skip_bytes(skill_count);
+    read_skills(&mut reader, &mut character, skill_count)?;
     character.item_error = read_items(&mut reader, &mut character, version, tables).err();
     Ok(character)
 }
@@ -381,6 +388,22 @@ fn read_character_section(
     Ok(usize::from(skill_count))
 }
 
+/// Skills section (`if`): one byte per skill of the class, the points invested in it; the
+/// header gives the number of bytes (30 in the files of the game), those beyond the skills of
+/// a class are skipped.
+fn read_skills(
+    reader: &mut BitReader<'_>,
+    character: &mut Character,
+    skill_count: usize,
+) -> Result<(), ReadError> {
+    expect_marker(reader, 16, SKILLS_MARKER, Section::Skills)?;
+    for points in character.skills.iter_mut().take(skill_count) {
+        *points = reader.read_u8()?;
+    }
+    reader.skip_bytes(skill_count.saturating_sub(CLASS_SKILL_COUNT));
+    Ok(())
+}
+
 /// Quests section (`Woo!`): keeps the quest words of each difficulty, and whether Anya's
 /// scroll of resistance was read.
 fn read_quests(reader: &mut BitReader<'_>, character: &mut Character) -> Result<(), ReadError> {
@@ -457,7 +480,7 @@ fn read_stats(
 
 #[cfg(test)]
 mod tests {
-    use super::{Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
+    use super::{CLASS_SKILL_COUNT, Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
     use crate::bit_writer::BitWriter;
     use crate::error::{ReadError, Section};
     use crate::item::tests::{
@@ -490,7 +513,8 @@ mod tests {
         version: u32,
         flags: u32,
         class_id: u64,
-        skill_count: usize,
+        /// Bytes of the skills section; their number is the skill count of the header.
+        skills: Vec<u8>,
         level: u64,
         last_save_time: u64,
         merc_flags: u64,
@@ -525,7 +549,7 @@ mod tests {
                 version: 105,
                 flags: EXPANSION,
                 class_id: 3,
-                skill_count: 2,
+                skills: vec![0; 2],
                 level: 12,
                 last_save_time: 1_700_000_000,
                 merc_flags: 0,
@@ -566,7 +590,7 @@ mod tests {
                 .write(u64::from(self.flags), 32)
                 .write(self.class_id, 8)
                 .write(0, 8)
-                .write(self.skill_count as u64, 8)
+                .write(self.skills.len() as u64, 8)
                 .write(self.level, 8)
                 .write(0, 32)
                 .write(self.last_save_time, 32)
@@ -609,7 +633,7 @@ mod tests {
                 .write(self.stats_marker, 16)
                 .write_bytes(&stats)
                 .write(self.skills_marker, 16)
-                .write_bytes(&vec![0; self.skill_count])
+                .write_bytes(&self.skills)
                 .write_bytes(&self.items)
                 .write_bytes(&self.tail)
                 .bytes
@@ -673,6 +697,7 @@ mod tests {
             vitality: 0,
             unused_stat_points: 0,
             unused_skill_points: 0,
+            skills: [0; CLASS_SKILL_COUNT],
             max_life: 0,
             max_mana: 0,
             max_stamina: 0,
@@ -700,6 +725,39 @@ mod tests {
     #[test]
     fn reads_the_character_of_a_version_105_file() {
         assert_eq!(read_d2s(&D2s::default().bytes()), Ok(expected()));
+    }
+
+    #[test]
+    fn reads_the_points_invested_in_each_skill_of_the_class() {
+        let d2s = D2s {
+            skills: (1..=30).collect(),
+            ..D2s::default()
+        };
+        let expected_skills: Vec<u8> = (1..=30).collect();
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                skills: expected_skills.try_into().unwrap(),
+                ..expected_for(&d2s)
+            })
+        );
+    }
+
+    #[test]
+    fn keeps_the_skills_of_the_class_and_skips_the_bytes_beyond_them() {
+        // the header gives the number of bytes of the section; the class has 30 skills
+        let d2s = D2s {
+            skills: (1..=32).collect(),
+            ..D2s::default()
+        };
+        let expected_skills: Vec<u8> = (1..=30).collect();
+        assert_eq!(
+            read_d2s(&d2s.bytes()),
+            Ok(Character {
+                skills: expected_skills.try_into().unwrap(),
+                ..expected_for(&d2s)
+            })
+        );
     }
 
     #[test]
@@ -1432,6 +1490,13 @@ mod tests {
             read_d2s(&bytes[..items_start - 3]),
             Err(ReadError::EndOfFile {
                 bit: (items_start as u64 - 4) * 8
+            })
+        );
+        // cut in the skill bytes, after the first one
+        assert_eq!(
+            read_d2s(&bytes[..items_start - 1]),
+            Err(ReadError::EndOfFile {
+                bit: (items_start as u64 - 1) * 8
             })
         );
         let tail_start = bytes.len() - D2s::default().tail.len();

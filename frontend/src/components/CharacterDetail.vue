@@ -12,6 +12,7 @@ import {
   type MercenaryStats,
   type OccupiedCells,
   type QuestAct,
+  type SkillTrees,
 } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, lang, t } from '../i18n'
@@ -36,6 +37,9 @@ import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
 import QuestDetails from './QuestDetails.vue'
 import QuestsPanel from './QuestsPanel.vue'
+import SkillDetails from './SkillDetails.vue'
+import SkillTreesPanel from './SkillTreesPanel.vue'
+import SkillsSummary from './SkillsSummary.vue'
 import FolderBadge from './FolderBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
@@ -68,6 +72,8 @@ const mercenary = ref<MercenaryInfo | null>(null)
 const experience = ref<CharacterExperience | null>(null)
 /** quêtes et points de passage, par acte : l'onglet Quêtes et points de passage */
 const quests = ref<QuestAct[]>([])
+/** arbres de compétences et compétences des objets : l'onglet Compétences */
+const skills = ref<SkillTrees>({ trees: [], itemSkills: [], bonuses: [[], []] })
 /** jeu d'armes affiché par le layout (0 = I, 1 = II) : ses statistiques avec objets, sa force et sa dextérité */
 const weaponSet = ref(0)
 const loading = ref(false)
@@ -94,6 +100,7 @@ async function load() {
     mercenary.value = res.mercenary
     experience.value = res.experience
     quests.value = res.quests
+    skills.value = res.skills
     selected.value = null
     prunePicks(props.character.id, [...res.items, ...res.hiddenItems])
   } catch (e) {
@@ -122,15 +129,18 @@ const showMercenary = computed(
     items.value.some((r) => r.location === 'mercenary'),
 )
 
-type Tab = 'overview' | 'character' | 'mercenary' | 'quests' | 'items'
+type Tab = 'overview' | 'character' | 'mercenary' | 'skills' | 'quests' | 'items'
 /** onglet choisi : la vue globale à l'ouverture de la fiche et à chaque changement de personnage (non retenu) */
 const tab = ref<Tab>('overview')
-/** onglets proposés : celui du mercenaire seulement quand il a un bloc, celui des quêtes sauf pour une mule */
+/**
+ * onglets proposés : celui du mercenaire seulement quand il a un bloc, ceux des compétences et des quêtes sauf pour une
+ * mule
+ */
 const tabs = computed<Tab[]>(() => [
   'overview',
   'character',
   ...(showMercenary.value ? ['mercenary' as const] : []),
-  ...(mule.value ? [] : ['quests' as const]),
+  ...(mule.value ? [] : ['skills' as const, 'quests' as const]),
   'items',
 ])
 /**
@@ -143,7 +153,27 @@ const shownTab = computed(() => (tabs.value.includes(tab.value) ? tab.value : 'o
  * oubliée en quittant l'onglet, donc aussi au changement de personnage (retour à la Vue globale)
  */
 const selectedQuest = ref<string | null>(null)
-watch(shownTab, () => (selectedQuest.value = null))
+/**
+ * compétence choisie dans l'onglet Compétences, détaillée dans la colonne de droite (le résumé des compétences si
+ * aucune) ; oubliée en quittant l'onglet, comme la quête choisie
+ */
+const selectedSkill = ref<number | null>(null)
+watch(shownTab, () => {
+  selectedQuest.value = null
+  selectedSkill.value = null
+})
+/**
+ * compétence choisie cherchée dans la fiche lue (une relecture la suit) avec son arbre, nul pour une compétence des
+ * objets ; aucune si elle n'y est plus : la colonne revient au résumé
+ */
+const chosenSkill = computed(() => {
+  for (const tree of skills.value.trees) {
+    const skill = tree.skills.find((s) => s.id === selectedSkill.value)
+    if (skill) return { skill, tree }
+  }
+  const skill = skills.value.itemSkills.find((s) => s.id === selectedSkill.value)
+  return skill ? { skill, tree: null } : null
+})
 
 // groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
@@ -159,19 +189,28 @@ watch(
   },
 )
 
-/** sélectionne l'objet demandé, affiche l'onglet de la liste, déplie son groupe et l'amène à l'écran */
-let appliedFocus = 0
-function applyFocus() {
-  const f = props.focus
-  if (!f || f.seq === appliedFocus || loading.value) return
-  const r = items.value.find((x) => x.id === f.itemId)
-  if (!r) return
-  appliedFocus = f.seq
+/**
+ * montre un objet de la fiche : le sélectionne, affiche l'onglet de la liste, déplie son groupe et l'amène à l'écran ;
+ * faux s'il n'est pas (encore) dans la liste. Chemin commun de l'objet demandé par un autre écran (`focus`) et de
+ * celui cliqué dans la colonne de l'onglet Compétences
+ */
+function showItem(itemId: string) {
+  const r = items.value.find((x) => x.id === itemId)
+  if (!r) return false
   filter.value = ''
   tab.value = 'items'
   forceOpen(r.location)
   selected.value = r
   void nextTick(() => document.querySelector('.drawer .item.sel')?.scrollIntoView({ block: 'nearest' }))
+  return true
+}
+
+/** montre l'objet demandé par un autre écran, une seule fois par demande, une fois les objets lus */
+let appliedFocus = 0
+function applyFocus() {
+  const f = props.focus
+  if (!f || f.seq === appliedFocus || loading.value) return
+  if (showItem(f.itemId)) appliedFocus = f.seq
 }
 watch(() => props.focus, applyFocus)
 watch(items, applyFocus)
@@ -449,6 +488,15 @@ async function restore() {
             </div>
           </section>
         </div>
+        <!-- Compétences : les trois arbres de la classe et les compétences des objets, pour le jeu d'armes affiché -->
+        <div v-else-if="shownTab === 'skills'" class="tab-panel" role="tabpanel">
+          <SkillTreesPanel
+            v-model:weapon-set="weaponSet"
+            :skills="skills"
+            :selected-id="selectedSkill"
+            @select="selectedSkill = $event"
+          />
+        </div>
         <!-- Quêtes et points de passage : la grille des quêtes par acte, puis celle des points de passage -->
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
           <QuestsPanel :quests="quests" :selected-id="selectedQuest" @select="selectedQuest = $event" />
@@ -486,7 +534,8 @@ async function restore() {
         </div>
       </div>
       <div class="preview-column">
-        <!-- sur l'onglet des quêtes, leur résumé ou la quête choisie ; ailleurs, la fiche de l'objet choisi -->
+        <!-- sur l'onglet des quêtes, leur résumé ou la quête choisie ; sur celui des compétences, la compétence
+             choisie ou leur résumé, jamais la fiche d'un objet ; ailleurs, la fiche de l'objet choisi -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
@@ -494,12 +543,28 @@ async function restore() {
             :selected-id="selectedQuest"
             @back="selectedQuest = null"
           />
+          <SkillDetails
+            v-else-if="shownTab === 'skills' && chosenSkill"
+            :skill="chosenSkill.skill"
+            :tree="chosenSkill.tree"
+            :weapon-set="weaponSet"
+            @back="selectedSkill = null"
+            @pick="showItem"
+          />
+          <SkillsSummary
+            v-else-if="shownTab === 'skills'"
+            :skills="skills"
+            :weapon-set="weaponSet"
+            :class-id="character.classId"
+            @pick="showItem"
+          />
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />
             <ItemSize :item="selected.item" />
             <SetPanel :item="selected.item" :item-id="selected.id" />
             <UniquePanel :item="selected.item" :item-id="selected.id" />
           </template>
+          <!-- invitation à choisir un objet -->
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>
         </div>
       </div>

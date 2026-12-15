@@ -1195,7 +1195,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests]
+      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -1233,6 +1233,9 @@ components:
           description: 'its quests and waypoints, the five acts in order (1 to 5), names in the interface language; empty when its save could not be read (RG-QUE-01)'
           type: array
           items: { $ref: '#/components/schemas/QuestAct' }
+        skills:
+          description: 'its skill trees and the skills its items give outside its class; trees and itemSkills empty when its save could not be read'
+          $ref: '#/components/schemas/SkillTrees'
     CharacterExperience:
       description: 'the experience of a character and the experience that reaches its level and its next level (experience.txt, the same for every class)'
       type: object
@@ -1346,7 +1349,7 @@ components:
       description: a part of a damage, what a source gives to its minimum and its maximum
       type: object
       additionalProperties: false
-      required: [kind, name, pieces, min, max]
+      required: [kind, name, itemId, pieces, min, max]
       properties:
         kind:
           description: 'base: the damage of the mercenary without items (hireling.txt Dmg-Min, Dmg-Max, Dmg/Lvl); item: an active item (its own stats, its runeword, its socketed items; the weapon with its base damage raised by its own enhanced damage); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; strength / dexterity: the damage the attribute gives with the weapon (StrBonus / DexBonus of weapons.txt); percent: the damage the enhanced damage of the items other than the weapon gives; rounding: the difference the rounding makes'
@@ -1354,6 +1357,9 @@ components:
           enum: [base, item, ownSetBonus, setBonus, percent, strength, dexterity, rounding]
         name:
           description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
+          type: [string, 'null']
+        itemId:
+          description: 'id of the item (item, ownSetBonus), as ItemRecord.id of the items of its wearer; null otherwise'
           type: [string, 'null']
         pieces:
           description: 'setBonus only: number of active pieces of the set; null otherwise'
@@ -1460,7 +1466,7 @@ components:
       description: a part of a statistic, what a source gives to it
       type: object
       additionalProperties: false
-      required: [kind, name, pieces, value]
+      required: [kind, name, itemId, pieces, value]
       properties:
         kind:
           description: 'base: the value without the items; quest: the resistance the scrolls of Anya''s quest read give to the character (+10 per scroll read in that difficulty or a previous one); item: an active item (its own stats, its runeword, its socketed items); ownSetBonus: the own set bonuses of an active set item; setBonus: the bonuses of a whole set; percent: the percent bonuses of the maximum life or mana; dexterity: what the dexterity of the items adds to the defense of a mercenary; rounding: the difference the rounding makes; penalty: the penalty of the difficulty of a resistance; cap: the bound of a resistance (its maximum, or -100)'
@@ -1469,12 +1475,120 @@ components:
         name:
           description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language; null otherwise'
           type: [string, 'null']
+        itemId:
+          description: 'id of the item (item, ownSetBonus), as ItemRecord.id of the items of its wearer; null otherwise'
+          type: [string, 'null']
         pieces:
           description: 'setBonus only: number of active pieces of the set; null otherwise'
           type: [integer, 'null']
           format: int32
           minimum: 1
         value: { type: integer, format: int64, description: 'the part, never 0' }
+    SkillTrees:
+      description: 'the skills of a character: the three trees of its class, then the skills its items give outside its class'
+      type: object
+      additionalProperties: false
+      required: [trees, itemSkills, bonuses]
+      properties:
+        trees:
+          description: 'the trees of its class in the order of the game (SkillPage 1 to 3 of skilldesc.txt): exactly three, none when its save could not be read; for a class unknown to the game, three trees named ? without skills'
+          type: array
+          items: { $ref: '#/components/schemas/SkillTree' }
+        itemSkills:
+          description: 'the skills its items give (item_nonclassskill) that are not skills of its class, of a level above 0 with one of the weapon sets, sorted by id'
+          type: array
+          items: { $ref: '#/components/schemas/ItemSkillLine' }
+        bonuses:
+          description: 'the skill bonuses of its active items with the weapon set I, then II (exactly two lists, empty when its save could not be read), sorted by kind (in the order of its enum), then by value from the highest, then by source name, then by target'
+          type: array
+          minItems: 2
+          items:
+            type: array
+            items: { $ref: '#/components/schemas/SkillBonus' }
+    SkillBonus:
+      description: 'a skill bonus an active item, its own set bonuses or a whole set give to a character, only those that count for its class; one line per source, kind and target, the stats of a same source summed, never 0'
+      type: object
+      additionalProperties: false
+      required: [kind, value, target, source, name, itemId, pieces]
+      properties:
+        kind:
+          description: 'allSkills: +N to all skills (item_allskills); classSkills: +N to the skills of its class (item_addclassskills of its class); tree: +N to a tree of its class (item_addskill_tab); skill: +N to a skill of its class (item_singleskill); otherSkill: +N to a skill of any class (item_nonclassskill, oskill)'
+          type: string
+          enum: [allSkills, classSkills, tree, skill, otherSkill]
+        value: { type: integer, format: int64, description: 'the levels it adds, never 0' }
+        target:
+          description: 'name of the tree (tree) or of the skill (skill, otherSkill) in the item language, ? if unknown; null otherwise'
+          type: [string, 'null']
+        source:
+          description: 'the kind of its source, as SourceLine.kind'
+          type: string
+          enum: [item, ownSetBonus, setBonus]
+        name: { type: string, description: 'name of the item (item, ownSetBonus) or of the set (setBonus), in the item language, as SourceLine.name' }
+        itemId:
+          description: 'id of the item (item, ownSetBonus), as ItemRecord.id of the items of the character and SourceLine.itemId; null for a whole set (setBonus)'
+          type: [string, 'null']
+        pieces:
+          description: 'setBonus only: number of active pieces of the set; null otherwise'
+          type: [integer, 'null']
+          format: int32
+          minimum: 1
+    SkillTree:
+      description: 'a skill tree of a class, a grid of 6 rows and 3 columns'
+      type: object
+      additionalProperties: false
+      required: [name, skills]
+      properties:
+        name: { type: string, description: 'its name in the item language (SkillCategory<class><n> of skills.json), ? if unknown' }
+        skills:
+          description: 'its skills, in the order of the save (by id)'
+          type: array
+          items: { $ref: '#/components/schemas/SkillCell' }
+    SkillCell:
+      description: 'a skill of a tree, with its level with the active items of each weapon set'
+      type: object
+      additionalProperties: false
+      required: [id, name, icon, row, column, requiredLevel, requires, base, levels, sources]
+      properties:
+        id: { type: integer, format: int32, description: '*Id of skills.txt' }
+        name: { type: string, description: 'its name in the item language' }
+        icon: { type: string, description: 'key of its icon: its skill column of skills.txt in lower case, without what is not a letter or a digit' }
+        row: { type: integer, format: int32, minimum: 1, maximum: 6, description: 'SkillRow of skilldesc.txt' }
+        column: { type: integer, format: int32, minimum: 1, maximum: 3, description: 'SkillColumn of skilldesc.txt' }
+        requiredLevel: { type: integer, format: int32, minimum: 0, description: 'reqlevel of skills.txt' }
+        requires:
+          description: 'ids of its prerequisites (reqskill1 to reqskill3 of skills.txt), skills of the same tree'
+          type: array
+          items: { type: integer, format: int32 }
+        base: { type: integer, format: int64, minimum: 0, description: 'points invested in it (skills section of the save)' }
+        levels:
+          description: 'its level with the active items of the weapon set I, then II: exactly two'
+          type: array
+          minItems: 2
+          items: { type: integer, format: int64 }
+        sources:
+          description: 'the parts of these levels, parallel to levels: a base line when base is above 0, then each active item (RG-PERS-01) and set bonus that raises it'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/SourceLines' }
+    ItemSkillLine:
+      description: 'a skill the active items of a character give outside its class'
+      type: object
+      additionalProperties: false
+      required: [id, name, icon, levels, sources]
+      properties:
+        id: { type: integer, format: int32, description: '*Id of skills.txt' }
+        name: { type: string, description: 'its name in the item language, ? if unknown' }
+        icon: { type: string, description: 'key of its icon (see SkillCell.icon), empty for a skill unknown to skills.txt' }
+        levels:
+          description: 'its level with the active items of the weapon set I, then II (0 when the set gives none): exactly two'
+          type: array
+          minItems: 2
+          items: { type: integer, format: int64, minimum: 0 }
+        sources:
+          description: 'the parts of these levels, parallel to levels, one line per active item or set bonus that gives it'
+          type: array
+          minItems: 2
+          items: { $ref: '#/components/schemas/SourceLines' }
     QuestAct:
       description: 'the quests and waypoints of an act of a character, in the three difficulties'
       type: object

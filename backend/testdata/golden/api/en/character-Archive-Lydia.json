@@ -2619,18 +2619,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 29
               },
               {
                 "kind": "item",
                 "name": "Ruby Small Charm of Strength",
+                "itemId": "Archive/Lydia#17",
                 "pieces": null,
                 "value": 1
               },
               {
                 "kind": "item",
                 "name": "Sapphire Small Charm of Strength",
+                "itemId": "Archive/Lydia#46",
                 "pieces": null,
                 "value": 2
               }
@@ -2639,24 +2642,28 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 123
               },
               {
                 "kind": "item",
                 "name": "Raven Frost",
+                "itemId": "Archive/Lydia#23",
                 "pieces": null,
                 "value": 19
               },
               {
                 "kind": "item",
                 "name": "Razortail",
+                "itemId": "Archive/Lydia#24",
                 "pieces": null,
                 "value": 15
               },
               {
                 "kind": "item",
                 "name": "Cobalt Small Charm of Dexterity",
+                "itemId": "Archive/Lydia#20",
                 "pieces": null,
                 "value": 2
               }
@@ -2665,6 +2672,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 393
               }
@@ -2673,6 +2681,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 15
               }
@@ -2681,18 +2690,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 1415
               },
               {
                 "kind": "item",
                 "name": "Sapphire Small Charm of Vita",
+                "itemId": "Archive/Lydia#9",
                 "pieces": null,
                 "value": 17
               },
               {
                 "kind": "item",
                 "name": "Ruby Small Charm of Vita",
+                "itemId": "Archive/Lydia#11",
                 "pieces": null,
                 "value": 18
               }
@@ -2701,12 +2713,14 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 154
               },
               {
                 "kind": "item",
                 "name": "Raven Frost",
+                "itemId": "Archive/Lydia#23",
                 "pieces": null,
                 "value": 40
               }
@@ -2715,12 +2729,14 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 550
               },
               {
                 "kind": "item",
                 "name": "Death Hold",
+                "itemId": "Archive/Lydia#22",
                 "pieces": null,
                 "value": 5
               }
@@ -2731,18 +2747,21 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Vita",
+                    "itemId": "Archive/Lydia#11",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Strength",
+                    "itemId": "Archive/Lydia#17",
                     "pieces": null,
                     "value": 10
                   }
@@ -2751,24 +2770,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Vita",
+                    "itemId": "Archive/Lydia#11",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Strength",
+                    "itemId": "Archive/Lydia#17",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2777,24 +2800,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Vita",
+                    "itemId": "Archive/Lydia#11",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Strength",
+                    "itemId": "Archive/Lydia#17",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2805,42 +2832,49 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 37
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Vita",
+                    "itemId": "Archive/Lydia#9",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Cobalt Small Charm of Dexterity",
+                    "itemId": "Archive/Lydia#20",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Cold Rupture",
+                    "itemId": "Archive/Lydia#31",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm",
+                    "itemId": "Archive/Lydia#45",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Strength",
+                    "itemId": "Archive/Lydia#46",
                     "pieces": null,
                     "value": 11
                   }
@@ -2849,48 +2883,56 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 37
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Vita",
+                    "itemId": "Archive/Lydia#9",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Cobalt Small Charm of Dexterity",
+                    "itemId": "Archive/Lydia#20",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Cold Rupture",
+                    "itemId": "Archive/Lydia#31",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm",
+                    "itemId": "Archive/Lydia#45",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Strength",
+                    "itemId": "Archive/Lydia#46",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2899,48 +2941,56 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 37
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Vita",
+                    "itemId": "Archive/Lydia#9",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Cobalt Small Charm of Dexterity",
+                    "itemId": "Archive/Lydia#20",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Cold Rupture",
+                    "itemId": "Archive/Lydia#31",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm",
+                    "itemId": "Archive/Lydia#45",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Strength",
+                    "itemId": "Archive/Lydia#46",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2951,18 +3001,21 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
+                    "itemId": "Archive/Lydia#44",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Death Hold",
+                    "itemId": "Archive/Lydia#22",
                     "pieces": null,
                     "value": 27
                   }
@@ -2971,24 +3024,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
+                    "itemId": "Archive/Lydia#44",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Death Hold",
+                    "itemId": "Archive/Lydia#22",
                     "pieces": null,
                     "value": 27
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2997,24 +3054,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
+                    "itemId": "Archive/Lydia#44",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Death Hold",
+                    "itemId": "Archive/Lydia#22",
                     "pieces": null,
                     "value": 27
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3025,18 +3086,21 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 28
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Storms",
+                    "itemId": "Archive/Lydia#10",
                     "pieces": null,
                     "value": 10
                   }
@@ -3045,24 +3109,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 28
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Storms",
+                    "itemId": "Archive/Lydia#10",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -3071,24 +3139,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 28
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Storms",
+                    "itemId": "Archive/Lydia#10",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3099,6 +3171,7 @@
               {
                 "kind": "item",
                 "name": "Highlord's Wrath",
+                "itemId": "Archive/Lydia#44",
                 "pieces": null,
                 "value": 20
               }
@@ -3109,6 +3182,7 @@
               {
                 "kind": "item",
                 "name": "Raven Stalker",
+                "itemId": "Archive/Lydia#25",
                 "pieces": null,
                 "value": 20
               }
@@ -3118,6 +3192,7 @@
               {
                 "kind": "item",
                 "name": "Gheed's Fortune",
+                "itemId": "Archive/Lydia#18",
                 "pieces": null,
                 "value": 36
               }
@@ -3126,6 +3201,7 @@
               {
                 "kind": "item",
                 "name": "Gheed's Fortune",
+                "itemId": "Archive/Lydia#18",
                 "pieces": null,
                 "value": 92
               }
@@ -3139,18 +3215,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 29
               },
               {
                 "kind": "item",
                 "name": "Ruby Small Charm of Strength",
+                "itemId": "Archive/Lydia#17",
                 "pieces": null,
                 "value": 1
               },
               {
                 "kind": "item",
                 "name": "Sapphire Small Charm of Strength",
+                "itemId": "Archive/Lydia#46",
                 "pieces": null,
                 "value": 2
               }
@@ -3159,24 +3238,28 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 123
               },
               {
                 "kind": "item",
                 "name": "Raven Frost",
+                "itemId": "Archive/Lydia#23",
                 "pieces": null,
                 "value": 19
               },
               {
                 "kind": "item",
                 "name": "Razortail",
+                "itemId": "Archive/Lydia#24",
                 "pieces": null,
                 "value": 15
               },
               {
                 "kind": "item",
                 "name": "Cobalt Small Charm of Dexterity",
+                "itemId": "Archive/Lydia#20",
                 "pieces": null,
                 "value": 2
               }
@@ -3185,6 +3268,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 393
               }
@@ -3193,6 +3277,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 15
               }
@@ -3201,18 +3286,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 1415
               },
               {
                 "kind": "item",
                 "name": "Sapphire Small Charm of Vita",
+                "itemId": "Archive/Lydia#9",
                 "pieces": null,
                 "value": 17
               },
               {
                 "kind": "item",
                 "name": "Ruby Small Charm of Vita",
+                "itemId": "Archive/Lydia#11",
                 "pieces": null,
                 "value": 18
               }
@@ -3221,12 +3309,14 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 154
               },
               {
                 "kind": "item",
                 "name": "Raven Frost",
+                "itemId": "Archive/Lydia#23",
                 "pieces": null,
                 "value": 40
               }
@@ -3235,12 +3325,14 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 550
               },
               {
                 "kind": "item",
                 "name": "Death Hold",
+                "itemId": "Archive/Lydia#22",
                 "pieces": null,
                 "value": 5
               }
@@ -3251,18 +3343,21 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Vita",
+                    "itemId": "Archive/Lydia#11",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Strength",
+                    "itemId": "Archive/Lydia#17",
                     "pieces": null,
                     "value": 10
                   }
@@ -3271,24 +3366,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Vita",
+                    "itemId": "Archive/Lydia#11",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Strength",
+                    "itemId": "Archive/Lydia#17",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -3297,24 +3396,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Vita",
+                    "itemId": "Archive/Lydia#11",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm of Strength",
+                    "itemId": "Archive/Lydia#17",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3325,42 +3428,49 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 37
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Vita",
+                    "itemId": "Archive/Lydia#9",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Cobalt Small Charm of Dexterity",
+                    "itemId": "Archive/Lydia#20",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Cold Rupture",
+                    "itemId": "Archive/Lydia#31",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm",
+                    "itemId": "Archive/Lydia#45",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Strength",
+                    "itemId": "Archive/Lydia#46",
                     "pieces": null,
                     "value": 11
                   }
@@ -3369,48 +3479,56 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 37
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Vita",
+                    "itemId": "Archive/Lydia#9",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Cobalt Small Charm of Dexterity",
+                    "itemId": "Archive/Lydia#20",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Cold Rupture",
+                    "itemId": "Archive/Lydia#31",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm",
+                    "itemId": "Archive/Lydia#45",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Strength",
+                    "itemId": "Archive/Lydia#46",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -3419,48 +3537,56 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 37
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Vita",
+                    "itemId": "Archive/Lydia#9",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Cobalt Small Charm of Dexterity",
+                    "itemId": "Archive/Lydia#20",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Cold Rupture",
+                    "itemId": "Archive/Lydia#31",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm",
+                    "itemId": "Archive/Lydia#45",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Sapphire Small Charm of Strength",
+                    "itemId": "Archive/Lydia#46",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3471,18 +3597,21 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
+                    "itemId": "Archive/Lydia#44",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Death Hold",
+                    "itemId": "Archive/Lydia#22",
                     "pieces": null,
                     "value": 27
                   }
@@ -3491,24 +3620,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
+                    "itemId": "Archive/Lydia#44",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Death Hold",
+                    "itemId": "Archive/Lydia#22",
                     "pieces": null,
                     "value": 27
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -3517,24 +3650,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
+                    "itemId": "Archive/Lydia#44",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Death Hold",
+                    "itemId": "Archive/Lydia#22",
                     "pieces": null,
                     "value": 27
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3545,18 +3682,21 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 28
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Storms",
+                    "itemId": "Archive/Lydia#10",
                     "pieces": null,
                     "value": 10
                   }
@@ -3565,24 +3705,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 28
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Storms",
+                    "itemId": "Archive/Lydia#10",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -3591,24 +3735,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Raven Stalker",
+                    "itemId": "Archive/Lydia#25",
                     "pieces": null,
                     "value": 28
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Storms",
+                    "itemId": "Archive/Lydia#10",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3619,6 +3767,7 @@
               {
                 "kind": "item",
                 "name": "Highlord's Wrath",
+                "itemId": "Archive/Lydia#44",
                 "pieces": null,
                 "value": 20
               }
@@ -3629,6 +3778,7 @@
               {
                 "kind": "item",
                 "name": "Raven Stalker",
+                "itemId": "Archive/Lydia#25",
                 "pieces": null,
                 "value": 20
               }
@@ -3638,6 +3788,7 @@
               {
                 "kind": "item",
                 "name": "Gheed's Fortune",
+                "itemId": "Archive/Lydia#18",
                 "pieces": null,
                 "value": 36
               }
@@ -3646,6 +3797,7 @@
               {
                 "kind": "item",
                 "name": "Gheed's Fortune",
+                "itemId": "Archive/Lydia#18",
                 "pieces": null,
                 "value": 92
               }
@@ -3768,6 +3920,7 @@
             {
               "kind": "base",
               "name": null,
+              "itemId": null,
               "pieces": null,
               "value": 206
             }
@@ -3776,6 +3929,7 @@
             {
               "kind": "base",
               "name": null,
+              "itemId": null,
               "pieces": null,
               "value": 167
             }
@@ -3786,6 +3940,7 @@
             {
               "kind": "base",
               "name": null,
+              "itemId": null,
               "pieces": null,
               "value": 2190
             }
@@ -3798,12 +3953,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -86
                 }
@@ -3812,18 +3969,21 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -40
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -46
                 }
@@ -3832,12 +3992,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -100
                 }
@@ -3848,12 +4010,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -86
                 }
@@ -3862,18 +4026,21 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -40
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -46
                 }
@@ -3882,12 +4049,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -100
                 }
@@ -3898,12 +4067,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -86
                 }
@@ -3912,18 +4083,21 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -40
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -46
                 }
@@ -3932,12 +4106,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -100
                 }
@@ -3948,12 +4124,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -86
                 }
@@ -3962,18 +4140,21 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -40
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -46
                 }
@@ -3982,12 +4163,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -100
                 }
@@ -4012,6 +4195,7 @@
             {
               "kind": "base",
               "name": null,
+              "itemId": null,
               "pieces": null,
               "value": 1600
             }
@@ -4027,6 +4211,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "min": 67,
                 "max": 74
@@ -4049,6 +4234,7 @@
           {
             "kind": "base",
             "name": null,
+            "itemId": null,
             "pieces": null,
             "value": 19
           }
@@ -4893,7 +5079,1613 @@
             }
           ]
         }
-      ]
+      ],
+      "skills": {
+        "trees": [
+          {
+            "name": "Bow and Crossbow",
+            "skills": [
+              {
+                "id": 6,
+                "name": "Magic Arrow",
+                "icon": "magicarrow",
+                "row": 1,
+                "column": 2,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  6,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 7,
+                "name": "Fire Arrow",
+                "icon": "firearrow",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 20,
+                "levels": [
+                  25,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 11,
+                "name": "Cold Arrow",
+                "icon": "coldarrow",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 20,
+                "levels": [
+                  25,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 12,
+                "name": "Multiple Shot",
+                "icon": "multipleshot",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  6
+                ],
+                "base": 1,
+                "levels": [
+                  6,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 16,
+                "name": "Exploding Arrow",
+                "icon": "explodingarrow",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  7,
+                  12
+                ],
+                "base": 20,
+                "levels": [
+                  25,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 21,
+                "name": "Ice Arrow",
+                "icon": "icearrow",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  11
+                ],
+                "base": 1,
+                "levels": [
+                  6,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 22,
+                "name": "Guided Arrow",
+                "icon": "guidedarrow",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  11,
+                  12
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 26,
+                "name": "Strafe",
+                "icon": "strafe",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  22
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 27,
+                "name": "Immolation Arrow",
+                "icon": "immolationarrow",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  16
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 31,
+                "name": "Freezing Arrow",
+                "icon": "freezingarrow",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  21
+                ],
+                "base": 20,
+                "levels": [
+                  25,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#14",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm of Maiming",
+                      "itemId": "Archive/Lydia#15",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#16",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Fletcher's Grand Charm",
+                      "itemId": "Archive/Lydia#19",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Passive and Magic",
+            "skills": [
+              {
+                "id": 8,
+                "name": "Inner Sight",
+                "icon": "innersight",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 9,
+                "name": "Critical Strike",
+                "icon": "criticalstrike",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 13,
+                "name": "Dodge",
+                "icon": "dodge",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 17,
+                "name": "Slow Missiles",
+                "icon": "slowmissiles",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  8
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 18,
+                "name": "Avoid",
+                "icon": "avoid",
+                "row": 3,
+                "column": 2,
+                "requiredLevel": 12,
+                "requires": [
+                  13
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 23,
+                "name": "Penetrate",
+                "icon": "penetrate",
+                "row": 4,
+                "column": 3,
+                "requiredLevel": 18,
+                "requires": [
+                  9
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 28,
+                "name": "Decoy",
+                "icon": "dopplezon",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  17
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 29,
+                "name": "Evade",
+                "icon": "evade",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  18
+                ],
+                "base": 1,
+                "levels": [
+                  2,
+                  2
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 32,
+                "name": "Valkyrie",
+                "icon": "valkyrie",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  28,
+                  29
+                ],
+                "base": 12,
+                "levels": [
+                  13,
+                  13
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 12
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 12
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 33,
+                "name": "Pierce",
+                "icon": "pierce",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  23
+                ],
+                "base": 2,
+                "levels": [
+                  3,
+                  3
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Highlord's Wrath",
+                      "itemId": "Archive/Lydia#44",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Javelin and Spear",
+            "skills": [
+              {
+                "id": 10,
+                "name": "Jab",
+                "icon": "jab",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 14,
+                "name": "Power Strike",
+                "icon": "powerstrike",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  10
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 15,
+                "name": "Poison Javelin",
+                "icon": "poisonjavelin",
+                "row": 2,
+                "column": 3,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 19,
+                "name": "Impale",
+                "icon": "impale",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  10
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 20,
+                "name": "Lightning Bolt",
+                "icon": "lightningbolt",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  15
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 24,
+                "name": "Charged Strike",
+                "icon": "chargedstrike",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  14,
+                  20
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 25,
+                "name": "Plague Javelin",
+                "icon": "plaguejavelin",
+                "row": 4,
+                "column": 3,
+                "requiredLevel": 18,
+                "requires": [
+                  20
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 30,
+                "name": "Fend",
+                "icon": "fend",
+                "row": 5,
+                "column": 1,
+                "requiredLevel": 24,
+                "requires": [
+                  19
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 34,
+                "name": "Lightning Strike",
+                "icon": "lightningstrike",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  24
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 35,
+                "name": "Lightning Fury",
+                "icon": "lightningfury",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  25
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          }
+        ],
+        "itemSkills": [],
+        "bonuses": [
+          [
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Highlord's Wrath",
+              "itemId": "Archive/Lydia#44",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "itemId": "Archive/Lydia#14",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "itemId": "Archive/Lydia#16",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "itemId": "Archive/Lydia#19",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm of Maiming",
+              "itemId": "Archive/Lydia#15",
+              "pieces": null
+            }
+          ],
+          [
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Highlord's Wrath",
+              "itemId": "Archive/Lydia#44",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "itemId": "Archive/Lydia#14",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "itemId": "Archive/Lydia#16",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm",
+              "itemId": "Archive/Lydia#19",
+              "pieces": null
+            },
+            {
+              "kind": "tree",
+              "value": 1,
+              "target": "Bow and Crossbow",
+              "source": "item",
+              "name": "Fletcher's Grand Charm of Maiming",
+              "itemId": "Archive/Lydia#15",
+              "pieces": null
+            }
+          ]
+        ]
+      }
     }
   }
 }

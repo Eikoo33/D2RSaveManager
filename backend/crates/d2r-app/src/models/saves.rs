@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use crate::models::items::ItemRecord;
 use crate::models::quests::QuestAct;
+use crate::models::skills::SkillTrees;
 use crate::models::statistics::{CharacterStats, MercenaryStats, SourceLine, SourceNames};
 use crate::scan::SaveError;
 use crate::time::timestamp::Timestamp;
@@ -110,7 +111,8 @@ pub struct StashInfo {
 /// limited uniques its inventory holds more than once (RG-DEP-02), to warn of them.
 /// `experience`: its experience and the experience of its level and of the next one.
 /// `stats` and `mercenary_stats`: its statistics and those of its mercenary (EF-PERS-08,
-/// EF-PERS-09). `quests`: its quests and waypoints by act (RG-QUE-01).
+/// EF-PERS-09). `quests`: its quests and waypoints by act (RG-QUE-01). `skills`: its skill
+/// trees and the skills its items give outside its class.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CharacterDetail {
@@ -137,6 +139,9 @@ pub struct CharacterDetail {
     /// Its quests and waypoints, the five acts in order; empty when its save could not be
     /// read.
     pub quests: Vec<QuestAct>,
+    /// Its skill trees and the skills its items give outside its class; both empty when its
+    /// save could not be read.
+    pub skills: SkillTrees,
 }
 
 /// The experience of a character, with the experience that reaches its level and the next one
@@ -284,6 +289,7 @@ mod tests {
         MercenaryInfo, OccupiedCells, StashInfo,
     };
     use crate::models::items::tests::rune;
+    use crate::models::skills::SkillTrees;
     use crate::models::statistics::{CharacterStats, SourceKind, SourceLine};
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
@@ -365,11 +371,12 @@ mod tests {
             mercenary_stats: None,
             mercenary: None,
             quests: Vec::new(),
+            skills: SkillTrees::default(),
         };
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[]}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[],"skills":{{"trees":[],"itemSkills":[],"bonuses":[[],[]]}}}}"#
             )
         );
     }
@@ -388,6 +395,7 @@ mod tests {
             variant_skill_level_sources: vec![SourceLine {
                 kind: SourceKind::Base,
                 name: None,
+                item_id: None,
                 pieces: None,
                 value: 16,
             }],
@@ -399,7 +407,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&mercenary).expect("serializable"),
-            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","variantSkillLevel":16,"variantSkillLevelWithItems":16,"variantSkillLevelSources":[{"kind":"base","name":null,"pieces":null,"value":16}],"dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
+            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","variantSkillLevel":16,"variantSkillLevelWithItems":16,"variantSkillLevelSources":[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":16}],"dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
         );
     }
 

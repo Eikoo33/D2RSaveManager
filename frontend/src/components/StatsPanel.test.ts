@@ -205,6 +205,7 @@ describe('statistiques d’un porteur', () => {
       kind,
       name,
       pieces,
+      itemId: null,
       value,
     })
     /** lignes de l'infobulle montrée : [libellé, valeur] */
@@ -369,10 +370,10 @@ describe('statistiques d’un porteur', () => {
 
     it('détaille la défense au survol : la part de la dextérité et le pourcentage de défense améliorée', async () => {
       const sources: SourceLine[] = [
-        { kind: 'base', name: null, pieces: null, value: 120 },
-        { kind: 'item', name: 'Shako', pieces: null, value: 200 },
-        { kind: 'percent', name: null, pieces: null, value: 50 },
-        { kind: 'dexterity', name: null, pieces: null, value: 10 },
+        { kind: 'base', name: null, pieces: null, itemId: null, value: 120 },
+        { kind: 'item', name: 'Shako', pieces: null, itemId: null, value: 200 },
+        { kind: 'percent', name: null, pieces: null, itemId: null, value: 50 },
+        { kind: 'dexterity', name: null, pieces: null, itemId: null, value: 10 },
       ]
       const defense = { ...DEFENSE, sources }
       const hover = async () => {

@@ -32,10 +32,33 @@ const CLASS_KEYS: [&str; 8] = [
     "Warlock",
 ];
 
+/// Keys of the tree names in the strings of the game (titles of the skill tree tabs), by
+/// class identifier, then in the order of the pages (`SkillPage` 1 to 3).
+const TREE_KEYS: [[&str; 3]; 8] = [
+    ["SkillCategoryAm3", "SkillCategoryAm2", "SkillCategoryAm1"],
+    ["SkillCategorySo3", "SkillCategorySo2", "SkillCategorySo1"],
+    ["SkillCategoryNe3", "SkillCategoryNe2", "SkillCategoryNe1"],
+    ["SkillCategoryPa3", "SkillCategoryPa2", "SkillCategoryPa1"],
+    ["SkillCategoryBa3", "SkillCategoryBa2", "SkillCategoryBa1"],
+    ["SkillCategoryDr3", "SkillCategoryDr2", "SkillCategoryDr1"],
+    ["SkillCategoryAs3", "SkillCategoryAs2", "SkillCategoryAs1"],
+    ["SkillCategoryWa1", "SkillCategoryWa2", "SkillCategoryWa3"],
+];
+
 /// Name of the class in `language`, `?` if unknown.
 pub fn class_name(strings: &StringTable, class_id: u8, language: Language) -> String {
     CLASS_KEYS
         .get(usize::from(class_id))
+        .map_or("?", |key| strings.get(key, language))
+        .to_owned()
+}
+
+/// Name of tree `page` (1 to 3, `SkillPage` of `skilldesc.txt`) of class `class_id` in
+/// `language`, `?` if unknown.
+pub fn tree_name(strings: &StringTable, class_id: u8, page: u8, language: Language) -> String {
+    TREE_KEYS
+        .get(usize::from(class_id))
+        .and_then(|keys| keys.get(usize::from(page).checked_sub(1)?))
         .map_or("?", |key| strings.get(key, language))
         .to_owned()
 }
@@ -52,6 +75,27 @@ pub struct SkillDef {
     pub class_id: i32,
     /// Level required to learn the skill (`reqlevel`, 0 if empty).
     pub level_req: i32,
+}
+
+/// A skill in the skill tree of its class.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SkillTreeCell {
+    /// Identifier of the skill (`*Id` of `skills.txt`).
+    pub skill_id: i32,
+    /// Tree of the class holding the skill, 1 to 3 (`SkillPage` of `skilldesc.txt`).
+    pub page: u8,
+    /// Row of the skill in its tree, 1 to 6 (`SkillRow` of `skilldesc.txt`).
+    pub row: u8,
+    /// Column of the skill in its tree, 1 to 3 (`SkillColumn` of `skilldesc.txt`).
+    pub column: u8,
+    /// Level required to learn the skill (`reqlevel` of `skills.txt`, 0 if empty).
+    pub required_level: i32,
+    /// Identifiers of its prerequisites (`reqskill1` to `reqskill3` of `skills.txt`), in the
+    /// order of the columns.
+    pub requires: Vec<i32>,
+    /// Key of its icon: its name (`skill`) in lower case, without what is not a letter or a
+    /// digit (`frontend/src/assets/skills/`).
+    pub icon: String,
 }
 
 /// A character class of `charstats.txt`.
@@ -77,6 +121,8 @@ pub struct SkillsAndClasses {
     skills: HashMap<i32, SkillDef>,
     /// Identifiers of the skills by name (`skill`).
     ids_by_name: HashMap<String, i32>,
+    /// Places of the skills in the trees, by identifier.
+    cells: HashMap<i32, SkillTreeCell>,
     /// Classes by identifier.
     classes: Vec<ClassDef>,
 }
@@ -89,11 +135,9 @@ impl SkillsAndClasses {
 
     /// Parses the texts of `skills.txt`, `skilldesc.txt` and `charstats.txt`.
     pub fn parse(skills: &str, skilldesc: &str, charstats: &str) -> SkillsAndClasses {
-        let (skills, ids_by_name) = parse_skills(skills, skilldesc);
         SkillsAndClasses {
-            skills,
-            ids_by_name,
             classes: parse_classes(charstats),
+            ..parse_skills(skills, skilldesc)
         }
     }
 
@@ -107,25 +151,60 @@ impl SkillsAndClasses {
         self.skill(*self.ids_by_name.get(name)?)
     }
 
+    /// Identifiers of the skills of class `class_id` in the order of the save: sorted by
+    /// identifier (the skills section of a `.d2s` holds one byte per skill of the class, in
+    /// that order); empty for an unknown class.
+    pub fn class_skill_ids(&self, class_id: u8) -> Vec<i32> {
+        let mut ids: Vec<i32> = self
+            .skills
+            .values()
+            .filter(|skill| skill.class_id == i32::from(class_id))
+            .map(|skill| skill.id)
+            .collect();
+        ids.sort_unstable();
+        ids
+    }
+
+    /// Skill tree of class `class_id`: its skills in the order of the save
+    /// ([`SkillsAndClasses::class_skill_ids`]).
+    pub fn class_skill_tree(&self, class_id: u8) -> Vec<SkillTreeCell> {
+        self.class_skill_ids(class_id)
+            .iter()
+            .map(|id| self.cells[id].clone())
+            .collect()
+    }
+
+    /// Name of skill `id` in `language`, `?` if the skill is unknown.
+    pub fn skill_name(&self, strings: &StringTable, id: i32, language: Language) -> String {
+        self.skill(id)
+            .map_or("?", |skill| strings.get(&skill.name_key, language))
+            .to_owned()
+    }
+
+    /// Key of the icon of skill `id` ([`SkillTreeCell::icon`]), empty if the skill is
+    /// unknown.
+    pub fn skill_icon(&self, id: i32) -> String {
+        self.cells
+            .get(&id)
+            .map(|cell| cell.icon.clone())
+            .unwrap_or_default()
+    }
+
     /// Class `class_id`, `None` out of bounds.
     pub fn class_def(&self, class_id: i32) -> Option<&ClassDef> {
         self.classes.get(usize::try_from(class_id).ok()?)
     }
 }
 
-/// Skills by identifier and their identifiers by name, the last row of a duplicate winning.
-fn parse_skills(skills: &str, skilldesc: &str) -> (HashMap<i32, SkillDef>, HashMap<String, i32>) {
+/// Skills by identifier, their identifiers by name and their places in the trees, the last
+/// row of a duplicate winning; no class.
+fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
     let descriptions = TxtTable::parse(skilldesc);
-    let names: HashMap<&str, &str> = (0..descriptions.size())
-        .map(|row| {
-            (
-                descriptions.get(row, "skilldesc"),
-                descriptions.get(row, "str name"),
-            )
-        })
+    let rows: HashMap<&str, usize> = (0..descriptions.size())
+        .map(|row| (descriptions.get(row, "skilldesc"), row))
         .collect();
     let table = TxtTable::parse(skills);
-    let ids_by_name = (0..table.size())
+    let ids_by_name: HashMap<String, i32> = (0..table.size())
         .map(|row| {
             (
                 table.get(row, "skill").to_owned(),
@@ -133,27 +212,56 @@ fn parse_skills(skills: &str, skilldesc: &str) -> (HashMap<i32, SkillDef>, HashM
             )
         })
         .collect();
-    let skills = (0..table.size())
-        .map(|row| {
-            let id = table.get_int(row, "*Id");
-            let name_key = names
-                .get(table.get(row, "skilldesc"))
-                .copied()
-                .unwrap_or(table.get(row, "skill"));
-            let class_id = (0..)
-                .zip(CLASS_CODES)
-                .find(|&(_, code)| code == table.get(row, "charclass"))
-                .map_or(-1, |(index, _)| index);
-            let skill = SkillDef {
-                id,
-                name_key: name_key.to_owned(),
-                class_id,
-                level_req: table.get_int(row, "reqlevel"),
-            };
-            (id, skill)
-        })
-        .collect();
-    (skills, ids_by_name)
+    let mut definitions = HashMap::new();
+    let mut cells = HashMap::new();
+    for row in 0..table.size() {
+        let id = table.get_int(row, "*Id");
+        let description = rows.get(table.get(row, "skilldesc")).copied();
+        let described = |column| description.map_or("", |line| descriptions.get(line, column));
+        let name = table.get(row, "skill");
+        let name_key = description.map_or(name, |_| described("str name"));
+        let class_id = (0..)
+            .zip(CLASS_CODES)
+            .find(|&(_, code)| code == table.get(row, "charclass"))
+            .map_or(-1, |(index, _)| index);
+        let level_req = table.get_int(row, "reqlevel");
+        let place = |column| description.map_or(0, |line| descriptions.get_number(line, column));
+        let cell = SkillTreeCell {
+            skill_id: id,
+            page: place("SkillPage"),
+            row: place("SkillRow"),
+            column: place("SkillColumn"),
+            required_level: level_req,
+            requires: ["reqskill1", "reqskill2", "reqskill3"]
+                .iter()
+                .filter_map(|column| ids_by_name.get(table.get(row, column)).copied())
+                .collect(),
+            icon: icon_key(name),
+        };
+        let skill = SkillDef {
+            id,
+            name_key: name_key.to_owned(),
+            class_id,
+            level_req,
+        };
+        definitions.insert(id, skill);
+        cells.insert(id, cell);
+    }
+    SkillsAndClasses {
+        skills: definitions,
+        ids_by_name,
+        cells,
+        classes: Vec::new(),
+    }
+}
+
+/// Key of the icon of the skill named `name`: in lower case, without what is not an ASCII
+/// letter or digit.
+fn icon_key(name: &str) -> String {
+    name.chars()
+        .filter(char::is_ascii_alphanumeric)
+        .map(|letter| letter.to_ascii_lowercase())
+        .collect()
 }
 
 /// Classes in the order of `charstats.txt`, without the `Expansion` separator.
@@ -175,7 +283,7 @@ fn parse_classes(charstats: &str) -> Vec<ClassDef> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ClassDef, SkillDef, SkillsAndClasses, class_name};
+    use super::{ClassDef, SkillDef, SkillTreeCell, SkillsAndClasses, class_name, tree_name};
     use crate::language::Language::{En, Fr};
     use crate::string_table::StringTable;
 
@@ -189,6 +297,67 @@ mod tests {
         assert_eq!(class_name(strings, 0, En), "Amazon");
         assert_eq!(class_name(strings, 7, Fr), "Démoniste");
         assert_eq!(class_name(strings, 8, En), "?");
+    }
+
+    #[test]
+    fn the_trees_of_a_class_are_named_in_the_order_of_their_pages_by_the_strings_of_the_game() {
+        let strings = StringTable::game();
+        let trees = |class_id, language| {
+            (1..=3)
+                .map(|page| tree_name(strings, class_id, page, language))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            trees(0, En),
+            ["Bow and Crossbow", "Passive and Magic", "Javelin and Spear"]
+        );
+        assert_eq!(
+            trees(1, En),
+            ["Fire Spells", "Lightning Spells", "Cold Spells"]
+        );
+        assert_eq!(trees(2, En), ["Curses", "Poison and Bone", "Summoning"]);
+        assert_eq!(
+            trees(3, En),
+            ["Combat Skills", "Offensive Auras", "Defensive Auras"]
+        );
+        assert_eq!(
+            trees(4, En),
+            ["Combat Skills", "Combat Masteries", "Warcries"]
+        );
+        assert_eq!(trees(5, En), ["Summoning", "Shape Shifting", "Elemental"]);
+        assert_eq!(
+            trees(6, En),
+            ["Traps", "Shadow Disciplines", "Martial Arts"]
+        );
+        assert_eq!(trees(7, En), ["Demon", "Eldritch", "Chaos"]);
+        assert_eq!(
+            trees(4, Fr),
+            [
+                "Compétences de combat",
+                "Maîtrises de combat",
+                "Cris de guerre"
+            ]
+        );
+        assert_eq!(tree_name(strings, 0, 0, En), "?");
+        assert_eq!(tree_name(strings, 0, 4, En), "?");
+        assert_eq!(tree_name(strings, 8, 1, En), "?");
+    }
+
+    #[test]
+    fn a_skill_is_named_by_the_strings_of_the_game_and_an_unknown_skill_by_a_question_mark() {
+        let tables = SkillsAndClasses::game();
+        let strings = StringTable::game();
+        assert_eq!(tables.skill_name(strings, 54, En), "Teleport");
+        assert_eq!(tables.skill_name(strings, 382, Fr), "Lier un démon");
+        assert_eq!(tables.skill_name(strings, -1, En), "?");
+    }
+
+    #[test]
+    fn the_icon_of_a_skill_of_any_class_is_its_key_and_an_unknown_skill_has_none() {
+        let tables = SkillsAndClasses::game();
+        assert_eq!(tables.skill_icon(54), "teleport");
+        assert_eq!(tables.skill_icon(114), "holyfreeze");
+        assert_eq!(tables.skill_icon(-1), "");
     }
 
     #[test]
@@ -298,6 +467,58 @@ mod tests {
     }
 
     #[test]
+    fn the_skills_of_a_class_in_the_order_of_the_save_are_sorted_by_identifier() {
+        let tables = skills(
+            "skill\t*Id\tcharclass\n\
+             Raven\t221\tdru\n\
+             Jab\t10\tama\n\
+             Magic Arrow\t6\tama\n\
+             Attack\t0\t\n\
+             Fire Arrow\t7\tama\n",
+            "",
+        );
+        assert_eq!(tables.class_skill_ids(0), [6, 7, 10]);
+        assert_eq!(tables.class_skill_ids(5), [221]);
+        assert!(tables.class_skill_ids(1).is_empty());
+    }
+
+    #[test]
+    fn the_tree_of_a_class_places_its_skills_and_links_them_to_their_prerequisites() {
+        let tables = skills(
+            "skill\t*Id\tcharclass\tskilldesc\treqlevel\treqskill1\treqskill2\treqskill3\n\
+             Multiple Shot\t12\tama\tmultiple shot\t6\tMagic Arrow\t\t\n\
+             Magic Arrow\t6\tama\tmagic arrow\t1\t\t\t\n\
+             Fire Bolt\t36\tsor\tfire bolt\t1\t\t\t\n\
+             Exploding Arrow\t16\tama\texploding arrow\t12\tFire Arrow\tMultiple Shot\tMagic Arrow\n",
+            "skilldesc\tSkillPage\tSkillRow\tSkillColumn\n\
+             magic arrow\t1\t1\t2\n\
+             multiple shot\t1\t2\t2\n\
+             exploding arrow\t3\t3\t3\n",
+        );
+        let cell = |skill_id, (page, row, column), required_level, requires: &[i32], icon: &str| {
+            SkillTreeCell {
+                skill_id,
+                page,
+                row,
+                column,
+                required_level,
+                requires: requires.to_vec(),
+                icon: icon.to_owned(),
+            }
+        };
+        assert_eq!(
+            tables.class_skill_tree(0),
+            [
+                cell(6, (1, 1, 2), 1, &[], "magicarrow"),
+                cell(12, (1, 2, 2), 6, &[6], "multipleshot"),
+                // An unknown prerequisite (Fire Arrow) is left out.
+                cell(16, (3, 3, 3), 12, &[12, 6], "explodingarrow"),
+            ]
+        );
+        assert_eq!(tables.class_skill_tree(8), []);
+    }
+
+    #[test]
     fn the_classes_in_order_without_the_expansion_separator_within_bounds() {
         let tables = SkillsAndClasses::parse(
             "",
@@ -347,6 +568,61 @@ mod tests {
         assert_eq!(skill(156), Some(("Fire Hit", -1)));
         assert_eq!(skill(415), Some(("UberAncientsHeal", -1)));
         assert_eq!(skill(-1), None);
+    }
+
+    /// Each playable class, the Warlock included, has 30 skills, each one at its own place of
+    /// a 6 × 3 grid of one of the 3 trees, below or beside its prerequisites of the same tree
+    /// (Skeleton Mastery follows Raise Skeleton on the same row), named in both languages;
+    /// icon keys match the files of the mercenary card (`holyfreeze`, `blessedaim`).
+    #[test]
+    fn skill_trees_of_the_game() {
+        let tables = SkillsAndClasses::game();
+        let strings = StringTable::game();
+        for class_id in 0..8 {
+            let tree = tables.class_skill_tree(class_id);
+            assert_eq!(tree.len(), 30, "class {class_id}");
+            let mut places: Vec<_> = tree
+                .iter()
+                .map(|cell| (cell.page, cell.row, cell.column))
+                .collect();
+            places.sort_unstable();
+            places.dedup();
+            assert_eq!(places.len(), 30, "class {class_id}");
+            for cell in &tree {
+                assert!((1..=3).contains(&cell.page), "{cell:?}");
+                assert!((1..=6).contains(&cell.row), "{cell:?}");
+                assert!((1..=3).contains(&cell.column), "{cell:?}");
+                for required in &cell.requires {
+                    let prerequisite = tree
+                        .iter()
+                        .find(|other| other.skill_id == *required)
+                        .expect("prerequisite of the class");
+                    assert_eq!(prerequisite.page, cell.page, "{cell:?}");
+                    assert!(prerequisite.row <= cell.row, "{cell:?}");
+                }
+                let key = &tables.skill(cell.skill_id).unwrap().name_key;
+                for language in [En, Fr] {
+                    assert!(strings.find(key, language).is_some(), "{cell:?}");
+                }
+            }
+        }
+        assert!(tables.class_skill_tree(8).is_empty());
+        let icon = |id| {
+            tables
+                .class_skill_tree(3)
+                .into_iter()
+                .find(|cell| cell.skill_id == id)
+        };
+        assert_eq!(
+            icon(114).map(|cell| cell.icon),
+            Some("holyfreeze".to_owned())
+        );
+        assert_eq!(
+            icon(108).map(|cell| cell.icon),
+            Some("blessedaim".to_owned())
+        );
+        assert_eq!(tables.class_skill_ids(7).first(), Some(&373));
+        assert_eq!(tables.class_skill_ids(7).last(), Some(&402));
     }
 
     #[test]

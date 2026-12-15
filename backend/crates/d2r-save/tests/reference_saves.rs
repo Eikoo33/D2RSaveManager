@@ -534,3 +534,56 @@ fn keeps_the_name_number_and_the_state_of_the_mercenary_of_the_reference_charact
         );
     }
 }
+
+#[test]
+fn reads_the_points_invested_in_the_skills_of_the_class() {
+    // in the order of the class skills of `skills.txt`: for Eikar (Warlock, 373 to 402),
+    // 20 in Ring of Fire, Flame Wave and Apocalypse; for Lydia (Amazon, 6 to 35), 20 in Fire,
+    // Cold, Exploding and Freezing Arrow; for Ilda (Sorceress, 36 to 65), 20 in Charged
+    // Bolt, Lightning, Chain Lightning and Lightning Mastery
+    let cases: [(&str, [u8; 30]); 3] = [
+        (
+            "Eikar.d2s",
+            [
+                1, 10, 0, 1, 16, 11, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 20, 0, 1, 0, 20,
+                0, 1, 20, 0,
+            ],
+        ),
+        (
+            "Lydia.d2s",
+            [
+                1, 20, 1, 1, 0, 20, 1, 1, 0, 0, 20, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 20,
+                12, 2, 0, 0,
+            ],
+        ),
+        (
+            "Ilda.d2s",
+            [
+                0, 1, 20, 0, 1, 0, 1, 1, 0, 0, 0, 0, 16, 20, 0, 0, 0, 20, 1, 0, 0, 1, 0, 0, 0, 0,
+                0, 20, 0, 0,
+            ],
+        ),
+    ];
+    for (name, skills) in cases {
+        let character = read(name);
+        assert_eq!(character.skills, skills, "{name}");
+        // every point spent: one per level after the first, and the 12 of the quests
+        // (Den of Evil, Radament's Lair, Izual, in the three difficulties)
+        let invested: u32 = skills.iter().map(|&points| u32::from(points)).sum();
+        assert_eq!(character.unused_skill_points, 0, "{name}");
+        assert_eq!(invested, u32::from(character.level) - 1 + 12, "{name}");
+    }
+}
+
+#[test]
+fn a_level_1_character_has_no_point_invested() {
+    // version 105 and the older versions 97 to 99
+    for name in [
+        "TotoI.d2s",
+        "MuleItemV.d2s",
+        "MuleItemVI.d2s",
+        "MuleItemIII.d2s",
+    ] {
+        assert_eq!(read(name).skills, [0; 30], "{name}");
+    }
+}

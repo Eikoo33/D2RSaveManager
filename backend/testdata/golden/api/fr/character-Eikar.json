@@ -1912,18 +1912,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 47
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               }
@@ -1932,18 +1935,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 20
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               }
@@ -1952,24 +1958,28 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 478
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               },
               {
                 "kind": "item",
                 "name": "Colère mesurée",
+                "itemId": "/Eikar#37",
                 "pieces": null,
                 "value": 18
               }
@@ -1978,18 +1988,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 20
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               }
@@ -1998,30 +2011,35 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 1662
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 148
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 15
               },
               {
                 "kind": "item",
                 "name": "Colère mesurée",
+                "itemId": "/Eikar#37",
                 "pieces": null,
                 "value": 54
               },
               {
                 "kind": "item",
                 "name": "Charme mineur rubescent de vita",
+                "itemId": "/Eikar#3",
                 "pieces": null,
                 "value": 18
               }
@@ -2030,24 +2048,28 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 161
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 146
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "percent",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 8
               }
@@ -2056,24 +2078,28 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 633
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               },
               {
                 "kind": "item",
                 "name": "Colère mesurée",
+                "itemId": "/Eikar#37",
                 "pieces": null,
                 "value": 18
               }
@@ -2084,60 +2110,70 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Poigne de pierre",
+                    "itemId": "/Eikar#20",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "La Faille ardente",
+                    "itemId": "/Eikar#0",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de vita",
+                    "itemId": "/Eikar#3",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent",
+                    "itemId": "/Eikar#4",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de réussite",
+                    "itemId": "/Eikar#22",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   }
@@ -2146,66 +2182,77 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Poigne de pierre",
+                    "itemId": "/Eikar#20",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "La Faille ardente",
+                    "itemId": "/Eikar#0",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de vita",
+                    "itemId": "/Eikar#3",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent",
+                    "itemId": "/Eikar#4",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de réussite",
+                    "itemId": "/Eikar#22",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2214,66 +2261,77 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Poigne de pierre",
+                    "itemId": "/Eikar#20",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "La Faille ardente",
+                    "itemId": "/Eikar#0",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de vita",
+                    "itemId": "/Eikar#3",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent",
+                    "itemId": "/Eikar#4",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de réussite",
+                    "itemId": "/Eikar#22",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2284,48 +2342,56 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Tour inéluctable",
+                    "itemId": "/Eikar#21",
                     "pieces": null,
                     "value": 25
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur saphir",
+                    "itemId": "/Eikar#5",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "cap",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -51
                   }
@@ -2334,54 +2400,63 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Tour inéluctable",
+                    "itemId": "/Eikar#21",
                     "pieces": null,
                     "value": 25
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur saphir",
+                    "itemId": "/Eikar#5",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   },
                   {
                     "kind": "cap",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -21
                   }
@@ -2390,48 +2465,56 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Tour inéluctable",
+                    "itemId": "/Eikar#21",
                     "pieces": null,
                     "value": 25
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur saphir",
+                    "itemId": "/Eikar#5",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2442,48 +2525,56 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#2",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#6",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "cap",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -37
                   }
@@ -2492,54 +2583,63 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#2",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#6",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   },
                   {
                     "kind": "cap",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -7
                   }
@@ -2548,48 +2648,56 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#2",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#6",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2600,36 +2708,42 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "cap",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -15
                   }
@@ -2638,36 +2752,42 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -2676,36 +2796,42 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Colère mesurée",
+                    "itemId": "/Eikar#37",
                     "pieces": null,
                     "value": 41
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -2717,30 +2843,35 @@
               {
                 "kind": "item",
                 "name": "Colère mesurée",
+                "itemId": "/Eikar#37",
                 "pieces": null,
                 "value": 25
               },
               {
                 "kind": "item",
                 "name": "Poigne de pierre",
+                "itemId": "/Eikar#20",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Tour inéluctable",
+                "itemId": "/Eikar#21",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Maillon de l’araignée",
+                "itemId": "/Eikar#27",
                 "pieces": null,
                 "value": 20
               },
               {
                 "kind": "item",
                 "name": "Poings du mage",
+                "itemId": "/Eikar#9",
                 "pieces": null,
                 "value": 20
               }
@@ -2752,24 +2883,28 @@
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 74
               },
               {
                 "kind": "item",
                 "name": "Charme mineur de baraka",
+                "itemId": "/Eikar#1",
                 "pieces": null,
                 "value": 6
               },
               {
                 "kind": "item",
                 "name": "Fortune de Gheed",
+                "itemId": "/Eikar#7",
                 "pieces": null,
                 "value": 26
               },
               {
                 "kind": "item",
                 "name": "Charme mineur rubescent de réussite",
+                "itemId": "/Eikar#22",
                 "pieces": null,
                 "value": 5
               }
@@ -2778,6 +2913,7 @@
               {
                 "kind": "item",
                 "name": "Fortune de Gheed",
+                "itemId": "/Eikar#7",
                 "pieces": null,
                 "value": 156
               }
@@ -2787,6 +2923,7 @@
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 10
               }
@@ -2795,6 +2932,7 @@
               {
                 "kind": "item",
                 "name": "Tour inéluctable",
+                "itemId": "/Eikar#21",
                 "pieces": null,
                 "value": 2
               }
@@ -2805,18 +2943,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 47
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               }
@@ -2825,18 +2966,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 20
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               }
@@ -2845,18 +2989,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 478
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               }
@@ -2865,18 +3012,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 20
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               }
@@ -2885,24 +3035,28 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 1662
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 148
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 15
               },
               {
                 "kind": "item",
                 "name": "Charme mineur rubescent de vita",
+                "itemId": "/Eikar#3",
                 "pieces": null,
                 "value": 18
               }
@@ -2911,24 +3065,28 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 161
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 146
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "percent",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 8
               }
@@ -2937,18 +3095,21 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "value": 633
               },
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Kaléidoscope de Mara",
+                "itemId": "/Eikar#19",
                 "pieces": null,
                 "value": 5
               }
@@ -2959,54 +3120,63 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Poigne de pierre",
+                    "itemId": "/Eikar#20",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "La Faille ardente",
+                    "itemId": "/Eikar#0",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de vita",
+                    "itemId": "/Eikar#3",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent",
+                    "itemId": "/Eikar#4",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de réussite",
+                    "itemId": "/Eikar#22",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   }
@@ -3015,60 +3185,70 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Poigne de pierre",
+                    "itemId": "/Eikar#20",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "La Faille ardente",
+                    "itemId": "/Eikar#0",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de vita",
+                    "itemId": "/Eikar#3",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent",
+                    "itemId": "/Eikar#4",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de réussite",
+                    "itemId": "/Eikar#22",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -3077,60 +3257,70 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Poigne de pierre",
+                    "itemId": "/Eikar#20",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "La Faille ardente",
+                    "itemId": "/Eikar#0",
                     "pieces": null,
                     "value": -70
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de vita",
+                    "itemId": "/Eikar#3",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent",
+                    "itemId": "/Eikar#4",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur rubescent de réussite",
+                    "itemId": "/Eikar#22",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3141,42 +3331,49 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Tour inéluctable",
+                    "itemId": "/Eikar#21",
                     "pieces": null,
                     "value": 25
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur saphir",
+                    "itemId": "/Eikar#5",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "cap",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -10
                   }
@@ -3185,42 +3382,49 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Tour inéluctable",
+                    "itemId": "/Eikar#21",
                     "pieces": null,
                     "value": 25
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur saphir",
+                    "itemId": "/Eikar#5",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -3229,42 +3433,49 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Tour inéluctable",
+                    "itemId": "/Eikar#21",
                     "pieces": null,
                     "value": 25
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur saphir",
+                    "itemId": "/Eikar#5",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3275,36 +3486,42 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#2",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#6",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   }
@@ -3313,42 +3530,49 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#2",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#6",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -3357,42 +3581,49 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#2",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur d’ambre",
+                    "itemId": "/Eikar#6",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3403,24 +3634,28 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   }
@@ -3429,30 +3664,35 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 20
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -40
                   }
@@ -3461,30 +3701,35 @@
                   {
                     "kind": "quest",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Kaléidoscope de Mara",
+                    "itemId": "/Eikar#19",
                     "pieces": null,
                     "value": 21
                   },
                   {
                     "kind": "item",
                     "name": "Charme majeur miroitant",
+                    "itemId": "/Eikar#8",
                     "pieces": null,
                     "value": 14
                   },
                   {
                     "kind": "item",
                     "name": "Charme mineur miroitant",
+                    "itemId": "/Eikar#23",
                     "pieces": null,
                     "value": 4
                   },
                   {
                     "kind": "penalty",
                     "name": null,
+                    "itemId": null,
                     "pieces": null,
                     "value": -100
                   }
@@ -3496,24 +3741,28 @@
               {
                 "kind": "item",
                 "name": "Poigne de pierre",
+                "itemId": "/Eikar#20",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Tour inéluctable",
+                "itemId": "/Eikar#21",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Maillon de l’araignée",
+                "itemId": "/Eikar#27",
                 "pieces": null,
                 "value": 20
               },
               {
                 "kind": "item",
                 "name": "Poings du mage",
+                "itemId": "/Eikar#9",
                 "pieces": null,
                 "value": 20
               }
@@ -3525,24 +3774,28 @@
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 74
               },
               {
                 "kind": "item",
                 "name": "Charme mineur de baraka",
+                "itemId": "/Eikar#1",
                 "pieces": null,
                 "value": 6
               },
               {
                 "kind": "item",
                 "name": "Fortune de Gheed",
+                "itemId": "/Eikar#7",
                 "pieces": null,
                 "value": 26
               },
               {
                 "kind": "item",
                 "name": "Charme mineur rubescent de réussite",
+                "itemId": "/Eikar#22",
                 "pieces": null,
                 "value": 5
               }
@@ -3551,6 +3804,7 @@
               {
                 "kind": "item",
                 "name": "Fortune de Gheed",
+                "itemId": "/Eikar#7",
                 "pieces": null,
                 "value": 156
               }
@@ -3560,6 +3814,7 @@
               {
                 "kind": "item",
                 "name": "Cimier arlequin",
+                "itemId": "/Eikar#13",
                 "pieces": null,
                 "value": 10
               }
@@ -3568,6 +3823,7 @@
               {
                 "kind": "item",
                 "name": "Tour inéluctable",
+                "itemId": "/Eikar#21",
                 "pieces": null,
                 "value": 2
               }
@@ -3685,6 +3941,7 @@
             {
               "kind": "base",
               "name": null,
+              "itemId": null,
               "pieces": null,
               "value": 206
             }
@@ -3693,6 +3950,7 @@
             {
               "kind": "base",
               "name": null,
+              "itemId": null,
               "pieces": null,
               "value": 167
             }
@@ -3703,6 +3961,7 @@
             {
               "kind": "base",
               "name": null,
+              "itemId": null,
               "pieces": null,
               "value": 2190
             }
@@ -3715,12 +3974,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -86
                 }
@@ -3729,18 +3990,21 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -40
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -46
                 }
@@ -3749,12 +4013,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -100
                 }
@@ -3765,12 +4031,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -86
                 }
@@ -3779,18 +4047,21 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -40
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -46
                 }
@@ -3799,12 +4070,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -100
                 }
@@ -3815,12 +4088,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -86
                 }
@@ -3829,18 +4104,21 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -40
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -46
                 }
@@ -3849,12 +4127,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -100
                 }
@@ -3865,12 +4145,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -86
                 }
@@ -3879,18 +4161,21 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -40
                 },
                 {
                   "kind": "cap",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -46
                 }
@@ -3899,12 +4184,14 @@
                 {
                   "kind": "base",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": 161
                 },
                 {
                   "kind": "penalty",
                   "name": null,
+                  "itemId": null,
                   "pieces": null,
                   "value": -100
                 }
@@ -3929,6 +4216,7 @@
             {
               "kind": "base",
               "name": null,
+              "itemId": null,
               "pieces": null,
               "value": 1600
             }
@@ -3944,6 +4232,7 @@
               {
                 "kind": "base",
                 "name": null,
+                "itemId": null,
                 "pieces": null,
                 "min": 67,
                 "max": 74
@@ -3966,6 +4255,7 @@
           {
             "kind": "base",
             "name": null,
+            "itemId": null,
             "pieces": null,
             "value": 16
           }
@@ -4810,7 +5100,1689 @@
             }
           ]
         }
-      ]
+      ],
+      "skills": {
+        "trees": [
+          {
+            "name": "Démoniaque",
+            "skills": [
+              {
+                "id": 373,
+                "name": "Invocation d’homme-bouc",
+                "icon": "summongoatman",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 374,
+                "name": "Maîtrise démoniaque",
+                "icon": "demonicmastery",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [
+                  373
+                ],
+                "base": 10,
+                "levels": [
+                  16,
+                  15
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 10
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 375,
+                "name": "Marque de mort",
+                "icon": "deathmark",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  373
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 376,
+                "name": "Invocation de corrompu",
+                "icon": "summontainted",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  373
+                ],
+                "base": 1,
+                "levels": [
+                  8,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 377,
+                "name": "Invocation de profanateur",
+                "icon": "summondefiler",
+                "row": 4,
+                "column": 3,
+                "requiredLevel": 18,
+                "requires": [
+                  376
+                ],
+                "base": 16,
+                "levels": [
+                  22,
+                  21
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 16
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 378,
+                "name": "Serment de sang",
+                "icon": "bloodoath",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [
+                  374
+                ],
+                "base": 11,
+                "levels": [
+                  17,
+                  16
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 11
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 379,
+                "name": "Gavage",
+                "icon": "engorge",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  380
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 380,
+                "name": "Furoncle sanglant",
+                "icon": "bloodboil",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  375
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 381,
+                "name": "Consumation",
+                "icon": "consume",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  378
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 382,
+                "name": "Lier un démon",
+                "icon": "binddemon",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  379,
+                  377
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Sinistre",
+            "skills": [
+              {
+                "id": 383,
+                "name": "Maîtrise de la lévitation",
+                "icon": "levitate",
+                "row": 1,
+                "column": 1,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 384,
+                "name": "Déflagration sinistre",
+                "icon": "eldritchblast",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  387
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 385,
+                "name": "Maléfice : Fléau",
+                "icon": "hexbane",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 386,
+                "name": "Maléfice : Siphon",
+                "icon": "hexsiphon",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  389
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 387,
+                "name": "Garde psychique",
+                "icon": "psychicward",
+                "row": 4,
+                "column": 2,
+                "requiredLevel": 18,
+                "requires": [
+                  391
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 388,
+                "name": "Frappe résonnante",
+                "icon": "echoingstrike",
+                "row": 3,
+                "column": 1,
+                "requiredLevel": 12,
+                "requires": [
+                  383
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 389,
+                "name": "Maléfice : Purge",
+                "icon": "hexpurge",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  385
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 390,
+                "name": "Lame de distorsion",
+                "icon": "bladewarp",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  388
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 391,
+                "name": "Fendoir",
+                "icon": "cleave",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [
+                  383
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 392,
+                "name": "Lames miroir",
+                "icon": "mirroredblades",
+                "row": 6,
+                "column": 2,
+                "requiredLevel": 30,
+                "requires": [
+                  390,
+                  384
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Chaotique",
+            "skills": [
+              {
+                "id": 393,
+                "name": "Sceau : Léthargie",
+                "icon": "sigillethargy",
+                "row": 2,
+                "column": 2,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 394,
+                "name": "Cercle de feu",
+                "icon": "ringoffire",
+                "row": 2,
+                "column": 1,
+                "requiredLevel": 6,
+                "requires": [],
+                "base": 20,
+                "levels": [
+                  28,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 3
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 395,
+                "name": "Trait de miasmes",
+                "icon": "miasmabolt",
+                "row": 1,
+                "column": 3,
+                "requiredLevel": 1,
+                "requires": [],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 396,
+                "name": "Sceau : Rancœur",
+                "icon": "sigilrancor",
+                "row": 3,
+                "column": 2,
+                "requiredLevel": 12,
+                "requires": [
+                  393
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 397,
+                "name": "Entropie renforcée",
+                "icon": "enhancedentropy",
+                "row": 5,
+                "column": 3,
+                "requiredLevel": 24,
+                "requires": [
+                  399
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 398,
+                "name": "Vague de flammes",
+                "icon": "flamewave",
+                "row": 4,
+                "column": 1,
+                "requiredLevel": 18,
+                "requires": [
+                  394
+                ],
+                "base": 20,
+                "levels": [
+                  28,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 3
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 399,
+                "name": "Chaîne de miasmes",
+                "icon": "miasmachains",
+                "row": 3,
+                "column": 3,
+                "requiredLevel": 12,
+                "requires": [
+                  395
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              },
+              {
+                "id": 400,
+                "name": "Sceau : Mort",
+                "icon": "sigildeath",
+                "row": 5,
+                "column": 2,
+                "requiredLevel": 24,
+                "requires": [
+                  396
+                ],
+                "base": 1,
+                "levels": [
+                  7,
+                  6
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 401,
+                "name": "Apocalypse",
+                "icon": "apocalypse",
+                "row": 6,
+                "column": 1,
+                "requiredLevel": 30,
+                "requires": [
+                  398,
+                  400
+                ],
+                "base": 20,
+                "levels": [
+                  26,
+                  25
+                ],
+                "sources": [
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Colère mesurée",
+                      "itemId": "/Eikar#37",
+                      "pieces": null,
+                      "value": 1
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ],
+                  [
+                    {
+                      "kind": "base",
+                      "name": null,
+                      "itemId": null,
+                      "pieces": null,
+                      "value": 20
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Cimier arlequin",
+                      "itemId": "/Eikar#13",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Kaléidoscope de Mara",
+                      "itemId": "/Eikar#19",
+                      "pieces": null,
+                      "value": 2
+                    },
+                    {
+                      "kind": "item",
+                      "name": "Maillon de l’araignée",
+                      "itemId": "/Eikar#27",
+                      "pieces": null,
+                      "value": 1
+                    }
+                  ]
+                ]
+              },
+              {
+                "id": 402,
+                "name": "Abîme",
+                "icon": "abyss",
+                "row": 6,
+                "column": 3,
+                "requiredLevel": 30,
+                "requires": [
+                  397
+                ],
+                "base": 0,
+                "levels": [
+                  0,
+                  0
+                ],
+                "sources": [
+                  [],
+                  []
+                ]
+              }
+            ]
+          }
+        ],
+        "itemSkills": [],
+        "bonuses": [
+          [
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Cimier arlequin",
+              "itemId": "/Eikar#13",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Kaléidoscope de Mara",
+              "itemId": "/Eikar#19",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Maillon de l’araignée",
+              "itemId": "/Eikar#27",
+              "pieces": null
+            },
+            {
+              "kind": "classSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Colère mesurée",
+              "itemId": "/Eikar#37",
+              "pieces": null
+            },
+            {
+              "kind": "skill",
+              "value": 2,
+              "target": "Cercle de feu",
+              "source": "item",
+              "name": "Colère mesurée",
+              "itemId": "/Eikar#37",
+              "pieces": null
+            },
+            {
+              "kind": "skill",
+              "value": 2,
+              "target": "Vague de flammes",
+              "source": "item",
+              "name": "Colère mesurée",
+              "itemId": "/Eikar#37",
+              "pieces": null
+            },
+            {
+              "kind": "skill",
+              "value": 1,
+              "target": "Invocation de corrompu",
+              "source": "item",
+              "name": "Colère mesurée",
+              "itemId": "/Eikar#37",
+              "pieces": null
+            }
+          ],
+          [
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Cimier arlequin",
+              "itemId": "/Eikar#13",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 2,
+              "target": null,
+              "source": "item",
+              "name": "Kaléidoscope de Mara",
+              "itemId": "/Eikar#19",
+              "pieces": null
+            },
+            {
+              "kind": "allSkills",
+              "value": 1,
+              "target": null,
+              "source": "item",
+              "name": "Maillon de l’araignée",
+              "itemId": "/Eikar#27",
+              "pieces": null
+            }
+          ]
+        ]
+      }
     }
   }
 }
