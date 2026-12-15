@@ -35,6 +35,11 @@ const ACTS: QuestAct[] = [
         difficulties: [{ state: 'done', reward: 'socket' }, DONE, DONE],
       },
       { id: 'a5q3', name: 'Prison of Ice', difficulties: [{ state: 'done', reward: 'scroll' }, DONE, DONE] },
+      {
+        id: 'a5q4',
+        name: 'Betrayal of Harrogath',
+        difficulties: [{ state: 'done', reward: 'personalize' }, DONE, NOT_STARTED],
+      },
       { id: 'zzz', name: 'Unknown quest', difficulties: [NOT_STARTED, NOT_STARTED, NOT_STARTED] },
     ],
     waypoints: [{ name: 'Harrogath', active: [true, true, true] }],
@@ -80,6 +85,7 @@ describe('panneau des quêtes', () => {
       ['Act V'],
       ['Rescue on Mount Arreat', '✔★', '✔', '✔'],
       ['Prison of Ice', '✔★', '✔', '✔'],
+      ['Betrayal of Harrogath', '✔★', '✔', ''],
       ['Unknown quest', '', '', ''],
     ])
     expect(w.get('table.quests tbody tr.act th').attributes('colspan')).toBe('4')
@@ -93,6 +99,7 @@ describe('panneau des quêtes', () => {
       [expect.any(String), 'Tools of the Trade'],
       [expect.any(String), 'Rescue on Mount Arreat'],
       [expect.any(String), 'Prison of Ice'],
+      [expect.any(String), 'Betrayal of Harrogath'],
     ])
   })
 
@@ -116,6 +123,10 @@ describe('panneau des quêtes', () => {
     ])
     expect(marks(w, 'Rescue on Mount Arreat')[0][1][1]).toBe('Larzuk’s socket available')
     expect(marks(w, 'Prison of Ice')[0][1][1]).toBe('Anya’s scroll to read')
+    expect(marks(w, 'Betrayal of Harrogath')[0][1].slice(1)).toEqual([
+      'Anya’s personalization available',
+      'Anya’s personalization available',
+    ])
     expect(w.findAll('table.quests tbody tr')[1].findAll('.state').map((s) => s.classes())).toEqual([
       ['state', 'done'],
       ['state', 'started'],
@@ -123,7 +134,7 @@ describe('panneau des quêtes', () => {
     ])
   })
 
-  it('sous les quêtes, la grille des points de passage par acte, ✔ quand il est activé', () => {
+  it('après les quêtes (à côté ou dessous), la grille des points de passage par acte, ✔ quand il est activé', () => {
     const w = panel()
     expect(w.get('table.quests').element.nextElementSibling).toBe(w.get('table.waypoints').element)
     expect(rows(w, 'waypoints')).toEqual([
@@ -156,6 +167,7 @@ describe('panneau des quêtes', () => {
     expect(marks(w, 'Den of Evil').map((c) => c[0][1])).toEqual(['Terminée', 'Commencée', 'Non commencée'])
     expect(marks(w, 'Rescue on Mount Arreat')[0][1][1]).toBe('Trou de Larzuk disponible')
     expect(marks(w, 'Prison of Ice')[0][1][1]).toBe('Parchemin d’Anya à lire')
+    expect(marks(w, 'Betrayal of Harrogath')[0][1][1]).toBe('Personnalisation d’Anya disponible')
     expect(w.findAll('table.waypoints tbody tr')[2].findAll('td [role="img"]').map((c) => c.attributes('title')))
       .toEqual(['Activé', 'Non activé', 'Non activé'])
     expect(panel([]).get('.none').text()).toBe('Quêtes illisibles pour ce personnage')

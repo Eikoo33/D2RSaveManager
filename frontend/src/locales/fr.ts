@@ -360,6 +360,7 @@ const messages: Record<Key, string> = {
   'quests.reward.imbue': 'Imprégnation de Charsi disponible',
   'quests.reward.socket': 'Trou de Larzuk disponible',
   'quests.reward.scroll': 'Parchemin d’Anya à lire',
+  'quests.reward.personalize': 'Personnalisation d’Anya disponible',
   'quests.waypoint.active': 'Activé',
   'quests.waypoint.inactive': 'Non activé',
   'group.equipped': 'Équipement',

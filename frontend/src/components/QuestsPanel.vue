@@ -83,16 +83,20 @@ const waypointLabel = (active: boolean) => t(active ? 'quests.waypoint.active' :
 </template>
 
 <style scoped>
-/* deux grilles l'une sous l'autre, au style des tableaux de statistiques ; colonnes des difficultés de largeur fixe,
-   alignées d'une grille à l'autre */
+/* deux grilles au style des tableaux de statistiques, côte à côte quand le panneau a la place pour les deux (2 × 340
+   + 16 px), l'une sous l'autre sinon : le retour à la ligne suit la largeur du panneau, pas celle de la fenêtre.
+   Même base et même plafond (620 px) pour les deux : elles ont toujours la même largeur, et leurs colonnes des
+   difficultés, de largeur relative, restent alignées d'une grille à l'autre */
 .quests-panel {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 16px;
-  max-width: 620px;
 }
 table {
+  flex: 1 1 340px;
   width: 100%;
+  max-width: 620px;
   border-collapse: collapse;
   table-layout: fixed;
   font-size: 12.5px;

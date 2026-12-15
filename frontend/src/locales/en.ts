@@ -363,6 +363,7 @@ const messages = {
   'quests.reward.imbue': 'Charsi’s imbue available',
   'quests.reward.socket': 'Larzuk’s socket available',
   'quests.reward.scroll': 'Anya’s scroll to read',
+  'quests.reward.personalize': 'Anya’s personalization available',
   'quests.waypoint.active': 'Activated',
   'quests.waypoint.inactive': 'Not activated',
   'group.equipped': 'Equipment',
