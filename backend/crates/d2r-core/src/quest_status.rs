@@ -24,6 +24,8 @@ pub const TOOLS_OF_THE_TRADE: usize = 2;
 pub const SIEGE_ON_HARROGATH: usize = 21;
 /// Index of Prison of Ice (act V, Anya's scroll of resistance), in save order.
 pub const PRISON_OF_ICE: usize = 23;
+/// Index of Betrayal of Harrogath (act V, Anya's personalization), in save order.
+pub const BETRAYAL_OF_HARROGATH: usize = 24;
 
 /// State of a quest in a difficulty.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -49,6 +51,8 @@ pub enum QuestReward {
     Socket,
     /// Anya's scroll of resistance not read (Prison of Ice).
     Scroll,
+    /// Anya's personalization of an item (Betrayal of Harrogath).
+    Personalize,
 }
 
 /// State and reward of a quest in a difficulty.
@@ -86,6 +90,7 @@ fn quest_reward(index: usize, word: u16) -> Option<QuestReward> {
         return Some(match index {
             TOOLS_OF_THE_TRADE => QuestReward::Imbue,
             SIEGE_ON_HARROGATH => QuestReward::Socket,
+            BETRAYAL_OF_HARROGATH => QuestReward::Personalize,
             _ => QuestReward::Pending,
         });
     }
@@ -142,6 +147,23 @@ mod tests {
     }
 
     #[test]
+    fn betrayal_of_harrogath_with_requirements_met_has_the_personalization_to_collect() {
+        // Word of the reference save Eikar, Nightmare and Hell, act V quest 4.
+        assert_eq!(
+            quest_status(BETRAYAL_OF_HARROGATH, 0x801e),
+            status(QuestState::Done, Some(QuestReward::Personalize))
+        );
+    }
+
+    #[test]
+    fn a_quest_next_to_betrayal_of_harrogath_with_the_same_word_has_a_pending_reward() {
+        assert_eq!(
+            quest_status(BETRAYAL_OF_HARROGATH + 1, 0x801e),
+            status(QuestState::Done, Some(QuestReward::Pending))
+        );
+    }
+
+    #[test]
     fn another_quest_with_requirements_met_has_a_pending_reward() {
         assert_eq!(
             quest_status(0, REQUIREMENTS_MET),
@@ -194,6 +216,7 @@ mod tests {
             status(QuestState::Done, Some(QuestReward::Imbue)),
             status(QuestState::Done, Some(QuestReward::Socket)),
             status(QuestState::Done, Some(QuestReward::Scroll)),
+            status(QuestState::Done, Some(QuestReward::Personalize)),
         ])
         .unwrap();
         assert_eq!(
@@ -204,6 +227,7 @@ mod tests {
                 { "state": "done", "reward": "imbue" },
                 { "state": "done", "reward": "socket" },
                 { "state": "done", "reward": "scroll" },
+                { "state": "done", "reward": "personalize" },
             ])
         );
     }
