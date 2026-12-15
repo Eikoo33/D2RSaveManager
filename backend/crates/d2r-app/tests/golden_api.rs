@@ -151,6 +151,7 @@ fn requests() -> Vec<Request> {
         "MuleItemV",
         "MuleItemVI",
         "TotoI",
+        "Valhara",
     ] {
         r.push(get(
             &format!("character-{name}"),

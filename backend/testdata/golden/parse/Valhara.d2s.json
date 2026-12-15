@@ -1,0 +1,4201 @@
+{
+  "classId": 0,
+  "corpseItems": [],
+  "dead": true,
+  "expansion": true,
+  "gameVersion": 3,
+  "gold": 0,
+  "golemItems": [],
+  "hardcore": false,
+  "hasMercenary": true,
+  "itemError": null,
+  "items": [
+    {
+      "bodyLocation": 0,
+      "code": "8hx",
+      "compact": false,
+      "defense": null,
+      "durability": 26,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 198,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 99,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 50,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 2,
+          "layer": 0,
+          "value": 35
+        },
+        {
+          "id": 17,
+          "layer": 0,
+          "value": 173
+        },
+        {
+          "id": 18,
+          "layer": 0,
+          "value": 173
+        },
+        {
+          "id": 31,
+          "layer": 0,
+          "value": 110
+        },
+        {
+          "id": 54,
+          "layer": 0,
+          "value": 32
+        },
+        {
+          "id": 55,
+          "layer": 0,
+          "value": 196
+        },
+        {
+          "id": 56,
+          "layer": 0,
+          "value": 200
+        },
+        {
+          "id": 93,
+          "layer": 0,
+          "value": 80
+        },
+        {
+          "id": 134,
+          "layer": 0,
+          "value": 3
+        },
+        {
+          "id": 156,
+          "layer": 0,
+          "value": 100
+        },
+        {
+          "id": 218,
+          "layer": 0,
+          "value": 20
+        }
+      ],
+      "storePage": 4,
+      "totalSockets": 0,
+      "x": 0,
+      "y": 6
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm1",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 1,
+      "level": 80,
+      "magicPrefix": 368,
+      "magicSuffix": 401,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 39,
+          "layer": 0,
+          "value": 8
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 3
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 2,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm1",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 0,
+      "level": 56,
+      "magicPrefix": 369,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 39,
+          "layer": 0,
+          "value": 11
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 9,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm3",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 2,
+      "level": 80,
+      "magicPrefix": 253,
+      "magicSuffix": 696,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 57
+        },
+        {
+          "id": 22,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 24,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 54,
+          "layer": 0,
+          "value": 3
+        },
+        {
+          "id": 55,
+          "layer": 0,
+          "value": 7
+        },
+        {
+          "id": 56,
+          "layer": 0,
+          "value": 25
+        },
+        {
+          "id": 160,
+          "layer": 0,
+          "value": 10
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 4,
+      "y": 1
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm3",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 1,
+      "level": 80,
+      "magicPrefix": 253,
+      "magicSuffix": 335,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 7,
+          "layer": 0,
+          "value": 25
+        },
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 76
+        },
+        {
+          "id": 22,
+          "layer": 0,
+          "value": 9
+        },
+        {
+          "id": 24,
+          "layer": 0,
+          "value": 9
+        },
+        {
+          "id": 160,
+          "layer": 0,
+          "value": 9
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 6,
+      "y": 1
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm3",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 1,
+      "level": 80,
+      "magicPrefix": 253,
+      "magicSuffix": 336,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 7,
+          "layer": 0,
+          "value": 29
+        },
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 53
+        },
+        {
+          "id": 22,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 24,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 160,
+          "layer": 0,
+          "value": 10
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 7,
+      "y": 1
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm3",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 1,
+      "level": 98,
+      "magicPrefix": 253,
+      "magicSuffix": 677,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 69
+        },
+        {
+          "id": 22,
+          "layer": 0,
+          "value": 12
+        },
+        {
+          "id": 24,
+          "layer": 0,
+          "value": 12
+        },
+        {
+          "id": 160,
+          "layer": 0,
+          "value": 12
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 8,
+      "y": 1
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm3",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 0,
+      "level": 99,
+      "magicPrefix": 253,
+      "magicSuffix": 280,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 52
+        },
+        {
+          "id": 22,
+          "layer": 0,
+          "value": 8
+        },
+        {
+          "id": 24,
+          "layer": 0,
+          "value": 8
+        },
+        {
+          "id": 79,
+          "layer": 0,
+          "value": 23
+        },
+        {
+          "id": 160,
+          "layer": 0,
+          "value": 8
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 9,
+      "y": 1
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm1",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 1,
+      "level": 80,
+      "magicPrefix": 407,
+      "magicSuffix": 401,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 45,
+          "layer": 0,
+          "value": 9
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 3
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 4,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "ulg",
+      "compact": false,
+      "defense": 58,
+      "durability": 12,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 96,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 87,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 12,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 5,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 31,
+          "layer": 0,
+          "value": 25
+        },
+        {
+          "id": 39,
+          "layer": 0,
+          "value": 50
+        },
+        {
+          "id": 93,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 121,
+          "layer": 0,
+          "value": 350
+        },
+        {
+          "id": 198,
+          "layer": 6467,
+          "value": 10
+        }
+      ],
+      "storePage": 4,
+      "totalSockets": 0,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "xmg",
+      "compact": false,
+      "defense": 45,
+      "durability": 16,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 87,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 16,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 8,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 186,
+      "rareName2": 90,
+      "rarePrefixes": [
+        146,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        358,
+        402,
+        170
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 16,
+          "layer": 0,
+          "value": 44
+        },
+        {
+          "id": 60,
+          "layer": 0,
+          "value": 3
+        },
+        {
+          "id": 78,
+          "layer": 0,
+          "value": 5
+        },
+        {
+          "id": 81,
+          "layer": 0,
+          "value": 1
+        },
+        {
+          "id": 93,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 201,
+          "layer": 2820,
+          "value": 5
+        },
+        {
+          "id": 252,
+          "layer": 0,
+          "value": 3
+        }
+      ],
+      "storePage": 4,
+      "totalSockets": 0,
+      "x": 4,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm1",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 2,
+      "level": 80,
+      "magicPrefix": 408,
+      "magicSuffix": 401,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 45,
+          "layer": 0,
+          "value": 11
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 3
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 3,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "usk",
+      "compact": false,
+      "defense": 155,
+      "durability": 12,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 345,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 87,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 20,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 0,
+          "layer": 0,
+          "value": 27
+        },
+        {
+          "id": 16,
+          "layer": 0,
+          "value": 140
+        },
+        {
+          "id": 39,
+          "layer": 0,
+          "value": -30
+        },
+        {
+          "id": 45,
+          "layer": 0,
+          "value": 70
+        },
+        {
+          "id": 46,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 60,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 93,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 127,
+          "layer": 0,
+          "value": 2
+        },
+        {
+          "id": 201,
+          "layer": 5903,
+          "value": 15
+        },
+        {
+          "id": 204,
+          "layer": 17795,
+          "value": 5125
+        }
+      ],
+      "storePage": 4,
+      "totalSockets": 0,
+      "x": 8,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "7sp",
+      "compact": false,
+      "defense": null,
+      "durability": 65,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 296,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 86,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 65,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 17,
+          "layer": 0,
+          "value": 216
+        },
+        {
+          "id": 18,
+          "layer": 0,
+          "value": 216
+        },
+        {
+          "id": 39,
+          "layer": 0,
+          "value": 19
+        },
+        {
+          "id": 48,
+          "layer": 0,
+          "value": 222
+        },
+        {
+          "id": 49,
+          "layer": 0,
+          "value": 333
+        },
+        {
+          "id": 60,
+          "layer": 0,
+          "value": 12
+        },
+        {
+          "id": 121,
+          "layer": 0,
+          "value": 123
+        },
+        {
+          "id": 204,
+          "layer": 3351,
+          "value": 5134
+        },
+        {
+          "id": 252,
+          "layer": 0,
+          "value": 5
+        }
+      ],
+      "storePage": 4,
+      "totalSockets": 0,
+      "x": 6,
+      "y": 3
+    },
+    {
+      "bodyLocation": 0,
+      "code": "rvl",
+      "compact": true,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 10485776,
+      "graphic": -1,
+      "level": 1,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 2,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": 0,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 3,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "rvl",
+      "compact": true,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 10486800,
+      "graphic": -1,
+      "level": 1,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 2,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": 0,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 1,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "xhb",
+      "compact": false,
+      "defense": 54,
+      "durability": 34,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 241,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 87,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 24,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 11,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 16,
+          "layer": 0,
+          "value": 185
+        },
+        {
+          "id": 73,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 91,
+          "layer": 0,
+          "value": -25
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 30
+        },
+        {
+          "id": 135,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 136,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 141,
+          "layer": 0,
+          "value": 15
+        }
+      ],
+      "storePage": 4,
+      "totalSockets": 0,
+      "x": 8,
+      "y": 5
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm3",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 0,
+      "level": 99,
+      "magicPrefix": 253,
+      "magicSuffix": 390,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 0,
+          "layer": 0,
+          "value": 5
+        },
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 72
+        },
+        {
+          "id": 22,
+          "layer": 0,
+          "value": 9
+        },
+        {
+          "id": 24,
+          "layer": 0,
+          "value": 9
+        },
+        {
+          "id": 160,
+          "layer": 0,
+          "value": 9
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 5,
+      "y": 1
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm1",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 0,
+      "level": 96,
+      "magicPrefix": 388,
+      "magicSuffix": 401,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 41,
+          "layer": 0,
+          "value": 11
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 3
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 5,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm1",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 2,
+      "level": 96,
+      "magicPrefix": 347,
+      "magicSuffix": 401,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 43,
+          "layer": 0,
+          "value": 6
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 3
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 6,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm1",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 1,
+      "level": 80,
+      "magicPrefix": 256,
+      "magicSuffix": 401,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 11
+        },
+        {
+          "id": 22,
+          "layer": 0,
+          "value": 2
+        },
+        {
+          "id": 24,
+          "layer": 0,
+          "value": 2
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 3
+        },
+        {
+          "id": 160,
+          "layer": 0,
+          "value": 2
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 7,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "rin",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 3,
+      "level": 94,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 6,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 156,
+      "rareName2": 125,
+      "rarePrefixes": [
+        308,
+        389,
+        243
+      ],
+      "rareSuffixes": [
+        781,
+        125,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 9,
+          "layer": 0,
+          "value": 22
+        },
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 117
+        },
+        {
+          "id": 35,
+          "layer": 0,
+          "value": 2
+        },
+        {
+          "id": 41,
+          "layer": 0,
+          "value": 8
+        },
+        {
+          "id": 204,
+          "layer": 25156,
+          "value": 7704
+        }
+      ],
+      "storePage": 4,
+      "totalSockets": 0,
+      "x": 0,
+      "y": 5
+    },
+    {
+      "bodyLocation": 0,
+      "code": "xhn",
+      "compact": false,
+      "defense": 214,
+      "durability": 32,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 215,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 94,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 45,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 7,
+          "layer": 0,
+          "value": 60
+        },
+        {
+          "id": 16,
+          "layer": 0,
+          "value": 185
+        },
+        {
+          "id": 32,
+          "layer": 0,
+          "value": 250
+        },
+        {
+          "id": 36,
+          "layer": 0,
+          "value": 30
+        }
+      ],
+      "storePage": 4,
+      "totalSockets": 0,
+      "x": 8,
+      "y": 7
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm1",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 0,
+      "level": 94,
+      "magicPrefix": 347,
+      "magicSuffix": 401,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 4,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 43,
+          "layer": 0,
+          "value": 6
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 3
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 8,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "mgl",
+      "compact": false,
+      "defense": 9,
+      "durability": 16,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 99,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 16,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 6,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 166,
+      "rareName2": 91,
+      "rarePrefixes": [
+        351,
+        409,
+        434
+      ],
+      "rareSuffixes": [
+        287,
+        675,
+        248
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 2,
+          "layer": 0,
+          "value": 9
+        },
+        {
+          "id": 43,
+          "layer": 0,
+          "value": 14
+        },
+        {
+          "id": 45,
+          "layer": 0,
+          "value": 9
+        },
+        {
+          "id": 80,
+          "layer": 0,
+          "value": 23
+        },
+        {
+          "id": 93,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 188,
+          "layer": 0,
+          "value": 2
+        }
+      ],
+      "storePage": 4,
+      "totalSockets": 0,
+      "x": 2,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cm2",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 400,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 2,
+      "level": 99,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 0,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 1,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 2,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 3,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 39,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 41,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 43,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 45,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 83,
+          "layer": 0,
+          "value": 3
+        },
+        {
+          "id": 89,
+          "layer": 0,
+          "value": 8
+        },
+        {
+          "id": 198,
+          "layer": 12618,
+          "value": 5
+        },
+        {
+          "id": 204,
+          "layer": 3998,
+          "value": 2570
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 2,
+      "y": 1
+    },
+    {
+      "bodyLocation": 0,
+      "code": "cs2",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 436,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 1,
+      "level": 69,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 9,
+          "layer": 0,
+          "value": 52
+        },
+        {
+          "id": 34,
+          "layer": 0,
+          "value": 6
+        },
+        {
+          "id": 36,
+          "layer": 0,
+          "value": -10
+        },
+        {
+          "id": 80,
+          "layer": 0,
+          "value": 25
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 5
+        },
+        {
+          "id": 192,
+          "layer": 0,
+          "value": 300
+        },
+        {
+          "id": 366,
+          "layer": 0,
+          "value": 9
+        }
+      ],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 3,
+      "y": 1
+    },
+    {
+      "bodyLocation": 0,
+      "code": "rvl",
+      "compact": true,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 10485776,
+      "graphic": -1,
+      "level": 1,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 2,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": 0,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "tbk",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 6,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": 19,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 1,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "rvl",
+      "compact": true,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 10485776,
+      "graphic": -1,
+      "level": 1,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 2,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": 0,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 2,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "ibk",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 6,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": 19,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "bodyLocation": 1,
+      "code": "uap",
+      "compact": false,
+      "defense": 123,
+      "durability": 5,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 248,
+      "filledSockets": 1,
+      "flags": 8390672,
+      "graphic": -1,
+      "level": 99,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 12,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [
+        {
+          "bodyLocation": 0,
+          "code": "cjw",
+          "compact": false,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": 424,
+          "filledSockets": 0,
+          "flags": 8388624,
+          "graphic": 4,
+          "level": 99,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 7,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": null,
+          "stats": [
+            {
+              "id": 17,
+              "layer": 0,
+              "value": 49
+            },
+            {
+              "id": 18,
+              "layer": 0,
+              "value": 49
+            },
+            {
+              "id": 21,
+              "layer": 0,
+              "value": 10
+            },
+            {
+              "id": 22,
+              "layer": 0,
+              "value": 30
+            },
+            {
+              "id": 23,
+              "layer": 0,
+              "value": 10
+            },
+            {
+              "id": 24,
+              "layer": 0,
+              "value": 30
+            },
+            {
+              "id": 79,
+              "layer": 0,
+              "value": 25
+            },
+            {
+              "id": 80,
+              "layer": 0,
+              "value": 35
+            },
+            {
+              "id": 85,
+              "layer": 0,
+              "value": 3
+            },
+            {
+              "id": 159,
+              "layer": 0,
+              "value": 10
+            },
+            {
+              "id": 160,
+              "layer": 0,
+              "value": 30
+            },
+            {
+              "id": 201,
+              "layer": 17103,
+              "value": 1
+            },
+            {
+              "id": 366,
+              "layer": 0,
+              "value": 9
+            }
+          ],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 0,
+          "layer": 0,
+          "value": 2
+        },
+        {
+          "id": 1,
+          "layer": 0,
+          "value": 2
+        },
+        {
+          "id": 2,
+          "layer": 0,
+          "value": 2
+        },
+        {
+          "id": 3,
+          "layer": 0,
+          "value": 2
+        },
+        {
+          "id": 36,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 80,
+          "layer": 0,
+          "value": 50
+        },
+        {
+          "id": 127,
+          "layer": 0,
+          "value": 2
+        },
+        {
+          "id": 216,
+          "layer": 0,
+          "value": 12
+        },
+        {
+          "id": 217,
+          "layer": 0,
+          "value": 12
+        }
+      ],
+      "storePage": -1,
+      "totalSockets": 1,
+      "x": 1,
+      "y": 0
+    },
+    {
+      "bodyLocation": 2,
+      "code": "amu",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 276,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 2,
+      "level": 99,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 41,
+          "layer": 0,
+          "value": 35
+        },
+        {
+          "id": 50,
+          "layer": 0,
+          "value": 1
+        },
+        {
+          "id": 51,
+          "layer": 0,
+          "value": 30
+        },
+        {
+          "id": 93,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 127,
+          "layer": 0,
+          "value": 1
+        },
+        {
+          "id": 128,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 250,
+          "layer": 0,
+          "value": 3
+        }
+      ],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 2,
+      "y": 0
+    },
+    {
+      "bodyLocation": 3,
+      "code": "utp",
+      "compact": false,
+      "defense": 507,
+      "durability": 51,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 4,
+      "flags": 75499536,
+      "graphic": -1,
+      "level": 85,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 60,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": 20547,
+      "runewordStats": [
+        {
+          "id": 16,
+          "layer": 0,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "layer": 0,
+          "value": 300
+        },
+        {
+          "id": 18,
+          "layer": 0,
+          "value": 300
+        },
+        {
+          "id": 39,
+          "layer": 0,
+          "value": 30
+        },
+        {
+          "id": 41,
+          "layer": 0,
+          "value": 30
+        },
+        {
+          "id": 43,
+          "layer": 0,
+          "value": 30
+        },
+        {
+          "id": 45,
+          "layer": 0,
+          "value": 30
+        },
+        {
+          "id": 105,
+          "layer": 0,
+          "value": 25
+        },
+        {
+          "id": 114,
+          "layer": 0,
+          "value": 12
+        },
+        {
+          "id": 201,
+          "layer": 3855,
+          "value": 20
+        },
+        {
+          "id": 216,
+          "layer": 0,
+          "value": 8
+        }
+      ],
+      "setBonusStats": [],
+      "socketed": [
+        {
+          "bodyLocation": 0,
+          "code": "r01",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r12",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 1,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r14",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r28",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "stackSize": null,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 4,
+      "x": 3,
+      "y": 0
+    },
+    {
+      "bodyLocation": 6,
+      "code": "rin",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 3,
+      "level": 94,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 6,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 167,
+      "rareName2": 125,
+      "rarePrefixes": [
+        241,
+        309,
+        389
+      ],
+      "rareSuffixes": [
+        747,
+        230,
+        286
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 9,
+          "layer": 0,
+          "value": 34
+        },
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 63
+        },
+        {
+          "id": 21,
+          "layer": 0,
+          "value": 6
+        },
+        {
+          "id": 23,
+          "layer": 0,
+          "value": 6
+        },
+        {
+          "id": 41,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 62,
+          "layer": 0,
+          "value": 6
+        },
+        {
+          "id": 80,
+          "layer": 0,
+          "value": 6
+        },
+        {
+          "id": 159,
+          "layer": 0,
+          "value": 6
+        }
+      ],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 6,
+      "y": 0
+    },
+    {
+      "bodyLocation": 7,
+      "code": "rin",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": 3,
+      "level": 80,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 6,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 164,
+      "rareName2": 122,
+      "rarePrefixes": [
+        240,
+        392,
+        409
+      ],
+      "rareSuffixes": [
+        249,
+        299,
+        746
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 1,
+          "layer": 0,
+          "value": 3
+        },
+        {
+          "id": 2,
+          "layer": 0,
+          "value": 12
+        },
+        {
+          "id": 19,
+          "layer": 0,
+          "value": 54
+        },
+        {
+          "id": 41,
+          "layer": 0,
+          "value": 24
+        },
+        {
+          "id": 45,
+          "layer": 0,
+          "value": 8
+        },
+        {
+          "id": 62,
+          "layer": 0,
+          "value": 4
+        }
+      ],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 7,
+      "y": 0
+    },
+    {
+      "bodyLocation": 8,
+      "code": "zvb",
+      "compact": false,
+      "defense": 37,
+      "durability": 11,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 243,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 99,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 14,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 2,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 16,
+          "layer": 0,
+          "value": 125
+        },
+        {
+          "id": 22,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 24,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 31,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 156,
+          "layer": 0,
+          "value": 33
+        },
+        {
+          "id": 160,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 238,
+          "layer": 0,
+          "value": 8
+        }
+      ],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 8,
+      "y": 0
+    },
+    {
+      "bodyLocation": 9,
+      "code": "xtb",
+      "compact": false,
+      "defense": 48,
+      "durability": 43,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 240,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 98,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 18,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 0,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 3,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 16,
+          "layer": 0,
+          "value": 176
+        },
+        {
+          "id": 21,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 22,
+          "layer": 0,
+          "value": 25
+        },
+        {
+          "id": 23,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 24,
+          "layer": 0,
+          "value": 25
+        },
+        {
+          "id": 73,
+          "layer": 0,
+          "value": 30
+        },
+        {
+          "id": 78,
+          "layer": 0,
+          "value": 5
+        },
+        {
+          "id": 80,
+          "layer": 0,
+          "value": 48
+        },
+        {
+          "id": 96,
+          "layer": 0,
+          "value": 25
+        },
+        {
+          "id": 154,
+          "layer": 0,
+          "value": 40
+        },
+        {
+          "id": 159,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 160,
+          "layer": 0,
+          "value": 25
+        }
+      ],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 9,
+      "y": 0
+    },
+    {
+      "bodyLocation": 10,
+      "code": "xtg",
+      "compact": false,
+      "defense": 48,
+      "durability": 35,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": 235,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 87,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 18,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 7,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 16,
+          "layer": 0,
+          "value": 181
+        },
+        {
+          "id": 39,
+          "layer": 0,
+          "value": 24
+        },
+        {
+          "id": 48,
+          "layer": 0,
+          "value": 13
+        },
+        {
+          "id": 49,
+          "layer": 0,
+          "value": 46
+        },
+        {
+          "id": 73,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 93,
+          "layer": 0,
+          "value": 20
+        },
+        {
+          "id": 118,
+          "layer": 0,
+          "value": 1
+        },
+        {
+          "id": 198,
+          "layer": 3338,
+          "value": 2
+        }
+      ],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 10,
+      "y": 0
+    },
+    {
+      "bodyLocation": 12,
+      "code": "aqv",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 77,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": 500,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 12,
+      "y": 0
+    },
+    {
+      "bodyLocation": 11,
+      "code": "sbw",
+      "compact": false,
+      "defense": null,
+      "durability": 10,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 3,
+      "flags": 75499536,
+      "graphic": -1,
+      "level": 6,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 20,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": 27361,
+      "runewordStats": [
+        {
+          "id": 17,
+          "layer": 0,
+          "value": 187
+        },
+        {
+          "id": 18,
+          "layer": 0,
+          "value": 187
+        },
+        {
+          "id": 93,
+          "layer": 0,
+          "value": 10
+        },
+        {
+          "id": 151,
+          "layer": 122,
+          "value": 1
+        },
+        {
+          "id": 198,
+          "layer": 16513,
+          "value": 5
+        }
+      ],
+      "setBonusStats": [],
+      "socketed": [
+        {
+          "bodyLocation": 0,
+          "code": "r13",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r18",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 1,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r02",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "stackSize": null,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 3,
+      "x": 11,
+      "y": 0
+    },
+    {
+      "bodyLocation": 0,
+      "code": "box",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 13,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 0,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [],
+      "storePage": 0,
+      "totalSockets": 0,
+      "x": 0,
+      "y": 2
+    },
+    {
+      "bodyLocation": 4,
+      "code": "amc",
+      "compact": false,
+      "defense": null,
+      "durability": 55,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 5,
+      "flags": 75499536,
+      "graphic": -1,
+      "level": 99,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 55,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": 20542,
+      "runewordStats": [
+        {
+          "id": 17,
+          "layer": 0,
+          "value": 386
+        },
+        {
+          "id": 18,
+          "layer": 0,
+          "value": 386
+        },
+        {
+          "id": 27,
+          "layer": 0,
+          "value": 16
+        },
+        {
+          "id": 74,
+          "layer": 0,
+          "value": 16
+        },
+        {
+          "id": 93,
+          "layer": 0,
+          "value": 30
+        },
+        {
+          "id": 97,
+          "layer": 95,
+          "value": 5
+        },
+        {
+          "id": 150,
+          "layer": 0,
+          "value": 33
+        },
+        {
+          "id": 152,
+          "layer": 0,
+          "value": 1
+        },
+        {
+          "id": 153,
+          "layer": 0,
+          "value": 1
+        },
+        {
+          "id": 218,
+          "layer": 0,
+          "value": 24
+        }
+      ],
+      "setBonusStats": [],
+      "socketed": [
+        {
+          "bodyLocation": 0,
+          "code": "r11",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r30",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 1,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r24",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r12",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 3,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r29",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "stackSize": null,
+      "stats": [
+        {
+          "id": 188,
+          "layer": 0,
+          "value": 3
+        }
+      ],
+      "storePage": -1,
+      "totalSockets": 5,
+      "x": 4,
+      "y": 0
+    },
+    {
+      "bodyLocation": 5,
+      "code": "aqv",
+      "compact": false,
+      "defense": null,
+      "durability": null,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 0,
+      "flags": 8388624,
+      "graphic": -1,
+      "level": 77,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": null,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": 430,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": -1,
+      "runewordStats": [],
+      "setBonusStats": [],
+      "socketed": [],
+      "stackSize": null,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 0,
+      "x": 5,
+      "y": 0
+    }
+  ],
+  "ladder": false,
+  "lastSaveTime": 1795638226,
+  "level": 90,
+  "mercItems": [
+    {
+      "bodyLocation": 1,
+      "code": "uh9",
+      "compact": false,
+      "defense": 153,
+      "durability": 21,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 3,
+      "flags": 79693840,
+      "graphic": -1,
+      "level": 96,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 21,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": 27974,
+      "runewordStats": [
+        {
+          "id": 16,
+          "layer": 0,
+          "value": 91
+        },
+        {
+          "id": 36,
+          "layer": 0,
+          "value": 13
+        },
+        {
+          "id": 60,
+          "layer": 0,
+          "value": 6
+        },
+        {
+          "id": 74,
+          "layer": 0,
+          "value": 30
+        },
+        {
+          "id": 76,
+          "layer": 0,
+          "value": 5
+        }
+      ],
+      "setBonusStats": [],
+      "socketed": [
+        {
+          "bodyLocation": 0,
+          "code": "r13",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r16",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 1,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r12",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "stackSize": null,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 3,
+      "x": 1,
+      "y": 0
+    },
+    {
+      "bodyLocation": 4,
+      "code": "7wc",
+      "compact": false,
+      "defense": null,
+      "durability": 28,
+      "earLevel": 0,
+      "earName": null,
+      "fileIndex": -1,
+      "filledSockets": 4,
+      "flags": 79693840,
+      "graphic": -1,
+      "level": 85,
+      "magicPrefix": 0,
+      "magicSuffix": 0,
+      "maxDurability": 28,
+      "mode": 1,
+      "personalizedName": null,
+      "quality": 2,
+      "quantity": null,
+      "questDifficulty": -1,
+      "rareName1": 0,
+      "rareName2": 0,
+      "rarePrefixes": [
+        0,
+        0,
+        0
+      ],
+      "rareSuffixes": [
+        0,
+        0,
+        0
+      ],
+      "runewordId": 20614,
+      "runewordStats": [
+        {
+          "id": 50,
+          "layer": 0,
+          "value": 50
+        },
+        {
+          "id": 51,
+          "layer": 0,
+          "value": 280
+        },
+        {
+          "id": 74,
+          "layer": 0,
+          "value": 8
+        },
+        {
+          "id": 119,
+          "layer": 0,
+          "value": 299
+        },
+        {
+          "id": 151,
+          "layer": 113,
+          "value": 20
+        },
+        {
+          "id": 201,
+          "layer": 3281,
+          "value": 25
+        },
+        {
+          "id": 239,
+          "layer": 0,
+          "value": 15
+        },
+        {
+          "id": 243,
+          "layer": 0,
+          "value": 8
+        }
+      ],
+      "setBonusStats": [],
+      "socketed": [
+        {
+          "bodyLocation": 0,
+          "code": "r32",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r29",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 1,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r16",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 2,
+          "y": 0
+        },
+        {
+          "bodyLocation": 0,
+          "code": "r28",
+          "compact": true,
+          "defense": null,
+          "durability": null,
+          "earLevel": 0,
+          "earName": null,
+          "fileIndex": -1,
+          "filledSockets": 0,
+          "flags": 10485776,
+          "graphic": -1,
+          "level": 1,
+          "magicPrefix": 0,
+          "magicSuffix": 0,
+          "maxDurability": null,
+          "mode": 6,
+          "personalizedName": null,
+          "quality": 2,
+          "quantity": null,
+          "questDifficulty": -1,
+          "rareName1": 0,
+          "rareName2": 0,
+          "rarePrefixes": [
+            0,
+            0,
+            0
+          ],
+          "rareSuffixes": [
+            0,
+            0,
+            0
+          ],
+          "runewordId": -1,
+          "runewordStats": [],
+          "setBonusStats": [],
+          "socketed": [],
+          "stackSize": 0,
+          "stats": [],
+          "storePage": -1,
+          "totalSockets": 0,
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "stackSize": null,
+      "stats": [],
+      "storePage": -1,
+      "totalSockets": 4,
+      "x": 4,
+      "y": 0
+    }
+  ],
+  "name": "Valhara",
+  "stashGold": 848669,
+  "version": 105
+}

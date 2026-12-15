@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 421,
-      "entryTotal": 372,
+      "total": 459,
+      "entryTotal": 402,
       "page": 0,
       "size": 5,
       "entries": [
@@ -409,27 +409,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 54
+          "count": 70
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 29
+          "count": 32
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 22
+          "count": 23
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 20
+          "count": 23
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 22
+          "count": 24
         },
         {
           "key": "shld",
@@ -439,59 +439,59 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 14
+          "count": 18
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 14
+          "count": 16
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 13
+          "count": 14
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 98
+          "count": 103
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 20
+          "count": 21
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 159
+          "count": 171
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 54
+          "count": 55
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 13
+          "count": 18
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 20
+          "count": 24
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 5
+          "count": 6
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 76
+          "count": 90
         },
         {
           "key": "superior",
@@ -501,7 +501,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 93
+          "count": 94
         }
       ],
       "owners": [
@@ -509,6 +509,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 187
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 38
         },
         {
           "key": "/Lydia",

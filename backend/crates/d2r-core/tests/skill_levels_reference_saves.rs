@@ -212,3 +212,60 @@ fn skill_levels_of_the_reference_sorceress() {
     );
     assert_eq!(first.items, vec![]);
 }
+
+/// Valhara, Amazon: in the right hand of the weapon set I, Eternity (item 42): +5 to Revive,
+/// a Necromancer skill, raised by Harlequin Crest (31) +2 and Highlord's Wrath (32) +1 to all
+/// skills; in the hand of the weapon set II, Mania (40): Level 1 Fanaticism Aura When
+/// Equipped, of the level of its stat alone. Her mercenary's Pride gives Concentration, an
+/// aura of the mercenary, not hers.
+#[test]
+fn item_skills_and_item_auras_of_the_reference_amazon() {
+    let valhara = read("Valhara.d2s");
+    let first = skills(&valhara, WeaponSet::First);
+    let revive = first
+        .items
+        .iter()
+        .map(|skill| {
+            (
+                skill.skill_id,
+                skill.level.with_items,
+                skill.level.detail.clone(),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        revive,
+        [(
+            95,
+            8,
+            detail(&[
+                (Source::Item { index: 31 }, 2),
+                (Source::Item { index: 32 }, 1),
+                (Source::Item { index: 42 }, 5),
+            ])
+        )]
+    );
+    assert_eq!(first.auras, vec![]);
+    let second = skills(&valhara, WeaponSet::Second);
+    assert_eq!(second.items, vec![]);
+    let auras = second
+        .auras
+        .iter()
+        .map(|skill| {
+            (
+                skill.skill_id,
+                skill.level.with_items,
+                skill.level.detail.clone(),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        auras,
+        [(122, 1, detail(&[(Source::Item { index: 40 }, 1)]))]
+    );
+    assert!(second.bonuses.contains(&SkillBonus {
+        kind: SkillBonusKind::Aura { skill_id: 122 },
+        value: 1,
+        source: Source::Item { index: 40 },
+    }));
+}

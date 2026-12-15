@@ -35,6 +35,9 @@ const ELEMENT_SKILLS: i32 = 126;
 /// class × 8 + the tab, the tab 0 to 2 being the tree 1 to 3 (`SkillPage` of
 /// `skilldesc.txt`), the order of `StrSkillTab1` to `StrSkillTab3` of `charstats.txt`.
 const SKILL_TAB: i32 = 188;
+/// Identifier of `item_aura`, "Level N <aura> Aura When Equipped", the skill in its parameter
+/// and its level in its value.
+const AURA: i32 = 151;
 
 /// The level of a skill of a character.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -57,6 +60,9 @@ pub struct CharacterSkills {
     /// The skill bonuses of its active items that count for it, by source in the order of
     /// the sources, then by kind.
     pub bonuses: Vec<SkillBonus>,
+    /// The auras its active items give when equipped (`item_aura`), sorted by identifier: of
+    /// the level of the stat alone, the highest of a same aura kept with its source.
+    pub auras: Vec<CharacterSkill>,
 }
 
 /// What a skill bonus of an item raises.
@@ -83,6 +89,11 @@ pub enum SkillBonusKind {
     },
     /// A skill of any class (`item_nonclassskill`).
     OtherSkill {
+        /// Identifier of the skill (`*Id` of `skills.txt`).
+        skill_id: i32,
+    },
+    /// An aura when equipped (`item_aura`), its value the level of the aura.
+    Aura {
         /// Identifier of the skill (`*Id` of `skills.txt`).
         skill_id: i32,
     },
@@ -160,7 +171,36 @@ pub fn character_skills(
         class,
         items,
         bonuses,
+        auras: item_auras(&sources),
     }
+}
+
+/// The auras `sources` give when equipped (`item_aura`), sorted by identifier: the level of
+/// an aura is the value of its stat alone, and of a same aura only the highest is kept, the
+/// first source of that level, as the game runs one aura of a kind at a time.
+fn item_auras(sources: &[(ItemSource, Vec<ItemStat>)]) -> Vec<CharacterSkill> {
+    let mut auras: BTreeMap<i32, (i64, &ItemSource)> = BTreeMap::new();
+    for (source, stats) in sources {
+        for stat in stats.iter().filter(|stat| stat.id == AURA) {
+            let level = i64::from(stat.value);
+            let kept = auras.entry(stat.layer).or_insert((level, source));
+            if level > kept.0 {
+                *kept = (level, source);
+            }
+        }
+    }
+    auras
+        .into_iter()
+        .filter(|(_, (level, _))| *level > 0)
+        .map(|(skill_id, (level, source))| CharacterSkill {
+            skill_id,
+            level: SkillLevel {
+                base: 0,
+                with_items: level,
+                detail: detail(vec![(Source::from(source.clone()), level)]),
+            },
+        })
+        .collect()
 }
 
 /// The element of the skill `skill_id` (`EType` of `skills.txt`) as its row in
@@ -206,6 +246,9 @@ fn skill_bonuses(
             })
         }
         NON_CLASS_SKILL => Some(SkillBonusKind::OtherSkill {
+            skill_id: stat.layer,
+        }),
+        AURA => Some(SkillBonusKind::Aura {
             skill_id: stat.layer,
         }),
         _ => None,
@@ -431,6 +474,7 @@ mod tests {
                 class: expected,
                 items: vec![],
                 bonuses: vec![],
+                auras: vec![],
             }
         );
     }
@@ -1076,5 +1120,95 @@ mod tests {
         };
         assert_eq!(levels(WeaponSet::First), (2, vec![]));
         assert_eq!(levels(WeaponSet::Second), (3, vec![TELEPORT]));
+    }
+
+    /// Identifier of `item_aura`, "Level N <aura> Aura When Equipped", its parameter the skill.
+    const AURA: i32 = 151;
+    /// Identifiers of Might, Holy Fire, Meditation and Fanaticism, auras of the Paladin.
+    const MIGHT: i32 = 98;
+    const HOLY_FIRE: i32 = 102;
+    const MEDITATION: i32 = 120;
+    const FANATICISM: i32 = 122;
+
+    #[test]
+    fn the_item_auras_keep_the_level_of_their_stat_the_highest_of_a_same_aura_with_its_source() {
+        let items = vec![
+            // Level 1 Fanaticism, +3 to all skills, +1 to fire skills: they raise no aura
+            worn(
+                "hax",
+                4,
+                &[
+                    (AURA, FANATICISM, 1),
+                    (ALL_SKILLS, 0, 3),
+                    (ELEMENT_SKILLS, FIRE, 1),
+                    (CLASS_SKILLS, AMAZON, 1),
+                ],
+            ),
+            // Level 3 Fanaticism and level 2 Holy Fire: the highest Fanaticism is kept
+            worn("amu", 2, &[(AURA, FANATICISM, 3), (AURA, HOLY_FIRE, 2)]),
+            // Level 3 Fanaticism again: a tie keeps the first source
+            worn("rin", 6, &[(AURA, FANATICISM, 3), (AURA, MEDITATION, 0)]),
+            // an aura on an item it cannot use: nothing
+            worn("ba1", 1, &[(AURA, MIGHT, 5)]),
+            // Level 4 Holy Fire on the gloves, after the amulet: the higher level wins
+            worn("lgl", 10, &[(AURA, HOLY_FIRE, 4)]),
+        ];
+        let skills = first_set(&amazon(&[], items));
+        let amulet = || Source::Item { index: 1 };
+        let gloves = || Source::Item { index: 4 };
+        assert_eq!(
+            skills.auras,
+            vec![
+                skill(HOLY_FIRE, 0, 4, &[(gloves(), 4)]),
+                skill(FANATICISM, 0, 3, &[(amulet(), 3)]),
+            ]
+        );
+        assert_eq!(skills.items, vec![]);
+    }
+
+    #[test]
+    fn every_aura_of_an_active_item_is_a_bonus_of_its_source() {
+        let items = vec![
+            worn("hax", 4, &[(AURA, FANATICISM, 1), (ALL_SKILLS, 0, 1)]),
+            worn("amu", 2, &[(AURA, FANATICISM, 3), (AURA, MEDITATION, 0)]),
+        ];
+        let skills = first_set(&amazon(&[], items));
+        let aura = |skill_id| SkillBonusKind::Aura { skill_id };
+        assert_eq!(
+            skills.bonuses,
+            vec![
+                // the sources in the order of the slots: the amulet, then the weapon
+                bonus(aura(FANATICISM), 3, Source::Item { index: 1 }),
+                bonus(SkillBonusKind::AllSkills, 1, Source::Item { index: 0 }),
+                bonus(aura(FANATICISM), 1, Source::Item { index: 0 }),
+            ]
+        );
+    }
+
+    #[test]
+    fn an_item_aura_of_a_skill_of_its_class_is_apart_from_that_skill() {
+        // a Paladin, 5 points in Fanaticism (index 26 in the order of the save), +1 to all
+        // skills and a level 2 Fanaticism aura
+        let mut points = [0; 30];
+        points[26] = 5;
+        let paladin = Character {
+            class_id: 3,
+            skills: points,
+            ..amazon(
+                &[],
+                vec![worn("hax", 4, &[(AURA, FANATICISM, 2), (ALL_SKILLS, 0, 1)])],
+            )
+        };
+        let skills = first_set(&paladin);
+        let weapon = || Source::Item { index: 0 };
+        assert_eq!(
+            level_of(&skills, FANATICISM),
+            skill(FANATICISM, 5, 6, &[(Source::Base, 5), (weapon(), 1)])
+        );
+        assert_eq!(skills.items, vec![]);
+        assert_eq!(
+            skills.auras,
+            vec![skill(FANATICISM, 0, 2, &[(weapon(), 2)])]
+        );
     }
 }

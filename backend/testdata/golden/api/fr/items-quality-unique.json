@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 170,
-      "entryTotal": 119,
+      "total": 182,
+      "entryTotal": 124,
       "page": 0,
       "size": 20,
       "entries": [
@@ -625,6 +625,66 @@
           ]
         },
         {
+          "key": "unique:436",
+          "items": [
+            {
+              "id": "/Valhara#26",
+              "item": {
+                "name": "Briseur d’os renouvelé",
+                "baseName": "Charme majeur",
+                "code": "cs2",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 69,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "L’immunité physique des monstres est brisée.",
+                  "+5% à la Marche/Course",
+                  "-9% à la résistance aux dégâts physiques de l’ennemi",
+                  "+52 au Mana",
+                  "Dégâts réduits de 6",
+                  "Dégâts physiques subis augmentés de 10 %",
+                  "25% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 436,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 3,
+              "y": 1,
+              "contentHash": "0c99b1d807992d3b"
+            }
+          ]
+        },
+        {
           "key": "unique:114",
           "items": [
             {
@@ -804,6 +864,72 @@
               "x": 7,
               "y": 4,
               "contentHash": "dae9d0347a13210d"
+            }
+          ]
+        },
+        {
+          "key": "unique:198",
+          "items": [
+            {
+              "id": "/Valhara#0",
+              "item": {
+                "name": "Buriza-do kyanon",
+                "baseName": "Baliste",
+                "code": "8hx",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 41,
+                "strengthReq": 110,
+                "dexterityReq": 80,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 26,
+                "maxDurability": 50,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+80% à la vitesse d’attaque",
+                  "+100% de chances d’attaque perforante",
+                  "+173% de dégâts supplémentaires",
+                  "+225 aux dégâts max. (Selon niv. du perso.)",
+                  "Ajoute 32 à 196 pts de dégâts de Froid",
+                  "Immobilise l’adversaire +3",
+                  "+110 à la défense",
+                  "+35 à la Dextérité"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 198,
+                "invWidth": 2,
+                "invHeight": 4,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 6,
+              "contentHash": "7f4609605eacdc71"
             }
           ]
         },
@@ -1232,6 +1358,110 @@
               "x": 1,
               "y": 0,
               "contentHash": "b307c91df54e36aa"
+            },
+            {
+              "id": "/Valhara#31",
+              "item": {
+                "name": "Cimier arlequin",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 123,
+                "durability": 5,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "1% de chances de lancer Transparence - niv. 15 quand touché",
+                  "+2 à toutes les compétences",
+                  "+49% de dégâts supplémentaires",
+                  "Ajoute 10 à 30 pts de dégâts",
+                  "-9% à la résistance aux dégâts physiques de l’ennemi",
+                  "+2 à toutes les caractéristiques",
+                  "+135 aux points de vie (Selon niv. du perso.)",
+                  "+135 au Mana (Selon niv. du perso.)",
+                  "Dégâts physiques subis réduits de 10 %",
+                  "+3% au gain d’exp.",
+                  "25% d’or suppl. sur les monstres",
+                  "85% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Pierre du Protecteur",
+                    "baseName": "Joyau",
+                    "code": "cjw",
+                    "category": "jewl",
+                    "categoryLabel": "Joyaux",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 99,
+                    "levelReq": 75,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "1% de chances de lancer Transparence - niv. 15 quand touché",
+                      "+49% de dégâts supplémentaires",
+                      "Ajoute 10 à 30 pts de dégâts",
+                      "-9% à la résistance aux dégâts physiques de l’ennemi",
+                      "+3% au gain d’exp.",
+                      "25% d’or suppl. sur les monstres",
+                      "35% de chances suppl. d’obtenir des objets magiques"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 424,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": 4
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Tête",
+              "x": 1,
+              "y": 0,
+              "contentHash": "fa2688a0bf5cce52"
             }
           ]
         },
@@ -1926,6 +2156,67 @@
           ]
         },
         {
+          "key": "unique:235",
+          "items": [
+            {
+              "id": "/Valhara#38",
+              "item": {
+                "name": "Coulée de lave",
+                "baseName": "Gantelets de bataille",
+                "code": "xtg",
+                "category": "glov",
+                "categoryLabel": "Gants",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "exceptional",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 42,
+                "strengthReq": 88,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 48,
+                "durability": 35,
+                "maxDurability": 18,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "2% de chances de lancer Enchanter - niv. 10 en touchant",
+                  "+20% à la vitesse d’attaque",
+                  "Ajoute 13 à 46 pts de dégâts de Feu",
+                  "Défense augmentée de +181%",
+                  "Résistance au Feu : +24%",
+                  "Diminue de moitié la durée d’Immobilisation"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 235,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  10
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Mains",
+              "x": 10,
+              "y": 0,
+              "contentHash": "e89f4f595ade8c22"
+            }
+          ]
+        },
+        {
           "key": "unique:276",
           "items": [
             {
@@ -1983,6 +2274,62 @@
               "x": 2,
               "y": 0,
               "contentHash": "56dc715e246e4fea"
+            },
+            {
+              "id": "/Valhara#32",
+              "item": {
+                "name": "Courroux du Seigneur",
+                "baseName": "Amulette",
+                "code": "amu",
+                "category": "amul",
+                "categoryLabel": "Amulettes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 65,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à toutes les compétences",
+                  "+20% à la vitesse d’attaque",
+                  "Ajoute 1 à 30 pts de dégâts de Foudre",
+                  "+33% de chances de coup mortel (Selon niv. du perso.)",
+                  "Résistance à la Foudre : +35%",
+                  "L’adversaire subit des dégâts de Foudre de 15"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 276,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [
+                  2
+                ],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Cou",
+              "x": 2,
+              "y": 0,
+              "contentHash": "71fad6f3cc3e2c64"
             },
             {
               "id": "Archive/Lydia#44",
@@ -2101,200 +2448,13 @@
               "contentHash": "e7deb0d854763c28"
             }
           ]
-        },
-        {
-          "key": "unique:76",
-          "items": [
-            {
-              "id": "/MuleItemVI#12",
-              "item": {
-                "name": "Croc-Hurlant",
-                "baseName": "Grand heaume",
-                "code": "ghm",
-                "category": "helm",
-                "categoryLabel": "Casques",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 87,
-                "levelReq": 25,
-                "strengthReq": 63,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 36,
-                "durability": 31,
-                "maxDurability": 40,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "Le monstre touché s’enfuit à +25%",
-                  "Renversement",
-                  "Défense augmentée de +80%",
-                  "Dégâts magiques réduits de 2",
-                  "L’adversaire subit des dégâts de 3",
-                  "+35% des dégâts subis sont soustraits au mana"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 76,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  1
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/MuleItemVI",
-              "ownerName": "MuleItemVI",
-              "ownerClass": "Barbare",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 8,
-              "y": 4,
-              "contentHash": "c800fde5c981978f"
-            }
-          ]
-        },
-        {
-          "key": "unique:271",
-          "items": [
-            {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#5",
-              "item": {
-                "name": "Croissant de lune",
-                "baseName": "Amulette",
-                "code": "amu",
-                "category": "amul",
-                "categoryLabel": "Amulettes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": null,
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 98,
-                "levelReq": 50,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": null,
-                "maxDurability": null,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "12% de mana volé à chaque coup",
-                  "5% de vie volée à chaque coup",
-                  "+45 au Mana",
-                  "Dégâts magiques réduits de 10",
-                  "+10% des dégâts subis sont soustraits au mana",
-                  "-2 à la portée lumineuse"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 271,
-                "invWidth": 1,
-                "invHeight": 1,
-                "equipSlots": [
-                  2
-                ],
-                "graphic": 0
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 2,
-              "y": 7,
-              "contentHash": "c133c5814fb15e09"
-            }
-          ]
-        },
-        {
-          "key": "unique:26",
-          "items": [
-            {
-              "id": "/TotoI#22",
-              "item": {
-                "name": "Croissant de sang",
-                "baseName": "Cimeterre",
-                "code": "scm",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 75,
-                "levelReq": 7,
-                "strengthReq": null,
-                "dexterityReq": 21,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 11,
-                "maxDurability": 22,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+15% à la vitesse d’attaque",
-                  "+64% de dégâts supplémentaires",
-                  "15% de vie volée à chaque coup",
-                  "+33% de chances de blessures ouvertes",
-                  "+15 aux points de vie",
-                  "+15 à toutes les résistances",
-                  "+4 à la portée lumineuse"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 26,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TotoI",
-              "ownerName": "TotoI",
-              "ownerClass": "Nécromancien",
-              "folder": "",
-              "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 8,
-              "y": 0,
-              "contentHash": "473fe788c8c14003"
-            }
-          ]
         }
       ],
       "categories": [
         {
           "key": "char",
           "label": "Charmes",
-          "count": 13
+          "count": 15
         },
         {
           "key": "ring",
@@ -2304,17 +2464,17 @@
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 11
+          "count": 12
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 10
+          "count": 12
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 9
+          "count": 10
         },
         {
           "key": "shld",
@@ -2324,54 +2484,54 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 7
+          "count": 8
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 8
+          "count": 10
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 6
+          "count": 7
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 73
+          "count": 75
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 170
+          "count": 182
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 60
+          "count": 61
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 14
+          "count": 19
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 25
+          "count": 29
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 5
+          "count": 6
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 88
+          "count": 102
         },
         {
           "key": "superior",
@@ -2381,7 +2541,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 94
+          "count": 95
         }
       ],
       "owners": [
@@ -2414,6 +2574,11 @@
           "key": "/TotoI",
           "label": "TotoI",
           "count": 13
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 12
         },
         {
           "key": "/Lydia",

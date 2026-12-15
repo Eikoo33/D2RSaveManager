@@ -11,7 +11,7 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 3,
+      "total": 4,
       "entryTotal": 1,
       "page": 0,
       "size": 100,
@@ -255,6 +255,110 @@
               "x": 1,
               "y": 0,
               "contentHash": "b307c91df54e36aa"
+            },
+            {
+              "id": "/Valhara#31",
+              "item": {
+                "name": "Cimier arlequin",
+                "baseName": "Shako",
+                "code": "uap",
+                "category": "helm",
+                "categoryLabel": "Casques",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 99,
+                "levelReq": 75,
+                "strengthReq": 50,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 123,
+                "durability": 5,
+                "maxDurability": 12,
+                "quantity": null,
+                "sockets": 1,
+                "properties": [
+                  "1% de chances de lancer Transparence - niv. 15 quand touché",
+                  "+2 à toutes les compétences",
+                  "+49% de dégâts supplémentaires",
+                  "Ajoute 10 à 30 pts de dégâts",
+                  "-9% à la résistance aux dégâts physiques de l’ennemi",
+                  "+2 à toutes les caractéristiques",
+                  "+135 aux points de vie (Selon niv. du perso.)",
+                  "+135 au Mana (Selon niv. du perso.)",
+                  "Dégâts physiques subis réduits de 10 %",
+                  "+3% au gain d’exp.",
+                  "25% d’or suppl. sur les monstres",
+                  "85% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [
+                  {
+                    "name": "Pierre du Protecteur",
+                    "baseName": "Joyau",
+                    "code": "cjw",
+                    "category": "jewl",
+                    "categoryLabel": "Joyaux",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 99,
+                    "levelReq": 75,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "1% de chances de lancer Transparence - niv. 15 quand touché",
+                      "+49% de dégâts supplémentaires",
+                      "Ajoute 10 à 30 pts de dégâts",
+                      "-9% à la résistance aux dégâts physiques de l’ennemi",
+                      "+3% au gain d’exp.",
+                      "25% d’or suppl. sur les monstres",
+                      "35% de chances suppl. d’obtenir des objets magiques"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 424,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": 4
+                  }
+                ],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 248,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "equipped",
+              "locationLabel": "Équipé — Tête",
+              "x": 1,
+              "y": 0,
+              "contentHash": "fa2688a0bf5cce52"
             }
           ]
         }
@@ -263,14 +367,14 @@
         {
           "key": "helm",
           "label": "Casques",
-          "count": 3
+          "count": 4
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 3
+          "count": 4
         }
       ],
       "owners": [
@@ -282,6 +386,11 @@
         {
           "key": "/Eikar",
           "label": "Eikar",
+          "count": 1
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
           "count": 1
         }
       ],

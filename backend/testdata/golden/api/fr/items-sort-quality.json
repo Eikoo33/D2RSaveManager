@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 457,
-      "entryTotal": 390,
+      "total": 495,
+      "entryTotal": 420,
       "page": 0,
       "size": 10,
       "entries": [
@@ -625,6 +625,66 @@
           ]
         },
         {
+          "key": "unique:436",
+          "items": [
+            {
+              "id": "/Valhara#26",
+              "item": {
+                "name": "Briseur d’os renouvelé",
+                "baseName": "Charme majeur",
+                "code": "cs2",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 69,
+                "levelReq": 75,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "L’immunité physique des monstres est brisée.",
+                  "+5% à la Marche/Course",
+                  "-9% à la résistance aux dégâts physiques de l’ennemi",
+                  "+52 au Mana",
+                  "Dégâts réduits de 6",
+                  "Dégâts physiques subis augmentés de 10 %",
+                  "25% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 436,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 3,
+              "y": 1,
+              "contentHash": "0c99b1d807992d3b"
+            }
+          ]
+        },
+        {
           "key": "unique:114",
           "items": [
             {
@@ -808,169 +868,49 @@
           ]
         },
         {
-          "key": "unique:369",
+          "key": "unique:198",
           "items": [
             {
-              "id": "/Eikar#24",
+              "id": "/Valhara#0",
               "item": {
-                "name": "Chemin des sables",
-                "baseName": "Bottes caparaçonnées",
-                "code": "uvb",
-                "category": "boot",
-                "categoryLabel": "Bottes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": true,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 64,
-                "strengthReq": 81,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 99,
-                "durability": 8,
-                "maxDurability": 8,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+20% à la Marche/Course",
-                  "Récupération très rapide après un coup : +20%",
-                  "Défense augmentée de +161%",
-                  "+14 à la Force",
-                  "+10 à la Vitalité",
-                  "+95 d’Endurance maximale (Selon niv. du perso.)",
-                  "Drain d’Endurance ralenti de 50%",
-                  "Résistance au Poison : +47%",
-                  "Répare 1 pts de durabilité en 20 s"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 369,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  9
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Eikar",
-              "ownerName": "Eikar",
-              "ownerClass": "Démoniste",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Pieds",
-              "x": 9,
-              "y": 0,
-              "contentHash": "9cde89f6b330586b"
-            },
-            {
-              "id": "/Ilda#9",
-              "item": {
-                "name": "Chemin des sables",
-                "baseName": "Bottes caparaçonnées",
-                "code": "uvb",
-                "category": "boot",
-                "categoryLabel": "Bottes",
-                "quality": "unique",
-                "qualityLabel": "Unique",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 85,
-                "levelReq": 64,
-                "strengthReq": 91,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": 66,
-                "durability": 14,
-                "maxDurability": 14,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+20% à la Marche/Course",
-                  "Récupération très rapide après un coup : +20%",
-                  "Défense augmentée de +154%",
-                  "+11 à la Force",
-                  "+10 à la Vitalité",
-                  "+91 d’Endurance maximale (Selon niv. du perso.)",
-                  "Drain d’Endurance ralenti de 50%",
-                  "Résistance au Poison : +50%",
-                  "Répare 1 pts de durabilité en 20 s"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": 369,
-                "invWidth": 2,
-                "invHeight": 2,
-                "equipSlots": [
-                  9
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/Ilda",
-              "ownerName": "Ilda",
-              "ownerClass": "Sorcière",
-              "folder": "",
-              "archived": false,
-              "location": "equipped",
-              "locationLabel": "Équipé — Pieds",
-              "x": 9,
-              "y": 0,
-              "contentHash": "bf8bc5f5e4adf2f4"
-            }
-          ]
-        },
-        {
-          "key": "unique:14",
-          "items": [
-            {
-              "id": "/MuleItemV#29",
-              "item": {
-                "name": "Chêne noueux",
-                "baseName": "Massue",
-                "code": "clb",
+                "name": "Buriza-do kyanon",
+                "baseName": "Baliste",
+                "code": "8hx",
                 "category": "weap",
                 "categoryLabel": "Armes",
                 "quality": "unique",
                 "qualityLabel": "Unique",
-                "tier": "normal",
+                "tier": "exceptional",
                 "runeword": false,
                 "ethereal": false,
                 "identified": true,
-                "itemLevel": 87,
-                "levelReq": 3,
-                "strengthReq": null,
-                "dexterityReq": null,
+                "itemLevel": 99,
+                "levelReq": 41,
+                "strengthReq": 110,
+                "dexterityReq": 80,
                 "requiredClass": null,
                 "defense": null,
-                "durability": 17,
-                "maxDurability": 24,
+                "durability": 26,
+                "maxDurability": 50,
                 "quantity": null,
                 "sockets": 0,
                 "properties": [
-                  "+79% de dégâts supplémentaires",
-                  "Ajoute 6 à 8 pts de dégâts de Feu",
-                  "Renversement",
-                  "Résistance à la Foudre : +60%",
-                  "Résistance au Feu : +20%"
+                  "+80% à la vitesse d’attaque",
+                  "+100% de chances d’attaque perforante",
+                  "+173% de dégâts supplémentaires",
+                  "+225 aux dégâts max. (Selon niv. du perso.)",
+                  "Ajoute 32 à 196 pts de dégâts de Froid",
+                  "Immobilise l’adversaire +3",
+                  "+110 à la défense",
+                  "+35 à la Dextérité"
                 ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
                 "setItemId": null,
-                "uniqueId": 14,
-                "invWidth": 1,
-                "invHeight": 3,
+                "uniqueId": 198,
+                "invWidth": 2,
+                "invHeight": 4,
                 "equipSlots": [
                   4,
                   5,
@@ -980,16 +920,16 @@
                 "graphic": null
               },
               "ownerType": "character",
-              "ownerId": "/MuleItemV",
-              "ownerName": "MuleItemV",
-              "ownerClass": "Barbare",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazone",
               "folder": "",
               "archived": false,
-              "location": "inventory",
-              "locationLabel": "Inventaire",
-              "x": 6,
-              "y": 0,
-              "contentHash": "30112177db998550"
+              "location": "stash",
+              "locationLabel": "Coffre personnel",
+              "x": 0,
+              "y": 6,
+              "contentHash": "7f4609605eacdc71"
             }
           ]
         }
@@ -1013,27 +953,27 @@
         {
           "key": "char",
           "label": "Charmes",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Anneaux",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulettes",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Casques",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Armures",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -1043,59 +983,59 @@
         {
           "key": "glov",
           "label": "Gants",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Bottes",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Ceintures",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Armes",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Divers",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 170
+          "count": 182
         },
         {
           "key": "set",
           "label": "Ensemble",
-          "count": 60
+          "count": 61
         },
         {
           "key": "runeword",
           "label": "Mot runique",
-          "count": 14
+          "count": 19
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 25
+          "count": 29
         },
         {
           "key": "crafted",
           "label": "Artisanal",
-          "count": 5
+          "count": 6
         },
         {
           "key": "magic",
           "label": "Magique",
-          "count": 88
+          "count": 102
         },
         {
           "key": "superior",
@@ -1105,7 +1045,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 94
+          "count": 95
         }
       ],
       "owners": [
@@ -1113,6 +1053,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Coffre partagé SC",
           "count": 187
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 38
         },
         {
           "key": "/Lydia",

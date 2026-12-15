@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 457,
-      "entryTotal": 390,
+      "total": 495,
+      "entryTotal": 420,
       "page": 0,
       "size": 10,
       "entries": [
@@ -333,6 +333,66 @@
               "x": 1,
               "y": 0,
               "contentHash": "3888d1d6ce70bf1b"
+            },
+            {
+              "id": "/Valhara#12",
+              "item": {
+                "name": "Andariel's Visage",
+                "baseName": "Demonhead",
+                "code": "usk",
+                "category": "helm",
+                "categoryLabel": "Helms",
+                "quality": "unique",
+                "qualityLabel": "Unique",
+                "tier": "elite",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 87,
+                "levelReq": 83,
+                "strengthReq": 102,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": 155,
+                "durability": 12,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "15% Chance to cast level 15 Poison Nova when struck",
+                  "+2 to All Skills",
+                  "+20% Increased Attack Speed",
+                  "10% Life stolen per hit",
+                  "+140% Enhanced Defense",
+                  "+27 to Strength",
+                  "+10% to Maximum Poison Resist",
+                  "Fire Resist -30%",
+                  "Poison Resist +70%",
+                  "Level 3 Venom (5/20 Charges)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": 345,
+                "invWidth": 2,
+                "invHeight": 2,
+                "equipSlots": [
+                  1
+                ],
+                "graphic": null
+              },
+              "ownerType": "character",
+              "ownerId": "/Valhara",
+              "ownerName": "Valhara",
+              "ownerClass": "Amazon",
+              "folder": "",
+              "archived": false,
+              "location": "stash",
+              "locationLabel": "Personal stash",
+              "x": 8,
+              "y": 0,
+              "contentHash": "894ba34b539354d3"
             }
           ]
         },
@@ -813,27 +873,27 @@
         {
           "key": "char",
           "label": "Charms",
-          "count": 67
+          "count": 83
         },
         {
           "key": "ring",
           "label": "Rings",
-          "count": 33
+          "count": 36
         },
         {
           "key": "amul",
           "label": "Amulets",
-          "count": 24
+          "count": 25
         },
         {
           "key": "helm",
           "label": "Helms",
-          "count": 21
+          "count": 24
         },
         {
           "key": "tors",
           "label": "Body armor",
-          "count": 23
+          "count": 25
         },
         {
           "key": "shld",
@@ -843,59 +903,59 @@
         {
           "key": "glov",
           "label": "Gloves",
-          "count": 19
+          "count": 23
         },
         {
           "key": "boot",
           "label": "Boots",
-          "count": 16
+          "count": 18
         },
         {
           "key": "belt",
           "label": "Belts",
-          "count": 15
+          "count": 16
         },
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 102
+          "count": 107
         },
         {
           "key": "misc",
           "label": "Misc",
-          "count": 21
+          "count": 22
         }
       ],
       "qualities": [
         {
           "key": "unique",
           "label": "Unique",
-          "count": 170
+          "count": 182
         },
         {
           "key": "set",
           "label": "Set",
-          "count": 60
+          "count": 61
         },
         {
           "key": "runeword",
           "label": "Runeword",
-          "count": 14
+          "count": 19
         },
         {
           "key": "rare",
           "label": "Rare",
-          "count": 25
+          "count": 29
         },
         {
           "key": "crafted",
           "label": "Crafted",
-          "count": 5
+          "count": 6
         },
         {
           "key": "magic",
           "label": "Magic",
-          "count": 88
+          "count": 102
         },
         {
           "key": "superior",
@@ -905,7 +965,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 94
+          "count": 95
         }
       ],
       "owners": [
@@ -913,6 +973,11 @@
           "key": "/ModernSharedStashSoftCoreV2.d2i",
           "label": "Shared stash SC",
           "count": 187
+        },
+        {
+          "key": "/Valhara",
+          "label": "Valhara",
+          "count": 38
         },
         {
           "key": "/Lydia",

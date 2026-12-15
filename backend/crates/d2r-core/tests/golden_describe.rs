@@ -229,6 +229,16 @@ fn toto_i_matches_its_french_golden_file() {
 }
 
 #[test]
+fn valhara_matches_its_english_golden_file() {
+    check("Valhara.d2s", Language::En);
+}
+
+#[test]
+fn valhara_matches_its_french_golden_file() {
+    check("Valhara.d2s", Language::Fr);
+}
+
+#[test]
 fn shared_stash_matches_its_english_golden_file() {
     check("ModernSharedStashSoftCoreV2.d2i", Language::En);
 }
