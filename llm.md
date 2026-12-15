@@ -2,7 +2,7 @@
 
 > Local save manager for **Diablo II: Resurrected**, on Windows. It comprises a Rust backend (`backend/`) and a Vue 3 / TypeScript front end (`frontend/`). The backend reads the `.d2s` saves and the `.d2i` shared stashes, describes items as the game does (en or fr), indexes them for search, archives characters in folders invisible to the game and backs up the saves. The Java backend (then in `backend/`): removed on 2026-12-10, after the exhaustive comparison gave identical answers; still available on the `legacy` branch.
 
-This file is the index of the technical documentation, to be read first by an LLM. Each link leads to a document in the [doc/](doc/) folder, devoted to a single subject and filed in a subfolder by nature: functional, technical, development, installation, versions.
+This file is the index of the technical documentation, to be read first by an LLM. Each link leads to a document in the [doc/](doc/) folder, devoted to a single subject and filed in a subfolder by nature: functional, technical, development, installation, procedures, versions.
 
 ## Documentation
 
@@ -48,7 +48,7 @@ How the application is built.
 
 Build, run and test.
 
-- [Development](doc/development/development.md): Rust on Windows through `cargo.exe` from WSL, commands, running on a copy of the saves, screenshots of the user guide, updating the game data after a D2R patch (what a new item, stat or save format breaks and the manual procedure), `cargo xtask measure` / `compare`, CI and release.
+- [Development](doc/development/development.md): Rust on Windows through `cargo.exe` from WSL, commands, running on a copy of the saves, screenshots of the user guide, `cargo xtask measure` / `compare`, CI and release.
 - [Test strategy](doc/development/testing.md): TDD, coverage gates (`cargo llvm-cov`, Vitest) and mutation gates (`cargo-mutants`), `cargo xtask verify`, gap ledgers (empty), test conventions, orchestrated agents (Opus developers, Haiku 5.5 runners).
 - [Release procedure](doc/development/release.md): versions and tags, documentation, version bump, full check by the runners, commit / tag / push, following `release.yml`, what to do if it fails, after the release.
 
@@ -57,6 +57,12 @@ Build, run and test.
 Windows delivery (the Linux delivery has been removed).
 
 - [Windows delivery](doc/installation/windows-installer.md): the two executables, launch at logon, single instance and clean stop, notification-area icon, git under the user's account, installer of the Rust binary (published since 1.0).
+
+### Procedures ([doc/procedures/](doc/procedures/))
+
+Manual procedures, one file each, followed by hand (user decision, 2026-12-15).
+
+- [Updating the game data after a D2R patch](doc/procedures/game-data-update.md): sources of the embedded game tables and how to refresh them, what a new item, stat or save format does today (read error, base name, missing line), steps of the update.
 
 ### Versions ([doc/versions/](doc/versions/))
 

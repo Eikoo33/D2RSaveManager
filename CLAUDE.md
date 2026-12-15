@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Instructions for Claude Code in this repository. A summary of the project for humans is in [README.md](README.md), the user guide in [doc/functional/user-guide.md](doc/functional/user-guide.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `functional/`, `technical/`, `development/`, `installation/` or `versions/`, and indexed by [llm.md](llm.md); `doc/archive/` holds archived documents (the migration plan and its requirements → tests mapping), no longer maintained nor referenced: never update them. Keeping them up to date is a mandatory rule (see below).
+Instructions for Claude Code in this repository. A summary of the project for humans is in [README.md](README.md), the user guide in [doc/functional/user-guide.md](doc/functional/user-guide.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `functional/`, `technical/`, `development/`, `installation/`, `procedures/` or `versions/`, and indexed by [llm.md](llm.md); `doc/archive/` holds archived documents (the migration plan and its requirements → tests mapping), no longer maintained nor referenced: never update them. Keeping them up to date is a mandatory rule (see below).
 
 ## Project
 
@@ -67,6 +67,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
     - `windows-installer.md` for the executables, the launch at logon and the installer;
     - `testing.md` for every task that creates, modifies or deletes tests, once the task is finished and validated by the runner (never an "in progress" state): "Current state" table (tests, files removed from the ledgers, simplifications), resolution order, testing conventions;
     - `functional-specification.md` for user-visible behaviour that is added, modified or removed (`EF-` / `RG-` / `ENF-` requirement to create or fix, without renumbering the others). Other documents cite these identifiers in parentheses (`RG-ARC-02`) next to the passage that details them: keep these references correct;
+    - `doc/procedures/<procedure>.md`: one file per **manual procedure** (user decision, 2026-12-15: e.g. `game-data-update.md`, what to do by hand after a D2R patch); a new manual procedure gets its own file there, indexed in `llm.md`, and the document of its topic only links to it;
     - `roadmap.md`: tick a delivered item, add those the user keeps;
     - `doc/functional/roadmap/<feature>.md`: one file per feature in progress (decisions, increments and their state), updated after each validated increment; when the feature is finished and merged into `main`, its rules move to the documents of their category and the file moves to `doc/functional/roadmap/archive/` (`git mv`, with a note at its top giving the date and the merge commit, relative links fixed; user rule, 2026-12-11). An archived file is no longer maintained: never update it;
   - `llm.md` when a file of `doc/` is added, renamed or changes topic;
