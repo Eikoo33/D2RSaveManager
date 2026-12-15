@@ -437,6 +437,17 @@ fn source_stats<'a>(
     raw
 }
 
+/// The stats of the items active on `character` with the weapon set `weapon_set` that count
+/// for it, by source (see [`source_stats`]).
+pub(crate) fn character_source_stats(
+    tables: &CodecTables,
+    character: &Character,
+    weapon_set: WeaponSet,
+) -> Vec<(ItemSource, Vec<ItemStat>)> {
+    let (_, counted) = character_counted(tables, character, weapon_set);
+    source_stats(tables, counted.into_iter())
+}
+
 /// The stats of the items that count for the mercenary of `character`, of type and level
 /// `mercenary`, by source (see [`source_stats`]).
 pub(crate) fn mercenary_source_stats(
