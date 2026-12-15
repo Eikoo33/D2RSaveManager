@@ -258,13 +258,23 @@ marker path {
 .raised {
   color: var(--blue);
 }
-/* niveau d'un arbre : petit cartouche opaque, cadré comme l'icône, pour qu'une flèche passe derrière lui */
+/* niveau d'un arbre (décision de l'utilisateur, 2026-12-15) : petit carré gris clair, opaque, le nombre centré en
+   sombre (bleu foncé quand les objets le montent, lisible sur le gris) ; peint par-dessus les flèches, qui passent
+   derrière lui */
 .skill .level {
-  padding: 0 4px;
-  line-height: 16px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--panel-2);
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: #c8c8c8;
+  color: #16130f;
+  font-size: 12px;
+  line-height: 1;
+}
+.skill .level.raised {
+  color: #1e3f9e;
 }
 /* composition centrée sous le niveau ; ancrée à gauche dans la première colonne, à droite dans la dernière, pour
    rester dans l'onglet (sa colonne défile, elle couperait ce qui en dépasse) */
