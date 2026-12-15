@@ -154,3 +154,47 @@ describe('détail d’une quête', () => {
     expect(normal.map((c) => c.text())).toEqual(['Normal', 'Terminée · Parchemin d’Anya à lire'])
   })
 })
+
+describe('légende des marques', () => {
+  /** entrées de la légende : classes et texte de la marque (décorative), puis son libellé */
+  const entries = (w: W) =>
+    w.findAll('.legend li').map((li) => {
+      const mark = li.get('[aria-hidden="true"]')
+      return [mark.classes(), mark.text(), text(li.text().replace(mark.text(), ''))]
+    })
+  /** panneaux encadrés de la colonne, dans l'ordre : leur classe propre */
+  const panels = (w: W) => w.findAll('.panel').map((p) => p.classes().find((c) => c !== 'panel'))
+
+  it('sous le résumé, dans son propre cadre titré, chaque marque dans la couleur des grilles', () => {
+    const w = details()
+    expect(panels(w)).toEqual(['rewards', 'unfinished', 'legend'])
+    expect(text(w.get('.legend h4.panel-title').text())).toBe('Legend')
+    expect(entries(w)).toEqual([
+      [['state', 'done'], '✔', 'Completed (waypoint: activated)'],
+      [['state', 'started'], '◐', 'Started'],
+      [['state', 'notStarted'], '○', 'Not started'],
+      [['reward'], '★', 'Reward to collect'],
+    ])
+    expect(w.findAll('.legend [role="img"]')).toHaveLength(0)
+  })
+
+  it('sous le détail d’une quête choisie aussi', () => {
+    expect(panels(details(ACTS, 'a1q3'))).toEqual(['quest-detail', 'legend'])
+  })
+
+  it('en français', () => {
+    store.status = { language: 'fr', muleRegex: '' } as Status
+    const w = details()
+    expect(text(w.get('.legend h4').text())).toBe('Légende')
+    expect(entries(w).map((e) => e[2])).toEqual([
+      'Terminée (point de passage : activé)',
+      'Commencée',
+      'Non commencée',
+      'Récompense à prendre',
+    ])
+  })
+
+  it('aucune légende sans quêtes lues', () => {
+    expect(details([]).find('.legend').exists()).toBe(false)
+  })
+})

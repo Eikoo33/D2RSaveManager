@@ -17,6 +17,14 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V']
 /** marque de chaque état non terminé ; ○ visible ici pour une quête pas commencée (case vide dans la grille) */
 const MARK: Record<Exclude<QuestStatus['state'], 'done'>, string> = { started: '◐', notStarted: '○' }
 
+/** légende des marques de la grille (✔, ◐, ★) et du résumé (○), dans leur couleur ; décoratives, le texte les dit */
+const LEGEND = [
+  { class: ['state', 'done'], mark: '✔', label: 'quests.legend.done' },
+  { class: ['state', 'started'], mark: MARK.started, label: 'quests.state.started' },
+  { class: ['state', 'notStarted'], mark: MARK.notStarted, label: 'quests.state.notStarted' },
+  { class: ['reward'], mark: '★', label: 'quests.reward.pending' },
+] as const
+
 /** quête choisie et son acte, aucune (le résumé) si elle n'est pas parmi les quêtes lues */
 const chosen = computed(() =>
   props.quests.flatMap((a) => a.quests.filter((q) => q.id === props.selectedId).map((q) => ({ act: a.act, q }))).at(0),
@@ -56,71 +64,84 @@ const unfinished = computed(() =>
 
 <template>
   <p v-if="!quests.length" class="none muted">{{ t('quests.none') }}</p>
-  <section v-else-if="chosen" class="quest-detail panel">
-    <button class="small back" @click="emit('back')">{{ t('quests.summary.back') }}</button>
-    <div class="quest-title">
-      <img class="quest-icon" :src="questIcon(chosen.q.id)" :alt="chosen.q.name" draggable="false" />
-      <div>
-        <h4>{{ chosen.q.name }}</h4>
-        <div class="act muted">{{ t('quests.act', { act: ROMAN[chosen.act - 1] }) }}</div>
+  <div v-else class="column">
+    <section v-if="chosen" class="quest-detail panel">
+      <button class="small back" @click="emit('back')">{{ t('quests.summary.back') }}</button>
+      <div class="quest-title">
+        <img class="quest-icon" :src="questIcon(chosen.q.id)" :alt="chosen.q.name" draggable="false" />
+        <div>
+          <h4>{{ chosen.q.name }}</h4>
+          <div class="act muted">{{ t('quests.act', { act: ROMAN[chosen.act - 1] }) }}</div>
+        </div>
       </div>
-    </div>
-    <p class="reward-of">{{ t(`quests.rewardOf.${chosen.q.id}` as Key) }}</p>
-    <table>
-      <tr v-for="(s, i) in chosen.q.difficulties" :key="i">
-        <th>{{ t(`stats.${DIFFICULTIES[i]}`) }}</th>
-        <td>{{ statusText(s) }}</td>
-      </tr>
-    </table>
-  </section>
-  <div v-else class="summary">
-    <section class="rewards panel">
-      <h4 class="panel-title">{{ t('quests.summary.rewards') }}</h4>
-      <div v-for="g in rewards" :key="g.d" class="difficulty">
-        <h5>{{ t(`stats.${g.d}`) }}</h5>
-        <ul>
-          <li v-for="l in g.lines" :key="l.id">
-            <span class="reward">★</span>{{ ' ' }}<span class="name">{{ l.name }}</span>{{ ' ' }}
-            <span class="what muted">{{ t(`quests.reward.${l.reward}`) }}</span>
-          </li>
-        </ul>
-      </div>
-      <p v-if="!rewards.length" class="all-done muted">{{ t('quests.summary.noReward') }}</p>
+      <p class="reward-of">{{ t(`quests.rewardOf.${chosen.q.id}` as Key) }}</p>
+      <table>
+        <tr v-for="(s, i) in chosen.q.difficulties" :key="i">
+          <th>{{ t(`stats.${DIFFICULTIES[i]}`) }}</th>
+          <td>{{ statusText(s) }}</td>
+        </tr>
+      </table>
     </section>
-    <section class="unfinished panel">
-      <h4 class="panel-title">{{ t('quests.summary.unfinished') }}</h4>
-      <div v-for="g in unfinished" :key="g.d" class="difficulty">
-        <h5>{{ t(`stats.${g.d}`) }}</h5>
-        <ul>
-          <li v-if="g.untouched" class="untouched muted">
-            {{ t('quests.summary.untouched', { count: g.lines.length }) }}
-          </li>
-          <template v-else>
+    <div v-else class="summary">
+      <section class="rewards panel">
+        <h4 class="panel-title">{{ t('quests.summary.rewards') }}</h4>
+        <div v-for="g in rewards" :key="g.d" class="difficulty">
+          <h5>{{ t(`stats.${g.d}`) }}</h5>
+          <ul>
             <li v-for="l in g.lines" :key="l.id">
-              <span
-                :class="['state', l.state]"
-                role="img"
-                :title="t(`quests.state.${l.state}`)"
-                :aria-label="t(`quests.state.${l.state}`)"
-                >{{ MARK[l.state] }}</span
-              >{{ ' ' }}<span class="name">{{ l.name }}</span>
+              <span class="reward">★</span>{{ ' ' }}<span class="name">{{ l.name }}</span>{{ ' ' }}
+              <span class="what muted">{{ t(`quests.reward.${l.reward}`) }}</span>
             </li>
-          </template>
-        </ul>
-      </div>
-      <p v-if="!unfinished.length" class="all-done muted">{{ t('quests.summary.allDone') }}</p>
+          </ul>
+        </div>
+        <p v-if="!rewards.length" class="all-done muted">{{ t('quests.summary.noReward') }}</p>
+      </section>
+      <section class="unfinished panel">
+        <h4 class="panel-title">{{ t('quests.summary.unfinished') }}</h4>
+        <div v-for="g in unfinished" :key="g.d" class="difficulty">
+          <h5>{{ t(`stats.${g.d}`) }}</h5>
+          <ul>
+            <li v-if="g.untouched" class="untouched muted">
+              {{ t('quests.summary.untouched', { count: g.lines.length }) }}
+            </li>
+            <template v-else>
+              <li v-for="l in g.lines" :key="l.id">
+                <span
+                  :class="['state', l.state]"
+                  role="img"
+                  :title="t(`quests.state.${l.state}`)"
+                  :aria-label="t(`quests.state.${l.state}`)"
+                  >{{ MARK[l.state] }}</span
+                >{{ ' ' }}<span class="name">{{ l.name }}</span>
+              </li>
+            </template>
+          </ul>
+        </div>
+        <p v-if="!unfinished.length" class="all-done muted">{{ t('quests.summary.allDone') }}</p>
+      </section>
+    </div>
+    <section class="legend panel">
+      <h4 class="panel-title">{{ t('quests.legend') }}</h4>
+      <ul>
+        <li v-for="e in LEGEND" :key="e.label">
+          <span :class="e.class" aria-hidden="true">{{ e.mark }}</span>{{ ' '
+          }}<span class="muted">{{ t(e.label) }}</span>
+        </li>
+      </ul>
     </section>
   </div>
 </template>
 
 <style scoped>
-/* résumé : deux panneaux encadrés l'un sous l'autre ; chaque difficulté sous un petit titre or, comme les actes de la
-   grille */
+/* colonne : le résumé ou le détail, puis la légende dans son propre cadre */
+.column,
 .summary {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+/* résumé : deux panneaux encadrés l'un sous l'autre ; chaque difficulté sous un petit titre or, comme les actes de la
+   grille */
 h5 {
   margin: 6px 0 2px;
   font-family: Georgia, serif;
@@ -151,6 +172,14 @@ li {
   width: 12px;
   color: var(--muted);
   cursor: help;
+}
+/* légende : mêmes marques et couleurs que la grille (terminée au texte, commencée et ○ discrètes, ★ jaune), libellés
+   discrets, sans curseur d'aide */
+.legend .state {
+  cursor: default;
+}
+.legend .state.done {
+  color: var(--text);
 }
 .all-done,
 .none {
