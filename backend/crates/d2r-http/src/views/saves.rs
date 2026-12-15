@@ -4,6 +4,7 @@
 
 use d2r_app::error_messages::save_error_message;
 use d2r_app::models::items::ItemRecord;
+use d2r_app::models::quests::QuestAct;
 use d2r_app::models::saves::{
     CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
     OccupiedCells, StashInfo,
@@ -116,6 +117,8 @@ pub(super) struct CharacterDetailView<'a> {
     pub mercenary_stats: Option<&'a MercenaryStats>,
     /// Its mercenary, if known.
     pub mercenary: Option<&'a MercenaryInfo>,
+    /// Its quests and waypoints by act, empty if its save could not be read.
+    pub quests: &'a [QuestAct],
 }
 
 impl<'a> CharacterDetailView<'a> {
@@ -131,6 +134,7 @@ impl<'a> CharacterDetailView<'a> {
             stats: &detail.stats,
             mercenary_stats: detail.mercenary_stats.as_ref(),
             mercenary: detail.mercenary.as_ref(),
+            quests: &detail.quests,
         }
     }
 }
@@ -214,6 +218,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use d2r_app::models::quests::QuestAct;
     use d2r_app::models::saves::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
         OccupiedCells, StashInfo,
@@ -355,18 +360,20 @@ mod tests {
                 level_experience: 109_124_600,
                 next_level_experience: None,
             }),
+            quests: QuestAct::all(&[[0; 27]; 3], &[[false; 39]; 3], Language::En),
         };
         let character = CharacterView::of(&detail.character, Language::En);
         assert_eq!(
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{}}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{}}}"#,
                 serde_json::to_string(&character).expect("serializable"),
                 serde_json::to_string(&detail.hidden_items).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),
                 serde_json::to_string(&detail.mercenary_stats).expect("serializable"),
-                serde_json::to_string(&detail.mercenary).expect("serializable")
+                serde_json::to_string(&detail.mercenary).expect("serializable"),
+                serde_json::to_string(&detail.quests).expect("serializable")
             )
         );
         assert!(

@@ -233,6 +233,7 @@ mod tests {
             stats: CharacterStats::default(),
             mercenary_stats: None,
             mercenary: None,
+            quests: Vec::new(),
         };
         let expected = text(&CharacterDetailView::of(&detail, Language::Fr));
         let body = CharacterDetailBody {

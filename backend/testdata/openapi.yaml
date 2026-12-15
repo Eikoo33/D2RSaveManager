@@ -1195,7 +1195,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary]
+      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -1229,6 +1229,10 @@ components:
           oneOf:
             - $ref: '#/components/schemas/MercenaryInfo'
             - type: 'null'
+        quests:
+          description: 'its quests and waypoints, the five acts in order (1 to 5), names in the interface language; empty when its save could not be read (RG-QUE-01)'
+          type: array
+          items: { $ref: '#/components/schemas/QuestAct' }
     CharacterExperience:
       description: 'the experience of a character and the experience that reaches its level and its next level (experience.txt, the same for every class)'
       type: object
@@ -1471,6 +1475,54 @@ components:
           format: int32
           minimum: 1
         value: { type: integer, format: int64, description: 'the part, never 0' }
+    QuestAct:
+      description: 'the quests and waypoints of an act of a character, in the three difficulties'
+      type: object
+      additionalProperties: false
+      required: [act, quests, waypoints]
+      properties:
+        act: { type: integer, format: int32, minimum: 1, maximum: 5 }
+        quests:
+          description: 'its quests, in save order (six, three in act 4)'
+          type: array
+          items: { $ref: '#/components/schemas/QuestLine' }
+        waypoints:
+          description: 'its waypoints, in the bit order of the save (nine, three in act 4)'
+          type: array
+          items: { $ref: '#/components/schemas/WaypointLine' }
+    QuestLine:
+      description: 'a quest of a character, in the three difficulties'
+      type: object
+      additionalProperties: false
+      required: [id, name, difficulties]
+      properties:
+        id: { type: string, pattern: '^a[1-5]q[1-6]$', description: 'stable key a<act>q<number> (a1q1 ... a5q6, save order)' }
+        name: { type: string, description: 'its title in the interface language (quests.json, key qstsa<act>q<number>)' }
+        difficulties:
+          description: 'its state in Normal, Nightmare and Hell: exactly three'
+          type: array
+          minItems: 3
+          items: { $ref: '#/components/schemas/QuestStatus' }
+    QuestStatus:
+      description: 'state of a quest in a difficulty and its reward not collected yet (RG-QUE-01)'
+      type: object
+      additionalProperties: false
+      required: [state, reward]
+      properties:
+        state: { type: string, enum: [done, started, notStarted], description: 'done: completed or requirements met; started: any other bit set; notStarted: nothing saved' }
+        reward: { type: [string, 'null'], enum: [pending, imbue, socket, personalize, scroll, null], description: "reward not collected yet: imbue (Charsi, Tools of the Trade), socket (Larzuk, Siege on Harrogath), personalize (Anya's personalization, Betrayal of Harrogath), scroll (Anya's scroll of resistance not read, Prison of Ice), pending (another quest whose requirements are met); null if none" }
+    WaypointLine:
+      description: 'a waypoint of a character, in the three difficulties'
+      type: object
+      additionalProperties: false
+      required: [name, active]
+      properties:
+        name: { type: string, description: 'name of its area in the interface language (levels.json)' }
+        active:
+          description: 'active in Normal, Nightmare and Hell: exactly three'
+          type: array
+          minItems: 3
+          items: { type: boolean }
     CarryConflict:
       description: items of the inventory of a character that share a carry1 group of the game (Gheed's Fortune, Annihilus, Hellfire Torch, sunder charms)
       type: object

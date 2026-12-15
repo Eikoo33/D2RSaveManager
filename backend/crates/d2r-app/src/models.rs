@@ -5,6 +5,7 @@ pub mod buffer;
 pub mod export;
 pub mod item_move;
 pub mod items;
+pub mod quests;
 pub mod saves;
 pub mod sets_and_uniques;
 pub mod statistics;
