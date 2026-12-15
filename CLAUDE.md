@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Instructions for Claude Code in this repository. A summary of the project for humans is in [README.md](README.md), the user guide in [doc/functional/user-guide.md](doc/functional/user-guide.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `functional/`, `technical/`, `development/`, `installation/` or `versions/`, and indexed by [llm.md](llm.md); `doc/archive/` holds archived documents (the migration plan and its requirements → tests mapping), no longer maintained nor referenced: never update them. Keeping them up to date is a mandatory rule (see below).
+Instructions for Claude Code in this repository. A summary of the project for humans is in [README.md](README.md), the user guide in [doc/functional/user-guide.md](doc/functional/user-guide.md). Technical documentation is in [doc/](doc/), one file per topic, sorted by nature into `functional/`, `technical/`, `development/`, `installation/`, `procedures/` or `versions/`, and indexed by [llm.md](llm.md); `doc/archive/` holds archived documents (the migration plan and its requirements → tests mapping), no longer maintained nor referenced: never update them. Keeping them up to date is a mandatory rule (see below).
 
 ## Project
 
@@ -67,6 +67,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
     - `windows-installer.md` for the executables, the launch at logon and the installer;
     - `testing.md` for every task that creates, modifies or deletes tests, once the task is finished and validated by the runner (never an "in progress" state): "Current state" table (tests, files removed from the ledgers, simplifications), resolution order, testing conventions;
     - `functional-specification.md` for user-visible behaviour that is added, modified or removed (`EF-` / `RG-` / `ENF-` requirement to create or fix, without renumbering the others). Other documents cite these identifiers in parentheses (`RG-ARC-02`) next to the passage that details them: keep these references correct;
+    - `doc/procedures/<procedure>.md`: one file per **manual procedure** (user decision, 2026-12-15: e.g. `game-data-update.md`, what to do by hand after a D2R patch); a new manual procedure gets its own file there, indexed in `llm.md`, and the document of its topic only links to it;
     - `roadmap.md`: tick a delivered item, add those the user keeps;
     - `doc/functional/roadmap/<feature>.md`: one file per feature in progress (decisions, increments and their state), updated after each validated increment; when the feature is finished and merged into `main`, its rules move to the documents of their category and the file moves to `doc/functional/roadmap/archive/` (`git mv`, with a note at its top giving the date and the merge commit, relative links fixed; user rule, 2026-12-11). An archived file is no longer maintained: never update it;
   - `llm.md` when a file of `doc/` is added, renamed or changes topic;
@@ -86,7 +87,7 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
      - delivered items of `doc/functional/roadmap.md` ticked, then removed;
   2. only finished tasks (final green confirmed by the runner) go into the release. Work in progress stays out and is reported to the user;
   3. version bumped everywhere: `version` of `[workspace.package]` in `backend/Cargo.toml` (`0.17` ↔ `0.17.0`; the tag must match it), `frontend/package.json` and `package-lock.json`, `info.version` of `doc/technical/openapi.yaml` (and of its copy `backend/testdata/openapi.yaml`, identical: check with `cmp`), and the version of the installer;
-  4. full check entrusted to the runners (`cargo xtask verify --without-mutants` for now: the full mutation run is disabled for releases, user decision of 2026-12-10; then `npm run test:coverage` and `npm run build`). Their green report is mandatory: never run these tests yourself;
+  4. full check entrusted to the runners (`cargo xtask verify --without-mutants` for now: the full mutation run is disabled for releases until further notice, user decisions of 2026-12-10 and 2026-12-15; then `npm run test:coverage` and `npm run build`). Their green report is mandatory: never run these tests yourself;
   5. on `main`: commit `release: D2R Save Manager vX.Y`, tag `X.Y`, push of `main` and of the tag. Pushing a tag publishes the release: only do it on an explicit request;
   6. follow the `release.yml` workflow with `gh`;
   7. once the push is done, the next beta version (user rule, 2026-12-13): `X.(Y+1).0-beta` everywhere the version goes (step 3; README title, history, release notes and PDF unchanged), or `(X+1).0.0-beta` if the release request asked to move to the next major version afterwards; runners green, commit `update: version X.(Y+1)-beta` on `main` (pushed only on request); then report with the release link, the beta version and the documents modified.
