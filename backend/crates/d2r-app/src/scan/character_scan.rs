@@ -641,7 +641,7 @@ mod tests {
                 .map(|page| tree_name(strings, 7, page, Language::En))
                 .collect::<Vec<_>>()
         );
-        // Ring of Fire, 20 points
+        // Ring of Fire, 20 points, a fire skill raised by Magefist
         let ring_of_fire = skills
             .trees
             .iter()
@@ -665,7 +665,7 @@ mod tests {
             (
                 SkillsAndClasses::game().skill_name(strings, 394, Language::En),
                 20,
-                [28, 25],
+                [29, 26],
                 &vec![
                     SourceLine {
                         kind: SourceKind::Base,
@@ -677,6 +677,7 @@ mod tests {
                     item("Harlequin Crest", 2),
                     item("Mara's Kaleidoscope", 2),
                     item("Arachnid Mesh", 1),
+                    item("Magefist", 1),
                 ]
             )
         );
@@ -695,6 +696,12 @@ mod tests {
             bonus(SkillBonusKind::AllSkills, 2, None, "Mara's Kaleidoscope"),
             bonus(SkillBonusKind::AllSkills, 1, None, "Arachnid Mesh"),
         ];
+        let fire_skills = bonus(
+            SkillBonusKind::ElementSkills,
+            1,
+            Some("to Fire Skills"),
+            "Magefist",
+        );
         // the weapon of the set I, Measured Wrath, names its skills in the item language
         let wrath = "Measured Wrath";
         assert_eq!(
@@ -704,13 +711,14 @@ mod tests {
                     all_skills.to_vec(),
                     vec![
                         bonus(SkillBonusKind::ClassSkills, 1, None, wrath),
+                        fire_skills.clone(),
                         bonus(SkillBonusKind::Skill, 2, Some("Flame Wave"), wrath),
                         bonus(SkillBonusKind::Skill, 2, Some("Ring of Fire"), wrath),
                         bonus(SkillBonusKind::Skill, 1, Some("Summon Tainted"), wrath),
                     ],
                 ]
                 .concat(),
-                all_skills.to_vec(),
+                [all_skills.to_vec(), vec![fire_skills]].concat(),
             ]
         );
     }

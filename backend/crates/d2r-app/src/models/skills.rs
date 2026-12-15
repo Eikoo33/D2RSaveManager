@@ -6,7 +6,7 @@ use std::cmp::Reverse;
 use std::collections::BTreeSet;
 
 use d2r_core::language::Language;
-use d2r_core::skills_and_classes::{SkillsAndClasses, tree_name};
+use d2r_core::skills_and_classes::{SkillsAndClasses, element_skills_name, tree_name};
 use d2r_core::statistics::skills::{
     CharacterSkill, CharacterSkills, SkillBonus as CoreBonus, SkillBonusKind as CoreKind,
 };
@@ -41,6 +41,8 @@ pub enum SkillBonusKind {
     ClassSkills,
     /// The skills of a tree of its class (`item_addskill_tab`).
     Tree,
+    /// The skills of an element, of any class (`item_elemskill`).
+    ElementSkills,
     /// A skill of its class (`item_singleskill`).
     Skill,
     /// A skill of any class (`item_nonclassskill`).
@@ -56,8 +58,9 @@ pub struct SkillBonus {
     pub kind: SkillBonusKind,
     /// The levels it adds.
     pub value: i64,
-    /// The name of the tree (`tree`) or of the skill (`skill`, `otherSkill`), in the item
-    /// language; null otherwise.
+    /// The name of the tree (`tree`) or of the skill (`skill`, `otherSkill`), or the text of
+    /// the game for the skills of an element without its value (`elementSkills`: "to Fire
+    /// Skills"), in the item language; null otherwise.
     pub target: Option<String>,
     /// The kind of its source: `item`, `ownSetBonus` or `setBonus`.
     pub source: SourceKind,
@@ -214,6 +217,10 @@ impl SkillNames<'_> {
                     CoreKind::Tree { page } => (
                         SkillBonusKind::Tree,
                         Some(tree_name(self.strings, class_id, page, self.language)),
+                    ),
+                    CoreKind::ElementSkills { .. } => (
+                        SkillBonusKind::ElementSkills,
+                        Some(element_skills_name(self.strings, self.language)),
                     ),
                     CoreKind::Skill { skill_id } => {
                         (SkillBonusKind::Skill, Some(self.skill(skill_id)))
@@ -708,6 +715,36 @@ mod tests {
                 ],
                 vec![named(SkillBonusKind::AllSkills, 3, None, item(6))],
             ]
+        );
+    }
+
+    #[test]
+    fn an_element_bonus_is_named_by_the_text_the_game_gives_it_without_its_value() {
+        let bonuses = |language| {
+            let mut first = barbarian(None, Vec::new());
+            first.bonuses = vec![core_bonus(
+                CoreKind::ElementSkills { element: 1 },
+                1,
+                Source::Item { index: 6 },
+            )];
+            trees_of(4, [first, barbarian(None, Vec::new())], language).bonuses[0]
+                .iter()
+                .map(|bonus| (bonus.kind, bonus.target.clone()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            bonuses(Language::En),
+            [(
+                SkillBonusKind::ElementSkills,
+                Some("to Fire Skills".to_owned())
+            )]
+        );
+        assert_eq!(
+            bonuses(Language::Fr),
+            [(
+                SkillBonusKind::ElementSkills,
+                Some("aux compétences de Feu".to_owned())
+            )]
         );
     }
 }

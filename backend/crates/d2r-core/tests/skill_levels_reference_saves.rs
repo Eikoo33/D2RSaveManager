@@ -7,7 +7,7 @@ use std::path::Path;
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::skills_and_classes::SkillsAndClasses;
-use d2r_core::statistics::skills::{CharacterSkills, character_skills};
+use d2r_core::statistics::skills::{CharacterSkills, SkillBonus, SkillBonusKind, character_skills};
 use d2r_core::statistics::{Contribution, Source};
 use d2r_save::character::{Character, read_d2s};
 
@@ -55,14 +55,14 @@ fn detail(lines: &[(Source, i64)]) -> Vec<Contribution> {
 }
 
 /// Eikar, Warlock: Harlequin Crest (item 13, helm) and Mara's Kaleidoscope (19, amulet),
-/// +2 to all skills each, Arachnid Mesh (27, belt) +1, and, in the left hand of the weapon
-/// set I, Measured Wrath (37): +1 to Warlock skills, +2 to Ring of Fire and Flame Wave, +1 to
-/// Summon Tainted.
+/// +2 to all skills each, Arachnid Mesh (27, belt) +1, Magefist (9, gloves) +1 to Fire Skills
+/// (Ring of Fire is a fire skill), and, in the left hand of the weapon set I, Measured Wrath
+/// (37): +1 to Warlock skills, +2 to Ring of Fire and Flame Wave, +1 to Summon Tainted.
 #[test]
 fn skill_levels_of_the_reference_warlock() {
     let eikar = read("Eikar.d2s");
     let first = skills(&eikar, WeaponSet::First);
-    let worn = [(13, 2), (19, 2), (37, 3), (27, 1)];
+    let worn = [(13, 2), (19, 2), (37, 3), (27, 1), (9, 1)];
     let ring_of_fire = |worn: &[(usize, i64)]| {
         let lines: Vec<(Source, i64)> = std::iter::once((Source::Base, 20))
             .chain(
@@ -73,15 +73,15 @@ fn skill_levels_of_the_reference_warlock() {
         detail(&lines)
     };
     // Ring of Fire, 20 points
-    assert_eq!(level(&first, 394), (20, 28, ring_of_fire(&worn)));
-    // Summon Goatman, 1 point: no bonus of its own
+    assert_eq!(level(&first, 394), (20, 29, ring_of_fire(&worn)));
+    // Summon Goatman, 1 point, of no element: no bonus of its own
     assert_eq!(level(&first, 373).1, 7);
     // Abyss, no point, no item naming it: the +all skills and +Warlock skills do not count
     assert_eq!(level(&first, 402), (0, 0, vec![]));
     // the weapon set II has no Measured Wrath
     let second = skills(&eikar, WeaponSet::Second);
-    let without_wrath = [(13, 2), (19, 2), (27, 1)];
-    assert_eq!(level(&second, 394), (20, 25, ring_of_fire(&without_wrath)));
+    let without_wrath = [(13, 2), (19, 2), (27, 1), (9, 1)];
+    assert_eq!(level(&second, 394), (20, 26, ring_of_fire(&without_wrath)));
     assert_eq!(first.items, vec![]);
 }
 
@@ -121,43 +121,87 @@ fn skill_levels_of_the_reference_amazon() {
 }
 
 /// Ilda, Sorceress: Tal Rasha's Adjudication (item 4, amulet) +2 to Sorceress skills, Spirit
-/// (42, left hand) +2 to all skills, and, in the right hand of the weapon set I, Tal Rasha's
-/// Lidless Eye (41): +1 to Lightning Mastery, +2 to Fire Mastery and Cold Mastery, and, with
-/// another piece of its set worn, +1 to Sorceress skills.
+/// (42, left hand) +2 to all skills, Magefist (6, gloves) +1 to Fire Skills (the skills of
+/// the fire element, `EType` of `skills.txt`), and, in the right hand of the weapon set I, Tal
+/// Rasha's Lidless Eye (41): +1 to Lightning Mastery, +2 to Fire Mastery and Cold Mastery,
+/// and, with another piece of its set worn, +1 to Sorceress skills. She wears the five pieces
+/// of Tal Rasha's Wrappings: the full set gives +3 to Sorceress skills. The levels the game
+/// shows: Warmth 10, Fire Mastery 11.
 #[test]
 fn skill_levels_of_the_reference_sorceress() {
     let ilda = read("Ilda.d2s");
     let first = skills(&ilda, WeaponSet::First);
-    // Lightning Mastery, 20 points
+    let full_set = || Source::SetBonus {
+        set_key: "Tal Rasha's Wrappings".to_owned(),
+        pieces: 5,
+    };
+    // Lightning Mastery, 20 points, of no element
     assert_eq!(
         level(&first, 63),
         (
             20,
-            26,
+            29,
             detail(&[
                 (Source::Base, 20),
                 (Source::Item { index: 4 }, 2),
                 (Source::Item { index: 41 }, 1),
                 (Source::OwnSetBonus { index: 41 }, 1),
                 (Source::Item { index: 42 }, 2),
+                (full_set(), 3),
             ])
         )
     );
     // Fire Mastery and Cold Mastery, no point: named by the +2 of the Lidless Eye, so raised
-    // by the other skill bonuses too
-    let mastery = (
-        0,
-        7,
-        detail(&[
+    // by the other skill bonuses too; Fire Mastery, of the fire element, by Magefist
+    let mastery = |magefist: &[(Source, i64)]| {
+        let lines: Vec<(Source, i64)> = [
             (Source::Item { index: 4 }, 2),
             (Source::Item { index: 41 }, 2),
             (Source::OwnSetBonus { index: 41 }, 1),
             (Source::Item { index: 42 }, 2),
-        ]),
+        ]
+        .into_iter()
+        .chain(magefist.iter().cloned())
+        .chain([(full_set(), 3)])
+        .collect();
+        detail(&lines)
+    };
+    assert_eq!(
+        level(&first, 61),
+        (0, 11, mastery(&[(Source::Item { index: 6 }, 1)]))
     );
-    assert_eq!(level(&first, 61), mastery);
-    assert_eq!(level(&first, 65), mastery);
-    // the weapon set II has neither the Lidless Eye nor Spirit
+    assert_eq!(level(&first, 65), (0, 10, mastery(&[])));
+    // Warmth, 1 point, of the fire element
+    assert_eq!(
+        level(&first, 37),
+        (
+            1,
+            10,
+            detail(&[
+                (Source::Base, 1),
+                (Source::Item { index: 4 }, 2),
+                (Source::OwnSetBonus { index: 41 }, 1),
+                (Source::Item { index: 42 }, 2),
+                (Source::Item { index: 6 }, 1),
+                (full_set(), 3),
+            ])
+        )
+    );
+    // Nova, 16 points, of the lightning element
+    assert_eq!(level(&first, 48).1, 24);
+    // the full set and Magefist in the bonuses
+    assert!(first.bonuses.contains(&SkillBonus {
+        kind: SkillBonusKind::ClassSkills,
+        value: 3,
+        source: full_set(),
+    }));
+    assert!(first.bonuses.contains(&SkillBonus {
+        kind: SkillBonusKind::ElementSkills { element: 1 },
+        value: 1,
+        source: Source::Item { index: 6 },
+    }));
+    // the weapon set II has neither the Lidless Eye nor Spirit: four pieces of the set, no
+    // full set bonus
     assert_eq!(
         level(&skills(&ilda, WeaponSet::Second), 63),
         (

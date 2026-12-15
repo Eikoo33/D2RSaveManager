@@ -110,13 +110,16 @@ SkillTrees      { trees: SkillTree[3], itemSkills: ItemSkillLine[], bonuses: [Sk
                   // level above 0 with weapon set I or II, sorted by id;
                   // bonuses: the skill bonuses of the active items with weapon set I, then II (the summary of the
                   // Skills tab), sorted by kind (enum order), value descending, source name, then target
-SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'skill' | 'otherSkill', value: number,
+SkillBonus      { kind: 'allSkills' | 'classSkills' | 'tree' | 'elementSkills' | 'skill' | 'otherSkill', value: number,
                   target: string | null, source: 'item' | 'ownSetBonus' | 'setBonus', name: string,
                   itemId: string | null, pieces: number | null }
                   // kind: item_allskills, item_addclassskills of its class, item_addskill_tab of its class,
-                  // item_singleskill of a skill of its class, item_nonclassskill (rules in business-rules.md);
+                  // item_elemskill (Magefist's +1 to Fire Skills), item_singleskill of a skill of its class,
+                  // item_nonclassskill (rules in business-rules.md);
                   // value: the levels it adds, the stats of a same source and kind summed, never 0; target: the
-                  // tree (tree) or skill (skill, otherSkill) name in the item language, null otherwise;
+                  // tree (tree) or skill (skill, otherSkill) name in the item language, for elementSkills the
+                  // text of the game without its value ("to Fire Skills", « aux compétences de Feu »), null
+                  // otherwise;
                   // source, name, itemId, pieces: its source as in SourceLine (kind, item or set name in the
                   // item language, ItemRecord.id of the item, null for a whole set, active pieces of a whole set)
 SkillTree       { name: string, skills: SkillCell[] }

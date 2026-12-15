@@ -20,6 +20,14 @@ static GAME_TABLES: LazyLock<SkillsAndClasses> = LazyLock::new(|| {
 /// Codes of the classes (`charclass`), in the order of their identifiers.
 pub(crate) const CLASS_CODES: [&str; 8] = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"];
 
+/// Codes of the elements (`Code` of `elemtypes.txt`, which the tables shipped do not hold),
+/// in the order of its rows: the `EType` of a skill, the element of `item_elemskill` by its
+/// row (`fireskill`: 1).
+const ELEMENT_CODES: [&str; 13] = [
+    "none", "fire", "ltng", "mag", "cold", "pois", "life", "mana", "stam", "stun", "rand", "burn",
+    "frze",
+];
+
 /// Keys of the class names in the strings of the game, by class identifier.
 const CLASS_KEYS: [&str; 8] = [
     "Amazon",
@@ -63,6 +71,20 @@ pub fn tree_name(strings: &StringTable, class_id: u8, page: u8, language: Langua
         .to_owned()
 }
 
+/// Key of the text of `item_elemskill` (`descstrpos` of `itemstatcost.txt`), "%+d to Fire
+/// Skills": the game gives it whatever the element.
+const ELEMENT_SKILLS_KEY: &str = "ModStr3i";
+
+/// What a bonus to the skills of an element raises, as the game words it without its value
+/// ("to Fire Skills", "aux compétences de Feu"), in `language`.
+pub fn element_skills_name(strings: &StringTable, language: Language) -> String {
+    strings
+        .get(ELEMENT_SKILLS_KEY, language)
+        .replace("%+d", "")
+        .trim()
+        .to_owned()
+}
+
 /// A skill of `skills.txt`.
 #[derive(Debug, PartialEq)]
 pub struct SkillDef {
@@ -75,6 +97,9 @@ pub struct SkillDef {
     pub class_id: i32,
     /// Level required to learn the skill (`reqlevel`, 0 if empty).
     pub level_req: i32,
+    /// Its element: the row of its `EType` in `elemtypes.txt` (see [`ELEMENT_CODES`]), 0 (no
+    /// element) if empty or unknown.
+    pub element: i32,
 }
 
 /// A skill in the skill tree of its class.
@@ -243,6 +268,10 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
             name_key: name_key.to_owned(),
             class_id,
             level_req,
+            element: (0..)
+                .zip(ELEMENT_CODES)
+                .find(|&(_, code)| code == table.get(row, "EType"))
+                .map_or(0, |(index, _)| index),
         };
         definitions.insert(id, skill);
         cells.insert(id, cell);
@@ -283,7 +312,10 @@ fn parse_classes(charstats: &str) -> Vec<ClassDef> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ClassDef, SkillDef, SkillTreeCell, SkillsAndClasses, class_name, tree_name};
+    use super::{
+        ClassDef, SkillDef, SkillTreeCell, SkillsAndClasses, class_name, element_skills_name,
+        tree_name,
+    };
     use crate::language::Language::{En, Fr};
     use crate::string_table::StringTable;
 
@@ -375,8 +407,40 @@ mod tests {
                 name_key: "skillname54".to_owned(),
                 class_id: 1,
                 level_req: 18,
+                element: 0,
             })
         );
+    }
+
+    #[test]
+    fn the_element_of_a_skill_is_the_row_of_its_etype_in_elemtypes() {
+        let tables = skills(
+            "skill\t*Id\tcharclass\tEType\n\
+             Teleport\t54\tsor\t\n\
+             Fire Bolt\t36\tsor\tfire\n\
+             Ice Bolt\t39\tsor\tcold\n\
+             Odd\t1\t\tunknown\n",
+            "",
+        );
+        let element = |id| tables.skill(id).map(|skill| skill.element);
+        assert_eq!(element(54), Some(0));
+        assert_eq!(element(36), Some(1));
+        assert_eq!(element(39), Some(4));
+        assert_eq!(element(1), Some(0));
+        // the game: Warmth and Fire Mastery are fire skills, Cold Mastery has no element
+        let game = SkillsAndClasses::game();
+        let element = |id| game.skill(id).map(|skill| skill.element);
+        assert_eq!(
+            [37, 61, 65, 38, 73, 230].map(element),
+            [Some(1), Some(1), Some(0), Some(2), Some(5), Some(4)]
+        );
+    }
+
+    #[test]
+    fn a_bonus_to_the_skills_of_an_element_is_worded_as_the_game_words_it_without_its_value() {
+        let strings = StringTable::game();
+        assert_eq!(element_skills_name(strings, En), "to Fire Skills");
+        assert_eq!(element_skills_name(strings, Fr), "aux compétences de Feu");
     }
 
     #[test]
@@ -457,6 +521,7 @@ mod tests {
                 name_key: "skillnameB".to_owned(),
                 class_id: 1,
                 level_req: 0,
+                element: 0,
             })
         );
         assert_eq!(

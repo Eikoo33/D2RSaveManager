@@ -1512,12 +1512,12 @@ components:
       required: [kind, value, target, source, name, itemId, pieces]
       properties:
         kind:
-          description: 'allSkills: +N to all skills (item_allskills); classSkills: +N to the skills of its class (item_addclassskills of its class); tree: +N to a tree of its class (item_addskill_tab); skill: +N to a skill of its class (item_singleskill); otherSkill: +N to a skill of any class (item_nonclassskill, oskill)'
+          description: 'allSkills: +N to all skills (item_allskills); classSkills: +N to the skills of its class (item_addclassskills of its class); tree: +N to a tree of its class (item_addskill_tab); elementSkills: +N to the skills of an element, of any class (item_elemskill, Magefist''s +N to Fire Skills); skill: +N to a skill of its class (item_singleskill); otherSkill: +N to a skill of any class (item_nonclassskill, oskill)'
           type: string
-          enum: [allSkills, classSkills, tree, skill, otherSkill]
+          enum: [allSkills, classSkills, tree, elementSkills, skill, otherSkill]
         value: { type: integer, format: int64, description: 'the levels it adds, never 0' }
         target:
-          description: 'name of the tree (tree) or of the skill (skill, otherSkill) in the item language, ? if unknown; null otherwise'
+          description: 'name of the tree (tree) or of the skill (skill, otherSkill) in the item language, ? if unknown; for elementSkills, the text the game gives the bonus without its value (to Fire Skills, aux compétences de Feu); null otherwise'
           type: [string, 'null']
         source:
           description: 'the kind of its source, as SourceLine.kind'
