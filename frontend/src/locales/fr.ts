@@ -363,6 +363,8 @@ const messages: Record<Key, string> = {
   'quests.reward.personalize': 'Personnalisation d’Anya disponible',
   'quests.waypoint.active': 'Activé',
   'quests.waypoint.inactive': 'Non activé',
+  'quests.legend': 'Légende',
+  'quests.legend.done': 'Terminée (point de passage : activé)',
   'quests.summary.rewards': 'Récompenses à prendre',
   'quests.summary.noReward': 'Toutes les récompenses ont été prises',
   'quests.summary.unfinished': 'Quêtes non terminées',

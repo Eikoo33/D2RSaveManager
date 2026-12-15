@@ -366,6 +366,8 @@ const messages = {
   'quests.reward.personalize': 'Anya’s personalization available',
   'quests.waypoint.active': 'Activated',
   'quests.waypoint.inactive': 'Not activated',
+  'quests.legend': 'Legend',
+  'quests.legend.done': 'Completed (waypoint: activated)',
   'quests.summary.rewards': 'Rewards to collect',
   'quests.summary.noReward': 'All rewards have been collected',
   'quests.summary.unfinished': 'Unfinished quests',
