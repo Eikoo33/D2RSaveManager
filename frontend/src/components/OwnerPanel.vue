@@ -10,6 +10,7 @@ import {
   type StashInfo,
 } from '../api'
 import { t } from '../i18n'
+import { ownerLabel } from '../ownerLabel'
 import { prunePicks, togglePick } from '../selection'
 import { isMule, store } from '../store'
 import CarryConflicts from './CarryConflicts.vue'
@@ -57,9 +58,6 @@ interface Reading {
 
 const character = computed(() => props.characters.find((c) => c.id === owner.value))
 const stash = computed(() => props.stashes.find((s) => s.id === owner.value))
-
-const ownerLabel = (o: { name: string; folder: string; archived: boolean }) =>
-  o.archived ? t('itemMove.archivedOwner', { name: o.name, folder: o.folder }) : o.name
 
 /**
  * listes de propriétaires, côte à côte : personnages actifs, mules, coffres partagés, chacune avec son invite. Une

@@ -169,7 +169,7 @@ frontend/src/
   itemIcons.ts      real images by item code: runes, gems, materials (assets/items), charms, rings, amulets and
                     jewels by image variant or by unique (assets/charms, assets/jewelry + index.json), own image
                     of uniques and set pieces (assets/uniques + index.json), base items (assets/bases + index.json)
-  itemTypeIcons.ts  icon of an item type: real image (itemIcons.ts) or SVG category pictogram
+  itemTypeIcons.ts  icon of an item type: real image (itemIcons.ts) or SVG category pictogram; recordIcon() for a read item, shared by ItemGrid and EquipmentDoll
   itemBadges.ts     status icons (ethereal, sockets, skill of a grand charm with the icon of its class, resistances, min and max damage, enhanced damage, attack speed, cast speed, mana per kill, life and mana steal, life, mana, run speed, poison damage, hit recovery, gold found and magic find of charms, jewels, rings and amulets): a list of rules; one rule can give several badges
   classIcons.ts     images, tints, abbreviations of the classes; classIndexFromName() recognises a class by its name (en / fr)
   skillIcons.ts     skillIcon(): image of a skill (assets/skills, file = skill identifier in lower case without
@@ -186,7 +186,9 @@ frontend/src/
                     ExperienceBar (level and experience bar, shared by MercenaryCard and the Character tab),
                     QuestsPanel (quests and waypoints grids of the Quests tab)
   selection.ts      items picked for the item move (ordered, kept across sheets)
-  itemDrag.ts       start of the drag of an item (its id as text/plain, effect move)
+  itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
+  searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail and classIcons.ts
+  ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPanel and BufferPanel
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages)
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog

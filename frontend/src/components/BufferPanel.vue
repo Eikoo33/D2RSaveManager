@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import type { BufferedItem, BufferReference, CharacterInfo, StashInfo } from '../api'
 import { confirmDialog } from '../dialogs'
 import { t } from '../i18n'
+import { ownerLabel } from '../ownerLabel'
 import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startItemDrag } from '../itemDrag'
 import { closeNotice, emptyBuffer, followBuffer, moveBuffer, takeOutOfBuffer } from '../moveBuffer'
 import ItemTile from './ItemTile.vue'
@@ -30,10 +31,9 @@ const refusal = ref<string | null>(null)
 followBuffer()
 
 /** nom du propriétaire, comme dans les listes de propriétaires ; son id tant qu'il n'est pas lu */
-function ownerLabel(entry: BufferedItem) {
+function entryOwner(entry: BufferedItem) {
   const o = [...props.characters, ...props.stashes].find((o) => o.id === entry.ownerId)
-  if (!o) return entry.ownerId
-  return o.archived ? t('itemMove.archivedOwner', { name: o.name, folder: o.folder }) : o.name
+  return o ? ownerLabel(o) : entry.ownerId
 }
 
 async function remove(reference: BufferReference, name: string) {
@@ -133,7 +133,7 @@ function dragEnd() {
         @dragstart="dragStart($event, e)"
         @dragend="dragEnd"
       >
-        <ItemTile :item="e.item" :owner="ownerLabel(e)" :place="e.locationLabel" />
+        <ItemTile :item="e.item" :owner="entryOwner(e)" :place="e.locationLabel" />
         <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
           ✕
         </button>

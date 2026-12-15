@@ -3,6 +3,8 @@
  * Index des classes du jeu : Amazone, Sorcière, Nécromancien, Paladin, Barbare, Druide, Assassin, Démoniste.
  */
 
+import { normalizeSearchText } from './searchText'
+
 export const CLASS_ABBR = {
   en: ['Am', 'So', 'Ne', 'Pa', 'Ba', 'Dr', 'As', 'Wa'],
   fr: ['Am', 'So', 'Né', 'Pa', 'Ba', 'Dr', 'As', 'Dé'],
@@ -43,15 +45,8 @@ const CLASS_NAMES: string[][] = [
   ['warlock', 'demonist'],
 ]
 
-const norm = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/\p{M}+/gu, '')
-    .toLowerCase()
-    .trim()
-
 /** index de la classe nommée (« Sorceress », « Sorcière »…), -1 si inconnue */
 export function classIndexFromName(name: string): number {
-  const n = norm(name)
+  const n = normalizeSearchText(name).trim()
   return CLASS_NAMES.findIndex((prefixes) => prefixes.some((p) => n.startsWith(p)))
 }

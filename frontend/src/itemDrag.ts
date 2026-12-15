@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import type { ItemRecord } from './api'
 
 /**
  * Glisser en cours d'un objet (onglet Transfert, aperçu de « Déplacer vers… »), partagé par toutes les grilles et
@@ -29,6 +30,11 @@ export function startItemDrag(
   e.dataTransfer!.setData('text/plain', id)
   e.dataTransfer!.effectAllowed = 'move'
   itemDrag.item = { id, width: width ?? 1, height: height ?? 1, equipSlots }
+}
+
+/** début du glisser d'un objet lu (grille ou poupée) : son id, sa taille d'inventaire et ses emplacements */
+export function startRecordDrag(e: DragEvent, r: ItemRecord): void {
+  startItemDrag(e, r.id, r.item.invWidth, r.item.invHeight, r.item.equipSlots)
 }
 
 /** fin du glisser (dépôt ou abandon) : plus d'objet saisi ni d'empreinte */

@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
 import { formatDate, formatNumber, lang, locale, t } from '../i18n'
+import { normalizeSearchText } from '../searchText'
 import { CLASS_ABBR, CLASS_COLOR, CLASS_IMAGE, classColor } from '../classIcons'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
@@ -149,12 +150,6 @@ function openStash(s: StashInfo) {
 }
 
 
-const norm = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/\p{M}+/gu, '')
-    .toLowerCase()
-
 // classes présentes dans les sauvegardes, avec leur nombre de personnages dans le dossier courant
 const classes = computed(() => {
   const map = new Map<number, { id: number; name: string; count: number }>()
@@ -167,12 +162,12 @@ const classes = computed(() => {
 })
 
 const visible = computed(() => {
-  const f = norm(filter.value.trim())
+  const f = normalizeSearchText(filter.value.trim())
   const list = characters.value.filter(
     (c) =>
       c.folder === folder.value &&
       (classFilter.value < 0 || c.classId === classFilter.value) &&
-      (!f || norm(c.name).includes(f)) &&
+      (!f || normalizeSearchText(c.name).includes(f)) &&
       // recherche de place : seulement les mules où la taille choisie tient encore
       (!spaceSize.value || (isMule(c.name) && (spaceFor(c) ?? 0) > 0)),
   )

@@ -16,6 +16,7 @@ import {
 } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, lang, t } from '../i18n'
+import { normalizeSearchText } from '../searchText'
 import { moveCharacters } from '../dialogs'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
@@ -219,18 +220,12 @@ function applyFocus() {
 watch(() => props.focus, applyFocus)
 watch(items, applyFocus)
 
-const norm = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/\p{M}+/gu, '')
-    .toLowerCase()
-
 const groups = computed(() => {
-  const f = norm(filter.value.trim())
+  const f = normalizeSearchText(filter.value.trim())
   const map = new Map<string, ItemRecord[]>()
   for (const r of items.value) {
     if (f) {
-      const text = norm([r.item.name, r.item.baseName, ...r.item.properties].join(' '))
+      const text = normalizeSearchText([r.item.name, r.item.baseName, ...r.item.properties].join(' '))
       if (!f.split(/\s+/).every((t) => text.includes(t))) continue
     }
     const list = map.get(r.location) ?? []

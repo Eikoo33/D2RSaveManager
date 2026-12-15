@@ -1,3 +1,4 @@
+import type { ItemRecord } from './api'
 import { itemImage, type ImageHints } from './itemIcons'
 
 /**
@@ -64,3 +65,6 @@ export function itemTypeIcon(code: string, category: string, hints?: ImageHints)
   if (src) return { kind: 'image', src }
   return { kind: 'svg', paths: CODE_PATHS[code] ?? CATEGORY_PATHS[category] ?? CATEGORY_PATHS.misc }
 }
+
+/** icône d'un objet lu (grille ou poupée) : celle de son type, avec sa variante d'image et son unique */
+export const recordIcon = (r: ItemRecord): ItemTypeIcon => itemTypeIcon(r.item.code, r.item.category, r.item)
