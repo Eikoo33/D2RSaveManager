@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/skill-trees`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-15): S1, S2 and S6 done and merged; S3 and S5 in progress.**
+**State (2026-12-15): S1, S2, S5 and S6 done and merged; S3 in check.**
 
 ## Goal
 
@@ -40,6 +40,6 @@ User's request (2026-12-15): a new tab of the character sheet with the skill tre
 | S2 | `d2r-core`: tree layout of a class from `skills.txt` / `skilldesc.txt` (page, row, column, prerequisites, required level, icon key) and the names of the skills and trees in a language (`class_skill_ids`, `class_skill_tree`, `skill_name`, `tree_name`; tree titles from `SkillCategory<Cl><n>` of `skills.json`, page order deduced from their skills; 8 classes × 30 skills, Warlock included) | done (runner: `GATES OK`, 2154 tests) |
 | S3 | `d2r-core`: skill levels of a character by weapon set, with their sources, and the skills from items outside the class | started |
 | S4 | `d2r-app` / `d2r-http`: `CharacterDetail.skills`, golden files, `openapi.yaml`, `api.md`, `data-model.md` | after S3 |
-| S5 | front end: the ~210 skill icons from diablo2.io, `skillIcons.ts` | started |
+| S5 | front end: the skill icons from diablo2.io (`…/styles/zulu/theme/images/items/<image>_graphic.png`, image names matched by displayed skill name), 240 files saved under the backend icon key (8 classes × 30, Warlock included, 112×112 for it, 100×100 for the others); `skillIcons.ts` unchanged | done (runner: 1076 tests, 100% lines and branches, build OK) |
 | S6 | front end: Skills tab (`SkillTreesPanel`): three trees (grid 6×3, 64×72 px cells), SVG arrows from each prerequisite, level hidden at 0, normal when equal to `base`, blue when raised, `StatSources` tooltip on hover / focus, weapon set I / II toggle always shown, "Skills from items" list, hidden for mules, i18n `detail.tab.skills`, `skills.fromItems`; a skill at level 0 is dimmed like an unlearned skill in the game (developer's choice, to confirm with the user) | done (runner: 1094 tests, 55 files, 100% lines and branches, build OK) |
 | S7 | user guide (text, screenshot, PDF), documents of their category, final check | last |
