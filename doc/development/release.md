@@ -16,6 +16,27 @@ How a version of D2R Save Manager is published, from the request to the GitHub r
 - **Between two releases** (user rule, 2026-12-13): `main` carries the next version as a beta, `X.(Y+1).0-beta` after the release `X.Y` or `X.Y.Z` (for example `1.3.0-beta` after `1.2`), or `(X+1).0.0-beta` when the request of the release asks to move to the next major version afterwards. The release bumps it to `X.Y.0` (step 2), then sets the next beta once pushed (step 7). The beta is never tagged: `release.yml` only accepts a tag that matches the version.
 - **History**: versions `0.1` to `0.17` belong to the Java backend. `1.0` is the first release of the Rust backend.
 
+## The `release.sh` script
+
+`release.sh`, at the root of the repository, runs from WSL every mechanical step of the procedure below (user decisions, 2026-12-15: all the mechanical steps, blocking checks, push confirmed interactively). The documentation of the version (step 1: README title and history, version history entry, release note, roadmap) is written beforehand, from the commits: the script checks it, it does not write it.
+
+```bash
+./release.sh X.Y [--next-major]                  # the whole release, then the next beta
+./release.sh prepare X.Y [--skip-checks]         # step 1 checked, step 2, PDF of the user guide, step 3
+./release.sh publish X.Y [--yes] [--no-watch]    # step 4 (commit, tag, confirmation, push), step 5
+./release.sh beta X.Y [--next-major] [--skip-checks | --no-commit]   # step 7, committed, never pushed
+```
+
+- **`prepare`** refuses a branch other than `main`, a change outside `README.md`, `CLAUDE.md`, `llm.md` and `doc/`, a tag that already exists (locally or on the remote), a missing or empty release note, a version history without `## X.Y`, a README whose title is not `# D2R Save Manager — vX.Y`, whose history does not start with `### X.Y` or keeps more than three versions. It then sets the version in every file of step 2 (`cargo.exe update --workspace --offline` for `Cargo.lock`), checks it, and regenerates the PDF of the user guide.
+- **Checks** (step 3): `cargo xtask verify --without-mutants`, `npm run test:coverage`, then `npm run build`, one after the other; the script stops at the first failure. `--skip-checks` leaves them out.
+- **`publish`** checks the version of every file, commits `release: D2R Save Manager vX.Y` (version files, `Cargo.lock`, PDF, and the documents modified), tags `X.Y`, shows the number of commits since the previous tag, then asks `Push now? [y/N]` (`--yes`: no question). Declined, it stops with the commit and the tag local, and prints the commands to push or to undo them. Once pushed, it follows `release.yml` with `gh` (`--no-watch`: not followed) and prints the link of the release; a failed workflow ends the script with the code 2.
+- **`beta`** requires the version of the release in the files, sets `X.(Y+1).0-beta` (`--next-major`: `(X+1).0.0-beta`), runs the checks and commits `update: version X.(Y+1)-beta`, which stays local. `--no-commit` stops after the version change.
+- **Guard of the version files**: before the bump, every tracked text file that carries the beta version (`X.Y.0-beta`, outside `doc/versions/` and `README.md`) must be one the script updates; a new one (another manifest, an installer that stops reading `Cargo.toml`) stops the release with its name, until it is added to `VERSION_FILES` and `set_version` of the script and to the table of step 2. After the bump, no version file may still carry the beta. The release version `X.Y.0` is not looked for: it also appears as an example in code and documents, and as the version of dependencies.
+- **Kept in step** (user rule, 2026-12-15): any change of the procedure (a step of this document, `release.yml` or `ci.yml`, a version file, the format of the README, of the version history or of the release notes, the checks) updates `release.sh` in the same task, and any change of the script updates this section.
+- **Variables**: `RELEASE_REMOTE`, the push target (`git@github.com:Eikoo33/D2RSaveManager.git` by default; a local bare repository to try the script on a clone); `RELEASE_TRAILER`, a line appended to the commit messages (a `Co-Authored-By` line).
+
+When Claude makes the release, the checks go through the test runners, as everywhere else: `prepare --skip-checks`, the runners, `publish --skip-checks --yes` once the user has explicitly asked for the push, `beta --no-commit`, the runners again, then the commit of the beta.
+
 ## Procedure
 
 Before starting:
