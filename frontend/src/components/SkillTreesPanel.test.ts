@@ -308,12 +308,17 @@ describe('compétences des objets', () => {
     expect(panel({ ...SKILLS, itemSkills: [unknown] }).find('.item-skills img').exists()).toBe(false)
   })
 
-  it('suit le jeu d’armes : sans niveau, aucun carré et l’icône estompée, le nom toujours écrit', () => {
-    const teleport = list(panel(WITH_ITEMS, 1)).get('.item-skill')
-    expect(teleport.find('.level').exists()).toBe(false)
-    expect(teleport.classes()).toContain('unlearned')
-    expect(teleport.classes()).not.toContain('from-items')
-    expect(teleport.get('.name').text()).toBe('Teleport')
+  it('ne montre que celles qui ont un niveau pour le jeu d’armes affiché ; plus de cadre quand aucune n’en a', async () => {
+    const revive: ItemSkillLine = { ...TELEPORT, id: 95, name: 'Revive', levels: [0, 3], sources: [[], []] }
+    const w = panel({ ...SKILLS, itemSkills: [TELEPORT, revive] })
+    expect(list(w).findAll('.item-skill .name').map((n) => n.text())).toEqual(['Teleport'])
+    await w.setProps({ weaponSet: 1 })
+    expect(list(w).findAll('.item-skill .name').map((n) => n.text())).toEqual(['Revive'])
+    expect(list(w).get('.level').text()).toBe('3')
+    await w.setProps({ skills: WITH_ITEMS })
+    expect(w.find('.item-skills').exists()).toBe(false)
+    await w.setProps({ weaponSet: 0 })
+    expect(list(w).findAll('.item-skill .name').map((n) => n.text())).toEqual(['Teleport'])
   })
 
   it('montre la composition du niveau au survol et au focus du clavier', async () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { ItemSkillLine, SkillCell, SkillTree, SkillTrees } from '../api'
 import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
@@ -11,8 +11,8 @@ import StatSources from './StatSources.vue'
  * compétence, le choix du jeu d'armes au-dessus de leur bord droit ; sous chaque compétence son niveau pour le jeu
  * d'armes affiché (rien à 0, en bleu quand les objets le montent, dans un carré en pointillés quand il ne vient que
  * des objets), sa composition au survol ou au focus (`StatSources`, comme les statistiques). Sous les arbres, dans
- * un cadre comme le leur, les compétences données par les objets hors de la classe, chacune comme dans un arbre et son
- * nom dessous. Les textes de l'onglet suivent la langue des objets (`tItem`, compositions comprises), sauf le choix du
+ * un cadre comme le leur, les compétences données par les objets hors de la classe qui ont un niveau pour le jeu d'armes
+ * affiché (le cadre disparaît quand aucune n'en a), chacune comme dans un arbre et son nom dessous. Les textes de l'onglet suivent la langue des objets (`tItem`, compositions comprises), sauf le choix du
  * jeu d'armes, de l'interface. L'icône d'une compétence est un bouton : il la choisit, détaillée dans la colonne de
  * droite de la fiche (`SkillDetails`).
  */
@@ -63,12 +63,18 @@ const hide = () => (shown.value = null)
 
 /**
  * niveau du jeu d'armes affiché, vrai si les objets le montent au-dessus des points investis, et vrai s'il ne vient
- * que des objets (aucun point investi ; jamais pour une compétence hors de la classe)
+ * que des objets (aucun point investi)
  */
 const level = (s: SkillCell | ItemSkillLine) => s.levels[weaponSet.value]
-const points = (s: SkillCell | ItemSkillLine) => ('base' in s ? s.base : 0)
-const raised = (s: SkillCell | ItemSkillLine) => level(s) > points(s)
-const fromItems = (s: SkillCell | ItemSkillLine) => !points(s) && raised(s)
+const raised = (s: SkillCell) => level(s) > s.base
+const fromItems = (s: SkillCell) => !s.base && raised(s)
+
+/**
+ * compétences des objets hors de la classe montrées : celles qui ont un niveau pour le jeu d'armes affiché (demande de
+ * l'utilisateur, 2026-12-15 : une compétence donnée par un objet de l'autre jeu n'apparaît pas). Leur niveau ne vient
+ * que des objets : chacune est montrée comme une compétence d'un arbre au niveau venu des seuls objets
+ */
+const itemSkills = computed(() => props.skills.itemSkills.filter((s) => level(s)))
 </script>
 
 <template>
@@ -164,16 +170,17 @@ const fromItems = (s: SkillCell | ItemSkillLine) => !points(s) && raised(s)
           </div>
         </section>
       </div>
-      <!-- compétences données par les objets hors de la classe : un cadre comme un arbre, chacune comme dans un arbre
-           (icône, carré du niveau), son nom écrit dessous faute de place dans un arbre pour la reconnaître -->
-      <section v-if="skills.itemSkills.length" class="item-skills panel">
+      <!-- compétences données par les objets hors de la classe, pour le jeu d'armes affiché : un cadre comme un arbre,
+           chacune comme dans un arbre (icône, carré du niveau), son nom écrit dessous faute de place dans un arbre pour
+           la reconnaître -->
+      <section v-if="itemSkills.length" class="item-skills panel">
         <h4 class="panel-title">{{ tItem('skills.fromItems') }}</h4>
         <div class="cells">
           <div
-            v-for="s in skills.itemSkills"
+            v-for="s in itemSkills"
             :key="s.id"
-            class="skill item-skill"
-            :class="{ unlearned: !level(s), 'from-items': fromItems(s), selected: s.id === selectedId }"
+            class="skill item-skill from-items"
+            :class="{ selected: s.id === selectedId }"
           >
             <button type="button" class="pick" :aria-pressed="s.id === selectedId" @click="choose(s.id)">
               <img
@@ -187,9 +194,7 @@ const fromItems = (s: SkillCell | ItemSkillLine) => !points(s) && raised(s)
               <span v-else class="skill-icon no-image">{{ s.name }}</span>
             </button>
             <span
-              v-if="level(s)"
-              class="level"
-              :class="{ raised: raised(s) }"
+              class="level raised"
               tabindex="0"
               @mouseenter="shown = `item-${s.id}`"
               @focus="shown = `item-${s.id}`"
