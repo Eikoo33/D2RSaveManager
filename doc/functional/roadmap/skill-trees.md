@@ -58,4 +58,4 @@ User's request (2026-12-15): a new tab of the character sheet with the skill tre
 | S6i | front end: item names clickable in the right column of the Skills tab (`button.link`, one `showItem` path shared with the `focus` prop) | done (runner: 1132 tests, 57 files, 100% lines and branches, build OK) |
 | S6d | backend: names of the trees and skills in the item language | done (runner: GATES OK, openapi copies identical, golden files unchanged) |
 | S7 | user guide (text, screenshot, PDF), documents of their category, final check | done: user guide (Skills section, `skills.png` and `skills-summary.png`, PDF), `RG-SKL-01` to `RG-SKL-03` written; final runners green (Rust GATES OK, 2181 tests; front 1132 tests, 57 files, 100% lines and branches, build OK) |
-| S8 | front end: an arrow whose target skill has level 0 (weapon set shown) is grey (user request) | in progress |
+| S8 | front end: an arrow whose target skill has level 0 (weapon set shown) is grey, head included (`.inactive`, second marker per tree, `--faint`; user request) | done (runner: 1133 tests, 57 files, 100% lines and branches, build OK) |
