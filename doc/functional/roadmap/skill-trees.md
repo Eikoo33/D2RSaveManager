@@ -52,7 +52,7 @@ User's request (2026-12-15): a new tab of the character sheet with the skill tre
 | S6e | front end: weapon set toggle above the right edge of the trees (container queries) | done (runner: 1121 tests, 56 files, 100% lines and branches, build OK) |
 | S6f | backend: skill bonuses of the items per weapon set (`SkillTrees.bonuses`); bonuses listed even when no point is invested in the skills they would raise (developer's choice, to confirm with the user) | done (runner: GATES OK, 2181 tests, openapi copies identical) |
 | S6g | front end: skills summary in the right column by default (points per tree, item bonuses with their source, hint line on top; class names of the bonuses in the item language) | done (runner: 1128 tests, 57 files, 100% lines and branches, build OK) |
-| S6h | backend: `itemId` of the item in `SourceLine` and `SkillBonus` | started |
+| S6h | backend: `itemId` of the item in `SourceLine`, `DamageSourceLine` and `SkillBonus` | done (runner: GATES OK, openapi copies identical) |
 | S6i | front end: item names clickable in the right column of the Skills tab | started |
 | S6d | backend: names of the trees and skills in the item language | done (runner: GATES OK, openapi copies identical, golden files unchanged) |
 | S7 | user guide (text, screenshot, PDF), documents of their category, final check | last |
