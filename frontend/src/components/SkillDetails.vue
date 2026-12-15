@@ -129,7 +129,8 @@ table.facts {
 .facts tr.shown > :first-child {
   box-shadow: inset 2px 0 0 var(--gold);
 }
-/* composition : sous un petit titre or, le bloc de l'infobulle posé dans la colonne (ni flottant ni ombré) */
+/* composition : sous un petit titre or, le bloc de l'infobulle posé dans la colonne (ni flottant ni ombré), à la
+   largeur de son texte, aligné à gauche (retour de l'utilisateur, 2026-12-15 : il prenait toute la colonne) */
 h5 {
   margin: 12px 0 4px;
   font-family: Georgia, serif;
@@ -139,6 +140,7 @@ h5 {
 }
 .composition :deep(.sources) {
   position: static;
+  width: fit-content;
   margin: 0;
   box-shadow: none;
 }
