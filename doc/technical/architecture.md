@@ -181,13 +181,16 @@ frontend/src/
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by BackupView and ScansView
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect and ExportMenu
+  updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
+                    error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion)
   components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MercenaryCard, MoveMenu, SettingsDialog, AboutDialog, BackupView, ScansView, HistoryPager, DialogHost,
                     MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark,
                     ItemTile (content of an item tile, shared by BufferPanel and ItemMoveDialog) (item move),
                     ExperienceBar (level and experience bar, shared by MercenaryCard and the Character tab),
-                    QuestsPanel (quests and waypoints grids of the Quests tab)
+                    QuestsPanel (quests and waypoints grids of the Quests tab),
+                    UpdateBanner (turquoise new version banner, under the red and yellow banners of App)
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail and classIcons.ts

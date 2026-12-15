@@ -2,7 +2,7 @@
 
 > Working file of the feature (branch `feature/new-version-banner`, created from `main` on 2026-12-15). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to `doc/functional/roadmap/archive/`.
 
-**State (2026-12-15): decisions taken, increment N1 in progress.**
+**State (2026-12-15): decisions taken, increment N1 done.**
 
 ## Goal
 
@@ -23,4 +23,4 @@ User's idea (2026-12-14, [roadmap.md](../roadmap.md)): when the application star
 
 | # | Increment | State |
 | --- | --- | --- |
-| N1 | Front end: version comparison and GitHub request (`updateCheck.ts`), turquoise banner with its link and ✕ (`UpdateBanner.vue`, in `App.vue`), i18n en / fr | in progress |
+| N1 | Front end: version comparison and GitHub request (`updateCheck.ts`), turquoise banner with its link and ✕ (`UpdateBanner.vue`, in `App.vue`), i18n en / fr | done |
