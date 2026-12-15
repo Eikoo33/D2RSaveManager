@@ -43,7 +43,7 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 - **Right column of the tab** (user decision, 2026-12-15, among "summary + detail on click", "summary only", "detail on click only"): on the quests tab, the column on the right of the sheet (the item card elsewhere) shows by default a **summary**: the rewards to collect, then the unfinished quests (started, not started), grouped by difficulty; a click on a quest row selects it and shows its **detail** there: the reward of the quest and the person who gives it, its state and reward in each difficulty; a way back to the summary.
 - **Reward of each quest** (orchestrator choice, 2026-12-15, deduced from the game, to be checked by the user): texts of the front end (`quests.rewardOf.<id>`), see `business-rules.md`.
 - **Quest icons 36 px** (user decision, 2026-12-15, among 32, 36 and 48 px; 24 px before).
-- **Framed tables** (user request, 2026-12-15): the quests table and the waypoints table each in a frame, in the style of the existing panels.
+- **Framed tables** (user request, 2026-12-15): the quests table and the waypoints table each in a frame, in the style of the existing panels (`.panel`). With the larger icons and the frame, each table's flex basis becomes 360 px plus the frame (frontend developer's choice, so that the names keep the same width): side by side from a tab of 788 px, a window of about 1,760 px with the character list open.
 
 ## Increments
 
@@ -58,5 +58,5 @@ User's request (2026-12-15): the state of the quests of a character, in a new ta
 | Q7 | Front end: label of `personalize`, quests and waypoints side by side on a wide window | frontend-developer | done (1359954; runner: 1054 tests, 100% lines and branches, build OK) |
 | Q8 | Golden files and `openapi.yaml` (enum `personalize`), after Q4 and Q6 | rust-developer | done (17aa273: `a5q4` of Eikar, Lydia and Archive-Lydia `personalize`; checked with Q4) |
 | Q9 | Front end: tab renamed "Quests and Waypoints" / "Quêtes et points de passage" | frontend-developer | done (593561e; checked on the merged branch) |
-| Q10 | Front end: quest icons 36 px, both tables framed | frontend-developer | to do |
+| Q10 | Front end: quest icons 36 px, both tables framed | frontend-developer | done (ec27d11; runner: 1054 tests, 100% lines and branches, build OK) |
 | Q11 | Front end: right column of the tab, summary (rewards to collect, unfinished quests by difficulty) and detail of a clicked quest | frontend-developer | to do |
