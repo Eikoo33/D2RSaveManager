@@ -4,11 +4,12 @@ title: Mercenary tab laid out like the Character tab
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:05Z'
-updated_date: '2026-12-16T19:03:54Z'
+updated_date: '2026-12-16T19:34:43Z'
 labels:
-  - feature
+  - frontend
 milestone: m-4
 dependencies: []
+type: enhancement
 ordinal: 11000
 ---
 

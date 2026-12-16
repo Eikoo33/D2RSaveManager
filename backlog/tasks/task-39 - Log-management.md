@@ -4,12 +4,15 @@ title: Log management
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:15Z'
+updated_date: '2026-12-16T19:34:51Z'
 labels:
-  - quality
+  - backend
+  - installer
 dependencies: []
 references:
   - doc/technical/configuration.md
   - doc/technical/storage.md
+type: feature
 ordinal: 39000
 ---
 

@@ -4,12 +4,15 @@ title: Configurable cleanup of the histories
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:35Z'
+updated_date: '2026-12-16T19:34:47Z'
 labels:
-  - feature
+  - backend
+  - frontend
 milestone: m-4
 dependencies: []
 references:
   - doc/technical/storage.md
+type: feature
 ordinal: 23000
 ---
 

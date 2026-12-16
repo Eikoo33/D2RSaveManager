@@ -4,11 +4,12 @@ title: 'Game check: requirements of an ethereal item with "Requirements −x%"'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:52Z'
-updated_date: '2026-12-16T19:04:06Z'
+updated_date: '2026-12-16T19:34:49Z'
 labels:
-  - game-check
+  - game-data
 milestone: m-4
 dependencies: []
+type: game-check
 ordinal: 30000
 ---
 

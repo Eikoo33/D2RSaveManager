@@ -4,11 +4,14 @@ title: Auras of the mercenary's items
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:59Z'
-updated_date: '2026-12-16T19:03:53Z'
+updated_date: '2026-12-16T19:34:43Z'
 labels:
-  - feature
+  - backend
+  - frontend
+  - game-data
 milestone: m-4
 dependencies: []
+type: feature
 ordinal: 9000
 ---
 

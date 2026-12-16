@@ -4,10 +4,12 @@ title: Minimum height of the item list of a sheet
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:00Z'
+updated_date: '2026-12-16T19:34:49Z'
 labels:
-  - game-check
+  - frontend
 milestone: m-4
 dependencies: []
+type: task
 ordinal: 33000
 ---
 

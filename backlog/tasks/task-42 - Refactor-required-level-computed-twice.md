@@ -4,11 +4,13 @@ title: 'Refactor: required level computed twice'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:23Z'
+updated_date: '2026-12-16T19:34:52Z'
 labels:
-  - refactoring
+  - backend
 dependencies: []
 references:
   - backend/crates/d2r-app/src/item_move/move_service.rs
+type: refactor
 ordinal: 42000
 ---
 

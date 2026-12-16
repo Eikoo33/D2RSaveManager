@@ -4,12 +4,15 @@ title: History of an item or a character over the scans
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:32Z'
+updated_date: '2026-12-16T19:34:46Z'
 labels:
-  - feature
+  - backend
+  - frontend
 milestone: m-4
 dependencies: []
 references:
   - doc/technical/storage.md
+type: feature
 ordinal: 22000
 ---
 

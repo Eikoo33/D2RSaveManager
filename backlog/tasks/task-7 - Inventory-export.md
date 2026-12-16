@@ -4,11 +4,13 @@ title: Inventory export
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:54Z'
-updated_date: '2026-12-16T19:26:00Z'
+updated_date: '2026-12-16T19:34:42Z'
 labels:
-  - feature
+  - backend
+  - frontend
 milestone: m-5
 dependencies: []
+type: feature
 ordinal: 7000
 ---
 

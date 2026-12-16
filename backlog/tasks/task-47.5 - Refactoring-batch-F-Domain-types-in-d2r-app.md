@@ -4,12 +4,13 @@ title: 'Refactoring batch F: Domain types in d2r-app'
 status: Done
 assignee: []
 created_date: '2026-12-16T19:07:23Z'
-updated_date: '2026-12-16T19:26:05Z'
+updated_date: '2026-12-16T19:34:55Z'
 labels:
-  - refactoring
+  - backend
 milestone: m-5
 dependencies: []
 parent_task_id: TASK-47
+type: refactor
 ordinal: 52000
 ---
 

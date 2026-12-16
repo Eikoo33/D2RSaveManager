@@ -4,11 +4,12 @@ title: 'Game check: Eikar''s weapon set II'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:50Z'
-updated_date: '2026-12-16T19:04:05Z'
+updated_date: '2026-12-16T19:34:48Z'
 labels:
-  - game-check
+  - game-data
 milestone: m-4
 dependencies: []
+type: game-check
 ordinal: 29000
 ---
 

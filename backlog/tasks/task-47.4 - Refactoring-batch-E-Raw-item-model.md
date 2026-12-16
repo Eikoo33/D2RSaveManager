@@ -4,12 +4,13 @@ title: 'Refactoring batch E: Raw item model'
 status: Done
 assignee: []
 created_date: '2026-12-16T19:07:20Z'
-updated_date: '2026-12-16T19:26:04Z'
+updated_date: '2026-12-16T19:34:55Z'
 labels:
-  - refactoring
+  - backend
 milestone: m-5
 dependencies: []
 parent_task_id: TASK-47
+type: refactor
 ordinal: 51000
 ---
 

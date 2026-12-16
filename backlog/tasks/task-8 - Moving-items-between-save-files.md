@@ -4,11 +4,14 @@ title: Moving items between save files
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:56Z'
-updated_date: '2026-12-16T19:26:00Z'
+updated_date: '2026-12-16T19:34:43Z'
 labels:
-  - feature
+  - backend
+  - frontend
+  - game-data
 milestone: m-6
 dependencies: []
+type: feature
 ordinal: 8000
 ---
 

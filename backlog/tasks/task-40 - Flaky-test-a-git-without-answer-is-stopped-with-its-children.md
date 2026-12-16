@@ -4,11 +4,13 @@ title: 'Flaky test: a git without answer is stopped with its children'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:18Z'
+updated_date: '2026-12-16T19:34:51Z'
 labels:
-  - quality
+  - backend
 dependencies: []
 references:
   - backend/crates/d2r-infra/src/git_process.rs
+type: bug
 ordinal: 40000
 ---
 

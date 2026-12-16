@@ -4,11 +4,13 @@ title: About
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:39Z'
-updated_date: '2026-12-16T19:25:58Z'
+updated_date: '2026-12-16T19:34:41Z'
 labels:
-  - feature
+  - backend
+  - frontend
 milestone: m-7
 dependencies: []
+type: feature
 ordinal: 1000
 ---
 

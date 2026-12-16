@@ -4,11 +4,13 @@ title: Add Stryker (mutation tests) to the front end
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:13Z'
+updated_date: '2026-12-16T19:34:51Z'
 labels:
-  - quality
+  - frontend
 dependencies: []
 references:
   - doc/development/testing.md
+type: chore
 ordinal: 38000
 ---
 

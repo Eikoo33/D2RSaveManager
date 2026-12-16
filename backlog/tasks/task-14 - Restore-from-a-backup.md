@@ -4,11 +4,13 @@ title: Restore from a backup
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:12Z'
-updated_date: '2026-12-16T19:03:55Z'
+updated_date: '2026-12-16T19:34:44Z'
 labels:
-  - feature
+  - backend
+  - frontend
 milestone: m-4
 dependencies: []
+type: feature
 ordinal: 14000
 ---
 

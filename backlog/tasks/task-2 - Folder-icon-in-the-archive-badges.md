@@ -4,11 +4,12 @@ title: Folder icon in the archive badges
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:42Z'
-updated_date: '2026-12-16T19:25:58Z'
+updated_date: '2026-12-16T19:34:41Z'
 labels:
-  - feature
+  - frontend
 milestone: m-7
 dependencies: []
+type: enhancement
 ordinal: 2000
 ---
 

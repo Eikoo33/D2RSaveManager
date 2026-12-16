@@ -4,11 +4,14 @@ title: Skill trees
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:15Z'
-updated_date: '2026-12-16T19:26:01Z'
+updated_date: '2026-12-16T19:34:45Z'
 labels:
-  - feature
+  - backend
+  - frontend
+  - game-data
 milestone: m-8
 dependencies: []
+type: feature
 ordinal: 15000
 ---
 

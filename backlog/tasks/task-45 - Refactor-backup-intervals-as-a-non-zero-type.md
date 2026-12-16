@@ -4,11 +4,13 @@ title: 'Refactor: backup intervals as a non-zero type'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:30Z'
+updated_date: '2026-12-16T19:34:53Z'
 labels:
-  - refactoring
+  - backend
 dependencies: []
 references:
   - backend/crates/d2r-app/src/settings.rs
+type: refactor
 ordinal: 45000
 ---
 

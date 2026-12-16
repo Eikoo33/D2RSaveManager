@@ -4,11 +4,15 @@ title: Tauri desktop client
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:20Z'
+updated_date: '2026-12-16T19:34:52Z'
 labels:
-  - long-term
+  - backend
+  - frontend
+  - installer
 dependencies: []
 references:
   - doc/technical/architecture.md
+type: feature
 ordinal: 41000
 ---
 

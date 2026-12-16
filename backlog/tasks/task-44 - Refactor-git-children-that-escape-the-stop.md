@@ -4,11 +4,13 @@ title: 'Refactor: git children that escape the stop'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:28Z'
+updated_date: '2026-12-16T19:34:53Z'
 labels:
-  - refactoring
+  - backend
 dependencies: []
 references:
   - backend/crates/d2r-infra/src/git_process.rs
+type: refactor
 ordinal: 44000
 ---
 

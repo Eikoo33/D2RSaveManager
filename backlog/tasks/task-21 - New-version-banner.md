@@ -4,11 +4,12 @@ title: New version banner
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:41Z'
-updated_date: '2026-12-16T19:26:03Z'
+updated_date: '2026-12-16T19:34:46Z'
 labels:
-  - feature
+  - frontend
 milestone: m-8
 dependencies: []
+type: feature
 ordinal: 21000
 ---
 

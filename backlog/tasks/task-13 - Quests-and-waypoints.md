@@ -4,11 +4,14 @@ title: Quests and waypoints
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:10Z'
-updated_date: '2026-12-16T19:26:01Z'
+updated_date: '2026-12-16T19:34:44Z'
 labels:
-  - feature
+  - backend
+  - frontend
+  - game-data
 milestone: m-8
 dependencies: []
+type: feature
 ordinal: 13000
 ---
 

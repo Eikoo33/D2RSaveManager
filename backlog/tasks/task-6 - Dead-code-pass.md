@@ -4,11 +4,13 @@ title: Dead code pass
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:51Z'
-updated_date: '2026-12-16T19:26:00Z'
+updated_date: '2026-12-16T19:34:42Z'
 labels:
-  - quality
+  - backend
+  - frontend
 milestone: m-6
 dependencies: []
+type: chore
 ordinal: 6000
 ---
 

@@ -4,12 +4,13 @@ title: 'Refactoring batch D: Game tables in a single copy'
 status: Done
 assignee: []
 created_date: '2026-12-16T19:07:18Z'
-updated_date: '2026-12-16T19:26:04Z'
+updated_date: '2026-12-16T19:34:54Z'
 labels:
-  - refactoring
+  - backend
 milestone: m-5
 dependencies: []
 parent_task_id: TASK-47
+type: refactor
 ordinal: 50000
 ---
 

@@ -4,11 +4,12 @@ title: Checkboxes shown on hover
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:49Z'
-updated_date: '2026-12-16T19:25:59Z'
+updated_date: '2026-12-16T19:34:42Z'
 labels:
-  - feature
+  - frontend
 milestone: m-7
 dependencies: []
+type: enhancement
 ordinal: 5000
 ---
 

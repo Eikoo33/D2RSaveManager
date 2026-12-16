@@ -4,11 +4,13 @@ title: User guide
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:25Z'
-updated_date: '2026-12-16T19:26:02Z'
+updated_date: '2026-12-16T19:34:46Z'
 labels:
-  - documentation
+  - docs
+  - frontend
 milestone: m-7
 dependencies: []
+type: docs
 ordinal: 19000
 ---
 

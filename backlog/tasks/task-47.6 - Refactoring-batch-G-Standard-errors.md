@@ -4,12 +4,13 @@ title: 'Refactoring batch G: Standard errors'
 status: Done
 assignee: []
 created_date: '2026-12-16T19:07:25Z'
-updated_date: '2026-12-16T19:26:05Z'
+updated_date: '2026-12-16T19:34:55Z'
 labels:
-  - refactoring
+  - backend
 milestone: m-5
 dependencies: []
 parent_task_id: TASK-47
+type: refactor
 ordinal: 53000
 ---
 

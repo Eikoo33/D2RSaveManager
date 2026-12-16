@@ -4,9 +4,11 @@ title: Spots of the hovered size outlined in white
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:05Z'
+updated_date: '2026-12-16T19:34:50Z'
 labels:
-  - interface
+  - frontend
 dependencies: []
+type: enhancement
 ordinal: 35000
 ---
 

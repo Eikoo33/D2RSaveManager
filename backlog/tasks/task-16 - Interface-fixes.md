@@ -4,11 +4,12 @@ title: Interface fixes
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:17Z'
-updated_date: '2026-12-16T19:26:02Z'
+updated_date: '2026-12-16T19:34:45Z'
 labels:
-  - feature
+  - frontend
 milestone: m-6
 dependencies: []
+type: enhancement
 ordinal: 16000
 ---
 

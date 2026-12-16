@@ -4,9 +4,11 @@ title: Ergonomics review of the Vue front end
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:02Z'
+updated_date: '2026-12-16T19:34:50Z'
 labels:
-  - interface
+  - frontend
 dependencies: []
+type: enhancement
 ordinal: 34000
 ---
 

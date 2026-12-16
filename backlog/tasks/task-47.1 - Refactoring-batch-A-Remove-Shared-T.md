@@ -4,12 +4,13 @@ title: 'Refactoring batch A: Remove Shared<T>'
 status: Done
 assignee: []
 created_date: '2026-12-16T19:07:12Z'
-updated_date: '2026-12-16T19:26:04Z'
+updated_date: '2026-12-16T19:34:54Z'
 labels:
-  - refactoring
+  - backend
 milestone: m-5
 dependencies: []
 parent_task_id: TASK-47
+type: refactor
 ordinal: 48000
 ---
 

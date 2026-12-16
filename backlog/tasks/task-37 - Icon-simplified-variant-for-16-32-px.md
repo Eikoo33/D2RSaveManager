@@ -4,11 +4,14 @@ title: 'Icon: simplified variant for 16 / 32 px'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:10Z'
+updated_date: '2026-12-16T19:34:51Z'
 labels:
-  - interface
+  - frontend
+  - installer
 dependencies: []
 references:
   - installer/windows/make_icon.py
+type: enhancement
 ordinal: 37000
 ---
 

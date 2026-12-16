@@ -4,11 +4,13 @@ title: Favourite item lists, loadable into the buffer
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-16T19:04:05Z'
+updated_date: '2026-12-16T19:34:48Z'
 labels:
-  - feature
+  - backend
+  - frontend
 milestone: m-4
 dependencies: []
+type: feature
 ordinal: 26000
 ---
 

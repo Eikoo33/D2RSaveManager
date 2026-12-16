@@ -4,11 +4,13 @@ title: 'Refactor: owner fields copied in each ItemRecord'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:25Z'
+updated_date: '2026-12-16T19:34:52Z'
 labels:
-  - refactoring
+  - backend
 dependencies: []
 references:
   - backend/crates/d2r-app/src/models/items.rs
+type: refactor
 ordinal: 43000
 ---
 
