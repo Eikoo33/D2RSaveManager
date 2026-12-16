@@ -510,6 +510,7 @@ const messages: Record<Key, string> = {
   'stats.source.penalty': 'Pénalité de difficulté',
   'stats.source.cap': 'Plafond',
   'stats.source.total': 'Total',
+  'mercenary.auras': 'Auras',
   'mercenary.kindLine': '{kind} · Acte {act} · {difficulty}',
   'experience.level': 'Niveau {n}',
   'experience.bar': 'Expérience vers le niveau suivant',
