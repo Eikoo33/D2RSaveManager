@@ -295,6 +295,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
               <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword)" class="item-name">
                 <span class="chevron">▾</span>{{ g.items[0].item.name }}
                 <BufferMark :item-id="g.items.map((r) => r.id)" />
+                <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
               </div>
               <div class="faint small">
                 {{ bannerBase(g) ? bannerBase(g) + ' · ' : '' }}{{ g.items[0].item.qualityLabel }}
