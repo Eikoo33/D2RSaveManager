@@ -29,4 +29,4 @@ Working file of the feature (branch `feature/mercenary-auras`, started on 2026-1
 | 3 | front end: type `MercenaryAura`, "Auras" panel of the Mercenary tab (`MercenaryAuras`), i18n key `mercenary.auras` | done (runner green 2026-12-16, 1200 tests) |
 | 3b | front end: panel no wider than the row, never past the statistics (`div.merc-body`, container query) | done (runner green 2026-12-16, 1200 tests) |
 | 4 | `d2r-app`: `MercenaryAura.element` (damage element of the aura, for its detail) | done (runner green 2026-12-16, 2211 tests) |
-| 5 | front end: aura icon clickable, its detail in the right column (like the Skills tab) | in progress |
+| 5 | front end: aura icon clickable, its detail in the right column (`SkillDetails` with a `MercenaryAura`), keys `skills.detail.levelNoSet` / `compositionNoSet` | done (runner green 2026-12-16, 1212 tests) |
