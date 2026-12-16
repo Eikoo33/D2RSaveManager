@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T20:12:37Z'
-updated_date: '2026-12-16T23:15:49Z'
+updated_date: '2026-12-16T23:17:37Z'
 labels:
   - backend
   - frontend
@@ -135,33 +135,71 @@ User decision (2026-12-16, while preparing the favourite lists, TASK-26): the it
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Id forms: game identifier as 8 hex digits (1a2b3c4d); duplicated identifier: <folder>/<name>#1a2b3c4d; compact item: <folder>/<name>#<rank> (decimal, as today). A duplicate is an identifier held by several items among the saves read by the scan (active and archive folders).
-R1 (rust) ItemKey type: parse and write the three forms
-R2 (rust) scan: ItemRecord.id by the rule, fields compact and duplicateId, golden files
-R3 (rust) item routes (move, preview, series, buffer): id resolved through the scan snapshot
-R4 (rust) compact rule: outside its file refused (COMPACT_ITEM_STAYS_IN_FILE); buffer refused (COMPACT_ITEM_NOT_BUFFERABLE)
-F1 (front) api.ts types: compact, duplicateId
-F2 (front) no buffer button on a compact item; red outline outside its file while dragging; duplicated identifier mark
-Then documentation (functional-specification RG-DEP, business-rules, api, openapi, golden), user guide if visible
+### Item id forms
+
+| Item | Id | Example |
+|---|---|---|
+| Game identifier held once among the saves of the scan | 8 lower-case hexadecimal digits | `1a2b3c4d` |
+| Game identifier held by several saves (duplicated item) | `<folder>/<name>#<8 hex digits>` | `/Lydia#1a2b3c4d` |
+| Game identifier held twice by its own save | `<folder>/<name>#<rank>` | `/Lydia#12` |
+| Compact item (no game identifier) | `<folder>/<name>#<rank>` | `/Lydia#12` |
+
+### Increments
+
+| Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
+|---|---|---|---|---|---|---|
+| 1 | R1 | rust-developer | `d2r-app` `item_move/item_key.rs`: `ItemKey` (`Game`, `Duplicate`, `Compact`), `parse` and `Display` of the three forms, round trip; 6 tests | 71f8711 / 9dc1346 | GATES OK | done |
+| 1 | F1 | frontend-developer | `api.ts`: `ItemRecord.compact` and `duplicateId` (hidden items inherit them); test fixtures | f2554b2 / 1bea06b | 1261 tests, 100% | done |
+| 2 | R2 | rust-developer | `scan/item_keys.rs` `ItemKeys` in the snapshot, built before the items are described from every top-level item of every readable save; `ItemRecord.id`, `compact`, `duplicateId`; `BufferedItem.duplicateId`; golden request bodies rewritten | b9576e0 / a43733f | GATES OK, 2311 tests | done |
+| 2 | R3 | rust-developer | move, preview, series and buffer take an `ItemKey`, resolved by the facade through the snapshot; unknown key 404 `NOT_FOUND`; contract `openapi.yaml` | b9576e0 / a43733f | (with R2) | done |
+| 2 | R4 | rust-developer | compact rule: `COMPACT_ITEM_STAYS_IN_FILE` (move out of its save, each item of a series) and `COMPACT_ITEM_NOT_BUFFERABLE`, 409, one message en / fr; checked after the Horadric Cube rules, before the hidden item rule | bede8f7 / a43733f | (with R2) | done |
+| 2 | R5 | rust-developer | same identifier twice in one save: each copy `<folder>/<name>#<rank>`, `duplicateId` true, `compact` false, movable (user decision) | 4357cd6 / a43733f | (with R2) | done |
+| 2 | F2 | frontend-developer | no buffer button on a compact item; buffer panel does not offer its drop; red footprint on another owner (`itemDrag.stayIn`, `outOfFile`, prop `owner`); `DuplicateMark` orange ⧉ on rows, layout tiles and buffer tiles; `--duplicate` | 313069a / 8bf84a3 | 1279 tests, 100% | done |
+| 3 | F3 | frontend-developer | ⧉ on the banner of a group of copies of the Items tab (user decision) | 6633490 / ade1d94 | 1280 tests, 100% | done |
+| 3 | D1 | orchestrator | documentation: openapi.yaml, data-model, api, business-rules, functional-specification (RG-DEP-19), architecture, frontend, ui-design, testing | 83a5324, 7d0a891 | — | done |
+| 3 | C1 | orchestrator | check on a copy of the user's saves (port 18192): 2868 items, 6 marked ⧉ on 3 identifiers | — | — | done |
+| 4 | D2 | orchestrator | user guide (compact items, ⧉ mark), screenshots retaken, PDF regenerated | — | — | to do |
+| 4 | V1 | runners | final check of the branch: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build` | — | — | to do |
+| 4 | M1 | orchestrator | merge into `main` (`--no-ff`), push, branch deleted, task Done (when the user says the task is finished) | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-R1 done (runner green, GATES OK): ItemKey in d2r-app item_move/item_key.rs, pub like its neighbour item_id (pub(crate) would fail dead_code until R2); parse and Display of the three forms; a rank never has 8 digits, so /Lydia#00000012 reads as a duplicate.
-F1 done (runner green, 1261 tests, 100%): ItemRecord.compact and duplicateId in api.ts (hiddenItems inherit them); BufferedItem unchanged for now.
-Decision (user, 2026-12-16): the duplicated identifier mark is also shown on the tile of the buffer panel, so BufferedItem gets duplicateId served by the backend (R2/R3, F2).
+### Decisions taken
 
-R2, R3, R4 done (runner green, GATES OK, 2311 tests): ItemKeys (scan/item_keys.rs) in the snapshot, built in a two-phase scan from every top-level item of every readable save (mercenary, corpses, golem, belt and materials tab included; socketed items not counted); records get id, compact, duplicateId; BufferedItem.duplicateId; the facade resolves an ItemKey to the ItemId through the snapshot (unknown key: 404 NOT_FOUND); compact rule: COMPACT_ITEM_STAYS_IN_FILE and COMPACT_ITEM_NOT_BUFFERABLE (409), one message "The item cannot be moved out of its character." / "L'objet n'est pas déplaçable hors du personnage." (user text, 2026-12-16), checked before the hidden-item rule (a potion to a shared stash is refused even when misc items are shown).
-Decision (user, 2026-12-16): the same identifier twice in one save: each copy gets <folder>/<name>#<rank>, duplicateId true, compact false, movable like any complete item.
-Golden: request bodies use the new ids; error-item-move-unknown-character/folder now name a valid item to an unknown destination; error-buffer-unknown-folder answers 404 NOT_FOUND.
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-16 | The item id exchanged between the front end and the backend is the identifier the game gives a complete item when it creates it, everywhere (not only for the favourites) | user |
+| 2026-12-16 | Done before the favourite lists (TASK-26), on its own branch `feature/game-item-id` | user |
+| 2026-12-16 | Compact items (the 109 bases with `compactsave` = 1 of `misc.txt`) move only inside their own save: their character, or the tabs of their shared stash; never into the buffer | user |
+| 2026-12-16 | A compact item keeps the id `<folder>/<name>#<rank>` | user |
+| 2026-12-16 | A complete item without identifier does not occur in offline play | user |
+| 2026-12-16 | Duplicated identifier: the id is qualified by the file, `<folder>/<name>#<identifier>` | user |
+| 2026-12-16 | Same identifier twice in one save: each copy is `<folder>/<name>#<rank>`, movable | user |
+| 2026-12-16 | Refusal message of a compact item: "The item cannot be moved out of its character." / "L'objet n'est pas déplaçable hors du personnage.", for the move and the buffer | user |
+| 2026-12-16 | Duplicated identifier mark: orange ⧉ badge with a tooltip; also on the buffer tiles | user |
+| 2026-12-17 | The ⧉ mark also on the banner of a group of copies | user |
+| 2026-12-17 | Two copies of one character must not exist: follow-up task TASK-50 | user |
+| 2026-12-17 | The items found ⧉ in the user's saves (Eikard / Eikrop, two Eternity with identifier 0) stay as they are | user |
+| 2026-12-16 | `ItemKey` is `pub`, like its neighbour `item_id` | orchestrator |
+| 2026-12-16 | A duplicate is counted over every top-level item of every readable save (mercenary, corpses, golem, belt, materials tab included; socketed items not counted) | developer, accepted |
+| 2026-12-16 | The compact rule is checked before the hidden item rule: a potion to a shared stash is refused even when the miscellaneous items are shown | developer, accepted |
+| 2026-12-16 | A compact item is not offered to the buffer panel (no outline, no drop, no server call) | developer, accepted |
 
-F2 done (runner green, 1279 tests, 100% lines and branches): no buffer button on a compact item (BufferToggle); a compact item is not offered to the buffer panel (no white outline, dragover not accepted); itemDrag.stayIn + outOfFile: red footprint on a grid or doll of another owner (new owner prop of ItemGrid, EquipmentDoll, passed by CharacterLayout and OwnerPanel); DuplicateMark.vue (orange ⧉, --duplicate #ff9a3c in style.css, key badge.duplicateId) after the name in rows, top left corner of layout tiles and buffer tiles (ItemTile duplicateId prop), BufferedItem.duplicateId.
-Decision (user, 2026-12-17): the ⧉ mark also on the banner of a group of copies of the Items tab (F3).
-Decision (user, 2026-12-17): two copies of one character must not exist; follow-up TASK-50.
+### Changed behaviour and golden files
 
-F3 done (runner green, 1280 tests, 100%): ⧉ on the banner of a group of copies of the Items tab when one copy has duplicateId.
-Documentation of R1 to F3 written (commits 83a5324, 7d0a891).
-Check on a copy of the user's saves (2026-12-17, 2868 items): 6 items marked ⧉ on 3 identifiers (a charm and Spirit shared by Eikard and Eikrop, two Eternity with identifier 00000000); the user keeps them as they are.
-Left (2026-12-17): user guide (compact items without buffer button, ⧉ mark) with its screenshots and PDF, final runners on the branch, then the merge into main when the user says the task is finished.
+| Case | Before | After |
+|---|---|---|
+| Request bodies of 46 golden files (en, fr) | `<folder>/<name>#<n>` | the new ids |
+| `error-item-move-unknown-character` / `-folder` | an item of an unknown owner | a valid item (`f4a3bc82`) to an unknown destination, same answer |
+| `error-buffer-unknown-folder` | "Character not found: Lydia" | 404 `NOT_FOUND` "Item not found in the save." |
+
+### Check on a copy of the user's saves (2026-12-17)
+
+| Identifier | Item | Where |
+|---|---|---|
+| `bb558fa6` | Fine Small Charm of Sustenance | inventory of Eikard, inventory of Eikrop |
+| `ae68537b` | Spirit | secondary weapon of Eikard and of Eikrop |
+| `00000000` | Eternity | right hand of Valhara, mercenary of Picsou |
 <!-- SECTION:NOTES:END -->
