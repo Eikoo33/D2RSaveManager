@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::save_files::{
-    FolderNameError, base_name, extension, is_character_extension, may_be_archive_folder,
-    validate_folder_name,
+    FolderNameError, base_name, extension, is_character_extension, is_set_aside_folder,
+    may_be_archive_folder, validate_folder_name,
 };
 
 use crate::save_store::{SaveStore, SaveStoreError};
@@ -32,10 +32,24 @@ pub fn character_files(
     Ok(files)
 }
 
-/// Whether `dir` is an archive folder: a name that may be one, then a folder. The store is
-/// not asked when the name already rules it out.
+/// Whether `dir` is an archive folder: a name that may be one, then a folder; the folder of
+/// the set-aside versions only if it holds a character save at its top. The store is not
+/// asked when the name already rules it out.
 pub fn is_archive_folder(store: &dyn SaveStore, dir: &Path) -> bool {
-    may_be_archive_folder(&file_name(dir)) && store.is_directory(dir)
+    let name = file_name(dir);
+    may_be_archive_folder(&name)
+        && store.is_directory(dir)
+        && (!is_set_aside_folder(&name) || holds_a_character_save(store, dir))
+}
+
+/// Whether `dir` lists a regular file with the extension `d2s` (any ASCII case); an
+/// unlistable folder holds none.
+fn holds_a_character_save(store: &dyn SaveStore, dir: &Path) -> bool {
+    store.list(dir).is_ok_and(|entries| {
+        entries.iter().any(|path| {
+            extension(&file_name(path)).eq_ignore_ascii_case("d2s") && store.is_regular_file(path)
+        })
+    })
 }
 
 /// Resolves a folder: none or blank is the root (active characters), otherwise a direct
@@ -198,6 +212,41 @@ mod tests {
         assert!(!is_archive_folder(&store, &saves("Notes.txt")));
         assert!(!is_archive_folder(&store, &saves("Absent")));
         assert_eq!(store.queries(), all_saves(&["Notes.txt", "Absent"]));
+    }
+
+    #[test]
+    fn a_backup_folder_holding_a_character_save_at_its_top_is_an_archive_folder() {
+        for name in ["backup", "Backup", "BACKUP"] {
+            let store = FakeStore::new(&[&format!("{name}/Lydia.D2S")], &[name]);
+            assert!(is_archive_folder(&store, &saves(name)), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_backup_folder_without_a_character_save_at_its_top_is_not_an_archive_folder() {
+        // the folder a restore creates: its saves are two levels down
+        let set_aside = FakeStore::new(
+            &[
+                "Backup/20261216/Lydia-143012/Lydia.d2s",
+                "Backup/Notes.txt",
+                "Backup/Shared.d2i",
+            ],
+            &[
+                "Backup",
+                "Backup/20261216",
+                "Backup/20261216/Lydia-143012",
+                "Backup/Old.d2s",
+            ],
+        )
+        .with_broken("Backup/Gone.d2s");
+        assert!(!is_archive_folder(&set_aside, &saves("Backup")));
+        let unlistable =
+            FakeStore::new(&["backup/Lydia.d2s"], &["backup"]).with_unlistable("backup");
+        assert!(!is_archive_folder(&unlistable, &saves("backup")));
+        // only the name of the set-aside folder is looked into
+        let other = FakeStore::new(&[], &["Backups"]);
+        assert!(is_archive_folder(&other, &saves("Backups")));
+        assert_eq!(other.queries(), all_saves(&["Backups"]));
     }
 
     #[test]

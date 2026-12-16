@@ -36,7 +36,8 @@ pub enum FolderNameError {
 }
 
 /// Folder of the saves folder holding the versions set aside by the restores from a backup;
-/// never an archive folder, its name (case ignored) is reserved.
+/// its name (case ignored) is reserved, and it is an archive folder only when it holds a
+/// character save at its top (an archive folder of the user named so before).
 pub const SET_ASIDE_FOLDER: &str = "backup";
 
 /// Longest folder name, in UTF-16 units.
@@ -68,13 +69,11 @@ pub fn is_character_extension(extension: &str) -> bool {
 }
 
 /// Whether an entry of this name may be an archive folder: not a hidden entry, nor a save
-/// file (character, shared stash, filter), nor the folder of the set-aside versions
-/// ([`SET_ASIDE_FOLDER`], case ignored). Whether it is a folder is left to the caller.
+/// file (character, shared stash, filter). Whether it is a folder is left to the caller.
 pub fn may_be_archive_folder(name: &str) -> bool {
     // lowered in Unicode: the Kelvin sign becomes an ASCII `k`
     let extension = extension(name).to_lowercase();
     !(name.starts_with('.')
-        || is_set_aside_folder(name)
         || is_character_extension(&extension)
         || extension == "d2i"
         || extension == "fltr")
@@ -113,7 +112,7 @@ pub fn validate_folder_name(name: Option<&str>) -> Result<String, FolderNameErro
 }
 
 /// Whether a name is the one of the folder of the set-aside versions, ASCII case ignored.
-fn is_set_aside_folder(name: &str) -> bool {
+pub fn is_set_aside_folder(name: &str) -> bool {
     name.eq_ignore_ascii_case(SET_ASIDE_FOLDER)
 }
 
@@ -143,7 +142,7 @@ fn is_ascii_number(text: &str) -> bool {
 mod tests {
     use super::{
         FolderNameError, SET_ASIDE_FOLDER, base_name, extension, is_character_extension,
-        may_be_archive_folder, validate_folder_name,
+        is_set_aside_folder, may_be_archive_folder, validate_folder_name,
     };
 
     #[test]
@@ -266,13 +265,19 @@ mod tests {
     }
 
     #[test]
-    fn the_folder_of_the_set_aside_versions_is_not_an_archive_folder_whatever_its_case() {
+    fn the_set_aside_folder_is_named_backup_whatever_its_ascii_case() {
         for name in [SET_ASIDE_FOLDER, "backup", "Backup", "BACKUP", "bAcKuP"] {
-            assert!(!may_be_archive_folder(name), "{name}");
+            assert!(is_set_aside_folder(name), "{name}");
         }
-        // only the exact name, case ignored
-        for name in ["backups", "my backup", "backup.old", " backup"] {
-            assert!(may_be_archive_folder(name), "{name}");
+        // only the exact name, ASCII case ignored: the Kelvin sign is not a `k`
+        for name in [
+            "backups",
+            "my backup",
+            "backup.old",
+            " backup",
+            "bac\u{212A}up",
+        ] {
+            assert!(!is_set_aside_folder(name), "{name}");
         }
     }
 
