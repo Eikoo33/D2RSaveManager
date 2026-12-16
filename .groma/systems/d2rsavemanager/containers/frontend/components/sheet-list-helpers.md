@@ -13,6 +13,11 @@ groma:
       file: frontend/src/collapsedGroups.ts
     - scanner: vue
       file: frontend/src/components/ItemSize.vue
+    - scanner: typescript
+      file: frontend/src/searchText.ts
+      symbol: normalizeSearchText
+    - scanner: vue
+      file: frontend/src/searchText.ts
   technology: Vue, TypeScript
 description: Collapsible item groups and item sizes of the sheets
 ---

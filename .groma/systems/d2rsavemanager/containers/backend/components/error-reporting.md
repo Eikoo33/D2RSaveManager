@@ -16,6 +16,9 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/error_chain.rs
       symbol: fmt
+    - scanner: rust
+      file: backend/crates/d2r-app/src/error_messages/restore.rs
+      symbol: to_error_report
   technology: Rust, crate d2r-app
 description: Error codes and user texts of the typed errors
 ---

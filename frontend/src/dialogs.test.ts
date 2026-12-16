@@ -5,6 +5,7 @@ import {
   confirmDialog,
   createFolderInteractive,
   dialog,
+  folderLabel,
   moveCharacters,
   promptDialog,
 } from './dialogs'
@@ -75,6 +76,16 @@ describe('boîtes de dialogue', () => {
     })
     await expect(result).resolves.toBeUndefined()
     expect(dialog.current).toBeNull()
+  })
+})
+
+describe("nom d'une place des sauvegardes", () => {
+  it('nomme les personnages actifs pour le dossier vide, sinon cite le dossier', () => {
+    expect(folderLabel('')).toBe('Active characters')
+    expect(folderLabel('Mules')).toBe('“Mules”')
+    store.status = { language: 'fr' } as Status
+    expect(folderLabel('')).toBe('Personnages actifs')
+    expect(folderLabel('Mules')).toBe('« Mules »')
   })
 })
 

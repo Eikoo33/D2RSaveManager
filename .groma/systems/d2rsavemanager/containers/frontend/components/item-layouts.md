@@ -35,6 +35,7 @@ Draws items at their real size and position in the grids and on the equipment do
 
 | Source | Target | Description | Technology |
 | --- | --- | --- | --- |
+| [frontend/src/components/CharacterLayout.vue](../../../../../../frontend/src/components/CharacterLayout.vue) | [frontend/src/components/CharacterDetail.vue](../../../../../../frontend/src/components/CharacterDetail.vue) | Invokes supplied callback: select | vue |
 | [frontend/src/components/CharacterLayout.vue](../../../../../../frontend/src/components/CharacterLayout.vue) | [frontend/src/components/OwnerPanel.vue](../../../../../../frontend/src/components/OwnerPanel.vue) | Invokes supplied callback: drop | vue |
 | [frontend/src/components/CharacterLayout.vue](../../../../../../frontend/src/components/CharacterLayout.vue) | [frontend/src/selection.ts](../../../../../../frontend/src/selection.ts) | Invokes supplied callback: select | vue |
 | [frontend/src/components/EquipmentDoll.vue](../../../../../../frontend/src/components/EquipmentDoll.vue) | [frontend/src/components/ItemMoveDialog.vue](../../../../../../frontend/src/components/ItemMoveDialog.vue) | Invokes supplied callback: drag | vue |

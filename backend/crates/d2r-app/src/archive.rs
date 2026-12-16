@@ -15,7 +15,7 @@ use crate::models::archive::MoveResult;
 use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::SaveLibrary;
-use crate::scan::save_files::{character_files, eq_ignore_case, file_name, resolve_folder};
+use crate::scan::save_files::{character_files, eq_ignore_case, exists, file_name, resolve_folder};
 use crate::time::clock::Clock;
 
 /// A character to move: its folder (none or blank for the active characters) and its name.
@@ -371,11 +371,6 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
 /// Whether the file is a save of a character (`.d2s`, regardless of case).
 fn is_save(file_name: &str) -> bool {
     eq_ignore_case(extension(file_name), "d2s")
-}
-
-/// Whether `path` exists, as a file or a folder.
-fn exists(store: &dyn SaveStore, path: &Path) -> bool {
-    store.is_regular_file(path) || store.is_directory(path)
 }
 
 /// Name of a folder in the logs: `(active)` for the active characters.
