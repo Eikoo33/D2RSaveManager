@@ -79,6 +79,11 @@ pub(crate) fn file_name(path: &Path) -> String {
         .into_owned()
 }
 
+/// Whether `path` exists, as a file or a folder.
+pub(crate) fn exists(store: &dyn SaveStore, path: &Path) -> bool {
+    store.is_regular_file(path) || store.is_directory(path)
+}
+
 /// Equality regardless of case, character by character, on the lower case of the simple upper
 /// case (a simple case folding, close to the one of the Windows file names).
 pub(crate) fn eq_ignore_case(a: &str, b: &str) -> bool {
@@ -103,7 +108,9 @@ mod tests {
 
     use d2r_core::save_files::FolderNameError;
 
-    use super::{character_files, is_archive_folder, is_set_aside_versions_folder, resolve_folder};
+    use super::{
+        character_files, exists, is_archive_folder, is_set_aside_versions_folder, resolve_folder,
+    };
     use crate::save_store::SaveStoreError;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
 
@@ -203,6 +210,24 @@ mod tests {
                 reason: "absent".to_string(),
             })
         );
+    }
+
+    #[test]
+    fn a_regular_file_exists() {
+        let store = FakeStore::new(&["Azula.d2s"], &[]);
+        assert!(exists(&store, &saves("Azula.d2s")));
+    }
+
+    #[test]
+    fn a_folder_exists() {
+        let store = FakeStore::new(&[], &["Mules"]);
+        assert!(exists(&store, &saves("Mules")));
+    }
+
+    #[test]
+    fn nothing_at_a_path_does_not_exist() {
+        let store = FakeStore::new(&["Azula.d2s"], &["Mules"]);
+        assert!(!exists(&store, &saves("Absent")));
     }
 
     #[test]
