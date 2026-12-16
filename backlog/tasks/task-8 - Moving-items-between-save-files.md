@@ -4,7 +4,7 @@ title: Moving items between save files
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:56Z'
-updated_date: '2026-12-16T19:38:22Z'
+updated_date: '2026-12-16T19:39:49Z'
 labels:
   - backend
   - frontend
@@ -135,7 +135,7 @@ Increments 1 to 3 do not depend on 4 and 5: they can run in parallel. The buffer
 
 The manual trial first planned (does the game load two items with the same identifier?) is dropped: a move never doubles an item.
 
-The refactoring batch E ([refactoring backlog](../../doc/technical/refactoring-backlog.md)), which changed `d2r-save/src/item.rs`, is done (E9 included, 2026-12-11): increment 1 can start.
+The refactoring batch E (TASK-47.4), which changed `d2r-save/src/item.rs`, is done (E9 included, 2026-12-11): increment 1 can start.
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
