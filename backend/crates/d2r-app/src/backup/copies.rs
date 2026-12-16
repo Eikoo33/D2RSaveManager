@@ -9,7 +9,7 @@ use d2r_core::save_files::extension;
 
 use crate::backup::restore_error::RestoreError;
 use crate::models::restore::BackupCopy;
-use crate::save_store::{SaveStore, SaveStoreError};
+use crate::save_store::SaveStore;
 use crate::scan::parse_cache::SaveCache;
 use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
@@ -81,7 +81,8 @@ impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
 /// The dated folders of `copies_dir`, newest first, each with its number of characters;
 /// none if `copies_dir` does not exist. A folder is dated when its name is a date written
 /// `YYYYMMDD`; its characters are its `.d2s` files and those of its archive folders, counted
-/// without being read.
+/// without being read (a dated or archive folder that cannot be listed counts none). Only a
+/// folder of the copies that cannot be listed is an error.
 pub fn list_copies(
     store: &dyn SaveStore,
     copies_dir: &Path,
@@ -96,7 +97,7 @@ pub fn list_copies(
             && store.is_directory(&dir)
         {
             copies.push(BackupCopy {
-                character_count: character_count(store, &dir)?,
+                character_count: character_count(store, &dir),
                 day,
                 date,
             });
@@ -106,26 +107,27 @@ pub fn list_copies(
     Ok(copies)
 }
 
-/// Number of `.d2s` regular files in `dir` and in its archive folders.
-fn character_count(store: &dyn SaveStore, dir: &Path) -> Result<usize, SaveStoreError> {
-    let mut count = 0;
-    for entry in store.list(dir)? {
-        if is_archive_folder(store, &entry) {
-            count += character_count_in(store, &entry)?;
-        } else if is_character_save(store, &entry) {
-            count += 1;
-        }
-    }
-    Ok(count)
+/// Number of `.d2s` regular files in `dir` and in its archive folders; a folder that cannot
+/// be listed counts none.
+fn character_count(store: &dyn SaveStore, dir: &Path) -> usize {
+    entries(store, dir)
+        .iter()
+        .map(|entry| {
+            if is_archive_folder(store, entry) {
+                entries(store, entry)
+                    .iter()
+                    .filter(|file| is_character_save(store, file))
+                    .count()
+            } else {
+                usize::from(is_character_save(store, entry))
+            }
+        })
+        .sum()
 }
 
-/// Number of `.d2s` regular files in `dir`.
-fn character_count_in(store: &dyn SaveStore, dir: &Path) -> Result<usize, SaveStoreError> {
-    Ok(store
-        .list(dir)?
-        .iter()
-        .filter(|entry| is_character_save(store, entry))
-        .count())
+/// Entries of `dir`, none if it cannot be listed.
+fn entries(store: &dyn SaveStore, dir: &Path) -> Vec<PathBuf> {
+    store.list(dir).unwrap_or_default()
 }
 
 /// Whether `entry` is a `.d2s` regular file.
@@ -413,25 +415,40 @@ mod tests {
     }
 
     #[test]
-    fn a_folder_that_cannot_be_listed_is_an_error() {
-        let unlistable = |folder: &str| {
+    fn only_an_unlistable_folder_of_the_copies_is_an_error() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_unlistable("copies");
+        assert_eq!(
+            list_copies(&disk, "copies".as_ref()),
             Err(RestoreError::Store(SaveStoreError::Unlistable {
-                folder: PathBuf::from(folder),
+                folder: PathBuf::from("copies"),
                 reason: "unlistable".to_owned(),
             }))
-        };
-        for folder in ["copies", "copies/20261216", "copies/20261216/Mules"] {
-            let disk = FakeDisk::default()
-                .with_folder("copies")
-                .with_folder("copies/20261216")
-                .with_folder("copies/20261216/Mules")
-                .with_unlistable(folder);
-            assert_eq!(
-                list_copies(&disk, "copies".as_ref()),
-                unlistable(folder),
-                "{folder}"
-            );
-        }
+        );
+    }
+
+    #[test]
+    fn an_unlistable_day_or_archive_folder_counts_no_character_and_the_rest_still_counts() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_folder("copies/20261216")
+            .with_file("copies/20261216/Lydia.d2s", "")
+            .with_folder("copies/20261216/Mules")
+            .with_file("copies/20261216/Mules/Toto.d2s", "")
+            .with_unlistable("copies/20261216/Mules")
+            .with_folder("copies/20261216/Archive")
+            .with_file("copies/20261216/Archive/Eikar.d2s", "")
+            .with_folder("copies/20261215")
+            .with_file("copies/20261215/Ilda.d2s", "")
+            .with_unlistable("copies/20261215");
+        assert_eq!(
+            list_copies(&disk, "copies".as_ref()),
+            Ok(vec![
+                copy("20261216", "2026-12-16", 2),
+                copy("20261215", "2026-12-15", 0),
+            ])
+        );
     }
 
     fn not_found(day: &str) -> Result<PathBuf, RestoreError> {

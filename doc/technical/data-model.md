@@ -322,6 +322,7 @@ BackupRun       { id, startedAt (same format), durationMs, triggerType, sourceDi
 BackupCopy      { day: "20261216", date: "2026-12-16", characterCount }
                   // a dated folder <backupDir>/YYYYMMDD (eight ASCII digits forming a valid date), newest first;
                   // characterCount: its .d2s files at its root and in its archive folders, counted without being read
+                  // (a dated or archive folder that cannot be listed counts 0, the day still listed)
 RestoreResult   { name, folder, replaced: boolean, setAside: string | null, files: string[] }
                   // folder: where the character was restored, "" for the active characters; replaced: a current
                   // character of that name was set aside, into setAside ("backup/20261216/Lydia-143012", relative
