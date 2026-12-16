@@ -78,6 +78,9 @@ const messages = {
   // onglets Sauvegardes et Scans
   'tab.backup': 'Backups',
   'tab.scans': 'Scans',
+  // sous-onglets de l'onglet Sauvegardes
+  'backup.tab.restore': 'Restore',
+  'backup.tab.settings': 'Settings',
   'backup.title': 'Backup of the saves',
   'backup.intro': 'Copies every file of the saves folder (archive folders included) into a folder named after the day (YYYYMMDD). If that folder already exists, only new or modified files are copied. Nothing is ever deleted.',
   'backup.enabled': 'Back up the saves automatically',
