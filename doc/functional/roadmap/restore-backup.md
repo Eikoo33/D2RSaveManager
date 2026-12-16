@@ -45,4 +45,4 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 | 3 | B6 | inbound port, facade wiring | done |
 | 3 | F5 | `BackupRestore.vue` | done |
 | 4 | B7 | HTTP routes, openapi, goldens | done |
-| 5 | B8 | end-to-end test on a copy | in progress |
+| 5 | B8 | end-to-end test on a copy | done |
