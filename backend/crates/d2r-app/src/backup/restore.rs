@@ -1,0 +1,938 @@
+//! Restore of a character from a dated backup into the saves.
+
+use std::path::{Path, PathBuf};
+
+use d2r_core::save_files::{SET_ASIDE_FOLDER, extension, is_set_aside_folder};
+
+use crate::archive::Invalidate;
+use crate::backup::copies::day_dir;
+use crate::backup::game_process::GameProbe;
+use crate::backup::restore_error::RestoreError;
+use crate::error_chain::ErrorChain;
+use crate::models::restore::RestoreResult;
+use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError, SaveWriter};
+use crate::saves_write_lock::SavesWriteLock;
+use crate::scan::save_files::{
+    character_files, eq_ignore_case, file_name, is_archive_folder, resolve_folder,
+};
+use crate::time::clock::Clock;
+
+/// A character of a dated backup to restore.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RestoreRequest<'a> {
+    /// Dated folder of the backup, `YYYYMMDD`.
+    pub day: &'a str,
+    /// Archive folder of the character in the backup, none or blank for the top of it.
+    pub folder: Option<&'a str>,
+    /// Name of the character.
+    pub name: &'a str,
+}
+
+/// Restore of the characters of the backups.
+pub struct RestoreService<S, G, C, L> {
+    store: S,
+    game: G,
+    clock: C,
+    library: L,
+    writes: SavesWriteLock,
+}
+
+impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
+    RestoreService<S, G, C, L>
+{
+    /// The restore through `store`, its writes under the shared lock `writes`.
+    pub fn new(store: S, game: G, clock: C, library: L, writes: SavesWriteLock) -> Self {
+        RestoreService {
+            store,
+            game,
+            clock,
+            library,
+            writes,
+        }
+    }
+
+    /// Restores the character `request` of the backups of `copies_dir` into the saves folder
+    /// `saves_dir`; refused while the game runs. Everything is checked before the first
+    /// write.
+    pub fn restore(
+        &self,
+        saves_dir: &Path,
+        copies_dir: &Path,
+        request: RestoreRequest<'_>,
+    ) -> Result<RestoreResult, RestoreError> {
+        let _writes = self.writes.hold();
+        if self.game.is_running() {
+            return Err(RestoreError::GameRunning);
+        }
+        let plan = self.plan(saves_dir, copies_dir, request)?;
+        let written = self.write(&plan);
+        self.library.invalidate();
+        written?;
+        let into = if plan.folder.is_empty() {
+            "(active)"
+        } else {
+            &plan.folder
+        };
+        match &plan.set_aside {
+            Some(set_aside) => tracing::info!(
+                "{} restored from the backup {} into {into}, the current one set aside in {}",
+                request.name,
+                request.day,
+                set_aside.path
+            ),
+            None => tracing::info!(
+                "{} restored from the backup {} into {into}",
+                request.name,
+                request.day
+            ),
+        }
+        let files = plan.sources.iter().map(|file| file_name(file)).collect();
+        Ok(RestoreResult {
+            name: request.name.to_owned(),
+            folder: plan.folder,
+            replaced: plan.set_aside.is_some(),
+            set_aside: plan.set_aside.map(|set_aside| set_aside.path),
+            files,
+        })
+    }
+
+    /// What restoring `request` writes, once every check passed.
+    fn plan(
+        &self,
+        saves_dir: &Path,
+        copies_dir: &Path,
+        request: RestoreRequest<'_>,
+    ) -> Result<Plan, RestoreError> {
+        let sources = self.sources(copies_dir, request)?;
+        if !self.store.is_directory(saves_dir) {
+            return Err(RestoreError::SavesDirNotFound {
+                dir: saves_dir.to_path_buf(),
+            });
+        }
+        let mut found = self.current(saves_dir, request.name)?;
+        if found.len() > 1 {
+            return Err(RestoreError::SeveralCharacters {
+                name: request.name.to_owned(),
+                folders: found
+                    .iter()
+                    .map(|(dir, _)| folder_name(saves_dir, dir))
+                    .collect(),
+            });
+        }
+        let (target_dir, current) = match found.pop() {
+            Some(found) => found,
+            None => (resolve_folder(saves_dir, request.folder)?, Vec::new()),
+        };
+        let set_aside = if current.is_empty() {
+            None
+        } else {
+            Some(self.set_aside(saves_dir, request.name, current)?)
+        };
+        let replaced = set_aside
+            .as_ref()
+            .map_or(&[][..], |set_aside| &set_aside.files);
+        if let Some(file) = sources.iter().map(|source| file_name(source)).find(|file| {
+            exists(&self.store, &target_dir.join(file))
+                && !replaced
+                    .iter()
+                    .any(|current| eq_ignore_case(&file_name(current), file))
+        }) {
+            return Err(RestoreError::FileExists {
+                file,
+                name: request.name.to_owned(),
+            });
+        }
+        Ok(Plan {
+            sources,
+            folder: folder_name(saves_dir, &target_dir),
+            target_dir,
+            set_aside,
+        })
+    }
+
+    /// The files of the character `request` in its place of the backup, a save among them.
+    fn sources(
+        &self,
+        copies_dir: &Path,
+        request: RestoreRequest<'_>,
+    ) -> Result<Vec<PathBuf>, RestoreError> {
+        let backup_dir = day_dir(&self.store, copies_dir, request.day)?;
+        let source_dir = resolve_folder(&backup_dir, request.folder)?;
+        let sources = if self.store.is_directory(&source_dir) {
+            character_files(&self.store, &source_dir, request.name)?
+        } else {
+            Vec::new()
+        };
+        if !sources.iter().any(|file| is_save(&file_name(file))) {
+            return Err(RestoreError::CharacterNotFound {
+                name: request.name.to_owned(),
+                day: request.day.to_owned(),
+            });
+        }
+        Ok(sources)
+    }
+
+    /// The characters named `name` in the saves folder `saves_dir`: the folder of each (the
+    /// saves folder first, then its archive folders by name) and its files. Refused when an
+    /// archive folder has the name of the folder of the set-aside versions.
+    fn current(
+        &self,
+        saves_dir: &Path,
+        name: &str,
+    ) -> Result<Vec<(PathBuf, Vec<PathBuf>)>, RestoreError> {
+        let mut archive_folders: Vec<PathBuf> = self
+            .store
+            .list(saves_dir)?
+            .into_iter()
+            .filter(|entry| is_archive_folder(&self.store, entry))
+            .collect();
+        if let Some(folder) = archive_folders
+            .iter()
+            .find(|folder| is_set_aside_folder(&file_name(folder)))
+        {
+            return Err(RestoreError::SetAsideFolderInUse {
+                name: file_name(folder),
+            });
+        }
+        archive_folders.sort();
+        let mut found = Vec::new();
+        for folder in std::iter::once(saves_dir.to_path_buf()).chain(archive_folders) {
+            let files = character_files(&self.store, &folder, name)?;
+            if files.iter().any(|file| is_save(&file_name(file))) {
+                found.push((folder, files));
+            }
+        }
+        Ok(found)
+    }
+
+    /// Where the files `files` of the current character `name` go:
+    /// `<saves>/backup/YYYYMMDD/<name>-HHMMSS`, at the local date and time of now. Refused if
+    /// that folder already exists.
+    fn set_aside(
+        &self,
+        saves_dir: &Path,
+        name: &str,
+        files: Vec<PathBuf>,
+    ) -> Result<SetAside, RestoreError> {
+        let now = self.clock.local_date_time(self.clock.now());
+        let day = format!("{:04}{:02}{:02}", now.year, now.month, now.day);
+        let folder = format!("{name}-{:02}{:02}{:02}", now.hour, now.minute, now.second);
+        let root = saves_dir.join(SET_ASIDE_FOLDER);
+        let folders = [root.clone(), root.join(&day), root.join(&day).join(&folder)];
+        let path = format!("{SET_ASIDE_FOLDER}/{day}/{folder}");
+        if exists(&self.store, &folders[2]) {
+            return Err(RestoreError::SetAsideExists { path });
+        }
+        Ok(SetAside {
+            files,
+            folders,
+            path,
+        })
+    }
+
+    /// Writes `plan`: the target folder created if missing, the current character moved
+    /// aside, then the files of the backup copied. If a write fails, what was done is undone,
+    /// the last first.
+    fn write(&self, plan: &Plan) -> Result<(), RestoreError> {
+        let mut done = Vec::new();
+        self.write_steps(plan, &mut done).map_err(|error| {
+            for step in done.iter().rev() {
+                if let Err(failure) = self.undo(step) {
+                    tracing::error!("Cannot undo a step of a restore: {}", ErrorChain(&failure));
+                }
+            }
+            RestoreError::Interrupted(error)
+        })
+    }
+
+    /// The writes of `plan`, each one added to `done` once it succeeded.
+    fn write_steps(&self, plan: &Plan, done: &mut Vec<Done>) -> Result<(), SaveStoreError> {
+        let folders = plan
+            .set_aside
+            .iter()
+            .flat_map(|set_aside| &set_aside.folders);
+        for folder in std::iter::once(&plan.target_dir).chain(folders) {
+            if !self.store.is_directory(folder) {
+                self.store.create_folder(folder)?;
+                done.push(Done::Created(folder.clone()));
+            }
+        }
+        if let Some(set_aside) = &plan.set_aside {
+            for file in &set_aside.files {
+                let to = set_aside.folders[2].join(file_name(file));
+                self.store.move_entry(file, &to)?;
+                done.push(Done::Moved(file.clone(), to));
+            }
+        }
+        for source in &plan.sources {
+            let to = plan.target_dir.join(file_name(source));
+            self.store.copy_new_file(source, &to)?;
+            done.push(Done::Copied(to));
+        }
+        Ok(())
+    }
+
+    /// Undoes the write `step`.
+    fn undo(&self, step: &Done) -> Result<(), SaveStoreError> {
+        match step {
+            Done::Created(folder) => self.store.delete_folder(folder),
+            Done::Moved(from, to) => self.store.move_entry(to, from),
+            Done::Copied(file) => self.store.delete_file(file),
+        }
+    }
+}
+
+/// A write of a restore, undone if a later one fails.
+enum Done {
+    /// A folder created.
+    Created(PathBuf),
+    /// A file moved from the first path to the second.
+    Moved(PathBuf, PathBuf),
+    /// A file copied from the backup.
+    Copied(PathBuf),
+}
+
+/// What a restore writes.
+struct Plan {
+    /// Files of the character in the backup.
+    sources: Vec<PathBuf>,
+    /// Folder they are copied into.
+    target_dir: PathBuf,
+    /// Name of that folder, empty for the saves folder itself.
+    folder: String,
+    /// The current character, if any.
+    set_aside: Option<SetAside>,
+}
+
+/// The current character, moved aside.
+struct SetAside {
+    /// Its files.
+    files: Vec<PathBuf>,
+    /// The folder of the set-aside versions, the one of the day, then the one of the
+    /// character, where its files go.
+    folders: [PathBuf; 3],
+    /// That last folder, relative to the saves folder, written with `/`.
+    path: String,
+}
+
+/// Whether `path` exists, as a file or a folder.
+fn exists(store: &dyn SaveStore, path: &Path) -> bool {
+    store.is_regular_file(path) || store.is_directory(path)
+}
+
+/// Whether the file is a save of a character (`.d2s`, regardless of case).
+fn is_save(file_name: &str) -> bool {
+    eq_ignore_case(extension(file_name), "d2s")
+}
+
+/// Name of the folder `dir` of the saves folder `saves_dir`, empty for the saves folder itself.
+fn folder_name(saves_dir: &Path, dir: &Path) -> String {
+    if dir == saves_dir {
+        String::new()
+    } else {
+        file_name(dir)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    use std::path::{Path, PathBuf};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+    use d2r_core::save_files::FolderNameError;
+    use tracing::Level;
+
+    use super::{RestoreRequest, RestoreService};
+    use crate::archive::Invalidate;
+    use crate::backup::game_process::GameProbe;
+    use crate::backup::restore_error::RestoreError;
+    use crate::models::restore::RestoreResult;
+    use crate::save_store::{SaveStore, SaveStoreError};
+    use crate::saves_write_lock::SavesWriteLock;
+    use crate::testing::clock::FakeClock;
+    use crate::testing::disk::FakeDisk;
+    use crate::testing::log_capture::captured;
+
+    const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
+    const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+
+    /// Folder of the saves.
+    const SAVES: &str = "saves";
+    /// Folder of the copies.
+    const COPIES: &str = "copies";
+    /// The backup of the day `DAY`.
+    const BACKUP: &str = "copies/20261210";
+    /// Day of the backup.
+    const DAY: &str = "20261210";
+
+    /// 2026-12-16T13:30:12Z, 14:30:12 in the time zone of the tests (one hour ahead of UTC).
+    const NOW: i64 = 1_797_427_812_000;
+
+    /// Game whose state is set by the test.
+    #[derive(Default)]
+    struct FakeGame(AtomicBool);
+
+    impl GameProbe for &FakeGame {
+        fn is_running(&self) -> bool {
+            self.0.load(Ordering::SeqCst)
+        }
+    }
+
+    /// Library that counts its invalidations.
+    #[derive(Default)]
+    struct FakeLibrary(AtomicUsize);
+
+    impl Invalidate for FakeLibrary {
+        fn invalidate(&self) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    /// A disk, the game, the library and the lock of the writes of a test.
+    struct Fixture {
+        disk: FakeDisk,
+        game: FakeGame,
+        library: FakeLibrary,
+        writes: SavesWriteLock,
+    }
+
+    impl Fixture {
+        /// The disk `disk`, the game stopped.
+        fn new(disk: FakeDisk) -> Self {
+            Fixture {
+                disk,
+                game: FakeGame::default(),
+                library: FakeLibrary::default(),
+                writes: SavesWriteLock::default(),
+            }
+        }
+
+        /// Restores `name` of the folder `folder` of the backup of the day `day`.
+        fn restore_from(
+            &self,
+            day: &str,
+            folder: Option<&str>,
+            name: &str,
+        ) -> Result<RestoreResult, RestoreError> {
+            let clock = FakeClock::new(NOW, 0).in_zone(|_| 3600);
+            RestoreService::new(
+                self.disk.clone(),
+                &self.game,
+                clock,
+                &self.library,
+                self.writes.clone(),
+            )
+            .restore(
+                Path::new(SAVES),
+                Path::new(COPIES),
+                RestoreRequest { day, folder, name },
+            )
+        }
+
+        /// Restores `name` of the folder `folder` of the backup of `DAY`.
+        fn restore(&self, folder: Option<&str>, name: &str) -> Result<RestoreResult, RestoreError> {
+            self.restore_from(DAY, folder, name)
+        }
+
+        fn invalidations(&self) -> usize {
+            self.library.0.load(Ordering::SeqCst)
+        }
+    }
+
+    /// The folder `folder` and the files of the character `name` in it: its save `save`, and
+    /// a key file holding `<name> <version>`.
+    fn character(disk: FakeDisk, folder: &str, name: &str, save: &[u8], version: &str) -> FakeDisk {
+        disk.with_folder(folder)
+            .with_file(&format!("{folder}/{name}.d2s"), save)
+            .with_file(&format!("{folder}/{name}.key"), format!("{name} {version}"))
+    }
+
+    /// The saves folder, empty, and the backup of `DAY`, holding Lydia at its top and Eikar
+    /// in its archive folder `Mules`.
+    fn disk() -> FakeDisk {
+        let disk = FakeDisk::default().with_folder(SAVES).with_folder(COPIES);
+        let disk = character(disk, BACKUP, "Lydia", LYDIA, "backup");
+        character(disk, "copies/20261210/Mules", "Eikar", EIKAR, "backup")
+    }
+
+    fn strings(texts: &[&str]) -> Vec<String> {
+        texts.iter().map(|text| (*text).to_owned()).collect()
+    }
+
+    #[test]
+    fn a_character_absent_from_the_saves_is_copied_to_the_top_like_in_the_backup() {
+        let fixture = Fixture::new(disk());
+        assert_eq!(
+            fixture.restore(None, "Lydia"),
+            Ok(RestoreResult {
+                name: "Lydia".to_owned(),
+                folder: String::new(),
+                replaced: false,
+                set_aside: None,
+                files: strings(&["Lydia.d2s", "Lydia.key"]),
+            })
+        );
+        assert_eq!(fixture.disk.names(SAVES), ["Lydia.d2s", "Lydia.key"]);
+        assert_eq!(
+            fixture.disk.read(Path::new("saves/Lydia.d2s")),
+            Ok(LYDIA.to_vec())
+        );
+        assert_eq!(fixture.disk.content("saves/Lydia.key"), "Lydia backup");
+        // the backup is never changed
+        assert_eq!(
+            fixture.disk.names(BACKUP),
+            ["Lydia.d2s", "Lydia.key", "Mules"]
+        );
+        assert_eq!(fixture.invalidations(), 1);
+    }
+
+    #[test]
+    fn a_character_absent_from_the_saves_goes_to_its_archive_folder_created_if_missing() {
+        let fixture = Fixture::new(disk());
+        let restored = fixture.restore(Some(" Mules "), "Eikar").expect("restored");
+        assert_eq!(
+            (restored.name.as_str(), restored.folder.as_str()),
+            ("Eikar", "Mules")
+        );
+        assert_eq!(fixture.disk.names(SAVES), ["Mules"]);
+        assert_eq!(
+            fixture.disk.names("saves/Mules"),
+            ["Eikar.d2s", "Eikar.key"]
+        );
+        // into the folder when it already exists
+        let fixture = Fixture::new(disk().with_folder("saves/Mules"));
+        assert_eq!(
+            fixture.restore(Some("Mules"), "Eikar").map(|r| r.folder),
+            Ok("Mules".to_owned())
+        );
+        assert_eq!(
+            fixture.disk.names("saves/Mules"),
+            ["Eikar.d2s", "Eikar.key"]
+        );
+    }
+
+    /// Where the current version of Lydia goes, relative to the saves folder.
+    const SET_ASIDE: &str = "backup/20261216/Lydia-143012";
+
+    #[test]
+    fn the_current_character_is_moved_aside_then_the_backup_takes_its_place() {
+        let fixture = Fixture::new(character(disk(), SAVES, "Lydia", EIKAR, "current"));
+        assert_eq!(
+            fixture.restore(None, "Lydia"),
+            Ok(RestoreResult {
+                name: "Lydia".to_owned(),
+                folder: String::new(),
+                replaced: true,
+                set_aside: Some(SET_ASIDE.to_owned()),
+                files: strings(&["Lydia.d2s", "Lydia.key"]),
+            })
+        );
+        assert_eq!(
+            fixture.disk.names(SAVES),
+            ["Lydia.d2s", "Lydia.key", "backup"]
+        );
+        assert_eq!(fixture.disk.content("saves/Lydia.key"), "Lydia backup");
+        assert_eq!(
+            fixture.disk.read(Path::new("saves/Lydia.d2s")),
+            Ok(LYDIA.to_vec())
+        );
+        let set_aside = format!("{SAVES}/{SET_ASIDE}");
+        assert_eq!(fixture.disk.names(&set_aside), ["Lydia.d2s", "Lydia.key"]);
+        assert_eq!(
+            fixture.disk.content(&format!("{set_aside}/Lydia.key")),
+            "Lydia current"
+        );
+        assert_eq!(
+            fixture.disk.read(&Path::new(&set_aside).join("Lydia.d2s")),
+            Ok(EIKAR.to_vec())
+        );
+    }
+
+    #[test]
+    fn the_backup_takes_the_place_of_the_current_character_wherever_it_is() {
+        // archived now, active in the backup
+        let fixture = Fixture::new(character(disk(), "saves/Old", "lydia", EIKAR, "current"));
+        let restored = fixture.restore(None, "Lydia").expect("restored");
+        assert_eq!((restored.folder.as_str(), restored.replaced), ("Old", true));
+        assert_eq!(fixture.disk.names(SAVES), ["Old", "backup"]);
+        assert_eq!(fixture.disk.names("saves/Old"), ["Lydia.d2s", "Lydia.key"]);
+        assert_eq!(
+            fixture.disk.names(&format!("{SAVES}/{SET_ASIDE}")),
+            ["lydia.d2s", "lydia.key"]
+        );
+        // active now, archived in the backup
+        let fixture = Fixture::new(character(disk(), SAVES, "Eikar", LYDIA, "current"));
+        let restored = fixture.restore(Some("Mules"), "Eikar").expect("restored");
+        assert_eq!((restored.folder.as_str(), restored.replaced), ("", true));
+        assert_eq!(
+            fixture.disk.names(SAVES),
+            ["Eikar.d2s", "Eikar.key", "backup"]
+        );
+        assert_eq!(fixture.disk.content("saves/Eikar.key"), "Eikar backup");
+    }
+
+    /// Every entry of the disk and a hash of the content of its files, sorted by path.
+    fn tree(disk: &FakeDisk) -> Vec<(PathBuf, Option<u64>)> {
+        let mut entries = Vec::new();
+        let mut pending: Vec<PathBuf> = disk.names("").iter().map(PathBuf::from).collect();
+        while let Some(entry) = pending.pop() {
+            if disk.is_directory(&entry) {
+                pending.extend(disk.list(&entry).expect("listable"));
+                entries.push((entry, None));
+            } else {
+                let mut hasher = DefaultHasher::new();
+                disk.read(&entry).expect("readable").hash(&mut hasher);
+                entries.push((entry, Some(hasher.finish())));
+            }
+        }
+        entries.sort();
+        entries
+    }
+
+    /// Checks that `restore` is refused with `error`, nothing written and the library kept.
+    fn assert_refused(
+        fixture: &Fixture,
+        restore: impl FnOnce(&Fixture) -> Result<RestoreResult, RestoreError>,
+        error: RestoreError,
+    ) {
+        let before = tree(&fixture.disk);
+        assert_eq!(restore(fixture), Err(error));
+        assert_eq!(tree(&fixture.disk), before);
+        assert_eq!(fixture.invalidations(), 0);
+    }
+
+    fn character_not_found(name: &str, day: &str) -> RestoreError {
+        RestoreError::CharacterNotFound {
+            name: name.to_owned(),
+            day: day.to_owned(),
+        }
+    }
+
+    #[test]
+    fn a_restore_is_refused_while_the_game_runs() {
+        let fixture = Fixture::new(character(disk(), SAVES, "Lydia", EIKAR, "current"));
+        fixture.game.0.store(true, Ordering::SeqCst);
+        assert_refused(
+            &fixture,
+            |f| f.restore(None, "Lydia"),
+            RestoreError::GameRunning,
+        );
+    }
+
+    #[test]
+    fn a_day_without_a_backup_is_not_found() {
+        let fixture = Fixture::new(disk().with_folder("copies/20261211"));
+        for day in ["20261212", "2026-12-10", "../20261211", "20261332"] {
+            assert_refused(
+                &fixture,
+                |f| f.restore_from(day, None, "Lydia"),
+                RestoreError::BackupNotFound {
+                    day: day.to_owned(),
+                },
+            );
+        }
+    }
+
+    #[test]
+    fn an_invalid_folder_name_is_refused() {
+        let fixture = Fixture::new(disk());
+        assert_refused(
+            &fixture,
+            |f| f.restore(Some("../Mules"), "Eikar"),
+            RestoreError::FolderName(FolderNameError::Invalid {
+                name: "../Mules".to_owned(),
+            }),
+        );
+    }
+
+    #[test]
+    fn a_character_absent_from_its_place_in_the_backup_is_not_found() {
+        let disk = disk()
+            .with_file("copies/20261210/Ghost.key", "no save")
+            .with_folder("copies/20261210/Ilda.d2s");
+        let fixture = Fixture::new(disk);
+        for (folder, name) in [
+            (None, "Eikar"),
+            (Some("Mules"), "Lydia"),
+            (Some("Absent"), "Lydia"),
+            (None, "Ghost"),
+            (None, "Ilda"),
+        ] {
+            assert_refused(
+                &fixture,
+                |f| f.restore(folder, name),
+                character_not_found(name, DAY),
+            );
+        }
+    }
+
+    #[test]
+    fn a_restore_into_an_absent_saves_folder_is_refused() {
+        let fixture = Fixture::new(disk().with_file("saves2", ""));
+        let restore = |f: &Fixture| {
+            RestoreService::new(
+                f.disk.clone(),
+                &f.game,
+                FakeClock::new(NOW, 0),
+                &f.library,
+                f.writes.clone(),
+            )
+            .restore(
+                Path::new("saves2"),
+                Path::new(COPIES),
+                RestoreRequest {
+                    day: DAY,
+                    folder: None,
+                    name: "Lydia",
+                },
+            )
+        };
+        assert_refused(
+            &fixture,
+            restore,
+            RestoreError::SavesDirNotFound {
+                dir: PathBuf::from("saves2"),
+            },
+        );
+    }
+
+    #[test]
+    fn a_user_archive_folder_with_the_reserved_name_must_be_renamed_first() {
+        let disk = character(disk(), "saves/Backup", "Ilda", EIKAR, "archived")
+            .with_folder("saves/bAcKuP.d2s");
+        let fixture = Fixture::new(disk);
+        assert_refused(
+            &fixture,
+            |f| f.restore(None, "Lydia"),
+            RestoreError::SetAsideFolderInUse {
+                name: "Backup".to_owned(),
+            },
+        );
+    }
+
+    #[test]
+    fn a_character_in_several_folders_of_the_saves_is_not_restored() {
+        let disk = character(disk(), SAVES, "Lydia", EIKAR, "active");
+        let disk = character(disk, "saves/Old", "LYDIA", EIKAR, "old");
+        let disk = character(disk, "saves/Mules", "lydia", EIKAR, "mule");
+        // neither a save in a set-aside version, nor another file of the name
+        let disk = character(
+            disk,
+            "saves/backup/20261215/Lydia-101010",
+            "Lydia",
+            EIKAR,
+            "aside",
+        )
+        .with_folder("saves/Keys")
+        .with_file("saves/Keys/Lydia.key", "key");
+        let fixture = Fixture::new(disk);
+        assert_refused(
+            &fixture,
+            |f| f.restore(None, "Lydia"),
+            RestoreError::SeveralCharacters {
+                name: "Lydia".to_owned(),
+                folders: strings(&["", "Mules", "Old"]),
+            },
+        );
+    }
+
+    #[test]
+    fn a_set_aside_folder_already_there_is_never_reused() {
+        let disk = character(disk(), SAVES, "Lydia", EIKAR, "current")
+            .with_folder("saves/backup")
+            .with_folder("saves/backup/20261216")
+            .with_folder("saves/backup/20261216/Lydia-143012");
+        let fixture = Fixture::new(disk);
+        assert_refused(
+            &fixture,
+            |f| f.restore(None, "Lydia"),
+            RestoreError::SetAsideExists {
+                path: SET_ASIDE.to_owned(),
+            },
+        );
+    }
+
+    #[test]
+    fn a_stray_file_of_the_name_in_the_target_folder_is_never_overwritten() {
+        let file_exists = |file: &str| RestoreError::FileExists {
+            file: file.to_owned(),
+            name: "Lydia".to_owned(),
+        };
+        // a file left without a save
+        let fixture = Fixture::new(disk().with_file("saves/Lydia.key", "orphan"));
+        assert_refused(
+            &fixture,
+            |f| f.restore(None, "Lydia"),
+            file_exists("Lydia.key"),
+        );
+        // a folder of the name, which the current character does not take away
+        let disk = disk()
+            .with_file("saves/Lydia.d2s", EIKAR)
+            .with_folder("saves/Lydia.key");
+        let fixture = Fixture::new(disk);
+        assert_refused(
+            &fixture,
+            |f| f.restore(None, "Lydia"),
+            file_exists("Lydia.key"),
+        );
+    }
+
+    fn interrupted(path: &str, reason: &str) -> RestoreError {
+        RestoreError::Interrupted(SaveStoreError::Unwritable {
+            path: PathBuf::from(path),
+            reason: reason.to_owned(),
+        })
+    }
+
+    /// Checks that restoring `name` of the folder `folder` of the backup fails with `error`,
+    /// the disk left as it was, nothing logged and the library invalidated.
+    fn assert_put_back(fixture: &Fixture, folder: Option<&str>, name: &str, error: RestoreError) {
+        let before = tree(&fixture.disk);
+        let (restored, logged) = captured(|| fixture.restore(folder, name));
+        assert_eq!(restored, Err(error));
+        assert_eq!(tree(&fixture.disk), before);
+        assert_eq!(fixture.invalidations(), 1);
+        // everything was put back: nothing to report in the logs
+        assert!(logged.is_empty(), "{logged:?}");
+    }
+
+    /// Lydia at the top of the saves, a set-aside version of the day already there.
+    fn replaced() -> FakeDisk {
+        character(disk(), SAVES, "Lydia", EIKAR, "current")
+            .with_folder("saves/backup")
+            .with_folder("saves/backup/20261216")
+            .with_folder("saves/backup/20261216/Eikar-101010")
+    }
+
+    #[test]
+    fn a_copy_that_fails_puts_back_the_files_copied_and_the_current_character() {
+        let fixture = Fixture::new(replaced().with_copies_left(1));
+        assert_put_back(
+            &fixture,
+            None,
+            "Lydia",
+            interrupted("saves/Lydia.key", "disk full"),
+        );
+        // the folders of the set-aside versions created by the restore are removed
+        let fixture =
+            Fixture::new(character(disk(), SAVES, "Lydia", EIKAR, "current").with_copies_left(0));
+        assert_put_back(
+            &fixture,
+            None,
+            "Lydia",
+            interrupted("saves/Lydia.d2s", "disk full"),
+        );
+    }
+
+    #[test]
+    fn a_move_aside_that_fails_puts_back_the_files_already_moved() {
+        let fixture = Fixture::new(replaced().with_refused("saves/Lydia.key"));
+        assert_put_back(
+            &fixture,
+            None,
+            "Lydia",
+            interrupted("saves/Lydia.key", "refused"),
+        );
+    }
+
+    #[test]
+    fn a_folder_that_cannot_be_created_puts_back_what_was_done() {
+        let fixture = Fixture::new(disk().with_refused("saves/Mules"));
+        assert_put_back(
+            &fixture,
+            Some("Mules"),
+            "Eikar",
+            interrupted("saves/Mules", "refused"),
+        );
+        let current = character(disk(), SAVES, "Lydia", EIKAR, "current")
+            .with_refused("saves/backup/20261216");
+        let fixture = Fixture::new(current);
+        assert_put_back(
+            &fixture,
+            None,
+            "Lydia",
+            interrupted("saves/backup/20261216", "refused"),
+        );
+        // the target folder created is removed
+        let fixture = Fixture::new(disk().with_copies_left(1));
+        assert_put_back(
+            &fixture,
+            Some("Mules"),
+            "Eikar",
+            interrupted("saves/Mules/Eikar.key", "disk full"),
+        );
+    }
+
+    #[test]
+    fn what_cannot_be_put_back_is_logged_and_the_rest_still_is() {
+        let disk = replaced().with_moves_left(2).with_copies_left(1);
+        let fixture = Fixture::new(disk);
+        let (restored, logged) = captured(|| fixture.restore(None, "Lydia"));
+        assert_eq!(restored, Err(interrupted("saves/Lydia.key", "disk full")));
+        // the copy is removed, the current character stays aside
+        assert_eq!(fixture.disk.names(SAVES), ["backup"]);
+        assert_eq!(
+            fixture.disk.names(&format!("{SAVES}/{SET_ASIDE}")),
+            ["Lydia.d2s", "Lydia.key"]
+        );
+        let errors: Vec<&String> = logged
+            .iter()
+            .filter(|(level, _)| *level == Level::ERROR)
+            .map(|(_, message)| message)
+            .collect();
+        // the two files left aside, then their folder, not empty
+        assert_eq!(errors.len(), 3, "{logged:?}");
+        assert_eq!(fixture.invalidations(), 1);
+    }
+
+    #[test]
+    fn the_folder_of_the_day_of_the_set_aside_versions_is_shared_and_each_restore_is_logged() {
+        let fixture = Fixture::new(replaced());
+        let (restored, logged) = captured(|| fixture.restore(None, "Lydia"));
+        assert_eq!(
+            restored.map(|r| r.set_aside),
+            Ok(Some(SET_ASIDE.to_owned()))
+        );
+        assert_eq!(
+            fixture.disk.names("saves/backup/20261216"),
+            ["Eikar-101010", "Lydia-143012"]
+        );
+        assert_eq!(
+            logged,
+            [(
+                Level::INFO,
+                "Lydia restored from the backup 20261210 into (active), the current one set \
+                 aside in backup/20261216/Lydia-143012"
+                    .to_owned()
+            )]
+        );
+        let fixture = Fixture::new(disk());
+        let (_, logged) = captured(|| fixture.restore(Some("Mules"), "Eikar"));
+        assert_eq!(
+            logged,
+            [(
+                Level::INFO,
+                "Eikar restored from the backup 20261210 into Mules".to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn the_saves_are_written_under_the_lock_of_the_writes() {
+        let writes = SavesWriteLock::default();
+        let watched = writes.clone();
+        let held = Arc::new(AtomicBool::new(false));
+        let seen = Arc::clone(&held);
+        let disk = character(disk(), SAVES, "Lydia", EIKAR, "current")
+            .with_before_first_move(move || seen.store(watched.is_held(), Ordering::SeqCst));
+        let fixture = Fixture {
+            writes,
+            ..Fixture::new(disk)
+        };
+        assert!(fixture.restore(None, "Lydia").is_ok());
+        assert!(held.load(Ordering::SeqCst));
+        assert!(!fixture.writes.is_held());
+    }
+}
