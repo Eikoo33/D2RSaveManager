@@ -4,7 +4,7 @@ title: Moving items between save files
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:56Z'
-updated_date: '2026-12-16T19:34:43Z'
+updated_date: '2026-12-16T19:38:22Z'
 labels:
   - backend
   - frontend
@@ -22,7 +22,7 @@ graft of the bytes of an item, increments, the user's decisions (2026-12-11 to 2
 
 > Working file of the feature (branch `feature/item-move`, created from `main` on 2026-12-11). It holds the decisions, the increments and their state, and is updated after each validated increment. When the feature is merged into `main`, its rules move to the documents of their category and this file moves to this archive folder. The user-facing description is in the roadmap (Backlog board).
 
-**State (2026-12-11): development started on the branch, with increment 1; the main decisions are taken (see [Decisions taken](#decisions-taken)).** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; the decisions are the user's.
+**State (2026-12-11): development started on the branch, with increment 1; the main decisions are taken (see Decisions taken, in the Implementation Notes of this task).** The feature was first described as a copy; it is a **move** (user decision, 2026-12-11). The plan below is a proposal of the orchestrator; the decisions are the user's.
 
 ### Goal
 
