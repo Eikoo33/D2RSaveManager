@@ -22,6 +22,6 @@ Working file of the feature (branch `feature/mercenary-auras`, started on 2026-1
 
 | # | Content | State |
 |---|---|---|
-| 1 | `d2r-core`: item auras summed (character), auras of the mercenary's usable items | in progress |
-| 2 | `d2r-app` / `d2r-http`: `MercenaryInfo.auras`, golden files, `openapi.yaml` | to do |
+| 1 | `d2r-core`: item auras summed (character), auras of the mercenary's usable items (`mercenary_item_auras`) | done (runner green 2026-12-16, 2207 tests) |
+| 2 | `d2r-app` / `d2r-http`: `MercenaryInfo.auras`, golden files, `openapi.yaml` | in progress |
 | 3 | front end: type `MercenaryAura`, "Auras" panel of the Mercenary tab, i18n en / fr | in progress |
