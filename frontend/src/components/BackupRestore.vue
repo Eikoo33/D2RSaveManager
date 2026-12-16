@@ -3,7 +3,7 @@
 // copie, puis la fiche en lecture seule de l'un d'eux.
 import { computed, onActivated, onMounted, ref } from 'vue'
 import { api, ApiError, type BackupCopy, type CharacterInfo } from '../api'
-import { confirmDialog } from '../dialogs'
+import { confirmDialog, folderLabel } from '../dialogs'
 import { locale, t } from '../i18n'
 import { changed } from '../store'
 import CharacterCard from './CharacterCard.vue'
@@ -85,11 +85,6 @@ function openCharacter(c: CharacterInfo) {
   opened.value = c
   restored.value = null
   restoreError.value = ''
-}
-
-/** nom d'une place des sauvegardes : les personnages actifs, ou un dossier d'archive */
-function folderLabel(folder: string) {
-  return folder === '' ? t('activeCharacters') : t('folder.quoted', { name: folder })
 }
 
 /**
