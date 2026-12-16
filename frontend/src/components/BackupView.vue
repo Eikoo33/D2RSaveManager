@@ -35,8 +35,11 @@ function choose(k: SubTab) {
       </button>
     </div>
     <div class="tab-panel" role="tabpanel">
-      <BackupRestore v-if="tab === 'restore'" />
-      <BackupSettings v-else />
+      <!-- KeepAlive : la saisie non enregistrée des réglages survit au passage par Restauration -->
+      <KeepAlive>
+        <BackupRestore v-if="tab === 'restore'" />
+        <BackupSettings v-else />
+      </KeepAlive>
     </div>
   </div>
 </template>
