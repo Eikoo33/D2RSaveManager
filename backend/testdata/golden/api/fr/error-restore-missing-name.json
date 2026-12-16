@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/backup/copies/20260101/restore",
+    "params": {},
+    "body": "{\"folder\":\"\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "MISSING_PARAMETER",
+      "message": "Paramètre manquant : name",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

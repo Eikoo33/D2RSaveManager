@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use d2r_app::models::saves::CharacterDetail;
+use d2r_app::models::saves::{CharacterDetail, CharacterInfo};
 use d2r_app::scan::read_queries;
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_core::language::Language;
@@ -38,6 +38,25 @@ impl Serialize for Characters {
             characters
                 .into_iter()
                 .map(|character| CharacterView::of(character, language)),
+        )
+    }
+}
+
+/// The characters of a dated backup (`GET /api/backup/copies/{day}/characters`), their
+/// errors in `language`.
+pub(crate) struct BackupCharacters {
+    /// The characters served.
+    pub characters: Vec<CharacterInfo>,
+    /// Language of the errors.
+    pub language: Language,
+}
+
+impl Serialize for BackupCharacters {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_seq(
+            self.characters
+                .iter()
+                .map(|character| CharacterView::of(character, self.language)),
         )
     }
 }

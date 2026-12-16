@@ -733,3 +733,39 @@ fn a_date_is_normalised_only_in_its_format_with_milliseconds_in_utc() {
         json!({ "timestamp": "<TIMESTAMP>" })
     );
 }
+
+#[test]
+fn the_day_and_time_of_a_set_aside_folder_are_normalised_only_in_its_format() {
+    let set_aside = |path: &str| {
+        normalise(
+            json!({ "setAside": path, "folder": path }),
+            "C:\\saves",
+            None,
+            None,
+        )
+    };
+    assert_eq!(
+        set_aside("backup/20261216/Eikar-143012"),
+        json!({ "setAside": "backup/<DAY>/Eikar-<TIME>", "folder": "backup/20261216/Eikar-143012" })
+    );
+    assert_eq!(
+        set_aside("backup/20261216/Mule-One-090000")["setAside"],
+        "backup/<DAY>/Mule-One-<TIME>"
+    );
+    let kept = [
+        "backup/2026121/Eikar-143012",
+        "backup/2026121x/Eikar-143012",
+        "backup/20261216/Eikar-14301",
+        "backup/20261216/Eikar-14301x",
+        "backup/20261216/Eikar143012",
+        "copies/20261216/Eikar-143012",
+        "backup/20261216",
+    ];
+    for path in kept {
+        assert_eq!(set_aside(path)["setAside"], path, "{path}");
+    }
+    assert_eq!(
+        normalise(json!({ "setAside": null }), "C:\\saves", None, None),
+        json!({ "setAside": null })
+    );
+}

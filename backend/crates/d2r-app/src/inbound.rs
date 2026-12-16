@@ -1,12 +1,11 @@
 //! The inbound ports of the application: what its inbound adapters read and command, one trait
 //! per adapter (interface segregation): [`Application`] and its commands ([`ArchiveCommands`],
 //! [`SettingsCommands`], [`BackupCommands`], [`MoveCommands`] for the item move,
-//! [`BufferCommands`] for its buffer) for the routes of `d2r-http`, [`RestoreCommands`] for
-//! the dated backups and the restore of their characters (implemented by the facade, not yet
-//! required by [`Application`]), [`Jobs`] for the
-//! timers and [`TrayFacade`] for the icon of the notification area. The adapters depend on
-//! these traits only, so that they are tested with hand-written fakes. They are implemented by
-//! the application facade ([`crate::facade::AppFacade`]).
+//! [`BufferCommands`] for its buffer, [`RestoreCommands`] for the dated backups and the restore
+//! of their characters) for the routes of `d2r-http`, [`Jobs`] for the timers and
+//! [`TrayFacade`] for the icon of the notification area. The adapters depend on these traits
+//! only, so that they are tested with hand-written fakes. They are implemented by the
+//! application facade ([`crate::facade::AppFacade`]).
 
 use std::path::Path;
 use std::sync::Arc;
@@ -43,7 +42,14 @@ pub use tray::{LastCopy, TrayFacade};
 /// The application, as the routes read it: elementary reads, and the commands of the writes
 /// through the traits it requires; the bodies of the routes are built by the router.
 pub trait Application:
-    ArchiveCommands + SettingsCommands + BackupCommands + MoveCommands + BufferCommands + Send + Sync
+    ArchiveCommands
+    + SettingsCommands
+    + BackupCommands
+    + MoveCommands
+    + BufferCommands
+    + RestoreCommands
+    + Send
+    + Sync
 {
     /// Values of the settings (`AppSettings`).
     fn settings(&self) -> Settings;

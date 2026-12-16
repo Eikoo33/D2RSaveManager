@@ -64,6 +64,20 @@ fn is_api_date(text: &str) -> bool {
         })
 }
 
+/// Field of the folder a restore set the replaced character aside in, relative to the saves
+/// folder: `backup/<YYYYMMDD>/<name>-<HHMMSS>`, day and time of the restore.
+const SET_ASIDE: &str = "setAside";
+
+/// `text`, a set-aside folder (`backup/20261216/Eikar-143012`), its day and time replaced by
+/// `<DAY>` and `<TIME>`; none if it does not have this format.
+fn set_aside_marked(text: &str) -> Option<String> {
+    let (day, rest) = text.strip_prefix("backup/")?.split_once('/')?;
+    let (name, time) = rest.rsplit_once('-')?;
+    let digits =
+        |text: &str, count| text.len() == count && text.bytes().all(|b| b.is_ascii_digit());
+    (digits(day, 8) && digits(time, 6)).then(|| format!("backup/<DAY>/{name}-<TIME>"))
+}
+
 /// `version` of the application in the golden files, as recorded by a development build.
 const RECORDED_VERSION: &str = "dev";
 
@@ -318,7 +332,8 @@ fn envelope(request: &Value, served: &Served, body: Value) -> Value {
 /// strings (the backup folder first, so that one named after the saves folder,
 /// `<saves>-copies`, is still recognised) and, if the `version` of the application is given, a
 /// `version` field equal to it and a `build` field of this version (`1-<version>`) by the
-/// recorded ones.
+/// recorded ones; the day and time of a `setAside` folder (`backup/20261216/Eikar-143012`) by
+/// `<DAY>` and `<TIME>`.
 pub fn normalise(
     value: Value,
     saves_dir: &str,
@@ -361,6 +376,9 @@ impl Environment<'_> {
             }
             Value::String(text) if key == Some("build") && Some(text.as_str()) == self.build => {
                 Value::from(RECORDED_BUILD)
+            }
+            Value::String(text) if key == Some(SET_ASIDE) => {
+                Value::from(set_aside_marked(&text).unwrap_or(text))
             }
             Value::String(text) => Value::from(self.folders(text)),
             Value::Array(elements) => elements

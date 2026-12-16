@@ -2,12 +2,16 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 140] = [
+pub const API_REQUESTS: [&str; 154] = [
     "status",
     "settings",
     "backup",
     "backup-runs",
     "backup-runs-page1-size0",
+    "backup-copies",
+    "backup-copies-characters",
+    "backup-copies-character-Lydia",
+    "backup-copies-character-Archive-Lydia",
     "scans",
     "scans-page-negative-size500",
     "folders",
@@ -78,6 +82,10 @@ pub const API_REQUESTS: [&str; 140] = [
     "error-items-export-unknown-format",
     "error-items-export-missing-format",
     "error-scans-size-not-a-number",
+    "error-backup-characters-unknown-day",
+    "error-backup-characters-invalid-day",
+    "error-backup-character-unknown",
+    "error-backup-character-missing-name",
     "error-route-unknown",
     "error-method-not-allowed",
     "error-settings-live-out-of-range",
@@ -141,7 +149,13 @@ pub const API_REQUESTS: [&str; 140] = [
     "backup-dir-cleared",
     "error-backup-enabled-without-dir",
     "error-backup-run-without-dir",
+    "error-backup-copies-without-dir",
     "backup-dir-restored",
+    "error-restore-several-characters",
+    "error-restore-unknown-character",
+    "error-restore-unknown-day",
+    "error-restore-missing-name",
+    "restore-Eikar",
     "rescan",
 ];
 

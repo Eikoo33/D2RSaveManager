@@ -20,6 +20,7 @@ use d2r_app::item_move::buffer::{
 };
 use d2r_app::item_move::item_id::ItemId;
 use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
+use d2r_app::models::restore::BackupCopy;
 use d2r_app::models::saves::{CarryConflict, CharacterInfo, FolderInfo, StashInfo};
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::scan::item_search::search_items;
@@ -100,7 +101,7 @@ fn missing_parameter(name: &str) -> Value {
 }
 
 /// The character `name` of `folder` (archived if the folder is not the root).
-fn character(folder: &str, name: &str) -> CharacterInfo {
+pub(super) fn character(folder: &str, name: &str) -> CharacterInfo {
     CharacterInfo {
         id: format!("{folder}/{name}"),
         name: name.to_owned(),
@@ -286,7 +287,7 @@ async fn the_settings_are_served_as_they_are() {
 // ------------------------------------------------------------------ folders, characters, stashes
 
 /// A snapshot of `C:/saves`, its languages `language`.
-fn snapshot_in(language: Language) -> Snapshot {
+pub(super) fn snapshot_in(language: Language) -> Snapshot {
     let mut snapshot = empty_snapshot(PathBuf::from("C:/saves"));
     snapshot.languages = Languages {
         ui: language,
@@ -323,7 +324,7 @@ async fn the_folders_are_those_of_the_snapshot() {
 }
 
 /// Snapshot of two active characters, one archived, and the error of `Bad`.
-fn characters_snapshot(language: Language) -> Snapshot {
+pub(super) fn characters_snapshot(language: Language) -> Snapshot {
     let mut snapshot = snapshot_in(language);
     let mut bad = character("", "Bad");
     bad.error = Some(SaveError::Format(ReadError::UnknownStat { id: 9 }));
@@ -1142,6 +1143,12 @@ fn filled_app() -> Arc<FakeApp> {
     app.scan_runs = vec![scan_record(1), scan_record(2)];
     app.backup_runs = vec![backup_record(1)];
     app.next_daily_at = Some(Timestamp::from_millis(1_767_301_200_000));
+    app.restore.copies = vec![BackupCopy {
+        day: "20260101".to_owned(),
+        date: "2026-01-01".to_owned(),
+        character_count: 3,
+    }];
+    app.restore.backup = characters_snapshot(Language::En);
     Arc::new(app)
 }
 
@@ -1155,13 +1162,26 @@ type ContractRequest = (
 #[tokio::test]
 async fn the_answers_respect_the_contract() {
     let app = filled_app();
-    let requests: [ContractRequest; 23] = [
+    let requests: [ContractRequest; 28] = [
         ("GET", "/api/status", &[]),
         ("GET", "/api/settings", &[]),
         ("GET", "/api/scans", &[("page", "-1"), ("size", "500")]),
         ("GET", "/api/scans", &[("size", "x")]),
         ("GET", "/api/backup", &[]),
         ("GET", "/api/backup/runs", &[("page", "0"), ("size", "5")]),
+        ("GET", "/api/backup/copies", &[]),
+        ("GET", "/api/backup/copies/20260101/characters", &[]),
+        (
+            "GET",
+            "/api/backup/copies/20260101/character",
+            &[("folder", "Archive"), ("name", "Lydia")],
+        ),
+        (
+            "GET",
+            "/api/backup/copies/20260101/character",
+            &[("name", "Nope")],
+        ),
+        ("GET", "/api/backup/copies/20260101/character", &[]),
         ("GET", "/api/folders", &[]),
         ("GET", "/api/characters", &[("folder", "")]),
         ("GET", "/api/character", &[("name", "Bad")]),

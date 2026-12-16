@@ -111,6 +111,20 @@ pub(crate) fn routes() -> Vec<Route> {
         route(Method::POST, "/api/rescan", without_body(rescan)),
         route(Method::PUT, "/api/backup", with_body(update_backup)),
         route(Method::POST, "/api/backup/run", without_body(run_backup)),
+        read("/api/backup/copies", restore::backup_copies),
+        read(
+            "/api/backup/copies/{day}/characters",
+            restore::backup_characters,
+        ),
+        read(
+            "/api/backup/copies/{day}/character",
+            restore::backup_character,
+        ),
+        route(
+            Method::POST,
+            "/api/backup/copies/{day}/restore",
+            with_body(restore::restore_character),
+        ),
         route(
             Method::POST,
             "/api/folders",
@@ -645,6 +659,7 @@ mod body;
 mod buffer;
 mod export;
 mod item_move;
+mod restore;
 mod settings_update;
 
 #[cfg(test)]

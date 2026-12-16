@@ -14,6 +14,10 @@ Routes served under `/api` by the axum router of `d2r-http` (`router.rs` and `ro
 | GET | `/backup/runs?page=&size=` | page of the backup history: `RunPage<BackupRun>` (`size` 20 by default, 1–100) |
 | PUT | `/backup` | `{ enabled?, dir?, onStartup?, gameIntervalMinutes? (0–1440), dailyTime? ("HH:mm", or "H:mm" which is served back as "HH:mm"; "" = none), git?, gitMessage? (one line, 200 characters at most; "" = default message of the interface language), gitSshKey? (path of an SSH private key for the push; "" = the machine's ssh) }`; absent fields unchanged. Rejected (400) if `enabled` without a folder, a relative folder or one inside the saves folder, an invalid time, a commit message on several lines or too long. Reschedules the daily backup → `BackupOverview` |
 | POST | `/backup/run` | immediate backup (trigger `MANUAL`), even if automatic backup is disabled; 400 without a folder → `BackupOverview` |
+| GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the copies folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
+| GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day` (`YYYYMMDD`), `folder` and `archived` giving their place in it |
+| GET | `/backup/copies/{day}/character?folder=&name=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves (`name` required, `folder` "" or absent for the top of the backup) |
+| POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | GET / POST | `/folders` | list / creation of the archive folders (`{ name }`, response **201**); the folder `backup` of the saves folder (any case), which holds the versions set aside by the restores, is not listed unless it holds a `.d2s` file at its own top level (an archive folder of the user named so stays listed) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 
@@ -32,6 +36,16 @@ A folder name (creation, new name of a rename, target of `/characters/move`) is 
 | POST | `/buffer` | `{ itemId }` → **201** + `BufferView`: puts an item aside |
 | POST | `/buffer/remove` | `{ reference }` → `BufferView`: removes one reference |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
+
+### Restore from a backup
+
+The dated backups are the folders `<copies folder>/YYYYMMDD` whose name is a valid date (`EF-COP-01`); each is read through its own snapshot (`d2r-app` `BackupSnapshots`), never the library of the saves, in the languages and with the miscellaneous items of the settings. `/backup/copies` gives `BackupCopy { day, date, characterCount }`, newest first, `[]` when the copies folder does not exist; a dated folder that cannot be read counts 0 characters. `POST /backup/copies/{day}/restore` copies all the files of the character (`{ folder?, name }`, `folder` "" or absent for the top of the backup) from the backup, which is never modified: a character of that name in the saves (active or archived) is replaced in its folder, its files first moved into `<saves folder>/backup/YYYYMMDD/<Name>-HHMMSS/` (date and local time of the restore); without one, the character goes to the folder it had in the backup (created if missing). Everything is checked before the first write; a failure midway puts everything back. Response: `RestoreResult { name, folder, replaced, setAside, files }` (`setAside` the set-aside folder relative to the saves folder, `backup/20261216/Lydia-143012`, null when nothing was replaced). The next scan sees the restored character.
+
+Errors of these routes (no code of their own):
+- 400 `BAD_REQUEST`: no copies folder set (`No backup folder configured`), an invalid folder name, or an archive folder of the saves named `backup` (any case) holding characters (`The archive folder “Backup” holds characters, but its name is reserved for the restore safety copies: rename it before restoring.`); 400 `MISSING_PARAMETER` without `name` (query of `/character`, body of `/restore`), 400 `MALFORMED_BODY` for a refused body;
+- 404 `NOT_FOUND`: an unknown day or one that is not a valid date (`No backup of the day 20261301` / `Aucune copie du jour 20261301`), a character missing from that place of the backup (`No save of Nope at this place of the backup of the day 20260101`), the saves folder;
+- 409 `GAME_RUNNING`: the restore is refused while D2R.exe runs, without a way to force it; 409 `FILE_EXISTS`: several characters of that name in the saves (`Several characters are named Lydia (Active characters, Archive): keep only one before restoring.`), the set-aside folder already exists, or the target folder already holds a file of the character that is not one of the current character set aside;
+- 500 `IO_ERROR`: the disk refused a read or a write (`Restore interrupted (…), files put back` when a write failed midway).
 
 ### Inventory export
 

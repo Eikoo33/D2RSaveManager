@@ -1,0 +1,21 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/backup/copies/20260101/restore",
+    "params": {},
+    "body": "{\"name\":\"Eikar\"}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "name": "Eikar",
+      "folder": "",
+      "replaced": true,
+      "setAside": "backup/<DAY>/Eikar-<TIME>",
+      "files": [
+        "Eikar.d2s"
+      ]
+    }
+  }
+}
