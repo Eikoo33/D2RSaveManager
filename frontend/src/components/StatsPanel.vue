@@ -8,9 +8,8 @@ import StatSources from './StatSources.vue'
  * Statistiques d'un porteur (personnage ou mercenaire), dans l'ordre de l'écran du jeu : base (sauvegarde, sans
  * objets) et avec ses objets. Une valeur montée par les objets ressort en bleu, baissée en rouge, comme dans le jeu ;
  * une résistance à son maximum en or. Les résistances, dans leur propre tableau, montrent les trois difficultés côte à
- * côte : « avec objets (base) ». `only` ne montre qu'une des trois parties (un sous-titre du bloc des statistiques de la
- * fiche) ; sans lui, les trois tableaux s'empilent (mercenaire). Seules, les autres statistiques n'ont pas de colonne
- * de base, toujours 0.
+ * côte : « avec objets (base) ». `only` choisit la partie montrée, une colonne du bloc des statistiques de la fiche
+ * (personnage ou mercenaire). Les autres statistiques n'ont pas de colonne de base, toujours 0.
  */
 const props = withDefaults(
   defineProps<{
@@ -18,11 +17,11 @@ const props = withDefaults(
     equipped: StatValues
     /** points non dépensés, personnage seulement */
     points?: { stat: number; skill: number }
-    /** partie seule : statistiques principales, résistances ou autres (vitesses, découvertes, réductions) */
-    only?: 'main' | 'resistances' | 'others'
+    /** partie montrée : statistiques principales, résistances ou autres (vitesses, découvertes, réductions) */
+    only: 'main' | 'resistances' | 'others'
     /** détail par source des valeurs avec objets, montré au survol d'une valeur */
     sources?: StatBreakdown
-    /** défense du mercenaire, dans un tableau entre les statistiques principales et les résistances */
+    /** défense du mercenaire, dans un tableau sous les statistiques principales */
     defense?: MercenaryStats['defense']
     /** dégâts du mercenaire, sous sa défense ; aucun pour un personnage */
     damage?: DamageLine[]
@@ -32,9 +31,6 @@ const props = withDefaults(
 
 /** valeur survolée, dont le détail est montré */
 const hovered = ref<string | null>(null)
-
-/** partie montrée : toutes sans `only` */
-const shows = (part: 'main' | 'resistances' | 'others') => !props.only || props.only === part
 
 /** colonnes des résistances, dans l'ordre de leurs valeurs : normal, cauchemar, enfer */
 const DIFFICULTIES = ['normal', 'nightmare', 'hell'] as const
@@ -162,7 +158,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
 </script>
 
 <template>
-  <table v-if="shows('main')" class="stats">
+  <table v-if="only === 'main'" class="stats">
     <thead>
       <tr>
         <th />
@@ -230,7 +226,7 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     </tbody>
   </table>
   <!-- résistances : une colonne par difficulté, chaque cellule « avec objets (base) » -->
-  <table v-if="shows('resistances')" class="resistances">
+  <table v-if="only === 'resistances'" class="resistances">
     <thead>
       <tr>
         <th />
@@ -257,10 +253,10 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
       </tr>
     </tbody>
   </table>
-  <!-- autres statistiques : seules (colonne du personnage), leur base, toujours 0, n'est pas montrée et elles ont leur
-       propre titre de colonne, ou un tiret si aucune n'a de valeur ; empilées (mercenaire), elles gardent leur base -->
-  <table v-if="shows('others') && bonuses.length" class="stats">
-    <thead v-if="only">
+  <!-- autres statistiques : leur base, toujours 0, n'est pas montrée et elles ont leur propre titre de colonne, ou un
+       tiret si aucune n'a de valeur -->
+  <table v-if="only === 'others' && bonuses.length" class="stats">
+    <thead>
       <tr>
         <th />
         <th>{{ t('stats.equipped') }}</th>
@@ -269,7 +265,6 @@ const maxLabel = (r: Resistance) => t('stats.max', { n: t('stats.percent', { n: 
     <tbody>
       <tr v-for="r in bonuses" :key="r.key">
         <th>{{ r.label }}</th>
-        <td v-if="!only" class="base">{{ show(r, r.base) }}</td>
         <td
           class="equipped"
           :class="[change(r), { detailed: r.sources.length }]"
