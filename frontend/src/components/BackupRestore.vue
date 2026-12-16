@@ -1,7 +1,276 @@
 <script setup lang="ts">
-// Sous-onglet Restauration de l'onglet Sauvegardes : panneau vide pour l'instant (liste des copies datées à venir).
+// Sous-onglet Restauration de l'onglet Sauvegardes : les copies datées (la plus récente d'abord), les personnages d'une
+// copie, puis la fiche en lecture seule de l'un d'eux.
+import { computed, onActivated, onMounted, ref } from 'vue'
+import { api, ApiError, type BackupCopy, type CharacterInfo } from '../api'
+import { confirmDialog } from '../dialogs'
+import { locale, t } from '../i18n'
+import { changed } from '../store'
+import CharacterCard from './CharacterCard.vue'
+import CharacterDetail from './CharacterDetail.vue'
+
+const copies = ref<BackupCopy[]>([])
+const loading = ref(true)
+/** lecture des copies refusée : le message de l'API */
+const error = ref('')
+/** aucun dossier des copies réglé (`BAD_REQUEST`) : renvoi au sous-onglet Paramétrage */
+const noFolder = ref(false)
+
+/** copie ouverte, ses personnages et leur lecture */
+const copy = ref<BackupCopy | null>(null)
+const characters = ref<CharacterInfo[]>([])
+const charactersLoading = ref(false)
+const charactersError = ref('')
+/** personnage de la copie dont la fiche est ouverte */
+const opened = ref<CharacterInfo | null>(null)
+/** restauration du personnage ouvert : en cours, son compte rendu ou son refus */
+const restoring = ref(false)
+const restored = ref('')
+const restoreError = ref('')
+
+/** date d'une copie (`2026-12-16`) en toutes lettres, dans la langue de l'interface */
+function formatDay(iso: string): string {
+  return new Date(`${iso}T00:00:00`).toLocaleDateString(locale.value, { dateStyle: 'full' })
+}
+
+/** personnages de la copie par dossier : les actifs, puis chaque dossier d'archive par ordre alphabétique */
+const sections = computed(() => {
+  const folders = [...new Set(characters.value.map((c) => c.folder))].sort((a, b) => a.localeCompare(b))
+  return folders.map((folder) => ({
+    folder,
+    title: folder === '' ? t('activeCharacters') : folder,
+    items: characters.value.filter((c) => c.folder === folder),
+  }))
+})
+
+async function loadCopies() {
+  try {
+    copies.value = await api.backupCopies()
+    error.value = ''
+  } catch (e) {
+    error.value = (e as Error).message
+    noFolder.value = e instanceof ApiError && e.code === 'BAD_REQUEST'
+  } finally {
+    loading.value = false
+  }
+}
+
+// relue à chaque retour sur le sous-onglet (gardé en vie) : une copie faite ou un dossier réglé entre-temps apparaît
+let mounted = false
+onMounted(async () => {
+  await loadCopies()
+  mounted = true
+})
+onActivated(() => {
+  // premier affichage : le montage s'en charge
+  if (mounted) void loadCopies()
+})
+
+async function openCopy(c: BackupCopy) {
+  copy.value = c
+  characters.value = []
+  charactersError.value = ''
+  charactersLoading.value = true
+  try {
+    characters.value = await api.backupCharacters(c.day)
+  } catch (e) {
+    charactersError.value = (e as Error).message
+  } finally {
+    charactersLoading.value = false
+  }
+}
+
+function openCharacter(c: CharacterInfo) {
+  opened.value = c
+  restored.value = ''
+  restoreError.value = ''
+}
+
+/** nom d'une place des sauvegardes : les personnages actifs, ou un dossier d'archive */
+function folderLabel(folder: string) {
+  return folder === '' ? t('activeCharacters') : t('folder.quoted', { name: folder })
+}
+
+/**
+ * restaure le personnage ouvert, après confirmation : la version de la copie remplace celui du même nom, mis de côté
+ * dans le dossier `backup` des sauvegardes ; les vues des sauvegardes se rechargent ensuite
+ */
+async function restore(c: CharacterInfo, day: BackupCopy) {
+  const ok = await confirmDialog(
+    t('restore.confirmTitle', { name: c.name }),
+    t('restore.confirmText', { name: c.name, date: formatDay(day.date) }),
+    t('restore.restore'),
+  )
+  if (!ok) return
+  restoring.value = true
+  try {
+    const r = await api.restoreCharacter(day.day, c.folder, c.name)
+    const done = t('restore.done', { name: r.name, folder: folderLabel(r.folder) })
+    const setAside = r.setAside ? t('restore.setAside', { path: r.setAside }) : t('restore.notReplaced')
+    restored.value = `${done} ${setAside}`
+    changed()
+  } catch (e) {
+    restoreError.value = (e as Error).message
+  } finally {
+    restoring.value = false
+  }
+}
 </script>
 
 <template>
-  <div class="backup-restore" />
+  <div class="backup-restore">
+    <!-- fiche en lecture seule d'un personnage de la copie, sous le bandeau de la copie -->
+    <template v-if="copy && opened">
+      <div class="backup-banner">
+        <button type="button" class="back small" @click="opened = null">← {{ t('restore.backToCharacters') }}</button>
+        <span class="label">{{ t('restore.backupOf', { date: formatDay(copy.date) }) }}</span>
+        <button type="button" class="restore primary" :disabled="restoring" @click="restore(opened, copy)">
+          {{ t('restore.restore') }}
+        </button>
+      </div>
+      <p v-if="restored" class="outcome restored">{{ restored }}</p>
+      <p v-if="restoreError" class="outcome error-text">{{ restoreError }}</p>
+      <div class="sheet">
+        <CharacterDetail :character="opened" :backup-day="copy.day" :folders="[]" @close="opened = null" />
+      </div>
+    </template>
+    <!-- personnages de la copie -->
+    <div v-else-if="copy" class="page scroll">
+      <div class="head">
+        <button type="button" class="back small" @click="copy = null">← {{ t('restore.backToCopies') }}</button>
+        <h2>{{ t('restore.backupOf', { date: formatDay(copy.date) }) }}</h2>
+      </div>
+      <div v-if="charactersLoading" class="empty">{{ t('loading') }}</div>
+      <p v-else-if="charactersError" class="error-text">{{ charactersError }}</p>
+      <div v-else-if="characters.length === 0" class="empty">{{ t('restore.noCharacters') }}</div>
+      <section v-for="sec in sections" :key="sec.folder" class="section">
+        <h3 class="section-title">
+          {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
+        </h3>
+        <div class="grid">
+          <CharacterCard v-for="c in sec.items" :key="c.id" :character="c" @click="openCharacter(c)" />
+        </div>
+      </section>
+    </div>
+    <!-- copies datées -->
+    <div v-else class="page scroll">
+      <div v-if="loading" class="empty">{{ t('loading') }}</div>
+      <template v-else-if="error">
+        <p class="error-text">{{ error }}</p>
+        <p v-if="noFolder" class="hint muted">{{ t('restore.noFolder') }}</p>
+      </template>
+      <div v-else-if="copies.length === 0" class="empty">{{ t('restore.none') }}</div>
+      <div v-else class="copies">
+        <button v-for="c in copies" :key="c.day" type="button" class="copy" @click="openCopy(c)">
+          <span class="date">{{ formatDay(c.date) }}</span>
+          <span class="count muted">{{
+            c.characterCount === 1 ? t('restore.charactersOne') : t('restore.characters', { n: c.characterCount })
+          }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+.backup-restore {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+/* listes (copies, personnages) : la page des réglages (1180 px au plus, centrée), qui défile seule */
+.page {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 22px 40px;
+}
+.page > p {
+  margin: 0 0 6px;
+}
+/* liste des copies : un cadre, une ligne par copie (date à gauche, nombre de personnages à droite) */
+.copies {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  overflow: hidden;
+}
+.copies .copy {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+}
+.copies .copy + .copy {
+  border-top: 1px solid var(--border);
+}
+.copies .copy:hover:not(:disabled) {
+  background: var(--panel-3);
+}
+.copies .copy:hover .date {
+  color: var(--gold);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.head h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--gold);
+}
+/* groupes de cartes : ceux de l'onglet Personnages */
+.section + .section {
+  margin-top: 18px;
+}
+.section-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 4px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+/* bandeau de la copie au-dessus de la fiche : le fond chaud de la barre de sélection, la date en or */
+.backup-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 18px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius);
+  background: #2a2118;
+}
+.backup-banner .label {
+  flex: 1;
+  color: var(--gold);
+  font-weight: 600;
+}
+.outcome {
+  margin: 8px 18px 0;
+  font-size: 13px;
+}
+/* la fiche prend le reste de la hauteur et défile en elle-même */
+.sheet {
+  flex: 1;
+  min-height: 0;
+}
+</style>

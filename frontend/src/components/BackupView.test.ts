@@ -9,6 +9,7 @@ enableAutoUnmount(afterEach)
 beforeEach(() => {
   localStorage.clear()
   store.status = { language: 'en' } as Status
+  vi.spyOn(api, 'backupCopies').mockResolvedValue([])
 })
 
 /** l'onglet Sauvegardes, le panneau Paramétrage (testé à part) remplacé par un bouchon */
