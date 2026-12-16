@@ -360,6 +360,7 @@ mod tests {
                 variant_skill_level: 16,
                 variant_skill_level_with_items: 16,
                 variant_skill_level_sources: Vec::new(),
+                auras: Vec::new(),
                 dead: true,
                 level: 94,
                 experience: 110_609_912,

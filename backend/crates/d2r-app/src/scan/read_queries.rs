@@ -365,6 +365,7 @@ mod tests {
                 pieces: None,
                 value: 16,
             }],
+            auras: Vec::new(),
             dead: true,
             level: 94,
             experience: 110_609_912,

@@ -4260,6 +4260,7 @@
             "value": 16
           }
         ],
+        "auras": [],
         "dead": false,
         "level": 94,
         "experience": 110609912,

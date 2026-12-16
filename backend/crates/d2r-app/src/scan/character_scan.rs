@@ -14,7 +14,7 @@ use d2r_core::scan_labels::{Location, character_location, game_version_label};
 use d2r_core::skills_and_classes::class_name;
 use d2r_core::statistics::damage::mercenary_damage;
 use d2r_core::statistics::defense::mercenary_defense;
-use d2r_core::statistics::skills::character_skills;
+use d2r_core::statistics::skills::{character_skills, mercenary_item_auras};
 use d2r_core::statistics::{
     character_breakdown, character_statistics, mercenary_breakdown, mercenary_statistics,
     mercenary_variant_skill_level,
@@ -329,7 +329,17 @@ fn wearers(
         .map(|identity| {
             let skill_level =
                 mercenary_variant_skill_level(tables, describer.skills_and_classes, character);
-            MercenaryInfo::new(identity, skill_level.unwrap_or_default(), &mercenary_names)
+            MercenaryInfo::new(
+                identity,
+                skill_level.unwrap_or_default(),
+                mercenary_item_auras(tables, character),
+                &SkillNames {
+                    skills: describer.skills_and_classes,
+                    strings: describer.strings,
+                    language: languages.items,
+                    sources: &mercenary_names,
+                },
+            )
         });
     (stats, mercenary_stats, mercenary)
 }
@@ -410,8 +420,8 @@ mod tests {
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::quests::QuestAct;
     use crate::models::saves::{
-        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
-        OccupiedCells,
+        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryAura,
+        MercenaryInfo, OccupiedCells,
     };
     use crate::models::skills::{SkillBonus, SkillBonusKind, SkillTrees};
     use crate::models::statistics::{
@@ -747,6 +757,7 @@ mod tests {
                     pieces: None,
                     value: 16,
                 }],
+                auras: Vec::new(),
                 dead: false,
                 level: 94,
                 experience: 110_609_912,
@@ -870,6 +881,35 @@ mod tests {
                     },
                 ]
             )
+        );
+    }
+
+    #[test]
+    fn the_auras_of_the_items_of_the_mercenary_are_named_in_the_item_language() {
+        let file = "Valhara.d2s";
+        let bytes = include_bytes!("../../../../testdata/saves/Valhara.d2s").to_vec();
+        let store = FakeStore::new(&[], &[""]).with_file(file, Ok(bytes), 1_767_225_600_000);
+        let french_items = Languages {
+            ui: Language::En,
+            items: Language::Fr,
+        };
+        let detail = scan(&store, file, "", french_items);
+        let mercenary = detail.mercenary.clone().expect("a known mercenary");
+        // Level 20 Concentration Aura When Equipped on the Pride its mercenary wears
+        assert_eq!(
+            mercenary.auras,
+            vec![MercenaryAura {
+                skill: "Concentration".to_owned(),
+                name: "Concentration".to_owned(),
+                level: 20,
+                sources: vec![SourceLine {
+                    kind: SourceKind::Item,
+                    name: Some("Fierté".to_owned()),
+                    item_id: Some(id_of(&detail, "Fierté")),
+                    pieces: None,
+                    value: 20,
+                }],
+            }]
         );
     }
 
