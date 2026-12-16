@@ -183,7 +183,7 @@ frontend/src/
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect and ExportMenu
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion)
-  components/       CharactersView, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
+  components/       CharactersView, CharacterCard, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MercenaryCard, MoveMenu, SettingsDialog, AboutDialog, BackupView, ScansView, HistoryPager, DialogHost,
                     MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark,

@@ -2,9 +2,8 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
 import { isMule, muleRegex, store, toastError } from '../store'
-import { formatDate, formatNumber, lang, locale, t } from '../i18n'
+import { formatDate, formatNumber, locale, t } from '../i18n'
 import { normalizeSearchText } from '../searchText'
-import { CLASS_ABBR, CLASS_COLOR, CLASS_IMAGE, classColor } from '../classIcons'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 import CharacterDetail from './CharacterDetail.vue'
 import StashDetail from './StashDetail.vue'
@@ -12,6 +11,7 @@ import MoveMenu from './MoveMenu.vue'
 import { freeSpace } from '../freeSpace'
 import SizeSelect from './SizeSelect.vue'
 import FolderBadge from './FolderBadge.vue'
+import CharacterCard from './CharacterCard.vue'
 
 const folders = ref<FolderInfo[]>([])
 const characters = ref<CharacterInfo[]>([])
@@ -409,56 +409,30 @@ function onMoved() {
             {{ sec.title }} <span class="faint">({{ sec.items.length }})</span>
           </h3>
           <div class="grid">
-            <article
+            <CharacterCard
               v-for="c in sec.items"
               :key="c.id"
-              class="card hover-check-host"
-              :class="{ selected: selection.has(c.id), open: opened?.id === c.id }"
-              draggable="true"
+              :character="c"
+              selectable
+              draggable
+              :selected="selection.has(c.id)"
+              :open="opened?.id === c.id"
               @dragstart="onDragStart(c, $event)"
               @click="onCardClick(c, $event)"
+              @toggle="toggle(c, $event)"
             >
-              <label class="check hover-check" @click.stop>
-                <input type="checkbox" :checked="selection.has(c.id)" @click="toggle(c, $event)" />
-              </label>
-              <img
-                v-if="CLASS_IMAGE[c.classId]"
-                class="avatar"
-                :src="CLASS_IMAGE[c.classId]"
-                :alt="c.className"
-                :title="c.className"
-                :style="{ borderColor: CLASS_COLOR[c.classId] }"
-                draggable="false"
-              />
-              <div v-else class="avatar" aria-hidden="true" :style="{ color: CLASS_COLOR[c.classId] }">
-                {{ CLASS_ABBR[lang][c.classId] ?? '?' }}
-              </div>
-              <div class="info">
-                <div class="name" :style="{ color: classColor(c.classId) }">{{ c.name }}</div>
-                <div class="muted">{{ c.className }} · {{ t('chars.level', { n: c.level }) }}</div>
-                <div class="tags">
-                  <span v-if="isMule(c.name)" class="badge mule">{{ t('mule.badge') }}</span>
-                  <span
-                    v-if="spaceSize"
-                    class="badge space"
-                    :title="t('chars.spaceCount', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') })"
-                  >
-                    <!-- forme de l'objet, case par case, puis le nombre d'emplacements en clair -->
-                    <span class="shape" :style="shapeStyle" aria-hidden="true">
-                      <span v-for="i in shapeCells" :key="i" class="cell" />
-                    </span>
-                    {{ t(spaceFor(c) === 1 ? 'chars.spaceBadgeOne' : 'chars.spaceBadge', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') }) }}
-                  </span>
-                  <span v-if="c.hardcore" class="badge hc">{{ t('hardcoreShort') }}</span>
-                  <span v-if="c.hardcore && c.dead" class="badge dead">{{ t('dead') }}</span>
-                  <span v-if="c.ladder" class="badge">{{ t('ladder') }}</span>
-                  <span v-if="c.gameVersion === 3" class="badge" :title="t('rotwTitle')">{{ t('rotw') }}</span>
-                  <span v-if="c.error" class="badge warn" :title="c.error">{{ t('partial') }}</span>
-                  <span class="badge">{{ t('chars.items', { n: c.itemCount }) }}</span>
-                </div>
-                <div class="date faint">{{ formatDate(c.lastModified) }}</div>
-              </div>
-            </article>
+              <span
+                v-if="spaceSize"
+                class="badge space"
+                :title="t('chars.spaceCount', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') })"
+              >
+                <!-- forme de l'objet, case par case, puis le nombre d'emplacements en clair -->
+                <span class="shape" :style="shapeStyle" aria-hidden="true">
+                  <span v-for="i in shapeCells" :key="i" class="cell" />
+                </span>
+                {{ t(spaceFor(c) === 1 ? 'chars.spaceBadgeOne' : 'chars.spaceBadge', { n: spaceFor(c)!, size: spaceSize.replace('x', '×') }) }}
+              </span>
+            </CharacterCard>
           </div>
         </section>
       </div>
@@ -598,6 +572,7 @@ select.on {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 10px;
 }
+/* carte de coffre partagé (celle d'un personnage est CharacterCard, dont elle reprend l'apparence) */
 .card {
   position: relative;
   display: flex;
@@ -618,23 +593,8 @@ select.on {
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
-.card.selected {
-  border-color: var(--gold);
-  background: linear-gradient(180deg, #2c2218, #1d1712);
-}
 .card.open {
   box-shadow: 0 0 0 1px var(--gold-dim) inset;
-}
-.check {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-}
-.check input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--gold);
-  cursor: pointer;
 }
 .avatar {
   width: 44px;
@@ -648,10 +608,6 @@ select.on {
   border-radius: 8px;
   background: radial-gradient(circle at 30% 30%, #3a2d20, #19140f);
   border: 1px solid var(--border-strong);
-}
-img.avatar {
-  object-fit: cover;
-  background: #000;
 }
 .info {
   min-width: 0;
