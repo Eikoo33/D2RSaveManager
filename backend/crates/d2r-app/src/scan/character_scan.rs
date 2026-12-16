@@ -901,6 +901,7 @@ mod tests {
             vec![MercenaryAura {
                 skill: "Concentration".to_owned(),
                 name: "Concentration".to_owned(),
+                element: None,
                 level: 20,
                 sources: vec![SourceLine {
                     kind: SourceKind::Item,
