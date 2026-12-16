@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 137] = [
+pub const API_REQUESTS: [&str; 138] = [
     "status",
     "settings",
     "backup",
@@ -83,13 +83,11 @@ pub const API_REQUESTS: [&str; 137] = [
     "error-settings-live-out-of-range",
     "error-settings-interval-out-of-range",
     "error-settings-malformed-json",
-    "error-backup-enabled-without-dir",
     "error-backup-daily-time",
     "error-backup-interval-out-of-range",
     "error-backup-git-message-multiline",
     "error-backup-relative-dir",
     "error-backup-dir-inside-saves",
-    "error-backup-run-without-dir",
     "error-move-no-character",
     "error-move-unknown-target",
     "error-move-invalid-target",
@@ -139,6 +137,9 @@ pub const API_REQUESTS: [&str; 137] = [
     "buffer-clear",
     "items-buffered-empty",
     "item-move",
+    "backup-dir-cleared",
+    "error-backup-enabled-without-dir",
+    "error-backup-run-without-dir",
     "rescan",
 ];
 

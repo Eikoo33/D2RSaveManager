@@ -421,43 +421,34 @@ fn gap(reference: (&Response, &Side), candidate: (&Response, &Side)) -> Option<S
     })
 }
 
-/// The body of `response` of the server `side`, normalised; a body that is not JSON is taken as
-/// a string.
+/// The body of `response` of the server `side`, normalised (its backup folder, if any, as
+/// `<BACKUP_DIR>`); a body that is not JSON is taken as a string.
 fn body(response: &Response, side: &Side) -> Value {
     let value = serde_json::from_slice(&response.body)
         .unwrap_or_else(|_| Value::from(String::from_utf8_lossy(&response.body)));
-    let value = environment(None, value, side.backup_dir.as_deref());
-    normalise(value, &side.saves_dir, None)
+    let value = environment(None, value);
+    normalise(value, &side.saves_dir, side.backup_dir.as_deref(), None)
 }
-
-/// Marker of the backup folder of a server.
-const BACKUP_DIR: &str = "<BACKUP_DIR>";
 
 /// Field of the time of the next scan, which each server plans from its own start.
 const NEXT_SCAN_AT: &str = "nextScanAt";
 
 /// `value`, held by the field `key` (`None` at the top or in an array), made independent of
 /// the environment of its server beyond [`normalise`]: a [`NEXT_SCAN_AT`] other than 0 (no scan
-/// planned) replaced by `<TIMESTAMP>` and the backup folder `backup_dir`, if any, by
-/// [`BACKUP_DIR`] in the strings. Done before [`normalise`], so that a backup folder named
-/// after the saves folder (`<saves>-backups`) is still recognised.
-fn environment(key: Option<&str>, value: Value, backup_dir: Option<&str>) -> Value {
+/// planned) replaced by `<TIMESTAMP>`.
+fn environment(key: Option<&str>, value: Value) -> Value {
     match value {
         Value::Array(elements) => elements
             .into_iter()
-            .map(|element| environment(None, element, backup_dir))
+            .map(|element| environment(None, element))
             .collect(),
         Value::Object(members) => members
             .into_iter()
             .map(|(name, member)| {
-                let member = environment(Some(&name), member, backup_dir);
+                let member = environment(Some(&name), member);
                 (name, member)
             })
             .collect(),
-        Value::String(text) => match backup_dir {
-            Some(dir) => Value::from(text.replace(dir, BACKUP_DIR)),
-            None => Value::from(text),
-        },
         value if key == Some(NEXT_SCAN_AT) && value != 0 => Value::from("<TIMESTAMP>"),
         other => other,
     }
@@ -1050,13 +1041,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (220, Vec::<String>::new()));
+        assert_eq!((count, gaps), (221, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[78].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[138].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[139].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[143].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 223);
+        assert!(requests[139].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[140].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[144].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 224);
     }
 
     /// `cargo xtask <args>` in `workspace`, whose golden files are `GET /api/<name>`: exit code
@@ -1094,7 +1085,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (137 requests)\n".to_owned())
+            (0, "SAME RESPONSES (138 requests)\n".to_owned())
         );
     }
 
@@ -1115,7 +1106,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (277 requests)\n"
+                 SAME RESPONSES (279 requests)\n"
                     .to_owned()
             )
         );
@@ -1256,7 +1247,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (161 requests)\n";
+        expected += "SAME RESPONSES (162 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1299,12 +1290,12 @@ mod tests {
             lines[19].starts_with("GET /api/backup: body at /target: "),
             "{text}"
         );
-        assert!(lines[154].starts_with("POST /api/folders: "), "{text}");
+        assert!(lines[155].starts_with("POST /api/folders: "), "{text}");
         assert!(
-            lines[218].starts_with("after the writes: GET /api/error-stash-missing-id: "),
+            lines[218].starts_with("after the writes: GET /api/error-character-missing-name: "),
             "{text}"
         );
-        assert_eq!(lines[219..], ["97 more gaps not shown", "297 gap(s)"]);
+        assert_eq!(lines[219..], ["99 more gaps not shown", "299 gap(s)"]);
     }
 
     #[test]

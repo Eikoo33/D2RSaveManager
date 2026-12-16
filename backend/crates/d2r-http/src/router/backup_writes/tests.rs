@@ -59,6 +59,13 @@ fn the_backup_updates_of_the_golden_files_are_read() {
     let some = |text: &str| Some(text.to_owned());
     let expected = [
         (
+            "backup-dir-cleared",
+            BackupUpdate {
+                dir: some(""),
+                ..BackupUpdate::default()
+            },
+        ),
+        (
             "error-backup-daily-time",
             BackupUpdate {
                 daily_time: some("25:00"),
@@ -243,7 +250,10 @@ fn refusal_of(golden: &str) -> SettingsError {
 #[tokio::test]
 async fn a_refused_change_of_the_copy_is_answered_like_the_golden_files_without_rescheduling() {
     let mut replayed = 0;
-    for (language, name, golden) in golden_exchanges("PUT", "/api/backup") {
+    let refused = golden_exchanges("PUT", "/api/backup")
+        .into_iter()
+        .filter(|(_, name, _)| name.starts_with("error-"));
+    for (language, name, golden) in refused {
         let mut app = FakeApp::new();
         app.settings.language = language;
         app.backup_commands.update_refusal = Some(refusal_of(&name));

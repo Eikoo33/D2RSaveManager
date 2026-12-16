@@ -54,6 +54,7 @@ components:
 "#;
 
 const SAVES_DIR: &str = r"C:\Users\player\saves";
+const BACKUP_DIR: &str = r"C:\Users\player\copies";
 const VERSION: &str = "0.17.0";
 
 /// A router that answers every request with `status`, `content_type` and `body`.
@@ -117,6 +118,7 @@ async fn run_with(
         golden_dir: goldens.path(),
         requests,
         saves_dir: SAVES_DIR,
+        backup_dir: Some(BACKUP_DIR),
         version: VERSION,
         contract: &contract,
         update,
@@ -349,6 +351,16 @@ async fn the_values_of_the_time_and_the_machine_are_normalised_at_any_depth() {
         "build": "2-0.17.0",
         "other": r"C:\Users\player"
     });
+    let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, expected))]);
+    let router = serving(200, Some("application/json"), served);
+    assert_eq!(run(router, &goldens, &["value"]).await, []);
+}
+
+#[tokio::test]
+async fn the_backup_folder_of_the_application_is_normalised() {
+    let served =
+        r#"{"dir":"C:\\Users\\player\\copies","day":"C:\\Users\\player\\copies\\20260101"}"#;
+    let expected = json!({ "dir": "<BACKUP_DIR>", "day": r"<BACKUP_DIR>\20260101" });
     let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, expected))]);
     let router = serving(200, Some("application/json"), served);
     assert_eq!(run(router, &goldens, &["value"]).await, []);
@@ -624,7 +636,7 @@ fn a_normalised_value_keeps_its_version_and_build_unless_they_are_those_given() 
         "other": { "build": "1-0.16.0", "version": "0.16.0" }
     });
     assert_eq!(
-        normalise(served.clone(), r"C:\saves", None),
+        normalise(served.clone(), r"C:\saves", None, None),
         json!({
             "durationMs": "<DURATION>",
             "dir": r"<SAVES_DIR>\Archive",
@@ -634,8 +646,27 @@ fn a_normalised_value_keeps_its_version_and_build_unless_they_are_those_given() 
         })
     );
     assert_eq!(
-        normalise(served, r"C:\saves", Some("0.16.0"))["other"],
+        normalise(served, r"C:\saves", None, Some("0.16.0"))["other"],
         json!({ "build": "1-dev", "version": "dev" })
+    );
+}
+
+#[test]
+fn the_backup_folder_is_replaced_by_its_marker_before_the_saves_folder() {
+    let served = json!({
+        "dir": r"C:\saves-copies",
+        "runs": [{ "targetDir": r"C:\saves-copies\20260101", "source": r"C:\saves" }]
+    });
+    assert_eq!(
+        normalise(served.clone(), r"C:\saves", Some(r"C:\saves-copies"), None),
+        json!({
+            "dir": "<BACKUP_DIR>",
+            "runs": [{ "targetDir": r"<BACKUP_DIR>\20260101", "source": "<SAVES_DIR>" }]
+        })
+    );
+    assert_eq!(
+        normalise(served, r"C:\saves", None, None)["dir"],
+        json!(r"<SAVES_DIR>-copies")
     );
 }
 
@@ -653,7 +684,7 @@ fn a_date_is_normalised_only_in_its_format_with_milliseconds_in_utc() {
     for date in dates {
         let served = json!({ "timestamp": date, "startedAt": date });
         assert_eq!(
-            normalise(served.clone(), "C:\\saves", None),
+            normalise(served.clone(), "C:\\saves", None, None),
             served,
             "{date}"
         );
@@ -662,13 +693,14 @@ fn a_date_is_normalised_only_in_its_format_with_milliseconds_in_utc() {
         normalise(
             json!({ "timestamp": null, "startedAt": 0 }),
             "C:\\saves",
+            None,
             None
         ),
         json!({ "timestamp": null, "startedAt": 0 })
     );
     let served = json!({ "timestamp": "2026-12-31T23:59:59.999Z" });
     assert_eq!(
-        normalise(served, "C:\\saves", None),
+        normalise(served, "C:\\saves", None, None),
         json!({ "timestamp": "<TIMESTAMP>" })
     );
 }
