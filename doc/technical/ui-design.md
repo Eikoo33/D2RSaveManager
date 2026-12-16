@@ -104,7 +104,7 @@ What follows describes the disposition of each screen and recurring block as the
 ### 7.1 Application frame (`App`)
 
 - **Whole page**: a column of the window height (`100vh`): header, banner (when needed), content. The content takes the rest of the height (`flex: 1`, `min-height: 0`); each tab scrolls inside itself, the page never scrolls.
-- **No content out of reach** *(S18, user request 2026-12-13)*: whatever the window height, every region whose content can exceed it is a scroll container with the thin `.scroll` bar (`--border-strong`): the left menu, the cards area, the character and stash sheets, the Items filters, list and preview, the Transfer, Backups and Scans tabs (each scrolls as a whole). On a sheet, the item list keeps a minimum height (`--list-min-height`, 200 px, `style.css`) instead of collapsing to 0: when the statistics, the layout and this minimum do not fit, the **whole sheet scrolls** (`.detail.scroll`) and the list keeps its own scroll; when the window is tall enough, nothing changes (the list takes the rest of the height, the sheet does not scroll).
+- **No content out of reach** *(S18, user request 2026-12-13)*: whatever the window height, every region whose content can exceed it is a scroll container with the thin `.scroll` bar (`--border-strong`): the left menu, the cards area, the character and stash sheets, the Items filters, list and preview, the Transfer, Backups and Scans tabs (each scrolls as a whole; for Backups, the panel under its sub-tab bar). On a sheet, the item list keeps a minimum height (`--list-min-height`, 200 px, `style.css`) instead of collapsing to 0: when the statistics, the layout and this minimum do not fit, the **whole sheet scrolls** (`.detail.scroll`) and the list keeps its own scroll; when the window is tall enough, nothing changes (the list takes the rest of the height, the sheet does not scroll).
 - **Header**, left → right, vertically centred, gap 16 (8 between lines), padding 10 × 18, bottom border, brown gradient:
   - brand: 32 px logo, then the gold title (19 px), gap 10;
   - tabs (12 px from the brand, gap 4): Characters, Items, *(item move)* Transfer, Backups, Scans; each tab is a button padded 6 × 14, muted and unframed; the active one gold, framed (`--border-strong`), `--panel-3` background;
@@ -249,9 +249,11 @@ All four: a fixed backdrop over the whole window (60 % black), the dialog centre
   7. the error that stopped a move;
   8. Cancel / Move (`primary`, available as soon as one included item can be moved).
 
-### 7.7 Backups and Scans tabs (`BackupView`, `ScansView`, `HistoryPager`)
+### 7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `ScansView`, `HistoryPager`)
 
-Both tabs share one frame: the whole tab scrolls; a page **1180 px wide at most, centred**, padding 20 22 40, holds one card (`--panel`, border, radius 10, padding 18 × 20).
+**Sub-tabs of the Backups tab** *(restore from a backup F2, user decision 2026-12-16)*: at the top of the tab, a sub-tab bar **Restore** / « Restauration » (first, opened by default) then **Settings** / « Paramétrage » (the copy settings, the next copy, the history and git described below); in the style of the tabs of the character sheet and of the header (`.tabs`: buttons padded 6 × 14, muted and unframed, gap 4; the active one gold, framed `--border-strong`, `--panel-3` background); `role="tablist"` / `tab` / `tabpanel`. The bar is aligned on the page below it (1180 px at most, centred, padding 14 22 0) and stays in place: only the panel under it scrolls. The last sub-tab chosen is remembered. The Restore panel is empty for now.
+
+Both tabs share one frame: the whole tab (the panel of the Settings sub-tab, for Backups) scrolls; a page **1180 px wide at most, centred**, padding 20 22 40, holds one card (`--panel`, border, radius 10, padding 18 × 20).
 
 - **Card head** (bottom border, 14 px below): on the left the title (h2 18 px gold) and the introduction (13 px, muted, 720 px at most); on the right the **status lines**, right-aligned, one per line (12.5 px, muted, 380 px at most, never shrinking); gap 24.
 - **Form** (a column, gap 14, padding 16 0 18, bottom border):

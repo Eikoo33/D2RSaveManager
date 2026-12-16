@@ -75,6 +75,8 @@ const messages: Record<Key, string> = {
 
   'tab.backup': 'Sauvegardes',
   'tab.scans': 'Scans',
+  'backup.tab.restore': 'Restauration',
+  'backup.tab.settings': 'Paramétrage',
   'backup.title': 'Copie des sauvegardes',
   'backup.intro': "Copie tous les fichiers du dossier des sauvegardes (dossiers d'archive compris) dans un dossier au nom du jour (AAAAMMJJ). Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés sont copiés. Rien n'est jamais supprimé.",
   'backup.enabled': 'Copier les sauvegardes automatiquement',

@@ -7,9 +7,11 @@
 //! `BackupTarget` port, whose adapter lives in `d2r-infra`.
 
 pub mod backup_scheduler;
+pub mod copies;
 pub mod game_process;
 pub mod git_sync;
 pub mod recorded_backups;
+pub mod restore_error;
 
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};

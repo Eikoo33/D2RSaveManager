@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 139] = [
+pub const API_REQUESTS: [&str; 140] = [
     "status",
     "settings",
     "backup",
@@ -97,6 +97,7 @@ pub const API_REQUESTS: [&str; 139] = [
     "error-folder-create-exists",
     "error-folder-create-missing-name",
     "error-folder-create-reserved-name",
+    "error-folder-create-backup-name",
     "error-folder-rename-unknown",
     "error-folder-delete-unknown",
     "error-folder-delete-not-empty",
