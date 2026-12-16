@@ -18,10 +18,10 @@
       "size": 10,
       "entries": [
         {
-          "key": "item:/Ilda#39",
+          "key": "item:e730ad0e",
           "items": [
             {
-              "id": "/Ilda#39",
+              "id": "e730ad0e",
               "item": {
                 "name": "Amulet of Bone Spirit",
                 "baseName": "Amulet",
@@ -69,7 +69,9 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 3,
-              "contentHash": "38f48c95987de5af"
+              "contentHash": "38f48c95987de5af",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -77,7 +79,7 @@
           "key": "unique:345",
           "items": [
             {
-              "id": "/Ilda#43",
+              "id": "66bc4e0f",
               "item": {
                 "name": "Andariel's Visage",
                 "baseName": "Demonhead",
@@ -134,10 +136,12 @@
               "locationLabel": "Mercenary",
               "x": 1,
               "y": 0,
-              "contentHash": "3888d1d6ce70bf1b"
+              "contentHash": "3888d1d6ce70bf1b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Valhara#12",
+              "id": "6cee78d2",
               "item": {
                 "name": "Andariel's Visage",
                 "baseName": "Demonhead",
@@ -194,7 +198,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 0,
-              "contentHash": "894ba34b539354d3"
+              "contentHash": "894ba34b539354d3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -202,7 +208,7 @@
           "key": "set:51",
           "items": [
             {
-              "id": "/MuleItemIII#9",
+              "id": "db749517",
               "item": {
                 "name": "Angelic Mantle",
                 "baseName": "Ring Mail",
@@ -254,7 +260,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 3,
-              "contentHash": "25e408da34477373"
+              "contentHash": "25e408da34477373",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -262,7 +270,7 @@
           "key": "unique:373",
           "items": [
             {
-              "id": "/Eikar#27",
+              "id": "2d51edbf",
               "item": {
                 "name": "Arachnid Mesh",
                 "baseName": "Spiderweb Sash",
@@ -315,15 +323,17 @@
               "locationLabel": "Equipped — Belt",
               "x": 8,
               "y": 0,
-              "contentHash": "ab2a7c6af4649677"
+              "contentHash": "ab2a7c6af4649677",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#26",
+          "key": "item:/Lydia#69edc693",
           "items": [
             {
-              "id": "/Lydia#26",
+              "id": "/Lydia#69edc693",
               "item": {
                 "name": "Archer's War Gauntlets of Alacrity",
                 "baseName": "War Gauntlets",
@@ -372,15 +382,17 @@
               "locationLabel": "Equipped — Gloves",
               "x": 10,
               "y": 0,
-              "contentHash": "8f96a197e48b2027"
+              "contentHash": "8f96a197e48b2027",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#26",
+          "key": "item:Archive/Lydia#69edc693",
           "items": [
             {
-              "id": "Archive/Lydia#26",
+              "id": "Archive/Lydia#69edc693",
               "item": {
                 "name": "Archer's War Gauntlets of Alacrity",
                 "baseName": "War Gauntlets",
@@ -429,15 +441,17 @@
               "locationLabel": "Equipped — Gloves",
               "x": 10,
               "y": 0,
-              "contentHash": "8f96a197e48b2027"
+              "contentHash": "8f96a197e48b2027",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#97",
+          "key": "item:858aeaa7",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#97",
+              "id": "858aeaa7",
               "item": {
                 "name": "Argent Jewel",
                 "baseName": "Jewel",
@@ -483,7 +497,9 @@
               "locationLabel": "Tab 5",
               "x": 6,
               "y": 0,
-              "contentHash": "de3726fa9f7e37d6"
+              "contentHash": "de3726fa9f7e37d6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -491,7 +507,7 @@
           "key": "unique:380",
           "items": [
             {
-              "id": "/Mule-OneHand#16",
+              "id": "694e23b8",
               "item": {
                 "name": "Astreon's Iron Ward",
                 "baseName": "Caduceus",
@@ -550,7 +566,9 @@
               "locationLabel": "Personal stash",
               "x": 7,
               "y": 7,
-              "contentHash": "ad325ab6c9872452"
+              "contentHash": "ad325ab6c9872452",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -558,7 +576,7 @@
           "key": "unique:273",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#36",
+              "id": "7de30d32",
               "item": {
                 "name": "Atma's Scarab",
                 "baseName": "Amulet",
@@ -611,7 +629,9 @@
               "locationLabel": "Tab 1",
               "x": 6,
               "y": 7,
-              "contentHash": "da2f26c478ef6401"
+              "contentHash": "da2f26c478ef6401",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -619,7 +639,7 @@
           "key": "unique:5",
           "items": [
             {
-              "id": "/MuleItemIII#5",
+              "id": "1480f363",
               "item": {
                 "name": "Axe of Fechmar",
                 "baseName": "Large Axe",
@@ -673,7 +693,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 0,
-              "contentHash": "b6f13bab622fca0b"
+              "contentHash": "b6f13bab622fca0b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

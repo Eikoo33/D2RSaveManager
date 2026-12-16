@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/buffer",
     "params": {},
-    "body": "{\"itemId\":\"/Eikar#4\"}"
+    "body": "{\"itemId\":\"f4a3bc82\"}"
   },
   "response": {
     "status": 201,
@@ -13,7 +13,8 @@
         {
           "reference": "/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76",
           "name": "Ruby Small Charm",
-          "itemId": "/Eikar#4",
+          "itemId": "f4a3bc82",
+          "duplicateId": false,
           "item": {
             "name": "Ruby Small Charm",
             "baseName": "Small Charm",

@@ -31,6 +31,10 @@ impl ToErrorReport for BufferError {
                 ErrorCode::HiddenItemNotBufferable,
                 message("error.buffer.hiddenItem"),
             ),
+            BufferError::CompactItemNotBufferable => error(
+                ErrorCode::CompactItemNotBufferable,
+                message("error.itemMove.compactItem"),
+            ),
             BufferError::SourceNotAllowed(source) => {
                 error(ErrorCode::SourceNotAllowed, message(source_key(*source)))
             }
@@ -145,6 +149,18 @@ mod tests {
         assert_eq!(
             both(&BufferError::SourceNotAllowed(RefusedSource::MaterialsTab))[0].message,
             "A stack of the materials tab cannot be moved."
+        );
+    }
+
+    #[test]
+    fn a_compact_item_is_refused_with_its_own_code() {
+        assert_eq!(
+            both(&BufferError::CompactItemNotBufferable),
+            expected(
+                ErrorCode::CompactItemNotBufferable,
+                "The item cannot be moved out of its character.",
+                "L'objet n'est pas déplaçable hors du personnage.",
+            )
         );
     }
 

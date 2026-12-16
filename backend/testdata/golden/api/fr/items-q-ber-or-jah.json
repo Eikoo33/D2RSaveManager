@@ -20,7 +20,7 @@
           "key": "runeword:eternite",
           "items": [
             {
-              "id": "/Valhara#42",
+              "id": "00000000",
               "item": {
                 "name": "Éternité",
                 "baseName": "Arc de Gaïa",
@@ -254,7 +254,9 @@
               "locationLabel": "Équipé — Main droite",
               "x": 4,
               "y": 0,
-              "contentHash": "e6d93c9a906fd07a"
+              "contentHash": "e6d93c9a906fd07a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -262,7 +264,7 @@
           "key": "runeword:glace",
           "items": [
             {
-              "id": "/Lydia#50",
+              "id": "/Lydia#86b96c3e",
               "item": {
                 "name": "Glace",
                 "baseName": "Arc matriarcal",
@@ -460,10 +462,12 @@
               "locationLabel": "Équipé — Main droite",
               "x": 4,
               "y": 0,
-              "contentHash": "cb954c11efd742a7"
+              "contentHash": "cb954c11efd742a7",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "Archive/Lydia#50",
+              "id": "Archive/Lydia#86b96c3e",
               "item": {
                 "name": "Glace",
                 "baseName": "Arc matriarcal",
@@ -661,7 +665,9 @@
               "locationLabel": "Équipé — Main droite",
               "x": 4,
               "y": 0,
-              "contentHash": "cb954c11efd742a7"
+              "contentHash": "cb954c11efd742a7",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -669,7 +675,7 @@
           "key": "set:45",
           "items": [
             {
-              "id": "/MuleItemVI#9",
+              "id": "92bc330d",
               "item": {
                 "name": "Haubert du berserker",
                 "baseName": "Brigandine",
@@ -720,7 +726,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 3,
-              "contentHash": "857f1f98d70f7acb"
+              "contentHash": "857f1f98d70f7acb",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -772,7 +780,9 @@
               "locationLabel": "Runes",
               "x": 0,
               "y": 0,
-              "contentHash": "31b415974de94f18"
+              "contentHash": "31b415974de94f18",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         }

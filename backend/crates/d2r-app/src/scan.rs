@@ -3,6 +3,7 @@
 
 pub(crate) mod cached_read;
 pub mod character_scan;
+pub mod item_keys;
 pub mod item_search;
 pub mod library;
 pub mod parse_cache;
@@ -23,9 +24,12 @@ use d2r_save::error::ReadError;
 use d2r_save::item::{Item, Mode};
 use serde::{Serialize, Serializer};
 
+use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::item_key::ItemKey;
 use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
 use crate::models::saves::OccupiedCells;
 use crate::save_store::SaveStoreError;
+use crate::scan::item_keys::ItemKeys;
 use crate::settings::Settings;
 
 /// Languages of a scan: of the interface (locations, classes) and of the items.
@@ -68,14 +72,16 @@ impl MiscItems {
     }
 }
 
-/// How a scan shows the items: in which languages, and whether the miscellaneous items are
-/// hidden.
+/// How a scan shows the items: in which languages, whether the miscellaneous items are
+/// hidden, and the keys that name them.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct ScanView {
+pub struct ScanView<'a> {
     /// Languages of the interface and of the items.
     pub languages: Languages,
     /// Whether the miscellaneous items are hidden or listed.
     pub misc_items: MiscItems,
+    /// The keys of the items of the scan.
+    pub keys: &'a ItemKeys,
 }
 
 /// Why a save (character or shared stash), or its items, could not be read.
@@ -129,27 +135,43 @@ pub(crate) struct Owner<'a> {
     pub(crate) class_name: Option<&'a str>,
     /// Archive folder, empty for the active owners.
     pub(crate) folder: &'a str,
+    /// Name of the owner in its identifier: the name of a character, the file name of a
+    /// shared stash.
+    pub(crate) key_name: &'a str,
+    /// The keys of the items of the scan.
+    pub(crate) keys: &'a ItemKeys,
+    /// Language of the interface, of the locations.
+    pub(crate) ui: Language,
 }
 
 impl Owner<'_> {
-    /// Identifier of the item numbered `number` in the file of the owner.
-    pub(crate) fn item_id(&self, number: usize) -> String {
-        format!("{}#{number}", self.id)
+    /// Key of the item numbered `number` in the file of the owner, whose game identifier is
+    /// `identifier`.
+    pub(crate) fn item_key(&self, number: usize, identifier: Option<u32>) -> ItemKey {
+        let item = ItemId {
+            owner: OwnerId {
+                folder: self.folder.to_owned(),
+                name: self.key_name.to_owned(),
+            },
+            number,
+        };
+        self.keys.key(&item, identifier)
     }
 
-    /// Record of the item numbered `number` in the file of the owner, described as `item`,
-    /// lying at `location` in the cell `(x, y)`, its bytes hashing to `content_hash`.
+    /// Record of the item numbered `number` in the file of the owner, of game identifier
+    /// `identifier`, described as `item`, lying at `location` in the cell `(x, y)`, its bytes
+    /// hashing to `content_hash`.
     pub(crate) fn record(
         &self,
-        number: usize,
+        (number, identifier): (usize, Option<u32>),
         item: DescribedItem,
         location: Location,
         (x, y): (u16, u16),
         content_hash: ContentHash,
-        ui: Language,
     ) -> ItemRecord {
+        let key = self.item_key(number, identifier);
         ItemRecord {
-            id: self.item_id(number),
+            id: key.to_string(),
             item,
             owner_type: self.kind,
             owner_id: self.id.to_owned(),
@@ -158,10 +180,12 @@ impl Owner<'_> {
             folder: self.folder.to_owned(),
             archived: !self.folder.is_empty(),
             location,
-            location_label: location.label(ui),
+            location_label: location.label(self.ui),
             x,
             y,
             content_hash,
+            compact: identifier.is_none(),
+            duplicate_id: self.keys.is_duplicate(identifier),
         }
     }
 }
@@ -188,7 +212,9 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{MiscItems, Owner, is_hidden};
+    use crate::item_move::item_id::OwnerId;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::item_keys::ItemKeys;
 
     /// Record of an item of base `code`, in the inventory of a character.
     fn record(code: &str) -> ItemRecord {
@@ -198,6 +224,9 @@ mod tests {
             name: "Lydia",
             class_name: None,
             folder: "",
+            key_name: "Lydia",
+            keys: &ItemKeys::default(),
+            ui: Language::En,
         };
         let item = Item {
             code: code.to_owned(),
@@ -205,12 +234,11 @@ mod tests {
         };
         let described = ItemDescriber::game().describe_item(&item, 1, Language::En);
         owner.record(
-            0,
+            (0, None),
             described,
             Location::Inventory,
             (0, 0),
             ContentHash(0),
-            Language::En,
         )
     }
 
@@ -229,5 +257,62 @@ mod tests {
             ["hp1", "tbk", "isc", "key", "aqv", "bks"]
         );
         assert!(hidden(MiscItems::Listed).is_empty());
+    }
+
+    /// The id, compact and duplicate marks of the records of Lydia's items, whose game
+    /// identifiers are 1, 2 twice, and none; Eikar also holding the identifier 1.
+    fn marks() -> Vec<(String, bool, bool)> {
+        let lydia = OwnerId {
+            folder: String::new(),
+            name: "Lydia".to_owned(),
+        };
+        let eikar = OwnerId {
+            name: "Eikar".to_owned(),
+            ..lydia.clone()
+        };
+        let identifiers = [Some(1), Some(2), Some(2), None];
+        let keys = ItemKeys::of(&[(lydia, identifiers.to_vec()), (eikar, vec![Some(1)])]);
+        let owner = Owner {
+            kind: OwnerKind::Character,
+            id: "/Lydia",
+            name: "Lydia",
+            class_name: None,
+            folder: "",
+            key_name: "Lydia",
+            keys: &keys,
+            ui: Language::En,
+        };
+        let sword = Item {
+            code: "lsd".to_owned(),
+            ..Item::new(0)
+        };
+        let described = ItemDescriber::game().describe_item(&sword, 1, Language::En);
+        identifiers
+            .into_iter()
+            .enumerate()
+            .map(|(number, identifier)| {
+                let record = owner.record(
+                    (number, identifier),
+                    described.clone(),
+                    Location::Inventory,
+                    (0, 0),
+                    ContentHash(0),
+                );
+                (record.id, record.compact, record.duplicate_id)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_identifier_held_twice_by_its_own_save_names_each_copy_by_its_number() {
+        assert_eq!(
+            marks(),
+            [
+                ("/Lydia#00000001".to_owned(), false, true),
+                ("/Lydia#1".to_owned(), false, true),
+                ("/Lydia#2".to_owned(), false, true),
+                ("/Lydia#3".to_owned(), true, false),
+            ]
+        );
     }
 }

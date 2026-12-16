@@ -21,7 +21,7 @@
           "key": "set:69",
           "items": [
             {
-              "id": "/MuleItemV#8",
+              "id": "5a5bfa04",
               "item": {
                 "name": "Aldur's Advance",
                 "baseName": "Battle Boots",
@@ -79,7 +79,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 2,
-              "contentHash": "f429f29d55033309"
+              "contentHash": "f429f29d55033309",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -87,7 +89,7 @@
           "key": "set:68",
           "items": [
             {
-              "id": "/MuleItemVI#17",
+              "id": "de66c779",
               "item": {
                 "name": "Aldur's Rhythm",
                 "baseName": "Jagged Star",
@@ -147,10 +149,12 @@
               "locationLabel": "Personal stash",
               "x": 3,
               "y": 7,
-              "contentHash": "a0dd9b4e75978c69"
+              "contentHash": "a0dd9b4e75978c69",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#8",
+              "id": "052cca1f",
               "item": {
                 "name": "Aldur's Rhythm",
                 "baseName": "Jagged Star",
@@ -210,7 +214,9 @@
               "locationLabel": "Personal stash",
               "x": 9,
               "y": 7,
-              "contentHash": "57d9c36351f32455"
+              "contentHash": "57d9c36351f32455",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -218,7 +224,7 @@
           "key": "set:66",
           "items": [
             {
-              "id": "/TotoI#29",
+              "id": "cc81772a",
               "item": {
                 "name": "Aldur's Stony Gaze",
                 "baseName": "Hunter's Guise",
@@ -277,15 +283,17 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 8,
-              "contentHash": "72519d687989a0d6"
+              "contentHash": "72519d687989a0d6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#2",
+          "key": "item:9f2e5d7f",
           "items": [
             {
-              "id": "/Eikar#2",
+              "id": "9f2e5d7f",
               "item": {
                 "name": "Amber Small Charm",
                 "baseName": "Small Charm",
@@ -331,15 +339,17 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 0,
-              "contentHash": "a8564732a75fa1c9"
+              "contentHash": "a8564732a75fa1c9",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#6",
+          "key": "item:16799bd4",
           "items": [
             {
-              "id": "/Eikar#6",
+              "id": "16799bd4",
               "item": {
                 "name": "Amber Small Charm",
                 "baseName": "Small Charm",
@@ -385,7 +395,9 @@
               "locationLabel": "Inventory",
               "x": 6,
               "y": 1,
-              "contentHash": "cf1b9c0452bea020"
+              "contentHash": "cf1b9c0452bea020",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

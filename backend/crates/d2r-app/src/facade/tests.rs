@@ -27,6 +27,7 @@ use crate::inbound::{
 };
 use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
 use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
 use crate::models::items::ContentHash;
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -820,15 +821,20 @@ fn the_menu_of_the_tray_rescans_with_the_settings() {
     assert_eq!(fixture.written_scans(), [ScanTrigger::Manual]);
 }
 
+/// The key of the item `number` of the save `bytes`, whose game identifier no other item
+/// holds.
+fn game_key(bytes: &[u8], number: usize) -> ItemKey {
+    ItemKey::Game(read_d2s(bytes).unwrap().items[number].identifier.unwrap())
+}
+
 /// The first item of Lydia (Venom Grip), at the root of the saves folder.
-fn venom_grip() -> ItemId {
-    ItemId {
-        owner: OwnerId {
-            folder: String::new(),
-            name: "Lydia".to_owned(),
-        },
-        number: 0,
-    }
+fn venom_grip() -> ItemKey {
+    game_key(LYDIA, 0)
+}
+
+/// A key that names no item of the saves.
+fn unknown_item() -> ItemKey {
+    ItemKey::Game(0x0bad_cafe)
 }
 
 /// A fixture whose saves folder holds Lydia, the items named in `item_language`.
@@ -862,6 +868,10 @@ fn an_item_is_added_to_the_buffer_from_the_saves_folder_even_while_the_game_runs
         facade.add_to_buffer(&venom_grip()),
         Err(BufferError::AlreadyInBuffer)
     );
+    assert_eq!(
+        facade.add_to_buffer(&unknown_item()),
+        Err(BufferError::NoSuchItem)
+    );
 }
 
 #[test]
@@ -875,7 +885,7 @@ fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
         .snapshot(&scan_settings(&facade))
         .items
         .iter()
-        .find(|indexed| indexed.record.id == "/Lydia#0")
+        .find(|indexed| indexed.record.id == venom_grip().to_string())
         .expect("Venom Grip scanned")
         .record
         .item
@@ -891,7 +901,15 @@ fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
             place: added.place.clone(),
             // in her personal stash
             item: ListedItem {
-                id: venom_grip(),
+                id: ItemId {
+                    owner: OwnerId {
+                        folder: String::new(),
+                        name: "Lydia".to_owned(),
+                    },
+                    number: 0,
+                },
+                key: venom_grip(),
+                duplicate_id: false,
                 location: Location::Stash,
                 x: 0,
                 y: 4,
@@ -924,14 +942,8 @@ fn a_reference_is_removed_from_the_buffer_and_the_buffer_is_emptied() {
 }
 
 /// The first item of Eikar, a charm.
-fn eikar_charm() -> ItemId {
-    ItemId {
-        owner: OwnerId {
-            folder: String::new(),
-            name: "Eikar".to_owned(),
-        },
-        number: 0,
-    }
+fn eikar_charm() -> ItemKey {
+    game_key(EIKAR, 0)
 }
 
 /// The cell (5, 5) of Lydia's personal stash, free.
@@ -1017,6 +1029,10 @@ fn a_move_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
         .facade()
         .preview_move(&eikar_charm(), &lydia_stash());
     assert_eq!(refused, Err(ItemMoveError::GameRunning));
+    assert_eq!(
+        facade.preview_move(&unknown_item(), &lydia_stash()),
+        Err(ItemMoveError::UnknownItem(unknown_item()))
+    );
 }
 
 #[test]
@@ -1028,15 +1044,27 @@ fn a_series_is_previewed_in_the_saves_folder_of_the_settings_without_writing() {
         item: eikar_charm(),
         target: lydia_stash.target,
     };
-    // the same charm twice on the same cell: the second finds the cell taken by the first
-    let previewed = facade.preview_move_series(&lydia_stash.owner, &[charm.clone(), charm]);
+    let unknown = SeriesMove {
+        item: unknown_item(),
+        target: lydia_stash.target,
+    };
+    // the same charm twice on the same cell: the second finds the cell taken by the first; an
+    // unknown item between them is refused alone
+    let previewed =
+        facade.preview_move_series(&lydia_stash.owner, &[charm.clone(), unknown.clone(), charm]);
 
     assert_eq!(
         previewed,
         Ok(vec![
             Ok(charm_in_the_stash()),
+            Err(ItemMoveError::UnknownItem(unknown_item())),
             Err(ItemMoveError::Cell(Refusal::Occupied))
         ])
+    );
+    // a series of unknown items only
+    assert_eq!(
+        facade.preview_move_series(&lydia_stash.owner, &[unknown]),
+        Ok(vec![Err(ItemMoveError::UnknownItem(unknown_item()))])
     );
     assert_eq!(fixture.disk.names(SAVES), ["Eikar.d2s", "Lydia.d2s"]);
     assert_eq!(save(&fixture.disk, "Eikar.d2s"), EIKAR);
@@ -1052,6 +1080,10 @@ fn an_executed_move_rewrites_the_saves_and_the_next_snapshot_sees_the_item_moved
     assert_eq!(charm.len(), 1);
     assert_eq!(charm[0].0, "Eikar");
 
+    assert_eq!(
+        facade.execute_move(&unknown_item(), charm_hash(), &lydia_stash()),
+        Err(ItemMoveError::UnknownItem(unknown_item()))
+    );
     let executed = facade.execute_move(&eikar_charm(), charm_hash(), &lydia_stash());
 
     assert_eq!(executed, Ok(charm_in_the_stash()));
@@ -1136,14 +1168,8 @@ fn the_lock_of_the_writes_is_held_during_each_rewrite_of_a_move() {
 }
 
 /// Lydia's Tome of Town Portal, item 33 of her inventory: a miscellaneous item.
-fn lydia_tome() -> ItemId {
-    ItemId {
-        owner: OwnerId {
-            folder: String::new(),
-            name: "Lydia".to_owned(),
-        },
-        number: 33,
-    }
+fn lydia_tome() -> ItemKey {
+    game_key(LYDIA, 33)
 }
 
 /// The top left cell of the empty fourth tab of the shared stash `Shared.d2i`.

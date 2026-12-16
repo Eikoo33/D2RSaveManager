@@ -103,6 +103,8 @@ fn item(n: usize, code: &str, quality: QualityData) -> IndexedItem {
         x: u16::try_from(n).unwrap(),
         y: 0,
         content_hash: ContentHash(0),
+        compact: false,
+        duplicate_id: false,
     })
 }
 

@@ -20,7 +20,7 @@
           "key": "runeword:esprit",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#14",
+              "id": "64e8cf73",
               "item": {
                 "name": "Esprit",
                 "baseName": "Bouclier de monarque",
@@ -214,10 +214,12 @@
               "locationLabel": "Onglet 1",
               "x": 2,
               "y": 0,
-              "contentHash": "a42ac0340bfeef1e"
+              "contentHash": "a42ac0340bfeef1e",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Ilda#42",
+              "id": "d25b1e2a",
               "item": {
                 "name": "Esprit",
                 "baseName": "Bouclier de monarque",
@@ -411,7 +413,9 @@
               "locationLabel": "Équipé — Main gauche",
               "x": 5,
               "y": 0,
-              "contentHash": "29c8fd6862bc8aa9"
+              "contentHash": "29c8fd6862bc8aa9",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -419,7 +423,7 @@
           "key": "runeword:eternite",
           "items": [
             {
-              "id": "/Valhara#42",
+              "id": "00000000",
               "item": {
                 "name": "Éternité",
                 "baseName": "Arc de Gaïa",
@@ -653,7 +657,9 @@
               "locationLabel": "Équipé — Main droite",
               "x": 4,
               "y": 0,
-              "contentHash": "e6d93c9a906fd07a"
+              "contentHash": "e6d93c9a906fd07a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -661,7 +667,7 @@
           "key": "runeword:fierte",
           "items": [
             {
-              "id": "/Valhara#45",
+              "id": "2a69cdb4",
               "item": {
                 "name": "Fierté",
                 "baseName": "Batteuse géante",
@@ -855,7 +861,9 @@
               "locationLabel": "Mercenaire",
               "x": 4,
               "y": 0,
-              "contentHash": "d28f2b09a79ec495"
+              "contentHash": "d28f2b09a79ec495",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -863,7 +871,7 @@
           "key": "runeword:fortitude",
           "items": [
             {
-              "id": "/Valhara#33",
+              "id": "201c1f90",
               "item": {
                 "name": "Fortitude",
                 "baseName": "Harnois d’Archonte",
@@ -1055,7 +1063,9 @@
               "locationLabel": "Équipé — Torse",
               "x": 3,
               "y": 0,
-              "contentHash": "e08b966e1a20d83c"
+              "contentHash": "e08b966e1a20d83c",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1063,7 +1073,7 @@
           "key": "runeword:glace",
           "items": [
             {
-              "id": "/Lydia#50",
+              "id": "/Lydia#86b96c3e",
               "item": {
                 "name": "Glace",
                 "baseName": "Arc matriarcal",
@@ -1261,10 +1271,12 @@
               "locationLabel": "Équipé — Main droite",
               "x": 4,
               "y": 0,
-              "contentHash": "cb954c11efd742a7"
+              "contentHash": "cb954c11efd742a7",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "Archive/Lydia#50",
+              "id": "Archive/Lydia#86b96c3e",
               "item": {
                 "name": "Glace",
                 "baseName": "Arc matriarcal",
@@ -1462,7 +1474,9 @@
               "locationLabel": "Équipé — Main droite",
               "x": 4,
               "y": 0,
-              "contentHash": "cb954c11efd742a7"
+              "contentHash": "cb954c11efd742a7",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1470,7 +1484,7 @@
           "key": "runeword:spiritualite",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#31",
+              "id": "04d99db1",
               "item": {
                 "name": "Spiritualité",
                 "baseName": "Hache mystérieuse",
@@ -1664,10 +1678,12 @@
               "locationLabel": "Onglet 1",
               "x": 8,
               "y": 2,
-              "contentHash": "fddbcb73a71afa7a"
+              "contentHash": "fddbcb73a71afa7a",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#51",
+              "id": "2cb465b6",
               "item": {
                 "name": "Spiritualité",
                 "baseName": "Batteuse",
@@ -1861,10 +1877,12 @@
               "locationLabel": "Onglet 2",
               "x": 4,
               "y": 0,
-              "contentHash": "f5e8c07bb2edb2ea"
+              "contentHash": "f5e8c07bb2edb2ea",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Ilda#45",
+              "id": "1742323f",
               "item": {
                 "name": "Spiritualité",
                 "baseName": "Vouge de colosse",
@@ -2058,7 +2076,9 @@
               "locationLabel": "Mercenaire",
               "x": 4,
               "y": 0,
-              "contentHash": "e59a00466a74dd73"
+              "contentHash": "e59a00466a74dd73",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

@@ -23,7 +23,7 @@
           "categoryLabel": "Casques",
           "owners": [
             {
-              "itemId": "/TotoI#29",
+              "itemId": "cc81772a",
               "ownerType": "character",
               "ownerId": "/TotoI",
               "ownerName": "TotoI",
@@ -53,7 +53,7 @@
           "categoryLabel": "Armes",
           "owners": [
             {
-              "itemId": "/MuleItemVI#17",
+              "itemId": "de66c779",
               "ownerType": "character",
               "ownerId": "/MuleItemVI",
               "ownerName": "MuleItemVI",
@@ -64,7 +64,7 @@
               "locationLabel": "Coffre personnel"
             },
             {
-              "itemId": "/TotoI#8",
+              "itemId": "052cca1f",
               "ownerType": "character",
               "ownerId": "/TotoI",
               "ownerName": "TotoI",
@@ -85,7 +85,7 @@
           "categoryLabel": "Bottes",
           "owners": [
             {
-              "itemId": "/MuleItemV#8",
+              "itemId": "5a5bfa04",
               "ownerType": "character",
               "ownerId": "/MuleItemV",
               "ownerName": "MuleItemV",

@@ -83,7 +83,7 @@ mod tests {
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, TrayFacade,
     };
-    use d2r_app::item_move::item_id::{ItemId, OwnerId};
+    use d2r_app::item_move::item_key::ItemKey;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::time::clock::Clock;
@@ -320,13 +320,8 @@ mod tests {
     fn the_move_buffer_is_kept_in_the_data_folder() {
         let fixture = Fixture::new();
         fs::write(fixture.path("saves/Lydia.d2s"), LYDIA).unwrap();
-        let venom_grip = ItemId {
-            owner: OwnerId {
-                folder: String::new(),
-                name: "Lydia".to_owned(),
-            },
-            number: 0,
-        };
+        // Venom Grip, named by its game identifier
+        let venom_grip = ItemKey::Game(0x9eb4_5d0e);
 
         let added = fixture.services().add_to_buffer(&venom_grip).unwrap();
 

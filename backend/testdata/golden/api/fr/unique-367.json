@@ -16,7 +16,7 @@
       "baseName": "Orbe surnaturel",
       "owners": [
         {
-          "itemId": "/Mule-OneHand#8",
+          "itemId": "ba17322a",
           "ownerType": "character",
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
@@ -27,7 +27,7 @@
           "locationLabel": "Coffre personnel"
         },
         {
-          "itemId": "/Mule-OneHand#9",
+          "itemId": "29a6eef5",
           "ownerType": "character",
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
@@ -38,7 +38,7 @@
           "locationLabel": "Coffre personnel"
         },
         {
-          "itemId": "/Mule-OneHand#18",
+          "itemId": "9ddf508c",
           "ownerType": "character",
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
@@ -49,7 +49,7 @@
           "locationLabel": "Coffre personnel"
         },
         {
-          "itemId": "/Mule-OneHand#19",
+          "itemId": "2a105302",
           "ownerType": "character",
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
@@ -60,7 +60,7 @@
           "locationLabel": "Coffre personnel"
         },
         {
-          "itemId": "/Mule-OneHand#20",
+          "itemId": "6741b58f",
           "ownerType": "character",
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",
@@ -71,7 +71,7 @@
           "locationLabel": "Coffre personnel"
         },
         {
-          "itemId": "/Mule-OneHand#22",
+          "itemId": "207ad190",
           "ownerType": "character",
           "ownerId": "/Mule-OneHand",
           "ownerName": "Mule-OneHand",

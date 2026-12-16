@@ -21,7 +21,7 @@
           "key": "unique:120",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+              "id": "a234c43e",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -73,10 +73,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 7,
-              "contentHash": "4cfff62a3a96c93b"
+              "contentHash": "4cfff62a3a96c93b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+              "id": "ddfc004d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -128,10 +130,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 8,
-              "contentHash": "24ebabc34db82ece"
+              "contentHash": "24ebabc34db82ece",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+              "id": "2bb6117d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -183,7 +187,9 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 9,
-              "contentHash": "c0a1e99f56212c56"
+              "contentHash": "c0a1e99f56212c56",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -191,7 +197,7 @@
           "key": "unique:62",
           "items": [
             {
-              "id": "/MuleItemV#20",
+              "id": "8094509f",
               "item": {
                 "name": "Arc du rogue",
                 "baseName": "Arc composite",
@@ -247,10 +253,12 @@
               "locationLabel": "Coffre personnel",
               "x": 5,
               "y": 5,
-              "contentHash": "67bf53dbaa7fd0a1"
+              "contentHash": "67bf53dbaa7fd0a1",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#24",
+              "id": "a38fe6e2",
               "item": {
                 "name": "Arc du rogue",
                 "baseName": "Arc composite",
@@ -306,7 +314,9 @@
               "locationLabel": "Coffre personnel",
               "x": 4,
               "y": 0,
-              "contentHash": "9d86839c102c6da0"
+              "contentHash": "9d86839c102c6da0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -314,7 +324,7 @@
           "key": "unique:48",
           "items": [
             {
-              "id": "/TotoI#30",
+              "id": "691820fe",
               "item": {
                 "name": "Bardiche de Dimoak",
                 "baseName": "Bardiche",
@@ -368,7 +378,9 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 0,
-              "contentHash": "701797e716d27629"
+              "contentHash": "701797e716d27629",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -376,7 +388,7 @@
           "key": "unique:116",
           "items": [
             {
-              "id": "/MuleItemIII#22",
+              "id": "f1b5b219",
               "item": {
                 "name": "Boucle-lame",
                 "baseName": "Ceinture en plaques",
@@ -430,7 +442,9 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 3,
-              "contentHash": "4541233bf0484c75"
+              "contentHash": "4541233bf0484c75",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -438,7 +452,7 @@
           "key": "unique:253",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#101",
+              "id": "fc8b940f",
               "item": {
                 "name": "Bouclier de la tempête",
                 "baseName": "Bouclier de monarque",
@@ -497,7 +511,9 @@
               "locationLabel": "Onglet 5",
               "x": 2,
               "y": 4,
-              "contentHash": "6826e910374c47be"
+              "contentHash": "6826e910374c47be",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -505,7 +521,7 @@
           "key": "unique:139",
           "items": [
             {
-              "id": "/Mule-OneHand#10",
+              "id": "7b017275",
               "item": {
                 "name": "Branche de suicide",
                 "baseName": "Baguette brûlée",
@@ -561,10 +577,12 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 4,
-              "contentHash": "f3b0ed39929f4ef1"
+              "contentHash": "f3b0ed39929f4ef1",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Mule-OneHand#11",
+              "id": "8044c09e",
               "item": {
                 "name": "Branche de suicide",
                 "baseName": "Baguette brûlée",
@@ -620,7 +638,9 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 4,
-              "contentHash": "262a9ff4db06ff29"
+              "contentHash": "262a9ff4db06ff29",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -628,7 +648,7 @@
           "key": "unique:436",
           "items": [
             {
-              "id": "/Valhara#26",
+              "id": "1a402153",
               "item": {
                 "name": "Briseur d’os renouvelé",
                 "baseName": "Charme majeur",
@@ -680,7 +700,9 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 1,
-              "contentHash": "0c99b1d807992d3b"
+              "contentHash": "0c99b1d807992d3b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -688,7 +710,7 @@
           "key": "unique:114",
           "items": [
             {
-              "id": "/MuleItemIII#15",
+              "id": "9a6e777e",
               "item": {
                 "name": "Brouillard nocturne",
                 "baseName": "Ceinture",
@@ -741,10 +763,12 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 9,
-              "contentHash": "afdfc5d8596a995b"
+              "contentHash": "afdfc5d8596a995b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#26",
+              "id": "0e1029f5",
               "item": {
                 "name": "Brouillard nocturne",
                 "baseName": "Ceinture",
@@ -797,7 +821,9 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 3,
-              "contentHash": "053eb715c90a0299"
+              "contentHash": "053eb715c90a0299",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -805,7 +831,7 @@
           "key": "unique:147",
           "items": [
             {
-              "id": "/MuleItemVI#25",
+              "id": "0c37ef24",
               "item": {
                 "name": "Broyeuse",
                 "baseName": "Massue barbelée",
@@ -863,7 +889,9 @@
               "locationLabel": "Coffre personnel",
               "x": 7,
               "y": 4,
-              "contentHash": "dae9d0347a13210d"
+              "contentHash": "dae9d0347a13210d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -871,7 +899,7 @@
           "key": "unique:198",
           "items": [
             {
-              "id": "/Valhara#0",
+              "id": "0c65f4ff",
               "item": {
                 "name": "Buriza-do kyanon",
                 "baseName": "Baliste",
@@ -929,7 +957,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 6,
-              "contentHash": "7f4609605eacdc71"
+              "contentHash": "7f4609605eacdc71",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

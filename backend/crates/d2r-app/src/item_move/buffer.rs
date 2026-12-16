@@ -23,6 +23,7 @@ use thiserror::Error;
 
 use crate::item_move::buffer_store::MoveBufferStore;
 use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::RefusedSource;
 use crate::item_move::save_items::{
     NumberedItem, OwnerFileError, character_items, is_stash, owner_file, stash_items,
@@ -30,6 +31,7 @@ use crate::item_move::save_items::{
 use crate::save_store::{SaveStore, SaveStoreError};
 use crate::scan::MiscItems;
 use crate::scan::character_scan::description_level;
+use crate::scan::item_keys::ItemKeys;
 use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::stash_scan::STASH_LEVEL;
 
@@ -67,13 +69,20 @@ pub enum BufferError {
     /// moved only from the layouts of its owner.
     #[error("a hidden item does not go into the buffer")]
     HiddenItemNotBufferable,
+    /// The item is compact (without game identifier): it moves only inside its own file.
+    #[error("a compact item does not go into the buffer")]
+    CompactItemNotBufferable,
 }
 
 /// Where the item of a reference lies now, as the scan lists it (`ItemRecord`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ListedItem {
-    /// Its identifier in the API, numbered as the scan numbers it.
+    /// Its number in its file, numbered as the scan numbers it.
     pub id: ItemId,
+    /// Its key in the API (`ItemRecord.id`).
+    pub key: ItemKey,
+    /// Its game identifier is held by several items of the scan (`ItemRecord.duplicateId`).
+    pub duplicate_id: bool,
     /// Its location.
     pub location: Location,
     /// Its column, or its slot when it is equipped.
@@ -130,12 +139,12 @@ pub struct BufferListing {
 }
 
 impl BufferListing {
-    /// The identifiers of the items found again (`ItemRecord.id`), those of the references
-    /// removed or kept unverified left out.
+    /// The keys of the items found again (`ItemRecord.id`), those of the references removed
+    /// or kept unverified left out.
     pub fn item_ids(&self) -> BTreeSet<String> {
         self.entries
             .iter()
-            .map(|entry| entry.item.id.to_string())
+            .map(|entry| entry.item.key.to_string())
             .collect()
     }
 }
@@ -165,8 +174,9 @@ pub struct BufferService<'a> {
 
 impl BufferService<'_> {
     /// Adds the item named `item` by the API, read from its file, named in `language`;
-    /// refused if the move would not take it from where it lies, if the settings hide it, or if the
-    /// buffer already holds it. An unreadable buffer is logged and starts empty.
+    /// refused if the move would not take it from where it lies, if it is compact (without
+    /// game identifier), if the settings hide it, or if the buffer already holds it. An
+    /// unreadable buffer is logged and starts empty.
     pub fn add_item(
         &self,
         item: &ItemId,
@@ -187,6 +197,9 @@ impl BufferService<'_> {
         let numbered = save.numbered();
         let found = numbered.get(item.number).ok_or(BufferError::NoSuchItem)?;
         found.movable().map_err(BufferError::SourceNotAllowed)?;
+        if found.item.identifier.is_none() {
+            return Err(BufferError::CompactItemNotBufferable);
+        }
         if self.misc_items.hides(&found.item.code) {
             return Err(BufferError::HiddenItemNotBufferable);
         }
@@ -208,13 +221,13 @@ impl BufferService<'_> {
     /// same name of the root and of the archive folders: a reference whose item is missing or
     /// modified is removed, and the buffer rewritten only then (a failed write is logged). A
     /// reference is kept unverified when a file searched before its item is found cannot be
-    /// read whole.
-    pub fn list(&self, language: Language) -> BufferListing {
+    /// read whole. The items found are named by `keys`, those of the last scan.
+    pub fn list(&self, language: Language, keys: &ItemKeys) -> BufferListing {
         let folders = self.folders();
         let mut listing = BufferListing::default();
         let mut kept = Vec::new();
         for reference in self.load().references() {
-            match self.check(reference, &folders, language) {
+            match self.check(reference, &folders, (language, keys)) {
                 Check::Found { file, place, item } => {
                     kept.push(reference.clone());
                     listing.entries.push(BufferEntry {
@@ -304,8 +317,14 @@ impl BufferService<'_> {
         folders
     }
 
-    /// What became of the item of `reference`, searched in its folder, then in `folders`.
-    fn check(&self, reference: &ItemReference, folders: &[String], language: Language) -> Check {
+    /// What became of the item of `reference`, searched in its folder, then in `folders`;
+    /// found, it is described in `language` and named by `keys`.
+    fn check(
+        &self,
+        reference: &ItemReference,
+        folders: &[String],
+        (language, keys): (Language, &ItemKeys),
+    ) -> Check {
         let own = &reference.file.folder;
         for folder in iter::once(own).chain(folders.iter().filter(|folder| *folder != own)) {
             let file = SaveFile {
@@ -330,7 +349,7 @@ impl BufferService<'_> {
             };
             match resolve(reference, &[candidate]) {
                 Resolution::Found { file, place } => {
-                    let item = Box::new(save.listed(&file, &place, language));
+                    let item = Box::new(save.listed(&file, &place, language, keys));
                     return Check::Found { file, place, item };
                 }
                 Resolution::Modified { file } => {
@@ -390,8 +409,14 @@ impl ReadSave {
         }
     }
 
-    /// The item of `file`, this save, at `place`, as the scan lists it.
-    fn listed(&self, file: &SaveFile, place: &ItemPlace, language: Language) -> ListedItem {
+    /// The item of `file`, this save, at `place`, as the scan lists it, named by `keys`.
+    fn listed(
+        &self,
+        file: &SaveFile,
+        place: &ItemPlace,
+        language: Language,
+        keys: &ItemKeys,
+    ) -> ListedItem {
         let numbered = self.numbered();
         let found = numbered
             .iter()
@@ -410,14 +435,17 @@ impl ReadSave {
             ReadSave::Character(character) => description_level(character),
             ReadSave::Stash(_) => STASH_LEVEL,
         };
-        ListedItem {
-            id: ItemId {
-                owner: OwnerId {
-                    folder: file.folder.clone(),
-                    name: name.to_owned(),
-                },
-                number: found.number,
+        let id = ItemId {
+            owner: OwnerId {
+                folder: file.folder.clone(),
+                name: name.to_owned(),
             },
+            number: found.number,
+        };
+        ListedItem {
+            key: keys.key(&id, found.item.identifier),
+            duplicate_id: keys.is_duplicate(found.item.identifier),
+            id,
             location,
             x,
             y,
@@ -465,9 +493,12 @@ mod tests {
     };
     use crate::error_chain::ErrorChain;
     use crate::item_move::item_id::{ItemId, OwnerId};
+    use crate::item_move::item_key::ItemKey;
     use crate::item_move::move_service::RefusedSource;
+    use crate::item_move::save_items::{character_items, stash_items};
     use crate::save_store::{FileMetadata, SaveStoreError};
     use crate::scan::character_scan::scan_character;
+    use crate::scan::item_keys::{ItemKeys, number_of};
     use crate::scan::stash_scan::scan_stash;
     use crate::scan::{Languages, MiscItems, ScanView};
     use crate::testing::log_capture::captured;
@@ -582,6 +613,18 @@ mod tests {
                 items: language,
             },
             misc_items: MiscItems::Hidden,
+            keys: &ItemKeys::default(),
+        };
+        let identifiers: Vec<_> = if name.ends_with(".d2i") {
+            stash_items(&read_d2i(bytes))
+                .iter()
+                .map(|numbered| numbered.item.identifier)
+                .collect()
+        } else {
+            character_items(&read_d2s(bytes).expect("character"))
+                .iter()
+                .map(|numbered| numbered.item.identifier)
+                .collect()
         };
         let records = if name.ends_with(".d2i") {
             scan_stash(
@@ -608,15 +651,35 @@ mod tests {
         };
         records
             .into_iter()
-            .find(|record| record.id.ends_with(&format!("#{number}")))
+            .find(|record| number_of(&record.id, &identifiers) == number)
             .expect("a scanned item")
             .item
     }
 
-    /// The item `id`, listed at `location` on the cell or slot `(x, y)`, described as `item`.
+    /// The game identifier of the item `id`, of Lydia or of the reference stash.
+    fn identifier(id: &ItemId) -> Option<u32> {
+        let numbered = if id.owner.name.ends_with(".d2i") {
+            stash_items(&read_d2i(STASH))
+                .iter()
+                .map(|numbered| numbered.item.identifier)
+                .collect::<Vec<_>>()
+        } else {
+            character_items(&read_d2s(LYDIA).expect("character"))
+                .iter()
+                .map(|numbered| numbered.item.identifier)
+                .collect()
+        };
+        numbered[id.number]
+    }
+
+    /// The item `id`, listed at `location` on the cell or slot `(x, y)`, described as `item`,
+    /// named by its key among no other save.
     fn listed(id: &str, location: Location, (x, y): (u16, u16), item: DescribedItem) -> ListedItem {
+        let id = item_id(id);
         ListedItem {
-            id: item_id(id),
+            key: ItemKeys::default().key(&id, identifier(&id)),
+            duplicate_id: false,
+            id,
             location,
             x,
             y,
@@ -678,9 +741,7 @@ mod tests {
         };
         assert_eq!(
             listing.item_ids(),
-            ["Archive/Lydia#0", "/ModernSharedStashSoftCoreV2.d2i#62"]
-                .map(str::to_owned)
-                .into()
+            ["9eb45d0e", "4897adc0"].map(str::to_owned).into()
         );
         assert_eq!(BufferListing::default().item_ids(), [].into());
     }
@@ -864,9 +925,9 @@ mod tests {
         move_item(LYDIA, ListKind::Character, potion, placement).expect("moved")
     }
 
-    /// Lydia's hidden items that the move takes: the potion of her personal stash, her key
+    /// Lydia's hidden items that the move takes, complete (with a game identifier): her key
     /// (item 8), her Tome of Town Portal (item 33) and her quiver, equipped (item 51).
-    const LYDIA_HIDDEN: [&str; 4] = ["/Lydia#21", "/Lydia#8", "/Lydia#33", "/Lydia#51"];
+    const LYDIA_HIDDEN: [&str; 3] = ["/Lydia#8", "/Lydia#33", "/Lydia#51"];
 
     #[test]
     fn a_hidden_item_is_refused_from_the_buffer() {
@@ -884,6 +945,27 @@ mod tests {
     }
 
     #[test]
+    fn a_compact_item_is_refused_from_the_buffer_whatever_the_settings() {
+        // the potion moved to her personal stash, compact: without game identifier
+        let lydia = lydia_with_a_potion_in_the_stash();
+        assert_eq!(
+            read_d2s(&lydia).expect("character").items[21].identifier,
+            None
+        );
+        let saves = store(&[], &[("Lydia.d2s", &lydia)]);
+        let buffer = FakeMoveBufferStore::default();
+        for misc_items in [MiscItems::Hidden, MiscItems::Listed] {
+            assert_eq!(
+                service_with(misc_items, &saves, &buffer)
+                    .add_item(&item_id("/Lydia#21"), Language::En),
+                Err(BufferError::CompactItemNotBufferable),
+                "{misc_items:?}"
+            );
+        }
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
     fn with_the_misc_items_listed_a_hidden_item_goes_into_the_buffer() {
         let lydia = lydia_with_a_potion_in_the_stash();
         let saves = store(&[], &[("Lydia.d2s", &lydia)]);
@@ -892,7 +974,7 @@ mod tests {
         for id in LYDIA_HIDDEN {
             assert!(listed.add_item(&item_id(id), Language::En).is_ok(), "{id}");
         }
-        assert_eq!(buffer.references().map(|added| added.len()), Some(4));
+        assert_eq!(buffer.references().map(|added| added.len()), Some(3));
     }
 
     #[test]
@@ -903,7 +985,7 @@ mod tests {
             .add_item(&item_id("/Lydia#33"), Language::En)
             .expect("added");
 
-        let listing = service(&saves, &buffer).list(Language::En);
+        let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
 
         assert_eq!(
             listing
@@ -995,7 +1077,7 @@ mod tests {
         };
         let buffer =
             FakeMoveBufferStore::default().with_references(vec![venom_grip(""), charge.clone()]);
-        let listing = service(&saves, &buffer).list(Language::En);
+        let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
         assert_eq!(
             listing,
             BufferListing {
@@ -1019,6 +1101,59 @@ mod tests {
     }
 
     #[test]
+    fn an_item_found_again_is_named_by_the_keys_of_the_scan() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("")]);
+        // Venom Grip's identifier is held by another item of the scan
+        let lydia = OwnerId {
+            folder: String::new(),
+            name: "Lydia".to_owned(),
+        };
+        let identifier = identifier(&item_id("/Lydia#0"));
+        let keys = ItemKeys::of(&[
+            (lydia.clone(), vec![identifier]),
+            (
+                OwnerId {
+                    folder: "Archive".to_owned(),
+                    name: "Lydia".to_owned(),
+                },
+                vec![identifier],
+            ),
+        ]);
+
+        let listing = service(&saves, &buffer).list(Language::En, &keys);
+
+        let duplicate = ItemKey::Duplicate {
+            owner: lydia,
+            identifier: identifier.expect("a complete item"),
+        };
+        assert_eq!(listing.entries[0].item.key, duplicate);
+        assert!(listing.entries[0].item.duplicate_id);
+        assert_eq!(listing.item_ids(), [duplicate.to_string()].into());
+    }
+
+    #[test]
+    fn an_item_whose_identifier_its_own_save_holds_twice_is_named_by_its_number() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("")]);
+        let lydia = OwnerId {
+            folder: String::new(),
+            name: "Lydia".to_owned(),
+        };
+        // Venom Grip's identifier held a second time by Lydia
+        let identifier = identifier(&item_id("/Lydia#0"));
+        let keys = ItemKeys::of(&[(lydia, vec![identifier, identifier])]);
+
+        let listing = service(&saves, &buffer).list(Language::En, &keys);
+
+        let item = &listing.entries[0].item;
+        assert_eq!(
+            (item.key.to_string(), item.duplicate_id),
+            ("/Lydia#0".to_owned(), true)
+        );
+    }
+
+    #[test]
     fn an_item_found_again_is_described_as_the_scan_describes_it_in_the_language_given() {
         // two items whose description depends on the level: M'avina's Embrace on Lydia,
         // described at her level, and a Harlequin Crest of the shared stash, at that of a stash
@@ -1039,7 +1174,9 @@ mod tests {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
         let buffer = FakeMoveBufferStore::default().with_references(vec![embrace, crest]);
 
-        let entries = service(&saves, &buffer).list(Language::Fr).entries;
+        let entries = service(&saves, &buffer)
+            .list(Language::Fr, &ItemKeys::default())
+            .entries;
 
         let described: Vec<&DescribedItem> = entries.iter().map(|entry| &entry.item.item).collect();
         let number = |index: usize| entries[index].item.id.number;
@@ -1057,7 +1194,7 @@ mod tests {
         let saves = store(&[], &[]);
         let buffer = FakeMoveBufferStore::default();
         assert_eq!(
-            service(&saves, &buffer).list(Language::En),
+            service(&saves, &buffer).list(Language::En, &ItemKeys::default()),
             BufferListing::default()
         );
         assert_eq!(buffer.writes(), 0);
@@ -1071,7 +1208,7 @@ mod tests {
         );
         let buffer = FakeMoveBufferStore::default()
             .with_references(vec![venom_grip(""), sacred_charge("Archive")]);
-        let listing = service(&saves, &buffer).list(Language::En);
+        let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
         assert_eq!(
             listing.entries,
             [
@@ -1097,7 +1234,9 @@ mod tests {
         let mut changed = venom_grip(folder);
         changed.hash ^= 1;
         let buffer = FakeMoveBufferStore::default().with_references(vec![changed]);
-        service(saves, &buffer).list(Language::En).removed
+        service(saves, &buffer)
+            .list(Language::En, &ItemKeys::default())
+            .removed
     }
 
     fn modified(folder: &str) -> Vec<RemovedReference> {
@@ -1137,7 +1276,7 @@ mod tests {
             &[(".git/Lydia.d2s", LYDIA), ("Old.d2s/Lydia.d2s", LYDIA)],
         );
         let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("")]);
-        let listing = service(&saves, &buffer).list(Language::En);
+        let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
         assert_eq!(
             listing.removed,
             [RemovedReference {
@@ -1159,7 +1298,7 @@ mod tests {
             venom_grip(""),
             stash_gone,
         ]);
-        let listing = service(&saves, &buffer).list(Language::En);
+        let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
         assert_eq!(
             listing,
             BufferListing {
@@ -1191,7 +1330,7 @@ mod tests {
         let mut changed = venom_grip("");
         changed.hash ^= 1;
         let buffer = FakeMoveBufferStore::default().with_references(vec![changed]);
-        let listing = service(&saves, &buffer).list(Language::En);
+        let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
         assert_eq!(
             listing,
             BufferListing {
@@ -1209,7 +1348,8 @@ mod tests {
         let buffer = FakeMoveBufferStore::default()
             .with_references(vec![venom_grip("")])
             .unwritable();
-        let (listing, logs) = captured(|| service(&saves, &buffer).list(Language::En));
+        let (listing, logs) =
+            captured(|| service(&saves, &buffer).list(Language::En, &ItemKeys::default()));
         assert_eq!(listing.removed.len(), 1);
         assert_eq!(
             logs,
@@ -1224,7 +1364,8 @@ mod tests {
     fn an_unreadable_buffer_is_logged_and_lists_nothing() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().unreadable("broken");
-        let (listing, logs) = captured(|| service(&saves, &buffer).list(Language::En));
+        let (listing, logs) =
+            captured(|| service(&saves, &buffer).list(Language::En, &ItemKeys::default()));
         assert_eq!(listing, BufferListing::default());
         assert_eq!(
             logs,
@@ -1249,7 +1390,7 @@ mod tests {
         );
         assert_eq!(potion.identifier, None);
         let buffer = FakeMoveBufferStore::default().with_references(vec![potion.clone()]);
-        let listing = service(&saves, &buffer).list(Language::En);
+        let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
         // a potion of the belt is listed by its place in the belt
         let in_the_belt = listed(
             "/Lydia#28",
@@ -1275,7 +1416,7 @@ mod tests {
         lost.identifier = lost.identifier.map(|identifier| !identifier);
         lost.file.name = "Nobody.d2s".to_owned();
         let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip(""), lost]);
-        let listing = service(saves, &buffer).list(Language::En);
+        let listing = service(saves, &buffer).list(Language::En, &ItemKeys::default());
         (listing, buffer.references())
     }
 
@@ -1309,7 +1450,7 @@ mod tests {
             let mut moved = venom_grip("Archive");
             moved.hash ^= 1;
             let buffer = FakeMoveBufferStore::default().with_references(vec![moved.clone()]);
-            let listing = service(&saves, &buffer).list(Language::En);
+            let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
             assert_eq!(
                 listing.unverified,
                 [UnverifiedReference {
@@ -1329,7 +1470,7 @@ mod tests {
         assert!(read_d2i(truncated).iter().any(|tab| tab.error.is_some()));
         let saves = store(&[], &[(STASH_NAME, truncated)]);
         let buffer = FakeMoveBufferStore::default().with_references(vec![sacred_charge("")]);
-        let listing = service(&saves, &buffer).list(Language::En);
+        let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
         assert_eq!(
             listing.unverified,
             [UnverifiedReference {

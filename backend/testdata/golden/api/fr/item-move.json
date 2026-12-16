@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move",
     "params": {},
-    "body": "{\"itemId\":\"/Eikar#16\",\"contentHash\":\"e333187002e2542d\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\",\"cell\":{\"x\":0,\"y\":9}}}"
+    "body": "{\"itemId\":\"88fbcd62\",\"contentHash\":\"e333187002e2542d\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\",\"cell\":{\"x\":0,\"y\":9}}}"
   },
   "response": {
     "status": 200,

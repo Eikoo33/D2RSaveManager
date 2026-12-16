@@ -18,10 +18,10 @@
       "size": 10,
       "entries": [
         {
-          "key": "item:/Ilda#27",
+          "key": "item:392b279b",
           "items": [
             {
-              "id": "/Ilda#27",
+              "id": "392b279b",
               "item": {
                 "name": "Amulette surabondante de chance",
                 "baseName": "Amulette",
@@ -69,15 +69,17 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 2,
-              "contentHash": "8106f4b86c38f9f1"
+              "contentHash": "8106f4b86c38f9f1",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#16",
+          "key": "item:88fbcd62",
           "items": [
             {
-              "id": "/Eikar#16",
+              "id": "88fbcd62",
               "item": {
                 "name": "Amulette torride de réussite",
                 "baseName": "Amulette",
@@ -126,15 +128,17 @@
               "locationLabel": "Coffre personnel",
               "x": 4,
               "y": 0,
-              "contentHash": "e333187002e2542d"
+              "contentHash": "e333187002e2542d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#188",
+          "key": "item:85adab8c",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#188",
+              "id": "85adab8c",
               "item": {
                 "name": "Angoisse de Talic",
                 "baseName": "Angoisse de Talic",
@@ -178,7 +182,9 @@
               "locationLabel": "Matériaux",
               "x": 0,
               "y": 0,
-              "contentHash": "e6c516a72b6606fd"
+              "contentHash": "e6c516a72b6606fd",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -186,7 +192,7 @@
           "key": "unique:120",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+              "id": "a234c43e",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -238,10 +244,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 7,
-              "contentHash": "4cfff62a3a96c93b"
+              "contentHash": "4cfff62a3a96c93b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+              "id": "ddfc004d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -293,10 +301,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 8,
-              "contentHash": "24ebabc34db82ece"
+              "contentHash": "24ebabc34db82ece",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+              "id": "2bb6117d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -348,7 +358,9 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 9,
-              "contentHash": "c0a1e99f56212c56"
+              "contentHash": "c0a1e99f56212c56",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -356,7 +368,7 @@
           "key": "unique:62",
           "items": [
             {
-              "id": "/MuleItemV#20",
+              "id": "8094509f",
               "item": {
                 "name": "Arc du rogue",
                 "baseName": "Arc composite",
@@ -412,10 +424,12 @@
               "locationLabel": "Coffre personnel",
               "x": 5,
               "y": 5,
-              "contentHash": "67bf53dbaa7fd0a1"
+              "contentHash": "67bf53dbaa7fd0a1",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#24",
+              "id": "a38fe6e2",
               "item": {
                 "name": "Arc du rogue",
                 "baseName": "Arc composite",
@@ -471,7 +485,9 @@
               "locationLabel": "Coffre personnel",
               "x": 4,
               "y": 0,
-              "contentHash": "9d86839c102c6da0"
+              "contentHash": "9d86839c102c6da0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -479,7 +495,7 @@
           "key": "runeword:arete",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#49",
+              "id": "94900d8b",
               "item": {
                 "name": "Arête",
                 "baseName": "Arc court de bataille",
@@ -639,7 +655,9 @@
               "locationLabel": "Onglet 2",
               "x": 0,
               "y": 0,
-              "contentHash": "367ea58580c94ff5"
+              "contentHash": "367ea58580c94ff5",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -647,7 +665,7 @@
           "key": "set:17",
           "items": [
             {
-              "id": "/MuleItemVI#13",
+              "id": "fcc4f496",
               "item": {
                 "name": "Barbe de Vidala",
                 "baseName": "Arc long de bataille",
@@ -700,7 +718,9 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 6,
-              "contentHash": "7666a6c76d916958"
+              "contentHash": "7666a6c76d916958",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -708,7 +728,7 @@
           "key": "unique:48",
           "items": [
             {
-              "id": "/TotoI#30",
+              "id": "691820fe",
               "item": {
                 "name": "Bardiche de Dimoak",
                 "baseName": "Bardiche",
@@ -762,7 +782,9 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 0,
-              "contentHash": "701797e716d27629"
+              "contentHash": "701797e716d27629",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -770,7 +792,7 @@
           "key": "set:22",
           "items": [
             {
-              "id": "/MuleItemV#25",
+              "id": "b7d46df8",
               "item": {
                 "name": "Barre de Milabrega",
                 "baseName": "Sceptre de guerre",
@@ -823,10 +845,12 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 0,
-              "contentHash": "5057a39c0228660b"
+              "contentHash": "5057a39c0228660b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#4",
+              "id": "f2ee32cc",
               "item": {
                 "name": "Barre de Milabrega",
                 "baseName": "Sceptre de guerre",
@@ -879,15 +903,17 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 0,
-              "contentHash": "73440bab9440c3fa"
+              "contentHash": "73440bab9440c3fa",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#53",
+          "key": "item:3d3fd2b5",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#53",
+              "id": "3d3fd2b5",
               "item": {
                 "name": "Bâton ancestral",
                 "baseName": "Bâton ancestral",
@@ -938,7 +964,9 @@
               "locationLabel": "Onglet 2",
               "x": 9,
               "y": 6,
-              "contentHash": "e008b0d0c2ff6a75"
+              "contentHash": "e008b0d0c2ff6a75",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

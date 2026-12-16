@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use d2r_app::error_messages::ToErrorReport;
-use d2r_app::item_move::item_id::ItemId;
+use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_service::{
     ItemMoveError, MovePreview, SeriesMove, SeriesPreview, Target,
 };
@@ -42,7 +42,7 @@ fn stored(page: StoragePage, x: u8, y: u8) -> Result<MovePreview, ItemMoveError>
 }
 
 /// The move of `item` to the grid `page`, on `cell` or the first free cell.
-fn to_grid(item: ItemId, page: StoragePage, cell: Option<(u16, u16)>) -> SeriesMove {
+fn to_grid(item: ItemKey, page: StoragePage, cell: Option<(u16, u16)>) -> SeriesMove<ItemKey> {
     SeriesMove {
         item,
         target: Target::Grid {
@@ -53,7 +53,7 @@ fn to_grid(item: ItemId, page: StoragePage, cell: Option<(u16, u16)>) -> SeriesM
 }
 
 /// The move of `item` to the slot `slot` of `wearer`.
-fn to_slot(item: ItemId, wearer: Wearer, slot: Slot) -> SeriesMove {
+fn to_slot(item: ItemKey, wearer: Wearer, slot: Slot) -> SeriesMove<ItemKey> {
     SeriesMove {
         item,
         target: Target::Equip { wearer, slot },

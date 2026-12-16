@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/buffer",
     "params": {},
-    "body": "{\"itemId\":\"Archive/Lydia#0\"}"
+    "body": "{\"itemId\":\"Archive/Lydia#9eb45d0e\"}"
   },
   "response": {
     "status": 201,
@@ -13,7 +13,8 @@
         {
           "reference": "/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76",
           "name": "Charme mineur rubescent",
-          "itemId": "/Eikar#4",
+          "itemId": "f4a3bc82",
+          "duplicateId": false,
           "item": {
             "name": "Charme mineur rubescent",
             "baseName": "Charme mineur",
@@ -63,7 +64,8 @@
         {
           "reference": "Archive/Lydia.d2s|character|920-959|2662620430|84aa7b8472e06373",
           "name": "Étreinte venimeuse",
-          "itemId": "Archive/Lydia#0",
+          "itemId": "Archive/Lydia#9eb45d0e",
+          "duplicateId": true,
           "item": {
             "name": "Étreinte venimeuse",
             "baseName": "Gants en cuir de démon",

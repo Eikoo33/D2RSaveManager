@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move/preview",
     "params": {},
-    "body": "{\"itemId\":\"/MuleItemV#4\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\"}}"
+    "body": "{\"itemId\":\"bba30f6e\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\"}}"
   },
   "response": {
     "status": 409,

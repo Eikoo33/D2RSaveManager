@@ -312,6 +312,8 @@ mod tests {
             x: 1,
             y: 2,
             content_hash: ContentHash(7),
+            compact: false,
+            duplicate_id: false,
         }
     }
 

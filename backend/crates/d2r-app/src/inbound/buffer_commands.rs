@@ -4,14 +4,15 @@
 use d2r_core::move_buffer::ItemReference;
 
 use crate::item_move::buffer::{BufferError, BufferListing};
-use crate::item_move::item_id::ItemId;
+use crate::item_move::item_key::ItemKey;
 
 /// The move buffer, as its inbound adapters command it.
 pub trait BufferCommands {
     /// Adds the item named `item` by the API, named in the language of the items of the
-    /// settings; refused if the move would not take it from where it lies; allowed while the
-    /// game runs, since it writes no save.
-    fn add_to_buffer(&self, item: &ItemId) -> Result<ItemReference, BufferError>;
+    /// settings; refused if the key names no item of the saves scanned (`NoSuchItem`), or if
+    /// the move would not take it from where it lies; allowed while the game runs, since it
+    /// writes no save.
+    fn add_to_buffer(&self, item: &ItemKey) -> Result<ItemReference, BufferError>;
 
     /// The references of the buffer, each one looked for again in the saves (a reference
     /// whose item is missing or modified is removed).

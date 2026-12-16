@@ -5,7 +5,7 @@
 
 use d2r_app::error_chain::ErrorChain;
 use d2r_app::item_move::buffer::BufferError;
-use d2r_app::item_move::item_id::ItemId;
+use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_request::InvalidMoveRequest;
 use d2r_app::item_move::reference_key::parse_reference_key;
 use d2r_app::models::buffer::BufferView;
@@ -47,7 +47,7 @@ pub(super) fn add_to_buffer(
         .item_id
         .ok_or(Failure::Missing("itemId".to_owned()))?;
     let settings = state.app.settings();
-    let item = ItemId::parse(&id)
+    let item = ItemKey::parse(&id)
         .ok_or_else(|| app_error(&InvalidMoveRequest::ItemId(id.clone()), &settings))?;
     refused(state, state.app.add_to_buffer(&item).map(drop))?;
     Ok(view(state))

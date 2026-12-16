@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move/preview",
     "params": {},
-    "body": "{\"itemId\":\"/Eikar#16\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\",\"cell\":{\"x\":0,\"y\":9}}}"
+    "body": "{\"itemId\":\"88fbcd62\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"stash\",\"cell\":{\"x\":0,\"y\":9}}}"
   },
   "response": {
     "status": 200,

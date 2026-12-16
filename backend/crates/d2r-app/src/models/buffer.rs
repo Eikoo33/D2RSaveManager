@@ -33,8 +33,10 @@ pub struct BufferedItem {
     pub reference: String,
     /// Name of the item, in the language of the items when it was added.
     pub name: String,
-    /// Its identifier now (`ItemRecord.id`).
+    /// Its key now (`ItemRecord.id`).
     pub item_id: String,
+    /// Its game identifier is held by several items of the scan (`ItemRecord.duplicateId`).
+    pub duplicate_id: bool,
     /// The item as read at this listing, described as the scan describes it
     /// (`ItemRecord.item`), in the language of the items.
     pub item: DescribedItem,
@@ -128,7 +130,8 @@ impl BufferedItem {
         BufferedItem {
             reference: reference_key(&entry.reference),
             name: entry.reference.name.clone(),
-            item_id: item.id.to_string(),
+            item_id: item.key.to_string(),
+            duplicate_id: item.duplicate_id,
             item: item.item.clone(),
             owner_id,
             folder: owner.folder.clone(),
@@ -180,6 +183,7 @@ mod tests {
         UnverifiedReference,
     };
     use crate::item_move::item_id::{ItemId, OwnerId};
+    use crate::item_move::item_key::ItemKey;
 
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
 
@@ -218,14 +222,17 @@ mod tests {
 
     /// The item `number` of `name` in `folder`, listed at `location` on `(x, y)`.
     fn listed(folder: &str, name: &str, number: usize, location: Location) -> ListedItem {
-        ListedItem {
-            id: ItemId {
-                owner: OwnerId {
-                    folder: folder.to_owned(),
-                    name: name.to_owned(),
-                },
-                number,
+        let id = ItemId {
+            owner: OwnerId {
+                folder: folder.to_owned(),
+                name: name.to_owned(),
             },
+            number,
+        };
+        ListedItem {
+            key: ItemKey::Compact(id.clone()),
+            duplicate_id: false,
+            id,
             location,
             x: 2,
             y: 1,
@@ -248,21 +255,26 @@ mod tests {
 
     #[test]
     fn an_item_found_again_is_answered_where_it_lies_now_with_the_key_of_its_reference() {
-        // kept at the root, found in Archive since
+        // kept at the root, found in Archive since; its game identifier is held by another item
         let shako = reference(file("", "Lydia.d2s"), "Shako");
+        let found = listed("Archive", "Lydia", 4, Location::Inventory);
+        let duplicate = ListedItem {
+            key: ItemKey::Duplicate {
+                owner: found.id.owner.clone(),
+                identifier: 7,
+            },
+            duplicate_id: true,
+            ..found
+        };
         let listing = BufferListing {
-            entries: vec![entry(
-                shako,
-                file("Archive", "Lydia.d2s"),
-                listed("Archive", "Lydia", 4, Location::Inventory),
-            )],
+            entries: vec![entry(shako, file("Archive", "Lydia.d2s"), duplicate)],
             ..BufferListing::default()
         };
         // the item described as it was listed, whatever the name it was added under
         assert_eq!(
             serde_json::to_value(BufferView::of(&listing, En)).expect("serializable"),
             json!({"entries":[{"reference":"/Lydia.d2s|character|10-20|7|00000000000000ab",
-                "name":"Shako","itemId":"Archive/Lydia#4","item":venom_grip(),
+                "name":"Shako","itemId":"Archive/Lydia#00000007","duplicateId":true,"item":venom_grip(),
                 "ownerId":"Archive/Lydia","folder":"Archive","location":"inventory",
                 "locationLabel":"Inventory","x":2,"y":1,"invWidth":2,"invHeight":3,
                 "equipSlots":[1],"contentHash":"00000000000000ab"}],"removed":[],"unverified":[]})

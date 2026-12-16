@@ -15,10 +15,10 @@
       "size": 100,
       "entries": [
         {
-          "key": "item:/Ilda#26",
+          "key": "item:39b77677",
           "items": [
             {
-              "id": "/Ilda#26",
+              "id": "39b77677",
               "item": {
                 "name": "Aile de pierre",
                 "baseName": "Amulette",
@@ -72,15 +72,17 @@
               "locationLabel": "Coffre personnel",
               "x": 3,
               "y": 4,
-              "contentHash": "a2ce0a9e59e5d646"
+              "contentHash": "a2ce0a9e59e5d646",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#25",
+          "key": "item:234a10b6",
           "items": [
             {
-              "id": "/Ilda#25",
+              "id": "234a10b6",
               "item": {
                 "name": "Aile Wraithra",
                 "baseName": "Amulette",
@@ -133,7 +135,9 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 4,
-              "contentHash": "2c6fa36813c41bd8"
+              "contentHash": "2c6fa36813c41bd8",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -141,7 +145,7 @@
           "key": "set:65",
           "items": [
             {
-              "id": "/MuleItemV#16",
+              "id": "64efc75c",
               "item": {
                 "name": "Âme de Natalya",
                 "baseName": "Bottes maillées",
@@ -193,7 +197,9 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 8,
-              "contentHash": "319ada2286256b2a"
+              "contentHash": "319ada2286256b2a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -245,7 +251,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "5f54eca13173a950"
+              "contentHash": "5f54eca13173a950",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
@@ -297,7 +305,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "51226c48578cb83f"
+              "contentHash": "51226c48578cb83f",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
@@ -349,7 +359,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "074f1a5d2b1c7085"
+              "contentHash": "074f1a5d2b1c7085",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
@@ -401,7 +413,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "fe658d7ec6db17bc"
+              "contentHash": "fe658d7ec6db17bc",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
@@ -453,15 +467,17 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "29e8ce6312c675be"
+              "contentHash": "29e8ce6312c675be",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#39",
+          "key": "item:e730ad0e",
           "items": [
             {
-              "id": "/Ilda#39",
+              "id": "e730ad0e",
               "item": {
                 "name": "Amulette d’esprit d’os",
                 "baseName": "Amulette",
@@ -509,15 +525,17 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 3,
-              "contentHash": "38f48c95987de5af"
+              "contentHash": "38f48c95987de5af",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#24",
+          "key": "item:f1fb7324",
           "items": [
             {
-              "id": "/Ilda#24",
+              "id": "f1fb7324",
               "item": {
                 "name": "Amulette mécanique",
                 "baseName": "Amulette",
@@ -565,15 +583,17 @@
               "locationLabel": "Coffre personnel",
               "x": 1,
               "y": 4,
-              "contentHash": "0645b0281259a0ac"
+              "contentHash": "0645b0281259a0ac",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#27",
+          "key": "item:392b279b",
           "items": [
             {
-              "id": "/Ilda#27",
+              "id": "392b279b",
               "item": {
                 "name": "Amulette surabondante de chance",
                 "baseName": "Amulette",
@@ -621,15 +641,17 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 2,
-              "contentHash": "8106f4b86c38f9f1"
+              "contentHash": "8106f4b86c38f9f1",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#16",
+          "key": "item:88fbcd62",
           "items": [
             {
-              "id": "/Eikar#16",
+              "id": "88fbcd62",
               "item": {
                 "name": "Amulette torride de réussite",
                 "baseName": "Amulette",
@@ -678,15 +700,17 @@
               "locationLabel": "Coffre personnel",
               "x": 4,
               "y": 0,
-              "contentHash": "e333187002e2542d"
+              "contentHash": "e333187002e2542d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#188",
+          "key": "item:85adab8c",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#188",
+              "id": "85adab8c",
               "item": {
                 "name": "Angoisse de Talic",
                 "baseName": "Angoisse de Talic",
@@ -730,7 +754,9 @@
               "locationLabel": "Matériaux",
               "x": 0,
               "y": 0,
-              "contentHash": "e6c516a72b6606fd"
+              "contentHash": "e6c516a72b6606fd",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -738,7 +764,7 @@
           "key": "unique:120",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+              "id": "a234c43e",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -790,10 +816,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 7,
-              "contentHash": "4cfff62a3a96c93b"
+              "contentHash": "4cfff62a3a96c93b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+              "id": "ddfc004d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -845,10 +873,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 8,
-              "contentHash": "24ebabc34db82ece"
+              "contentHash": "24ebabc34db82ece",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+              "id": "2bb6117d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -900,7 +930,9 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 9,
-              "contentHash": "c0a1e99f56212c56"
+              "contentHash": "c0a1e99f56212c56",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -908,7 +940,7 @@
           "key": "unique:62",
           "items": [
             {
-              "id": "/MuleItemV#20",
+              "id": "8094509f",
               "item": {
                 "name": "Arc du rogue",
                 "baseName": "Arc composite",
@@ -964,10 +996,12 @@
               "locationLabel": "Coffre personnel",
               "x": 5,
               "y": 5,
-              "contentHash": "67bf53dbaa7fd0a1"
+              "contentHash": "67bf53dbaa7fd0a1",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#24",
+              "id": "a38fe6e2",
               "item": {
                 "name": "Arc du rogue",
                 "baseName": "Arc composite",
@@ -1023,7 +1057,9 @@
               "locationLabel": "Coffre personnel",
               "x": 4,
               "y": 0,
-              "contentHash": "9d86839c102c6da0"
+              "contentHash": "9d86839c102c6da0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1031,7 +1067,7 @@
           "key": "runeword:arete",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#49",
+              "id": "94900d8b",
               "item": {
                 "name": "Arête",
                 "baseName": "Arc court de bataille",
@@ -1191,7 +1227,9 @@
               "locationLabel": "Onglet 2",
               "x": 0,
               "y": 0,
-              "contentHash": "367ea58580c94ff5"
+              "contentHash": "367ea58580c94ff5",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1199,7 +1237,7 @@
           "key": "set:17",
           "items": [
             {
-              "id": "/MuleItemVI#13",
+              "id": "fcc4f496",
               "item": {
                 "name": "Barbe de Vidala",
                 "baseName": "Arc long de bataille",
@@ -1252,7 +1290,9 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 6,
-              "contentHash": "7666a6c76d916958"
+              "contentHash": "7666a6c76d916958",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1260,7 +1300,7 @@
           "key": "unique:48",
           "items": [
             {
-              "id": "/TotoI#30",
+              "id": "691820fe",
               "item": {
                 "name": "Bardiche de Dimoak",
                 "baseName": "Bardiche",
@@ -1314,7 +1354,9 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 0,
-              "contentHash": "701797e716d27629"
+              "contentHash": "701797e716d27629",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1322,7 +1364,7 @@
           "key": "set:22",
           "items": [
             {
-              "id": "/MuleItemV#25",
+              "id": "b7d46df8",
               "item": {
                 "name": "Barre de Milabrega",
                 "baseName": "Sceptre de guerre",
@@ -1375,10 +1417,12 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 0,
-              "contentHash": "5057a39c0228660b"
+              "contentHash": "5057a39c0228660b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#4",
+              "id": "f2ee32cc",
               "item": {
                 "name": "Barre de Milabrega",
                 "baseName": "Sceptre de guerre",
@@ -1431,15 +1475,17 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 0,
-              "contentHash": "73440bab9440c3fa"
+              "contentHash": "73440bab9440c3fa",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#53",
+          "key": "item:3d3fd2b5",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#53",
+              "id": "3d3fd2b5",
               "item": {
                 "name": "Bâton ancestral",
                 "baseName": "Bâton ancestral",
@@ -1490,15 +1536,17 @@
               "locationLabel": "Onglet 2",
               "x": 9,
               "y": 6,
-              "contentHash": "e008b0d0c2ff6a75"
+              "contentHash": "e008b0d0c2ff6a75",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#35",
+          "key": "item:5d67b158",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#35",
+              "id": "5d67b158",
               "item": {
                 "name": "Bâton de bataille de téléportation",
                 "baseName": "Bâton de bataille",
@@ -1552,7 +1600,9 @@
               "locationLabel": "Onglet 1",
               "x": 6,
               "y": 2,
-              "contentHash": "c59bdf3896861d75"
+              "contentHash": "c59bdf3896861d75",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1560,7 +1610,7 @@
           "key": "set:30",
           "items": [
             {
-              "id": "/TotoI#21",
+              "id": "5d959056",
               "item": {
                 "name": "Bec-de-corbeau de Tancred",
                 "baseName": "Épieu militaire",
@@ -1615,7 +1665,9 @@
               "locationLabel": "Coffre personnel",
               "x": 6,
               "y": 0,
-              "contentHash": "a473b7fad60ed3f7"
+              "contentHash": "a473b7fad60ed3f7",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1623,7 +1675,7 @@
           "key": "unique:116",
           "items": [
             {
-              "id": "/MuleItemIII#22",
+              "id": "f1b5b219",
               "item": {
                 "name": "Boucle-lame",
                 "baseName": "Ceinture en plaques",
@@ -1677,7 +1729,9 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 3,
-              "contentHash": "4541233bf0484c75"
+              "contentHash": "4541233bf0484c75",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1685,7 +1739,7 @@
           "key": "unique:253",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#101",
+              "id": "fc8b940f",
               "item": {
                 "name": "Bouclier de la tempête",
                 "baseName": "Bouclier de monarque",
@@ -1744,7 +1798,9 @@
               "locationLabel": "Onglet 5",
               "x": 2,
               "y": 4,
-              "contentHash": "6826e910374c47be"
+              "contentHash": "6826e910374c47be",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1752,7 +1808,7 @@
           "key": "set:18",
           "items": [
             {
-              "id": "/TotoI#9",
+              "id": "9646a822",
               "item": {
                 "name": "Boulets de Vidala",
                 "baseName": "Bottes en plaques légères",
@@ -1803,7 +1859,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 3,
-              "contentHash": "e808b2fc99fc502e"
+              "contentHash": "e808b2fc99fc502e",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1811,7 +1869,7 @@
           "key": "unique:139",
           "items": [
             {
-              "id": "/Mule-OneHand#10",
+              "id": "7b017275",
               "item": {
                 "name": "Branche de suicide",
                 "baseName": "Baguette brûlée",
@@ -1867,10 +1925,12 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 4,
-              "contentHash": "f3b0ed39929f4ef1"
+              "contentHash": "f3b0ed39929f4ef1",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Mule-OneHand#11",
+              "id": "8044c09e",
               "item": {
                 "name": "Branche de suicide",
                 "baseName": "Baguette brûlée",
@@ -1926,7 +1986,9 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 4,
-              "contentHash": "262a9ff4db06ff29"
+              "contentHash": "262a9ff4db06ff29",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1934,7 +1996,7 @@
           "key": "unique:436",
           "items": [
             {
-              "id": "/Valhara#26",
+              "id": "1a402153",
               "item": {
                 "name": "Briseur d’os renouvelé",
                 "baseName": "Charme majeur",
@@ -1986,7 +2048,9 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 1,
-              "contentHash": "0c99b1d807992d3b"
+              "contentHash": "0c99b1d807992d3b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1994,7 +2058,7 @@
           "key": "unique:114",
           "items": [
             {
-              "id": "/MuleItemIII#15",
+              "id": "9a6e777e",
               "item": {
                 "name": "Brouillard nocturne",
                 "baseName": "Ceinture",
@@ -2047,10 +2111,12 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 9,
-              "contentHash": "afdfc5d8596a995b"
+              "contentHash": "afdfc5d8596a995b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#26",
+              "id": "0e1029f5",
               "item": {
                 "name": "Brouillard nocturne",
                 "baseName": "Ceinture",
@@ -2103,7 +2169,9 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 3,
-              "contentHash": "053eb715c90a0299"
+              "contentHash": "053eb715c90a0299",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2111,7 +2179,7 @@
           "key": "unique:147",
           "items": [
             {
-              "id": "/MuleItemVI#25",
+              "id": "0c37ef24",
               "item": {
                 "name": "Broyeuse",
                 "baseName": "Massue barbelée",
@@ -2169,7 +2237,9 @@
               "locationLabel": "Coffre personnel",
               "x": 7,
               "y": 4,
-              "contentHash": "dae9d0347a13210d"
+              "contentHash": "dae9d0347a13210d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2177,7 +2247,7 @@
           "key": "unique:198",
           "items": [
             {
-              "id": "/Valhara#0",
+              "id": "0c65f4ff",
               "item": {
                 "name": "Buriza-do kyanon",
                 "baseName": "Baliste",
@@ -2235,7 +2305,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 6,
-              "contentHash": "7f4609605eacdc71"
+              "contentHash": "7f4609605eacdc71",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2243,7 +2315,7 @@
           "key": "runeword:cabale",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#12",
+              "id": "7ee3b2bd",
               "item": {
                 "name": "Cabale",
                 "baseName": "Tête de démon",
@@ -2398,7 +2470,9 @@
               "locationLabel": "Onglet 1",
               "x": 0,
               "y": 0,
-              "contentHash": "a5040cfcbcf9159b"
+              "contentHash": "a5040cfcbcf9159b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2406,7 +2480,7 @@
           "key": "set:68",
           "items": [
             {
-              "id": "/MuleItemVI#17",
+              "id": "de66c779",
               "item": {
                 "name": "Cadence d’Aldur",
                 "baseName": "Étoile crénelée",
@@ -2466,10 +2540,12 @@
               "locationLabel": "Coffre personnel",
               "x": 3,
               "y": 7,
-              "contentHash": "a0dd9b4e75978c69"
+              "contentHash": "a0dd9b4e75978c69",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#8",
+              "id": "052cca1f",
               "item": {
                 "name": "Cadence d’Aldur",
                 "baseName": "Étoile crénelée",
@@ -2529,7 +2605,9 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 7,
-              "contentHash": "57d9c36351f32455"
+              "contentHash": "57d9c36351f32455",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2537,7 +2615,7 @@
           "key": "set:36",
           "items": [
             {
-              "id": "/MuleItemVI#10",
+              "id": "34e4e780",
               "item": {
                 "name": "Casque de Sigon",
                 "baseName": "Grand heaume",
@@ -2588,15 +2666,17 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 3,
-              "contentHash": "d1c836dbfd6c965b"
+              "contentHash": "d1c836dbfd6c965b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#52",
+          "key": "item:9704f016",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#52",
+              "id": "9704f016",
               "item": {
                 "name": "Casque en os",
                 "baseName": "Casque en os",
@@ -2642,15 +2722,17 @@
               "locationLabel": "Onglet 2",
               "x": 0,
               "y": 3,
-              "contentHash": "5ca18eec109b7ee3"
+              "contentHash": "5ca18eec109b7ee3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#192",
+          "key": "item:c5558ba8",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#192",
+              "id": "c5558ba8",
               "item": {
                 "name": "Cauchemar de Bul-Kathos",
                 "baseName": "Cauchemar de Bul-Kathos",
@@ -2694,15 +2776,17 @@
               "locationLabel": "Matériaux",
               "x": 0,
               "y": 0,
-              "contentHash": "c9b28b87778f2f24"
+              "contentHash": "c9b28b87778f2f24",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#7",
+          "key": "item:f35a3773",
           "items": [
             {
-              "id": "/Ilda#7",
+              "id": "f35a3773",
               "item": {
                 "name": "Cercle de pierre",
                 "baseName": "Anneau",
@@ -2756,15 +2840,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "15b4643d4daaf119"
+              "contentHash": "15b4643d4daaf119",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#35",
+          "key": "item:584dcc74",
           "items": [
             {
-              "id": "/Valhara#35",
+              "id": "584dcc74",
               "item": {
                 "name": "Cercle inéluctable",
                 "baseName": "Anneau",
@@ -2818,7 +2904,9 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "45fad8f096619874"
+              "contentHash": "45fad8f096619874",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2826,7 +2914,7 @@
           "key": "set:39",
           "items": [
             {
-              "id": "/MuleItemV#22",
+              "id": "17628765",
               "item": {
                 "name": "Châle de Sigon",
                 "baseName": "Ceinture en plaques",
@@ -2877,15 +2965,17 @@
               "locationLabel": "Coffre personnel",
               "x": 6,
               "y": 8,
-              "contentHash": "b7e3ad454f9aea48"
+              "contentHash": "b7e3ad454f9aea48",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#7",
+          "key": "item:6399746f",
           "items": [
             {
-              "id": "/Valhara#7",
+              "id": "6399746f",
               "item": {
                 "name": "Charme majeur aiguisé d’avidité",
                 "baseName": "Charme majeur",
@@ -2933,15 +3023,17 @@
               "locationLabel": "Inventaire",
               "x": 9,
               "y": 1,
-              "contentHash": "a4ebec5dea9d91de"
+              "contentHash": "a4ebec5dea9d91de",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#17",
+          "key": "item:475e6f7f",
           "items": [
             {
-              "id": "/Valhara#17",
+              "id": "475e6f7f",
               "item": {
                 "name": "Charme majeur aiguisé de force",
                 "baseName": "Charme majeur",
@@ -2989,15 +3081,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 1,
-              "contentHash": "771a3936ec20d533"
+              "contentHash": "771a3936ec20d533",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#6",
+          "key": "item:a16a4e92",
           "items": [
             {
-              "id": "/Valhara#6",
+              "id": "a16a4e92",
               "item": {
                 "name": "Charme majeur aiguisé de qualité",
                 "baseName": "Charme majeur",
@@ -3044,15 +3138,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 1,
-              "contentHash": "22511de6daaf455a"
+              "contentHash": "22511de6daaf455a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#4",
+          "key": "item:37a6e21c",
           "items": [
             {
-              "id": "/Valhara#4",
+              "id": "37a6e21c",
               "item": {
                 "name": "Charme majeur aiguisé de subsistance",
                 "baseName": "Charme majeur",
@@ -3100,15 +3196,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 1,
-              "contentHash": "6b744fae861edf6c"
+              "contentHash": "6b744fae861edf6c",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#5",
+          "key": "item:4444f456",
           "items": [
             {
-              "id": "/Valhara#5",
+              "id": "4444f456",
               "item": {
                 "name": "Charme majeur aiguisé de subsistance",
                 "baseName": "Charme majeur",
@@ -3156,15 +3254,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 1,
-              "contentHash": "bf7f4674eb0de2df"
+              "contentHash": "bf7f4674eb0de2df",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#3",
+          "key": "item:37555085",
           "items": [
             {
-              "id": "/Valhara#3",
+              "id": "37555085",
               "item": {
                 "name": "Charme majeur aiguisé du glacier",
                 "baseName": "Charme majeur",
@@ -3212,15 +3312,17 @@
               "locationLabel": "Inventaire",
               "x": 4,
               "y": 1,
-              "contentHash": "27d06a3e7d8a75ee"
+              "contentHash": "27d06a3e7d8a75ee",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#14",
+          "key": "item:/Lydia#4b4de48d",
           "items": [
             {
-              "id": "/Lydia#14",
+              "id": "/Lydia#4b4de48d",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -3266,15 +3368,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 0,
-              "contentHash": "8d9a67e5fb515a3f"
+              "contentHash": "8d9a67e5fb515a3f",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#16",
+          "key": "item:/Lydia#aaa74645",
           "items": [
             {
-              "id": "/Lydia#16",
+              "id": "/Lydia#aaa74645",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -3320,15 +3424,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 0,
-              "contentHash": "2bcb2f556901fed6"
+              "contentHash": "2bcb2f556901fed6",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#19",
+          "key": "item:/Lydia#08888392",
           "items": [
             {
-              "id": "/Lydia#19",
+              "id": "/Lydia#08888392",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -3374,15 +3480,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 0,
-              "contentHash": "a2605ed2f0915309"
+              "contentHash": "a2605ed2f0915309",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#14",
+          "key": "item:Archive/Lydia#4b4de48d",
           "items": [
             {
-              "id": "Archive/Lydia#14",
+              "id": "Archive/Lydia#4b4de48d",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -3428,15 +3536,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 0,
-              "contentHash": "8d9a67e5fb515a3f"
+              "contentHash": "8d9a67e5fb515a3f",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#16",
+          "key": "item:Archive/Lydia#aaa74645",
           "items": [
             {
-              "id": "Archive/Lydia#16",
+              "id": "Archive/Lydia#aaa74645",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -3482,15 +3592,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 0,
-              "contentHash": "2bcb2f556901fed6"
+              "contentHash": "2bcb2f556901fed6",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#19",
+          "key": "item:Archive/Lydia#08888392",
           "items": [
             {
-              "id": "Archive/Lydia#19",
+              "id": "Archive/Lydia#08888392",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -3536,15 +3648,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 0,
-              "contentHash": "a2605ed2f0915309"
+              "contentHash": "a2605ed2f0915309",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#15",
+          "key": "item:/Lydia#a84e3407",
           "items": [
             {
-              "id": "/Lydia#15",
+              "id": "/Lydia#a84e3407",
               "item": {
                 "name": "Charme majeur de Fletcher d’amputation",
                 "baseName": "Charme majeur",
@@ -3591,15 +3705,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 0,
-              "contentHash": "1765c4c7ef081423"
+              "contentHash": "1765c4c7ef081423",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#15",
+          "key": "item:Archive/Lydia#a84e3407",
           "items": [
             {
-              "id": "Archive/Lydia#15",
+              "id": "Archive/Lydia#a84e3407",
               "item": {
                 "name": "Charme majeur de Fletcher d’amputation",
                 "baseName": "Charme majeur",
@@ -3646,15 +3762,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 0,
-              "contentHash": "1765c4c7ef081423"
+              "contentHash": "1765c4c7ef081423",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Eikar#8",
+          "key": "item:094108d4",
           "items": [
             {
-              "id": "/Eikar#8",
+              "id": "094108d4",
               "item": {
                 "name": "Charme majeur miroitant",
                 "baseName": "Charme majeur",
@@ -3700,15 +3818,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 1,
-              "contentHash": "dd8630ca4ec24008"
+              "contentHash": "dd8630ca4ec24008",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#15",
+          "key": "item:5cee298d",
           "items": [
             {
-              "id": "/Ilda#15",
+              "id": "5cee298d",
               "item": {
                 "name": "Charme majeur miroitant des tempêtes",
                 "baseName": "Charme majeur",
@@ -3755,15 +3875,17 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 1,
-              "contentHash": "7ecedfb0a9618b1d"
+              "contentHash": "7ecedfb0a9618b1d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#2",
+          "key": "item:27d47224",
           "items": [
             {
-              "id": "/Ilda#2",
+              "id": "27d47224",
               "item": {
                 "name": "Charme mineur corail de réussite",
                 "baseName": "Charme mineur",
@@ -3810,15 +3932,17 @@
               "locationLabel": "Inventaire",
               "x": 2,
               "y": 2,
-              "contentHash": "0a311aeeff9efd07"
+              "contentHash": "0a311aeeff9efd07",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#2",
+          "key": "item:9f2e5d7f",
           "items": [
             {
-              "id": "/Eikar#2",
+              "id": "9f2e5d7f",
               "item": {
                 "name": "Charme mineur d’ambre",
                 "baseName": "Charme mineur",
@@ -3864,15 +3988,17 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 0,
-              "contentHash": "a8564732a75fa1c9"
+              "contentHash": "a8564732a75fa1c9",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#6",
+          "key": "item:16799bd4",
           "items": [
             {
-              "id": "/Eikar#6",
+              "id": "16799bd4",
               "item": {
                 "name": "Charme mineur d’ambre",
                 "baseName": "Charme mineur",
@@ -3918,15 +4044,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 1,
-              "contentHash": "cf1b9c0452bea020"
+              "contentHash": "cf1b9c0452bea020",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#34",
+          "key": "item:7a55cc6b",
           "items": [
             {
-              "id": "/Eikar#34",
+              "id": "7a55cc6b",
               "item": {
                 "name": "Charme mineur d’ambre",
                 "baseName": "Charme mineur",
@@ -3972,15 +4100,17 @@
               "locationLabel": "Coffre personnel",
               "x": 7,
               "y": 5,
-              "contentHash": "a473d55b20be5258"
+              "contentHash": "a473d55b20be5258",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#18",
+          "key": "item:d327bad9",
           "items": [
             {
-              "id": "/Valhara#18",
+              "id": "d327bad9",
               "item": {
                 "name": "Charme mineur d’ambre d’inertie",
                 "baseName": "Charme mineur",
@@ -4027,15 +4157,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 0,
-              "contentHash": "41acfb18cf792458"
+              "contentHash": "41acfb18cf792458",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#57",
+          "key": "item:a3a95457",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#57",
+              "id": "a3a95457",
               "item": {
                 "name": "Charme mineur d’ambre du glacier",
                 "baseName": "Charme mineur",
@@ -4082,15 +4214,17 @@
               "locationLabel": "Onglet 2",
               "x": 1,
               "y": 8,
-              "contentHash": "6bcf1cac957cadf0"
+              "contentHash": "6bcf1cac957cadf0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#55",
+          "key": "item:193b0e6a",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#55",
+              "id": "193b0e6a",
               "item": {
                 "name": "Charme mineur d’anthrax",
                 "baseName": "Charme mineur",
@@ -4136,15 +4270,17 @@
               "locationLabel": "Onglet 2",
               "x": 1,
               "y": 9,
-              "contentHash": "942bea49cd62b78c"
+              "contentHash": "942bea49cd62b78c",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#1",
+          "key": "item:6d1d70a1",
           "items": [
             {
-              "id": "/Ilda#1",
+              "id": "6d1d70a1",
               "item": {
                 "name": "Charme mineur d’équilibre",
                 "baseName": "Charme mineur",
@@ -4190,15 +4326,17 @@
               "locationLabel": "Inventaire",
               "x": 2,
               "y": 3,
-              "contentHash": "79c78b1f0b0aca33"
+              "contentHash": "79c78b1f0b0aca33",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#1",
+          "key": "item:57c0238b",
           "items": [
             {
-              "id": "/Eikar#1",
+              "id": "57c0238b",
               "item": {
                 "name": "Charme mineur de baraka",
                 "baseName": "Charme mineur",
@@ -4244,15 +4382,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 3,
-              "contentHash": "6e89d6a15aaf8f65"
+              "contentHash": "6e89d6a15aaf8f65",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#0",
+          "key": "item:8f1c08c7",
           "items": [
             {
-              "id": "/Ilda#0",
+              "id": "8f1c08c7",
               "item": {
                 "name": "Charme mineur de baraka",
                 "baseName": "Charme mineur",
@@ -4298,15 +4438,17 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 0,
-              "contentHash": "d0d1ac7dfd85fee9"
+              "contentHash": "d0d1ac7dfd85fee9",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#41",
+          "key": "item:4edee3bf",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#41",
+              "id": "4edee3bf",
               "item": {
                 "name": "Charme mineur de baraka",
                 "baseName": "Charme mineur",
@@ -4352,15 +4494,17 @@
               "locationLabel": "Onglet 2",
               "x": 0,
               "y": 6,
-              "contentHash": "70b1c118ef1a5cc4"
+              "contentHash": "70b1c118ef1a5cc4",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#43",
+          "key": "item:f0b63087",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#43",
+              "id": "f0b63087",
               "item": {
                 "name": "Charme mineur de baraka",
                 "baseName": "Charme mineur",
@@ -4406,15 +4550,17 @@
               "locationLabel": "Onglet 2",
               "x": 2,
               "y": 6,
-              "contentHash": "c623cffad0fbb19e"
+              "contentHash": "c623cffad0fbb19e",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#44",
+          "key": "item:02bf08b0",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#44",
+              "id": "02bf08b0",
               "item": {
                 "name": "Charme mineur de baraka",
                 "baseName": "Charme mineur",
@@ -4460,15 +4606,17 @@
               "locationLabel": "Onglet 2",
               "x": 3,
               "y": 6,
-              "contentHash": "36fcbcaf0e492284"
+              "contentHash": "36fcbcaf0e492284",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#20",
+          "key": "item:/Lydia#de502584",
           "items": [
             {
-              "id": "/Lydia#20",
+              "id": "/Lydia#de502584",
               "item": {
                 "name": "Charme mineur de cobalt de dextérité",
                 "baseName": "Charme mineur",
@@ -4515,15 +4663,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 3,
-              "contentHash": "98b1e2ff8d4d591b"
+              "contentHash": "98b1e2ff8d4d591b",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#20",
+          "key": "item:Archive/Lydia#de502584",
           "items": [
             {
-              "id": "Archive/Lydia#20",
+              "id": "Archive/Lydia#de502584",
               "item": {
                 "name": "Charme mineur de cobalt de dextérité",
                 "baseName": "Charme mineur",
@@ -4570,15 +4720,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 3,
-              "contentHash": "98b1e2ff8d4d591b"
+              "contentHash": "98b1e2ff8d4d591b",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Eikar#35",
+          "key": "item:2630df81",
           "items": [
             {
-              "id": "/Eikar#35",
+              "id": "2630df81",
               "item": {
                 "name": "Charme mineur de jade",
                 "baseName": "Charme mineur",
@@ -4624,15 +4776,17 @@
               "locationLabel": "Coffre personnel",
               "x": 7,
               "y": 6,
-              "contentHash": "346522c7e2b57d89"
+              "contentHash": "346522c7e2b57d89",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#8",
+          "key": "item:a3ce44c9",
           "items": [
             {
-              "id": "/Valhara#8",
+              "id": "a3ce44c9",
               "item": {
                 "name": "Charme mineur de jade d’inertie",
                 "baseName": "Charme mineur",
@@ -4679,15 +4833,17 @@
               "locationLabel": "Inventaire",
               "x": 4,
               "y": 0,
-              "contentHash": "aa37b9ce565361c2"
+              "contentHash": "aa37b9ce565361c2",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#19",
+          "key": "item:286ef482",
           "items": [
             {
-              "id": "/Valhara#19",
+              "id": "286ef482",
               "item": {
                 "name": "Charme mineur de lapis d’inertie",
                 "baseName": "Charme mineur",
@@ -4734,15 +4890,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 0,
-              "contentHash": "fb89e085bd122123"
+              "contentHash": "fb89e085bd122123",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#23",
+          "key": "item:fcd756ea",
           "items": [
             {
-              "id": "/Valhara#23",
+              "id": "fcd756ea",
               "item": {
                 "name": "Charme mineur de lapis d’inertie",
                 "baseName": "Charme mineur",
@@ -4789,15 +4947,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 0,
-              "contentHash": "f8eb8c50c6df1752"
+              "contentHash": "f8eb8c50c6df1752",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#54",
+          "key": "item:e5a95054",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#54",
+              "id": "e5a95054",
               "item": {
                 "name": "Charme mineur de pestilence",
                 "baseName": "Charme mineur",
@@ -4843,15 +5003,17 @@
               "locationLabel": "Onglet 2",
               "x": 0,
               "y": 9,
-              "contentHash": "26afcc9e459a1048"
+              "contentHash": "26afcc9e459a1048",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#60",
+          "key": "item:7b05d10a",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#60",
+              "id": "7b05d10a",
               "item": {
                 "name": "Charme mineur de pestilence",
                 "baseName": "Charme mineur",
@@ -4897,15 +5059,17 @@
               "locationLabel": "Onglet 2",
               "x": 2,
               "y": 9,
-              "contentHash": "7e43bf98922fac52"
+              "contentHash": "7e43bf98922fac52",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#46",
+          "key": "item:15829137",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#46",
+              "id": "15829137",
               "item": {
                 "name": "Charme mineur de vita",
                 "baseName": "Charme mineur",
@@ -4951,15 +5115,17 @@
               "locationLabel": "Onglet 2",
               "x": 0,
               "y": 7,
-              "contentHash": "95fc2c2dffe3782a"
+              "contentHash": "95fc2c2dffe3782a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#45",
+          "key": "item:1bd2b0c6",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#45",
+              "id": "1bd2b0c6",
               "item": {
                 "name": "Charme mineur en acier de baraka",
                 "baseName": "Charme mineur",
@@ -5006,15 +5172,17 @@
               "locationLabel": "Onglet 2",
               "x": 1,
               "y": 6,
-              "contentHash": "9b8a2c46c58cf939"
+              "contentHash": "9b8a2c46c58cf939",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#1",
+          "key": "item:00497cf6",
           "items": [
             {
-              "id": "/Valhara#1",
+              "id": "00497cf6",
               "item": {
                 "name": "Charme mineur grenat d’inertie",
                 "baseName": "Charme mineur",
@@ -5061,15 +5229,17 @@
               "locationLabel": "Inventaire",
               "x": 2,
               "y": 0,
-              "contentHash": "049be7d65c6e79d8"
+              "contentHash": "049be7d65c6e79d8",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#48",
+          "key": "item:2e308f5e",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#48",
+              "id": "2e308f5e",
               "item": {
                 "name": "Charme mineur irrégulier de baraka",
                 "baseName": "Charme mineur",
@@ -5116,15 +5286,17 @@
               "locationLabel": "Onglet 2",
               "x": 4,
               "y": 6,
-              "contentHash": "eb2b847f4edcaf50"
+              "contentHash": "eb2b847f4edcaf50",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#23",
+          "key": "item:0ab1e1cd",
           "items": [
             {
-              "id": "/Eikar#23",
+              "id": "0ab1e1cd",
               "item": {
                 "name": "Charme mineur miroitant",
                 "baseName": "Charme mineur",
@@ -5170,15 +5342,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 2,
-              "contentHash": "3b5aaf3430a9aef7"
+              "contentHash": "3b5aaf3430a9aef7",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#4",
+          "key": "item:f4a3bc82",
           "items": [
             {
-              "id": "/Eikar#4",
+              "id": "f4a3bc82",
               "item": {
                 "name": "Charme mineur rubescent",
                 "baseName": "Charme mineur",
@@ -5224,15 +5398,17 @@
               "locationLabel": "Inventaire",
               "x": 2,
               "y": 0,
-              "contentHash": "e83120aeac99aa76"
+              "contentHash": "e83120aeac99aa76",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#56",
+          "key": "item:208680e2",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#56",
+              "id": "208680e2",
               "item": {
                 "name": "Charme mineur rubescent",
                 "baseName": "Charme mineur",
@@ -5278,15 +5454,17 @@
               "locationLabel": "Onglet 2",
               "x": 0,
               "y": 8,
-              "contentHash": "0ac897196e547c00"
+              "contentHash": "0ac897196e547c00",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#2",
+          "key": "item:e2769056",
           "items": [
             {
-              "id": "/Valhara#2",
+              "id": "e2769056",
               "item": {
                 "name": "Charme mineur rubescent",
                 "baseName": "Charme mineur",
@@ -5332,15 +5510,17 @@
               "locationLabel": "Inventaire",
               "x": 9,
               "y": 0,
-              "contentHash": "f47b1628fd78f932"
+              "contentHash": "f47b1628fd78f932",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#17",
+          "key": "item:/Lydia#e4569de5",
           "items": [
             {
-              "id": "/Lydia#17",
+              "id": "/Lydia#e4569de5",
               "item": {
                 "name": "Charme mineur rubescent de force",
                 "baseName": "Charme mineur",
@@ -5387,15 +5567,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 3,
-              "contentHash": "053f42f755be9203"
+              "contentHash": "053f42f755be9203",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#17",
+          "key": "item:Archive/Lydia#e4569de5",
           "items": [
             {
-              "id": "Archive/Lydia#17",
+              "id": "Archive/Lydia#e4569de5",
               "item": {
                 "name": "Charme mineur rubescent de force",
                 "baseName": "Charme mineur",
@@ -5442,15 +5624,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 3,
-              "contentHash": "053f42f755be9203"
+              "contentHash": "053f42f755be9203",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Eikar#22",
+          "key": "item:1d4ed247",
           "items": [
             {
-              "id": "/Eikar#22",
+              "id": "1d4ed247",
               "item": {
                 "name": "Charme mineur rubescent de réussite",
                 "baseName": "Charme mineur",
@@ -5497,15 +5681,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 0,
-              "contentHash": "c84b0164df4dc563"
+              "contentHash": "c84b0164df4dc563",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#3",
+          "key": "item:463f46f2",
           "items": [
             {
-              "id": "/Eikar#3",
+              "id": "463f46f2",
               "item": {
                 "name": "Charme mineur rubescent de vita",
                 "baseName": "Charme mineur",
@@ -5552,15 +5738,17 @@
               "locationLabel": "Inventaire",
               "x": 4,
               "y": 0,
-              "contentHash": "2963b2205c101e29"
+              "contentHash": "2963b2205c101e29",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#11",
+          "key": "item:/Lydia#0d561596",
           "items": [
             {
-              "id": "/Lydia#11",
+              "id": "/Lydia#0d561596",
               "item": {
                 "name": "Charme mineur rubescent de vita",
                 "baseName": "Charme mineur",
@@ -5607,15 +5795,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 3,
-              "contentHash": "1146ef2f79bc5e1d"
+              "contentHash": "1146ef2f79bc5e1d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#11",
+          "key": "item:Archive/Lydia#0d561596",
           "items": [
             {
-              "id": "Archive/Lydia#11",
+              "id": "Archive/Lydia#0d561596",
               "item": {
                 "name": "Charme mineur rubescent de vita",
                 "baseName": "Charme mineur",
@@ -5662,15 +5852,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 3,
-              "contentHash": "1146ef2f79bc5e1d"
+              "contentHash": "1146ef2f79bc5e1d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Ilda#17",
+          "key": "item:41a4b6fc",
           "items": [
             {
-              "id": "/Ilda#17",
+              "id": "41a4b6fc",
               "item": {
                 "name": "Charme mineur safran de réussite",
                 "baseName": "Charme mineur",
@@ -5717,15 +5909,17 @@
               "locationLabel": "Inventaire",
               "x": 2,
               "y": 1,
-              "contentHash": "47de30f6cfc9375c"
+              "contentHash": "47de30f6cfc9375c",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#5",
+          "key": "item:ac284690",
           "items": [
             {
-              "id": "/Eikar#5",
+              "id": "ac284690",
               "item": {
                 "name": "Charme mineur saphir",
                 "baseName": "Charme mineur",
@@ -5771,15 +5965,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 0,
-              "contentHash": "d25c3d961dea524c"
+              "contentHash": "d25c3d961dea524c",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#32",
+          "key": "item:f153a8e6",
           "items": [
             {
-              "id": "/Eikar#32",
+              "id": "f153a8e6",
               "item": {
                 "name": "Charme mineur saphir",
                 "baseName": "Charme mineur",
@@ -5825,15 +6021,17 @@
               "locationLabel": "Coffre personnel",
               "x": 7,
               "y": 3,
-              "contentHash": "5eb03a3c71c876f7"
+              "contentHash": "5eb03a3c71c876f7",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#33",
+          "key": "item:c06df89e",
           "items": [
             {
-              "id": "/Eikar#33",
+              "id": "c06df89e",
               "item": {
                 "name": "Charme mineur saphir",
                 "baseName": "Charme mineur",
@@ -5879,15 +6077,17 @@
               "locationLabel": "Coffre personnel",
               "x": 7,
               "y": 4,
-              "contentHash": "511ffb837c623acc"
+              "contentHash": "511ffb837c623acc",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#45",
+          "key": "item:/Lydia#9b404464",
           "items": [
             {
-              "id": "/Lydia#45",
+              "id": "/Lydia#9b404464",
               "item": {
                 "name": "Charme mineur saphir",
                 "baseName": "Charme mineur",
@@ -5933,15 +6133,17 @@
               "locationLabel": "Inventaire",
               "x": 9,
               "y": 3,
-              "contentHash": "6b7dea85e112f2fb"
+              "contentHash": "6b7dea85e112f2fb",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#58",
+          "key": "item:6d16d74c",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#58",
+              "id": "6d16d74c",
               "item": {
                 "name": "Charme mineur saphir",
                 "baseName": "Charme mineur",
@@ -5987,15 +6189,17 @@
               "locationLabel": "Onglet 2",
               "x": 2,
               "y": 8,
-              "contentHash": "2b1b7205ec4f9f9e"
+              "contentHash": "2b1b7205ec4f9f9e",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#59",
+          "key": "item:5579b481",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#59",
+              "id": "5579b481",
               "item": {
                 "name": "Charme mineur saphir",
                 "baseName": "Charme mineur",
@@ -6041,15 +6245,17 @@
               "locationLabel": "Onglet 2",
               "x": 3,
               "y": 8,
-              "contentHash": "b78214816fe2191b"
+              "contentHash": "b78214816fe2191b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#45",
+          "key": "item:Archive/Lydia#9b404464",
           "items": [
             {
-              "id": "Archive/Lydia#45",
+              "id": "Archive/Lydia#9b404464",
               "item": {
                 "name": "Charme mineur saphir",
                 "baseName": "Charme mineur",
@@ -6095,15 +6301,17 @@
               "locationLabel": "Inventaire",
               "x": 9,
               "y": 3,
-              "contentHash": "6b7dea85e112f2fb"
+              "contentHash": "6b7dea85e112f2fb",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#46",
+          "key": "item:/Lydia#49ebd334",
           "items": [
             {
-              "id": "/Lydia#46",
+              "id": "/Lydia#49ebd334",
               "item": {
                 "name": "Charme mineur saphir de force",
                 "baseName": "Charme mineur",
@@ -6150,15 +6358,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 3,
-              "contentHash": "52ada48df3eeaf95"
+              "contentHash": "52ada48df3eeaf95",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#46",
+          "key": "item:Archive/Lydia#49ebd334",
           "items": [
             {
-              "id": "Archive/Lydia#46",
+              "id": "Archive/Lydia#49ebd334",
               "item": {
                 "name": "Charme mineur saphir de force",
                 "baseName": "Charme mineur",
@@ -6205,15 +6415,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 3,
-              "contentHash": "52ada48df3eeaf95"
+              "contentHash": "52ada48df3eeaf95",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#9",
+          "key": "item:/Lydia#7cd3c2af",
           "items": [
             {
-              "id": "/Lydia#9",
+              "id": "/Lydia#7cd3c2af",
               "item": {
                 "name": "Charme mineur saphir de vita",
                 "baseName": "Charme mineur",
@@ -6260,7 +6472,9 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 3,
-              "contentHash": "2d319c4708e57928"
+              "contentHash": "2d319c4708e57928",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         }

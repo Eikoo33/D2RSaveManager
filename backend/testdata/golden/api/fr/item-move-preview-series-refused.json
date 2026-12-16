@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move/preview-series",
     "params": {},
-    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[{\"itemId\":\"/Eikar#0\"},{\"itemId\":\"/TotoI#27\"},{\"itemId\":\"/Eikar#8\"},{\"itemId\":\"/Eikar#7\"}]}"
+    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"inventory\"},\"items\":[{\"itemId\":\"f976938d\"},{\"itemId\":\"dc3b1b88\"},{\"itemId\":\"094108d4\"},{\"itemId\":\"b855555e\"}]}"
   },
   "response": {
     "status": 200,
@@ -11,7 +11,7 @@
     "body": {
       "items": [
         {
-          "itemId": "/Eikar#0",
+          "itemId": "f976938d",
           "preview": {
             "location": "inventory",
             "locationLabel": "Inventaire",
@@ -23,7 +23,7 @@
           "error": null
         },
         {
-          "itemId": "/TotoI#27",
+          "itemId": "dc3b1b88",
           "preview": null,
           "error": {
             "code": "NO_ROOM",
@@ -31,7 +31,7 @@
           }
         },
         {
-          "itemId": "/Eikar#8",
+          "itemId": "094108d4",
           "preview": {
             "location": "inventory",
             "locationLabel": "Inventaire",
@@ -43,7 +43,7 @@
           "error": null
         },
         {
-          "itemId": "/Eikar#7",
+          "itemId": "b855555e",
           "preview": null,
           "error": {
             "code": "UNIQUE_CHARM_ALREADY_IN_INVENTORY",

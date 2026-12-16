@@ -20,7 +20,7 @@
           "key": "set:69",
           "items": [
             {
-              "id": "/MuleItemV#8",
+              "id": "5a5bfa04",
               "item": {
                 "name": "Aldur's Advance",
                 "baseName": "Battle Boots",
@@ -78,15 +78,17 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 2,
-              "contentHash": "f429f29d55033309"
+              "contentHash": "f429f29d55033309",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#18",
+          "key": "item:d327bad9",
           "items": [
             {
-              "id": "/Valhara#18",
+              "id": "d327bad9",
               "item": {
                 "name": "Amber Small Charm of Inertia",
                 "baseName": "Small Charm",
@@ -133,15 +135,17 @@
               "locationLabel": "Inventory",
               "x": 5,
               "y": 0,
-              "contentHash": "41acfb18cf792458"
+              "contentHash": "41acfb18cf792458",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#11",
+          "key": "item:d5f0216d",
           "items": [
             {
-              "id": "/Valhara#11",
+              "id": "d5f0216d",
               "item": {
                 "name": "Emerald Small Charm of Inertia",
                 "baseName": "Small Charm",
@@ -188,15 +192,17 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 0,
-              "contentHash": "b7dd16a9c4199f51"
+              "contentHash": "b7dd16a9c4199f51",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#20",
+          "key": "item:addd29bd",
           "items": [
             {
-              "id": "/Valhara#20",
+              "id": "addd29bd",
               "item": {
                 "name": "Fine Small Charm of Inertia",
                 "baseName": "Small Charm",
@@ -244,15 +250,17 @@
               "locationLabel": "Inventory",
               "x": 7,
               "y": 0,
-              "contentHash": "4da10c84994f1754"
+              "contentHash": "4da10c84994f1754",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#1",
+          "key": "item:00497cf6",
           "items": [
             {
-              "id": "/Valhara#1",
+              "id": "00497cf6",
               "item": {
                 "name": "Garnet Small Charm of Inertia",
                 "baseName": "Small Charm",
@@ -299,7 +307,9 @@
               "locationLabel": "Inventory",
               "x": 2,
               "y": 0,
-              "contentHash": "049be7d65c6e79d8"
+              "contentHash": "049be7d65c6e79d8",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -307,7 +317,7 @@
           "key": "unique:241",
           "items": [
             {
-              "id": "/Valhara#16",
+              "id": "94a4370e",
               "item": {
                 "name": "Gore Rider",
                 "baseName": "War Boots",
@@ -361,7 +371,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 5,
-              "contentHash": "53f914e56087c4be"
+              "contentHash": "53f914e56087c4be",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -369,7 +381,7 @@
           "key": "unique:84",
           "items": [
             {
-              "id": "/MuleItemIII#13",
+              "id": "5a4c98b0",
               "item": {
                 "name": "Hawkmail",
                 "baseName": "Scale Mail",
@@ -421,10 +433,12 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 5,
-              "contentHash": "b5b54d992dba64f3"
+              "contentHash": "b5b54d992dba64f3",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#11",
+              "id": "dd23ee09",
               "item": {
                 "name": "Hawkmail",
                 "baseName": "Scale Mail",
@@ -476,15 +490,17 @@
               "locationLabel": "Personal stash",
               "x": 4,
               "y": 3,
-              "contentHash": "83aef5b48a5e7eb2"
+              "contentHash": "83aef5b48a5e7eb2",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#8",
+          "key": "item:a3ce44c9",
           "items": [
             {
-              "id": "/Valhara#8",
+              "id": "a3ce44c9",
               "item": {
                 "name": "Jade Small Charm of Inertia",
                 "baseName": "Small Charm",
@@ -531,15 +547,17 @@
               "locationLabel": "Inventory",
               "x": 4,
               "y": 0,
-              "contentHash": "aa37b9ce565361c2"
+              "contentHash": "aa37b9ce565361c2",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#19",
+          "key": "item:286ef482",
           "items": [
             {
-              "id": "/Valhara#19",
+              "id": "286ef482",
               "item": {
                 "name": "Lapis Small Charm of Inertia",
                 "baseName": "Small Charm",
@@ -586,15 +604,17 @@
               "locationLabel": "Inventory",
               "x": 6,
               "y": 0,
-              "contentHash": "fb89e085bd122123"
+              "contentHash": "fb89e085bd122123",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#23",
+          "key": "item:fcd756ea",
           "items": [
             {
-              "id": "/Valhara#23",
+              "id": "fcd756ea",
               "item": {
                 "name": "Lapis Small Charm of Inertia",
                 "baseName": "Small Charm",
@@ -641,7 +661,9 @@
               "locationLabel": "Inventory",
               "x": 8,
               "y": 0,
-              "contentHash": "f8eb8c50c6df1752"
+              "contentHash": "f8eb8c50c6df1752",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -649,7 +671,7 @@
           "key": "set:93",
           "items": [
             {
-              "id": "/Lydia#6",
+              "id": "/Lydia#d4c59f8a",
               "item": {
                 "name": "M'avina's Tenet",
                 "baseName": "Sharkskin Belt",
@@ -702,10 +724,12 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 0,
-              "contentHash": "84446077ed8b8870"
+              "contentHash": "84446077ed8b8870",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "Archive/Lydia#6",
+              "id": "Archive/Lydia#d4c59f8a",
               "item": {
                 "name": "M'avina's Tenet",
                 "baseName": "Sharkskin Belt",
@@ -758,7 +782,9 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 0,
-              "contentHash": "84446077ed8b8870"
+              "contentHash": "84446077ed8b8870",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -766,7 +792,7 @@
           "key": "set:65",
           "items": [
             {
-              "id": "/MuleItemV#16",
+              "id": "64efc75c",
               "item": {
                 "name": "Natalya's Soul",
                 "baseName": "Mesh Boots",
@@ -818,15 +844,17 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 8,
-              "contentHash": "319ada2286256b2a"
+              "contentHash": "319ada2286256b2a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#25",
+          "key": "item:/Lydia#853458b4",
           "items": [
             {
-              "id": "/Lydia#25",
+              "id": "/Lydia#853458b4",
               "item": {
                 "name": "Raven Stalker",
                 "baseName": "Chain Boots",
@@ -879,15 +907,17 @@
               "locationLabel": "Equipped — Feet",
               "x": 9,
               "y": 0,
-              "contentHash": "1caf739e133d351a"
+              "contentHash": "1caf739e133d351a",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#25",
+          "key": "item:Archive/Lydia#853458b4",
           "items": [
             {
-              "id": "Archive/Lydia#25",
+              "id": "Archive/Lydia#853458b4",
               "item": {
                 "name": "Raven Stalker",
                 "baseName": "Chain Boots",
@@ -940,7 +970,9 @@
               "locationLabel": "Equipped — Feet",
               "x": 9,
               "y": 0,
-              "contentHash": "1caf739e133d351a"
+              "contentHash": "1caf739e133d351a",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -948,7 +980,7 @@
           "key": "unique:436",
           "items": [
             {
-              "id": "/Valhara#26",
+              "id": "1a402153",
               "item": {
                 "name": "Renewed Bone Break",
                 "baseName": "Grand Charm",
@@ -1000,7 +1032,9 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 1,
-              "contentHash": "0c99b1d807992d3b"
+              "contentHash": "0c99b1d807992d3b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1008,7 +1042,7 @@
           "key": "unique:433",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#47",
+              "id": "b4359830",
               "item": {
                 "name": "Renewed Flame Rift",
                 "baseName": "Grand Charm",
@@ -1060,7 +1094,9 @@
               "locationLabel": "Tab 2",
               "x": 8,
               "y": 2,
-              "contentHash": "32eb50b77e703a08"
+              "contentHash": "32eb50b77e703a08",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1068,7 +1104,7 @@
           "key": "set:97",
           "items": [
             {
-              "id": "/MuleItemIII#10",
+              "id": "153242b8",
               "item": {
                 "name": "Rite of Passage",
                 "baseName": "Demonhide Boots",
@@ -1119,7 +1155,9 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 3,
-              "contentHash": "86c948ce713a9baa"
+              "contentHash": "86c948ce713a9baa",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1127,7 +1165,7 @@
           "key": "set:124",
           "items": [
             {
-              "id": "/MuleItemV#12",
+              "id": "9811c4df",
               "item": {
                 "name": "Sander's Riprap",
                 "baseName": "Heavy Boots",
@@ -1178,7 +1216,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 8,
-              "contentHash": "293fac1661a5370e"
+              "contentHash": "293fac1661a5370e",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1186,7 +1226,7 @@
           "key": "unique:369",
           "items": [
             {
-              "id": "/Eikar#24",
+              "id": "817adb91",
               "item": {
                 "name": "Sandstorm Trek",
                 "baseName": "Scarabshell Boots",
@@ -1242,10 +1282,12 @@
               "locationLabel": "Equipped — Feet",
               "x": 9,
               "y": 0,
-              "contentHash": "9cde89f6b330586b"
+              "contentHash": "9cde89f6b330586b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Ilda#9",
+              "id": "46140901",
               "item": {
                 "name": "Sandstorm Trek",
                 "baseName": "Scarabshell Boots",
@@ -1301,7 +1343,9 @@
               "locationLabel": "Equipped — Feet",
               "x": 9,
               "y": 0,
-              "contentHash": "bf8bc5f5e4adf2f4"
+              "contentHash": "bf8bc5f5e4adf2f4",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1309,7 +1353,7 @@
           "key": "set:32",
           "items": [
             {
-              "id": "/TotoI#10",
+              "id": "d919aad6",
               "item": {
                 "name": "Tancred's Hobnails",
                 "baseName": "Boots",
@@ -1361,7 +1405,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 3,
-              "contentHash": "0f71256f89574cc6"
+              "contentHash": "0f71256f89574cc6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1369,7 +1415,7 @@
           "key": "unique:269",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#26",
+              "id": "17a8acf6",
               "item": {
                 "name": "The Cat's Eye",
                 "baseName": "Amulet",
@@ -1421,7 +1467,9 @@
               "locationLabel": "Tab 1",
               "x": 5,
               "y": 7,
-              "contentHash": "4105aa3ab78d4195"
+              "contentHash": "4105aa3ab78d4195",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1429,7 +1477,7 @@
           "key": "set:18",
           "items": [
             {
-              "id": "/TotoI#9",
+              "id": "9646a822",
               "item": {
                 "name": "Vidala's Fetlock",
                 "baseName": "Light Plated Boots",
@@ -1480,7 +1528,9 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 3,
-              "contentHash": "e808b2fc99fc502e"
+              "contentHash": "e808b2fc99fc502e",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1488,7 +1538,7 @@
           "key": "unique:240",
           "items": [
             {
-              "id": "/Eikar#15",
+              "id": "9fe4ac85",
               "item": {
                 "name": "War Traveler",
                 "baseName": "Battle Boots",
@@ -1543,10 +1593,12 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 8,
-              "contentHash": "4982d7424858f5a1"
+              "contentHash": "4982d7424858f5a1",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Valhara#37",
+              "id": "934f13ad",
               "item": {
                 "name": "War Traveler",
                 "baseName": "Battle Boots",
@@ -1601,7 +1653,9 @@
               "locationLabel": "Equipped — Feet",
               "x": 9,
               "y": 0,
-              "contentHash": "ab891ba54c53d5e4"
+              "contentHash": "ab891ba54c53d5e4",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1609,7 +1663,7 @@
           "key": "unique:238",
           "items": [
             {
-              "id": "/MuleItemV#21",
+              "id": "23bb8901",
               "item": {
                 "name": "Waterwalk",
                 "baseName": "Sharkskin Boots",
@@ -1664,7 +1718,9 @@
               "locationLabel": "Personal stash",
               "x": 4,
               "y": 8,
-              "contentHash": "a78a319220cd63a4"
+              "contentHash": "a78a319220cd63a4",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

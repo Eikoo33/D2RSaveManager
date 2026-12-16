@@ -18,10 +18,10 @@
       "size": 10,
       "entries": [
         {
-          "key": "item:/Eikar#2",
+          "key": "item:9f2e5d7f",
           "items": [
             {
-              "id": "/Eikar#2",
+              "id": "9f2e5d7f",
               "item": {
                 "name": "Amber Small Charm",
                 "baseName": "Small Charm",
@@ -67,15 +67,17 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 0,
-              "contentHash": "a8564732a75fa1c9"
+              "contentHash": "a8564732a75fa1c9",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#6",
+          "key": "item:16799bd4",
           "items": [
             {
-              "id": "/Eikar#6",
+              "id": "16799bd4",
               "item": {
                 "name": "Amber Small Charm",
                 "baseName": "Small Charm",
@@ -121,15 +123,17 @@
               "locationLabel": "Inventory",
               "x": 6,
               "y": 1,
-              "contentHash": "cf1b9c0452bea020"
+              "contentHash": "cf1b9c0452bea020",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#34",
+          "key": "item:7a55cc6b",
           "items": [
             {
-              "id": "/Eikar#34",
+              "id": "7a55cc6b",
               "item": {
                 "name": "Amber Small Charm",
                 "baseName": "Small Charm",
@@ -175,7 +179,9 @@
               "locationLabel": "Personal stash",
               "x": 7,
               "y": 5,
-              "contentHash": "a473d55b20be5258"
+              "contentHash": "a473d55b20be5258",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -183,7 +189,7 @@
           "key": "unique:373",
           "items": [
             {
-              "id": "/Eikar#27",
+              "id": "2d51edbf",
               "item": {
                 "name": "Arachnid Mesh",
                 "baseName": "Spiderweb Sash",
@@ -236,15 +242,17 @@
               "locationLabel": "Equipped — Belt",
               "x": 8,
               "y": 0,
-              "contentHash": "ab2a7c6af4649677"
+              "contentHash": "ab2a7c6af4649677",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#21",
+          "key": "item:32013c61",
           "items": [
             {
-              "id": "/Eikar#21",
+              "id": "32013c61",
               "item": {
                 "name": "Doom Turn",
                 "baseName": "Ring",
@@ -297,7 +305,9 @@
               "locationLabel": "Equipped — Left ring",
               "x": 7,
               "y": 0,
-              "contentHash": "7bd593c89040b7d3"
+              "contentHash": "7bd593c89040b7d3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -305,7 +315,7 @@
           "key": "unique:402",
           "items": [
             {
-              "id": "/Eikar#0",
+              "id": "f976938d",
               "item": {
                 "name": "Flame Rift",
                 "baseName": "Grand Charm",
@@ -352,7 +362,9 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 1,
-              "contentHash": "c4ba2642a64b0708"
+              "contentHash": "c4ba2642a64b0708",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -360,7 +372,7 @@
           "key": "unique:359",
           "items": [
             {
-              "id": "/Eikar#7",
+              "id": "b855555e",
               "item": {
                 "name": "Gheed's Fortune",
                 "baseName": "Grand Charm",
@@ -408,10 +420,12 @@
               "locationLabel": "Inventory",
               "x": 4,
               "y": 1,
-              "contentHash": "53d03a739d86e3cc"
+              "contentHash": "53d03a739d86e3cc",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Lydia#18",
+              "id": "/Lydia#418b1273",
               "item": {
                 "name": "Gheed's Fortune",
                 "baseName": "Grand Charm",
@@ -459,10 +473,12 @@
               "locationLabel": "Inventory",
               "x": 4,
               "y": 0,
-              "contentHash": "b323bdb15eacb81d"
+              "contentHash": "b323bdb15eacb81d",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "/MuleItemV#31",
+              "id": "82df6f66",
               "item": {
                 "name": "Gheed's Fortune",
                 "baseName": "Grand Charm",
@@ -510,10 +526,12 @@
               "locationLabel": "Inventory",
               "x": 9,
               "y": 0,
-              "contentHash": "371ef9dbe29c539d"
+              "contentHash": "371ef9dbe29c539d",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#104",
+              "id": "ffa7e397",
               "item": {
                 "name": "Gheed's Fortune",
                 "baseName": "Grand Charm",
@@ -561,10 +579,12 @@
               "locationLabel": "Tab 5",
               "x": 4,
               "y": 7,
-              "contentHash": "262aa48e2970ed9f"
+              "contentHash": "262aa48e2970ed9f",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "Archive/Lydia#18",
+              "id": "Archive/Lydia#418b1273",
               "item": {
                 "name": "Gheed's Fortune",
                 "baseName": "Grand Charm",
@@ -612,7 +632,9 @@
               "locationLabel": "Inventory",
               "x": 4,
               "y": 0,
-              "contentHash": "b323bdb15eacb81d"
+              "contentHash": "b323bdb15eacb81d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -620,7 +642,7 @@
           "key": "unique:248",
           "items": [
             {
-              "id": "/Eikar#13",
+              "id": "2f252ade",
               "item": {
                 "name": "Harlequin Crest",
                 "baseName": "Shako",
@@ -707,10 +729,12 @@
               "locationLabel": "Equipped — Head",
               "x": 1,
               "y": 0,
-              "contentHash": "b307c91df54e36aa"
+              "contentHash": "b307c91df54e36aa",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#23",
+              "id": "8fb545ff",
               "item": {
                 "name": "Harlequin Crest",
                 "baseName": "Shako",
@@ -798,10 +822,12 @@
               "locationLabel": "Tab 1",
               "x": 4,
               "y": 0,
-              "contentHash": "b54a13078736f228"
+              "contentHash": "b54a13078736f228",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#99",
+              "id": "ba22ab4f",
               "item": {
                 "name": "Harlequin Crest",
                 "baseName": "Shako",
@@ -854,10 +880,12 @@
               "locationLabel": "Tab 5",
               "x": 0,
               "y": 4,
-              "contentHash": "a177cadc3f849992"
+              "contentHash": "a177cadc3f849992",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Valhara#31",
+              "id": "8ad894b5",
               "item": {
                 "name": "Harlequin Crest",
                 "baseName": "Shako",
@@ -958,15 +986,17 @@
               "locationLabel": "Equipped — Head",
               "x": 1,
               "y": 0,
-              "contentHash": "fa2688a0bf5cce52"
+              "contentHash": "fa2688a0bf5cce52",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#17",
+          "key": "item:8ea2703c",
           "items": [
             {
-              "id": "/Eikar#17",
+              "id": "8ea2703c",
               "item": {
                 "name": "Horadric Cube",
                 "baseName": "Horadric Cube",
@@ -1010,15 +1040,17 @@
               "locationLabel": "Inventory",
               "x": 0,
               "y": 2,
-              "contentHash": "96924f01d7811e91"
+              "contentHash": "96924f01d7811e91",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#35",
+          "key": "item:2630df81",
           "items": [
             {
-              "id": "/Eikar#35",
+              "id": "2630df81",
               "item": {
                 "name": "Jade Small Charm",
                 "baseName": "Small Charm",
@@ -1064,7 +1096,9 @@
               "locationLabel": "Personal stash",
               "x": 7,
               "y": 6,
-              "contentHash": "346522c7e2b57d89"
+              "contentHash": "346522c7e2b57d89",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

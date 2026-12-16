@@ -17,10 +17,10 @@
       "size": 100,
       "entries": [
         {
-          "key": "item:/Eikar#4",
+          "key": "item:f4a3bc82",
           "items": [
             {
-              "id": "/Eikar#4",
+              "id": "f4a3bc82",
               "item": {
                 "name": "Ruby Small Charm",
                 "baseName": "Small Charm",
@@ -66,7 +66,9 @@
               "locationLabel": "Inventory",
               "x": 2,
               "y": 0,
-              "contentHash": "e83120aeac99aa76"
+              "contentHash": "e83120aeac99aa76",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -74,7 +76,7 @@
           "key": "unique:232",
           "items": [
             {
-              "id": "Archive/Lydia#0",
+              "id": "Archive/Lydia#9eb45d0e",
               "item": {
                 "name": "Venom Grip",
                 "baseName": "Demonhide Gloves",
@@ -128,7 +130,9 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 4,
-              "contentHash": "84aa7b8472e06373"
+              "contentHash": "84aa7b8472e06373",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         }

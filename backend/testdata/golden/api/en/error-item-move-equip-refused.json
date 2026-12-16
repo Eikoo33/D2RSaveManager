@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move/preview",
     "params": {},
-    "body": "{\"itemId\":\"/TotoI#16\",\"destination\":{\"owner\":\"/TotoI\",\"place\":\"equipped\",\"slot\":4}}"
+    "body": "{\"itemId\":\"6f9eaa28\",\"destination\":{\"owner\":\"/TotoI\",\"place\":\"equipped\",\"slot\":4}}"
   },
   "response": {
     "status": 409,

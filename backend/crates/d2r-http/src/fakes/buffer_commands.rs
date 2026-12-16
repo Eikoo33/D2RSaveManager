@@ -5,7 +5,7 @@ use std::sync::Mutex;
 
 use d2r_app::inbound::BufferCommands;
 use d2r_app::item_move::buffer::{BufferError, BufferListing};
-use d2r_app::item_move::item_id::ItemId;
+use d2r_app::item_move::item_key::ItemKey;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 
 use super::FakeApp;
@@ -13,7 +13,7 @@ use super::FakeApp;
 /// A command of the buffer received by the fake application.
 #[derive(Debug, PartialEq)]
 pub(crate) enum BufferCommand {
-    Add(ItemId),
+    Add(ItemKey),
     List,
     Remove(ItemReference),
     Clear,
@@ -39,12 +39,12 @@ impl FakeBuffer {
 }
 
 impl BufferCommands for FakeApp {
-    fn add_to_buffer(&self, item: &ItemId) -> Result<ItemReference, BufferError> {
+    fn add_to_buffer(&self, item: &ItemKey) -> Result<ItemReference, BufferError> {
         self.buffer.command(BufferCommand::Add(item.clone()))?;
         Ok(ItemReference {
             file: SaveFile {
-                folder: item.owner.folder.clone(),
-                name: item.owner.name.clone(),
+                folder: String::new(),
+                name: String::new(),
             },
             place: ItemPlace {
                 list: ItemList::Character,

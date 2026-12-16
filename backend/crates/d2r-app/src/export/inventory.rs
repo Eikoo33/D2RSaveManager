@@ -128,6 +128,7 @@ mod tests {
     use crate::export::table::ExportWriteError;
     use crate::models::export::ExportSheet;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::item_keys::ItemKeys;
     use crate::scan::parse_cache::SaveCache;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::{Snapshot, scan_saves};
@@ -173,6 +174,8 @@ mod tests {
             x: 0,
             y: 0,
             content_hash: ContentHash(0),
+            compact: false,
+            duplicate_id: false,
         }
     }
 
@@ -199,6 +202,7 @@ mod tests {
             quests: HashMap::new(),
             skills: HashMap::new(),
             signatures: Vec::new(),
+            item_keys: ItemKeys::default(),
         }
     }
 

@@ -34,8 +34,7 @@ use crate::models::statistics::{
 use crate::save_store::FileMetadata;
 use crate::scan::save_files::{eq_ignore_case, file_name};
 use crate::scan::{
-    Languages, MiscItems, Owner, SaveError, ScanView, is_hidden, item_hash, occupied_cells,
-    position,
+    Languages, Owner, SaveError, ScanView, is_hidden, item_hash, occupied_cells, position,
 };
 use crate::time::timestamp::Timestamp;
 
@@ -50,7 +49,7 @@ pub fn scan_character(
     metadata: FileMetadata,
     folder: &str,
     folder_files: &[PathBuf],
-    view: ScanView,
+    view: ScanView<'_>,
 ) -> CharacterDetail {
     let name = base_name(&file_name(file)).to_owned();
     let files = folder_files
@@ -70,14 +69,7 @@ pub fn scan_character(
         last_modified: metadata.modified,
     };
     match read {
-        Ok((character, bytes)) => readable(
-            describer,
-            source,
-            character,
-            bytes,
-            view.languages,
-            view.misc_items,
-        ),
+        Ok((character, bytes)) => readable(describer, source, character, bytes, view),
         Err(error) => unreadable(source, error),
     }
 }
@@ -145,9 +137,13 @@ fn readable(
     source: Source,
     character: &Character,
     bytes: &[u8],
-    languages: Languages,
-    misc_items: MiscItems,
+    view: ScanView<'_>,
 ) -> CharacterDetail {
+    let ScanView {
+        languages,
+        misc_items,
+        keys,
+    } = view;
     let class_name = class_name(describer.strings, character.class_id, languages.ui);
     let owner = Owner {
         kind: OwnerKind::Character,
@@ -155,6 +151,9 @@ fn readable(
         name: &source.name,
         class_name: Some(&class_name),
         folder: &source.folder,
+        key_name: &source.name,
+        keys,
+        ui: languages.ui,
     };
     let level = description_level(character);
     let located = character
@@ -169,12 +168,11 @@ fn readable(
         .map(|(number, (item, location))| {
             let described = describer.describe_item(item, level, languages.items);
             owner.record(
-                number,
+                (number, item.identifier),
                 described,
                 location,
                 position(item),
                 item_hash(bytes, item),
-                languages.ui,
             )
         })
         .collect();
@@ -195,16 +193,17 @@ fn readable(
         .filter(|record| is_grid(record.location))
         .map(occupied_cells)
         .collect();
-    items.retain(|record| !is_hidden(record, misc_items));
+    // the items of the character are numbered first: their indexes are their numbers
     let inventory_carry_conflicts = inventory_conflicts(character)
         .into_iter()
         .map(|indexes| CarryConflict {
             item_ids: indexes
                 .into_iter()
-                .map(|index| owner.item_id(index))
+                .map(|index| items[index].id.clone())
                 .collect(),
         })
         .collect();
+    items.retain(|record| !is_hidden(record, misc_items));
     let info = CharacterInfo {
         archived: !source.folder.is_empty(),
         id: source.id,
@@ -429,6 +428,7 @@ mod tests {
         SourceLine,
     };
     use crate::save_store::{SaveStore, SaveStoreError};
+    use crate::scan::item_keys::{ItemKeys, number_of};
     use crate::scan::{Languages, MiscItems, SaveError, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
     use crate::time::timestamp::Timestamp;
@@ -476,6 +476,7 @@ mod tests {
             ScanView {
                 languages,
                 misc_items: MiscItems::Hidden,
+                keys: &ItemKeys::default(),
             },
         )
     }
@@ -593,7 +594,8 @@ mod tests {
         let (hashes, expected): (Vec<_>, Vec<_>) = records
             .iter()
             .map(|record| {
-                let item = &character.items[number(&record.id)];
+                let identifiers: Vec<_> = character.items.iter().map(|i| i.identifier).collect();
+                let item = &character.items[number_of(&record.id, &identifiers)];
                 (
                     record.content_hash,
                     ContentHash(content_hash(&EIKAR[item.byte_range.clone()])),
@@ -601,13 +603,6 @@ mod tests {
             })
             .unzip();
         assert_eq!(hashes, expected);
-    }
-
-    /// Number of the item of a record in the file of its owner.
-    fn number(id: &str) -> usize {
-        id.rsplit_once('#')
-            .and_then(|(_, number)| number.parse().ok())
-            .expect("numbered record")
     }
 
     #[test]
@@ -1059,7 +1054,7 @@ mod tests {
             places(&eikar("", ENGLISH).items),
             [
                 (
-                    "/Eikar#0",
+                    "f976938d",
                     Location::Inventory,
                     "Inventory",
                     3,
@@ -1067,7 +1062,7 @@ mod tests {
                     "Flame Rift"
                 ),
                 (
-                    "/Eikar#1",
+                    "57c0238b",
                     Location::Inventory,
                     "Inventory",
                     6,
@@ -1075,7 +1070,7 @@ mod tests {
                     "Small Charm of Good Luck"
                 ),
                 (
-                    "/Eikar#2",
+                    "9f2e5d7f",
                     Location::Inventory,
                     "Inventory",
                     3,
@@ -1083,7 +1078,7 @@ mod tests {
                     "Amber Small Charm"
                 ),
                 (
-                    "/Eikar#3",
+                    "463f46f2",
                     Location::Inventory,
                     "Inventory",
                     4,
@@ -1091,7 +1086,7 @@ mod tests {
                     "Ruby Small Charm of Vita"
                 ),
                 (
-                    "/Eikar#4",
+                    "f4a3bc82",
                     Location::Inventory,
                     "Inventory",
                     2,
@@ -1099,7 +1094,7 @@ mod tests {
                     "Ruby Small Charm"
                 ),
                 (
-                    "/Eikar#5",
+                    "ac284690",
                     Location::Inventory,
                     "Inventory",
                     5,
@@ -1107,7 +1102,7 @@ mod tests {
                     "Sapphire Small Charm"
                 ),
                 (
-                    "/Eikar#6",
+                    "16799bd4",
                     Location::Inventory,
                     "Inventory",
                     6,
@@ -1115,7 +1110,7 @@ mod tests {
                     "Amber Small Charm"
                 ),
                 (
-                    "/Eikar#7",
+                    "b855555e",
                     Location::Inventory,
                     "Inventory",
                     4,
@@ -1123,7 +1118,7 @@ mod tests {
                     "Gheed's Fortune"
                 ),
                 (
-                    "/Eikar#8",
+                    "094108d4",
                     Location::Inventory,
                     "Inventory",
                     5,
@@ -1131,7 +1126,7 @@ mod tests {
                     "Shimmering Grand Charm"
                 ),
                 (
-                    "/Eikar#9",
+                    "117b8379",
                     Location::Equipped(10),
                     "Equipped — Gloves",
                     10,
@@ -1139,7 +1134,7 @@ mod tests {
                     "Magefist"
                 ),
                 (
-                    "/Eikar#10",
+                    "4bc1fcaf",
                     Location::Stash,
                     "Personal stash",
                     8,
@@ -1147,7 +1142,7 @@ mod tests {
                     "Superior Dark Tome"
                 ),
                 (
-                    "/Eikar#13",
+                    "2f252ade",
                     Location::Equipped(1),
                     "Equipped — Head",
                     1,
@@ -1155,7 +1150,7 @@ mod tests {
                     "Harlequin Crest"
                 ),
                 (
-                    "/Eikar#15",
+                    "9fe4ac85",
                     Location::Stash,
                     "Personal stash",
                     8,
@@ -1163,7 +1158,7 @@ mod tests {
                     "War Traveler"
                 ),
                 (
-                    "/Eikar#16",
+                    "88fbcd62",
                     Location::Stash,
                     "Personal stash",
                     4,
@@ -1171,7 +1166,7 @@ mod tests {
                     "Torrid Amulet of Fortune"
                 ),
                 (
-                    "/Eikar#17",
+                    "8ea2703c",
                     Location::Inventory,
                     "Inventory",
                     0,
@@ -1179,7 +1174,7 @@ mod tests {
                     "Horadric Cube"
                 ),
                 (
-                    "/Eikar#18",
+                    "2a7ce81c",
                     Location::Stash,
                     "Personal stash",
                     5,
@@ -1187,7 +1182,7 @@ mod tests {
                     "Raven Noose"
                 ),
                 (
-                    "/Eikar#19",
+                    "4be3f206",
                     Location::Equipped(2),
                     "Equipped — Neck",
                     2,
@@ -1195,7 +1190,7 @@ mod tests {
                     "Mara's Kaleidoscope"
                 ),
                 (
-                    "/Eikar#20",
+                    "75cc2269",
                     Location::Equipped(6),
                     "Equipped — Right ring",
                     6,
@@ -1203,7 +1198,7 @@ mod tests {
                     "Stone Grip"
                 ),
                 (
-                    "/Eikar#21",
+                    "32013c61",
                     Location::Equipped(7),
                     "Equipped — Left ring",
                     7,
@@ -1211,7 +1206,7 @@ mod tests {
                     "Doom Turn"
                 ),
                 (
-                    "/Eikar#22",
+                    "1d4ed247",
                     Location::Inventory,
                     "Inventory",
                     6,
@@ -1219,7 +1214,7 @@ mod tests {
                     "Ruby Small Charm of Fortune"
                 ),
                 (
-                    "/Eikar#23",
+                    "0ab1e1cd",
                     Location::Inventory,
                     "Inventory",
                     6,
@@ -1227,7 +1222,7 @@ mod tests {
                     "Shimmering Small Charm"
                 ),
                 (
-                    "/Eikar#24",
+                    "817adb91",
                     Location::Equipped(9),
                     "Equipped — Feet",
                     9,
@@ -1235,7 +1230,7 @@ mod tests {
                     "Sandstorm Trek"
                 ),
                 (
-                    "/Eikar#27",
+                    "2d51edbf",
                     Location::Equipped(8),
                     "Equipped — Belt",
                     8,
@@ -1243,7 +1238,7 @@ mod tests {
                     "Arachnid Mesh"
                 ),
                 (
-                    "/Eikar#32",
+                    "f153a8e6",
                     Location::Stash,
                     "Personal stash",
                     7,
@@ -1251,7 +1246,7 @@ mod tests {
                     "Sapphire Small Charm"
                 ),
                 (
-                    "/Eikar#33",
+                    "c06df89e",
                     Location::Stash,
                     "Personal stash",
                     7,
@@ -1259,7 +1254,7 @@ mod tests {
                     "Sapphire Small Charm"
                 ),
                 (
-                    "/Eikar#34",
+                    "7a55cc6b",
                     Location::Stash,
                     "Personal stash",
                     7,
@@ -1267,7 +1262,7 @@ mod tests {
                     "Amber Small Charm"
                 ),
                 (
-                    "/Eikar#35",
+                    "2630df81",
                     Location::Stash,
                     "Personal stash",
                     7,
@@ -1275,7 +1270,7 @@ mod tests {
                     "Jade Small Charm"
                 ),
                 (
-                    "/Eikar#36",
+                    "028e9e25",
                     Location::Equipped(4),
                     "Equipped — Right hand",
                     4,
@@ -1283,7 +1278,7 @@ mod tests {
                     "Ondal's Wisdom"
                 ),
                 (
-                    "/Eikar#37",
+                    "54dbb14d",
                     Location::Equipped(5),
                     "Equipped — Left hand",
                     5,
@@ -1339,7 +1334,7 @@ mod tests {
         assert_eq!(
             places(&detail.items[9..10]),
             [(
-                "Archive/Eikar#9",
+                "117b8379",
                 Location::Equipped(10),
                 "Équipé — Mains",
                 10,
@@ -1392,8 +1387,11 @@ mod tests {
             source,
             &character,
             &ITEM_BYTES,
-            languages,
-            misc_items,
+            ScanView {
+                languages,
+                misc_items,
+                keys: &ItemKeys::default(),
+            },
         )
     }
 

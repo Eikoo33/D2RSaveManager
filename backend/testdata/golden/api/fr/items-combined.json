@@ -20,10 +20,10 @@
       "size": 100,
       "entries": [
         {
-          "key": "item:/Lydia#22",
+          "key": "item:/Lydia#d4ff5090",
           "items": [
             {
-              "id": "/Lydia#22",
+              "id": "/Lydia#d4ff5090",
               "item": {
                 "name": "Prise de la Mort",
                 "baseName": "Anneau",
@@ -76,15 +76,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "ce3af267b0271734"
+              "contentHash": "ce3af267b0271734",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#22",
+          "key": "item:Archive/Lydia#d4ff5090",
           "items": [
             {
-              "id": "Archive/Lydia#22",
+              "id": "Archive/Lydia#d4ff5090",
               "item": {
                 "name": "Prise de la Mort",
                 "baseName": "Anneau",
@@ -137,15 +139,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "ce3af267b0271734"
+              "contentHash": "ce3af267b0271734",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Valhara#34",
+          "key": "item:17c661fd",
           "items": [
             {
-              "id": "/Valhara#34",
+              "id": "17c661fd",
               "item": {
                 "name": "Tour de la Mort",
                 "baseName": "Anneau",
@@ -199,15 +203,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "b71d142f5d408304"
+              "contentHash": "b71d142f5d408304",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#20",
+          "key": "item:75cc2269",
           "items": [
             {
-              "id": "/Eikar#20",
+              "id": "75cc2269",
               "item": {
                 "name": "Poigne de pierre",
                 "baseName": "Anneau",
@@ -261,15 +267,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "dd10691bc5a6b2ca"
+              "contentHash": "dd10691bc5a6b2ca",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#35",
+          "key": "item:584dcc74",
           "items": [
             {
-              "id": "/Valhara#35",
+              "id": "584dcc74",
               "item": {
                 "name": "Cercle inéluctable",
                 "baseName": "Anneau",
@@ -323,15 +331,17 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "45fad8f096619874"
+              "contentHash": "45fad8f096619874",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#49",
+          "key": "item:/Lydia#2f020e91",
           "items": [
             {
-              "id": "/Lydia#49",
+              "id": "/Lydia#2f020e91",
               "item": {
                 "name": "Maître de la bête",
                 "baseName": "Anneau",
@@ -384,15 +394,17 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 1,
-              "contentHash": "9f9989cc616776e4"
+              "contentHash": "9f9989cc616776e4",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#49",
+          "key": "item:Archive/Lydia#2f020e91",
           "items": [
             {
-              "id": "Archive/Lydia#49",
+              "id": "Archive/Lydia#2f020e91",
               "item": {
                 "name": "Maître de la bête",
                 "baseName": "Anneau",
@@ -445,15 +457,17 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 1,
-              "contentHash": "9f9989cc616776e4"
+              "contentHash": "9f9989cc616776e4",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#37",
+          "key": "item:5367deef",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#37",
+              "id": "5367deef",
               "item": {
                 "name": "Œil de l’aigle",
                 "baseName": "Anneau",
@@ -507,15 +521,17 @@
               "locationLabel": "Onglet 1",
               "x": 4,
               "y": 5,
-              "contentHash": "831c538cf41e7971"
+              "contentHash": "831c538cf41e7971",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#21",
+          "key": "item:a342669f",
           "items": [
             {
-              "id": "/Valhara#21",
+              "id": "a342669f",
               "item": {
                 "name": "Tour de la bête",
                 "baseName": "Anneau",
@@ -568,15 +584,17 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 5,
-              "contentHash": "c2c801cb8665a969"
+              "contentHash": "c2c801cb8665a969",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#7",
+          "key": "item:f35a3773",
           "items": [
             {
-              "id": "/Ilda#7",
+              "id": "f35a3773",
               "item": {
                 "name": "Cercle de pierre",
                 "baseName": "Anneau",
@@ -630,15 +648,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "15b4643d4daaf119"
+              "contentHash": "15b4643d4daaf119",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#21",
+          "key": "item:32013c61",
           "items": [
             {
-              "id": "/Eikar#21",
+              "id": "32013c61",
               "item": {
                 "name": "Tour inéluctable",
                 "baseName": "Anneau",
@@ -691,7 +711,9 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "7bd593c89040b7d3"
+              "contentHash": "7bd593c89040b7d3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

@@ -118,6 +118,8 @@ mod tests {
             x: 2,
             y: 3,
             content_hash: ContentHash(0),
+            compact: false,
+            duplicate_id: false,
         }
     }
 

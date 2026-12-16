@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move/preview-series",
     "params": {},
-    "body": "{\"destination\":{\"owner\":\"/TotoI\",\"place\":\"equipped\"},\"items\":[{\"itemId\":\"/Eikar#20\"},{\"itemId\":\"/Lydia#22\"},{\"itemId\":\"/Lydia#23\"},{\"itemId\":\"/Lydia#47\"},{\"itemId\":\"/Lydia#50\"}]}"
+    "body": "{\"destination\":{\"owner\":\"/TotoI\",\"place\":\"equipped\"},\"items\":[{\"itemId\":\"75cc2269\"},{\"itemId\":\"/Lydia#d4ff5090\"},{\"itemId\":\"/Lydia#3be56f6e\"},{\"itemId\":\"/Lydia#6405a9a2\"},{\"itemId\":\"/Lydia#86b96c3e\"}]}"
   },
   "response": {
     "status": 200,
@@ -11,7 +11,7 @@
     "body": {
       "items": [
         {
-          "itemId": "/Eikar#20",
+          "itemId": "75cc2269",
           "preview": {
             "location": "equipped",
             "locationLabel": "Equipped — Right ring",
@@ -31,7 +31,7 @@
           "error": null
         },
         {
-          "itemId": "/Lydia#22",
+          "itemId": "/Lydia#d4ff5090",
           "preview": {
             "location": "equipped",
             "locationLabel": "Equipped — Left ring",
@@ -51,7 +51,7 @@
           "error": null
         },
         {
-          "itemId": "/Lydia#23",
+          "itemId": "/Lydia#3be56f6e",
           "preview": null,
           "error": {
             "code": "EQUIP_REFUSED",
@@ -59,7 +59,7 @@
           }
         },
         {
-          "itemId": "/Lydia#47",
+          "itemId": "/Lydia#6405a9a2",
           "preview": {
             "location": "equipped",
             "locationLabel": "Equipped — Right hand",
@@ -86,7 +86,7 @@
           "error": null
         },
         {
-          "itemId": "/Lydia#50",
+          "itemId": "/Lydia#86b96c3e",
           "preview": {
             "location": "equipped",
             "locationLabel": "Equipped — Right hand (swap)",

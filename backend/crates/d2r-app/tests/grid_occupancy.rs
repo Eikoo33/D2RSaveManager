@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_app::save_store::FileMetadata;
 use d2r_app::scan::character_scan::scan_character;
+use d2r_app::scan::item_keys::ItemKeys;
 use d2r_app::scan::{Languages, MiscItems, ScanView};
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::codec_tables::CodecTables;
@@ -62,6 +63,7 @@ fn the_cells_taken_in_the_grids_of_the_reference_characters_are_those_the_applic
             ScanView {
                 languages,
                 misc_items: MiscItems::Hidden,
+                keys: &ItemKeys::default(),
             },
         );
         for location in [Location::Inventory, Location::Stash, Location::Cube] {

@@ -16,7 +16,7 @@
       "baseName": "Grand charme",
       "owners": [
         {
-          "itemId": "/ModernSharedStashSoftCoreV2.d2i#38",
+          "itemId": "85d734cb",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
           "ownerName": "Coffre partagé SC",
@@ -27,7 +27,7 @@
           "locationLabel": "Onglet 2"
         },
         {
-          "itemId": "/ModernSharedStashSoftCoreV2.d2i#39",
+          "itemId": "07811978",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
           "ownerName": "Coffre partagé SC",
@@ -38,7 +38,7 @@
           "locationLabel": "Onglet 2"
         },
         {
-          "itemId": "/ModernSharedStashSoftCoreV2.d2i#40",
+          "itemId": "96437090",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
           "ownerName": "Coffre partagé SC",
@@ -49,7 +49,7 @@
           "locationLabel": "Onglet 2"
         },
         {
-          "itemId": "/Valhara#25",
+          "itemId": "d72fe22d",
           "ownerType": "character",
           "ownerId": "/Valhara",
           "ownerName": "Valhara",
