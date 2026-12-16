@@ -16,22 +16,26 @@ use super::{Adapters, AppFacade, Ports, Setup};
 use crate::archive::{ArchiveError, CharacterRef};
 use crate::backup::game_process::GameProbe;
 use crate::backup::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
+use crate::backup::restore::RestoreRequest;
+use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTarget, BackupTrigger, CopyReport};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
 use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
-    MoveCommands, SettingsCommands, TrayFacade,
+    MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
 };
 use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
 use crate::models::items::ContentHash;
+use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::save_store::SaveStore;
 use crate::saves_write_lock::SavesWriteLock;
-use crate::scan::Languages;
 use crate::scan::library::{ScanSettings, ScanTrigger};
+use crate::scan::read_queries;
 use crate::scan::snapshot::Snapshot;
+use crate::scan::{Languages, MiscItems};
 use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
 use crate::testing::clock::FakeClock;
 use crate::testing::disk::FakeDisk;
@@ -1218,5 +1222,261 @@ fn the_move_and_the_buffer_take_a_misc_item_to_a_shared_stash_only_once_the_sett
     assert_eq!(
         facade.execute_move(&lydia_tome(), tome_hash, &shared_stash()),
         Ok(in_the_tab)
+    );
+}
+
+/// Saves holding Lydia; backups in [`COPIES`]: the 15th holding Lydia, the 16th Lydia and the
+/// archived Eikar, and a folder that is not dated.
+fn with_backups() -> Fixture {
+    let mut fixture = with_lydia("en").with_copies(false);
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_folder(COPIES)
+        .with_folder("C:\\D2R\\copies\\20261215")
+        .with_file("C:\\D2R\\copies\\20261215\\Lydia.d2s", LYDIA)
+        .with_folder("C:\\D2R\\copies\\20261216")
+        .with_file("C:\\D2R\\copies\\20261216\\Lydia.d2s", LYDIA)
+        .with_folder("C:\\D2R\\copies\\20261216\\Mules")
+        .with_file("C:\\D2R\\copies\\20261216\\Mules\\Eikar.d2s", EIKAR)
+        .with_folder("C:\\D2R\\copies\\notes");
+    fixture
+}
+
+fn backup_copy(day: &str, date: &str, character_count: usize) -> BackupCopy {
+    BackupCopy {
+        day: day.to_owned(),
+        date: date.to_owned(),
+        character_count,
+    }
+}
+
+#[test]
+fn the_backups_are_the_dated_folders_of_the_folder_of_the_copies_of_the_settings() {
+    let facade = with_backups().facade();
+    assert_eq!(
+        facade.backup_copies(),
+        Ok(vec![
+            backup_copy("20261216", "2026-12-16", 2),
+            backup_copy("20261215", "2026-12-15", 1)
+        ])
+    );
+}
+
+#[test]
+fn without_a_folder_of_the_copies_the_backups_are_refused() {
+    let mut fixture = with_backups();
+    fixture.configured.backup_dir = " ".to_owned();
+    let facade = fixture.facade();
+    assert_eq!(facade.backup_copies(), Err(RestoreError::NoBackupFolder));
+    assert_eq!(
+        facade.backup_characters("20261216"),
+        Err(RestoreError::NoBackupFolder)
+    );
+    assert_eq!(
+        facade.backup_character("20261216", "", "Lydia"),
+        Err(RestoreError::NoBackupFolder)
+    );
+    assert_eq!(
+        facade.restore_character(lydia_of_the_15th()),
+        Err(RestoreError::NoBackupFolder)
+    );
+}
+
+#[test]
+fn the_characters_of_a_backup_are_read_without_a_scan_of_the_saves() {
+    let fixture = with_backups();
+    let facade = fixture.facade();
+    let characters = facade.backup_characters("20261216").unwrap();
+    assert_eq!(
+        characters
+            .iter()
+            .map(|character| (
+                character.name.as_str(),
+                character.folder.as_str(),
+                character.archived
+            ))
+            .collect::<Vec<_>>(),
+        [("Lydia", "", false), ("Eikar", "Mules", true)]
+    );
+    assert!(
+        facade
+            .backup_character("20261216", "Mules", "Eikar")
+            .is_ok()
+    );
+    assert!(facade.backup_copies().is_ok());
+    assert_eq!(facade.last_scan_trigger(), None);
+    assert_eq!(fixture.written_scans(), []);
+}
+
+#[test]
+fn a_character_of_a_backup_is_read_as_in_the_saves_in_the_languages_of_the_settings() {
+    let mut fixture = with_backups();
+    fixture.configured.language = "fr".to_owned();
+    let facade = fixture.facade();
+    facade
+        .update_settings(&SettingsUpdate {
+            show_misc_items: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    let live = facade.snapshot(&scan_settings(&facade));
+    let live_lydia = read_queries::character(&live, "", "Lydia").unwrap();
+    assert_eq!(
+        (live.languages.ui, live.languages.items, live.misc_items),
+        (Language::Fr, Language::En, MiscItems::Listed)
+    );
+
+    let lydia = facade.backup_character("20261215", "", "lydia").unwrap();
+
+    assert_eq!(lydia, live_lydia);
+    assert_eq!(
+        facade.backup_characters("20261215"),
+        Ok(vec![live_lydia.character])
+    );
+}
+
+#[test]
+fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
+    let facade = with_backups().facade();
+    let not_found = |day: &str| RestoreError::BackupNotFound {
+        day: day.to_owned(),
+    };
+    for day in ["20261217", "notes", "..\\20261216"] {
+        assert_eq!(facade.backup_characters(day), Err(not_found(day)));
+        assert_eq!(
+            facade.backup_character(day, "", "Lydia"),
+            Err(not_found(day))
+        );
+    }
+    let character_not_found = |name: &str| {
+        Err(RestoreError::CharacterNotFound {
+            name: name.to_owned(),
+            day: "20261216".to_owned(),
+        })
+    };
+    assert_eq!(
+        facade.backup_character("20261216", "", "Eikar"),
+        character_not_found("Eikar")
+    );
+    assert_eq!(
+        facade.backup_character("20261216", "Mules", "Ilda"),
+        character_not_found("Ilda")
+    );
+    assert_eq!(
+        facade
+            .backup_character("20261216", "Mules", "Eikar")
+            .map(|eikar| eikar.character.id),
+        Ok("Mules/Eikar".to_owned())
+    );
+}
+
+/// The characters of `snapshot`: name, folder.
+fn characters_of(snapshot: &Snapshot) -> Vec<(String, String)> {
+    snapshot
+        .characters
+        .iter()
+        .map(|character| (character.name.clone(), character.folder.clone()))
+        .collect()
+}
+
+#[test]
+fn a_restored_character_is_seen_by_the_next_snapshot_of_the_saves() {
+    let fixture = with_backups();
+    let facade = fixture.facade();
+    let before = facade.snapshot(&scan_settings(&facade));
+    assert_eq!(
+        characters_of(&before),
+        [("Lydia".to_owned(), String::new())]
+    );
+
+    let restored = facade.restore_character(RestoreRequest {
+        day: "20261216",
+        folder: Some("Mules"),
+        name: "Eikar",
+    });
+
+    assert_eq!(
+        restored,
+        Ok(RestoreResult {
+            name: "Eikar".to_owned(),
+            folder: "Mules".to_owned(),
+            replaced: false,
+            set_aside: None,
+            files: vec!["Eikar.d2s".to_owned()],
+        })
+    );
+    let after = facade.snapshot(&scan_settings(&facade));
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_eq!(
+        characters_of(&after),
+        [
+            ("Lydia".to_owned(), String::new()),
+            ("Eikar".to_owned(), "Mules".to_owned())
+        ]
+    );
+}
+
+/// Lydia, at the top of the backup of the 15th.
+fn lydia_of_the_15th() -> RestoreRequest<'static> {
+    RestoreRequest {
+        day: "20261215",
+        folder: None,
+        name: "Lydia",
+    }
+}
+
+#[test]
+fn a_restore_sets_the_current_character_aside_under_the_lock_of_the_writes() {
+    // the state of the lock, seen when the current Lydia is moved aside
+    let lock: Arc<OnceLock<SavesWriteLock>> = Arc::default();
+    let seen: Arc<Mutex<Vec<bool>>> = Arc::default();
+    let mut fixture = with_backups();
+    let (shared, held) = (Arc::clone(&lock), Arc::clone(&seen));
+    fixture.disk = fixture.disk.clone().with_before_first_move(move || {
+        let is_held = shared.get().expect("lock of the facade").is_held();
+        held.lock().expect("seen").push(is_held);
+    });
+    fixture.clock.set(T0 + 75 * SECOND);
+    let facade = fixture.facade();
+    lock.set(facade.writes.clone()).expect("lock set once");
+
+    let restored = facade.restore_character(lydia_of_the_15th());
+
+    assert_eq!(
+        restored,
+        Ok(RestoreResult {
+            name: "Lydia".to_owned(),
+            folder: String::new(),
+            replaced: true,
+            set_aside: Some("backup/20260615/Lydia-100115".to_owned()),
+            files: vec!["Lydia.d2s".to_owned()],
+        })
+    );
+    assert_eq!(*seen.lock().expect("seen"), [true]);
+    assert!(!facade.writes.is_held());
+    assert_eq!(
+        fixture
+            .disk
+            .names("C:\\D2R\\saves\\backup\\20260615\\Lydia-100115"),
+        ["Lydia.d2s"]
+    );
+}
+
+#[test]
+fn a_restore_is_refused_while_the_game_runs_or_without_the_folder_of_the_saves() {
+    let fixture = with_backups();
+    fixture.game.set_running(true);
+    assert_eq!(
+        fixture.facade().restore_character(lydia_of_the_15th()),
+        Err(RestoreError::GameRunning)
+    );
+    let mut fixture = with_backups();
+    fixture.configured.saves_dir = "C:\\D2R\\gone".to_owned();
+    assert_eq!(
+        fixture.facade().restore_character(lydia_of_the_15th()),
+        Err(RestoreError::SavesDirNotFound {
+            dir: PathBuf::from("C:\\D2R\\gone")
+        })
     );
 }
