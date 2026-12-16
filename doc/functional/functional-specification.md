@@ -177,7 +177,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 
 ### 4.9 Copying the saves (Backups tab)
 
-- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, into `<copies folder>/AAAAMMJJ` (local date of the day).
+- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, as well as the folder of the versions set aside by a restore (`RG-COP-06`), into `<copies folder>/AAAAMMJJ` (local date of the day).
 - **EF-COP-02** Triggers, only if automatic copy is enabled and a folder is chosen:
   - at application startup;
   - during play: when D2R starts, every N minutes (30 by default, 0 = none) and when it closes;
@@ -190,7 +190,8 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **RG-COP-03** Safe writing: copy to a temporary file then rename, and no truncated file. The failure of one file is noted without stopping the others.
 - **RG-COP-04** The copies folder is absolute and never inside the saves folder. This is refused at save time, then checked at each copy. Two copies never overlap.
 - **RG-COP-05** The safety copies (`*.bak`) and the temporary files (`*.tmp`) that the item move leaves in the saves folder are neither copied nor committed to git, whatever the case of their extension. The `.gitignore` of the saves repository is not touched.
-- **EF-GIT-01** Git option, active only with automatic copy: after each copy, even a failed one, if the saves folder is in a git repository, its changes (and only its own) are committed. They are then pushed if the branch tracks a remote branch. A failed push is retried at the next copy.
+- **RG-COP-06** The folder `backup` of the saves folder (any case), where a restore sets the replaced versions aside (`backup/AAAAMMJJ/<Name>-HHMMSS/`), is neither copied nor committed to git (user decision, 2026-12-16): every dated folder is a full copy, the replaced version is already in the backup of its day and in the git history. A folder `backup` holding a `.d2s` file at its own top level is an archive folder of the user (`RG-ARC-05`): it is copied and committed like any archive folder. The `.gitignore` of the saves repository is not touched.
+- **EF-GIT-01** Git option, active only with automatic copy: after each copy, even a failed one, if the saves folder is in a git repository, its changes (and only its own, without the files of `RG-COP-05` nor the folder of `RG-COP-06`) are committed. They are then pushed if the branch tracks a remote branch. A failed push is retried at the next copy.
 - **EF-GIT-02** The tab shows the detected repository (root, branch, remote branch or "commit only"), "not in a git repository" or "git not found". The git checkbox can only be ticked if a repository is found.
 - **EF-GIT-03** Configurable commit message (`{date}`, `{time}`, `{trigger}`, a line of at most 200 characters, live preview, "Default message" button). The default message is in the interface language (served by the backend as `defaultGitMessage`); changing the language, or loading settings saved with the default of another language, replaces it with the default of the current language, a custom message is kept. The Backups tab shows the stored message as it changes (periodic refresh, return to the tab, after a backup) as long as the user has not modified the field; a message being typed is never overwritten. A private SSH key can be given for the push.
 - **RG-GIT-01** Result of a git copy: nothing to commit, commit, pushed, push failed, or error (a missing SSH key is one). An error after "Back up now" is also shown as a notification.

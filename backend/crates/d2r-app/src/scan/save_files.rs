@@ -42,6 +42,14 @@ pub fn is_archive_folder(store: &dyn SaveStore, dir: &Path) -> bool {
         && (!is_set_aside_folder(&name) || holds_a_character_save(store, dir))
 }
 
+/// Whether `dir` is the folder of the versions set aside by a restore (`backup`, any case):
+/// a folder without a character save at its top, otherwise it is an archive folder.
+pub fn is_set_aside_versions_folder(store: &dyn SaveStore, dir: &Path) -> bool {
+    is_set_aside_folder(&file_name(dir))
+        && store.is_directory(dir)
+        && !holds_a_character_save(store, dir)
+}
+
 /// Whether `dir` lists a regular file with the extension `d2s` (any ASCII case); an
 /// unlistable folder holds none.
 fn holds_a_character_save(store: &dyn SaveStore, dir: &Path) -> bool {
@@ -95,7 +103,7 @@ mod tests {
 
     use d2r_core::save_files::FolderNameError;
 
-    use super::{character_files, is_archive_folder, resolve_folder};
+    use super::{character_files, is_archive_folder, is_set_aside_versions_folder, resolve_folder};
     use crate::save_store::SaveStoreError;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
 
@@ -247,6 +255,38 @@ mod tests {
         let other = FakeStore::new(&[], &["Backups"]);
         assert!(is_archive_folder(&other, &saves("Backups")));
         assert_eq!(other.queries(), all_saves(&["Backups"]));
+    }
+
+    #[test]
+    fn the_set_aside_versions_folder_is_a_backup_folder_without_a_character_save_at_its_top() {
+        let store = FakeStore::new(
+            &[
+                "Backup/20261216/Lydia-143012/Lydia.d2s",
+                "BACKUP/Lydia.d2s",
+                "Mules/Azula.d2s",
+            ],
+            &[
+                "Backup",
+                "Backup/20261216",
+                "Backup/20261216/Lydia-143012",
+                "BACKUP",
+                "Mules",
+                "Backups",
+            ],
+        )
+        .with_file("backup", Ok(Vec::new()), 0);
+        assert!(is_set_aside_versions_folder(&store, &saves("Backup")));
+        // a user archive folder of that name, a file of that name, another folder
+        for name in ["BACKUP", "backup", "Mules", "Backups", "Absent"] {
+            assert!(
+                !is_set_aside_versions_folder(&store, &saves(name)),
+                "{name}"
+            );
+        }
+        // the store is not asked when the name already rules it out
+        let other = FakeStore::new(&[], &["Mules"]);
+        assert!(!is_set_aside_versions_folder(&other, &saves("Mules")));
+        assert_eq!(other.queries(), Vec::<PathBuf>::new());
     }
 
     #[test]
