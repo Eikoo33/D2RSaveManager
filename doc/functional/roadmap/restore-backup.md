@@ -4,7 +4,7 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 
 ## Decisions (user, 2026-12-16)
 
-- **Where**: the **Backups** tab gets two sub-tabs: **Restore** (« Restauration », new) and **Settings** (« Paramétrage »), which holds everything the tab shows today (settings, next copy, history of the copies, git).
+- **Where**: the **Backups** tab gets two sub-tabs: **Settings** (« Paramétrage »), which holds everything the tab shows today (settings, next copy, history of the copies, git), then **Restore** (« Restauration », new); Settings comes first and opens by default (user request, 2026-12-16, after F5).
 - **Browsing** (Restore sub-tab): the list of the dated backup folders (`<copies folder>/AAAAMMJJ`, `EF-COP-01`); a click shows the characters of that backup; a click on a character opens its sheet **read-only** (the tabs of the character sheet: overview, character, mercenary, items…; no move, no buffer) with a **Restore** button.
 - **Scope**: characters only (all the files of a character, `RG-ARC-01`); the shared stash (`.d2i`) is not restored.
 - **Where the restored character goes, "in its place"**: if a character of that name exists in the saves (active, or in an archive folder), the backup version is copied into **the folder where it is** (active or that archive folder), after the current one is set aside; if none exists, (orchestrator choice, to confirm by use) into the folder it had in the backup (active, or its archive folder, created if missing).
@@ -46,3 +46,5 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 | 3 | F5 | `BackupRestore.vue` | done |
 | 4 | B7 | HTTP routes, openapi, goldens | done |
 | 5 | B8 | end-to-end test on a copy | done |
+| 6 | F6 | Settings sub-tab first and opened by default (user request) | done |
+| 6 | F7 | restore outcome on two larger success-green lines (user request) | done |
