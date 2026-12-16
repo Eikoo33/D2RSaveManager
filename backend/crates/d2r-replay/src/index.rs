@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 138] = [
+pub const API_REQUESTS: [&str; 139] = [
     "status",
     "settings",
     "backup",
@@ -140,6 +140,7 @@ pub const API_REQUESTS: [&str; 138] = [
     "backup-dir-cleared",
     "error-backup-enabled-without-dir",
     "error-backup-run-without-dir",
+    "backup-dir-restored",
     "rescan",
 ];
 

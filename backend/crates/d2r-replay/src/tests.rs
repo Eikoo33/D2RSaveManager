@@ -11,7 +11,7 @@ use d2r_http::contract::Contract;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
-use super::{Failure, Replay, golden_request, normalise, replay, uri};
+use super::{Failure, Replay, golden_request, normalise, replay, request_body, uri};
 
 /// A small contract: `/api/value` answers a JSON object, whose `scannedAt` is an integer.
 const YAML: &str = r#"
@@ -309,6 +309,35 @@ async fn a_body_is_sent_as_json_the_saves_folder_in_place_of_its_marker() {
     });
     let goldens = Goldens::new(&[("value", &golden(request, 200, expected))]);
     assert_eq!(run(echoing_body(), &goldens, &["value"]).await, []);
+}
+
+#[tokio::test]
+async fn a_body_is_sent_with_the_backup_folder_in_place_of_its_marker() {
+    let request = send("PUT", "/api/value", r#"{"dir":"<BACKUP_DIR>"}"#);
+    let expected = json!({
+        "method": "PUT",
+        "contentType": "application/json",
+        "body": r#"{"dir":"C:\\Users\\player\\copies"}"#
+    });
+    let goldens = Goldens::new(&[("value", &golden(request, 200, expected))]);
+    assert_eq!(run(echoing_body(), &goldens, &["value"]).await, []);
+}
+
+#[test]
+fn the_folder_markers_of_a_body_are_replaced_by_the_folders_as_json_text() {
+    let request = golden_request(
+        &json!({ "request": send("PUT", "/api/value", r#"{"a":"<BACKUP_DIR>\\x","b":"<SAVES_DIR>"}"#) })
+            .to_string(),
+    )
+    .unwrap();
+    assert_eq!(
+        request_body(&request, r"C:\saves", r"C:\saves-copies"),
+        Some(r#"{"a":"C:\\saves-copies\\x","b":"C:\\saves"}"#.to_owned())
+    );
+    assert_eq!(
+        request_body(&request, r"C:\saves", ""),
+        Some(r#"{"a":"\\x","b":"C:\\saves"}"#.to_owned())
+    );
 }
 
 #[tokio::test]

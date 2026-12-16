@@ -276,7 +276,11 @@ async fn send(router: Router, request: &GoldenRequest, replay: &Replay<'_>) -> S
     let sent = Request::builder()
         .method(request.method.as_str())
         .uri(uri(request));
-    let sent = match request_body(request, replay.saves_dir) {
+    let sent = match request_body(
+        request,
+        replay.saves_dir,
+        replay.backup_dir.unwrap_or_default(),
+    ) {
         Some(body) => sent.header(CONTENT_TYPE, JSON).body(Body::from(body)),
         None => sent.body(Body::empty()),
     }
@@ -384,12 +388,13 @@ impl Environment<'_> {
     }
 }
 
-/// The JSON body to send for `request`, if any, its saves folder marker replaced by `saves_dir`.
-pub fn request_body(request: &GoldenRequest, saves_dir: &str) -> Option<String> {
-    request
-        .body
-        .as_ref()
-        .map(|body| body.replace(SAVES_DIR, &json_text(saves_dir)))
+/// The JSON body to send for `request`, if any, its saves folder marker replaced by `saves_dir`
+/// and its backup folder marker by `backup_dir` (empty if the application has none).
+pub fn request_body(request: &GoldenRequest, saves_dir: &str, backup_dir: &str) -> Option<String> {
+    request.body.as_ref().map(|body| {
+        body.replace(SAVES_DIR, &json_text(saves_dir))
+            .replace(BACKUP_DIR, &json_text(backup_dir))
+    })
 }
 
 /// `text` as written inside a JSON string, without the quotes.

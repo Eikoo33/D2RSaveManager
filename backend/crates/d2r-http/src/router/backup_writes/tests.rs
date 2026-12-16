@@ -66,6 +66,13 @@ fn the_backup_updates_of_the_golden_files_are_read() {
             },
         ),
         (
+            "backup-dir-restored",
+            BackupUpdate {
+                dir: some("<BACKUP_DIR>"),
+                ..BackupUpdate::default()
+            },
+        ),
+        (
             "error-backup-daily-time",
             BackupUpdate {
                 daily_time: some("25:00"),
