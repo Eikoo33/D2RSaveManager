@@ -471,7 +471,6 @@ mod tests {
     fn aura_in_french(skill_id: i32) -> MercenaryAura {
         let item = |index: usize| format!("item {index}");
         let item_id = |index: usize| format!("#{index}");
-        let set = |key: &str| format!("set {key}");
         MercenaryAura::new(
             CharacterSkill {
                 skill_id,
@@ -491,7 +490,8 @@ mod tests {
                 sources: &SourceNames {
                     item: &item,
                     item_id: &item_id,
-                    set: &set,
+                    // an aura has no set source: a function, no closure line left unrun
+                    set: &str::to_owned,
                 },
             },
         )
