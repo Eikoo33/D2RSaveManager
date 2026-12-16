@@ -39,7 +39,7 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 | 1 | F1 | api.ts: types and functions | done |
 | 1 | F2 | Backups tab: sub-tabs Restore / Settings (`BackupSettings.vue`) | done |
 | 1 | F3 | `CharacterCard.vue` extracted from `CharactersView` | done |
-| 2 | B2 | daily copy skips `<saves>/backup` (git: to decide) | in progress |
+| 2 | B2 | daily copy and git skip `<saves>/backup` (RG-COP-06) | done |
 | 2 | B5 | restore use case `backup/restore.rs` | in progress |
 | 2 | F4 | `CharacterDetail` read-only backup mode | in progress |
 | 3 | B6 | inbound port, facade wiring | to do |
