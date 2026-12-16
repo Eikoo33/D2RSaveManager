@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T20:12:37Z'
-updated_date: '2026-12-16T23:06:37Z'
+updated_date: '2026-12-16T23:15:49Z'
 labels:
   - backend
   - frontend
@@ -94,6 +94,15 @@ modified_files:
   - frontend/src/style.css
   - >-
     .groma/systems/d2rsavemanager/containers/frontend/components/duplicatemark.md
+  - doc/technical/openapi.yaml
+  - doc/technical/data-model.md
+  - doc/technical/api.md
+  - doc/functional/business-rules.md
+  - doc/functional/functional-specification.md
+  - doc/technical/architecture.md
+  - doc/technical/frontend.md
+  - doc/technical/ui-design.md
+  - doc/development/testing.md
 type: refactor
 ordinal: 57000
 ---
@@ -150,4 +159,9 @@ Golden: request bodies use the new ids; error-item-move-unknown-character/folder
 F2 done (runner green, 1279 tests, 100% lines and branches): no buffer button on a compact item (BufferToggle); a compact item is not offered to the buffer panel (no white outline, dragover not accepted); itemDrag.stayIn + outOfFile: red footprint on a grid or doll of another owner (new owner prop of ItemGrid, EquipmentDoll, passed by CharacterLayout and OwnerPanel); DuplicateMark.vue (orange ⧉, --duplicate #ff9a3c in style.css, key badge.duplicateId) after the name in rows, top left corner of layout tiles and buffer tiles (ItemTile duplicateId prop), BufferedItem.duplicateId.
 Decision (user, 2026-12-17): the ⧉ mark also on the banner of a group of copies of the Items tab (F3).
 Decision (user, 2026-12-17): two copies of one character must not exist; follow-up TASK-50.
+
+F3 done (runner green, 1280 tests, 100%): ⧉ on the banner of a group of copies of the Items tab when one copy has duplicateId.
+Documentation of R1 to F3 written (commits 83a5324, 7d0a891).
+Check on a copy of the user's saves (2026-12-17, 2868 items): 6 items marked ⧉ on 3 identifiers (a charm and Spirit shared by Eikard and Eikrop, two Eternity with identifier 00000000); the user keeps them as they are.
+Left (2026-12-17): user guide (compact items without buffer button, ⧉ mark) with its screenshots and PDF, final runners on the branch, then the merge into main when the user says the task is finished.
 <!-- SECTION:NOTES:END -->

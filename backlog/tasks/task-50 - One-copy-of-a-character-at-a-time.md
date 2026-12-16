@@ -4,9 +4,11 @@ title: One copy of a character at a time
 status: To Do
 assignee: []
 created_date: '2026-12-16T23:05:58Z'
+updated_date: '2026-12-16T23:08:04Z'
 labels:
   - backend
   - frontend
+milestone: m-4
 dependencies: []
 type: feature
 ordinal: 58000
