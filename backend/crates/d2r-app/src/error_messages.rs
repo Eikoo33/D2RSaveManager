@@ -292,6 +292,11 @@ fn folder_name_message(error: &FolderNameError, language: Language) -> String {
         FolderNameError::Reserved { name } => {
             text_with(language, "error.folderName.reserved", &[("name", name)])
         }
+        FolderNameError::ReservedForBackup { name } => text_with(
+            language,
+            "error.folderName.reservedBackup",
+            &[("name", name)],
+        ),
     }
 }
 
@@ -528,6 +533,12 @@ mod tests {
             (
                 ArchiveError::FolderName(FolderNameError::Reserved { name: named("CON") }),
                 golden!("error-folder-create-reserved-name"),
+            ),
+            (
+                ArchiveError::FolderName(FolderNameError::ReservedForBackup {
+                    name: named("Backup"),
+                }),
+                golden!("error-folder-create-backup-name"),
             ),
             (
                 ArchiveError::FolderNotEmpty {

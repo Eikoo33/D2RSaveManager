@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/folders",
+    "params": {},
+    "body": "{\"name\":\"Backup\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "The name “Backup” is reserved for the restore safety copies",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

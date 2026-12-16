@@ -629,6 +629,54 @@ mod tests {
     }
 
     #[test]
+    fn the_folder_of_the_set_aside_versions_is_neither_scanned_nor_fingerprinted() {
+        let with_set_aside = |name: &str| {
+            let day = format!("{name}/20261216");
+            let character = format!("{day}/Lydia-143012");
+            FakeStore::new(
+                &["Azula.d2s", &format!("{character}/Lydia.d2s")],
+                &["Mules", name, &day, &character],
+            )
+        };
+        let without = FakeStore::new(&["Azula.d2s"], &["Mules"]);
+        let root = Path::new(SAVES);
+        let expected = scan(&without, root, ENGLISH);
+        for name in ["backup", "Backup", "BACKUP"] {
+            let store = with_set_aside(name);
+            let snapshot = scan(&store, root, ENGLISH);
+            assert_eq!(owners(&snapshot), (vec!["/Azula"], vec![]), "{name}");
+            assert_eq!(
+                snapshot.folders,
+                [
+                    folder("", "Active characters", 1),
+                    folder("Mules", "Mules", 0)
+                ],
+                "{name}"
+            );
+            assert_eq!(snapshot.fingerprint, expected.fingerprint, "{name}");
+            assert_eq!(
+                quick_fingerprint(&store, root, ENGLISH, MiscItems::Hidden),
+                expected.fingerprint,
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn an_archive_folder_named_backup_holding_a_character_save_is_scanned() {
+        let store = FakeStore::new(&["Azula.d2s", "Backup/Lydia.d2s"], &["Backup"]);
+        let snapshot = scan(&store, Path::new(SAVES), ENGLISH);
+        assert_eq!(owners(&snapshot), (vec!["/Azula", "Backup/Lydia"], vec![]));
+        assert_eq!(
+            snapshot.folders,
+            [
+                folder("", "Active characters", 1),
+                folder("Backup", "Backup", 1)
+            ]
+        );
+    }
+
+    #[test]
     fn the_archive_folders_are_sorted_by_code_point() {
         // the order of `str`: a character beyond U+FFFF comes after U+FF5E
         let store = FakeStore::new(&[], &["\u{FF5E}", "\u{1F600}", "\u{E000}"]);
