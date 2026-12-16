@@ -36,16 +36,20 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
 
 ## ItemRecord
 ```ts
-{ id,                         // "<ownerId>#<n>", stable within a single scan
+{ id,                         // "1a2b3c4d" | "<ownerId>#1a2b3c4d" | "<ownerId>#<n>": see below
   item: DescribedItem,
   ownerType: "character" | "stash", ownerId, ownerName, ownerClass?,
   folder, archived,           // folder "" = active (seen by the game)
   location, locationLabel,
   x, y,
-  contentHash }               // fingerprint of the bytes of the item in its file, without its position:
+  contentHash,                // fingerprint of the bytes of the item in its file, without its position:
                               // 16 lower-case hexadecimal digits (FNV-1a 64-bit); the item move checks it
                               // to refuse an item modified since it was listed
+  compact,                    // compact item of the game (no game identifier: runes, gems, potions, scrolls,
+                              // quest items, gold, ear…): it moves only inside its own save (RG-DEP-19)
+  duplicateId }               // its game identifier is held by several items of the saves of the scan
 ```
+- `id`: the game identifier of the item in 8 lower-case hexadecimal digits (`1a2b3c4d`), the same wherever the item lies; `<ownerId>#<8 hex digits>` when several saves hold this identifier (duplicated item); `<ownerId>#<n>`, `n` its order number in the file (recomputed after each write), for a compact item (no game identifier) and for each copy of an identifier its own save holds twice (Backlog task TASK-49). A duplicate is counted over every top-level item of every readable save of the scan (active and archive folders; mercenary, corpses, golem, belt and materials tab included; socketed items are part of their item).
 Values of `location`:
 - **character**: `equipped`, `inventory`, `belt`, `cube`, `stash` (personal stash), `cursor`, `mercenary`, `corpse`, `golem`, `other` (unknown storage page, damaged save);
 - **shared stash**: `stash-tab-<n>`, `stash-runes`, `stash-gems`, `stash-materials`.
@@ -346,6 +350,7 @@ BufferView      { entries: BufferedItem[], removed: RemovedBufferItem[], unverif
 BufferedItem    { reference,                      // key of the reference (<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>)
                   name,                           // in the item language when it was added
                   itemId,                         // where the item lies now, as in ItemRecord
+                  duplicateId,                    // as ItemRecord.duplicateId, from the last scan
                   item: DescribedItem,            // the item as read at this read of the buffer, described as ItemRecord.item (items language,
                                                   // at the level of its owner: the character's, 99 for a shared stash), for its image and card
                   ownerId, folder, location, locationLabel, x, y,  // where the item lies now, as in ItemRecord
