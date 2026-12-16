@@ -1179,6 +1179,7 @@ describe('fiche du personnage', () => {
       variantSkillLevel: 15,
       variantSkillLevelWithItems: 15,
       variantSkillLevelSources: [{ kind: 'base', name: null, pieces: null, itemId: null, value: 15 }],
+      auras: [],
       dead: false,
       level: 72,
       experience: 150,
@@ -1343,6 +1344,29 @@ describe('fiche du personnage', () => {
       ])
       expect(column(w, 'mercenary', 'Statistics').text()).not.toContain('points')
       expect(tabPanel(w).find('.group-title').exists()).toBe(false)
+    })
+
+    it('Mercenaire : les auras de ses objets sous la rangée de sa poupée et de ses stats ; un objet cliqué y est choisi', async () => {
+      const auras = [
+        {
+          skill: 'Meditation',
+          name: 'Meditation',
+          level: 17,
+          sources: [{ kind: 'item' as const, name: 'Insight', pieces: null, itemId: 'Insight', value: 17 }],
+        },
+      ]
+      answer({ mercenaryStats: MERC, mercenary: { ...INFO, auras }, items: [...ITEMS, MERC_ITEM] })
+      const w = await sheet(WITH_MERC, {}, 'Mercenary')
+      const merc = wearer(w, 'mercenary')
+      const panel = merc.findComponent({ name: 'MercenaryAuras' })
+      expect(panel.props('auras')).toEqual(auras)
+      // dans le bloc du mercenaire, juste après la rangée poupée + statistiques
+      expect(merc.get('.wearer-body').element.nextElementSibling).toBe(panel.element)
+      expect(panel.get('.panel-title').text()).toBe('Auras')
+      await panel.get('button.link').trigger('click')
+      expect(currentTab(w)).toBe('Mercenary')
+      expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
+      expect(layoutPart(w, 'mercenary').props('selectedId')).toBe('Insight')
     })
 
     it('montre l’onglet du mercenaire dès qu’il a une poupée, des objets, des statistiques ou un nom', async () => {

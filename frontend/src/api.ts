@@ -444,6 +444,21 @@ export interface CharacterExperience {
   nextLevelExperience: number | null
 }
 
+/**
+ * aura donnée par les objets du mercenaire (« Aura de Conviction de niveau 12 quand l'objet est équipé »
+ * d'Infinity…) ; une même aura donnée par plusieurs objets additionne leurs niveaux
+ */
+export interface MercenaryAura {
+  /** identifiant indépendant de la langue (colonne `skill` de skills.txt), pour son icône */
+  skill: string
+  /** nom de l'aura, dans la langue des objets */
+  name: string
+  /** somme des niveaux donnés par les objets */
+  level: number
+  /** une ligne `item` par objet qui la donne (nom, `itemId`, niveau), dont la somme donne `level` */
+  sources: SourceLine[]
+}
+
 /** identité et expérience du mercenaire, textes dans la langue de l'interface */
 export interface MercenaryInfo {
   name: string
@@ -469,6 +484,8 @@ export interface MercenaryInfo {
    * `variantSkillLevelWithItems` ; [] sans compétence de variante
    */
   variantSkillLevelSources: SourceLine[]
+  /** auras données par les objets portés (pas celle de la variante), triées par identifiant ; [] sans aucune */
+  auras: MercenaryAura[]
   dead: boolean
   level: number
   experience: number

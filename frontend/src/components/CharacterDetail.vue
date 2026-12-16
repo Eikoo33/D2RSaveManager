@@ -36,6 +36,7 @@ import BufferToggle from './BufferToggle.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
+import MercenaryAuras from './MercenaryAuras.vue'
 import QuestDetails from './QuestDetails.vue'
 import QuestsPanel from './QuestsPanel.vue'
 import SkillDetails from './SkillDetails.vue'
@@ -274,6 +275,11 @@ const wearer = computed<Wearer | undefined>(() => {
   }
 })
 
+/** objet du mercenaire cliqué dans le panneau de ses auras : choisi sur sa poupée, sa fiche à droite */
+function selectItem(itemId: string) {
+  selected.value = items.value.find((r) => r.id === itemId)!
+}
+
 /** vrai si un objet de cette liste est choisi : toutes ses cases restent alors visibles */
 const checking = computed(() => items.value.some((r) => isPicked(r.id)))
 
@@ -500,7 +506,8 @@ async function restore() {
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
           <QuestsPanel :quests="quests" :selected-id="selectedQuest" @select="selectedQuest = $event" />
         </div>
-        <!-- Mercenaire : sa carte, sa poupée (aucune pour une mule) puis ses statistiques -->
+        <!-- Mercenaire : sa carte, sa poupée (aucune pour une mule) puis ses statistiques, et dessous les auras de ses
+             objets -->
         <div v-else class="tab-panel" role="tabpanel">
           <section class="wearer mercenary">
             <MercenaryCard v-if="mercenary" :mercenary="mercenary" />
@@ -529,6 +536,8 @@ async function restore() {
                 </div>
               </div>
             </div>
+            <!-- auras de ses objets, sur toute la largeur sous la rangée poupée + statistiques -->
+            <MercenaryAuras v-if="mercenary" class="merc-auras-row" :auras="mercenary.auras" @pick="selectItem" />
           </section>
         </div>
       </div>
@@ -823,6 +832,10 @@ h2 {
    les colonnes « Base » / « Avec objets » et des difficultés restent près de leurs libellés dans un bloc empilé */
 .mercenary .wearer-body > .stats-columns {
   max-width: 460px;
+}
+/* auras des objets du mercenaire : séparées de la rangée poupée + statistiques comme deux rangées de statistiques */
+.merc-auras-row {
+  margin-top: 12px;
 }
 /* niveau et barre d'expérience du personnage, en tête de son onglet : à la largeur et dans la police de la carte du
    mercenaire */

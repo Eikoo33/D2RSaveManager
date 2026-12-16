@@ -514,6 +514,7 @@ const messages = {
   'stats.source.penalty': 'Difficulty penalty',
   'stats.source.cap': 'Cap',
   'stats.source.total': 'Total',
+  'mercenary.auras': 'Auras',
   'mercenary.kindLine': '{kind} · Act {act} · {difficulty}',
   'experience.level': 'Level {n}',
   'experience.bar': 'Experience towards the next level',

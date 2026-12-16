@@ -16,6 +16,7 @@ const MERC: MercenaryInfo = {
   variantSkillLevel: 20,
   variantSkillLevelWithItems: 20,
   variantSkillLevelSources: [{ kind: 'base', name: null, pieces: null, itemId: null, value: 20 }],
+  auras: [],
   dead: false,
   level: 94,
   experience: 1_250_000,
