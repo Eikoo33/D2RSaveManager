@@ -39,9 +39,9 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 | 1 | F1 | api.ts: types and functions | done |
 | 1 | F2 | Backups tab: sub-tabs Restore / Settings (`BackupSettings.vue`) | done |
 | 1 | F3 | `CharacterCard.vue` extracted from `CharactersView` | done |
-| 2 | B2 | daily copy skips `<saves>/backup` (git: to decide) | to do |
-| 2 | B5 | restore use case `backup/restore.rs` | to do |
-| 2 | F4 | `CharacterDetail` read-only backup mode | to do |
+| 2 | B2 | daily copy skips `<saves>/backup` (git: to decide) | in progress |
+| 2 | B5 | restore use case `backup/restore.rs` | in progress |
+| 2 | F4 | `CharacterDetail` read-only backup mode | in progress |
 | 3 | B6 | inbound port, facade wiring | to do |
 | 3 | F5 | `BackupRestore.vue` | to do |
 | 4 | B7 | HTTP routes, openapi, goldens | to do |
