@@ -768,6 +768,19 @@ describe('recherche', () => {
       expect(result(w, 'Cap')!.find('.duplicate-mark').exists()).toBe(false)
     })
 
+    it("marque aussi d'un « ⧉ » le bandeau d'exemplaires regroupés dont au moins un a l'identifiant en double", async () => {
+      const spirit = (id: string, duplicateId = false) => rec(id, { name: 'Spirit' }, { duplicateId })
+      const shako = (id: string) => rec(id, { name: 'Shako' })
+      items.mockResolvedValue(page([[spirit('s1'), spirit('s2', true)], [shako('h1'), shako('h2')]]))
+      const w = await view()
+      const banners = w.findAll('.group-row')
+      const mark = banners[0].get('.item-name .duplicate-mark')
+      expect(mark.attributes('title')).toBe(
+        'Duplicated identifier: another item has the same game identifier (duplicated item).',
+      )
+      expect(banners[1].find('.duplicate-mark').exists()).toBe(false)
+    })
+
     it("n'en met pas sur le bandeau d'exemplaires regroupés, mais sur chaque exemplaire déplié", async () => {
       items.mockResolvedValue(page([[rec('s1', { name: 'Spirit' }), rec('s2', { name: 'Spirit' })]]))
       const w = await view()
