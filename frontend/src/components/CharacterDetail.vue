@@ -878,26 +878,26 @@ h2 {
 }
 /* onglet Mercenaire : ses deux rangées de statistiques et les auras de ses objets dessous, dans un bloc à la largeur
    de la plus large rangée : les auras vont du bord gauche de la poupée au bord droit des statistiques, jamais au-delà.
-   Sur un onglet assez large, c'est la largeur max-content du bloc : la seconde rangée, résistances (440 px) + écart
-   (16 px) + autres (340 px), soit 796 px */
+   Largeurs explicites par palier de l'onglet (une largeur fit-content compterait les résistances, flex: 0 1 440px, à
+   leur largeur de contenu, et le bloc trop étroit ferait passer les autres sous les résistances) : par défaut, la
+   seconde rangée, résistances (440 px) + écart (16 px) + autres (340 px), soit 796 px, ou l'onglet s'il est plus
+   étroit */
 .mercenary {
   container: merc-wearer / inline-size;
 }
 .merc-body {
-  width: fit-content;
-  max-width: 100%;
+  width: min(100%, 796px);
 }
-/* plus étroit, la seconde rangée passe à la ligne (résistances, puis autres dessous) mais le bloc prendrait toute la
-   largeur de l'onglet (une ligne passée à la ligne ne réduit pas la largeur de son conteneur) : il est borné à la
-   première rangée, la poupée à sa largeur idéale (six colonnes de cases de 34 px et son cadre, 230 px) + écart
-   (16 px) + statistiques (340 px), soit 586 px ; sans poupée (mule), aux résistances (440 px), plus larges que les
+/* plus étroit, la seconde rangée passe à la ligne (résistances, puis autres dessous) : le bloc est borné à la première
+   rangée, la poupée à sa largeur idéale (six colonnes de cases de 34 px et son cadre, 230 px) + écart (16 px) +
+   statistiques (340 px), soit 586 px ; sans poupée (mule), aux résistances (440 px), plus larges que les
    statistiques */
 @container merc-wearer (width < 796px) {
   .merc-body {
-    max-width: min(100%, 586px);
+    width: min(100%, 586px);
   }
   .merc-body:not(:has(.wearer-doll)) {
-    max-width: min(100%, 440px);
+    width: min(100%, 440px);
   }
 }
 /* plus étroit encore, la première rangée passe à la ligne elle aussi (poupée, puis statistiques dessous) : la plus
@@ -906,7 +906,7 @@ h2 {
    l'emporter sur elle à spécificité égale */
 @container merc-wearer (width < 586px) {
   .merc-body {
-    max-width: min(100%, 440px);
+    width: min(100%, 440px);
   }
 }
 /* auras des objets du mercenaire : séparées de la rangée poupée + statistiques comme deux rangées de statistiques */
