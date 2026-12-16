@@ -1,5 +1,6 @@
 //! Ports to the save files: reading (folder listing, kind, date and size of an entry, content
-//! of a file) and writing (move of an entry, creation and deletion of a folder); the file
+//! of a file) and writing (move of an entry, creation and deletion of a folder, copy of a
+//! file to a new one); the file
 //! system adapter lives in `d2r-infra`.
 
 use std::path::{Path, PathBuf};
@@ -87,6 +88,11 @@ pub trait SaveWriter: SaveStore {
 
     /// Deletes the folder `folder`; refused if it is not empty.
     fn delete_folder(&self, folder: &Path) -> Result<(), SaveStoreError>;
+
+    /// Copies the whole file `from` to `to`, keeping its modification date; refused if `to`
+    /// already exists, and then nothing is changed. The copy is written to `<to>.tmp`, then
+    /// renamed, and that temporary file is removed after a failure.
+    fn copy_new_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError>;
 }
 
 /// Rewrite of the content of the save files, which, unlike [`SaveWriter`], replaces files:

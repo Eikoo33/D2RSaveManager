@@ -63,6 +63,27 @@ impl SaveWriter for FsSaveStore {
     fn delete_folder(&self, folder: &Path) -> Result<(), SaveStoreError> {
         fs::remove_dir(folder).map_err(|error| unwritable(folder, &error))
     }
+
+    /// `fs::copy` keeps the modification date on Windows (`CopyFileEx`), and the rename keeps
+    /// it too. The target is checked just before the rename, which would replace it (on a disk
+    /// that ignores case, a name differing only by case is refused too); after any failure
+    /// the temporary file is removed, its own failure (no temporary file) ignored.
+    fn copy_new_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
+        let mut temporary = to.as_os_str().to_owned();
+        temporary.push(".tmp");
+        let temporary = PathBuf::from(temporary);
+        fs::copy(from, &temporary)
+            .and_then(|_| {
+                if fs::symlink_metadata(to).is_ok() {
+                    return Err(io::ErrorKind::AlreadyExists.into());
+                }
+                fs::rename(&temporary, to)
+            })
+            .map_err(|error| {
+                let _ = fs::remove_file(&temporary);
+                unwritable(to, &error)
+            })
+    }
 }
 
 impl SaveRewriter for FsSaveStore {
@@ -355,6 +376,56 @@ mod tests {
         FsSaveStore.delete_folder(&empty).expect("deleted");
         assert_eq!(names(dir.path()), ["Full"]);
         assert_eq!(names(&full), ["Azula.d2s"]);
+    }
+
+    #[test]
+    fn a_file_is_copied_whole_to_a_new_file_with_its_date() {
+        let dir = TempDir::new().expect("temporary folder");
+        let from = dir.path().join("Azula.d2s");
+        write(&from, b"\x55\xAA\x55\xAA", 1_767_225_600_123);
+        fs::create_dir(dir.path().join("Saves")).expect("folder");
+        let to = dir.path().join("Saves/Azula.d2s");
+        FsSaveStore.copy_new_file(&from, &to).expect("copied");
+        assert_eq!(fs::read(&to).expect("read"), b"\x55\xAA\x55\xAA");
+        assert_eq!(
+            FsSaveStore.metadata(&to).expect("metadata").modified,
+            Timestamp::from_millis(1_767_225_600_123)
+        );
+        assert_eq!(names(&dir.path().join("Saves")), ["Azula.d2s"]);
+        assert_eq!(fs::read(&from).expect("read"), b"\x55\xAA\x55\xAA");
+    }
+
+    #[test]
+    fn a_copy_onto_an_existing_entry_is_refused_and_leaves_no_temporary_file() {
+        let dir = TempDir::new().expect("temporary folder");
+        let from = dir.path().join("Azula.d2s");
+        write(&from, b"new", 0);
+        fs::create_dir(dir.path().join("Saves")).expect("folder");
+        let to = dir.path().join("Saves/Azula.d2s");
+        write(&to, b"old", 0);
+        let same_in_another_case = dir.path().join("Saves/AZULA.D2S");
+        for target in [&to, &same_in_another_case] {
+            let already_there = io::Result::<()>::Err(io::ErrorKind::AlreadyExists.into());
+            assert_eq!(
+                FsSaveStore.copy_new_file(&from, target),
+                Err(unwritable(target, already_there))
+            );
+        }
+        assert_eq!(names(&dir.path().join("Saves")), ["Azula.d2s"]);
+        assert_eq!(fs::read(&to).expect("read"), b"old");
+    }
+
+    #[test]
+    fn an_absent_file_cannot_be_copied_to_a_new_file_and_nothing_is_created() {
+        let dir = TempDir::new().expect("temporary folder");
+        let from = dir.path().join("Absent.d2s");
+        let to = dir.path().join("Azula.d2s");
+        let temporary = dir.path().join("Azula.d2s.tmp");
+        assert_eq!(
+            FsSaveStore.copy_new_file(&from, &to),
+            Err(unwritable(&to, fs::copy(&from, &temporary)))
+        );
+        assert_eq!(names(dir.path()), Vec::<String>::new());
     }
 
     /// Makes `file` read-only, or writable again.
