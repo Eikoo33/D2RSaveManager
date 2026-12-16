@@ -37,7 +37,7 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 | 1 | B4 | port `copy_new_file` (FakeDisk, FsSaveStore) | done (merged 9276cae) |
 | 1 | B9 | golden replay with a copies folder (`<BACKUP_DIR>`) | in progress |
 | 1 | F1 | api.ts: types and functions | in progress |
-| 1 | F2 | Backups tab: sub-tabs Restore / Settings (`BackupSettings.vue`) | in progress |
+| 1 | F2 | Backups tab: sub-tabs Restore / Settings (`BackupSettings.vue`) | done |
 | 1 | F3 | `CharacterCard.vue` extracted from `CharactersView` | in progress |
 | 2 | B2 | daily copy skips `<saves>/backup` (git: to decide) | to do |
 | 2 | B5 | restore use case `backup/restore.rs` | to do |
