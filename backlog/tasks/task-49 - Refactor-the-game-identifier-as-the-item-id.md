@@ -5,12 +5,23 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T20:12:37Z'
-updated_date: '2026-12-16T20:14:20Z'
+updated_date: '2026-12-16T20:38:30Z'
 labels:
   - backend
   - frontend
 milestone: m-4
 dependencies: []
+references:
+  - item-key
+modified_files:
+  - backend/crates/d2r-app/src/item_move/item_key.rs
+  - backend/crates/d2r-app/src/item_move.rs
+  - frontend/src/api.ts
+  - frontend/src/components/ItemsView.test.ts
+  - frontend/src/components/ItemMoveDialog.test.ts
+  - frontend/src/components/MoveView.test.ts
+  - frontend/src/components/OwnerPanel.test.ts
+  - .groma/systems/d2rsavemanager/containers/backend/components/item-key.md
 type: refactor
 ordinal: 57000
 ---
@@ -52,3 +63,11 @@ F1 (front) api.ts types: compact, duplicateId
 F2 (front) no buffer button on a compact item; red outline outside its file while dragging; duplicated identifier mark
 Then documentation (functional-specification RG-DEP, business-rules, api, openapi, golden), user guide if visible
 <!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+R1 done (runner green, GATES OK): ItemKey in d2r-app item_move/item_key.rs, pub like its neighbour item_id (pub(crate) would fail dead_code until R2); parse and Display of the three forms; a rank never has 8 digits, so /Lydia#00000012 reads as a duplicate.
+F1 done (runner green, 1261 tests, 100%): ItemRecord.compact and duplicateId in api.ts (hiddenItems inherit them); BufferedItem unchanged for now.
+Decision (user, 2026-12-16): the duplicated identifier mark is also shown on the tile of the buffer panel, so BufferedItem gets duplicateId served by the backend (R2/R3, F2).
+<!-- SECTION:NOTES:END -->
