@@ -36,6 +36,7 @@ import BufferToggle from './BufferToggle.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
+import MercenaryAuras from './MercenaryAuras.vue'
 import QuestDetails from './QuestDetails.vue'
 import QuestsPanel from './QuestsPanel.vue'
 import SkillDetails from './SkillDetails.vue'
@@ -163,9 +164,15 @@ const selectedQuest = ref<string | null>(null)
  * aucune), par sa clé (`skillKey`) ; oubliée en quittant l'onglet, comme la quête choisie
  */
 const selectedSkill = ref<string | null>(null)
+/**
+ * aura des objets du mercenaire choisie dans son onglet, détaillée dans la colonne de droite à la place de la fiche de
+ * l'objet, par son identifiant (`MercenaryAura.skill`) ; oubliée en quittant l'onglet, comme la compétence choisie
+ */
+const selectedAura = ref<string | null>(null)
 watch(shownTab, () => {
   selectedQuest.value = null
   selectedSkill.value = null
+  selectedAura.value = null
 })
 /**
  * compétence choisie cherchée dans la fiche lue (une relecture la suit) avec son arbre, nul pour une compétence ou une
@@ -179,6 +186,9 @@ const chosenSkill = computed(() => {
   const skill = skills.value.itemSkills.find((s) => skillKey(s) === selectedSkill.value)
   return skill ? { skill, tree: null } : null
 })
+
+/** aura choisie cherchée dans la fiche lue (une relecture la suit) ; aucune si elle ou le mercenaire n'y est plus */
+const chosenAura = computed(() => mercenary.value?.auras.find((a) => a.skill === selectedAura.value))
 
 // groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
@@ -273,6 +283,21 @@ const wearer = computed<Wearer | undefined>(() => {
     classId: props.character.classId,
   }
 })
+
+/** aura choisie dans le panneau des auras du mercenaire (nulle : retour) : l'objet choisi ne l'est plus */
+function chooseAura(skill: string | null) {
+  selectedAura.value = skill
+  selected.value = null
+}
+
+/** objet choisi sur la poupée du mercenaire : sa fiche à droite, à la place de l'aura choisie */
+function selectMercenaryItem(r: ItemRecord) {
+  selected.value = r
+  selectedAura.value = null
+}
+
+/** objet du mercenaire cliqué dans le panneau de ses auras ou dans le détail d'une aura : choisi sur sa poupée */
+const selectItem = (itemId: string) => selectMercenaryItem(items.value.find((r) => r.id === itemId)!)
 
 /** vrai si un objet de cette liste est choisi : toutes ses cases restent alors visibles */
 const checking = computed(() => items.value.some((r) => isPicked(r.id)))
@@ -500,41 +525,54 @@ async function restore() {
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
           <QuestsPanel :quests="quests" :selected-id="selectedQuest" @select="selectedQuest = $event" />
         </div>
-        <!-- Mercenaire : sa carte, sa poupée (aucune pour une mule) puis ses statistiques -->
+        <!-- Mercenaire : sa carte, sa poupée (aucune pour une mule) puis ses statistiques, et dessous les auras de ses
+             objets -->
         <div v-else class="tab-panel" role="tabpanel">
           <section class="wearer mercenary">
             <MercenaryCard v-if="mercenary" :mercenary="mercenary" />
-            <div class="wearer-body">
-              <CharacterLayout
-                v-if="!mule"
-                class="wearer-doll"
-                part="mercenary"
-                :name="character.name"
-                :items="items"
-                :has-mercenary="character.hasMercenary"
-                :selected-id="selected?.id"
-                :mercenary-unusable="mercenaryStats?.unusableItems"
-                @select="selected = $event"
-              />
-              <div v-if="mercenaryStats" class="stats-columns">
-                <div class="stats-column panel">
-                  <h4 class="panel-title">{{ t('stats.main') }}</h4>
-                  <StatsPanel
-                    :base="mercenaryStats.base"
-                    :equipped="mercenaryStats.equipped"
-                    :sources="mercenaryStats.equippedSources"
-                    :defense="mercenaryStats.defense"
-                    :damage="mercenaryStats.damage"
-                  />
+            <div class="merc-body">
+              <div class="wearer-body">
+                <CharacterLayout
+                  v-if="!mule"
+                  class="wearer-doll"
+                  part="mercenary"
+                  :name="character.name"
+                  :items="items"
+                  :has-mercenary="character.hasMercenary"
+                  :selected-id="selected?.id"
+                  :mercenary-unusable="mercenaryStats?.unusableItems"
+                  @select="selectMercenaryItem"
+                />
+                <div v-if="mercenaryStats" class="stats-columns">
+                  <div class="stats-column panel">
+                    <h4 class="panel-title">{{ t('stats.main') }}</h4>
+                    <StatsPanel
+                      :base="mercenaryStats.base"
+                      :equipped="mercenaryStats.equipped"
+                      :sources="mercenaryStats.equippedSources"
+                      :defense="mercenaryStats.defense"
+                      :damage="mercenaryStats.damage"
+                    />
+                  </div>
                 </div>
               </div>
+              <!-- auras de ses objets sous la rangée poupée + statistiques, à sa largeur -->
+              <MercenaryAuras
+                v-if="mercenary"
+                class="merc-auras-row"
+                :auras="mercenary.auras"
+                :selected-id="selectedAura"
+                @pick="selectItem"
+                @select="chooseAura"
+              />
             </div>
           </section>
         </div>
       </div>
       <div class="preview-column">
         <!-- sur l'onglet des quêtes, leur résumé ou la quête choisie ; sur celui des compétences, la compétence
-             choisie ou leur résumé, jamais la fiche d'un objet ; ailleurs, la fiche de l'objet choisi -->
+             choisie ou leur résumé, jamais la fiche d'un objet ; sur celui du mercenaire, l'aura choisie ; ailleurs,
+             la fiche de l'objet choisi -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
@@ -556,6 +594,12 @@ async function restore() {
             :weapon-set="weaponSet"
             :class-id="character.classId"
             @pick="showItem"
+          />
+          <SkillDetails
+            v-else-if="shownTab === 'mercenary' && chosenAura"
+            :skill="chosenAura"
+            @back="selectedAura = null"
+            @pick="selectItem"
           />
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />
@@ -822,7 +866,31 @@ h2 {
 /* statistiques du mercenaire (une colonne, trois tableaux empilés) : au plus deux sous-colonnes de large, pour que
    les colonnes « Base » / « Avec objets » et des difficultés restent près de leurs libellés dans un bloc empilé */
 .mercenary .wearer-body > .stats-columns {
+  width: 460px;
   max-width: 460px;
+}
+/* rangée poupée + statistiques du mercenaire et ses auras dessous, dans un bloc à la largeur de la rangée : les auras
+   vont du bord gauche de la poupée au bord droit des statistiques, jamais au-delà. Sa largeur max-content est celle
+   de la rangée, la poupée à sa largeur idéale et les statistiques à 460 px (width ci-dessus, qui ne compte que pour
+   cette largeur : la flex-basis de 230 px reste celle de la rangée) ; plus étroit, il prend la largeur de l'onglet,
+   que la rangée remplit (statistiques étirées jusqu'à son bord droit) */
+.mercenary {
+  container: merc-wearer / inline-size;
+}
+.merc-body {
+  width: fit-content;
+  max-width: 100%;
+}
+/* statistiques passées sous la poupée (onglet plus étroit que la poupée du mercenaire, six colonnes de cases de 34 px
+   et son cadre, plus l'écart et les 230 px minimaux des statistiques) : le bloc n'est pas plus large qu'elles */
+@container merc-wearer (width < 476px) {
+  .merc-body {
+    max-width: min(100%, 460px);
+  }
+}
+/* auras des objets du mercenaire : séparées de la rangée poupée + statistiques comme deux rangées de statistiques */
+.merc-auras-row {
+  margin-top: 12px;
 }
 /* niveau et barre d'expérience du personnage, en tête de son onglet : à la largeur et dans la police de la carte du
    mercenaire */

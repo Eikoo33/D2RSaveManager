@@ -1,8 +1,9 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { ItemSkillLine, SkillCell, SkillTree, SourceLine, Status } from '../api'
+import type { ItemSkillLine, MercenaryAura, SkillCell, SkillTree, SourceLine, Status } from '../api'
 import { store } from '../store'
 import fireBall from '../assets/skills/fireball.png'
+import holyFreeze from '../assets/skills/holyfreeze.png'
 import SkillDetails from './SkillDetails.vue'
 
 type W = VueWrapper<InstanceType<typeof SkillDetails>>
@@ -223,5 +224,64 @@ describe('détail d’une compétence', () => {
     expect(w.get('.composition h5').text()).toBe('Level composition, weapon set I')
     expect(w.get('.composition').text()).toContain('Garde-robe de Tal Rasha (3 pièces)')
     expect(details(TELEPORT, null).get('.origin').text()).toBe('Given by items')
+  })
+})
+
+describe('détail d’une aura des objets du mercenaire', () => {
+  /** Holy Freeze 12 + 3 : deux objets du mercenaire, leurs niveaux additionnés */
+  const HOLY_FREEZE: MercenaryAura = {
+    skill: 'Holy Freeze',
+    name: 'Holy Freeze',
+    element: 'cold',
+    level: 15,
+    sources: [
+      { ...item('Doom', 12), itemId: 'doom' },
+      { ...item('Shield', 3), itemId: 'shield' },
+    ],
+  }
+  const aura = (a: MercenaryAura = HOLY_FREEZE): W => mount(SkillDetails, { props: { skill: a } })
+
+  it('montre son icône, son nom et « aura donnée par un objet »', () => {
+    const w = aura()
+    expect(w.get('img.skill-icon').attributes()).toMatchObject({ src: holyFreeze, alt: 'Holy Freeze' })
+    expect(w.get('h4').text()).toBe('Holy Freeze')
+    expect(w.get('.origin').text()).toBe('Aura given by an item')
+  })
+
+  it('son type puis son seul niveau, sans jeu d’armes ni ligne d’arbre', () => {
+    expect(rows(aura())).toEqual([
+      ['Type', 'Cold'],
+      ['Level', '15'],
+    ])
+    expect(aura().find('tr.shown').exists()).toBe(false)
+    expect(rows(aura({ ...HOLY_FREEZE, element: null }))).toEqual([['Level', '15']])
+  })
+
+  it('la composition de son niveau, noms d’objets cliquables', async () => {
+    const w = aura()
+    expect(w.get('.composition h5').text()).toBe('Level composition')
+    expect(w.get('.composition').getComponent({ name: 'StatSources' }).props()).toMatchObject({
+      lines: HOLY_FREEZE.sources,
+      total: 15,
+    })
+    await w.findAll('.composition button.link')[1].trigger('click')
+    expect(w.emitted('pick')).toEqual([['shield']])
+  })
+
+  it('« Fermer » émet back', async () => {
+    const w = aura()
+    await w.get('button.close').trigger('click')
+    expect(w.emitted('back')).toEqual([[]])
+  })
+
+  it('en français, le nom du jeu dans la langue des objets', () => {
+    store.status = { language: 'fr', itemLanguage: 'en' } as Status
+    const w = aura()
+    expect(w.get('.origin').text()).toBe('Aura donnée par un objet')
+    expect(rows(w)).toEqual([
+      ['Type', 'Cold'],
+      ['Niveau', '15'],
+    ])
+    expect(w.get('.composition h5').text()).toBe('Composition du niveau')
   })
 })

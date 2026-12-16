@@ -180,8 +180,8 @@ MercenaryDefense { base, withItems, sources: SourceLine[] }
                   // line at 0 left out, adding up to withItems (rules:
                   // business-rules.md, "Defense of the mercenary"; d2r-core statistics::defense)
 MercenaryInfo   { name, kind, act, difficulty, variant, variantSkill, variantSkillLevel,
-                  variantSkillLevelWithItems, variantSkillLevelSources: SourceLine[], dead, level, experience,
-                  levelExperience, nextLevelExperience }
+                  variantSkillLevelWithItems, variantSkillLevelSources: SourceLine[], auras: MercenaryAura[],
+                  dead, level, experience, levelExperience, nextLevelExperience }
                   // name, kind, variant in the interface language; name "?" for a name number outside its list;
                   // variant "" when the row has no Skill2; variantSkill: the same skill, language-independent
                   // (its skill column of skills.txt, e.g. "Holy Freeze", "Fire Arrow", "Stun"), "" without Skill2; act 1–5; difficulty 1–3 (hired in Normal, Nightmare, Hell);
@@ -192,6 +192,16 @@ MercenaryInfo   { name, kind, act, difficulty, variant, variantSkill, variantSki
                   // then item / ownSetBonus / setBonus lines, a line at 0 left out), adding up to it; 0, 0 and []
                   // without Skill2 (rules: business-rules.md, "Mercenary identity"; d2r-core
                   // statistics::mercenary_variant_skill_level)
+                  // auras: the auras the items it wears give when equipped (item_aura), the items whose
+                  // requirements it does not meet left out, sorted by skill id (*Id of skills.txt), [] without any;
+                  // its own aura (variant) is not one of them (d2r-core statistics::skills::mercenary_item_auras)
+MercenaryAura   { skill, name, element: SkillElement, level, sources: SourceLine[] }
+                  // skill: language-independent identifier (skill column of skills.txt, e.g. "Concentration"),
+                  // for the icon, "" if unknown; name: in the item language, "?" if unknown; element: its damage
+                  // element (EType of skills.txt, as ItemSkillLine.element: Holy Freeze "cold", Concentration
+                  // null), null without one or for an unknown skill; level: the levels of
+                  // the items that give it, added up; sources: one item line per item (name, itemId, value),
+                  // adding up to level
                   // level: from its experience (hireling.txt), for the requirements of its items; base: the values of
                   // its type at its level; equipped: with the items it wears (no weapon swap); equippedSources: its
                   // detail by source

@@ -83,6 +83,8 @@ pub fn element_skills_name(strings: &StringTable, language: Language) -> String 
 pub struct SkillDef {
     /// Identifier (`*Id`).
     pub id: i32,
+    /// Language-independent name (`skill`).
+    pub skill: String,
     /// Key of the name: `str name` of its description in `skilldesc.txt`, else its name
     /// (`skill`).
     pub name_key: String,
@@ -292,6 +294,7 @@ fn parse_skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
         };
         let skill = SkillDef {
             id,
+            skill: name.to_owned(),
             name_key: name_key.to_owned(),
             class_id,
             level_req,
@@ -441,6 +444,7 @@ mod tests {
             tables.skill(54),
             Some(&SkillDef {
                 id: 54,
+                skill: "Teleport".to_owned(),
                 name_key: "skillname54".to_owned(),
                 class_id: 1,
                 level_req: 18,
@@ -547,6 +551,7 @@ mod tests {
             tables.skill(7),
             Some(&SkillDef {
                 id: 7,
+                skill: "Second".to_owned(),
                 name_key: "skillnameB".to_owned(),
                 class_id: 1,
                 level_req: 0,
