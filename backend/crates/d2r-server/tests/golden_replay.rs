@@ -24,6 +24,12 @@ const SAVED_AT_MILLIS: u64 = 1_767_225_600_000;
 /// Archive folder of the copy, which holds a second copy of [`ARCHIVED`].
 const ARCHIVE: &str = "Archive";
 const ARCHIVED: &str = "Lydia.d2s";
+/// Dated folder of the copies folder, a backup of the saves of 2026-01-01.
+const COPY_DAY: &str = "20260101";
+/// The saves of [`COPY_DAY`], relative to it: two active characters and an archived one.
+const COPIED: [&str; 3] = ["Lydia.d2s", "Eikar.d2s", "Archive/Lydia.d2s"];
+/// A folder of the copies folder whose name is not a date, holding a save: not a backup.
+const NOT_A_DAY: &str = "notes";
 
 /// Rewrites the golden files instead of comparing them when it is `1`.
 const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
@@ -53,10 +59,36 @@ fn copy_saves(dir: &Path) {
         fs::copy(&source, dir.join(source.file_name().unwrap())).unwrap();
     }
     fs::copy(dir.join(ARCHIVED), dir.join(ARCHIVE).join(ARCHIVED)).unwrap();
+    for folder in [dir.to_path_buf(), dir.join(ARCHIVE)] {
+        date_files(&folder);
+    }
+}
+
+/// The copies folder `dir`: the saves of [`COPIED`] in [`COPY_DAY`], a save in [`NOT_A_DAY`],
+/// all dated [`SAVED_AT_MILLIS`].
+fn copy_backups(dir: &Path) {
+    let day = dir.join(COPY_DAY);
+    fs::create_dir_all(day.join(ARCHIVE)).unwrap();
+    fs::create_dir_all(dir.join(NOT_A_DAY)).unwrap();
+    for copied in COPIED {
+        let name = Path::new(copied).file_name().unwrap();
+        fs::copy(testdata("saves").join(name), day.join(copied)).unwrap();
+    }
+    fs::copy(
+        testdata("saves").join(ARCHIVED),
+        dir.join(NOT_A_DAY).join(ARCHIVED),
+    )
+    .unwrap();
+    for folder in [day.clone(), day.join(ARCHIVE), dir.join(NOT_A_DAY)] {
+        date_files(&folder);
+    }
+}
+
+/// The files of `folder` dated [`SAVED_AT_MILLIS`].
+fn date_files(folder: &Path) {
     let saved_at = SystemTime::UNIX_EPOCH + Duration::from_millis(SAVED_AT_MILLIS);
-    for file in [dir.to_path_buf(), dir.join(ARCHIVE)]
-        .iter()
-        .flat_map(|folder| fs::read_dir(folder).unwrap())
+    for file in fs::read_dir(folder)
+        .unwrap()
         .map(|entry| entry.unwrap().path())
         .filter(|path| path.is_file())
     {
@@ -70,8 +102,9 @@ fn copy_saves(dir: &Path) {
 }
 
 /// The configuration of the golden files: everything in `dir`, interface and items in
-/// `language`, scans and copies disabled, the other settings at their defaults.
-fn config(dir: &Path, saves: &Path, language: &str) -> Config {
+/// `language`, scans and automatic copies disabled (their folder is `copies`), the other
+/// settings at their defaults.
+fn config(dir: &Path, saves: &Path, copies: &Path, language: &str) -> Config {
     let args: Vec<String> = [
         format!(
             "--d2r.settings-file={}",
@@ -85,7 +118,7 @@ fn config(dir: &Path, saves: &Path, language: &str) -> Config {
         "--d2r.backup.enabled=false".to_owned(),
         "--d2r.backup.git=false".to_owned(),
         "--d2r.mule-regex=^(Mule|Toto)".to_owned(),
-        "--d2r.backup.dir=".to_owned(),
+        format!("--d2r.backup.dir={}", copies.display()),
         "--d2r.backup.on-startup=true".to_owned(),
         "--d2r.backup.game-interval-minutes=30".to_owned(),
         "--d2r.backup.daily-time=22:00".to_owned(),
@@ -102,8 +135,10 @@ async fn replay_language(language: &str) {
     let dir = TempDir::new().unwrap();
     let saves = dir.path().join("saves");
     copy_saves(&saves);
+    let copies = dir.path().join("copies");
+    copy_backups(&copies);
     let services = Arc::new(services(
-        &config(dir.path(), &saves, language),
+        &config(dir.path(), &saves, &copies, language),
         Arc::new(StoppedGame),
     ));
     // the startup scan and the startup copy (none: the copies are disabled)
@@ -116,6 +151,7 @@ async fn replay_language(language: &str) {
     let contract = Contract::parse(&fs::read_to_string(testdata("openapi.yaml")).unwrap()).unwrap();
     let golden_dir = testdata("golden/api").join(language);
     let saves_dir = saves.display().to_string();
+    let backup_dir = copies.display().to_string();
 
     let failures = replay(
         app,
@@ -123,6 +159,7 @@ async fn replay_language(language: &str) {
             golden_dir: &golden_dir,
             requests: &API_REQUESTS,
             saves_dir: &saves_dir,
+            backup_dir: Some(&backup_dir),
             version: env!("CARGO_PKG_VERSION"),
             contract: &contract,
             update: std::env::var_os(UPDATE_VARIABLE).is_some_and(|value| value == "1"),

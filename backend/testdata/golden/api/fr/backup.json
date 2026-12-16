@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": {
       "enabled": false,
-      "dir": "",
+      "dir": "<BACKUP_DIR>",
       "onStartup": true,
       "gameIntervalMinutes": 30,
       "dailyTime": "22:00",
