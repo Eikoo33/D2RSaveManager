@@ -16,7 +16,7 @@ import {
 import { breakdown, characterStats, statValues } from '../statValues.fixture'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
-import { clearPicks, togglePick } from '../selection'
+import { clearPicks, pickCount, togglePick } from '../selection'
 import { CLASS_IMAGE } from '../classIcons'
 import CharacterDetail from './CharacterDetail.vue'
 import FolderBadge from './FolderBadge.vue'
@@ -2008,5 +2008,82 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(mark(w, 'Épée')!.exists()).toBe(true)
       w.unmount()
     })
+  })
+})
+
+describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", () => {
+  const BACKUP_ITEMS = [
+    { ...full('Shako', 'equipped'), id: '/Azula#1' },
+    { ...full('Épée', 'inventory'), id: '/Azula#4' },
+  ] as ItemRecord[]
+
+  beforeEach(() => {
+    localStorage.setItem('d2r.collapsedGroups', '[]')
+    vi.spyOn(api, 'backupCharacter').mockResolvedValue({ ...EMPTY_SHEET, items: BACKUP_ITEMS } as never)
+  })
+  afterEach(() => {
+    clearPicks()
+    localStorage.clear()
+  })
+
+  /** fiche de la copie du 16 décembre 2026, ouverte sur l'onglet Objets */
+  async function backupSheet(character: CharacterInfo = { ...CHARACTER, folder: 'old', archived: true }) {
+    const w = mount(CharacterDetail, {
+      props: { character, folders: [], backupDay: '20261216' },
+      global: { stubs: STUBS },
+    })
+    await flushPromises()
+    await openTab(w, 'Items')
+    return w
+  }
+
+  it('lit la fiche dans la copie de ce jour, jamais celle des sauvegardes', async () => {
+    const w = await backupSheet()
+    expect(api.backupCharacter).toHaveBeenCalledWith('20261216', 'old', 'Azula')
+    expect(api.character).not.toHaveBeenCalled()
+    expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
+  })
+
+  it("n'offre ni restauration, ni déplacement, ni choix pour le déplacement, ni tampon", async () => {
+    const w = await backupSheet()
+    expect(w.find('.actions button').exists()).toBe(false)
+    expect(w.findComponent({ name: 'MoveMenu' }).exists()).toBe(false)
+    expect(w.find('.list input.pick').exists()).toBe(false)
+    expect(w.find('.list .pick').exists()).toBe(false)
+    expect(w.find('.list button.buffer-toggle').exists()).toBe(false)
+    // le filtre reste
+    expect(w.find('.actions input.filter').exists()).toBe(true)
+  })
+
+  it('ignore la sélection et le tampon des sauvegardes, objets du même id compris, sans les toucher', async () => {
+    // objets choisis et mis dans le tampon sur la fiche du personnage des sauvegardes, qui a le même id
+    const live = (id: string) => ({ ...full('Épée', 'inventory'), id, ownerId: '/Azula' }) as ItemRecord
+    togglePick(live('/Azula#4'))
+    togglePick(live('/Azula#9'))
+    moveBuffer.entries = [buffered('/Azula#4', 'Épée')]
+    const w = await backupSheet()
+    expect(w.find('.move-selection').exists()).toBe(false)
+    expect(w.find('.list .row.picked').exists()).toBe(false)
+    expect(w.find('.list').classes()).not.toContain('checking')
+    expect(w.find('.list .buffer-mark').exists()).toBe(false)
+    expect(api.buffer).not.toHaveBeenCalled()
+    // la sélection des sauvegardes reste entière (/Azula#9 n'est pas dans la copie)
+    expect(pickCount()).toBe(2)
+  })
+
+  it("Ctrl+clic montre la fiche de l'objet sans le choisir pour le déplacement", async () => {
+    const w = await backupSheet()
+    await w.findAll('.list .item')[1].trigger('click', { ctrlKey: true })
+    expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Épée' })
+    expect(w.findComponent({ name: 'ItemSize' }).props('item')).toMatchObject({ name: 'Épée' })
+    expect(pickCount()).toBe(0)
+  })
+
+  it('ne montre ni les ensembles ni les exemplaires des uniques, menant aux sauvegardes', async () => {
+    const w = await backupSheet()
+    await w.findAll('.list .item')[0].trigger('click')
+    expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
+    expect(w.findComponent({ name: 'SetPanel' }).exists()).toBe(false)
+    expect(w.findComponent({ name: 'UniquePanel' }).exists()).toBe(false)
   })
 })

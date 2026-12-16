@@ -54,8 +54,19 @@ const props = defineProps<{
   folders: FolderInfo[]
   /** objet à sélectionner (navigation depuis un autre écran) */
   focus?: { itemId: string; seq: number } | null
+  /**
+   * jour d'une copie de sauvegarde (`AAAAMMJJ`) : la fiche est alors celle du personnage dans cette copie, en lecture
+   * seule (aucun déplacement, aucun tampon, aucun lien vers les sauvegardes)
+   */
+  backupDay?: string
 }>()
 const emit = defineEmits<{ close: [] }>()
+
+/**
+ * fiche d'une copie de sauvegarde : rien n'écrit ni ne déplace, et rien ne touche la sélection ni le tampon, dont les
+ * objets sont ceux des sauvegardes (un objet de la copie peut avoir l'id d'un objet du personnage des sauvegardes)
+ */
+const readOnly = !!props.backupDay
 
 const items = ref<ItemRecord[]>([])
 /** sources charmes colorées dans les compositions des onglets (statistiques, compétences), d'après ces objets */
@@ -91,12 +102,16 @@ const highlight = ref<Spot[]>([])
 const filter = ref('')
 
 // bouton et marque du tampon sur chaque ligne
-followBuffer()
+if (!readOnly) followBuffer()
+
+/** fiche du personnage : celle de la copie de sauvegarde, ou celle des sauvegardes */
+const read = (folder: string, name: string) =>
+  readOnly ? api.backupCharacter(props.backupDay!, folder, name) : api.character(folder, name)
 
 async function load() {
   loading.value = true
   try {
-    const res = await api.character(props.character.folder, props.character.name)
+    const res = await read(props.character.folder, props.character.name)
     items.value = res.items
     hiddenCells.value = res.hiddenCells
     hiddenItems.value = res.hiddenItems
@@ -108,7 +123,7 @@ async function load() {
     quests.value = res.quests
     skills.value = res.skills
     selected.value = null
-    prunePicks(props.character.id, [...res.items, ...res.hiddenItems])
+    if (!readOnly) prunePicks(props.character.id, [...res.items, ...res.hiddenItems])
   } catch (e) {
     toastError(e)
   } finally {
@@ -300,11 +315,11 @@ function selectMercenaryItem(r: ItemRecord) {
 const selectItem = (itemId: string) => selectMercenaryItem(items.value.find((r) => r.id === itemId)!)
 
 /** vrai si un objet de cette liste est choisi : toutes ses cases restent alors visibles */
-const checking = computed(() => items.value.some((r) => isPicked(r.id)))
+const checking = computed(() => !readOnly && items.value.some((r) => isPicked(r.id)))
 
 /** Ctrl+clic sur un objet qu'on peut déplacer : le choisit ou le retire, sans l'afficher ; sinon, l'affiche */
 function clickItem(e: MouseEvent, r: ItemRecord) {
-  if (e.ctrlKey && isPickable(r)) togglePick(r)
+  if (!readOnly && e.ctrlKey && isPickable(r)) togglePick(r)
   else selected.value = r
 }
 
@@ -375,17 +390,19 @@ async function restore() {
           </button>
         </div>
         <!-- barre de la sélection d'objets à déplacer : sous les onglets, quel que soit l'onglet -->
-        <MoveSelectionBar />
+        <MoveSelectionBar v-if="!readOnly" />
         <!-- Objets : barre d'actions (restaurer, déplacer, filtre) puis la liste par groupe -->
         <div v-if="shownTab === 'items'" class="tab-panel items" role="tabpanel" @keydown="onKey">
           <div class="actions">
-            <button v-if="character.archived" class="primary" @click="restore">{{ t('detail.restore') }}</button>
-            <MoveMenu
-              :refs="refs"
-              :folders="folders"
-              :label="character.archived ? t('move.to') : t('move.archiveTo')"
-              @moved="emit('close')"
-            />
+            <template v-if="!readOnly">
+              <button v-if="character.archived" class="primary" @click="restore">{{ t('detail.restore') }}</button>
+              <MoveMenu
+                :refs="refs"
+                :folders="folders"
+                :label="character.archived ? t('move.to') : t('move.archiveTo')"
+                @moved="emit('close')"
+              />
+            </template>
             <input v-model="filter" type="search" :placeholder="t('detail.filter')" class="filter" />
           </div>
           <div ref="listEl" class="list scroll" :class="{ checking }">
@@ -406,24 +423,26 @@ async function restore() {
                 v-for="r in isCollapsed(g.key) ? [] : g.items"
                 :key="r.id"
                 class="row hover-check-host"
-                :class="{ picked: isPicked(r.id) }"
+                :class="{ picked: !readOnly && isPicked(r.id) }"
               >
-                <input
-                  v-if="isPickable(r)"
-                  type="checkbox"
-                  class="pick hover-check"
-                  :checked="isPicked(r.id)"
-                  :aria-label="t('pick.toggle')"
-                  :title="t('pick.toggle')"
-                  @click="togglePick(r)"
-                />
-                <span v-else class="pick" />
+                <template v-if="!readOnly">
+                  <input
+                    v-if="isPickable(r)"
+                    type="checkbox"
+                    class="pick hover-check"
+                    :checked="isPicked(r.id)"
+                    :aria-label="t('pick.toggle')"
+                    :title="t('pick.toggle')"
+                    @click="togglePick(r)"
+                  />
+                  <span v-else class="pick" />
+                </template>
                 <button class="item" :class="{ sel: selected?.id === r.id }" @click="clickItem($event, r)">
                   <ItemTypeIcon :item="r.item" small />
                   <span class="item-text">
                     <span :class="qualityClass(r.item.quality, r.item.runeword)"
-                      >{{ r.item.name }}{{ ' ' }}<BufferMark :item-id="r.id"
-                    /></span>
+                      >{{ r.item.name }}<template v-if="!readOnly">{{ ' ' }}<BufferMark :item-id="r.id" /></template
+                    ></span>
                     <span class="faint small">
                       {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}
                       <template v-if="r.location === 'equipped'">
@@ -433,7 +452,7 @@ async function restore() {
                   </span>
                   <ItemBadges class="item-badges" :item="r.item" />
                 </button>
-                <BufferToggle :item="r" />
+                <BufferToggle v-if="!readOnly" :item="r" />
               </div>
             </div>
           </div>
@@ -617,8 +636,11 @@ async function restore() {
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />
             <ItemSize :item="selected.item" />
-            <SetPanel :item="selected.item" :item-id="selected.id" />
-            <UniquePanel :item="selected.item" :item-id="selected.id" />
+            <!-- ensembles et exemplaires des uniques : ceux des sauvegardes, avec leurs liens, pas pour une copie -->
+            <template v-if="!readOnly">
+              <SetPanel :item="selected.item" :item-id="selected.id" />
+              <UniquePanel :item="selected.item" :item-id="selected.id" />
+            </template>
           </template>
           <!-- invitation à choisir un objet -->
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>
