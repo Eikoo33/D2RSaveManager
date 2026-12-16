@@ -38,8 +38,11 @@ beforeEach(() => {
 })
 
 describe('statistiques d’un porteur', () => {
-  it('montre la base et les valeurs avec objets, dans l’ordre de l’écran du jeu', () => {
-    const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, points: { stat: 5, skill: 2 } } })
+  it('montre la base et les valeurs avec objets des statistiques principales, dans l’ordre de l’écran du jeu', () => {
+    const w = mount(StatsPanel, {
+      props: { base: BASE, equipped: EQUIPPED, points: { stat: 5, skill: 2 }, only: 'main' },
+    })
+    expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats'])
     expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'With items'])
     expect(rows(w)).toEqual([
       ['Strength', '30', '45'],
@@ -51,16 +54,11 @@ describe('statistiques d’un porteur', () => {
       ['Stamina', '84', '84'],
       ['Life', '55', '1,234'],
       ['Mana', '10', '10'],
-      ['Faster cast rate', '0%', '20%'],
-      ['Magic find', '0%', '150%'],
-      ['Damage reduced', '0', '7'],
     ])
-    // les résistances entre les statistiques principales et les bonus, comme dans le jeu
-    expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats', 'resistances', 'stats'])
   })
 
   it('distingue une valeur montée ou baissée par les objets', () => {
-    const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED } })
+    const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'main' } })
     expect(row(w, 'Strength').get('td.equipped').classes()).toContain('raised')
     expect(row(w, 'Dexterity').get('td.equipped').classes()).toContain('lowered')
     expect(row(w, 'Vitality').get('td.equipped').classes()).not.toContain('raised')
@@ -68,7 +66,8 @@ describe('statistiques d’un porteur', () => {
   })
 
   it('montre les résistances des trois difficultés, avec objets (base), sans choix de difficulté', () => {
-    const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED } })
+    const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'resistances' } })
+    expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['resistances'])
     expect(w.find('button').exists()).toBe(false)
     expect(w.findAll('table.resistances thead th').map((c) => c.text())).toEqual(['', 'Normal', 'Nightmare', 'Hell'])
     expect(resistances(w)).toEqual([
@@ -80,13 +79,17 @@ describe('statistiques d’un porteur', () => {
   })
 
   it('colore la valeur avec objets d’une résistance : montée, baissée, à son maximum', () => {
-    const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED } })
+    const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'resistances' } })
     // feu à 75 sous son maximum de 80 : monté, pas au maximum
     expect(resistanceClasses(w, 'Fire')).toEqual([['raised'], ['raised'], ['raised']])
     expect(resistanceClasses(w, 'Lightning')).toEqual([[], [], []])
     expect(resistanceClasses(w, 'Poison')).toEqual([['lowered'], ['lowered'], ['lowered']])
     const capped = mount(StatsPanel, {
-      props: { base: BASE, equipped: statValues({ resistances: { ...EQUIPPED.resistances, cold: [75, 75, 75] } }) },
+      props: {
+        base: BASE,
+        equipped: statValues({ resistances: { ...EQUIPPED.resistances, cold: [75, 75, 75] } }),
+        only: 'resistances',
+      },
     })
     expect(resistanceClasses(capped, 'Cold')).toEqual([
       ['raised', 'capped'],
@@ -99,14 +102,8 @@ describe('statistiques d’un porteur', () => {
 
   it('cache les lignes sans valeur : mercenaire sans vitalité, énergie, mana ni endurance, ni points', () => {
     const merc = statValues({ vitality: null, energy: null, mana: null, stamina: null })
-    const w = mount(StatsPanel, { props: { base: merc, equipped: merc } })
+    const w = mount(StatsPanel, { props: { base: merc, equipped: merc, only: 'main' } })
     expect(rows(w).map((r) => r[0])).toEqual(['Strength', 'Dexterity', 'Life'])
-    expect(resistances(w).map((r) => r[0])).toEqual([
-      'Fire resistance',
-      'Cold resistance',
-      'Lightning resistance',
-      'Poison resistance',
-    ])
   })
 
   it('montre toutes les vitesses, découvertes et réductions non nulles, en français', () => {
@@ -123,16 +120,19 @@ describe('statistiques d’un porteur', () => {
       damageReducedPercent: 9,
       magicDamageReduced: 10,
     })
-    const w = mount(StatsPanel, { props: { base: BASE, equipped: all, points: { stat: 0, skill: 0 } } })
-    expect(w.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'Avec objets'])
-    expect(w.findAll('table.resistances thead th').map((c) => c.text())).toEqual(['', 'Normal', 'Cauchemar', 'Enfer'])
-    expect(resistances(w)).toEqual([
+    const part = (only: 'main' | 'resistances' | 'others') =>
+      mount(StatsPanel, { props: { base: BASE, equipped: all, points: { stat: 0, skill: 0 }, only } })
+    const main = part('main')
+    expect(main.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Base', 'Avec objets'])
+    const res = part('resistances')
+    expect(res.findAll('table.resistances thead th').map((c) => c.text())).toEqual(['', 'Normal', 'Cauchemar', 'Enfer'])
+    expect(resistances(res)).toEqual([
       ['Résistance au feu', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
       ['Résistance au froid', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
       ['Résistance à la foudre', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
       ['Résistance au poison', 'max. 75 %', '0 (0)', '-40 (-40)', '-100 (-100)'],
     ])
-    expect(rows(w)).toEqual([
+    expect(rows(main)).toEqual([
       ['Force', '30', '30'],
       ['Dextérité', '20', '20'],
       ['Vitalité', '25', '25'],
@@ -142,44 +142,24 @@ describe('statistiques d’un porteur', () => {
       ['Endurance', '84', '84'],
       ['Vie', '55', '55'],
       ['Mana', '10', '10'],
-      ["Vitesse d'attaque", '0 %', '1 %'],
-      ['Vitesse de sort', '0 %', '2 %'],
-      ['Récupération après un coup', '0 %', '3 %'],
-      ['Marche/course', '0 %', '4 %'],
-      ['Vitesse de blocage', '0 %', '5 %'],
-      ["Découverte d'objets magiques", '0 %', '6 %'],
-      ["Découverte d'or", '0 %', '7 %'],
-      ['Dégâts réduits', '0', '8'],
-      ['Dégâts réduits (%)', '0 %', '9 %'],
-      ['Dégâts magiques réduits', '0', '10'],
+    ])
+    const others = part('others')
+    expect(others.findAll('table.stats thead th').map((c) => c.text())).toEqual(['', 'Avec objets'])
+    expect(rows(others)).toEqual([
+      ["Vitesse d'attaque", '1 %'],
+      ['Vitesse de sort', '2 %'],
+      ['Récupération après un coup', '3 %'],
+      ['Marche/course', '4 %'],
+      ['Vitesse de blocage', '5 %'],
+      ["Découverte d'objets magiques", '6 %'],
+      ["Découverte d'or", '7 %'],
+      ['Dégâts réduits', '8'],
+      ['Dégâts réduits (%)', '9 %'],
+      ['Dégâts magiques réduits', '10'],
     ])
   })
 
-  describe('une seule partie, pour une colonne du bloc des statistiques', () => {
-    it('ne montre que les statistiques principales, avec les points', () => {
-      const w = mount(StatsPanel, {
-        props: { base: BASE, equipped: EQUIPPED, points: { stat: 5, skill: 2 }, only: 'main' },
-      })
-      expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats'])
-      expect(rows(w).map((r) => r[0])).toEqual([
-        'Strength',
-        'Dexterity',
-        'Vitality',
-        'Energy',
-        'Stat points remaining',
-        'Skill points remaining',
-        'Stamina',
-        'Life',
-        'Mana',
-      ])
-    })
-
-    it('ne montre que les résistances', () => {
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'resistances' } })
-      expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['resistances'])
-      expect(resistances(w)[0]).toEqual(['Fire resistance', 'max 80%', '75 (0)', '75 (-40)', '15 (-100)'])
-    })
-
+  describe('autres statistiques', () => {
     it('ne montre que les autres statistiques, sans colonne de base (toujours 0), avec objets en bleu', () => {
       const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, only: 'others' } })
       expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats'])
@@ -214,7 +194,7 @@ describe('statistiques d’un porteur', () => {
 
     it('montre au survol la base, chaque objet et le total, puis disparaît', async () => {
       const sources = breakdown({ strength: [line('base', 30), line('item', 10, 'Shako'), line('item', 5, 'Ring')] })
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources } })
+      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, only: 'main' } })
       expect(w.find('.sources').exists()).toBe(false)
       const cell = row(w, 'Strength').get('td.equipped')
       await cell.trigger('mouseenter')
@@ -240,7 +220,9 @@ describe('statistiques d’un porteur', () => {
     ]
 
     const life = () =>
-      mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources: breakdown({ life: ALL_KINDS }) } })
+      mount(StatsPanel, {
+        props: { base: BASE, equipped: EQUIPPED, sources: breakdown({ life: ALL_KINDS }), only: 'main' },
+      })
 
     it('nomme chaque sorte de ligne et signe les parts ; bonus propre en vert de set, set complet en or du jeu', async () => {
       const w = life()
@@ -309,15 +291,18 @@ describe('statistiques d’un porteur', () => {
         strength: [line('item', 15, 'Shako')],
         resistances: { ...breakdown().resistances, cold: [[line('item', 30, 'Ring')], [], []] },
       })
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, sources, points: { stat: 1, skill: 0 } } })
+      const props = { base: BASE, equipped: EQUIPPED, sources, points: { stat: 1, skill: 0 } }
+      const w = mount(StatsPanel, { props: { ...props, only: 'main' } })
+      const res = mount(StatsPanel, { props: { ...props, only: 'resistances' } })
       expect(row(w, 'Strength').get('td.equipped').classes()).toContain('detailed')
-      expect(row(w, 'Cold').findAll('td').map((c) => c.classes('detailed'))).toEqual([true, false, false])
+      expect(row(res, 'Cold').findAll('td').map((c) => c.classes('detailed'))).toEqual([true, false, false])
       const dexterity = row(w, 'Dexterity').get('td.equipped')
       expect(dexterity.classes()).not.toContain('detailed')
       await dexterity.trigger('mouseenter')
-      await row(w, 'Cold').findAll('td')[1].trigger('mouseenter')
+      await row(res, 'Cold').findAll('td')[1].trigger('mouseenter')
       await row(w, 'Stat points').get('td.equipped').trigger('mouseenter')
       expect(w.find('.sources').exists()).toBe(false)
+      expect(res.find('.sources').exists()).toBe(false)
     })
 
     it('garde le signe pour cent d’une statistique en pour cent', async () => {
@@ -354,14 +339,11 @@ describe('statistiques d’un porteur', () => {
   describe('défense et dégâts du mercenaire', () => {
     const DEFENSE = { base: 120, withItems: 380, sources: [] }
 
-    it('montre la défense, base et avec objets, dans un tableau entre les statistiques et les résistances', () => {
-      const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: [] } })
-      expect(w.findAll('table').map((t) => t.classes().join(' '))).toEqual([
-        'stats',
-        'stats combat',
-        'resistances',
-        'stats',
-      ])
+    it('montre la défense, base et avec objets, dans un tableau sous les statistiques principales', () => {
+      const w = mount(StatsPanel, {
+        props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage: [], only: 'main' },
+      })
+      expect(w.findAll('table').map((t) => t.classes().join(' '))).toEqual(['stats', 'stats combat'])
       expect(w.findAll('table.combat tbody tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))).toEqual([
         ['Defense', '120', '380'],
       ])
@@ -377,7 +359,7 @@ describe('statistiques d’un porteur', () => {
       ]
       const defense = { ...DEFENSE, sources }
       const hover = async () => {
-        const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense, damage: [] } })
+        const w = mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense, damage: [], only: 'main' } })
         expect(w.find('.sources').exists()).toBe(false)
         const cell = w.get('table.combat td.equipped.detailed')
         await cell.trigger('mouseenter')
@@ -442,7 +424,7 @@ describe('statistiques d’un porteur', () => {
     /** ligne des dégâts, sous la défense */
     const damageRow = (w: ReturnType<typeof mount>) => w.get('table.combat tbody tr:nth-child(2)')
     const mountDamage = (damage: DamageLine[]) =>
-      mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage } })
+      mount(StatsPanel, { props: { base: BASE, equipped: EQUIPPED, defense: DEFENSE, damage, only: 'main' } })
     /** lignes de l'infobulle montrée : [libellé, valeurs…] */
     const tip = (w: ReturnType<typeof mount>) =>
       w.findAll('.sources tr').map((tr) => tr.findAll('th, td').map((c) => c.text()))
@@ -638,11 +620,5 @@ describe('statistiques d’un porteur', () => {
         ])
       })
     })
-  })
-
-  it('sans partie choisie, ne montre ni tiret ni tableau vide pour les autres statistiques', () => {
-    const w = mount(StatsPanel, { props: { base: BASE, equipped: BASE } })
-    expect(w.findAll('table').map((t) => t.classes()[0])).toEqual(['stats', 'resistances'])
-    expect(w.find('.none').exists()).toBe(false)
   })
 })
