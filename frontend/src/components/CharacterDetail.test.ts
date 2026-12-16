@@ -1209,15 +1209,17 @@ describe('fiche du personnage', () => {
       wearer(w, who)
         .findAll('.stats-column')
         .map((c) => c.findAll('.panel-title').map((h) => h.text()))
-    /** rangées de l'onglet Personnage, chacune la suite de ses cases : la poupée (« doll ») ou les sous-titres d'une
-     * colonne de statistiques */
-    const rows = (w: W) =>
-      [...wearer(w, 'character').element.children].map((row) =>
-        [...row.querySelectorAll('.wearer-doll, .stats-column')].map((c) =>
-          c.classList.contains('wearer-doll')
-            ? 'doll'
-            : [...c.querySelectorAll('.panel-title')].map((h) => h.textContent).join(' + '),
-        ),
+    /** rangées d'un onglet de porteur (celles du bloc `.merc-body` pour le mercenaire), chacune la suite de ses
+     * cases : la poupée (« doll »), les sous-titres d'une colonne de statistiques, ou le panneau des auras (« auras ») */
+    const rows = (w: W, who: 'character' | 'mercenary' = 'character') =>
+      [...(who === 'character' ? wearer(w, who) : wearer(w, who).get('.merc-body')).element.children].map((row) =>
+        row.classList.contains('merc-auras-row')
+          ? ['auras']
+          : [...row.querySelectorAll('.wearer-doll, .stats-column')].map((c) =>
+              c.classList.contains('wearer-doll')
+                ? 'doll'
+                : [...c.querySelectorAll('.panel-title')].map((h) => h.textContent).join(' + '),
+            ),
       )
     /** partie des statistiques sous un sous-titre : le sous-titre et son tableau */
     const column = (w: W, who: 'character' | 'mercenary', title: string) =>
@@ -1279,7 +1281,7 @@ describe('fiche du personnage', () => {
       expect(tabPanel(w).find('[role="progressbar"]').exists()).toBe(false)
     })
 
-    it('Personnage : chaque colonne de statistiques porte la classe de sa partie (sa largeur fixe), pas celle du mercenaire', async () => {
+    it('Personnage et Mercenaire : chaque colonne de statistiques porte la classe de sa partie', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Character')
       const parts = (who: 'character' | 'mercenary') =>
@@ -1288,7 +1290,7 @@ describe('fiche du personnage', () => {
           .map((c) => c.classes().filter((k) => k !== 'stats-column' && k !== 'panel'))
       expect(parts('character')).toEqual([['stats-main'], ['stats-resistances'], ['stats-others']])
       await openTab(w, 'Mercenary')
-      expect(parts('mercenary')).toEqual([[]])
+      expect(parts('mercenary')).toEqual([['stats-main'], ['stats-resistances'], ['stats-others']])
     })
 
     it('Personnage et Mercenaire : chaque colonne de statistiques est un panneau, titre à l’intérieur', async () => {
@@ -1308,7 +1310,11 @@ describe('fiche du personnage', () => {
         [true, 'panel-title', 'Other'],
       ])
       await openTab(w, 'Mercenary')
-      expect(panels('mercenary')).toEqual([[true, 'panel-title', 'Statistics']])
+      expect(panels('mercenary')).toEqual([
+        [true, 'panel-title', 'Statistics'],
+        [true, 'panel-title', 'Resistances'],
+        [true, 'panel-title', 'Other'],
+      ])
     })
 
     it('le jeu d’armes choisi sur la Vue globale est celui de l’onglet Personnage', async () => {
@@ -1320,7 +1326,7 @@ describe('fiche du personnage', () => {
       expect(strength(w, 'character', 'Statistics')).toEqual(['30', '60'])
     })
 
-    it('Mercenaire : sa carte, son équipement, puis ses statistiques', async () => {
+    it('Mercenaire : sa carte, sa poupée et ses statistiques, puis dessous ses résistances et les autres', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO, items: [...ITEMS, MERC_ITEM] })
       const w = await sheet(WITH_MERC, {}, 'Mercenary')
       expect(tabPanel(w).findAll('.wearer')).toHaveLength(1)
@@ -1329,22 +1335,40 @@ describe('fiche du personnage', () => {
       const card = merc.findComponent({ name: 'MercenaryCard' })
       expect(card.props('mercenary')).toEqual(INFO)
       expect(children.indexOf(card.element)).toBe(0)
-      // la rangée poupée + statistiques dans un bloc à sa largeur, que les auras ne dépassent pas
+      // les deux rangées de statistiques dans un bloc à la largeur de la plus large, que les auras ne dépassent pas
       const body = merc.get('.merc-body')
       expect(children.indexOf(body.element)).toBe(1)
-      expect(body.element.firstElementChild).toBe(merc.get('.wearer-body').element)
+      expect(rows(w, 'mercenary')).toEqual([
+        ['doll', 'Statistics'],
+        ['Resistances', 'Other'],
+      ])
+      expect(body.element.lastElementChild!.classList.contains('stats-row')).toBe(true)
       const doll = layoutPart(w, 'mercenary')
       expect(merc.get('.wearer-body').element.firstElementChild).toBe(doll.element)
       expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
       expect(layoutPart(w, 'equipment')).toBeUndefined()
-      expect(columns(w, 'mercenary')).toEqual([['Statistics']])
+      expect(columns(w, 'mercenary')).toEqual([['Statistics'], ['Resistances'], ['Other']])
       expect(strength(w, 'mercenary', 'Statistics')).toEqual(['100', '130'])
-      // sa défense et ses dégâts entre ses statistiques principales et ses résistances
-      expect(column(w, 'mercenary', 'Statistics').findAll('table').map((t) => t.classes().join(' '))).toEqual([
-        'stats',
-        'stats combat',
-        'resistances',
+      // sa défense et ses dégâts avec ses statistiques principales, seulement là ; chaque panneau montre sa partie
+      const tables = (title: string) =>
+        column(w, 'mercenary', title)
+          .findAll('table')
+          .map((t) => t.classes().join(' '))
+      expect(tables('Statistics')).toEqual(['stats', 'stats combat'])
+      expect(tables('Resistances')).toEqual(['resistances'])
+      expect(tables('Other')).not.toContain('stats combat')
+      const panels = w.findAllComponents({ name: 'StatsPanel' })
+      expect(panels.map((p) => [p.props('only'), p.props('defense'), p.props('damage')])).toEqual([
+        ['main', MERC.defense, MERC.damage],
+        ['resistances', undefined, []],
+        ['others', undefined, []],
       ])
+      for (const p of panels)
+        expect(p.props()).toMatchObject({
+          base: MERC.base,
+          equipped: MERC.equipped,
+          sources: MERC.equippedSources,
+        })
       expect(column(w, 'mercenary', 'Statistics').text()).not.toContain('points')
       expect(tabPanel(w).find('.group-title').exists()).toBe(false)
     })
@@ -1364,8 +1388,9 @@ describe('fiche du personnage', () => {
       const merc = wearer(w, 'mercenary')
       const panel = merc.findComponent({ name: 'MercenaryAuras' })
       expect(panel.props('auras')).toEqual(auras)
-      // juste après la rangée poupée + statistiques, dans le bloc à sa largeur : pas plus large qu'elle
-      expect(merc.get('.wearer-body').element.nextElementSibling).toBe(panel.element)
+      // sous les deux rangées de statistiques, dans le bloc à leur largeur : pas plus large qu'elles
+      expect(rows(w, 'mercenary')).toEqual([['doll', 'Statistics'], ['Resistances', 'Other'], ['auras']])
+      expect(merc.get('.stats-row').element.nextElementSibling).toBe(panel.element)
       expect(panel.element.parentElement).toBe(merc.get('.merc-body').element)
       expect(panel.get('.panel-title').text()).toBe('Auras')
       await panel.get('button.link').trigger('click')
@@ -1494,7 +1519,7 @@ describe('fiche du personnage', () => {
       }
       expect(await merc(WITH_MERC, {})).toEqual({ doll: true, card: false, stats: 0 })
       expect(await merc(CHARACTER, { items: [...ITEMS, MERC_ITEM] })).toEqual({ doll: true, card: false, stats: 0 })
-      expect(await merc(CHARACTER, { mercenaryStats: MERC })).toEqual({ doll: true, card: false, stats: 1 })
+      expect(await merc(CHARACTER, { mercenaryStats: MERC })).toEqual({ doll: true, card: false, stats: 3 })
       expect(await merc(CHARACTER, { mercenary: INFO })).toEqual({ doll: true, card: true, stats: 0 })
     })
 
@@ -1532,7 +1557,7 @@ describe('fiche du personnage', () => {
       await flushPromises()
       expect(sources()).toEqual(Array(3).fill(STATS.equippedSources[1]))
       await openTab(w, 'Mercenary')
-      expect(sources()).toEqual([MERC.equippedSources])
+      expect(sources()).toEqual(Array(3).fill(MERC.equippedSources))
     })
 
     it('donne aux poupées de chaque onglet les objets inutilisables du personnage et du mercenaire', async () => {
@@ -1557,14 +1582,14 @@ describe('fiche du personnage', () => {
       expect(overviewLayout(failed).props('unusable')).toBeUndefined()
     })
 
-    it('donne au mercenaire seul sa défense et ses dégâts', async () => {
+    it('donne au mercenaire seul sa défense et ses dégâts, dans ses statistiques principales', async () => {
       answer({ mercenaryStats: MERC, mercenary: INFO })
       const w = await sheet(WITH_MERC, {}, 'Character')
       const panels = () =>
         w.findAllComponents({ name: 'StatsPanel' }).map((p) => [p.props('defense'), p.props('damage')])
       expect(panels()).toEqual(Array(3).fill([undefined, []]))
       await openTab(w, 'Mercenary')
-      expect(panels()).toEqual([[MERC.defense, MERC.damage]])
+      expect(panels()).toEqual([[MERC.defense, MERC.damage], ...Array(2).fill([undefined, []])])
       expect(wearer(w, 'mercenary').get('table.combat tr:nth-child(2) td').text()).toBe('5–12')
     })
 
@@ -1574,7 +1599,10 @@ describe('fiche du personnage', () => {
       const w = await sheet(WITH_MERC, {}, 'Personnage')
       expect(rows(w)).toEqual([['doll', 'Statistiques'], ['Résistances', 'Autres']])
       await openTab(w, 'Mercenaire')
-      expect(columns(w, 'mercenary')).toEqual([['Statistiques']])
+      expect(rows(w, 'mercenary')).toEqual([
+        ['doll', 'Statistiques'],
+        ['Résistances', 'Autres'],
+      ])
     })
 
     it('pour une mule : ses statistiques et la carte de son mercenaire, sans poupée', async () => {
@@ -1586,6 +1614,7 @@ describe('fiche du personnage', () => {
       await openTab(w, 'Mercenary')
       expect(wearer(w, 'mercenary').findComponent({ name: 'MercenaryCard' }).exists()).toBe(true)
       expect(w.findComponent({ name: 'CharacterLayout' }).exists()).toBe(false)
+      expect(rows(w, 'mercenary')).toEqual([['Statistics'], ['Resistances', 'Other']])
     })
 
     it('n’en montre aucun pendant la lecture', async () => {

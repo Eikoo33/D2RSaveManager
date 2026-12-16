@@ -122,8 +122,8 @@ watch(() => props.character, load, { immediate: true })
 const ORDER = ['equipped', 'mercenary', 'inventory', 'belt', 'cube', 'stash', 'corpse', 'golem', 'cursor', 'other']
 const groupLabel = (k: string) => t(`group.${k}` as Parameters<typeof t>[0])
 
-/** seconde rangée de l'onglet Personnage, sous sa poupée et ses statistiques : les résistances et les autres côte à
- * côte */
+/** seconde rangée des onglets Personnage et Mercenaire, sous la poupée et les statistiques : les résistances et les
+ * autres côte à côte */
 const STAT_ROW = ['resistances', 'others'] as const
 
 /** bloc du mercenaire : le personnage en a un (identité, statistiques, poupée) ou des objets de mercenaire */
@@ -525,8 +525,9 @@ async function restore() {
         <div v-else-if="shownTab === 'quests'" class="tab-panel" role="tabpanel">
           <QuestsPanel :quests="quests" :selected-id="selectedQuest" @select="selectedQuest = $event" />
         </div>
-        <!-- Mercenaire : sa carte, sa poupée (aucune pour une mule) puis ses statistiques, et dessous les auras de ses
-             objets -->
+        <!-- Mercenaire, disposé comme l'onglet Personnage : sa carte, sa poupée (aucune pour une mule) et ses
+             statistiques principales (avec sa défense et ses dégâts), dessous ses résistances et les autres, puis les
+             auras de ses objets -->
         <div v-else class="tab-panel" role="tabpanel">
           <section class="wearer mercenary">
             <MercenaryCard v-if="mercenary" :mercenary="mercenary" />
@@ -544,9 +545,10 @@ async function restore() {
                   @select="selectMercenaryItem"
                 />
                 <div v-if="mercenaryStats" class="stats-columns">
-                  <div class="stats-column panel">
+                  <div class="stats-column panel stats-main">
                     <h4 class="panel-title">{{ t('stats.main') }}</h4>
                     <StatsPanel
+                      only="main"
                       :base="mercenaryStats.base"
                       :equipped="mercenaryStats.equipped"
                       :sources="mercenaryStats.equippedSources"
@@ -556,7 +558,18 @@ async function restore() {
                   </div>
                 </div>
               </div>
-              <!-- auras de ses objets sous la rangée poupée + statistiques, à sa largeur -->
+              <div v-if="mercenaryStats" class="stats-columns stats-row">
+                <div v-for="part in STAT_ROW" :key="part" :class="['stats-column', 'panel', `stats-${part}`]">
+                  <h4 class="panel-title">{{ t(`stats.${part}`) }}</h4>
+                  <StatsPanel
+                    :only="part"
+                    :base="mercenaryStats.base"
+                    :equipped="mercenaryStats.equipped"
+                    :sources="mercenaryStats.equippedSources"
+                  />
+                </div>
+              </div>
+              <!-- auras de ses objets sous les deux rangées de statistiques, à la largeur de la plus large -->
               <MercenaryAuras
                 v-if="mercenary"
                 class="merc-auras-row"
@@ -860,20 +873,13 @@ h2 {
   min-width: 0;
 }
 .wearer-body > .stats-columns {
-  flex: 1 1 230px;
+  flex: 0 1 340px;
   min-width: 0;
 }
-/* statistiques du mercenaire (une colonne, trois tableaux empilés) : au plus deux sous-colonnes de large, pour que
-   les colonnes « Base » / « Avec objets » et des difficultés restent près de leurs libellés dans un bloc empilé */
-.mercenary .wearer-body > .stats-columns {
-  width: 460px;
-  max-width: 460px;
-}
-/* rangée poupée + statistiques du mercenaire et ses auras dessous, dans un bloc à la largeur de la rangée : les auras
-   vont du bord gauche de la poupée au bord droit des statistiques, jamais au-delà. Sa largeur max-content est celle
-   de la rangée, la poupée à sa largeur idéale et les statistiques à 460 px (width ci-dessus, qui ne compte que pour
-   cette largeur : la flex-basis de 230 px reste celle de la rangée) ; plus étroit, il prend la largeur de l'onglet,
-   que la rangée remplit (statistiques étirées jusqu'à son bord droit) */
+/* onglet Mercenaire : ses deux rangées de statistiques et les auras de ses objets dessous, dans un bloc à la largeur
+   de la plus large rangée : les auras vont du bord gauche de la poupée au bord droit des statistiques, jamais au-delà.
+   Sur un onglet assez large, c'est la largeur max-content du bloc : la seconde rangée, résistances (440 px) + écart
+   (16 px) + autres (340 px), soit 796 px */
 .mercenary {
   container: merc-wearer / inline-size;
 }
@@ -881,11 +887,17 @@ h2 {
   width: fit-content;
   max-width: 100%;
 }
-/* statistiques passées sous la poupée (onglet plus étroit que la poupée du mercenaire, six colonnes de cases de 34 px
-   et son cadre, plus l'écart et les 230 px minimaux des statistiques) : le bloc n'est pas plus large qu'elles */
-@container merc-wearer (width < 476px) {
+/* plus étroit, la seconde rangée passe à la ligne (résistances, puis autres dessous) mais le bloc prendrait toute la
+   largeur de l'onglet (une ligne passée à la ligne ne réduit pas la largeur de son conteneur) : il est borné à la
+   première rangée, la poupée à sa largeur idéale (six colonnes de cases de 34 px et son cadre, 230 px) + écart
+   (16 px) + statistiques (340 px), soit 586 px ; sans poupée (mule), aux résistances (440 px), plus larges que les
+   statistiques. Plus étroit encore, la première rangée remplit l'onglet (poupée et statistiques réduites) */
+@container merc-wearer (width < 796px) {
   .merc-body {
-    max-width: min(100%, 460px);
+    max-width: min(100%, 586px);
+  }
+  .merc-body:not(:has(.wearer-doll)) {
+    max-width: min(100%, 440px);
   }
 }
 /* auras des objets du mercenaire : séparées de la rangée poupée + statistiques comme deux rangées de statistiques */
@@ -902,25 +914,16 @@ h2 {
   margin-bottom: 10px;
   font-size: 13px;
 }
-/* colonnes égales côte à côte, passant à la ligne sous 230 px chacune : largeur minimale du tableau des résistances
-   en français (226 px, « -110 (-100) ») */
+/* onglets Personnage et Mercenaire : colonnes de statistiques de largeur fixe, alignées à gauche et sans étirement,
+   pour que les valeurs « Base » / « Avec objets » restent près de leurs libellés sur une fenêtre large ; elles passent
+   à la ligne l'une sous l'autre, et ne rétrécissent que si l'onglet est plus étroit qu'elles (seules sur leur ligne) */
 .stats-columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px 16px;
 }
 .stats-column {
   min-width: 0;
-}
-/* onglet Personnage : colonnes de largeur fixe, alignées à gauche et sans étirement, pour que les valeurs « Base » /
-   « Avec objets » restent près de leurs libellés sur une fenêtre large ; elles passent à la ligne l'une sous l'autre,
-   et ne rétrécissent que si l'onglet est plus étroit qu'elles (seules sur leur ligne) */
-.character .stats-columns {
-  display: flex;
-  flex-wrap: wrap;
-}
-.character .wearer-body > .stats-columns {
-  flex: 0 1 340px;
 }
 .stats-main,
 .stats-others {
@@ -929,8 +932,8 @@ h2 {
 .stats-resistances {
   flex: 0 1 440px;
 }
-/* seconde rangée de l'onglet Personnage (résistances et autres), sur toute sa largeur : séparée de la première comme
-   deux colonnes passées à la ligne (écart vertical de .stats-columns) */
+/* seconde rangée des onglets Personnage et Mercenaire (résistances et autres), sur toute leur largeur : séparée de
+   la première comme deux colonnes passées à la ligne (écart vertical de .stats-columns) */
 .stats-row {
   margin-top: 12px;
 }
