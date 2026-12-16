@@ -12,6 +12,7 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import DuplicateMark from './DuplicateMark.vue'
 import FolderBadge from './FolderBadge.vue'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 
@@ -319,6 +320,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
                   {{ r.item.name }}
                   <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
                   <BufferMark :item-id="r.id" />
+                  <DuplicateMark v-if="r.duplicateId" />
                 </div>
                 <div class="faint small">
                   {{ r.item.baseName !== r.item.name ? r.item.baseName + ' · ' : '' }}{{ r.item.qualityLabel }}

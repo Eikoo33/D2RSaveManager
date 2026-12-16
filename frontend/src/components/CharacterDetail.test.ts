@@ -1957,6 +1957,23 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
     expect((box(w, 'Épée')!.element as HTMLInputElement).checked).toBe(false)
   })
 
+  it("marque d'un « ⧉ » orange, après son nom, l'objet à l'identifiant du jeu en double, et lui seul", async () => {
+    const items = AZULA_ITEMS.map((r) => ({ ...r, duplicateId: r.id === '/Azula#4' }))
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
+    const w = await sheet()
+    expect(row(w, 'Épée')!.find('.item-text .duplicate-mark').exists()).toBe(true)
+    expect(w.findAll('.list .duplicate-mark')).toHaveLength(1)
+  })
+
+  it("n'offre pas le tampon à un objet compact (rune, gemme…), mais garde sa case de choix", async () => {
+    const items = AZULA_ITEMS.map((r) => ({ ...r, compact: r.id === '/Azula#6' }))
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
+    const w = await sheet()
+    expect(row(w, 'Jah')!.find('button.buffer-toggle').exists()).toBe(false)
+    expect(row(w, 'Jah')!.find('input[type="checkbox"]').exists()).toBe(true)
+    expect(row(w, 'Épée')!.find('button.buffer-toggle').exists()).toBe(true)
+  })
+
   describe('tampon, depuis la ligne de chaque objet', () => {
     const toggle = (w: W, name: string) => row(w, name)?.find('button.buffer-toggle')
     const mark = (w: W, name: string) => row(w, name)?.find('.item-text .buffer-mark')

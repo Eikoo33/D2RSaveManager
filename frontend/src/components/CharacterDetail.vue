@@ -33,6 +33,7 @@ import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
 import { followBuffer } from '../moveBuffer'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import DuplicateMark from './DuplicateMark.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
@@ -442,6 +443,7 @@ async function restore() {
                   <span class="item-text">
                     <span :class="qualityClass(r.item.quality, r.item.runeword)"
                       >{{ r.item.name }}<template v-if="!readOnly">{{ ' ' }}<BufferMark :item-id="r.id" /></template
+                      ><template v-if="r.duplicateId">{{ ' ' }}<DuplicateMark /></template
                     ></span>
                     <span class="faint small">
                       {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}

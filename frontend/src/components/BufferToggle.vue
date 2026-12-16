@@ -7,7 +7,8 @@ import { isPickable } from '../selection'
 
 /**
  * Bouton du tampon sur la ligne d'un objet : le met dans le tampon, ou l'en retire s'il y est (cyan). Seulement pour
- * un objet que le tampon accepte (les mêmes emplacements que la case de sélection). Le clic ne sélectionne pas la ligne.
+ * un objet que le tampon accepte : les mêmes emplacements que la case de sélection, et jamais un objet compact (rune,
+ * gemme, potion…), qui ne quitte pas son fichier. Le clic ne sélectionne pas la ligne.
  * Bouton icône encadré (`small`), exception à la règle des boutons icônes `ghost`.
  */
 const props = defineProps<{ item: ItemRecord }>()
@@ -19,7 +20,7 @@ const label = computed(() => (inBuffer.value ? t('buffer.remove') : t('buffer.pu
 
 <template>
   <button
-    v-if="isPickable(item)"
+    v-if="isPickable(item) && !item.compact"
     type="button"
     class="small buffer-toggle"
     :class="{ on: inBuffer }"

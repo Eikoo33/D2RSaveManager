@@ -570,6 +570,8 @@ const messages = {
   'sort.owner': 'Owner',
   'sort.levelReq': 'Required level',
   'items.none': 'No item matches the search.',
+  'badge.duplicateId':
+    'Duplicated identifier: another item has the same game identifier (duplicated item).',
   'badge.ethereal': 'Ethereal',
   'items.sizeLabel': 'Inventory size:',
   'items.sizeValue': '{w} × {h} cells',

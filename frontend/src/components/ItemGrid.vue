@@ -5,8 +5,9 @@ import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { recordIcon } from '../itemTypeIcons'
 import { isPicked } from '../selection'
-import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startRecordDrag } from '../itemDrag'
+import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, outOfFile, startRecordDrag } from '../itemDrag'
 import BufferMark from './BufferMark.vue'
+import DuplicateMark from './DuplicateMark.vue'
 
 /**
  * Grille d'objets telle qu'en jeu (inventaire, coffre personnel, onglet de coffre partagé) : chaque objet occupe sa
@@ -23,6 +24,8 @@ const props = defineProps<{
   highlight?: { x: number; y: number; w: number; h: number }[]
   /** glisser-déposer (onglet Transfert) : tuiles déplaçables, une case de dépôt sous chaque case */
   movable?: boolean
+  /** propriétaire des cases (onglet Transfert) : un objet compact d'un autre propriétaire n'y tiendrait pas */
+  owner?: string
   /** ids des objets arrivants (aperçu de « Déplacer vers… ») : entourés de la couleur du tampon */
   arriving?: string[]
   /** ids des objets inutilisables (conditions non remplies) : fond rouge, comme dans le jeu */
@@ -69,7 +72,8 @@ function dropAt(c: { x: number; y: number }) {
 }
 /**
  * Empreinte de l'objet glissé sur la case survolée : réduite à sa partie dans la grille ; mauvaise (rouge) si
- * l'objet sortirait de la grille ou couvrirait un autre objet ou une case cachée. L'objet glissé quitte ses cases.
+ * l'objet sortirait de la grille ou couvrirait un autre objet ou une case cachée, ou si c'est un objet compact d'un
+ * autre propriétaire. L'objet glissé quitte ses cases.
  */
 const footprint = computed(() => {
   if (itemDrag.zone !== zone) return null
@@ -83,7 +87,7 @@ const footprint = computed(() => {
   const covers = taken.some((t) => t.x < x + width && x < t.x + t.w && t.y < y + height && y < t.y + t.h)
   return {
     style: area(x, y, Math.min(width, props.cols - x), Math.min(height, props.rows - y)),
-    bad: outside || covers,
+    bad: outside || covers || outOfFile(props.owner),
   }
 })
 </script>
@@ -130,6 +134,7 @@ const footprint = computed(() => {
         <path v-for="(d, i) in (recordIcon(r) as { paths: string[] }).paths" :key="i" :d="d" />
       </svg>
       <BufferMark class="corner" :item-id="r.id" />
+      <DuplicateMark v-if="r.duplicateId" class="corner corner-left" />
     </button>
   </div>
 </template>
@@ -214,6 +219,11 @@ const footprint = computed(() => {
   padding: 1px;
   border-radius: 3px;
   background: rgba(8, 7, 6, 0.8);
+}
+/* identifiant du jeu en double : sa marque dans le coin haut gauche */
+.tile .corner-left {
+  right: auto;
+  left: 1px;
 }
 /* objet arrivant (aperçu de « Déplacer vers… ») : entouré de la couleur du tampon */
 .tile.arriving {

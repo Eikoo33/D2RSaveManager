@@ -19,6 +19,7 @@ import { isPicked, prunePicks, togglePick } from '../selection'
 import { followBuffer } from '../moveBuffer'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import DuplicateMark from './DuplicateMark.vue'
 import FolderBadge from './FolderBadge.vue'
 
 const props = defineProps<{
@@ -363,6 +364,7 @@ const groups = computed(() => {
                   {{ r.item.name }}
                   <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
                   <BufferMark :item-id="r.id" />
+                  <DuplicateMark v-if="r.duplicateId" />
                 </span>
                 <span class="faint small">
                   {{ r.item.baseName !== r.item.name ? r.item.baseName : r.item.categoryLabel }}

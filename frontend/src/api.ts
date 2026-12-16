@@ -794,6 +794,8 @@ export interface BufferedItem {
   equipSlots: number[]
   /** empreinte de l'objet, à donner au déplacement */
   contentHash: string
+  /** identifiant du jeu en double, comme `ItemRecord.duplicateId` */
+  duplicateId: boolean
   /** l'objet décrit, comme `ItemRecord.item` */
   item: DescribedItem
 }

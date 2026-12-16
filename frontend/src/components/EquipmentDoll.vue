@@ -5,8 +5,9 @@ import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { recordIcon } from '../itemTypeIcons'
 import { isPicked } from '../selection'
-import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, startRecordDrag } from '../itemDrag'
+import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, outOfFile, startRecordDrag } from '../itemDrag'
 import BufferMark from './BufferMark.vue'
+import DuplicateMark from './DuplicateMark.vue'
 
 /** emplacement de la poupée : position et taille en cases ; numéros du jeu (arme principale, puis secondaire) */
 export interface DollSlot {
@@ -32,6 +33,8 @@ const props = defineProps<{
   selectedId?: string | null
   /** glisser-déposer (onglet Transfert) : objets déplaçables, emplacements où déposer */
   movable?: boolean
+  /** propriétaire des emplacements (onglet Transfert) : un objet compact d'un autre propriétaire n'y tiendrait pas */
+  owner?: string
   /** ids des objets arrivants (aperçu de « Déplacer vers… ») : entourés de la couleur du tampon */
   arriving?: string[]
   /** ids des objets inutilisables (conditions non remplies) : fond rouge, comme dans le jeu */
@@ -76,13 +79,15 @@ function dropAt(slot: DollSlot) {
 }
 /**
  * contour de l'emplacement survolé : rouge s'il est pris par un autre objet que l'objet glissé, ou s'il n'accepte pas
- * l'objet glissé (son numéro, dans le jeu d'armes affiché, absent de ses emplacements d'équipement)
+ * l'objet glissé (son numéro, dans le jeu d'armes affiché, absent de ses emplacements d'équipement), ou si c'est un
+ * objet compact d'un autre propriétaire
  */
 function outline(slot: DollSlot) {
   if (itemDrag.zone !== zone || over.value !== slot.key) return null
   const { id, equipSlots } = itemDrag.item!
   const r = slotItem(slot)
-  return { footprint: true, bad: (r !== undefined && r.id !== id) || !equipSlots.includes(slotLocation(slot)) }
+  const taken = r !== undefined && r.id !== id
+  return { footprint: true, bad: taken || !equipSlots.includes(slotLocation(slot)) || outOfFile(props.owner) }
 }
 
 const gridArea = (s: DollSlot) => ({ gridColumn: `${s.x + 1} / span ${s.w}`, gridRow: `${s.y + 1} / span ${s.h}` })
@@ -131,6 +136,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
           <path v-for="(d, i) in (recordIcon(slotItem(slot)!) as { paths: string[] }).paths" :key="i" :d="d" />
         </svg>
         <BufferMark class="corner" :item-id="slotItem(slot)!.id" />
+        <DuplicateMark v-if="slotItem(slot)!.duplicateId" class="corner corner-left" />
       </button>
     </div>
   </div>
@@ -203,6 +209,11 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
   padding: 1px;
   border-radius: 3px;
   background: rgba(8, 7, 6, 0.8);
+}
+/* identifiant du jeu en double : sa marque dans le coin haut gauche */
+.tile .corner-left {
+  right: auto;
+  left: 1px;
 }
 /* objet arrivant (aperçu de « Déplacer vers… ») : entouré de la couleur du tampon */
 .tile.arriving {

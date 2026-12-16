@@ -719,6 +719,23 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
     expect(bar(w).exists()).toBe(false)
   })
 
+  it("marque d'un « ⧉ » orange, après son nom, l'objet à l'identifiant du jeu en double, et lui seul", async () => {
+    const items = STASH_ITEMS.map((r) => ({ ...r, duplicateId: r.id === '/Shared#2' }))
+    vi.mocked(api.stash).mockResolvedValue(stashOf(items))
+    const w = await sheet()
+    expect(row(w, 'Épée')!.find('.item-text .duplicate-mark').exists()).toBe(true)
+    expect(w.findAll('.list .duplicate-mark')).toHaveLength(1)
+  })
+
+  it("n'offre pas le tampon à un objet compact (rune, gemme…), mais garde sa case de choix", async () => {
+    const items = STASH_ITEMS.map((r) => ({ ...r, compact: r.id === '/Shared#3' }))
+    vi.mocked(api.stash).mockResolvedValue(stashOf(items))
+    const w = await sheet()
+    expect(row(w, 'Lance')!.find('button.buffer-toggle').exists()).toBe(false)
+    expect(row(w, 'Lance')!.find('input[type="checkbox"]').exists()).toBe(true)
+    expect(row(w, 'Shako')!.find('button.buffer-toggle').exists()).toBe(true)
+  })
+
   describe('tampon, depuis la ligne de chaque objet', () => {
     const toggle = (w: W, name: string) => row(w, name)?.find('button.buffer-toggle')
     const mark = (w: W, name: string) => row(w, name)?.find('.item-text .buffer-mark')
