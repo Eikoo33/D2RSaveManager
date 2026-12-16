@@ -35,7 +35,8 @@ The application opens in your browser, at http://127.0.0.1:8080/.
   - on the right, the sheet of the character or of the stash you click.
 - **Items tab:** the search, its facets on the left, the results in the middle, the card of the selected item on the right.
 - **Transfer tab:** the move buffer, and two owners side by side, to drag items from one to the other.
-- **Backups and Scans tabs:** their settings and their history.
+- **Backups tab:** two sub-tabs, **Settings** (the backup settings and history) and **Restore** (browse a dated backup and restore a character from it).
+- **Scans tab:** its settings and its history.
 
 ### New version
 
@@ -141,6 +142,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 **Backups and scans**
 - **Dated backups (`YYYYMMDD`):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied, and nothing is ever deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
 - **Scans:** at startup, every 10 minutes (configurable) and continuously while the game is running. A saved game shows up within 2 to 4 seconds, and the interface reloads by itself.
+- **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in a `backup` folder of the saves folder.
 - **History:** backups and scans each have their own history, viewable in the interface.
 
 **Languages**
@@ -238,13 +240,31 @@ Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day upd
 
 ![The Backups tab](images/user-guide/backups.png)
 
-*The Backups tab: automatic backup, backup folder, when to back up, and the git options.*
+*The Settings sub-tab of the Backups tab: automatic backup, backup folder, when to back up, and the git options.*
 
 The saves folder can be a git repository. This needs [Git for Windows](https://git-scm.com/download/win) installed (`git` on the `PATH`, or the executable named by `D2R_GIT`): the installer does not include it, and the tab says so when git is missing. With the git option, its changes are then committed after each automatic backup, and pushed if the branch tracks a remote branch.
 - **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it. The default message follows the interface language (`D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French); a message you wrote yourself is never changed.
 - **SSH:** git runs with your account, your configuration and your SSH keys. If your key needs a passphrase that no agent provides, the push fails at once instead of waiting; you can then set an **SSH key** without a passphrase in the tab.
 
 Details: [windows-installer.md](../installation/windows-installer.md#commit--push-of-the-saves-git) and [business-rules.md](business-rules.md).
+
+### Restoring a character from a backup
+
+The **Restore** sub-tab of the **Backups** tab lists the dated backups of the backup folder, newest first, with their number of characters. Click a backup to see its characters, grouped by folder (active characters, then the archive folders).
+
+![The characters of a backup](images/user-guide/restore-backup.png)
+
+*The characters of a backup, in the Restore sub-tab.*
+
+Click a character to open its sheet as it was in that backup: every tab and every item can be looked at, but nothing can be moved. **Restore** asks for a confirmation, then puts the character back in the folder where it was in the backup.
+
+![A character restored from a backup](images/user-guide/restore-character.png)
+
+*A character restored: the message says where it went, and where the character it replaced was set aside.*
+
+- **Nothing is lost:** the current character of that name is not deleted. Its files are moved into `backup/YYYYMMDD/<Name>-HHMMSS` in the saves folder (the day and time of the restore). This folder is hidden from the application, and from the backups and the git commits; to go back, move its files back by hand.
+- **Refused:** while the game is running (quit it first, there is no option to force); when several characters have that name (for example one active and one archived); when one of your archive folders is named `backup`, a name the application keeps for itself.
+- **All or nothing:** if a file cannot be written, everything is put back as it was.
 
 ### Scans
 

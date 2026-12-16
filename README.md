@@ -8,6 +8,7 @@ It reads your characters and your shared stashes, and lets you:
 - move items between your characters and shared stashes;
 - put away the characters you no longer play, with no risk to your saves;
 - back up your saves automatically, with an optional push to a git repository;
+- restore a character from a dated backup, the current one being set aside, never deleted;
 - export your whole inventory as CSV, JSON or Excel.
 
 The application runs entirely on your machine, in your browser, and only listens on `127.0.0.1`. **It never modifies the content of a save**, with one exception you trigger yourself, the **item move**: it only changes where an item lies, after a safety copy, never while the game is running.
@@ -50,9 +51,9 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/settings.png"><img src="doc/functional/images/user-guide/settings.png" alt="The Settings window"></a><br><sub>The Settings window</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-backup.png"><img src="doc/functional/images/user-guide/restore-backup.png" alt="The characters of a backup"></a><br><sub>The characters of a backup</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-character.png"><img src="doc/functional/images/user-guide/restore-character.png" alt="A character restored from a backup"></a><br><sub>A character restored from a backup</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/new-version.png"><img src="doc/functional/images/user-guide/new-version.png" alt="The new version banner"></a><br><sub>The new version banner</sub></td>
-    <td width="33%"></td>
-    <td width="33%"></td>
   </tr>
 </table>
 
