@@ -41,8 +41,8 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 | 1 | F3 | `CharacterCard.vue` extracted from `CharactersView` | done |
 | 2 | B2 | daily copy and git skip `<saves>/backup` (RG-COP-06) | done |
 | 2 | B5 | restore use case `backup/restore.rs` | done |
-| 2 | F4 | `CharacterDetail` read-only backup mode | in progress |
-| 3 | B6 | inbound port, facade wiring | to do |
-| 3 | F5 | `BackupRestore.vue` | to do |
+| 2 | F4 | `CharacterDetail` read-only backup mode | done |
+| 3 | B6 | inbound port, facade wiring | in progress |
+| 3 | F5 | `BackupRestore.vue` | in progress |
 | 4 | B7 | HTTP routes, openapi, goldens | to do |
 | 5 | B8 | end-to-end test on a copy | to do |
