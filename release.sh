@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Automates the mechanical steps of a release (doc/development/release.md), from WSL, on `main`.
 # The documentation of the version (README title and history, version-history.md entry, release note
-# doc/versions/release-notes/<tag>.md, roadmap) is written beforehand: the script checks it, it does not write it.
+# doc/versions/release-notes/<tag>.md, Backlog tasks of the milestone X.Y set to Done) is written beforehand: the script
+# checks it, it does not write it. It creates the next Backlog milestone; published milestones stay active, so that
+# `backlog browser` keeps showing them (an archived milestone disappears from it).
 #
 # Usage:
 #   ./release.sh X.Y [options]            the whole release: prepare, checks, publish, then the next beta
@@ -61,6 +63,7 @@ fi
 export PATH
 command -v cargo.exe >/dev/null || die "cargo.exe not found (install rustup under Windows)"
 command -v node >/dev/null || die "Node.js not found"
+command -v backlog >/dev/null || die "backlog not found (the Backlog.md CLI, npm install -g backlog.md)"
 
 cd "$ROOT"
 VERSION_FILES=(backend/Cargo.toml backend/Cargo.lock frontend/package.json frontend/package-lock.json
@@ -103,7 +106,7 @@ check_version_files() {
     known=0
     for f in "${VERSION_FILES[@]}"; do [ "$file" = "$f" ] && { known=1; break; }; done
     [ "$known" = 1 ] || bad+=("$file")
-  done < <(git grep -l -I -F "$v" -- . ':!doc/versions' ':!doc/archive' ':!doc/functional/roadmap/archive' ':!README.md' || true)
+  done < <(git grep -l -I -F "$v" -- . ':!doc/versions' ':!doc/archive' ':!backlog' ':!README.md' || true)
   [ "${#bad[@]}" = 0 ] || die "version $v also found in ${bad[*]}: release.sh does not update it; add it to VERSION_FILES and set_version, and to step 2 of doc/development/release.md"
 }
 
@@ -146,6 +149,31 @@ check_version() {
     || die "backend/Cargo.lock: d2r-server is not at $v"
 }
 
+# The ID (m-N) of the Backlog milestone titled exactly $1, from the file names of backlog/milestones/ (m-N - <title>.md);
+# empty when there is none. `backlog task list -m` matches the closest title, so the ID is looked up first.
+milestone_id() {
+  local f
+  for f in backlog/milestones/m-*" - $1.md"; do
+    [ -e "$f" ] && { basename "$f" | sed 's/ - .*//'; return; }
+  done
+}
+
+# Every task of the milestone of the release is Done; a patch release X.Y.Z may have no milestone.
+check_milestone() {
+  local id left
+  id="$(milestone_id "$TAG")"
+  if [ -z "$id" ]; then
+    [[ "$TAG" == *.*.* ]] && { step "No Backlog milestone $TAG (patch release)"; return; }
+    die "no Backlog milestone \"$TAG\" (backlog milestone list --plain)"
+  fi
+  step "Backlog milestone $TAG ($id): every task Done"
+  left="$(backlog task list -m "$id" --exclude-status Done --count)"
+  if [ "$left" != 0 ]; then
+    backlog task list -m "$id" --exclude-status Done --plain >&2
+    die "$left task(s) of the milestone $TAG are not Done: finish them or move them to the next milestone (backlog task edit TASK-n -m <milestone>)"
+  fi
+}
+
 run_checks() {
   if [ "$CHECKS" = 0 ]; then
     step "Checks skipped (--skip-checks): run them before the commit"
@@ -170,7 +198,7 @@ checks_line() {
 # ---- prepare ----
 prepare() {
   require_main
-  only_changes_in README.md CLAUDE.md llm.md 'doc/*'
+  only_changes_in README.md CLAUDE.md llm.md 'doc/*' 'backlog/*'
   git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "the tag $TAG already exists locally"
   if git ls-remote --exit-code --tags "$REMOTE" "refs/tags/$TAG" >/dev/null 2>&1; then
     die "the tag $TAG already exists on $REMOTE"
@@ -185,6 +213,7 @@ prepare() {
   history="$(sed -n '/^## Version history/,/^## /p' README.md | grep '^### ' || true)"
   [ "$(head -1 <<<"$history")" = "### $TAG" ] || die "README.md: the version history does not start with \"### $TAG\""
   [ "$(wc -l <<<"$history")" -le 3 ] || die "README.md: the version history keeps the last three versions only"
+  check_milestone
 
   set_version "$VERSION"
   step "User guide PDF (version $VERSION on its title page)"
@@ -195,13 +224,14 @@ prepare() {
 publish() {
   require_main
   check_version "$VERSION"
-  only_changes_in README.md CLAUDE.md llm.md 'doc/*' "${VERSION_FILES[@]}" "$PDF"
+  only_changes_in README.md CLAUDE.md llm.md 'doc/*' 'backlog/*' "${VERSION_FILES[@]}" "$PDF"
   [ -s "doc/versions/release-notes/$TAG.md" ] || die "doc/versions/release-notes/$TAG.md is missing or empty"
   git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "the tag $TAG already exists locally"
+  check_milestone
 
   local previous docs
   previous="$(git describe --tags --abbrev=0 2>/dev/null || true)"
-  git add -- "${VERSION_FILES[@]}" "$PDF" README.md CLAUDE.md llm.md doc
+  git add -- "${VERSION_FILES[@]}" "$PDF" README.md CLAUDE.md llm.md doc backlog
   docs="$(git diff --cached --name-only -- README.md CLAUDE.md llm.md doc | { grep -v "^doc/technical/openapi.yaml$" || true; } | paste -sd, - | sed 's/,/, /g')"
   step "Commit \"release: D2R Save Manager v$TAG\""
   git commit -q -F - <<EOF
@@ -261,17 +291,22 @@ beta() {
   only_changes_in
   [ "$(current_version)" = "$VERSION" ] || die "the next beta follows the release $VERSION (current version: $(current_version))"
   set_version "$BETA"
+  if [ -z "$(milestone_id "$BETA_SHORT")" ]; then
+    step "Backlog milestone $BETA_SHORT created"
+    backlog milestone add "$BETA_SHORT" -d "Next release ($BETA on main)." >/dev/null
+  fi
   if [ "$COMMIT" = 0 ]; then
-    step "Version $BETA set, not committed (--no-commit): run the checks, then commit \"update: version $BETA_SHORT-beta\""
+    step "Version $BETA set, not committed (--no-commit): run the checks, then commit \"update: version $BETA_SHORT-beta\" with backlog/"
     return
   fi
   run_checks
-  git add -- "${VERSION_FILES[@]}"
+  git add -- "${VERSION_FILES[@]}" backlog
   step "Commit \"update: version $BETA_SHORT-beta\" (not pushed)"
   git commit -q -F - <<EOF
 update: version $BETA_SHORT-beta
 
 - Version $BETA: backend/Cargo.toml and Cargo.lock, frontend/package.json and package-lock.json, both openapi.yaml
+- Backlog: milestone $BETA_SHORT
 $(checks_line)
 $(trailer)
 EOF

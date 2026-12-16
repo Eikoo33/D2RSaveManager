@@ -56,4 +56,4 @@ The installer rewrites the keys of `settings.json` it sets and keeps the others:
 
 ## Signing and updates
 
-The executables and the installer are not signed (decision of the migration): Windows SmartScreen shows a warning at the first launch. Automatic updates are a long-term idea, with a Tauri desktop client ([roadmap](../functional/roadmap.md#long-term-not-decided)).
+The executables and the installer are not signed (decision of the migration): Windows SmartScreen shows a warning at the first launch. Automatic updates are a long-term idea, with a Tauri desktop client (Backlog task TASK-41).
