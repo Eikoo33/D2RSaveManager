@@ -46,7 +46,8 @@ export function promptDialog(title: string, message: string, value = '', okLabel
   return open({ kind: 'prompt', title, message, okLabel, danger: false, value, placeholder })
 }
 
-function folderLabel(folder: string) {
+/** Nom d'une place des sauvegardes : les personnages actifs, ou un dossier d'archive cité. */
+export function folderLabel(folder: string) {
   return folder === '' ? t('activeCharacters') : t('folder.quoted', { name: folder })
 }
 
