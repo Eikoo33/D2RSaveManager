@@ -13,12 +13,15 @@
   --red: #d9534a;
   /* texte des messages d'erreur : contraste ≥ 5,7:1 sur les panneaux et le fond rouge des bannières */
   --error: #ff6b5e;
-  /* objets du tampon de déplacement : bouton et marque, distincts de l'or (choisi) et du rouge (affiché) */
+  /* objets du tampon de déplacement : bouton et marque, distincts de l'or (choisi) et du bleu (affiché) */
   --buffer: #4fc3d9;
   /* empreinte de l'objet glissé, là où il tiendrait (rouge : --red) */
   --footprint: #f4f1ea;
   /* fond d'un objet inutilisable (conditions non remplies), comme le fond rouge du jeu */
   --unusable-bg: rgba(150, 18, 14, 0.62);
+  /* objet affiché (sa fiche ouverte) : contour bleu, distinct de l'or (choisi), du cyan (tampon, arrivée), du blanc
+     (empreinte) et du rouge (inutilisable) */
+  --selected: #4d8dff;
   --blue: #6a8fd8;
   /* source charme des compositions (statistiques, compétences) : bleu foncé, distinct de --blue (niveau monté par les
      objets) et de --q-magic ; contraste 4,2:1 sur le fond des infobulles, 3,9:1 sur --panel, 3,6:1 sur --panel-2 */
