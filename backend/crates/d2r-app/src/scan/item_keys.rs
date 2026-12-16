@@ -1,7 +1,8 @@
 //! The keys of the items of a scan ([`ItemKey`]): an item whose game identifier no other item
 //! of the scan holds is named by that identifier, a duplicated one by its owner and its
-//! identifier, a compact one (without identifier) by its owner and its number; and the item
-//! each key names, for the routes that take one.
+//! identifier, a compact one (without identifier) by its owner and its number, like an item
+//! whose identifier its own save holds several times; and the item each key names, for the
+//! routes that take one.
 
 use std::collections::{HashMap, HashSet};
 
@@ -13,8 +14,9 @@ use crate::item_move::item_key::ItemKey;
 pub struct ItemKeys {
     /// The game identifiers held by several items of the scan.
     duplicates: HashSet<u32>,
-    /// The item named by each key; a key that names several items (a game identifier held
-    /// twice by the same owner) names none.
+    /// The game identifiers held several times by the same owner, with that owner.
+    held_twice: HashSet<(OwnerId, u32)>,
+    /// The item named by each key.
     items: HashMap<ItemKey, ItemId>,
 }
 
@@ -29,25 +31,30 @@ impl ItemKeys {
             .filter(|identifier| !seen.insert(**identifier))
             .copied()
             .collect();
+        let held_twice = saves
+            .iter()
+            .flat_map(|(owner, identifiers)| {
+                let mut seen = HashSet::new();
+                identifiers
+                    .iter()
+                    .flatten()
+                    .filter(move |identifier| !seen.insert(**identifier))
+                    .map(|identifier| (owner.clone(), *identifier))
+            })
+            .collect();
         let mut keys = ItemKeys {
             duplicates,
+            held_twice,
             items: HashMap::new(),
         };
-        let mut ambiguous = Vec::new();
         for (owner, identifiers) in saves {
             for (number, identifier) in identifiers.iter().enumerate() {
                 let item = ItemId {
                     owner: owner.clone(),
                     number,
                 };
-                let key = keys.key(&item, *identifier);
-                if keys.items.insert(key.clone(), item).is_some() {
-                    ambiguous.push(key);
-                }
+                keys.items.insert(keys.key(&item, *identifier), item);
             }
-        }
-        for key in ambiguous {
-            keys.items.remove(&key);
         }
         keys
     }
@@ -56,6 +63,9 @@ impl ItemKeys {
     pub fn key(&self, item: &ItemId, identifier: Option<u32>) -> ItemKey {
         match identifier {
             None => ItemKey::Compact(item.clone()),
+            Some(identifier) if self.held_twice.contains(&(item.owner.clone(), identifier)) => {
+                ItemKey::Compact(item.clone())
+            }
             Some(identifier) if self.duplicates.contains(&identifier) => ItemKey::Duplicate {
                 owner: item.owner.clone(),
                 identifier,
@@ -64,7 +74,12 @@ impl ItemKeys {
         }
     }
 
-    /// The item named by `key`, none if it names no item of the scan, or several.
+    /// Whether the game identifier `identifier` is held by several items of the scan.
+    pub fn is_duplicate(&self, identifier: Option<u32>) -> bool {
+        identifier.is_some_and(|identifier| self.duplicates.contains(&identifier))
+    }
+
+    /// The item named by `key`, none if it names no item of the scan.
     pub fn item(&self, key: &ItemKey) -> Option<&ItemId> {
         self.items.get(key)
     }
@@ -129,6 +144,18 @@ mod tests {
             keys.key(&item("Lydia", 2), None),
             ItemKey::Compact(item("Lydia", 2))
         );
+        // an identifier held twice by the same owner: each copy by its number
+        assert_eq!(
+            keys.key(&item("Toto", 1), Some(3)),
+            ItemKey::Compact(item("Toto", 1))
+        );
+    }
+
+    #[test]
+    fn an_identifier_held_several_times_is_a_duplicate() {
+        let keys = keys();
+        let duplicates = [None, Some(1), Some(2), Some(3), Some(9)].map(|id| keys.is_duplicate(id));
+        assert_eq!(duplicates, [false, false, true, true, false]);
     }
 
     #[test]
@@ -149,10 +176,17 @@ mod tests {
             keys.item(&ItemKey::Compact(item("Eikar", 0))),
             Some(&item("Eikar", 0))
         );
+        // each copy of an identifier held twice by the same owner, by its number
+        for number in [0, 1] {
+            assert_eq!(
+                keys.item(&ItemKey::Compact(item("Toto", number))),
+                Some(&item("Toto", number))
+            );
+        }
     }
 
     #[test]
-    fn a_key_that_names_no_item_or_several_names_none() {
+    fn a_key_that_names_no_item_names_none() {
         let keys = keys();
         for key in [
             // unknown identifier, owner or number
@@ -167,11 +201,12 @@ mod tests {
                 owner: owner("Lydia"),
                 identifier: 1,
             },
-            // the same identifier twice in one save
+            // the same identifier twice in one save, named by its owner or by itself
             ItemKey::Duplicate {
                 owner: owner("Toto"),
                 identifier: 3,
             },
+            ItemKey::Game(3),
         ] {
             assert_eq!(keys.item(&key), None, "{key}");
         }

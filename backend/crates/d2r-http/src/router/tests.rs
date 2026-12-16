@@ -772,6 +772,7 @@ fn buffer_of(ids: &[&str]) -> BufferListing {
             place: reference(&id.owner.name).place,
             item: ListedItem {
                 key: ItemKey::Compact(id.clone()),
+                duplicate_id: false,
                 id,
                 location: Location::Inventory,
                 x: 0,

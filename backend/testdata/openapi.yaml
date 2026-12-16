@@ -1978,7 +1978,7 @@ components:
       required: [id, item, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel,
                  x, y, contentHash, compact, duplicateId]
       properties:
-        id: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: 'key of the item: its game identifier in 8 lower-case hexadecimal digits; `<ownerId>#<game identifier>` when several items of the scan hold that identifier (duplicateId); `<ownerId>#<n>` (number of the item in its file, stable within a single scan) for a compact item, without game identifier' }
+        id: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: 'key of the item: its game identifier in 8 lower-case hexadecimal digits; `<ownerId>#<game identifier>` when several items of the scan hold that identifier (duplicateId); `<ownerId>#<n>` (number of the item in its file, stable within a single scan) for a compact item, without game identifier, and for each copy of an identifier held several times by its own save (duplicateId, not compact)' }
         item: { $ref: '#/components/schemas/DescribedItem' }
         ownerType: { $ref: '#/components/schemas/OwnerType' }
         ownerId: { $ref: '#/components/schemas/OwnerId' }
@@ -1995,7 +1995,7 @@ components:
           pattern: '^[0-9a-f]{16}$'
           description: 'content hash of the bytes of the item (FNV-1a 64 bits, socketed items included, its mode and position left out), as 16 lower-case hexadecimal digits'
         compact: { type: boolean, description: 'a compact item, without game identifier (rune, gem, potion…): named by its number in its file' }
-        duplicateId: { type: boolean, description: 'its game identifier is held by several items of the scan: named by its owner and its identifier' }
+        duplicateId: { type: boolean, description: 'its game identifier is held by several items of the scan: named by its owner and its identifier, or by its owner and its number when its own save holds that identifier several times' }
     ItemPage:
       type: object
       additionalProperties: false

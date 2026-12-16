@@ -11,7 +11,6 @@ use d2r_core::translations::text;
 use serde::Serialize;
 
 use crate::item_move::buffer::{BufferEntry, BufferListing, RemovalReason, RemovedReference};
-use crate::item_move::item_key::ItemKey;
 use crate::item_move::reference_key::reference_key;
 use crate::models::items::ContentHash;
 
@@ -132,7 +131,7 @@ impl BufferedItem {
             reference: reference_key(&entry.reference),
             name: entry.reference.name.clone(),
             item_id: item.key.to_string(),
-            duplicate_id: matches!(item.key, ItemKey::Duplicate { .. }),
+            duplicate_id: item.duplicate_id,
             item: item.item.clone(),
             owner_id,
             folder: owner.folder.clone(),
@@ -232,6 +231,7 @@ mod tests {
         };
         ListedItem {
             key: ItemKey::Compact(id.clone()),
+            duplicate_id: false,
             id,
             location,
             x: 2,
@@ -263,6 +263,7 @@ mod tests {
                 owner: found.id.owner.clone(),
                 identifier: 7,
             },
+            duplicate_id: true,
             ..found
         };
         let listing = BufferListing {

@@ -185,7 +185,7 @@ impl Owner<'_> {
             y,
             content_hash,
             compact: identifier.is_none(),
-            duplicate_id: matches!(key, ItemKey::Duplicate { .. }),
+            duplicate_id: self.keys.is_duplicate(identifier),
         }
     }
 }
@@ -212,6 +212,7 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{MiscItems, Owner, is_hidden};
+    use crate::item_move::item_id::OwnerId;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::item_keys::ItemKeys;
 
@@ -256,5 +257,62 @@ mod tests {
             ["hp1", "tbk", "isc", "key", "aqv", "bks"]
         );
         assert!(hidden(MiscItems::Listed).is_empty());
+    }
+
+    /// The id, compact and duplicate marks of the records of Lydia's items, whose game
+    /// identifiers are 1, 2 twice, and none; Eikar also holding the identifier 1.
+    fn marks() -> Vec<(String, bool, bool)> {
+        let lydia = OwnerId {
+            folder: String::new(),
+            name: "Lydia".to_owned(),
+        };
+        let eikar = OwnerId {
+            name: "Eikar".to_owned(),
+            ..lydia.clone()
+        };
+        let identifiers = [Some(1), Some(2), Some(2), None];
+        let keys = ItemKeys::of(&[(lydia, identifiers.to_vec()), (eikar, vec![Some(1)])]);
+        let owner = Owner {
+            kind: OwnerKind::Character,
+            id: "/Lydia",
+            name: "Lydia",
+            class_name: None,
+            folder: "",
+            key_name: "Lydia",
+            keys: &keys,
+            ui: Language::En,
+        };
+        let sword = Item {
+            code: "lsd".to_owned(),
+            ..Item::new(0)
+        };
+        let described = ItemDescriber::game().describe_item(&sword, 1, Language::En);
+        identifiers
+            .into_iter()
+            .enumerate()
+            .map(|(number, identifier)| {
+                let record = owner.record(
+                    (number, identifier),
+                    described.clone(),
+                    Location::Inventory,
+                    (0, 0),
+                    ContentHash(0),
+                );
+                (record.id, record.compact, record.duplicate_id)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_identifier_held_twice_by_its_own_save_names_each_copy_by_its_number() {
+        assert_eq!(
+            marks(),
+            [
+                ("/Lydia#00000001".to_owned(), false, true),
+                ("/Lydia#1".to_owned(), false, true),
+                ("/Lydia#2".to_owned(), false, true),
+                ("/Lydia#3".to_owned(), true, false),
+            ]
+        );
     }
 }

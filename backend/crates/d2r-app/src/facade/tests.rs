@@ -909,6 +909,7 @@ fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
                     number: 0,
                 },
                 key: venom_grip(),
+                duplicate_id: false,
                 location: Location::Stash,
                 x: 0,
                 y: 4,

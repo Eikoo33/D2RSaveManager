@@ -122,6 +122,7 @@ fn listing() -> BufferListing {
             item: ListedItem {
                 id: item("", "Lydia", 4),
                 key: ItemKey::Compact(item("", "Lydia", 4)),
+                duplicate_id: false,
                 location: Location::Inventory,
                 x: 2,
                 y: 1,

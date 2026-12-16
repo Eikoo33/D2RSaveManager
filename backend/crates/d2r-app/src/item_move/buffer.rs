@@ -81,6 +81,8 @@ pub struct ListedItem {
     pub id: ItemId,
     /// Its key in the API (`ItemRecord.id`).
     pub key: ItemKey,
+    /// Its game identifier is held by several items of the scan (`ItemRecord.duplicateId`).
+    pub duplicate_id: bool,
     /// Its location.
     pub location: Location,
     /// Its column, or its slot when it is equipped.
@@ -442,6 +444,7 @@ impl ReadSave {
         };
         ListedItem {
             key: keys.key(&id, found.item.identifier),
+            duplicate_id: keys.is_duplicate(found.item.identifier),
             id,
             location,
             x,
@@ -675,6 +678,7 @@ mod tests {
         let id = item_id(id);
         ListedItem {
             key: ItemKeys::default().key(&id, identifier(&id)),
+            duplicate_id: false,
             id,
             location,
             x,
@@ -1124,7 +1128,29 @@ mod tests {
             identifier: identifier.expect("a complete item"),
         };
         assert_eq!(listing.entries[0].item.key, duplicate);
+        assert!(listing.entries[0].item.duplicate_id);
         assert_eq!(listing.item_ids(), [duplicate.to_string()].into());
+    }
+
+    #[test]
+    fn an_item_whose_identifier_its_own_save_holds_twice_is_named_by_its_number() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("")]);
+        let lydia = OwnerId {
+            folder: String::new(),
+            name: "Lydia".to_owned(),
+        };
+        // Venom Grip's identifier held a second time by Lydia
+        let identifier = identifier(&item_id("/Lydia#0"));
+        let keys = ItemKeys::of(&[(lydia, vec![identifier, identifier])]);
+
+        let listing = service(&saves, &buffer).list(Language::En, &keys);
+
+        let item = &listing.entries[0].item;
+        assert_eq!(
+            (item.key.to_string(), item.duplicate_id),
+            ("/Lydia#0".to_owned(), true)
+        );
     }
 
     #[test]
