@@ -1329,7 +1329,10 @@ describe('fiche du personnage', () => {
       const card = merc.findComponent({ name: 'MercenaryCard' })
       expect(card.props('mercenary')).toEqual(INFO)
       expect(children.indexOf(card.element)).toBe(0)
-      expect(children.indexOf(merc.get('.wearer-body').element)).toBe(1)
+      // la rangée poupée + statistiques dans un bloc à sa largeur, que les auras ne dépassent pas
+      const body = merc.get('.merc-body')
+      expect(children.indexOf(body.element)).toBe(1)
+      expect(body.element.firstElementChild).toBe(merc.get('.wearer-body').element)
       const doll = layoutPart(w, 'mercenary')
       expect(merc.get('.wearer-body').element.firstElementChild).toBe(doll.element)
       expect(doll.props()).toMatchObject({ name: 'Azula', items: [...ITEMS, MERC_ITEM], hasMercenary: true })
@@ -1360,8 +1363,9 @@ describe('fiche du personnage', () => {
       const merc = wearer(w, 'mercenary')
       const panel = merc.findComponent({ name: 'MercenaryAuras' })
       expect(panel.props('auras')).toEqual(auras)
-      // dans le bloc du mercenaire, juste après la rangée poupée + statistiques
+      // juste après la rangée poupée + statistiques, dans le bloc à sa largeur : pas plus large qu'elle
       expect(merc.get('.wearer-body').element.nextElementSibling).toBe(panel.element)
+      expect(panel.element.parentElement).toBe(merc.get('.merc-body').element)
       expect(panel.get('.panel-title').text()).toBe('Auras')
       await panel.get('button.link').trigger('click')
       expect(currentTab(w)).toBe('Mercenary')
