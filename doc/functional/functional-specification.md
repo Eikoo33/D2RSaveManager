@@ -34,7 +34,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 |---|---|
 | Saves folder | folder where D2R reads and writes its saves (`Saved Games/Diablo II Resurrected` by default) |
 | Active character | character whose files are at the root of the saves folder: the game sees it |
-| Archive folder | direct, non-hidden subfolder of the saves folder: the game does not see the characters it contains |
+| Archive folder | direct, non-hidden subfolder of the saves folder: the game does not see the characters it contains; a folder named `backup` (any case) is one only when it holds a `.d2s` file at its top level (`RG-ARC-05`) |
 | Mule | character whose name matches the mule pattern; used for storage |
 | Shared stash | `.d2i` file, common to the characters of a mode (softcore / hardcore), in tabs |
 | Materials tab | tab of the modern stash (*Reign of the Warlock*) made of stacks: runes, gems, materials |
@@ -173,7 +173,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **RG-ARC-02** No file is ever overwritten: a name conflict blocks the whole operation.
 - **RG-ARC-03** All checks take place before the first move. If an error occurs during the move, the files already moved go back to their place.
 - **RG-ARC-04** The move is refused if `D2R.exe` is running. The interface then offers to force it.
-- **RG-ARC-05** Folder names are validated to stay compatible with Windows.
+- **RG-ARC-05** Folder names are validated to stay compatible with Windows. The name `backup` (any case) is reserved for the folder of the versions set aside by a restore from a backup: an archive folder cannot be created or renamed so, and a folder `backup` is neither listed nor scanned unless it holds a `.d2s` file at its own top level (then it stays an archive folder of the user).
 
 ### 4.9 Copying the saves (Backups tab)
 
