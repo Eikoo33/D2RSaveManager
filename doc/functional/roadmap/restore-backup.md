@@ -44,5 +44,5 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 | 2 | F4 | `CharacterDetail` read-only backup mode | done |
 | 3 | B6 | inbound port, facade wiring | done |
 | 3 | F5 | `BackupRestore.vue` | in progress |
-| 4 | B7 | HTTP routes, openapi, goldens | in progress |
+| 4 | B7 | HTTP routes, openapi, goldens | done |
 | 5 | B8 | end-to-end test on a copy | to do |
