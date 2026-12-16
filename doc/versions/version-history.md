@@ -57,7 +57,7 @@ All versions of D2R Save Manager, from the most recent to the oldest. Each entry
   - potions, scrolls, tomes, arrows, bolts, the Horadric Cube and the Key are left out;
   - the headers and the sheet names follow the interface language, the items their own language.
 - **API**: new route `GET /api/items/export?format=csv|json|xlsx` (see [api.md](../technical/api.md)).
-- **Refactoring of the Rust backend** (backlog, batches A, B, D to I; no visible change): inbound ports and an application facade in `d2r-app`, scans and backups recorded in their history by a use case instead of a channel, raw item model typed (`Quality`, `QualityData`, `Mode`, `ItemFlags`, `TabKind`, optional fields instead of `-1`), `OwnerKind` and `Location` typed in the DTOs, one tree of item types, errors as standard errors (`thiserror`) and logged with the chain of their sources, `tempfile` in the tests, lints `unreachable_pub` and `clippy::cast_possible_truncation` on the whole workspace. See [refactoring-backlog.md](../technical/refactoring-backlog.md).
+- **Refactoring of the Rust backend** (backlog, batches A, B, D to I; no visible change): inbound ports and an application facade in `d2r-app`, scans and backups recorded in their history by a use case instead of a channel, raw item model typed (`Quality`, `QualityData`, `Mode`, `ItemFlags`, `TabKind`, optional fields instead of `-1`), `OwnerKind` and `Location` typed in the DTOs, one tree of item types, errors as standard errors (`thiserror`) and logged with the chain of their sources, `tempfile` in the tests, lints `unreachable_pub` and `clippy::cast_possible_truncation` on the whole workspace. See the Backlog task TASK-47 and its subtasks.
 - **Release**: the note of the GitHub release is now a file written per version (`doc/versions/release-notes/<tag>.md`); `release.yml` refuses a tag without it.
 - **Working rules**: one branch per feature, merged into `main` when finished; one working file per feature in progress in `doc/functional/roadmap/`, archived once delivered; the CI is no longer awaited after a push.
 - **Tests**: backend 1,390 Rust tests, front end 543 tests.
@@ -75,7 +75,7 @@ All versions of D2R Save Manager, from the most recent to the oldest. Each entry
 
 First release of the **Rust backend**, which replaces the Java / Spring Boot backend (164 commits since 0.17). The Vue interface is the same.
 
-The migration (merged into `main` on 2026-12-10) went through these steps: reference frozen, gates, reading, description, search, writes, HTTP API, parallel running, then the switch-over and the Windows delivery, and step 9 (refactoring, giving the Rust code its own shape). The API kept its contract during the rewrite. The Java backend was removed on 2026-12-10, after the exhaustive comparison gave identical answers; it remains on the `legacy` branch. A Tauri desktop client is a long-term idea of the [roadmap](../functional/roadmap.md#long-term-not-decided).
+The migration (merged into `main` on 2026-12-10) went through these steps: reference frozen, gates, reading, description, search, writes, HTTP API, parallel running, then the switch-over and the Windows delivery, and step 9 (refactoring, giving the Rust code its own shape). The API kept its contract during the rewrite. The Java backend was removed on 2026-12-10, after the exhaustive comparison gave identical answers; it remains on the `legacy` branch. A Tauri desktop client is a long-term idea (Backlog task TASK-41).
 
 - **New backend in Rust.**
   - A single native Windows executable without a runtime.

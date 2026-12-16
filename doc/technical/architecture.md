@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-How the code is organised, what each crate and module is responsible for, and the scan and backup cycles. The refactorings identified but not started are listed in the [refactoring backlog](refactoring-backlog.md).
+How the code is organised, what each crate and module is responsible for, and the scan and backup cycles. The refactorings identified but not started are Backlog tasks labelled `refactoring` (`backlog task list --labels refactoring --plain`).
 
 ## Hexagonal architecture
 
