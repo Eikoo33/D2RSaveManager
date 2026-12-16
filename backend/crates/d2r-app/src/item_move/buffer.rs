@@ -69,6 +69,9 @@ pub enum BufferError {
     /// moved only from the layouts of its owner.
     #[error("a hidden item does not go into the buffer")]
     HiddenItemNotBufferable,
+    /// The item is compact (without game identifier): it moves only inside its own file.
+    #[error("a compact item does not go into the buffer")]
+    CompactItemNotBufferable,
 }
 
 /// Where the item of a reference lies now, as the scan lists it (`ItemRecord`).
@@ -169,8 +172,9 @@ pub struct BufferService<'a> {
 
 impl BufferService<'_> {
     /// Adds the item named `item` by the API, read from its file, named in `language`;
-    /// refused if the move would not take it from where it lies, if the settings hide it, or if the
-    /// buffer already holds it. An unreadable buffer is logged and starts empty.
+    /// refused if the move would not take it from where it lies, if it is compact (without
+    /// game identifier), if the settings hide it, or if the buffer already holds it. An
+    /// unreadable buffer is logged and starts empty.
     pub fn add_item(
         &self,
         item: &ItemId,
@@ -191,6 +195,9 @@ impl BufferService<'_> {
         let numbered = save.numbered();
         let found = numbered.get(item.number).ok_or(BufferError::NoSuchItem)?;
         found.movable().map_err(BufferError::SourceNotAllowed)?;
+        if found.item.identifier.is_none() {
+            return Err(BufferError::CompactItemNotBufferable);
+        }
         if self.misc_items.hides(&found.item.code) {
             return Err(BufferError::HiddenItemNotBufferable);
         }
@@ -914,9 +921,9 @@ mod tests {
         move_item(LYDIA, ListKind::Character, potion, placement).expect("moved")
     }
 
-    /// Lydia's hidden items that the move takes: the potion of her personal stash, her key
+    /// Lydia's hidden items that the move takes, complete (with a game identifier): her key
     /// (item 8), her Tome of Town Portal (item 33) and her quiver, equipped (item 51).
-    const LYDIA_HIDDEN: [&str; 4] = ["/Lydia#21", "/Lydia#8", "/Lydia#33", "/Lydia#51"];
+    const LYDIA_HIDDEN: [&str; 3] = ["/Lydia#8", "/Lydia#33", "/Lydia#51"];
 
     #[test]
     fn a_hidden_item_is_refused_from_the_buffer() {
@@ -934,6 +941,27 @@ mod tests {
     }
 
     #[test]
+    fn a_compact_item_is_refused_from_the_buffer_whatever_the_settings() {
+        // the potion moved to her personal stash, compact: without game identifier
+        let lydia = lydia_with_a_potion_in_the_stash();
+        assert_eq!(
+            read_d2s(&lydia).expect("character").items[21].identifier,
+            None
+        );
+        let saves = store(&[], &[("Lydia.d2s", &lydia)]);
+        let buffer = FakeMoveBufferStore::default();
+        for misc_items in [MiscItems::Hidden, MiscItems::Listed] {
+            assert_eq!(
+                service_with(misc_items, &saves, &buffer)
+                    .add_item(&item_id("/Lydia#21"), Language::En),
+                Err(BufferError::CompactItemNotBufferable),
+                "{misc_items:?}"
+            );
+        }
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
     fn with_the_misc_items_listed_a_hidden_item_goes_into_the_buffer() {
         let lydia = lydia_with_a_potion_in_the_stash();
         let saves = store(&[], &[("Lydia.d2s", &lydia)]);
@@ -942,7 +970,7 @@ mod tests {
         for id in LYDIA_HIDDEN {
             assert!(listed.add_item(&item_id(id), Language::En).is_ok(), "{id}");
         }
-        assert_eq!(buffer.references().map(|added| added.len()), Some(4));
+        assert_eq!(buffer.references().map(|added| added.len()), Some(3));
     }
 
     #[test]

@@ -649,7 +649,8 @@ paths:
         A hidden item (`CharacterDetail.hiddenItems`, `StashDetail.hiddenItems`: a miscellaneous item while
         `showMiscItems` is false) moves like any item to the inventory, the personal stash or the cube of a character;
         a shared stash refuses it, even its own (`HIDDEN_ITEM_TO_SHARED_STASH`). With `showMiscItems` true, every item
-        moves to a shared stash.
+        moves to a shared stash. A compact item (without game identifier: rune, gem, potion…) moves only inside its
+        own save: any other destination is refused (`COMPACT_ITEM_STAYS_IN_FILE`), checked before the hidden items.
       requestBody:
         required: true
         content:
@@ -671,7 +672,8 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
-                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, HIDDEN_ITEM_TO_SHARED_STASH,
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, COMPACT_ITEM_STAYS_IN_FILE,
+                                                 HIDDEN_ITEM_TO_SHARED_STASH,
                                                  UNKNOWN_SIZE, NO_CUBE,
                                                  UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
@@ -750,7 +752,8 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
-                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, HIDDEN_ITEM_TO_SHARED_STASH,
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, COMPACT_ITEM_STAYS_IN_FILE,
+                                                 HIDDEN_ITEM_TO_SHARED_STASH,
                                                  UNKNOWN_SIZE, NO_CUBE,
                                                  UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED,
                                                  ITEM_CHANGED] } }
@@ -804,7 +807,7 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, HIDDEN_ITEM_NOT_BUFFERABLE, SAVE_UNREADABLE] } }
+                  - properties: { code: { enum: [ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, COMPACT_ITEM_NOT_BUFFERABLE, HIDDEN_ITEM_NOT_BUFFERABLE, SAVE_UNREADABLE] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
@@ -982,6 +985,7 @@ components:
         - UNKNOWN_SIZE       # 409: size of the item to move unknown
         - CUBE_LEAVES_CHARACTER # 409: the Horadric Cube would leave its character (it moves only between its inventory and its personal stash)
         - CUBE_INTO_ITSELF   # 409: the Horadric Cube would go into the cube
+        - COMPACT_ITEM_STAYS_IN_FILE # 409: a compact item (without game identifier: rune, gem, potion…) would leave its save (it moves only inside its character or its shared stash)
         - HIDDEN_ITEM_TO_SHARED_STASH # 409: a hidden item (a miscellaneous item while showMiscItems is false) would go to a shared stash (it goes only to the inventory, the personal stash, the cube or the equipment of a character)
         - NO_CUBE            # 409: the destination is the cube of a character without a cube
         - UNIQUE_CHARM_ALREADY_IN_INVENTORY # 409: the inventory of the destination already holds a unique of the same carry1 group (Gheed's Fortune, Annihilus, Hellfire Torch, the renewed sunder charms)
@@ -990,6 +994,7 @@ components:
         - EQUIP_REFUSED      # 409: the slot does not take the item
         - ITEM_CHANGED       # 409: the item changed since it was seen
         - ALREADY_IN_BUFFER  # 409: the item is already in the move buffer
+        - COMPACT_ITEM_NOT_BUFFERABLE # 409: a compact item (without game identifier) does not go into the move buffer
         - HIDDEN_ITEM_NOT_BUFFERABLE # 409: a hidden item (a miscellaneous item while showMiscItems is false) does not go into the move buffer
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written

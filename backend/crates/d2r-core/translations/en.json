@@ -57,6 +57,7 @@
   "error.itemMove.cell.occupied": "The item would cover a taken cell.",
   "error.itemMove.cell.outsideGrid": "From this cell, the item would go beyond the grid.",
   "error.itemMove.changed": "The item changed since it was shown: rescan the saves, then try again.",
+  "error.itemMove.compactItem": "The item cannot be moved out of its character.",
   "error.itemMove.cube.intoItself": "The Horadric Cube cannot be put into itself.",
   "error.itemMove.cube.leavesCharacter": "The Horadric Cube cannot leave its character: only its inventory or its personal stash.",
   "error.itemMove.equip.mercenaryCannotUse": "The mercenary cannot use this item.",

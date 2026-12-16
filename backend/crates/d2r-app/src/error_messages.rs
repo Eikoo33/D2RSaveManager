@@ -53,6 +53,8 @@ pub enum ErrorCode {
     CubeIntoItself,
     /// A hidden item would go to a shared stash.
     HiddenItemToSharedStash,
+    /// A compact item (without game identifier) would leave its save.
+    CompactItemStaysInFile,
     /// The destination is the cube of a character without a cube.
     NoCube,
     /// The inventory of the destination already holds a unique charm of the same `carry1`
@@ -70,6 +72,8 @@ pub enum ErrorCode {
     AlreadyInBuffer,
     /// The item is hidden by the settings, and does not go into the move buffer.
     HiddenItemNotBufferable,
+    /// The item is compact (without game identifier), and does not go into the move buffer.
+    CompactItemNotBufferable,
     /// The move failed before any save was written.
     MoveFailed,
 }

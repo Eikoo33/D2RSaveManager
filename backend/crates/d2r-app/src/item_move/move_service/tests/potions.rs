@@ -1,7 +1,8 @@
 //! Tests of the move of a hidden item (a miscellaneous item while the settings hide them, a
-//! potion for instance): served for the layouts of its owner, it moves between the grids of
+//! tome for instance): served for the layouts of its owner, it moves between the grids of
 //! the characters like any item, but never to a shared stash; once the settings list the
-//! miscellaneous items, it moves to a shared stash like any item.
+//! miscellaneous items, it moves to a shared stash like any item. A potion, a compact item
+//! (without game identifier), moves only inside its own file, whatever the settings.
 
 use std::path::Path;
 
@@ -85,7 +86,7 @@ fn shared_tab_cell(tab: u32, x: u16, y: u16) -> Destination {
 }
 
 #[test]
-fn a_potion_of_a_grid_moves_to_the_grids_of_its_character_and_of_another() {
+fn a_potion_of_a_grid_moves_to_the_grids_of_its_character_only() {
     let saved = eikar_with_a_potion_in_the_stash();
     let potion = item("Eikar", POTION);
     let potion_hash = hash(&saved, POTION);
@@ -93,18 +94,23 @@ fn a_potion_of_a_grid_moves_to_the_grids_of_its_character_and_of_another() {
         preview(
             with_the_potion(),
             &potion,
-            &grid("Lydia", StoragePage::Stash, Some((5, 5)))
-        ),
-        Ok(stored(potion_hash, StoragePage::Stash, 5, 5))
-    );
-    assert_eq!(
-        preview(
-            with_the_potion(),
-            &potion,
-            &grid("Lydia", StoragePage::Cube, None)
+            &grid("Eikar", StoragePage::Cube, None)
         ),
         Ok(stored(potion_hash, StoragePage::Cube, 0, 0))
     );
+    for misc_items in [MiscItems::Hidden, MiscItems::Listed] {
+        for destination in [
+            grid("Lydia", StoragePage::Stash, Some((5, 5))),
+            grid("Lydia", StoragePage::Cube, None),
+            shared_tab(4),
+        ] {
+            assert_eq!(
+                preview_with(misc_items, with_the_potion(), &potion, &destination),
+                Err(ItemMoveError::CompactItemStaysInFile),
+                "{destination:?}"
+            );
+        }
+    }
     assert!(matches!(
         preview(
             with_the_potion(),
@@ -192,16 +198,10 @@ fn stash_tome() -> ItemId {
 
 #[test]
 fn a_hidden_item_does_not_go_to_a_shared_stash() {
-    for (store, hidden) in [
-        (with_the_potion(), item("Eikar", POTION)),
-        (store(&[]), item("Eikar", TOME)),
-    ] {
-        assert_eq!(
-            preview(store, &hidden, &shared_tab(4)),
-            Err(ItemMoveError::HiddenItemToSharedStash),
-            "{hidden:?}"
-        );
-    }
+    assert_eq!(
+        preview(store(&[]), &item("Eikar", TOME), &shared_tab(4)),
+        Err(ItemMoveError::HiddenItemToSharedStash)
+    );
 }
 
 #[test]
@@ -235,24 +235,10 @@ fn with_the_misc_items_listed_a_hidden_item_goes_to_a_shared_stash() {
         ),
         Ok(stored(content_hash(&stash[tome]), StoragePage::Stash, 0, 2))
     );
-    assert_eq!(
-        preview_with(
-            MiscItems::Listed,
-            with_the_potion(),
-            &item("Eikar", POTION),
-            &shared_tab(4)
-        ),
-        Ok(stored(
-            hash(&eikar_with_a_potion_in_the_stash(), POTION),
-            StoragePage::Stash,
-            0,
-            0
-        ))
-    );
 }
 
 #[test]
-fn a_refused_move_of_a_hidden_item_to_a_shared_stash_writes_nothing() {
+fn a_refused_move_of_a_compact_item_out_of_its_file_writes_nothing() {
     let saved = eikar_with_a_potion_in_the_stash();
     let changed = [("Eikar.d2s", Ok(saved.clone()))];
     let executed = execute(
@@ -261,7 +247,7 @@ fn a_refused_move_of_a_hidden_item_to_a_shared_stash_writes_nothing() {
         hash(&saved, POTION),
         &shared_tab(4),
     );
-    assert_eq!(executed.result, Err(ItemMoveError::HiddenItemToSharedStash));
+    assert_eq!(executed.result, Err(ItemMoveError::CompactItemStaysInFile));
     assert_files(&executed.files, &untouched(&changed));
     assert_eq!(executed.invalidations, 0);
 }
@@ -294,7 +280,7 @@ fn series_to_the_stash(misc_items: MiscItems, numbers: &[usize]) -> SeriesPrevie
 #[test]
 fn a_hidden_item_of_a_series_to_a_shared_stash_is_refused_and_the_others_are_previewed() {
     let previews = series_to_the_stash(MiscItems::Hidden, &[POTION, TOME, 0]);
-    assert_eq!(previews[0], Err(ItemMoveError::HiddenItemToSharedStash));
+    assert_eq!(previews[0], Err(ItemMoveError::CompactItemStaysInFile));
     assert_eq!(previews[1], Err(ItemMoveError::HiddenItemToSharedStash));
     // the refused items take no room: the grand charm goes on the same cell
     assert_eq!(
@@ -305,13 +291,15 @@ fn a_hidden_item_of_a_series_to_a_shared_stash_is_refused_and_the_others_are_pre
 
 #[test]
 fn with_the_misc_items_listed_a_hidden_item_of_a_series_goes_to_a_shared_stash() {
-    let previews = series_to_the_stash(MiscItems::Listed, &[TOME, 0]);
+    let previews = series_to_the_stash(MiscItems::Listed, &[POTION, TOME, 0]);
+    // a compact item still stays in its file
+    assert_eq!(previews[0], Err(ItemMoveError::CompactItemStaysInFile));
     assert_eq!(
-        previews[0],
+        previews[1],
         Ok(stored(hash(EIKAR, TOME), StoragePage::Stash, 0, 0))
     );
     // the tome takes the cell: the grand charm is refused there
-    assert_eq!(previews[1], Err(ItemMoveError::Cell(Refusal::Occupied)));
+    assert_eq!(previews[2], Err(ItemMoveError::Cell(Refusal::Occupied)));
 }
 
 #[test]

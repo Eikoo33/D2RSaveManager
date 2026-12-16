@@ -187,6 +187,10 @@ pub enum ItemMoveError {
     /// destination is a shared stash, where its hidden items are not shown.
     #[error("a hidden item cannot go to a shared stash")]
     HiddenItemToSharedStash,
+    /// The item is compact (without game identifier) and the destination is another save: a
+    /// compact item moves only inside its own file.
+    #[error("a compact item cannot leave its save")]
+    CompactItemStaysInFile,
     /// The item is a Horadric Cube and the destination is the cube.
     #[error("the Horadric Cube cannot go into itself")]
     CubeIntoItself,
@@ -278,6 +282,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let (_, moved, version) = source.item(&series_move.item)?;
         let same_save = source_file == destination_file;
         check_cube(&moved, same_save, series_move.target)?;
+        check_compact(&moved, same_save)?;
         check_hidden(&moved, misc_items, destination_file)?;
         let mut after = receiver.clone();
         if same_save {
@@ -313,6 +318,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let destination_file = self.save_file(saves_dir, &destination.owner)?;
         let same_save = destination_file == source_file;
         check_cube(&moved, same_save, destination.target)?;
+        check_compact(&moved, same_save)?;
         check_hidden(&moved, misc_items, &destination_file)?;
         let (destination_bytes, receiver) = if same_save {
             // inside its file, the item leaves its own cells and slot
@@ -775,6 +781,16 @@ fn check_cube(moved: &Item, same_save: bool, target: Target) -> Result<(), ItemM
     } = target
     {
         Err(ItemMoveError::CubeIntoItself)
+    } else {
+        Ok(())
+    }
+}
+
+/// Refuses to move `moved` out of its save (`same_save` false) if it is a compact item
+/// (without game identifier): it moves only inside its own file.
+fn check_compact(moved: &Item, same_save: bool) -> Result<(), ItemMoveError> {
+    if moved.identifier.is_none() && !same_save {
+        Err(ItemMoveError::CompactItemStaysInFile)
     } else {
         Ok(())
     }

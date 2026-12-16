@@ -57,6 +57,7 @@
   "error.itemMove.cell.occupied": "L'objet recouvrirait une case occupée.",
   "error.itemMove.cell.outsideGrid": "Depuis cette case, l'objet dépasserait de la grille.",
   "error.itemMove.changed": "L'objet a changé depuis son affichage : relancez un scan, puis réessayez.",
+  "error.itemMove.compactItem": "L'objet n'est pas déplaçable hors du personnage.",
   "error.itemMove.cube.intoItself": "Le Cube horadrique ne peut pas être placé dans lui-même.",
   "error.itemMove.cube.leavesCharacter": "Le Cube horadrique ne peut pas quitter son personnage : seulement son inventaire ou son coffre personnel.",
   "error.itemMove.equip.mercenaryCannotUse": "Le mercenaire ne peut pas utiliser cet objet.",
