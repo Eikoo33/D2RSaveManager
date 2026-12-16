@@ -1,6 +1,6 @@
 # Mercenary tab laid out like the Character tab
 
-Working file of the feature (branch `feature/mercenary-stats-layout`, started on 2026-12-16). Entry of the [roadmap](../roadmap.md).
+Working file of the feature (branch `feature/mercenary-stats-layout`, started on 2026-12-16). Entry of the [roadmap](../../roadmap.md).
 
 ## Decisions (user, 2026-12-16)
 
@@ -14,4 +14,5 @@ Working file of the feature (branch `feature/mercenary-stats-layout`, started on
 
 | # | Content | State |
 |---|---|---|
+| 2 | front end: dead stacked mode of `StatsPanel` removed (user approval, 2026-12-16), `only` required | done (runner green 2026-12-16, 1209 tests) |
 | 1 | front end: Mercenary tab in three statistics panels, Auras below (CSS of the rows shared with the Character tab) | done (runner green 2026-12-16, 1212 tests) |
