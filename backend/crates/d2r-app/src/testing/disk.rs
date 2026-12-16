@@ -207,7 +207,11 @@ impl SaveWriter for FakeDisk {
         if self.refused.iter().any(|r| r == folder) {
             return Err(Self::refuse(folder, "refused"));
         }
-        self.entries().remove(folder);
+        let mut entries = self.entries();
+        if entries.keys().any(|path| path.parent() == Some(folder)) {
+            return Err(Self::refuse(folder, "not empty"));
+        }
+        entries.remove(folder);
         Ok(())
     }
 

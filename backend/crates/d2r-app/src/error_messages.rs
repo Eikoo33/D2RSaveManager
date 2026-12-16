@@ -342,6 +342,7 @@ fn owned(language: Language, key: &str) -> String {
 
 mod buffer;
 mod item_move;
+mod restore;
 
 #[cfg(test)]
 mod tests {
