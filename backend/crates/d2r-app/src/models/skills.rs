@@ -287,7 +287,7 @@ impl SkillNames<'_> {
     }
 
     /// The name of skill `id`.
-    fn skill(&self, id: i32) -> String {
+    pub(crate) fn skill(&self, id: i32) -> String {
         self.skills.skill_name(self.strings, id, self.language)
     }
 

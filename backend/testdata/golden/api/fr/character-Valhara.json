@@ -5818,6 +5818,22 @@
             "value": 18
           }
         ],
+        "auras": [
+          {
+            "skill": "Concentration",
+            "name": "Concentration",
+            "level": 20,
+            "sources": [
+              {
+                "kind": "item",
+                "name": "Fierté",
+                "itemId": "/Valhara#45",
+                "pieces": null,
+                "value": 20
+              }
+            ]
+          }
+        ],
         "dead": false,
         "level": 90,
         "experience": 95824236,

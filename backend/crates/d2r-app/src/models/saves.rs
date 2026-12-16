@@ -3,12 +3,13 @@
 use d2r_core::mercenaries::MercenaryIdentity;
 use d2r_core::scan_labels::Location;
 use d2r_core::statistics::SkillLevel;
+use d2r_core::statistics::skills::CharacterSkill;
 use serde::Serialize;
 
 use crate::models::items::ItemRecord;
 use crate::models::quests::QuestAct;
-use crate::models::skills::SkillTrees;
-use crate::models::statistics::{CharacterStats, MercenaryStats, SourceLine, SourceNames};
+use crate::models::skills::{SkillNames, SkillTrees};
+use crate::models::statistics::{CharacterStats, MercenaryStats, SourceLine};
 use crate::scan::SaveError;
 use crate::time::timestamp::Timestamp;
 
@@ -182,6 +183,9 @@ pub struct MercenaryInfo {
     /// Parts of the level with the items: the base level, then each item or set bonus that
     /// raises it, adding up to it; empty if its type has none.
     pub variant_skill_level_sources: Vec<SourceLine>,
+    /// The auras the items it wears give when equipped, sorted by skill identifier; empty
+    /// without one.
+    pub auras: Vec<MercenaryAura>,
     /// It is dead.
     pub dead: bool,
     /// Its level.
@@ -194,14 +198,45 @@ pub struct MercenaryInfo {
     pub next_level_experience: Option<u64>,
 }
 
+/// An aura the items the mercenary wears give when equipped (`item_aura`).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MercenaryAura {
+    /// Language-independent identifier of the aura (its `skill` in `skills.txt`), for its
+    /// icon; empty if the skill is unknown.
+    pub skill: String,
+    /// Name of the aura in the item language, `?` if the skill is unknown.
+    pub name: String,
+    /// Its level: the levels the items give, added up.
+    pub level: i64,
+    /// One line per item that gives it, adding up to its level.
+    pub sources: Vec<SourceLine>,
+}
+
+impl MercenaryAura {
+    /// The aura `aura` of the API, named by `names`.
+    pub fn new(aura: CharacterSkill, names: &SkillNames<'_>) -> Self {
+        MercenaryAura {
+            skill: names
+                .skills
+                .skill(aura.skill_id)
+                .map_or_else(String::new, |skill| skill.skill.clone()),
+            name: names.skill(aura.skill_id),
+            level: aura.level.with_items,
+            sources: names.sources.lines(aura.level.detail),
+        }
+    }
+}
+
 impl MercenaryInfo {
-    /// The mercenary of the API: its identity `identity` and the level `skill_level` of its
-    /// variant skill (the default level, 0 without parts, if its type has none), its sources
-    /// named by `names`.
+    /// The mercenary of the API: its identity `identity`, the level `skill_level` of its
+    /// variant skill (the default level, 0 without parts, if its type has none) and the auras
+    /// `auras` of its items, named by `names`.
     pub fn new(
         identity: MercenaryIdentity,
         skill_level: SkillLevel,
-        names: &SourceNames<'_>,
+        auras: Vec<CharacterSkill>,
+        names: &SkillNames<'_>,
     ) -> Self {
         MercenaryInfo {
             name: identity.name,
@@ -212,7 +247,11 @@ impl MercenaryInfo {
             variant_skill: identity.variant_skill,
             variant_skill_level: skill_level.base,
             variant_skill_level_with_items: skill_level.with_items,
-            variant_skill_level_sources: names.lines(skill_level.detail),
+            variant_skill_level_sources: names.sources.lines(skill_level.detail),
+            auras: auras
+                .into_iter()
+                .map(|aura| MercenaryAura::new(aura, names))
+                .collect(),
             dead: identity.dead,
             level: identity.level,
             experience: identity.experience,
@@ -281,16 +320,21 @@ pub struct FolderInfo {
 mod tests {
     use std::path::PathBuf;
 
+    use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
+    use d2r_core::skills_and_classes::SkillsAndClasses;
+    use d2r_core::statistics::skills::CharacterSkill;
+    use d2r_core::statistics::{Contribution, SkillLevel, Source};
+    use d2r_core::string_table::StringTable;
     use d2r_save::error::ReadError;
 
     use super::{
         CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, FolderInfo,
-        MercenaryInfo, OccupiedCells, StashInfo,
+        MercenaryAura, MercenaryInfo, OccupiedCells, StashInfo,
     };
     use crate::models::items::tests::rune;
-    use crate::models::skills::SkillTrees;
-    use crate::models::statistics::{CharacterStats, SourceKind, SourceLine};
+    use crate::models::skills::{SkillNames, SkillTrees};
+    use crate::models::statistics::{CharacterStats, SourceKind, SourceLine, SourceNames};
     use crate::save_store::SaveStoreError;
     use crate::scan::SaveError;
     use crate::time::timestamp::Timestamp;
@@ -399,6 +443,18 @@ mod tests {
                 pieces: None,
                 value: 16,
             }],
+            auras: vec![MercenaryAura {
+                skill: "Concentration".to_owned(),
+                name: "Concentration".to_owned(),
+                level: 20,
+                sources: vec![SourceLine {
+                    kind: SourceKind::Item,
+                    name: Some("Pride".to_owned()),
+                    item_id: Some("/Valhara#45".to_owned()),
+                    pieces: None,
+                    value: 20,
+                }],
+            }],
             dead: false,
             level: 94,
             experience: 110_609_912,
@@ -407,8 +463,63 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&mercenary).expect("serializable"),
-            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","variantSkillLevel":16,"variantSkillLevelWithItems":16,"variantSkillLevelSources":[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":16}],"dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
+            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","variantSkillLevel":16,"variantSkillLevelWithItems":16,"variantSkillLevelSources":[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":16}],"auras":[{"skill":"Concentration","name":"Concentration","level":20,"sources":[{"kind":"item","name":"Pride","itemId":"/Valhara#45","pieces":null,"value":20}]}],"dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
         );
+    }
+
+    /// The aura `skill_id` given by the item at index 3, at level 5, named in French.
+    fn aura_in_french(skill_id: i32) -> MercenaryAura {
+        let item = |index: usize| format!("item {index}");
+        let item_id = |index: usize| format!("#{index}");
+        MercenaryAura::new(
+            CharacterSkill {
+                skill_id,
+                level: SkillLevel {
+                    base: 0,
+                    with_items: 5,
+                    detail: vec![Contribution {
+                        source: Source::Item { index: 3 },
+                        value: 5,
+                    }],
+                },
+            },
+            &SkillNames {
+                skills: SkillsAndClasses::game(),
+                strings: StringTable::game(),
+                language: Language::Fr,
+                sources: &SourceNames {
+                    item: &item,
+                    item_id: &item_id,
+                    // an aura has no set source: a function, no closure line left unrun
+                    set: &str::to_owned,
+                },
+            },
+        )
+    }
+
+    #[test]
+    fn an_aura_of_the_mercenary_is_named_in_the_item_language_with_its_items() {
+        assert_eq!(
+            aura_in_french(114),
+            MercenaryAura {
+                skill: "Holy Freeze".to_owned(),
+                name: "Immobilisation sacrée".to_owned(),
+                level: 5,
+                sources: vec![SourceLine {
+                    kind: SourceKind::Item,
+                    name: Some("item 3".to_owned()),
+                    item_id: Some("#3".to_owned()),
+                    pieces: None,
+                    value: 5,
+                }],
+            }
+        );
+    }
+
+    #[test]
+    fn an_unknown_aura_of_the_mercenary_has_no_identifier() {
+        let aura = aura_in_french(-1);
+        assert_eq!((aura.skill.as_str(), aura.name.as_str()), ("", "?"));
     }
 
     #[test]

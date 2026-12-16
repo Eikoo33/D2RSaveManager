@@ -1275,7 +1275,7 @@ components:
       description: 'the mercenary of a character: name, type (kind, act, difficulty, variant), alive or dead, level and experience (hireling.txt)'
       type: object
       additionalProperties: false
-      required: [name, kind, act, difficulty, variant, variantSkill, variantSkillLevel, variantSkillLevelWithItems, variantSkillLevelSources, dead, level, experience, levelExperience, nextLevelExperience]
+      required: [name, kind, act, difficulty, variant, variantSkill, variantSkillLevel, variantSkillLevelWithItems, variantSkillLevelSources, auras, dead, level, experience, levelExperience, nextLevelExperience]
       properties:
         name: { type: string, description: 'its name (strings of mercenaries.json, from NameFirst and the name number of the save), "?" past the names of its type' }
         kind: { type: string, description: 'Rogue Scout, Desert Mercenary, Iron Wolf or Barbarian' }
@@ -1289,11 +1289,28 @@ components:
           description: 'detail by source of variantSkillLevelWithItems: the base line, then each item, own set bonus or whole set that raises it, adding up to it; empty if its type has none'
           type: array
           items: { $ref: '#/components/schemas/SourceLine' }
+        auras:
+          description: 'the auras the items it wears give when equipped (item_aura: Conviction of Infinity, Concentration of Pride...), the items whose requirements it does not meet left out (unusableItems of MercenaryStats); sorted by skill identifier (*Id of skills.txt), the levels of a same aura added up; empty without any; its own aura (variant) is not one of them'
+          type: array
+          items: { $ref: '#/components/schemas/MercenaryAura' }
         dead: { type: boolean }
         level: { type: integer, format: int32, minimum: 1, maximum: 98 }
         experience: { type: integer, format: int64, minimum: 0 }
         levelExperience: { type: integer, format: int64, minimum: 0, description: 'experience that reaches its level' }
         nextLevelExperience: { type: [integer, 'null'], format: int64, minimum: 0, description: 'experience that reaches its next level, null at the highest level (98)' }
+    MercenaryAura:
+      description: an aura the items the mercenary wears give when equipped
+      type: object
+      additionalProperties: false
+      required: [skill, name, level, sources]
+      properties:
+        skill: { type: string, description: 'language-independent identifier of the aura: its skill column of skills.txt (Concentration, Conviction...), for its icon; empty if the skill is unknown' }
+        name: { type: string, description: 'name of the aura in the item language, "?" if the skill is unknown' }
+        level: { type: integer, format: int64, minimum: 1, description: 'level of the aura: the levels of the items that give it, added up' }
+        sources:
+          description: 'one item line per item that gives it (kind item, its name and itemId), adding up to level'
+          type: array
+          items: { $ref: '#/components/schemas/SourceLine' }
     MercenaryStats:
       description: statistics of the mercenary of a character, without and with the items it wears
       type: object
