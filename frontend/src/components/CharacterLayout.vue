@@ -35,6 +35,8 @@ const props = defineProps<{
   highlight?: Spot[]
   /** glisser-déposer (onglet Transfert) : objets déplaçables, cases et emplacements où déposer */
   movable?: boolean
+  /** propriétaire des cases et emplacements (onglet Transfert) : un objet compact d'un autre n'y tiendrait pas */
+  owner?: string
   /**
    * ids des objets du personnage inutilisables (conditions non remplies), une liste par jeu d'armes : ceux du jeu
    * affiché ont le fond rouge du jeu (objets portés, charmes de l'inventaire) ; fiche du personnage seulement
@@ -176,6 +178,7 @@ const columns = computed(() => {
             :selected-id="selectedId"
             :unusable="ownUnusable"
             :movable="movable"
+            :owner="owner"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
             @hover="emit('hover', $event)"
@@ -196,6 +199,7 @@ const columns = computed(() => {
             :selected-id="selectedId"
             :unusable="mercenaryUnusable"
             :movable="movable"
+            :owner="owner"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
             @hover="emit('hover', $event)"
@@ -213,6 +217,7 @@ const columns = computed(() => {
             :selected-id="selectedId"
             :unusable="ownUnusable"
             :movable="movable"
+            :owner="owner"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
             @hover="emit('hover', $event)"

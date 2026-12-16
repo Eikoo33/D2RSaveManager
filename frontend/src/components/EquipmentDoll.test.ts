@@ -200,6 +200,15 @@ describe('objets du tampon, sur la poupée', () => {
   })
 })
 
+describe('identifiant du jeu en double, sur la poupée', () => {
+  it("marque d'un « ⧉ » orange l'objet équipé dont l'identifiant est en double, et lui seul", () => {
+    const w = doll([{ ...equipped('h', 1), duplicateId: true }, equipped('a', 4)])
+    const marked = w.findAll('button.tile').filter((t) => t.find('.duplicate-mark').exists())
+    expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet h'])
+    expect(marked[0].get('.duplicate-mark').classes()).toContain('corner-left')
+  })
+})
+
 describe('objets arrivants, sur la poupée (aperçu de « Déplacer vers… »)', () => {
   it("distingue l'objet arrivant dans son emplacement, et lui seul", () => {
     const w = doll([equipped('h', 1), equipped('a', 4)], { arriving: ['a'] })
@@ -371,6 +380,20 @@ describe("empreinte de l'objet glissé, sur la poupée", () => {
     expect(outlined(second)).toEqual([['rhand', false]])
     await first.findAll('.slot')[1].trigger('dragenter')
     expect(outlined(first)).toEqual([['rhand', true]])
+  })
+
+  it("entoure en rouge l'emplacement d'un autre propriétaire pour un objet compact (il reste dans son fichier)", async () => {
+    const amulet = equipped('g', 0, { invWidth: 1, invHeight: 1, equipSlots: [2] })
+    const compact = { ...amulet, ownerId: '/Azula', compact: true }
+    const grid = mount(ItemGrid, { props: { items: [compact], cols: 10, rows: 4, movable: true } })
+    const props = { items: [], slots: DROP_SLOTS, cols: 8, rows: 7, movable: true }
+    const own = mount(EquipmentDoll, { props: { ...props, owner: '/Azula' } })
+    const other = mount(EquipmentDoll, { props: { ...props, owner: '/Bob' } })
+    await grab(grid, 'Objet g')
+    await other.findAll('.slot')[2].trigger('dragenter')
+    expect(outlined(other)).toEqual([['neck', true]])
+    await own.findAll('.slot')[2].trigger('dragenter')
+    expect(outlined(own)).toEqual([['neck', false]])
   })
 
   it('juge de même les emplacements de la poupée du mercenaire', async () => {

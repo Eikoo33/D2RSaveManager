@@ -167,6 +167,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
       :hidden-items="hiddenItems"
       :has-mercenary="character.hasMercenary"
       movable
+      :owner="owner"
       @select="togglePick"
       @drag="emit('drag', $event)"
       @hover="emit('hover', $event)"
@@ -181,6 +182,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
           :rows="STASH_ROWS"
           :hidden="g.hidden"
           movable
+          :owner="owner"
           @select="togglePick"
           @drag="emit('drag', $event)"
           @hover="emit('hover', $event)"

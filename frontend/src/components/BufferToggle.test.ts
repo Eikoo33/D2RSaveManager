@@ -54,6 +54,11 @@ describe('bouton du tampon sur la ligne d’un objet', () => {
       expect(mount(BufferToggle, { props: { item: rec(location) } }).find('button').exists(), location).toBe(false)
   })
 
+  it("n'existe pas pour un objet compact (rune, gemme, potion…), qui ne quitte pas son fichier", () => {
+    const item = { ...rec('inventory'), compact: true }
+    expect(mount(BufferToggle, { props: { item } }).find('button').exists()).toBe(false)
+  })
+
   it("met l'objet dans le tampon au clic, puis le retire au clic suivant, sans sélectionner la ligne", async () => {
     const add = vi.spyOn(api, 'addToBuffer').mockResolvedValue(view({ entries: [ENTRY] }))
     const remove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(view())

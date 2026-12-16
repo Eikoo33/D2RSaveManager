@@ -93,6 +93,7 @@ const CHARM: BufferedItem = {
   invHeight: 1,
   equipSlots: [],
   contentHash: 'e83120aeac99aa76',
+  duplicateId: false,
   item: {
     name: 'Ruby Small Charm',
     code: 'cm1',

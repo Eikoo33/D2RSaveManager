@@ -753,6 +753,21 @@ describe('recherche', () => {
       }
     })
 
+    it("n'en met pas sur un objet compact (rune, gemme…), qui ne quitte pas son fichier", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Ist Rune', {}, { compact: true })]]))
+      const w = await view()
+      expect(toggle(w, 'Cap')?.exists()).toBe(true)
+      expect(result(w, 'Ist Rune')?.exists()).toBe(true)
+      expect(toggle(w, 'Ist Rune')!.exists()).toBe(false)
+    })
+
+    it("marque d'un « ⧉ » orange, après son nom, l'objet à l'identifiant du jeu en double, et lui seul", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako', {}, { duplicateId: true })]]))
+      const w = await view()
+      expect(result(w, 'Shako')!.find('.item-name .duplicate-mark').exists()).toBe(true)
+      expect(result(w, 'Cap')!.find('.duplicate-mark').exists()).toBe(false)
+    })
+
     it("n'en met pas sur le bandeau d'exemplaires regroupés, mais sur chaque exemplaire déplié", async () => {
       items.mockResolvedValue(page([[rec('s1', { name: 'Spirit' }), rec('s2', { name: 'Spirit' })]]))
       const w = await view()

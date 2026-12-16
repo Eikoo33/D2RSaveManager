@@ -196,6 +196,15 @@ describe('objets du tampon, sur la grille', () => {
   })
 })
 
+describe('identifiant du jeu en double, sur la grille', () => {
+  it("marque d'un « ⧉ » orange, au coin haut gauche, la tuile d'un objet à l'identifiant en double, elle seule", () => {
+    const w = mount(ItemGrid, { props: { items: [{ ...AXE, duplicateId: true }, RUNEWORD], cols: 10, rows: 4 } })
+    const marked = w.findAll('button.tile').filter((t) => t.find('.duplicate-mark').exists())
+    expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet a'])
+    expect(marked[0].get('.duplicate-mark').classes()).toContain('corner-left')
+  })
+})
+
 describe('objets arrivants (aperçu de « Déplacer vers… »)', () => {
   it('distingue les tuiles des objets arrivants, et elles seules', () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RING, RUNEWORD], cols: 10, rows: 4, arriving: ['a', 'w'] } })
@@ -235,7 +244,7 @@ describe('objets inutilisables (conditions non remplies, comme le fond rouge du 
 describe("empreinte de l'objet glissé, sur la grille", () => {
   afterEach(endItemDrag)
 
-  const grid = (items: ItemRecord[], extra: { hidden?: OccupiedCells[] } = {}) =>
+  const grid = (items: ItemRecord[], extra: { hidden?: OccupiedCells[]; owner?: string } = {}) =>
     mount(ItemGrid, { props: { items, cols: 10, rows: 4, movable: true, ...extra } })
   /** case (x, y) d'une grille de 10 colonnes */
   const cell = (w: VueWrapper, x: number, y: number) => w.findAll('.drop-cell')[y * 10 + x]
@@ -291,6 +300,17 @@ describe("empreinte de l'objet glissé, sur la grille", () => {
     await cell(to, 1, 1).trigger('dragenter')
     expect(footprints(to)).toEqual([['grid-column: 2 / span 2; grid-row: 2 / span 3;', true]])
     expect(footprints(from)).toEqual([])
+  })
+
+  it("passe au rouge sur la grille d'un autre propriétaire pour un objet compact (il reste dans son fichier)", async () => {
+    const rune = { ...record('k', 0, 0, { invHeight: 1 }), ownerId: '/Azula', compact: true }
+    const own = grid([rune], { owner: '/Azula' })
+    const other = grid([], { owner: '/Bob' })
+    await grab(own, 'Objet k')
+    await cell(other, 3, 3).trigger('dragenter')
+    expect(footprints(other)).toEqual([['grid-column: 4 / span 1; grid-row: 4 / span 1;', true]])
+    await cell(own, 3, 3).trigger('dragenter')
+    expect(footprints(own)).toEqual([['grid-column: 4 / span 1; grid-row: 4 / span 1;', false]])
   })
 
   it("ne montre qu'une empreinte : elle suit la case survolée, d'une case à l'autre et d'une grille à l'autre", async () => {
