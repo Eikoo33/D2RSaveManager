@@ -1,9 +1,11 @@
 ---
 id: TASK-49
 title: 'Refactor: the game identifier as the item id'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T20:12:37Z'
+updated_date: '2026-12-16T20:14:20Z'
 labels:
   - backend
   - frontend
@@ -37,3 +39,16 @@ User decision (2026-12-16, while preparing the favourite lists, TASK-26): the it
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Id forms: game identifier as 8 hex digits (1a2b3c4d); duplicated identifier: <folder>/<name>#1a2b3c4d; compact item: <folder>/<name>#<rank> (decimal, as today). A duplicate is an identifier held by several items among the saves read by the scan (active and archive folders).
+R1 (rust) ItemKey type: parse and write the three forms
+R2 (rust) scan: ItemRecord.id by the rule, fields compact and duplicateId, golden files
+R3 (rust) item routes (move, preview, series, buffer): id resolved through the scan snapshot
+R4 (rust) compact rule: outside its file refused (COMPACT_ITEM_STAYS_IN_FILE); buffer refused (COMPACT_ITEM_NOT_BUFFERABLE)
+F1 (front) api.ts types: compact, duplicateId
+F2 (front) no buffer button on a compact item; red outline outside its file while dragging; duplicated identifier mark
+Then documentation (functional-specification RG-DEP, business-rules, api, openapi, golden), user guide if visible
+<!-- SECTION:PLAN:END -->
