@@ -4,13 +4,13 @@ import BackupRestore from './BackupRestore.vue'
 import BackupSettings from './BackupSettings.vue'
 import { t } from '../i18n'
 
-// Onglet Sauvegardes : deux sous-onglets, Restauration (par défaut) et Paramétrage ; le dernier choisi est mémorisé.
+// Onglet Sauvegardes : deux sous-onglets, Paramétrage (par défaut) et Restauration ; le dernier choisi est mémorisé.
 
 type SubTab = 'restore' | 'settings'
-const SUB_TABS: SubTab[] = ['restore', 'settings']
+const SUB_TABS: SubTab[] = ['settings', 'restore']
 const TAB_KEY = 'backupTab'
 const saved = localStorage.getItem(TAB_KEY) as SubTab | null
-const tab = ref<SubTab>(saved && SUB_TABS.includes(saved) ? saved : 'restore')
+const tab = ref<SubTab>(saved && SUB_TABS.includes(saved) ? saved : 'settings')
 
 function choose(k: SubTab) {
   tab.value = k
@@ -37,8 +37,8 @@ function choose(k: SubTab) {
     <div class="tab-panel" role="tabpanel">
       <!-- KeepAlive : la saisie non enregistrée des réglages survit au passage par Restauration -->
       <KeepAlive>
-        <BackupRestore v-if="tab === 'restore'" />
-        <BackupSettings v-else />
+        <BackupSettings v-if="tab === 'settings'" />
+        <BackupRestore v-else />
       </KeepAlive>
     </div>
   </div>
