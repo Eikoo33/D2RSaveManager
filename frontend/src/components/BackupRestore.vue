@@ -25,7 +25,8 @@ const charactersError = ref('')
 const opened = ref<CharacterInfo | null>(null)
 /** restauration du personnage ouvert : en cours, son compte rendu ou son refus */
 const restoring = ref(false)
-const restored = ref('')
+/** compte rendu d'une restauration réussie, en deux lignes : la place du personnage, puis le sort du remplacé */
+const restored = ref<{ done: string; setAside: string } | null>(null)
 const restoreError = ref('')
 
 /** date d'une copie (`2026-12-16`) en toutes lettres, dans la langue de l'interface */
@@ -82,7 +83,7 @@ async function openCopy(c: BackupCopy) {
 
 function openCharacter(c: CharacterInfo) {
   opened.value = c
-  restored.value = ''
+  restored.value = null
   restoreError.value = ''
 }
 
@@ -105,9 +106,10 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
   restoring.value = true
   try {
     const r = await api.restoreCharacter(day.day, c.folder, c.name)
-    const done = t('restore.done', { name: r.name, folder: folderLabel(r.folder) })
-    const setAside = r.setAside ? t('restore.setAside', { path: r.setAside }) : t('restore.notReplaced')
-    restored.value = `${done} ${setAside}`
+    restored.value = {
+      done: t('restore.done', { name: r.name, folder: folderLabel(r.folder) }),
+      setAside: r.setAside ? t('restore.setAside', { path: r.setAside }) : t('restore.notReplaced'),
+    }
     changed()
   } catch (e) {
     restoreError.value = (e as Error).message
@@ -128,7 +130,10 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
           {{ t('restore.restore') }}
         </button>
       </div>
-      <p v-if="restored" class="outcome restored">{{ restored }}</p>
+      <div v-if="restored" class="outcome restored">
+        <p>{{ restored.done }}</p>
+        <p>{{ restored.setAside }}</p>
+      </div>
       <p v-if="restoreError" class="outcome error-text">{{ restoreError }}</p>
       <div class="sheet">
         <CharacterDetail :character="opened" :backup-day="copy.day" :folders="[]" @close="opened = null" />
@@ -267,6 +272,18 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
 .outcome {
   margin: 8px 18px 0;
   font-size: 13px;
+}
+/* restauration réussie : deux lignes plus grandes, du vert d'un état positif */
+.restored {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #9fd49a;
+}
+.restored p {
+  margin: 0;
 }
 /* la fiche prend le reste de la hauteur et défile en elle-même */
 .sheet {
