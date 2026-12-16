@@ -1,6 +1,8 @@
 # Auras of the mercenary's items
 
-Working file of the feature (branch `feature/mercenary-auras`, started on 2026-12-16). Entry of the [roadmap](../roadmap.md).
+> **Archived** on 2026-12-16: merged into `main` by the commit 42c64bd. No longer maintained.
+
+Working file of the feature (branch `feature/mercenary-auras`, started on 2026-12-16). Entry of the [roadmap](../../roadmap.md).
 
 ## Decisions (user, 2026-12-16)
 
