@@ -891,12 +891,21 @@ h2 {
    largeur de l'onglet (une ligne passée à la ligne ne réduit pas la largeur de son conteneur) : il est borné à la
    première rangée, la poupée à sa largeur idéale (six colonnes de cases de 34 px et son cadre, 230 px) + écart
    (16 px) + statistiques (340 px), soit 586 px ; sans poupée (mule), aux résistances (440 px), plus larges que les
-   statistiques. Plus étroit encore, la première rangée remplit l'onglet (poupée et statistiques réduites) */
+   statistiques */
 @container merc-wearer (width < 796px) {
   .merc-body {
     max-width: min(100%, 586px);
   }
   .merc-body:not(:has(.wearer-doll)) {
+    max-width: min(100%, 440px);
+  }
+}
+/* plus étroit encore, la première rangée passe à la ligne elle aussi (poupée, puis statistiques dessous) : la plus
+   large colonne est alors celle des résistances (440 px, plus larges que la poupée, même à huit colonnes : 298 px), le
+   bloc y est borné, avec ou sans poupée ; plus étroit que 440 px, il remplit l'onglet. Après la règle précédente, pour
+   l'emporter sur elle à spécificité égale */
+@container merc-wearer (width < 586px) {
+  .merc-body {
     max-width: min(100%, 440px);
   }
 }
