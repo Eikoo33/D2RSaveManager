@@ -511,33 +511,35 @@ async function restore() {
         <div v-else class="tab-panel" role="tabpanel">
           <section class="wearer mercenary">
             <MercenaryCard v-if="mercenary" :mercenary="mercenary" />
-            <div class="wearer-body">
-              <CharacterLayout
-                v-if="!mule"
-                class="wearer-doll"
-                part="mercenary"
-                :name="character.name"
-                :items="items"
-                :has-mercenary="character.hasMercenary"
-                :selected-id="selected?.id"
-                :mercenary-unusable="mercenaryStats?.unusableItems"
-                @select="selected = $event"
-              />
-              <div v-if="mercenaryStats" class="stats-columns">
-                <div class="stats-column panel">
-                  <h4 class="panel-title">{{ t('stats.main') }}</h4>
-                  <StatsPanel
-                    :base="mercenaryStats.base"
-                    :equipped="mercenaryStats.equipped"
-                    :sources="mercenaryStats.equippedSources"
-                    :defense="mercenaryStats.defense"
-                    :damage="mercenaryStats.damage"
-                  />
+            <div class="merc-body">
+              <div class="wearer-body">
+                <CharacterLayout
+                  v-if="!mule"
+                  class="wearer-doll"
+                  part="mercenary"
+                  :name="character.name"
+                  :items="items"
+                  :has-mercenary="character.hasMercenary"
+                  :selected-id="selected?.id"
+                  :mercenary-unusable="mercenaryStats?.unusableItems"
+                  @select="selected = $event"
+                />
+                <div v-if="mercenaryStats" class="stats-columns">
+                  <div class="stats-column panel">
+                    <h4 class="panel-title">{{ t('stats.main') }}</h4>
+                    <StatsPanel
+                      :base="mercenaryStats.base"
+                      :equipped="mercenaryStats.equipped"
+                      :sources="mercenaryStats.equippedSources"
+                      :defense="mercenaryStats.defense"
+                      :damage="mercenaryStats.damage"
+                    />
+                  </div>
                 </div>
               </div>
+              <!-- auras de ses objets sous la rangée poupée + statistiques, à sa largeur -->
+              <MercenaryAuras v-if="mercenary" class="merc-auras-row" :auras="mercenary.auras" @pick="selectItem" />
             </div>
-            <!-- auras de ses objets, sur toute la largeur sous la rangée poupée + statistiques -->
-            <MercenaryAuras v-if="mercenary" class="merc-auras-row" :auras="mercenary.auras" @pick="selectItem" />
           </section>
         </div>
       </div>
@@ -831,7 +833,27 @@ h2 {
 /* statistiques du mercenaire (une colonne, trois tableaux empilés) : au plus deux sous-colonnes de large, pour que
    les colonnes « Base » / « Avec objets » et des difficultés restent près de leurs libellés dans un bloc empilé */
 .mercenary .wearer-body > .stats-columns {
+  width: 460px;
   max-width: 460px;
+}
+/* rangée poupée + statistiques du mercenaire et ses auras dessous, dans un bloc à la largeur de la rangée : les auras
+   vont du bord gauche de la poupée au bord droit des statistiques, jamais au-delà. Sa largeur max-content est celle
+   de la rangée, la poupée à sa largeur idéale et les statistiques à 460 px (width ci-dessus, qui ne compte que pour
+   cette largeur : la flex-basis de 230 px reste celle de la rangée) ; plus étroit, il prend la largeur de l'onglet,
+   que la rangée remplit (statistiques étirées jusqu'à son bord droit) */
+.mercenary {
+  container: merc-wearer / inline-size;
+}
+.merc-body {
+  width: fit-content;
+  max-width: 100%;
+}
+/* statistiques passées sous la poupée (onglet plus étroit que la poupée du mercenaire, six colonnes de cases de 34 px
+   et son cadre, plus l'écart et les 230 px minimaux des statistiques) : le bloc n'est pas plus large qu'elles */
+@container merc-wearer (width < 476px) {
+  .merc-body {
+    max-width: min(100%, 460px);
+  }
 }
 /* auras des objets du mercenaire : séparées de la rangée poupée + statistiques comme deux rangées de statistiques */
 .merc-auras-row {
