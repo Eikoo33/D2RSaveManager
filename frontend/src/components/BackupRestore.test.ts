@@ -303,10 +303,10 @@ describe('restauration', () => {
     const w = await sheetOpen()
     await restoreConfirmed(w)
     expect(restore).toHaveBeenCalledWith('20261216', '', 'Lydia')
-    expect(text(w.find('.restored').text())).toBe(
-      'Lydia restored to Active characters. The character it replaced was set aside in ' +
-        'backup/20261216/Lydia-143012, in the saves folder.',
-    )
+    expect(w.findAll('.restored p').map((p) => text(p.text()))).toEqual([
+      'Lydia restored to Active characters.',
+      'The character it replaced was set aside in backup/20261216/Lydia-143012, in the saves folder.',
+    ])
     expect(w.find('.error-text').exists()).toBe(false)
     expect(store.revision).toBe(revision + 1)
     expect(status).toHaveBeenCalled()
@@ -317,7 +317,10 @@ describe('restauration', () => {
     vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
     const w = await sheetOpen()
     await restoreConfirmed(w)
-    expect(text(w.find('.restored').text())).toBe('Lydia restored to “Mules”. No current character was replaced.')
+    expect(w.findAll('.restored p').map((p) => text(p.text()))).toEqual([
+      'Lydia restored to “Mules”.',
+      'No current character was replaced.',
+    ])
   })
 
   it.each([
