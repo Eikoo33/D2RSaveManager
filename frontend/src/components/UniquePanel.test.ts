@@ -46,6 +46,7 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
   store.revision = 0
   store.toasts.splice(0)
+  store.navigate = null
 })
 
 describe("exemplaires d'un unique", () => {
@@ -84,6 +85,16 @@ describe("exemplaires d'un unique", () => {
     await flushPromises()
     await w.findAll('.owner-link')[1].trigger('click')
     expect(store.navigate).toEqual({ kind: 'character', id: 'id-MuleRing', itemId: 'i2' })
+  })
+
+  it('en lecture seule, liste les propriétaires sans lien vers eux', async () => {
+    vi.spyOn(api, 'unique').mockResolvedValue(TWO)
+    const w = mount(UniquePanel, { props: { item: item(122), readOnly: true } })
+    await flushPromises()
+    expect(w.findAll('.owners li').map((o) => o.text())).toEqual(['Azula · Inventory', 'MuleRing · StashMules'])
+    expect(w.find('.owner-link').exists()).toBe(false)
+    await w.findAll('.owner')[1].trigger('click')
+    expect(store.navigate).toBeNull()
   })
 
   it("signale l'exemplaire unique, en français", async () => {

@@ -7,8 +7,11 @@ import OwnerLink from './OwnerLink.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import FolderBadge from './FolderBadge.vue'
 
-/** Tous les exemplaires de l'objet unique affiché, et où ils se trouvent (personnages et coffres, actifs et archivés). */
-const props = defineProps<{ item: DescribedItem; itemId?: string }>()
+/**
+ * Tous les exemplaires de l'objet unique affiché, et où ils se trouvent (personnages et coffres, actifs et archivés).
+ * Avec `readOnly` (fiche en lecture seule d'une copie de sauvegarde), les propriétaires en simple texte, sans lien.
+ */
+const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 
 const info = ref<UniqueInfo | null>(null)
 const loading = ref(false)
@@ -51,6 +54,7 @@ watch(() => [props.item.uniqueId, store.revision], load, { immediate: true })
                 :name="o.ownerName"
                 :item-id="o.itemId"
                 :detail="o.locationLabel"
+                :plain="readOnly"
               />
           <FolderBadge v-if="o.archived">{{ o.folder }}</FolderBadge>
         </li>

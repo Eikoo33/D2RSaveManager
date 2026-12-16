@@ -7,8 +7,11 @@ import OwnerLink from './OwnerLink.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 import FolderBadge from './FolderBadge.vue'
 
-/** Objets du set de l'objet affiché, et qui les possède (personnages et coffres, actifs et archivés). */
-const props = defineProps<{ item: DescribedItem; itemId?: string }>()
+/**
+ * Objets du set de l'objet affiché, et qui les possède (personnages et coffres, actifs et archivés).
+ * Avec `readOnly` (fiche en lecture seule d'une copie de sauvegarde), les propriétaires en simple texte, sans lien.
+ */
+const props = defineProps<{ item: DescribedItem; itemId?: string; readOnly?: boolean }>()
 
 const info = ref<SetInfo | null>(null)
 const loading = ref(false)
@@ -78,6 +81,7 @@ const owned = (set: SetInfo) => set.members.filter((m) => m.owners.length > 0).l
                 :name="o.ownerName"
                 :item-id="o.itemId"
                 :detail="o.locationLabel"
+                :plain="readOnly"
               />
               <FolderBadge v-if="o.archived">{{ o.folder }}</FolderBadge>
             </li>
