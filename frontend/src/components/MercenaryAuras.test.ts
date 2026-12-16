@@ -18,6 +18,7 @@ const source = (name: string, itemId: string, value: number) => ({
 const CONVICTION: MercenaryAura = {
   skill: 'Conviction',
   name: 'Conviction',
+  element: null,
   level: 15,
   sources: [source('Infinity', 'id-infinity', 12), source('Bouclier', 'id-shield', 3)],
 }
@@ -25,11 +26,13 @@ const CONVICTION: MercenaryAura = {
 const UNKNOWN: MercenaryAura = {
   skill: 'Mystery',
   name: 'Aura mystère',
+  element: null,
   level: 4,
   sources: [source('Casque', 'id-helm', 4)],
 }
 
-const panel = (auras: MercenaryAura[]) => mount(MercenaryAuras, { props: { auras } })
+const panel = (auras: MercenaryAura[], selectedId: string | null = null) =>
+  mount(MercenaryAuras, { props: { auras, selectedId } })
 type W = ReturnType<typeof panel>
 /** texte affiché, espaces regroupés */
 const text = (w: W, selector: string) => w.get(selector).text().replace(/\s+/g, ' ')
@@ -75,6 +78,29 @@ describe('panneau des auras du mercenaire', () => {
     const w = panel([CONVICTION])
     await w.findAll('.aura-sources button.link')[1].trigger('click')
     expect(w.emitted('pick')).toEqual([['id-shield']])
+  })
+
+  it('l’icône est un bouton qui émet select avec l’identifiant de l’aura', async () => {
+    const w = panel([CONVICTION, UNKNOWN])
+    const picks = w.findAll('.aura-head button.pick')
+    expect(picks.map((b) => [b.attributes('type'), b.attributes('aria-pressed')])).toEqual([
+      ['button', 'false'],
+      ['button', 'false'],
+    ])
+    expect(picks[0].find('img.skill-icon').exists()).toBe(true)
+    // sans image, c’est son nom qui est le bouton
+    expect(picks[1].text()).toBe('Aura mystère')
+    await picks[1].trigger('click')
+    await picks[0].trigger('click')
+    expect(w.emitted('select')).toEqual([['Mystery'], ['Conviction']])
+  })
+
+  it('distingue l’aura choisie ; la choisir de nouveau émet select nul', async () => {
+    const w = panel([CONVICTION, UNKNOWN], 'Conviction')
+    expect(w.findAll('.aura').map((a) => a.classes('selected'))).toEqual([true, false])
+    expect(w.findAll('button.pick').map((b) => b.attributes('aria-pressed'))).toEqual(['true', 'false'])
+    await w.get('button.pick').trigger('click')
+    expect(w.emitted('select')).toEqual([[null]])
   })
 
   it('en français', () => {

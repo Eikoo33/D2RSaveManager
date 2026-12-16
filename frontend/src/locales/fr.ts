@@ -364,6 +364,8 @@ const messages: Record<Key, string> = {
   'skills.detail.base': 'Points investis',
   'skills.detail.level': "Niveau, jeu d'armes {set}",
   'skills.detail.composition': "Composition du niveau, jeu d'armes {set}",
+  'skills.detail.levelNoSet': 'Niveau',
+  'skills.detail.compositionNoSet': 'Composition du niveau',
   'skills.detail.pick': 'Cliquez sur une compétence pour voir le détail de son niveau.',
   'skills.element.fire': 'Feu',
   'skills.element.cold': 'Froid',

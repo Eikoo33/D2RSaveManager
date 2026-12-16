@@ -1354,6 +1354,7 @@ describe('fiche du personnage', () => {
         {
           skill: 'Meditation',
           name: 'Meditation',
+          element: null,
           level: 17,
           sources: [{ kind: 'item' as const, name: 'Insight', pieces: null, itemId: 'Insight', value: 17 }],
         },
@@ -1371,6 +1372,114 @@ describe('fiche du personnage', () => {
       expect(currentTab(w)).toBe('Mercenary')
       expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
       expect(layoutPart(w, 'mercenary').props('selectedId')).toBe('Insight')
+    })
+
+    describe('aura du mercenaire détaillée à droite', () => {
+      /** Conviction d'Infinity, pour l'objet du mercenaire (« Insight » ici) */
+      const CONVICTION = {
+        skill: 'Conviction',
+        name: 'Conviction',
+        element: null,
+        level: 12,
+        sources: [{ kind: 'item' as const, name: 'Insight', pieces: null, itemId: 'Insight', value: 12 }],
+      }
+      const withAura = (mercenary: MercenaryInfo | null = { ...INFO, auras: [CONVICTION] }) =>
+        answer({ mercenaryStats: MERC, mercenary, items: [...ITEMS, MERC_ITEM] })
+      const auras = (w: W) => tabPanel(w).getComponent({ name: 'MercenaryAuras' })
+      const detail = (w: W) => w.get('.preview').findComponent({ name: 'SkillDetails' })
+      /** aura choisie dans le panneau des auras */
+      const choose = async (w: W, skill: string | null) => {
+        auras(w).vm.$emit('select', skill)
+        await flushPromises()
+      }
+
+      it('une aura choisie est détaillée à droite, à la place de la fiche de l’objet choisi', async () => {
+        withAura()
+        const w = await sheet(WITH_MERC, {}, 'Mercenary')
+        layoutPart(w, 'mercenary').vm.$emit('select', MERC_ITEM)
+        await flushPromises()
+        expect(auras(w).props('selectedId')).toBeNull()
+        await choose(w, 'Conviction')
+        expect(auras(w).props('selectedId')).toBe('Conviction')
+        expect(detail(w).props('skill')).toEqual(CONVICTION)
+        expect(tooltipItem(w).exists()).toBe(false)
+        // l'objet n'est plus choisi : la refermer invite à cliquer sur un objet
+        expect(layoutPart(w, 'mercenary').props('selectedId')).toBeUndefined()
+        detail(w).vm.$emit('back')
+        await flushPromises()
+        expect(detail(w).exists()).toBe(false)
+        expect(auras(w).props('selectedId')).toBeNull()
+        expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
+      })
+
+      it('la choisir de nouveau revient à la colonne habituelle', async () => {
+        withAura()
+        const w = await sheet(WITH_MERC, {}, 'Mercenary')
+        await choose(w, 'Conviction')
+        await choose(w, null)
+        expect(detail(w).exists()).toBe(false)
+        expect(w.find('.preview .empty').exists()).toBe(true)
+      })
+
+      it('un objet choisi (poupée, lien du panneau ou du détail) remplace l’aura, onglet gardé', async () => {
+        withAura()
+        const w = await sheet(WITH_MERC, {}, 'Mercenary')
+        const picks: (() => void)[] = [
+          () => layoutPart(w, 'mercenary').vm.$emit('select', MERC_ITEM),
+          () => auras(w).vm.$emit('pick', 'Insight'),
+          () => detail(w).vm.$emit('pick', 'Insight'),
+        ]
+        for (const pick of picks) {
+          await choose(w, 'Conviction')
+          pick()
+          await flushPromises()
+          expect(currentTab(w)).toBe('Mercenary')
+          expect(detail(w).exists()).toBe(false)
+          expect(auras(w).props('selectedId')).toBeNull()
+          expect(tooltipItem(w).props('item')).toMatchObject({ name: 'Insight' })
+          expect(layoutPart(w, 'mercenary').props('selectedId')).toBe('Insight')
+        }
+      })
+
+      it('le choix est oublié quand on change d’onglet ou de personnage', async () => {
+        withAura()
+        const w = await sheet(WITH_MERC, {}, 'Mercenary')
+        await choose(w, 'Conviction')
+        await openTab(w, 'Character')
+        expect(detail(w).exists()).toBe(false)
+        await openTab(w, 'Mercenary')
+        expect(auras(w).props('selectedId')).toBeNull()
+        await choose(w, 'Conviction')
+        await w.setProps({ character: { ...WITH_MERC, id: 'other', name: 'Other' } })
+        await flushPromises()
+        await openTab(w, 'Mercenary')
+        expect(auras(w).props('selectedId')).toBeNull()
+      })
+
+      it('suit la fiche relue ; une aura disparue, ou le mercenaire, rend la colonne habituelle', async () => {
+        withAura()
+        const w = await sheet(WITH_MERC, {}, 'Mercenary')
+        await choose(w, 'Conviction')
+        const raised = { ...CONVICTION, level: 15 }
+        withAura({ ...INFO, auras: [raised] })
+        await w.setProps({ character: { ...WITH_MERC } })
+        await flushPromises()
+        expect(detail(w).props('skill')).toEqual(raised)
+        withAura({ ...INFO, auras: [] })
+        await w.setProps({ character: { ...WITH_MERC } })
+        await flushPromises()
+        expect(detail(w).exists()).toBe(false)
+        withAura({ ...INFO, auras: [raised] })
+        await w.setProps({ character: { ...WITH_MERC } })
+        await flushPromises()
+        expect(detail(w).exists()).toBe(true)
+        withAura(null)
+        await w.setProps({ character: { ...WITH_MERC } })
+        await flushPromises()
+        expect(currentTab(w)).toBe('Mercenary')
+        expect(detail(w).exists()).toBe(false)
+        expect(w.find('.preview .empty').exists()).toBe(true)
+      })
     })
 
     it('montre l’onglet du mercenaire dès qu’il a une poupée, des objets, des statistiques ou un nom', async () => {
