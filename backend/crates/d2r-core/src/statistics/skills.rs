@@ -13,7 +13,9 @@ use d2r_save::item::ItemStat;
 
 use super::{SkillLevel, Source, detail};
 use crate::codec_tables::CodecTables;
-use crate::placement::attributes::{ItemSource, WeaponSet, character_source_stats};
+use crate::placement::attributes::{
+    ItemSource, WeaponSet, character_source_stats, mercenary_level, mercenary_source_stats,
+};
 use crate::skills_and_classes::{SkillElement, SkillsAndClasses};
 
 /// Identifier of `item_addclassskills` (`itemstatcost.txt`), "+N to <class> Skill Levels",
@@ -60,8 +62,9 @@ pub struct CharacterSkills {
     /// The skill bonuses of its active items that count for it, by source in the order of
     /// the sources, then by kind.
     pub bonuses: Vec<SkillBonus>,
-    /// The auras its active items give when equipped (`item_aura`), sorted by identifier: of
-    /// the level of the stat alone, the highest of a same aura kept with its source.
+    /// The auras its active items give when equipped (`item_aura`), sorted by identifier: the
+    /// levels of the stats alone, those of a same aura added up, each source a line of the
+    /// detail.
     pub auras: Vec<CharacterSkill>,
 }
 
@@ -175,31 +178,39 @@ pub fn character_skills(
     }
 }
 
-/// The auras `sources` give when equipped (`item_aura`), sorted by identifier: the level of
-/// an aura is the value of its stat alone, and of a same aura only the highest is kept, the
-/// first source of that level, as the game runs one aura of a kind at a time.
+/// The auras the items the mercenary of `character` wears give when equipped (`item_aura`),
+/// sorted by identifier, as [`CharacterSkills::auras`]: the items whose requirements it does
+/// not meet are left out; empty without a mercenary, or when its type or its experience is
+/// unknown.
+pub fn mercenary_item_auras(tables: &CodecTables, character: &Character) -> Vec<CharacterSkill> {
+    mercenary_level(character).map_or_else(Vec::new, |mercenary| {
+        item_auras(&mercenary_source_stats(tables, character, mercenary))
+    })
+}
+
+/// The auras `sources` give when equipped (`item_aura`), sorted by identifier: the levels of
+/// a same aura add up, the detail giving each source its level, in the order of the sources.
 fn item_auras(sources: &[(ItemSource, Vec<ItemStat>)]) -> Vec<CharacterSkill> {
-    let mut auras: BTreeMap<i32, (i64, &ItemSource)> = BTreeMap::new();
+    let mut auras: BTreeMap<i32, Vec<(Source, i64)>> = BTreeMap::new();
     for (source, stats) in sources {
         for stat in stats.iter().filter(|stat| stat.id == AURA) {
-            let level = i64::from(stat.value);
-            let kept = auras.entry(stat.layer).or_insert((level, source));
-            if level > kept.0 {
-                *kept = (level, source);
-            }
+            auras
+                .entry(stat.layer)
+                .or_default()
+                .push((Source::from(source.clone()), i64::from(stat.value)));
         }
     }
     auras
         .into_iter()
-        .filter(|(_, (level, _))| *level > 0)
-        .map(|(skill_id, (level, source))| CharacterSkill {
+        .map(|(skill_id, lines)| CharacterSkill {
             skill_id,
             level: SkillLevel {
                 base: 0,
-                with_items: level,
-                detail: detail(vec![(Source::from(source.clone()), level)]),
+                with_items: lines.iter().map(|(_, level)| level).sum(),
+                detail: detail(lines),
             },
         })
+        .filter(|aura| aura.level.with_items > 0)
         .collect()
 }
 
@@ -308,7 +319,10 @@ mod tests {
     use d2r_save::character::Character;
     use d2r_save::item::{Item, ItemStat, Mode, QualityData};
 
-    use super::{CharacterSkill, CharacterSkills, SkillBonus, SkillBonusKind, character_skills};
+    use super::{
+        CharacterSkill, CharacterSkills, SkillBonus, SkillBonusKind, character_skills,
+        mercenary_item_auras,
+    };
     use crate::codec_tables::CodecTables;
     use crate::describe::item_describer::ItemDescriber;
     use crate::language::Language;
@@ -1131,7 +1145,7 @@ mod tests {
     const FANATICISM: i32 = 122;
 
     #[test]
-    fn the_item_auras_keep_the_level_of_their_stat_the_highest_of_a_same_aura_with_its_source() {
+    fn the_levels_of_a_same_item_aura_add_up_each_item_a_line_of_its_detail() {
         let items = vec![
             // Level 1 Fanaticism, +3 to all skills, +1 to fire skills: they raise no aura
             worn(
@@ -1144,26 +1158,73 @@ mod tests {
                     (CLASS_SKILLS, AMAZON, 1),
                 ],
             ),
-            // Level 3 Fanaticism and level 2 Holy Fire: the highest Fanaticism is kept
+            // Level 3 Fanaticism and level 2 Holy Fire
             worn("amu", 2, &[(AURA, FANATICISM, 3), (AURA, HOLY_FIRE, 2)]),
-            // Level 3 Fanaticism again: a tie keeps the first source
+            // Level 3 Fanaticism again, and a level 0 Meditation: no aura
             worn("rin", 6, &[(AURA, FANATICISM, 3), (AURA, MEDITATION, 0)]),
             // an aura on an item it cannot use: nothing
             worn("ba1", 1, &[(AURA, MIGHT, 5)]),
-            // Level 4 Holy Fire on the gloves, after the amulet: the higher level wins
+            // Level 4 Holy Fire on the gloves
             worn("lgl", 10, &[(AURA, HOLY_FIRE, 4)]),
         ];
         let skills = first_set(&amazon(&[], items));
+        let weapon = || Source::Item { index: 0 };
         let amulet = || Source::Item { index: 1 };
+        let ring = || Source::Item { index: 2 };
         let gloves = || Source::Item { index: 4 };
         assert_eq!(
             skills.auras,
             vec![
-                skill(HOLY_FIRE, 0, 4, &[(gloves(), 4)]),
-                skill(FANATICISM, 0, 3, &[(amulet(), 3)]),
+                skill(HOLY_FIRE, 0, 6, &[(amulet(), 2), (gloves(), 4)]),
+                skill(
+                    FANATICISM,
+                    0,
+                    7,
+                    &[(amulet(), 3), (weapon(), 1), (ring(), 3)]
+                ),
             ]
         );
         assert_eq!(skills.items, vec![]);
+    }
+
+    /// The Amazon of [`amazon`] with a desert mercenary of act 2 in Hell (type 34) of level 94
+    /// wearing `merc_items`.
+    fn hiring(merc_items: Vec<Item>) -> Character {
+        Character {
+            has_mercenary: true,
+            mercenary_type: Some(34),
+            mercenary_experience: Some(110_609_912),
+            merc_items,
+            ..amazon(&[], vec![])
+        }
+    }
+
+    #[test]
+    fn the_item_auras_of_the_mercenary_add_up_over_the_items_it_can_use() {
+        let merc_items = vec![
+            worn("cap", 1, &[(AURA, MIGHT, 2), (ALL_SKILLS, 0, 1)]),
+            worn("hax", 4, &[(AURA, FANATICISM, 3), (AURA, MIGHT, 1)]),
+            // a Barbarian helm, which the mercenary cannot use: nothing
+            worn("ba1", 1, &[(AURA, HOLY_FIRE, 5)]),
+        ];
+        let helm = || Source::Item { index: 0 };
+        let weapon = || Source::Item { index: 1 };
+        assert_eq!(
+            mercenary_item_auras(CodecTables::game(), &hiring(merc_items)),
+            vec![
+                skill(MIGHT, 0, 3, &[(helm(), 2), (weapon(), 1)]),
+                skill(FANATICISM, 0, 3, &[(weapon(), 3)]),
+            ]
+        );
+    }
+
+    #[test]
+    fn without_a_mercenary_there_is_no_mercenary_aura() {
+        let character = amazon(&[], vec![worn("hax", 4, &[(AURA, MIGHT, 2)])]);
+        assert_eq!(
+            mercenary_item_auras(CodecTables::game(), &character),
+            vec![]
+        );
     }
 
     #[test]

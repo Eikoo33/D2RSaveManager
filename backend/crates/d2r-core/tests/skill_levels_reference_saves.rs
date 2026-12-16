@@ -7,7 +7,9 @@ use std::path::Path;
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::placement::attributes::WeaponSet;
 use d2r_core::skills_and_classes::SkillsAndClasses;
-use d2r_core::statistics::skills::{CharacterSkills, SkillBonus, SkillBonusKind, character_skills};
+use d2r_core::statistics::skills::{
+    CharacterSkills, SkillBonus, SkillBonusKind, character_skills, mercenary_item_auras,
+};
 use d2r_core::statistics::{Contribution, Source};
 use d2r_save::character::{Character, read_d2s};
 
@@ -268,4 +270,17 @@ fn item_skills_and_item_auras_of_the_reference_amazon() {
         value: 1,
         source: Source::Item { index: 40 },
     }));
+}
+
+/// Valhara's mercenary wears Pride (its item 1): Level 20 Concentration Aura When Equipped.
+#[test]
+fn item_auras_of_the_mercenary_of_the_reference_amazon() {
+    let auras = mercenary_item_auras(CodecTables::game(), &read("Valhara.d2s"))
+        .into_iter()
+        .map(|skill| (skill.skill_id, skill.level.with_items, skill.level.detail))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        auras,
+        [(113, 20, detail(&[(Source::Item { index: 1 }, 20)]))]
+    );
 }
