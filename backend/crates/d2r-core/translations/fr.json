@@ -46,6 +46,7 @@
   "error.folderName.invalid": "Nom de dossier invalide : « {name} »",
   "error.folderName.missing": "Nom de dossier manquant",
   "error.folderName.reserved": "Nom réservé par Windows : « {name} »",
+  "error.folderName.reservedBackup": "Le nom « {name} » est réservé aux copies de sécurité des restaurations",
   "error.http.malformedBody": "Corps JSON invalide : {detail}",
   "error.http.methodNotAllowed": "Méthode {method} non autorisée sur {path}",
   "error.http.missingBody": "Corps JSON absent",

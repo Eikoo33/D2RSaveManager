@@ -46,6 +46,7 @@
   "error.folderName.invalid": "Invalid folder name: “{name}”",
   "error.folderName.missing": "Missing folder name",
   "error.folderName.reserved": "Name reserved by Windows: “{name}”",
+  "error.folderName.reservedBackup": "The name “{name}” is reserved for the restore safety copies",
   "error.http.malformedBody": "Invalid JSON body: {detail}",
   "error.http.methodNotAllowed": "Method {method} not allowed on {path}",
   "error.http.missingBody": "Missing JSON body",

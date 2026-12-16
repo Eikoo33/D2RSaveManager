@@ -27,7 +27,17 @@ pub enum FolderNameError {
         /// Name as it was given, not trimmed.
         name: String,
     },
+    /// Name of the folder of the set-aside versions ([`SET_ASIDE_FOLDER`], case ignored).
+    #[error("folder name '{name}' reserved for the restore safety copies")]
+    ReservedForBackup {
+        /// Name as it was given, not trimmed.
+        name: String,
+    },
 }
+
+/// Folder of the saves folder holding the versions set aside by the restores from a backup;
+/// never an archive folder, its name (case ignored) is reserved.
+pub const SET_ASIDE_FOLDER: &str = "backup";
 
 /// Longest folder name, in UTF-16 units.
 const MAX_FOLDER_NAME_LENGTH: usize = 80;
@@ -58,11 +68,13 @@ pub fn is_character_extension(extension: &str) -> bool {
 }
 
 /// Whether an entry of this name may be an archive folder: not a hidden entry, nor a save
-/// file (character, shared stash, filter). Whether it is a folder is left to the caller.
+/// file (character, shared stash, filter), nor the folder of the set-aside versions
+/// ([`SET_ASIDE_FOLDER`], case ignored). Whether it is a folder is left to the caller.
 pub fn may_be_archive_folder(name: &str) -> bool {
     // lowered in Unicode: the Kelvin sign becomes an ASCII `k`
     let extension = extension(name).to_lowercase();
     !(name.starts_with('.')
+        || is_set_aside_folder(name)
         || is_character_extension(&extension)
         || extension == "d2i"
         || extension == "fltr")
@@ -92,7 +104,17 @@ pub fn validate_folder_name(name: Option<&str>) -> Result<String, FolderNameErro
             name: name.to_string(),
         });
     }
+    if is_set_aside_folder(trimmed) {
+        return Err(FolderNameError::ReservedForBackup {
+            name: name.to_string(),
+        });
+    }
     Ok(trimmed.to_string())
+}
+
+/// Whether a name is the one of the folder of the set-aside versions, ASCII case ignored.
+fn is_set_aside_folder(name: &str) -> bool {
+    name.eq_ignore_ascii_case(SET_ASIDE_FOLDER)
 }
 
 /// Characters that Windows forbids in a file name.
@@ -120,8 +142,8 @@ fn is_ascii_number(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        FolderNameError, base_name, extension, is_character_extension, may_be_archive_folder,
-        validate_folder_name,
+        FolderNameError, SET_ASIDE_FOLDER, base_name, extension, is_character_extension,
+        may_be_archive_folder, validate_folder_name,
     };
 
     #[test]
@@ -140,6 +162,12 @@ mod tests {
                     name: "NUL".to_owned(),
                 },
                 "folder name 'NUL' reserved by Windows",
+            ),
+            (
+                FolderNameError::ReservedForBackup {
+                    name: "Backup".to_owned(),
+                },
+                "folder name 'Backup' reserved for the restore safety copies",
             ),
         ];
         for (error, text) in texts {
@@ -234,6 +262,17 @@ mod tests {
             "Filtre.FLTR",
         ] {
             assert!(!may_be_archive_folder(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn the_folder_of_the_set_aside_versions_is_not_an_archive_folder_whatever_its_case() {
+        for name in [SET_ASIDE_FOLDER, "backup", "Backup", "BACKUP", "bAcKuP"] {
+            assert!(!may_be_archive_folder(name), "{name}");
+        }
+        // only the exact name, case ignored
+        for name in ["backups", "my backup", "backup.old", " backup"] {
+            assert!(may_be_archive_folder(name), "{name}");
         }
     }
 
@@ -347,6 +386,26 @@ mod tests {
             "COM\u{00B9}",
             "COM\u{0661}",
         ] {
+            assert_eq!(
+                validate_folder_name(Some(name)),
+                Ok(name.to_string()),
+                "{name:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_name_of_the_set_aside_folder_is_reserved_whatever_its_case() {
+        for name in ["backup", "Backup", "BACKUP", " backup ", "\tBaCkUp\n"] {
+            assert_eq!(
+                validate_folder_name(Some(name)),
+                Err(FolderNameError::ReservedForBackup {
+                    name: name.to_string()
+                }),
+                "{name:?}"
+            );
+        }
+        for name in ["backups", "backup 2", "old backup"] {
             assert_eq!(
                 validate_folder_name(Some(name)),
                 Ok(name.to_string()),
