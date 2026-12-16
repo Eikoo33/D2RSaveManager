@@ -33,7 +33,7 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 | Wave | # | Content | State |
 |---|---|---|---|
 | 1 | B1 | d2r-core: `backup` not an archive folder, reserved name; golden error | in progress |
-| 1 | B3 | d2r-app: `backup/copies.rs` (list, day validation, `BackupSnapshots`), `models/restore.rs` | in progress |
+| 1 | B3 | d2r-app: `backup/copies.rs` (list, day validation, `BackupSnapshots`), `models/restore.rs` | done |
 | 1 | B4 | port `copy_new_file` (FakeDisk, FsSaveStore) | done (merged 9276cae) |
 | 1 | B9 | golden replay with a copies folder (`<BACKUP_DIR>`) | in progress |
 | 1 | F1 | api.ts: types and functions | in progress |
