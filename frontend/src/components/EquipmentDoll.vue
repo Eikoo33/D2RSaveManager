@@ -182,11 +182,12 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
   background: rgba(60, 48, 34, 0.9);
 }
 .tile.sel {
-  outline: 2px solid var(--red);
+  outline: 2px solid var(--selected);
   outline-offset: -1px;
-  background: rgba(90, 30, 26, 0.9);
+  background: rgba(24, 40, 78, 0.9);
 }
-/* objet inutilisable : fond rouge du jeu, gardé au survol ; sélectionné, il garde aussi le contour de .sel */
+/* objet inutilisable : fond rouge du jeu, gardé au survol ; affiché, il garde ce fond sous le contour bleu de .sel
+   (règle placée après .sel) */
 .tile.unusable {
   background: var(--unusable-bg);
 }
