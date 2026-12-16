@@ -4,10 +4,10 @@ title: Moving items between save files
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:56Z'
-updated_date: '2026-12-16T19:03:53Z'
+updated_date: '2026-12-16T19:26:00Z'
 labels:
   - feature
-milestone: m-1
+milestone: m-6
 dependencies: []
 ordinal: 8000
 ---

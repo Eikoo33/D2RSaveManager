@@ -4,10 +4,10 @@ title: Mercenary information
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:01Z'
-updated_date: '2026-12-16T19:03:54Z'
+updated_date: '2026-12-16T19:26:00Z'
 labels:
   - feature
-milestone: m-2
+milestone: m-7
 dependencies: []
 ordinal: 10000
 ---

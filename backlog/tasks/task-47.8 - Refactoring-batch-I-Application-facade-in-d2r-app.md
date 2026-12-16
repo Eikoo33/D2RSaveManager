@@ -4,9 +4,10 @@ title: 'Refactoring batch I: Application facade in d2r-app'
 status: Done
 assignee: []
 created_date: '2026-12-16T19:07:31Z'
+updated_date: '2026-12-16T19:26:06Z'
 labels:
   - refactoring
-milestone: m-0
+milestone: m-5
 dependencies: []
 parent_task_id: TASK-47
 ordinal: 55000

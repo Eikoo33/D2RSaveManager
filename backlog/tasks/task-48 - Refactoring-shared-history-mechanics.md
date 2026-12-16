@@ -4,9 +4,10 @@ title: 'Refactoring: shared history mechanics'
 status: Done
 assignee: []
 created_date: '2026-12-16T19:07:33Z'
+updated_date: '2026-12-16T19:26:06Z'
 labels:
   - refactoring
-milestone: m-3
+milestone: m-8
 dependencies: []
 ordinal: 56000
 ---

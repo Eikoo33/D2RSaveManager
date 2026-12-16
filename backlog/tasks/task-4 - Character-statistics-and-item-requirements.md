@@ -4,10 +4,10 @@ title: Character statistics and item requirements
 status: Done
 assignee: []
 created_date: '2026-12-16T18:59:47Z'
-updated_date: '2026-12-16T19:03:51Z'
+updated_date: '2026-12-16T19:25:59Z'
 labels:
   - feature
-milestone: m-1
+milestone: m-6
 dependencies: []
 ordinal: 4000
 ---

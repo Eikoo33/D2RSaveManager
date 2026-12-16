@@ -4,10 +4,10 @@ title: User guide
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:25Z'
-updated_date: '2026-12-16T19:03:58Z'
+updated_date: '2026-12-16T19:26:02Z'
 labels:
   - documentation
-milestone: m-2
+milestone: m-7
 dependencies: []
 ordinal: 19000
 ---

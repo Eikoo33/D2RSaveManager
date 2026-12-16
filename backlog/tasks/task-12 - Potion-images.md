@@ -4,10 +4,10 @@ title: Potion images
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:07Z'
-updated_date: '2026-12-16T19:03:54Z'
+updated_date: '2026-12-16T19:26:01Z'
 labels:
   - feature
-milestone: m-1
+milestone: m-6
 dependencies: []
 ordinal: 12000
 ---

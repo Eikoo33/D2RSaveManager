@@ -4,10 +4,10 @@ title: Update of the Windows installer
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:22Z'
-updated_date: '2026-12-16T19:03:57Z'
+updated_date: '2026-12-16T19:26:02Z'
 labels:
   - quality
-milestone: m-2
+milestone: m-7
 dependencies: []
 ordinal: 18000
 ---

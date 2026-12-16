@@ -4,9 +4,10 @@ title: Refactoring of the Rust backend (plan of 2026-12-10)
 status: Done
 assignee: []
 created_date: '2026-12-16T19:07:05Z'
+updated_date: '2026-12-16T19:26:03Z'
 labels:
   - refactoring
-milestone: m-0
+milestone: m-5
 dependencies: []
 ordinal: 47000
 ---

@@ -4,10 +4,10 @@ title: Quests and waypoints
 status: Done
 assignee: []
 created_date: '2026-12-16T19:00:10Z'
-updated_date: '2026-12-16T19:03:55Z'
+updated_date: '2026-12-16T19:26:01Z'
 labels:
   - feature
-milestone: m-3
+milestone: m-8
 dependencies: []
 ordinal: 13000
 ---
