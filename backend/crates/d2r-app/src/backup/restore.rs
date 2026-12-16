@@ -10,10 +10,10 @@ use crate::backup::game_process::GameProbe;
 use crate::backup::restore_error::RestoreError;
 use crate::error_chain::ErrorChain;
 use crate::models::restore::RestoreResult;
-use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError, SaveWriter};
+use crate::save_store::{SaveRewriter, SaveStoreError, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::save_files::{
-    character_files, eq_ignore_case, file_name, is_archive_folder, resolve_folder,
+    character_files, eq_ignore_case, exists, file_name, is_archive_folder, resolve_folder,
 };
 use crate::time::clock::Clock;
 
@@ -313,11 +313,6 @@ struct SetAside {
     folders: [PathBuf; 3],
     /// That last folder, relative to the saves folder, written with `/`.
     path: String,
-}
-
-/// Whether `path` exists, as a file or a folder.
-fn exists(store: &dyn SaveStore, path: &Path) -> bool {
-    store.is_regular_file(path) || store.is_directory(path)
 }
 
 /// Whether the file is a save of a character (`.d2s`, regardless of case).
