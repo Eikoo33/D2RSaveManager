@@ -367,6 +367,8 @@ const messages = {
   'skills.detail.base': 'Points invested',
   'skills.detail.level': 'Level, weapon set {set}',
   'skills.detail.composition': 'Level composition, weapon set {set}',
+  'skills.detail.levelNoSet': 'Level',
+  'skills.detail.compositionNoSet': 'Level composition',
   'skills.detail.pick': 'Click a skill to see the detail of its level.',
   'skills.element.fire': 'Fire',
   'skills.element.cold': 'Cold',

@@ -453,6 +453,8 @@ export interface MercenaryAura {
   skill: string
   /** nom de l'aura, dans la langue des objets */
   name: string
+  /** élément de ses dégâts, comme `SkillCell.element` ; nul sans dégâts élémentaires ni magiques */
+  element: SkillElement | null
   /** somme des niveaux donnés par les objets */
   level: number
   /** une ligne `item` par objet qui la donne (nom, `itemId`, niveau), dont la somme donne `level` */

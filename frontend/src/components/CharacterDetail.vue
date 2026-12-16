@@ -164,9 +164,15 @@ const selectedQuest = ref<string | null>(null)
  * aucune), par sa clé (`skillKey`) ; oubliée en quittant l'onglet, comme la quête choisie
  */
 const selectedSkill = ref<string | null>(null)
+/**
+ * aura des objets du mercenaire choisie dans son onglet, détaillée dans la colonne de droite à la place de la fiche de
+ * l'objet, par son identifiant (`MercenaryAura.skill`) ; oubliée en quittant l'onglet, comme la compétence choisie
+ */
+const selectedAura = ref<string | null>(null)
 watch(shownTab, () => {
   selectedQuest.value = null
   selectedSkill.value = null
+  selectedAura.value = null
 })
 /**
  * compétence choisie cherchée dans la fiche lue (une relecture la suit) avec son arbre, nul pour une compétence ou une
@@ -180,6 +186,9 @@ const chosenSkill = computed(() => {
   const skill = skills.value.itemSkills.find((s) => skillKey(s) === selectedSkill.value)
   return skill ? { skill, tree: null } : null
 })
+
+/** aura choisie cherchée dans la fiche lue (une relecture la suit) ; aucune si elle ou le mercenaire n'y est plus */
+const chosenAura = computed(() => mercenary.value?.auras.find((a) => a.skill === selectedAura.value))
 
 // groupes repliés, choix retenu à part pour les mules : par défaut la ceinture, et aussi l'équipement pour une mule
 const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapsedGroups(
@@ -275,10 +284,20 @@ const wearer = computed<Wearer | undefined>(() => {
   }
 })
 
-/** objet du mercenaire cliqué dans le panneau de ses auras : choisi sur sa poupée, sa fiche à droite */
-function selectItem(itemId: string) {
-  selected.value = items.value.find((r) => r.id === itemId)!
+/** aura choisie dans le panneau des auras du mercenaire (nulle : retour) : l'objet choisi ne l'est plus */
+function chooseAura(skill: string | null) {
+  selectedAura.value = skill
+  selected.value = null
 }
+
+/** objet choisi sur la poupée du mercenaire : sa fiche à droite, à la place de l'aura choisie */
+function selectMercenaryItem(r: ItemRecord) {
+  selected.value = r
+  selectedAura.value = null
+}
+
+/** objet du mercenaire cliqué dans le panneau de ses auras ou dans le détail d'une aura : choisi sur sa poupée */
+const selectItem = (itemId: string) => selectMercenaryItem(items.value.find((r) => r.id === itemId)!)
 
 /** vrai si un objet de cette liste est choisi : toutes ses cases restent alors visibles */
 const checking = computed(() => items.value.some((r) => isPicked(r.id)))
@@ -522,7 +541,7 @@ async function restore() {
                   :has-mercenary="character.hasMercenary"
                   :selected-id="selected?.id"
                   :mercenary-unusable="mercenaryStats?.unusableItems"
-                  @select="selected = $event"
+                  @select="selectMercenaryItem"
                 />
                 <div v-if="mercenaryStats" class="stats-columns">
                   <div class="stats-column panel">
@@ -538,14 +557,22 @@ async function restore() {
                 </div>
               </div>
               <!-- auras de ses objets sous la rangée poupée + statistiques, à sa largeur -->
-              <MercenaryAuras v-if="mercenary" class="merc-auras-row" :auras="mercenary.auras" @pick="selectItem" />
+              <MercenaryAuras
+                v-if="mercenary"
+                class="merc-auras-row"
+                :auras="mercenary.auras"
+                :selected-id="selectedAura"
+                @pick="selectItem"
+                @select="chooseAura"
+              />
             </div>
           </section>
         </div>
       </div>
       <div class="preview-column">
         <!-- sur l'onglet des quêtes, leur résumé ou la quête choisie ; sur celui des compétences, la compétence
-             choisie ou leur résumé, jamais la fiche d'un objet ; ailleurs, la fiche de l'objet choisi -->
+             choisie ou leur résumé, jamais la fiche d'un objet ; sur celui du mercenaire, l'aura choisie ; ailleurs,
+             la fiche de l'objet choisi -->
         <div class="preview">
           <QuestDetails
             v-if="shownTab === 'quests'"
@@ -567,6 +594,12 @@ async function restore() {
             :weapon-set="weaponSet"
             :class-id="character.classId"
             @pick="showItem"
+          />
+          <SkillDetails
+            v-else-if="shownTab === 'mercenary' && chosenAura"
+            :skill="chosenAura"
+            @back="selectedAura = null"
+            @pick="selectItem"
           />
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />

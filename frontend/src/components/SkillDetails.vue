@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ItemSkillLine, SkillCell, SkillTree } from '../api'
+import type { ItemSkillLine, MercenaryAura, SkillCell, SkillTree } from '../api'
 import { t, tItem } from '../i18n'
 import { skillIcon } from '../skillIcons'
 import StatSources from './StatSources.vue'
@@ -15,21 +15,53 @@ import StatSources from './StatSources.vue'
  * de la compétence, de son arbre et de ses prérequis (du serveur), valeur de l'élément (`tItem`) et lignes de la
  * composition (`item-texts`). Le nom d'un objet de la composition est cliquable : `pick` demande à montrer l'objet
  * dans la fiche.
+ *
+ * Sert aussi à la colonne de droite de l'onglet Mercenaire pour une aura de ses objets (`MercenaryAura`, sans arbre ni
+ * jeu d'armes : le mercenaire n'en a qu'un) : « aura donnée par un objet », son type, son seul niveau et sa
+ * composition.
  */
-const props = defineProps<{ skill: SkillCell | ItemSkillLine; tree: SkillTree | null; weaponSet: number }>()
+const props = withDefaults(
+  defineProps<{ skill: SkillCell | ItemSkillLine | MercenaryAura; tree?: SkillTree | null; weaponSet?: number }>(),
+  { tree: null, weaponSet: 0 },
+)
 /** retour au résumé des compétences ; objet à montrer (son `ItemRecord.id`) */
 const emit = defineEmits<{ back: []; pick: [itemId: string] }>()
 
 const SETS = ['I', 'II']
 
-/** niveau du jeu d'armes affiché : sa composition n'est montrée que s'il n'est pas nul */
-const level = computed(() => props.skill.levels[props.weaponSet])
+/** identifiant de l'icône : `skill` pour une aura du mercenaire, `icon` sinon */
+const icon = computed(() => ('skill' in props.skill ? props.skill.skill : props.skill.icon))
 
 /** origine sous le nom : l'arbre d'une compétence d'arbre, sinon compétence ou aura des objets */
 const origin = computed(() => {
   const s = props.skill
   if ('base' in s) return props.tree!.name
-  return t(s.aura ? 'skills.detail.aura' : 'skills.detail.fromItems')
+  return t('skill' in s || s.aura ? 'skills.detail.aura' : 'skills.detail.fromItems')
+})
+
+/**
+ * lignes du niveau : une par jeu d'armes, celui affiché distingué ; une seule, sans jeu d'armes, pour une aura du
+ * mercenaire
+ */
+const levels = computed(() => {
+  const s = props.skill
+  if ('skill' in s) return [{ label: t('skills.detail.levelNoSet'), value: s.level, shown: false }]
+  return s.levels.map((n, i) => ({
+    label: t('skills.detail.level', { set: SETS[i] }),
+    value: n,
+    shown: i === props.weaponSet,
+  }))
+})
+
+/** composition du niveau montré (celui du jeu d'armes affiché) : montrée seulement s'il n'est pas nul */
+const composition = computed(() => {
+  const s = props.skill
+  if ('skill' in s) return { title: t('skills.detail.compositionNoSet'), lines: s.sources, total: s.level }
+  return {
+    title: t('skills.detail.composition', { set: SETS[props.weaponSet] }),
+    lines: s.sources[props.weaponSet],
+    total: s.levels[props.weaponSet],
+  }
 })
 
 /** compétence d'un arbre : ses lignes propres (prérequis seulement s'il y en a) ; aucune pour celle des objets */
@@ -49,13 +81,7 @@ const treeRows = computed(() => {
   <section class="skill-detail panel">
     <button type="button" class="small close" @click="emit('back')">{{ t('skills.detail.close') }}</button>
     <div class="skill-title">
-      <img
-        v-if="skillIcon(skill.icon)"
-        class="skill-icon"
-        :src="skillIcon(skill.icon)"
-        :alt="skill.name"
-        draggable="false"
-      />
+      <img v-if="skillIcon(icon)" class="skill-icon" :src="skillIcon(icon)" :alt="skill.name" draggable="false" />
       <span v-else class="skill-icon no-image">{{ skill.name }}</span>
       <div>
         <h4>{{ skill.name }}</h4>
@@ -71,16 +97,16 @@ const treeRows = computed(() => {
         <th>{{ r.label }}</th>
         <td>{{ r.value }}</td>
       </tr>
-      <tr v-for="(n, i) in skill.levels" :key="i" class="level" :class="{ shown: i === weaponSet }">
-        <th>{{ t('skills.detail.level', { set: SETS[i] }) }}</th>
-        <td>{{ n }}</td>
+      <tr v-for="r in levels" :key="r.label" class="level" :class="{ shown: r.shown }">
+        <th>{{ r.label }}</th>
+        <td>{{ r.value }}</td>
       </tr>
     </table>
-    <div v-if="level" class="composition">
-      <h5>{{ t('skills.detail.composition', { set: SETS[weaponSet] }) }}</h5>
+    <div v-if="composition.total" class="composition">
+      <h5>{{ composition.title }}</h5>
       <StatSources
-        :lines="skill.sources[weaponSet]"
-        :total="level"
+        :lines="composition.lines"
+        :total="composition.total"
         item-texts
         pickable
         @pick="emit('pick', $event)"
