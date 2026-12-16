@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T20:12:37Z'
-updated_date: '2026-12-16T20:38:30Z'
+updated_date: '2026-12-16T21:51:20Z'
 labels:
   - backend
   - frontend
@@ -13,6 +13,7 @@ milestone: m-4
 dependencies: []
 references:
   - item-key
+  - item-keys
 modified_files:
   - backend/crates/d2r-app/src/item_move/item_key.rs
   - backend/crates/d2r-app/src/item_move.rs
@@ -22,6 +23,50 @@ modified_files:
   - frontend/src/components/MoveView.test.ts
   - frontend/src/components/OwnerPanel.test.ts
   - .groma/systems/d2rsavemanager/containers/backend/components/item-key.md
+  - backend/crates/d2r-app/src/error_messages.rs
+  - backend/crates/d2r-app/src/error_messages/buffer.rs
+  - backend/crates/d2r-app/src/error_messages/item_move.rs
+  - backend/crates/d2r-app/src/export/grouping.rs
+  - backend/crates/d2r-app/src/export/inventory.rs
+  - backend/crates/d2r-app/src/export/rows.rs
+  - backend/crates/d2r-app/src/facade.rs
+  - backend/crates/d2r-app/src/facade/tests.rs
+  - backend/crates/d2r-app/src/inbound/buffer_commands.rs
+  - backend/crates/d2r-app/src/inbound/move_commands.rs
+  - backend/crates/d2r-app/src/item_move/buffer.rs
+  - backend/crates/d2r-app/src/item_move/item_id.rs
+  - backend/crates/d2r-app/src/item_move/move_service.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests/potions.rs
+  - backend/crates/d2r-app/src/models/buffer.rs
+  - backend/crates/d2r-app/src/models/items.rs
+  - backend/crates/d2r-app/src/scan.rs
+  - backend/crates/d2r-app/src/scan/character_scan.rs
+  - backend/crates/d2r-app/src/scan/item_keys.rs
+  - backend/crates/d2r-app/src/scan/item_search.rs
+  - backend/crates/d2r-app/src/scan/read_queries.rs
+  - backend/crates/d2r-app/src/scan/search_index.rs
+  - backend/crates/d2r-app/src/scan/snapshot.rs
+  - backend/crates/d2r-app/src/scan/stash_scan.rs
+  - backend/crates/d2r-app/tests/grid_occupancy.rs
+  - backend/crates/d2r-core/translations/en.json
+  - backend/crates/d2r-core/translations/fr.json
+  - backend/crates/d2r-http/src/api_error.rs
+  - backend/crates/d2r-http/src/fakes.rs
+  - backend/crates/d2r-http/src/fakes/buffer_commands.rs
+  - backend/crates/d2r-http/src/fakes/move_commands.rs
+  - backend/crates/d2r-http/src/router/buffer.rs
+  - backend/crates/d2r-http/src/router/buffer/tests.rs
+  - backend/crates/d2r-http/src/router/export/tests.rs
+  - backend/crates/d2r-http/src/router/item_move.rs
+  - backend/crates/d2r-http/src/router/item_move/tests.rs
+  - backend/crates/d2r-http/src/router/item_move/tests/series.rs
+  - backend/crates/d2r-http/src/router/tests.rs
+  - backend/crates/d2r-http/src/views/of_snapshot.rs
+  - backend/crates/d2r-http/src/views/saves.rs
+  - backend/crates/d2r-server/src/services.rs
+  - backend/testdata/openapi.yaml
+  - backend/testdata/golden/api/
+  - .groma/systems/d2rsavemanager/containers/backend/components/item-keys.md
 type: refactor
 ordinal: 57000
 ---
@@ -70,4 +115,8 @@ Then documentation (functional-specification RG-DEP, business-rules, api, openap
 R1 done (runner green, GATES OK): ItemKey in d2r-app item_move/item_key.rs, pub like its neighbour item_id (pub(crate) would fail dead_code until R2); parse and Display of the three forms; a rank never has 8 digits, so /Lydia#00000012 reads as a duplicate.
 F1 done (runner green, 1261 tests, 100%): ItemRecord.compact and duplicateId in api.ts (hiddenItems inherit them); BufferedItem unchanged for now.
 Decision (user, 2026-12-16): the duplicated identifier mark is also shown on the tile of the buffer panel, so BufferedItem gets duplicateId served by the backend (R2/R3, F2).
+
+R2, R3, R4 done (runner green, GATES OK, 2311 tests): ItemKeys (scan/item_keys.rs) in the snapshot, built in a two-phase scan from every top-level item of every readable save (mercenary, corpses, golem, belt and materials tab included; socketed items not counted); records get id, compact, duplicateId; BufferedItem.duplicateId; the facade resolves an ItemKey to the ItemId through the snapshot (unknown key: 404 NOT_FOUND); compact rule: COMPACT_ITEM_STAYS_IN_FILE and COMPACT_ITEM_NOT_BUFFERABLE (409), one message "The item cannot be moved out of its character." / "L'objet n'est pas déplaçable hors du personnage." (user text, 2026-12-16), checked before the hidden-item rule (a potion to a shared stash is refused even when misc items are shown).
+Decision (user, 2026-12-16): the same identifier twice in one save: each copy gets <folder>/<name>#<rank>, duplicateId true, compact false, movable like any complete item.
+Golden: request bodies use the new ids; error-item-move-unknown-character/folder now name a valid item to an unknown destination; error-buffer-unknown-folder answers 404 NOT_FOUND.
 <!-- SECTION:NOTES:END -->
