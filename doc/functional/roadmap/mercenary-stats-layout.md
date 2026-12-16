@@ -14,4 +14,4 @@ Working file of the feature (branch `feature/mercenary-stats-layout`, started on
 
 | # | Content | State |
 |---|---|---|
-| 1 | front end: Mercenary tab in three statistics panels, Auras below | in progress |
+| 1 | front end: Mercenary tab in three statistics panels, Auras below (CSS of the rows shared with the Character tab) | done (runner green 2026-12-16, 1212 tests) |
