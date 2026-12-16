@@ -1,5 +1,7 @@
 # Mercenary tab laid out like the Character tab
 
+> **Archived** on 2026-12-16: merged into `main` by the commit a1c7d2b. No longer maintained.
+
 Working file of the feature (branch `feature/mercenary-stats-layout`, started on 2026-12-16). Entry of the [roadmap](../../roadmap.md).
 
 ## Decisions (user, 2026-12-16)
