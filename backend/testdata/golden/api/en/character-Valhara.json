@@ -39,7 +39,7 @@
       },
       "items": [
         {
-          "id": "/Valhara#0",
+          "id": "0c65f4ff",
           "item": {
             "name": "Buriza-Do Kyanon",
             "baseName": "Ballista",
@@ -97,10 +97,12 @@
           "locationLabel": "Personal stash",
           "x": 0,
           "y": 6,
-          "contentHash": "7f4609605eacdc71"
+          "contentHash": "7f4609605eacdc71",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#1",
+          "id": "00497cf6",
           "item": {
             "name": "Garnet Small Charm of Inertia",
             "baseName": "Small Charm",
@@ -147,10 +149,12 @@
           "locationLabel": "Inventory",
           "x": 2,
           "y": 0,
-          "contentHash": "049be7d65c6e79d8"
+          "contentHash": "049be7d65c6e79d8",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#2",
+          "id": "e2769056",
           "item": {
             "name": "Ruby Small Charm",
             "baseName": "Small Charm",
@@ -196,10 +200,12 @@
           "locationLabel": "Inventory",
           "x": 9,
           "y": 0,
-          "contentHash": "f47b1628fd78f932"
+          "contentHash": "f47b1628fd78f932",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#3",
+          "id": "37555085",
           "item": {
             "name": "Sharp Grand Charm of the Glacier",
             "baseName": "Grand Charm",
@@ -247,10 +253,12 @@
           "locationLabel": "Inventory",
           "x": 4,
           "y": 1,
-          "contentHash": "27d06a3e7d8a75ee"
+          "contentHash": "27d06a3e7d8a75ee",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#4",
+          "id": "37a6e21c",
           "item": {
             "name": "Sharp Grand Charm of Sustenance",
             "baseName": "Grand Charm",
@@ -298,10 +306,12 @@
           "locationLabel": "Inventory",
           "x": 6,
           "y": 1,
-          "contentHash": "6b744fae861edf6c"
+          "contentHash": "6b744fae861edf6c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#5",
+          "id": "4444f456",
           "item": {
             "name": "Sharp Grand Charm of Sustenance",
             "baseName": "Grand Charm",
@@ -349,10 +359,12 @@
           "locationLabel": "Inventory",
           "x": 7,
           "y": 1,
-          "contentHash": "bf7f4674eb0de2df"
+          "contentHash": "bf7f4674eb0de2df",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#6",
+          "id": "a16a4e92",
           "item": {
             "name": "Sharp Grand Charm of Quality",
             "baseName": "Grand Charm",
@@ -399,10 +411,12 @@
           "locationLabel": "Inventory",
           "x": 8,
           "y": 1,
-          "contentHash": "22511de6daaf455a"
+          "contentHash": "22511de6daaf455a",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#7",
+          "id": "6399746f",
           "item": {
             "name": "Sharp Grand Charm of Greed",
             "baseName": "Grand Charm",
@@ -450,10 +464,12 @@
           "locationLabel": "Inventory",
           "x": 9,
           "y": 1,
-          "contentHash": "a4ebec5dea9d91de"
+          "contentHash": "a4ebec5dea9d91de",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#8",
+          "id": "a3ce44c9",
           "item": {
             "name": "Jade Small Charm of Inertia",
             "baseName": "Small Charm",
@@ -500,10 +516,12 @@
           "locationLabel": "Inventory",
           "x": 4,
           "y": 0,
-          "contentHash": "aa37b9ce565361c2"
+          "contentHash": "aa37b9ce565361c2",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#9",
+          "id": "de69e14c",
           "item": {
             "name": "Laying of Hands",
             "baseName": "Bramble Mitts",
@@ -555,10 +573,12 @@
           "locationLabel": "Personal stash",
           "x": 0,
           "y": 0,
-          "contentHash": "22b0dd4dfe414611"
+          "contentHash": "22b0dd4dfe414611",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#10",
+          "id": "cedb702d",
           "item": {
             "name": "Gale Hand",
             "baseName": "Heavy Bracers",
@@ -612,10 +632,12 @@
           "locationLabel": "Personal stash",
           "x": 4,
           "y": 0,
-          "contentHash": "d5c31cd176200a98"
+          "contentHash": "d5c31cd176200a98",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#11",
+          "id": "d5f0216d",
           "item": {
             "name": "Emerald Small Charm of Inertia",
             "baseName": "Small Charm",
@@ -662,10 +684,12 @@
           "locationLabel": "Inventory",
           "x": 3,
           "y": 0,
-          "contentHash": "b7dd16a9c4199f51"
+          "contentHash": "b7dd16a9c4199f51",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#12",
+          "id": "6cee78d2",
           "item": {
             "name": "Andariel's Visage",
             "baseName": "Demonhead",
@@ -722,10 +746,12 @@
           "locationLabel": "Personal stash",
           "x": 8,
           "y": 0,
-          "contentHash": "894ba34b539354d3"
+          "contentHash": "894ba34b539354d3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#13",
+          "id": "0cab89c9",
           "item": {
             "name": "Demon Limb",
             "baseName": "Tyrant Club",
@@ -782,10 +808,12 @@
           "locationLabel": "Personal stash",
           "x": 6,
           "y": 3,
-          "contentHash": "71ea0903a8486ccb"
+          "contentHash": "71ea0903a8486ccb",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#16",
+          "id": "94a4370e",
           "item": {
             "name": "Gore Rider",
             "baseName": "War Boots",
@@ -839,10 +867,12 @@
           "locationLabel": "Personal stash",
           "x": 8,
           "y": 5,
-          "contentHash": "53f914e56087c4be"
+          "contentHash": "53f914e56087c4be",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#17",
+          "id": "475e6f7f",
           "item": {
             "name": "Sharp Grand Charm of Strength",
             "baseName": "Grand Charm",
@@ -890,10 +920,12 @@
           "locationLabel": "Inventory",
           "x": 5,
           "y": 1,
-          "contentHash": "771a3936ec20d533"
+          "contentHash": "771a3936ec20d533",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#18",
+          "id": "d327bad9",
           "item": {
             "name": "Amber Small Charm of Inertia",
             "baseName": "Small Charm",
@@ -940,10 +972,12 @@
           "locationLabel": "Inventory",
           "x": 5,
           "y": 0,
-          "contentHash": "41acfb18cf792458"
+          "contentHash": "41acfb18cf792458",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#19",
+          "id": "286ef482",
           "item": {
             "name": "Lapis Small Charm of Inertia",
             "baseName": "Small Charm",
@@ -990,10 +1024,12 @@
           "locationLabel": "Inventory",
           "x": 6,
           "y": 0,
-          "contentHash": "fb89e085bd122123"
+          "contentHash": "fb89e085bd122123",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#20",
+          "id": "addd29bd",
           "item": {
             "name": "Fine Small Charm of Inertia",
             "baseName": "Small Charm",
@@ -1041,10 +1077,12 @@
           "locationLabel": "Inventory",
           "x": 7,
           "y": 0,
-          "contentHash": "4da10c84994f1754"
+          "contentHash": "4da10c84994f1754",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#21",
+          "id": "a342669f",
           "item": {
             "name": "Beast Turn",
             "baseName": "Ring",
@@ -1097,10 +1135,12 @@
           "locationLabel": "Personal stash",
           "x": 0,
           "y": 5,
-          "contentHash": "c2c801cb8665a969"
+          "contentHash": "c2c801cb8665a969",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#22",
+          "id": "c19ce8a4",
           "item": {
             "name": "Shaftstop",
             "baseName": "Mesh Armor",
@@ -1151,10 +1191,12 @@
           "locationLabel": "Personal stash",
           "x": 8,
           "y": 7,
-          "contentHash": "a20c864509284392"
+          "contentHash": "a20c864509284392",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#23",
+          "id": "fcd756ea",
           "item": {
             "name": "Lapis Small Charm of Inertia",
             "baseName": "Small Charm",
@@ -1201,10 +1243,12 @@
           "locationLabel": "Inventory",
           "x": 8,
           "y": 0,
-          "contentHash": "f8eb8c50c6df1752"
+          "contentHash": "f8eb8c50c6df1752",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#24",
+          "id": "1a0cb4b0",
           "item": {
             "name": "Bone Fist",
             "baseName": "Chain Gloves",
@@ -1257,10 +1301,12 @@
           "locationLabel": "Personal stash",
           "x": 2,
           "y": 0,
-          "contentHash": "42ab0aaf6c3417f7"
+          "contentHash": "42ab0aaf6c3417f7",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#25",
+          "id": "d72fe22d",
           "item": {
             "name": "Hellfire Torch",
             "baseName": "Large Charm",
@@ -1311,10 +1357,12 @@
           "locationLabel": "Inventory",
           "x": 2,
           "y": 1,
-          "contentHash": "a2e769d5f2bc93db"
+          "contentHash": "a2e769d5f2bc93db",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#26",
+          "id": "1a402153",
           "item": {
             "name": "Renewed Bone Break",
             "baseName": "Grand Charm",
@@ -1366,10 +1414,12 @@
           "locationLabel": "Inventory",
           "x": 3,
           "y": 1,
-          "contentHash": "0c99b1d807992d3b"
+          "contentHash": "0c99b1d807992d3b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#31",
+          "id": "8ad894b5",
           "item": {
             "name": "Harlequin Crest",
             "baseName": "Shako",
@@ -1470,10 +1520,12 @@
           "locationLabel": "Equipped — Head",
           "x": 1,
           "y": 0,
-          "contentHash": "fa2688a0bf5cce52"
+          "contentHash": "fa2688a0bf5cce52",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#32",
+          "id": "019aaf81",
           "item": {
             "name": "Highlord's Wrath",
             "baseName": "Amulet",
@@ -1526,10 +1578,12 @@
           "locationLabel": "Equipped — Neck",
           "x": 2,
           "y": 0,
-          "contentHash": "71fad6f3cc3e2c64"
+          "contentHash": "71fad6f3cc3e2c64",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#33",
+          "id": "201c1f90",
           "item": {
             "name": "Fortitude",
             "baseName": "Archon Plate",
@@ -1721,10 +1775,12 @@
           "locationLabel": "Equipped — Torso",
           "x": 3,
           "y": 0,
-          "contentHash": "e08b966e1a20d83c"
+          "contentHash": "e08b966e1a20d83c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#34",
+          "id": "17c661fd",
           "item": {
             "name": "Death Turn",
             "baseName": "Ring",
@@ -1778,10 +1834,12 @@
           "locationLabel": "Equipped — Right ring",
           "x": 6,
           "y": 0,
-          "contentHash": "b71d142f5d408304"
+          "contentHash": "b71d142f5d408304",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#35",
+          "id": "584dcc74",
           "item": {
             "name": "Doom Circle",
             "baseName": "Ring",
@@ -1835,10 +1893,12 @@
           "locationLabel": "Equipped — Left ring",
           "x": 7,
           "y": 0,
-          "contentHash": "45fad8f096619874"
+          "contentHash": "45fad8f096619874",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#36",
+          "id": "ae071192",
           "item": {
             "name": "Razortail",
             "baseName": "Sharkskin Belt",
@@ -1891,10 +1951,12 @@
           "locationLabel": "Equipped — Belt",
           "x": 8,
           "y": 0,
-          "contentHash": "e7d115a3c79f9147"
+          "contentHash": "e7d115a3c79f9147",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#37",
+          "id": "934f13ad",
           "item": {
             "name": "War Traveler",
             "baseName": "Battle Boots",
@@ -1949,10 +2011,12 @@
           "locationLabel": "Equipped — Feet",
           "x": 9,
           "y": 0,
-          "contentHash": "ab891ba54c53d5e4"
+          "contentHash": "ab891ba54c53d5e4",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#38",
+          "id": "eec19569",
           "item": {
             "name": "Lava Gout",
             "baseName": "Battle Gauntlets",
@@ -2005,10 +2069,12 @@
           "locationLabel": "Equipped — Gloves",
           "x": 10,
           "y": 0,
-          "contentHash": "e89f4f595ade8c22"
+          "contentHash": "e89f4f595ade8c22",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#40",
+          "id": "6926f596",
           "item": {
             "name": "Mania",
             "baseName": "Short Bow",
@@ -2165,10 +2231,12 @@
           "locationLabel": "Equipped — Right hand (swap)",
           "x": 11,
           "y": 0,
-          "contentHash": "5e7113e5e6ccc291"
+          "contentHash": "5e7113e5e6ccc291",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#41",
+          "id": "a3fad14b",
           "item": {
             "name": "Horadric Cube",
             "baseName": "Horadric Cube",
@@ -2212,10 +2280,12 @@
           "locationLabel": "Inventory",
           "x": 0,
           "y": 2,
-          "contentHash": "b8b15e1c9bc280f3"
+          "contentHash": "b8b15e1c9bc280f3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#42",
+          "id": "00000000",
           "item": {
             "name": "Eternity",
             "baseName": "Grand Matron Bow",
@@ -2449,10 +2519,12 @@
           "locationLabel": "Equipped — Right hand",
           "x": 4,
           "y": 0,
-          "contentHash": "e6d93c9a906fd07a"
+          "contentHash": "e6d93c9a906fd07a",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#44",
+          "id": "96dc7a83",
           "item": {
             "name": "Bulwark",
             "baseName": "Bone Visage",
@@ -2607,10 +2679,12 @@
           "locationLabel": "Mercenary",
           "x": 1,
           "y": 0,
-          "contentHash": "176bdbc8adfec3c1"
+          "contentHash": "176bdbc8adfec3c1",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#45",
+          "id": "2a69cdb4",
           "item": {
             "name": "Pride",
             "baseName": "Giant Thresher",
@@ -2804,7 +2878,9 @@
           "locationLabel": "Mercenary",
           "x": 4,
           "y": 0,
-          "contentHash": "d28f2b09a79ec495"
+          "contentHash": "d28f2b09a79ec495",
+          "compact": false,
+          "duplicateId": false
         }
       ],
       "hiddenCells": [
@@ -2827,7 +2903,7 @@
       ],
       "hiddenItems": [
         {
-          "id": "/Valhara#28",
+          "id": "a034772e",
           "item": {
             "name": "Tome of Town Portal",
             "baseName": "Tome of Town Portal",
@@ -2871,10 +2947,12 @@
           "locationLabel": "Inventory",
           "x": 1,
           "y": 0,
-          "contentHash": "58b3dd673c19cf78"
+          "contentHash": "58b3dd673c19cf78",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#30",
+          "id": "ca90e772",
           "item": {
             "name": "Tome of Identify",
             "baseName": "Tome of Identify",
@@ -2918,10 +2996,12 @@
           "locationLabel": "Inventory",
           "x": 0,
           "y": 0,
-          "contentHash": "a4d624d67b64691f"
+          "contentHash": "a4d624d67b64691f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#39",
+          "id": "6d248e74",
           "item": {
             "name": "Arrows",
             "baseName": "Arrows",
@@ -2970,10 +3050,12 @@
           "locationLabel": "Equipped — Left hand (swap)",
           "x": 12,
           "y": 0,
-          "contentHash": "2c0546117c60919b"
+          "contentHash": "2c0546117c60919b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/Valhara#43",
+          "id": "9801f2a6",
           "item": {
             "name": "Arrows",
             "baseName": "Arrows",
@@ -3022,7 +3104,9 @@
           "locationLabel": "Equipped — Left hand",
           "x": 5,
           "y": 0,
-          "contentHash": "a129012112d6ef83"
+          "contentHash": "a129012112d6ef83",
+          "compact": false,
+          "duplicateId": false
         }
       ],
       "inventoryCarryConflicts": [],
@@ -3190,28 +3274,28 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Sharp Grand Charm of Strength",
-                "itemId": "/Valhara#17",
+                "itemId": "475e6f7f",
                 "pieces": null,
                 "value": 5
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -3227,28 +3311,28 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Doom Circle",
-                "itemId": "/Valhara#35",
+                "itemId": "584dcc74",
                 "pieces": null,
                 "value": 12
               },
               {
                 "kind": "item",
                 "name": "Razortail",
-                "itemId": "/Valhara#36",
+                "itemId": "ae071192",
                 "pieces": null,
                 "value": 15
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -3264,21 +3348,21 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -3294,21 +3378,21 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Doom Circle",
-                "itemId": "/Valhara#35",
+                "itemId": "584dcc74",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -3324,42 +3408,42 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 141
               },
               {
                 "kind": "item",
                 "name": "Fortitude",
-                "itemId": "/Valhara#33",
+                "itemId": "201c1f90",
                 "pieces": null,
                 "value": 90
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 30
               },
               {
                 "kind": "item",
                 "name": "Sharp Grand Charm of Sustenance",
-                "itemId": "/Valhara#4",
+                "itemId": "37a6e21c",
                 "pieces": null,
                 "value": 25
               },
               {
                 "kind": "item",
                 "name": "Sharp Grand Charm of Sustenance",
-                "itemId": "/Valhara#5",
+                "itemId": "4444f456",
                 "pieces": null,
                 "value": 29
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 60
               }
@@ -3375,35 +3459,35 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 138
               },
               {
                 "kind": "item",
                 "name": "Death Turn",
-                "itemId": "/Valhara#34",
+                "itemId": "17c661fd",
                 "pieces": null,
                 "value": 34
               },
               {
                 "kind": "item",
                 "name": "Doom Circle",
-                "itemId": "/Valhara#35",
+                "itemId": "584dcc74",
                 "pieces": null,
                 "value": 4
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 30
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": 52
               }
@@ -3419,21 +3503,21 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -3451,35 +3535,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lava Gout",
-                    "itemId": "/Valhara#38",
+                    "itemId": "eec19569",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Garnet Small Charm of Inertia",
-                    "itemId": "/Valhara#1",
+                    "itemId": "00497cf6",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm",
-                    "itemId": "/Valhara#2",
+                    "itemId": "e2769056",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -3502,35 +3586,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lava Gout",
-                    "itemId": "/Valhara#38",
+                    "itemId": "eec19569",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Garnet Small Charm of Inertia",
-                    "itemId": "/Valhara#1",
+                    "itemId": "00497cf6",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm",
-                    "itemId": "/Valhara#2",
+                    "itemId": "e2769056",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -3553,35 +3637,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lava Gout",
-                    "itemId": "/Valhara#38",
+                    "itemId": "eec19569",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Garnet Small Charm of Inertia",
-                    "itemId": "/Valhara#1",
+                    "itemId": "00497cf6",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm",
-                    "itemId": "/Valhara#2",
+                    "itemId": "e2769056",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -3606,28 +3690,28 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#19",
+                    "itemId": "286ef482",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#23",
+                    "itemId": "fcd756ea",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   }
@@ -3643,28 +3727,28 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#19",
+                    "itemId": "286ef482",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#23",
+                    "itemId": "fcd756ea",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -3687,28 +3771,28 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#19",
+                    "itemId": "286ef482",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#23",
+                    "itemId": "fcd756ea",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -3733,42 +3817,42 @@
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
-                    "itemId": "/Valhara#32",
+                    "itemId": "019aaf81",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Death Turn",
-                    "itemId": "/Valhara#34",
+                    "itemId": "17c661fd",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Amber Small Charm of Inertia",
-                    "itemId": "/Valhara#18",
+                    "itemId": "d327bad9",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -3791,42 +3875,42 @@
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
-                    "itemId": "/Valhara#32",
+                    "itemId": "019aaf81",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Death Turn",
-                    "itemId": "/Valhara#34",
+                    "itemId": "17c661fd",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Amber Small Charm of Inertia",
-                    "itemId": "/Valhara#18",
+                    "itemId": "d327bad9",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -3856,42 +3940,42 @@
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
-                    "itemId": "/Valhara#32",
+                    "itemId": "019aaf81",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Death Turn",
-                    "itemId": "/Valhara#34",
+                    "itemId": "17c661fd",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Amber Small Charm of Inertia",
-                    "itemId": "/Valhara#18",
+                    "itemId": "d327bad9",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -3916,35 +4000,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Jade Small Charm of Inertia",
-                    "itemId": "/Valhara#8",
+                    "itemId": "a3ce44c9",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Inertia",
-                    "itemId": "/Valhara#11",
+                    "itemId": "d5f0216d",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -3967,35 +4051,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Jade Small Charm of Inertia",
-                    "itemId": "/Valhara#8",
+                    "itemId": "a3ce44c9",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Inertia",
-                    "itemId": "/Valhara#11",
+                    "itemId": "d5f0216d",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4018,35 +4102,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Jade Small Charm of Inertia",
-                    "itemId": "/Valhara#8",
+                    "itemId": "a3ce44c9",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Inertia",
-                    "itemId": "/Valhara#11",
+                    "itemId": "d5f0216d",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4064,21 +4148,21 @@
               {
                 "kind": "item",
                 "name": "Highlord's Wrath",
-                "itemId": "/Valhara#32",
+                "itemId": "019aaf81",
                 "pieces": null,
                 "value": 20
               },
               {
                 "kind": "item",
                 "name": "Eternity",
-                "itemId": "/Valhara#42",
+                "itemId": "00000000",
                 "pieces": null,
                 "value": 30
               },
               {
                 "kind": "item",
                 "name": "Lava Gout",
-                "itemId": "/Valhara#38",
+                "itemId": "eec19569",
                 "pieces": null,
                 "value": 20
               }
@@ -4087,7 +4171,7 @@
               {
                 "kind": "item",
                 "name": "Fortitude",
-                "itemId": "/Valhara#33",
+                "itemId": "201c1f90",
                 "pieces": null,
                 "value": 25
               }
@@ -4097,63 +4181,63 @@
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 25
               },
               {
                 "kind": "item",
                 "name": "Garnet Small Charm of Inertia",
-                "itemId": "/Valhara#1",
+                "itemId": "00497cf6",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Jade Small Charm of Inertia",
-                "itemId": "/Valhara#8",
+                "itemId": "a3ce44c9",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Emerald Small Charm of Inertia",
-                "itemId": "/Valhara#11",
+                "itemId": "d5f0216d",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Amber Small Charm of Inertia",
-                "itemId": "/Valhara#18",
+                "itemId": "d327bad9",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Lapis Small Charm of Inertia",
-                "itemId": "/Valhara#19",
+                "itemId": "286ef482",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Fine Small Charm of Inertia",
-                "itemId": "/Valhara#20",
+                "itemId": "addd29bd",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Lapis Small Charm of Inertia",
-                "itemId": "/Valhara#23",
+                "itemId": "fcd756ea",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": 5
               }
@@ -4163,35 +4247,35 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 85
               },
               {
                 "kind": "item",
                 "name": "Eternity",
-                "itemId": "/Valhara#42",
+                "itemId": "00000000",
                 "pieces": null,
                 "value": 30
               },
               {
                 "kind": "item",
                 "name": "Death Turn",
-                "itemId": "/Valhara#34",
+                "itemId": "17c661fd",
                 "pieces": null,
                 "value": 6
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 48
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": 25
               }
@@ -4200,14 +4284,14 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 25
               },
               {
                 "kind": "item",
                 "name": "Sharp Grand Charm of Greed",
-                "itemId": "/Valhara#7",
+                "itemId": "6399746f",
                 "pieces": null,
                 "value": 23
               }
@@ -4216,14 +4300,14 @@
               {
                 "kind": "item",
                 "name": "Fortitude",
-                "itemId": "/Valhara#33",
+                "itemId": "201c1f90",
                 "pieces": null,
                 "value": 7
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": 6
               }
@@ -4232,14 +4316,14 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": -10
               }
@@ -4258,28 +4342,28 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Sharp Grand Charm of Strength",
-                "itemId": "/Valhara#17",
+                "itemId": "475e6f7f",
                 "pieces": null,
                 "value": 5
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -4295,35 +4379,35 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Doom Circle",
-                "itemId": "/Valhara#35",
+                "itemId": "584dcc74",
                 "pieces": null,
                 "value": 12
               },
               {
                 "kind": "item",
                 "name": "Razortail",
-                "itemId": "/Valhara#36",
+                "itemId": "ae071192",
                 "pieces": null,
                 "value": 15
               },
               {
                 "kind": "item",
                 "name": "Mania",
-                "itemId": "/Valhara#40",
+                "itemId": "6926f596",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -4339,21 +4423,21 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -4369,21 +4453,21 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "Doom Circle",
-                "itemId": "/Valhara#35",
+                "itemId": "584dcc74",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -4399,42 +4483,42 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 141
               },
               {
                 "kind": "item",
                 "name": "Fortitude",
-                "itemId": "/Valhara#33",
+                "itemId": "201c1f90",
                 "pieces": null,
                 "value": 90
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 30
               },
               {
                 "kind": "item",
                 "name": "Sharp Grand Charm of Sustenance",
-                "itemId": "/Valhara#4",
+                "itemId": "37a6e21c",
                 "pieces": null,
                 "value": 25
               },
               {
                 "kind": "item",
                 "name": "Sharp Grand Charm of Sustenance",
-                "itemId": "/Valhara#5",
+                "itemId": "4444f456",
                 "pieces": null,
                 "value": 29
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 60
               }
@@ -4450,35 +4534,35 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 138
               },
               {
                 "kind": "item",
                 "name": "Death Turn",
-                "itemId": "/Valhara#34",
+                "itemId": "17c661fd",
                 "pieces": null,
                 "value": 34
               },
               {
                 "kind": "item",
                 "name": "Doom Circle",
-                "itemId": "/Valhara#35",
+                "itemId": "584dcc74",
                 "pieces": null,
                 "value": 4
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 30
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": 52
               }
@@ -4494,21 +4578,21 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 2
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Hellfire Torch",
-                "itemId": "/Valhara#25",
+                "itemId": "d72fe22d",
                 "pieces": null,
                 "value": 20
               }
@@ -4526,35 +4610,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lava Gout",
-                    "itemId": "/Valhara#38",
+                    "itemId": "eec19569",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Garnet Small Charm of Inertia",
-                    "itemId": "/Valhara#1",
+                    "itemId": "00497cf6",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm",
-                    "itemId": "/Valhara#2",
+                    "itemId": "e2769056",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4577,35 +4661,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lava Gout",
-                    "itemId": "/Valhara#38",
+                    "itemId": "eec19569",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Garnet Small Charm of Inertia",
-                    "itemId": "/Valhara#1",
+                    "itemId": "00497cf6",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm",
-                    "itemId": "/Valhara#2",
+                    "itemId": "e2769056",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4628,35 +4712,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lava Gout",
-                    "itemId": "/Valhara#38",
+                    "itemId": "eec19569",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Garnet Small Charm of Inertia",
-                    "itemId": "/Valhara#1",
+                    "itemId": "00497cf6",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Ruby Small Charm",
-                    "itemId": "/Valhara#2",
+                    "itemId": "e2769056",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4681,28 +4765,28 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#19",
+                    "itemId": "286ef482",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#23",
+                    "itemId": "fcd756ea",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   }
@@ -4718,28 +4802,28 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#19",
+                    "itemId": "286ef482",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#23",
+                    "itemId": "fcd756ea",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4762,28 +4846,28 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#19",
+                    "itemId": "286ef482",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Lapis Small Charm of Inertia",
-                    "itemId": "/Valhara#23",
+                    "itemId": "fcd756ea",
                     "pieces": null,
                     "value": 6
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4808,42 +4892,42 @@
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
-                    "itemId": "/Valhara#32",
+                    "itemId": "019aaf81",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Death Turn",
-                    "itemId": "/Valhara#34",
+                    "itemId": "17c661fd",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Amber Small Charm of Inertia",
-                    "itemId": "/Valhara#18",
+                    "itemId": "d327bad9",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4866,42 +4950,42 @@
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
-                    "itemId": "/Valhara#32",
+                    "itemId": "019aaf81",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Death Turn",
-                    "itemId": "/Valhara#34",
+                    "itemId": "17c661fd",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Amber Small Charm of Inertia",
-                    "itemId": "/Valhara#18",
+                    "itemId": "d327bad9",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4931,42 +5015,42 @@
                   {
                     "kind": "item",
                     "name": "Highlord's Wrath",
-                    "itemId": "/Valhara#32",
+                    "itemId": "019aaf81",
                     "pieces": null,
                     "value": 35
                   },
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Death Turn",
-                    "itemId": "/Valhara#34",
+                    "itemId": "17c661fd",
                     "pieces": null,
                     "value": 10
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 24
                   },
                   {
                     "kind": "item",
                     "name": "Amber Small Charm of Inertia",
-                    "itemId": "/Valhara#18",
+                    "itemId": "d327bad9",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -4991,35 +5075,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Jade Small Charm of Inertia",
-                    "itemId": "/Valhara#8",
+                    "itemId": "a3ce44c9",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Inertia",
-                    "itemId": "/Valhara#11",
+                    "itemId": "d5f0216d",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -5042,35 +5126,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Jade Small Charm of Inertia",
-                    "itemId": "/Valhara#8",
+                    "itemId": "a3ce44c9",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Inertia",
-                    "itemId": "/Valhara#11",
+                    "itemId": "d5f0216d",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -5093,35 +5177,35 @@
                   {
                     "kind": "item",
                     "name": "Fortitude",
-                    "itemId": "/Valhara#33",
+                    "itemId": "201c1f90",
                     "pieces": null,
                     "value": 30
                   },
                   {
                     "kind": "item",
                     "name": "Doom Circle",
-                    "itemId": "/Valhara#35",
+                    "itemId": "584dcc74",
                     "pieces": null,
                     "value": 8
                   },
                   {
                     "kind": "item",
                     "name": "Jade Small Charm of Inertia",
-                    "itemId": "/Valhara#8",
+                    "itemId": "a3ce44c9",
                     "pieces": null,
                     "value": 9
                   },
                   {
                     "kind": "item",
                     "name": "Emerald Small Charm of Inertia",
-                    "itemId": "/Valhara#11",
+                    "itemId": "d5f0216d",
                     "pieces": null,
                     "value": 11
                   },
                   {
                     "kind": "item",
                     "name": "Hellfire Torch",
-                    "itemId": "/Valhara#25",
+                    "itemId": "d72fe22d",
                     "pieces": null,
                     "value": 15
                   },
@@ -5139,21 +5223,21 @@
               {
                 "kind": "item",
                 "name": "Highlord's Wrath",
-                "itemId": "/Valhara#32",
+                "itemId": "019aaf81",
                 "pieces": null,
                 "value": 20
               },
               {
                 "kind": "item",
                 "name": "Lava Gout",
-                "itemId": "/Valhara#38",
+                "itemId": "eec19569",
                 "pieces": null,
                 "value": 20
               },
               {
                 "kind": "item",
                 "name": "Mania",
-                "itemId": "/Valhara#40",
+                "itemId": "6926f596",
                 "pieces": null,
                 "value": 30
               }
@@ -5162,7 +5246,7 @@
               {
                 "kind": "item",
                 "name": "Fortitude",
-                "itemId": "/Valhara#33",
+                "itemId": "201c1f90",
                 "pieces": null,
                 "value": 25
               }
@@ -5172,63 +5256,63 @@
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 25
               },
               {
                 "kind": "item",
                 "name": "Garnet Small Charm of Inertia",
-                "itemId": "/Valhara#1",
+                "itemId": "00497cf6",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Jade Small Charm of Inertia",
-                "itemId": "/Valhara#8",
+                "itemId": "a3ce44c9",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Emerald Small Charm of Inertia",
-                "itemId": "/Valhara#11",
+                "itemId": "d5f0216d",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Amber Small Charm of Inertia",
-                "itemId": "/Valhara#18",
+                "itemId": "d327bad9",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Lapis Small Charm of Inertia",
-                "itemId": "/Valhara#19",
+                "itemId": "286ef482",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Fine Small Charm of Inertia",
-                "itemId": "/Valhara#20",
+                "itemId": "addd29bd",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Lapis Small Charm of Inertia",
-                "itemId": "/Valhara#23",
+                "itemId": "fcd756ea",
                 "pieces": null,
                 "value": 3
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": 5
               }
@@ -5238,28 +5322,28 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 85
               },
               {
                 "kind": "item",
                 "name": "Death Turn",
-                "itemId": "/Valhara#34",
+                "itemId": "17c661fd",
                 "pieces": null,
                 "value": 6
               },
               {
                 "kind": "item",
                 "name": "War Traveler",
-                "itemId": "/Valhara#37",
+                "itemId": "934f13ad",
                 "pieces": null,
                 "value": 48
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": 25
               }
@@ -5268,14 +5352,14 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 25
               },
               {
                 "kind": "item",
                 "name": "Sharp Grand Charm of Greed",
-                "itemId": "/Valhara#7",
+                "itemId": "6399746f",
                 "pieces": null,
                 "value": 23
               }
@@ -5284,14 +5368,14 @@
               {
                 "kind": "item",
                 "name": "Fortitude",
-                "itemId": "/Valhara#33",
+                "itemId": "201c1f90",
                 "pieces": null,
                 "value": 7
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": 6
               }
@@ -5300,14 +5384,14 @@
               {
                 "kind": "item",
                 "name": "Harlequin Crest",
-                "itemId": "/Valhara#31",
+                "itemId": "8ad894b5",
                 "pieces": null,
                 "value": 10
               },
               {
                 "kind": "item",
                 "name": "Renewed Bone Break",
-                "itemId": "/Valhara#26",
+                "itemId": "1a402153",
                 "pieces": null,
                 "value": -10
               }
@@ -5691,7 +5775,7 @@
             {
               "kind": "item",
               "name": "Bulwark",
-              "itemId": "/Valhara#44",
+              "itemId": "96dc7a83",
               "pieces": null,
               "value": 20
             }
@@ -5703,7 +5787,7 @@
             {
               "kind": "item",
               "name": "Pride",
-              "itemId": "/Valhara#45",
+              "itemId": "2a69cdb4",
               "pieces": null,
               "value": 168
             }
@@ -5712,7 +5796,7 @@
             {
               "kind": "item",
               "name": "Bulwark",
-              "itemId": "/Valhara#44",
+              "itemId": "96dc7a83",
               "pieces": null,
               "value": 7
             }
@@ -5721,7 +5805,7 @@
             {
               "kind": "item",
               "name": "Bulwark",
-              "itemId": "/Valhara#44",
+              "itemId": "96dc7a83",
               "pieces": null,
               "value": 13
             }
@@ -5742,7 +5826,7 @@
             {
               "kind": "item",
               "name": "Bulwark",
-              "itemId": "/Valhara#44",
+              "itemId": "96dc7a83",
               "pieces": null,
               "value": 292
             }
@@ -5766,7 +5850,7 @@
               {
                 "kind": "item",
                 "name": "Pride",
-                "itemId": "/Valhara#45",
+                "itemId": "2a69cdb4",
                 "pieces": null,
                 "min": 60,
                 "max": 171
@@ -5790,7 +5874,7 @@
               {
                 "kind": "item",
                 "name": "Pride",
-                "itemId": "/Valhara#45",
+                "itemId": "2a69cdb4",
                 "pieces": null,
                 "min": 50,
                 "max": 280
@@ -5828,7 +5912,7 @@
               {
                 "kind": "item",
                 "name": "Pride",
-                "itemId": "/Valhara#45",
+                "itemId": "2a69cdb4",
                 "pieces": null,
                 "value": 20
               }
@@ -6707,28 +6791,28 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Eternity",
-                      "itemId": "/Valhara#42",
+                      "itemId": "00000000",
                       "pieces": null,
                       "value": 3
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -6744,21 +6828,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -6810,28 +6894,28 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Eternity",
-                      "itemId": "/Valhara#42",
+                      "itemId": "00000000",
                       "pieces": null,
                       "value": 3
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -6847,21 +6931,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -6896,28 +6980,28 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Eternity",
-                      "itemId": "/Valhara#42",
+                      "itemId": "00000000",
                       "pieces": null,
                       "value": 3
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -6933,21 +7017,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7026,28 +7110,28 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Eternity",
-                      "itemId": "/Valhara#42",
+                      "itemId": "00000000",
                       "pieces": null,
                       "value": 3
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7063,21 +7147,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7112,28 +7196,28 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Eternity",
-                      "itemId": "/Valhara#42",
+                      "itemId": "00000000",
                       "pieces": null,
                       "value": 3
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7149,21 +7233,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7243,21 +7327,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7273,21 +7357,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7320,21 +7404,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7350,21 +7434,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7397,21 +7481,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7427,21 +7511,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7476,21 +7560,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7506,21 +7590,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7555,21 +7639,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7585,21 +7669,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7634,21 +7718,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7664,21 +7748,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7713,21 +7797,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7743,21 +7827,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7792,21 +7876,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7822,21 +7906,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7872,21 +7956,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7902,21 +7986,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7951,21 +8035,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -7981,21 +8065,21 @@
                     {
                       "kind": "item",
                       "name": "Harlequin Crest",
-                      "itemId": "/Valhara#31",
+                      "itemId": "8ad894b5",
                       "pieces": null,
                       "value": 2
                     },
                     {
                       "kind": "item",
                       "name": "Highlord's Wrath",
-                      "itemId": "/Valhara#32",
+                      "itemId": "019aaf81",
                       "pieces": null,
                       "value": 1
                     },
                     {
                       "kind": "item",
                       "name": "Hellfire Torch",
-                      "itemId": "/Valhara#25",
+                      "itemId": "d72fe22d",
                       "pieces": null,
                       "value": 3
                     }
@@ -8233,21 +8317,21 @@
                 {
                   "kind": "item",
                   "name": "Harlequin Crest",
-                  "itemId": "/Valhara#31",
+                  "itemId": "8ad894b5",
                   "pieces": null,
                   "value": 2
                 },
                 {
                   "kind": "item",
                   "name": "Highlord's Wrath",
-                  "itemId": "/Valhara#32",
+                  "itemId": "019aaf81",
                   "pieces": null,
                   "value": 1
                 },
                 {
                   "kind": "item",
                   "name": "Eternity",
-                  "itemId": "/Valhara#42",
+                  "itemId": "00000000",
                   "pieces": null,
                   "value": 5
                 }
@@ -8271,7 +8355,7 @@
                 {
                   "kind": "item",
                   "name": "Mania",
-                  "itemId": "/Valhara#40",
+                  "itemId": "6926f596",
                   "pieces": null,
                   "value": 1
                 }
@@ -8287,7 +8371,7 @@
               "target": null,
               "source": "item",
               "name": "Harlequin Crest",
-              "itemId": "/Valhara#31",
+              "itemId": "8ad894b5",
               "pieces": null
             },
             {
@@ -8296,7 +8380,7 @@
               "target": null,
               "source": "item",
               "name": "Highlord's Wrath",
-              "itemId": "/Valhara#32",
+              "itemId": "019aaf81",
               "pieces": null
             },
             {
@@ -8305,7 +8389,7 @@
               "target": null,
               "source": "item",
               "name": "Hellfire Torch",
-              "itemId": "/Valhara#25",
+              "itemId": "d72fe22d",
               "pieces": null
             },
             {
@@ -8314,7 +8398,7 @@
               "target": "Bow and Crossbow",
               "source": "item",
               "name": "Eternity",
-              "itemId": "/Valhara#42",
+              "itemId": "00000000",
               "pieces": null
             },
             {
@@ -8323,7 +8407,7 @@
               "target": "Revive",
               "source": "item",
               "name": "Eternity",
-              "itemId": "/Valhara#42",
+              "itemId": "00000000",
               "pieces": null
             }
           ],
@@ -8334,7 +8418,7 @@
               "target": null,
               "source": "item",
               "name": "Harlequin Crest",
-              "itemId": "/Valhara#31",
+              "itemId": "8ad894b5",
               "pieces": null
             },
             {
@@ -8343,7 +8427,7 @@
               "target": null,
               "source": "item",
               "name": "Highlord's Wrath",
-              "itemId": "/Valhara#32",
+              "itemId": "019aaf81",
               "pieces": null
             },
             {
@@ -8352,7 +8436,7 @@
               "target": null,
               "source": "item",
               "name": "Hellfire Torch",
-              "itemId": "/Valhara#25",
+              "itemId": "d72fe22d",
               "pieces": null
             },
             {
@@ -8361,7 +8445,7 @@
               "target": "Fanaticism",
               "source": "item",
               "name": "Mania",
-              "itemId": "/Valhara#40",
+              "itemId": "6926f596",
               "pieces": null
             }
           ]

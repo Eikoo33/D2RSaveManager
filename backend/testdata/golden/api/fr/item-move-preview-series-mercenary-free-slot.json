@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move/preview-series",
     "params": {},
-    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"mercenary\"},\"items\":[{\"itemId\":\"/Eikar#13\"},{\"itemId\":\"/Eikar#16\"}]}"
+    "body": "{\"destination\":{\"owner\":\"/Lydia\",\"place\":\"mercenary\"},\"items\":[{\"itemId\":\"2f252ade\"},{\"itemId\":\"88fbcd62\"}]}"
   },
   "response": {
     "status": 200,
@@ -11,7 +11,7 @@
     "body": {
       "items": [
         {
-          "itemId": "/Eikar#13",
+          "itemId": "2f252ade",
           "preview": {
             "location": "mercenary",
             "locationLabel": "Mercenaire",
@@ -23,7 +23,7 @@
           "error": null
         },
         {
-          "itemId": "/Eikar#16",
+          "itemId": "88fbcd62",
           "preview": null,
           "error": {
             "code": "EQUIP_REFUSED",

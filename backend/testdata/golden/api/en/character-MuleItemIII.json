@@ -39,7 +39,7 @@
       },
       "items": [
         {
-          "id": "/MuleItemIII#4",
+          "id": "71037a33",
           "item": {
             "name": "Ginther's Rift",
             "baseName": "Dimensional Blade",
@@ -94,10 +94,12 @@
           "locationLabel": "Personal stash",
           "x": 0,
           "y": 0,
-          "contentHash": "28a0c58360d35066"
+          "contentHash": "28a0c58360d35066",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#5",
+          "id": "1480f363",
           "item": {
             "name": "Axe of Fechmar",
             "baseName": "Large Axe",
@@ -151,10 +153,12 @@
           "locationLabel": "Personal stash",
           "x": 2,
           "y": 0,
-          "contentHash": "b6f13bab622fca0b"
+          "contentHash": "b6f13bab622fca0b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#6",
+          "id": "6fc643fd",
           "item": {
             "name": "Baezil's Vortex",
             "baseName": "Knout",
@@ -211,10 +215,12 @@
           "locationLabel": "Personal stash",
           "x": 4,
           "y": 0,
-          "contentHash": "6d051c44f2567d94"
+          "contentHash": "6d051c44f2567d94",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#7",
+          "id": "5e30ca21",
           "item": {
             "name": "Doomslinger",
             "baseName": "Repeating Crossbow",
@@ -269,10 +275,12 @@
           "locationLabel": "Personal stash",
           "x": 6,
           "y": 0,
-          "contentHash": "55fc88d8c30d2b5d"
+          "contentHash": "55fc88d8c30d2b5d",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#8",
+          "id": "72d536ca",
           "item": {
             "name": "Spellsteel",
             "baseName": "Bearded Axe",
@@ -332,10 +340,12 @@
           "locationLabel": "Personal stash",
           "x": 0,
           "y": 3,
-          "contentHash": "64208c14850f811f"
+          "contentHash": "64208c14850f811f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#9",
+          "id": "db749517",
           "item": {
             "name": "Angelic Mantle",
             "baseName": "Ring Mail",
@@ -387,10 +397,12 @@
           "locationLabel": "Personal stash",
           "x": 2,
           "y": 3,
-          "contentHash": "25e408da34477373"
+          "contentHash": "25e408da34477373",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#10",
+          "id": "153242b8",
           "item": {
             "name": "Rite of Passage",
             "baseName": "Demonhide Boots",
@@ -441,10 +453,12 @@
           "locationLabel": "Personal stash",
           "x": 6,
           "y": 3,
-          "contentHash": "86c948ce713a9baa"
+          "contentHash": "86c948ce713a9baa",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#11",
+          "id": "5d52d2e3",
           "item": {
             "name": "Dark Clan Crusher",
             "baseName": "Cudgel",
@@ -500,10 +514,12 @@
           "locationLabel": "Personal stash",
           "x": 9,
           "y": 6,
-          "contentHash": "2909a76770121be0"
+          "contentHash": "2909a76770121be0",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#12",
+          "id": "33ef310e",
           "item": {
             "name": "Jade Talon",
             "baseName": "Wrist Sword",
@@ -562,10 +578,12 @@
           "locationLabel": "Personal stash",
           "x": 8,
           "y": 6,
-          "contentHash": "9912375ab59a22c5"
+          "contentHash": "9912375ab59a22c5",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#13",
+          "id": "5a4c98b0",
           "item": {
             "name": "Hawkmail",
             "baseName": "Scale Mail",
@@ -617,10 +635,12 @@
           "locationLabel": "Personal stash",
           "x": 6,
           "y": 5,
-          "contentHash": "b5b54d992dba64f3"
+          "contentHash": "b5b54d992dba64f3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#14",
+          "id": "6f67ebac",
           "item": {
             "name": "Iron Pelt",
             "baseName": "Trellised Armor",
@@ -672,10 +692,12 @@
           "locationLabel": "Personal stash",
           "x": 4,
           "y": 5,
-          "contentHash": "175befb9c6a6b069"
+          "contentHash": "175befb9c6a6b069",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#15",
+          "id": "9a6e777e",
           "item": {
             "name": "Nightsmoke",
             "baseName": "Belt",
@@ -728,10 +750,12 @@
           "locationLabel": "Personal stash",
           "x": 8,
           "y": 9,
-          "contentHash": "afdfc5d8596a995b"
+          "contentHash": "afdfc5d8596a995b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#16",
+          "id": "339e90d3",
           "item": {
             "name": "Steelclash",
             "baseName": "Kite Shield",
@@ -789,10 +813,12 @@
           "locationLabel": "Inventory",
           "x": 0,
           "y": 0,
-          "contentHash": "4f3c1c09f8c179a8"
+          "contentHash": "4f3c1c09f8c179a8",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#17",
+          "id": "db6fe31d",
           "item": {
             "name": "The Atlantean",
             "baseName": "Ancient Sword",
@@ -849,10 +875,12 @@
           "locationLabel": "Inventory",
           "x": 2,
           "y": 0,
-          "contentHash": "85c42f1ca5bdd475"
+          "contentHash": "85c42f1ca5bdd475",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#18",
+          "id": "a19eb25a",
           "item": {
             "name": "Soul Harvest",
             "baseName": "Scythe",
@@ -908,10 +936,12 @@
           "locationLabel": "Personal stash",
           "x": 2,
           "y": 6,
-          "contentHash": "c544af330f32aaab"
+          "contentHash": "c544af330f32aaab",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#19",
+          "id": "2485f10d",
           "item": {
             "name": "Stormrider",
             "baseName": "Tabar",
@@ -968,10 +998,12 @@
           "locationLabel": "Personal stash",
           "x": 0,
           "y": 6,
-          "contentHash": "4fe878906aef11f4"
+          "contentHash": "4fe878906aef11f4",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#20",
+          "id": "672d727b",
           "item": {
             "name": "Death's Hand",
             "baseName": "Leather Gloves",
@@ -1022,10 +1054,12 @@
           "locationLabel": "Personal stash",
           "x": 4,
           "y": 8,
-          "contentHash": "7d9dcb9f7627d222"
+          "contentHash": "7d9dcb9f7627d222",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#21",
+          "id": "b0012b6d",
           "item": {
             "name": "Darkglow",
             "baseName": "Ring Mail",
@@ -1081,10 +1115,12 @@
           "locationLabel": "Personal stash",
           "x": 8,
           "y": 0,
-          "contentHash": "999f9790fef0283c"
+          "contentHash": "999f9790fef0283c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#22",
+          "id": "f1b5b219",
           "item": {
             "name": "Bladebuckle",
             "baseName": "Plated Belt",
@@ -1138,10 +1174,12 @@
           "locationLabel": "Inventory",
           "x": 0,
           "y": 3,
-          "contentHash": "4541233bf0484c75"
+          "contentHash": "4541233bf0484c75",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#23",
+          "id": "db299c46",
           "item": {
             "name": "Tancred's Skull",
             "baseName": "Bone Helm",
@@ -1192,10 +1230,12 @@
           "locationLabel": "Personal stash",
           "x": 6,
           "y": 8,
-          "contentHash": "66784e098ccc79c9"
+          "contentHash": "66784e098ccc79c9",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#24",
+          "id": "77f3f3cb",
           "item": {
             "name": "Corpsemourn",
             "baseName": "Ornate Plate",
@@ -1249,10 +1289,12 @@
           "locationLabel": "Personal stash",
           "x": 8,
           "y": 3,
-          "contentHash": "c3aea1b7cf253bc5"
+          "contentHash": "c3aea1b7cf253bc5",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#25",
+          "id": "2a82f6ac",
           "item": {
             "name": "Brainhew",
             "baseName": "Great Axe",
@@ -1308,10 +1350,12 @@
           "locationLabel": "Inventory",
           "x": 5,
           "y": 0,
-          "contentHash": "b66e5a4669f5cb89"
+          "contentHash": "b66e5a4669f5cb89",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#26",
+          "id": "27021e81",
           "item": {
             "name": "Coldkill",
             "baseName": "Hatchet",
@@ -1368,10 +1412,12 @@
           "locationLabel": "Inventory",
           "x": 7,
           "y": 0,
-          "contentHash": "67e7178a156aeb5e"
+          "contentHash": "67e7178a156aeb5e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#27",
+          "id": "e062d499",
           "item": {
             "name": "Rakescar",
             "baseName": "War Axe",
@@ -1426,10 +1472,12 @@
           "locationLabel": "Inventory",
           "x": 8,
           "y": 0,
-          "contentHash": "addc481c8b28d16f"
+          "contentHash": "addc481c8b28d16f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#28",
+          "id": "a89248cf",
           "item": {
             "name": "Bloodfist",
             "baseName": "Heavy Gloves",
@@ -1482,10 +1530,12 @@
           "locationLabel": "Personal stash",
           "x": 4,
           "y": 3,
-          "contentHash": "9a71d427af7c5a60"
+          "contentHash": "9a71d427af7c5a60",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#29",
+          "id": "12f6d5df",
           "item": {
             "name": "Raven Claw",
             "baseName": "Long Bow",
@@ -1540,10 +1590,12 @@
           "locationLabel": "Inventory",
           "x": 3,
           "y": 0,
-          "contentHash": "8fdf9dd8b9c2452f"
+          "contentHash": "8fdf9dd8b9c2452f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#30",
+          "id": "cba7adb6",
           "item": {
             "name": "Hand Axe",
             "baseName": "Hand Axe",
@@ -1592,10 +1644,12 @@
           "locationLabel": "Equipped — Right hand",
           "x": 4,
           "y": 0,
-          "contentHash": "bbd117c9e4827935"
+          "contentHash": "bbd117c9e4827935",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemIII#31",
+          "id": "9f71de5f",
           "item": {
             "name": "Buckler",
             "baseName": "Buckler",
@@ -1644,7 +1698,9 @@
           "locationLabel": "Equipped — Left hand",
           "x": 5,
           "y": 0,
-          "contentHash": "fc86a71e1f0e6dcd"
+          "contentHash": "fc86a71e1f0e6dcd",
+          "compact": false,
+          "duplicateId": false
         }
       ],
       "hiddenCells": [],

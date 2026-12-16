@@ -20,7 +20,7 @@
           "key": "unique:103",
           "items": [
             {
-              "id": "/MuleItemV#26",
+              "id": "7f10ef44",
               "item": {
                 "name": "Bloodfist",
                 "baseName": "Heavy Gloves",
@@ -73,15 +73,17 @@
               "locationLabel": "Inventory",
               "x": 2,
               "y": 2,
-              "contentHash": "5a2195cca85e02d6"
+              "contentHash": "5a2195cca85e02d6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#52",
+          "key": "item:9704f016",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#52",
+              "id": "9704f016",
               "item": {
                 "name": "Bone Visage",
                 "baseName": "Bone Visage",
@@ -127,7 +129,9 @@
               "locationLabel": "Tab 2",
               "x": 0,
               "y": 3,
-              "contentHash": "5ca18eec109b7ee3"
+              "contentHash": "5ca18eec109b7ee3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -135,7 +139,7 @@
           "key": "runeword:bulwark",
           "items": [
             {
-              "id": "/Valhara#44",
+              "id": "96dc7a83",
               "item": {
                 "name": "Bulwark",
                 "baseName": "Bone Visage",
@@ -290,15 +294,17 @@
               "locationLabel": "Mercenary",
               "x": 1,
               "y": 0,
-              "contentHash": "176bdbc8adfec3c1"
+              "contentHash": "176bdbc8adfec3c1",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#61",
+          "key": "item:64aab683",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#61",
+              "id": "64aab683",
               "item": {
                 "name": "Dusk Shroud",
                 "baseName": "Dusk Shroud",
@@ -344,7 +350,9 @@
               "locationLabel": "Tab 2",
               "x": 2,
               "y": 3,
-              "contentHash": "153c96113b4339d3"
+              "contentHash": "153c96113b4339d3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -352,7 +360,7 @@
           "key": "unique:367",
           "items": [
             {
-              "id": "/Mule-OneHand#20",
+              "id": "6741b58f",
               "item": {
                 "name": "Eschuta's Temper",
                 "baseName": "Eldritch Orb",
@@ -410,7 +418,9 @@
               "locationLabel": "Personal stash",
               "x": 5,
               "y": 0,
-              "contentHash": "57f9efdfcbee3b16"
+              "contentHash": "57f9efdfcbee3b16",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -418,7 +428,7 @@
           "key": "unique:324",
           "items": [
             {
-              "id": "/MuleItemV#6",
+              "id": "67806b05",
               "item": {
                 "name": "Ethereal Edge",
                 "baseName": "Silver-edged Axe",
@@ -475,7 +485,9 @@
               "locationLabel": "Personal stash",
               "x": 4,
               "y": 0,
-              "contentHash": "a610ff062fef0e39"
+              "contentHash": "a610ff062fef0e39",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -483,7 +495,7 @@
           "key": "unique:335",
           "items": [
             {
-              "id": "/Mule-OneHand#14",
+              "id": "abaf3a19",
               "item": {
                 "name": "Gimmershred",
                 "baseName": "Flying Axe",
@@ -539,7 +551,9 @@
               "locationLabel": "Personal stash",
               "x": 7,
               "y": 0,
-              "contentHash": "52e7f0fdb41a35b9"
+              "contentHash": "52e7f0fdb41a35b9",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -547,7 +561,7 @@
           "key": "unique:110",
           "items": [
             {
-              "id": "/Lydia#1",
+              "id": "/Lydia#55a15f36",
               "item": {
                 "name": "Goblin Toe",
                 "baseName": "Light Plated Boots",
@@ -600,10 +614,12 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 8,
-              "contentHash": "cbe66ee2a13a724c"
+              "contentHash": "cbe66ee2a13a724c",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "Archive/Lydia#1",
+              "id": "Archive/Lydia#55a15f36",
               "item": {
                 "name": "Goblin Toe",
                 "baseName": "Light Plated Boots",
@@ -656,7 +672,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 8,
-              "contentHash": "cbe66ee2a13a724c"
+              "contentHash": "cbe66ee2a13a724c",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -664,7 +682,7 @@
           "key": "runeword:insight",
           "items": [
             {
-              "id": "/Ilda#45",
+              "id": "1742323f",
               "item": {
                 "name": "Insight",
                 "baseName": "Colossus Voulge",
@@ -858,10 +876,12 @@
               "locationLabel": "Mercenary",
               "x": 4,
               "y": 0,
-              "contentHash": "e59a00466a74dd73"
+              "contentHash": "e59a00466a74dd73",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#31",
+              "id": "04d99db1",
               "item": {
                 "name": "Insight",
                 "baseName": "Cryptic Axe",
@@ -1055,7 +1075,9 @@
               "locationLabel": "Tab 1",
               "x": 8,
               "y": 2,
-              "contentHash": "fddbcb73a71afa7a"
+              "contentHash": "fddbcb73a71afa7a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1063,7 +1085,7 @@
           "key": "runeword:pride",
           "items": [
             {
-              "id": "/Valhara#45",
+              "id": "2a69cdb4",
               "item": {
                 "name": "Pride",
                 "baseName": "Giant Thresher",
@@ -1257,7 +1279,9 @@
               "locationLabel": "Mercenary",
               "x": 4,
               "y": 0,
-              "contentHash": "d28f2b09a79ec495"
+              "contentHash": "d28f2b09a79ec495",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1265,7 +1289,7 @@
           "key": "unique:369",
           "items": [
             {
-              "id": "/Eikar#24",
+              "id": "817adb91",
               "item": {
                 "name": "Sandstorm Trek",
                 "baseName": "Scarabshell Boots",
@@ -1321,7 +1345,9 @@
               "locationLabel": "Equipped — Feet",
               "x": 9,
               "y": 0,
-              "contentHash": "9cde89f6b330586b"
+              "contentHash": "9cde89f6b330586b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1329,7 +1355,7 @@
           "key": "unique:139",
           "items": [
             {
-              "id": "/Mule-OneHand#11",
+              "id": "8044c09e",
               "item": {
                 "name": "Suicide Branch",
                 "baseName": "Burnt Wand",
@@ -1385,7 +1411,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 4,
-              "contentHash": "262a9ff4db06ff29"
+              "contentHash": "262a9ff4db06ff29",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1393,7 +1421,7 @@
           "key": "unique:148",
           "items": [
             {
-              "id": "/MuleItemVI#27",
+              "id": "27dd474c",
               "item": {
                 "name": "Sureshrill Frost",
                 "baseName": "Flanged Mace",
@@ -1449,7 +1477,9 @@
               "locationLabel": "Inventory",
               "x": 4,
               "y": 0,
-              "contentHash": "b3cf59e3711135b5"
+              "contentHash": "b3cf59e3711135b5",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1457,7 +1487,7 @@
           "key": "unique:389",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#32",
+              "id": "b7f0cda9",
               "item": {
                 "name": "The Redeemer",
                 "baseName": "Mighty Scepter",
@@ -1516,7 +1546,9 @@
               "locationLabel": "Tab 1",
               "x": 7,
               "y": 2,
-              "contentHash": "0bb0b4f8b497322b"
+              "contentHash": "0bb0b4f8b497322b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1524,7 +1556,7 @@
           "key": "runeword:treachery",
           "items": [
             {
-              "id": "/Ilda#44",
+              "id": "a099ca19",
               "item": {
                 "name": "Treachery",
                 "baseName": "Loricated Mail",
@@ -1678,10 +1710,12 @@
               "locationLabel": "Mercenary",
               "x": 3,
               "y": 0,
-              "contentHash": "c8f76896f076d088"
+              "contentHash": "c8f76896f076d088",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#50",
+              "id": "1460e9ff",
               "item": {
                 "name": "Treachery",
                 "baseName": "Kraken Shell",
@@ -1835,7 +1869,9 @@
               "locationLabel": "Tab 2",
               "x": 2,
               "y": 0,
-              "contentHash": "acd7a461fd701ea7"
+              "contentHash": "acd7a461fd701ea7",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

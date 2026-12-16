@@ -63,7 +63,9 @@ impl ToErrorReport for ItemMoveError {
                     ],
                 ),
             ),
-            ItemMoveError::ItemNotFound(_) => not_found(message("error.itemMove.itemNotFound")),
+            ItemMoveError::ItemNotFound(_) | ItemMoveError::UnknownItem(_) => {
+                not_found(message("error.itemMove.itemNotFound"))
+            }
             ItemMoveError::SourceNotAllowed(source) => {
                 error(ErrorCode::SourceNotAllowed, message(source_key(*source)))
             }

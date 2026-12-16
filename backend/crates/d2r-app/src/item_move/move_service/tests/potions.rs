@@ -27,6 +27,7 @@ use crate::item_move::move_service::{
 };
 use crate::save_store::FileMetadata;
 use crate::scan::character_scan::scan_character;
+use crate::scan::item_keys::ItemKeys;
 use crate::scan::{Languages, MiscItems, ScanView};
 use crate::testing::save_rewriter::FakeRewriter;
 use crate::testing::save_store::{FakeStore, SAVES, saves};
@@ -144,6 +145,7 @@ fn a_moved_potion_is_served_at_its_new_place_by_the_next_scan() {
                 items: Language::En,
             },
             misc_items: MiscItems::Hidden,
+            keys: &ItemKeys::default(),
         },
     );
     let places: Vec<_> = detail
@@ -156,8 +158,8 @@ fn a_moved_potion_is_served_at_its_new_place_by_the_next_scan() {
         places,
         [
             ("/Eikar#11", Location::Stash, 0, 9),
-            ("/Eikar#12", Location::Inventory, 0, 0),
-            ("/Eikar#14", Location::Inventory, 1, 0)
+            ("298fe2c3", Location::Inventory, 0, 0),
+            ("78c17c4d", Location::Inventory, 1, 0)
         ]
     );
     assert!(detail.items.iter().all(|record| record.id != "/Eikar#11"));

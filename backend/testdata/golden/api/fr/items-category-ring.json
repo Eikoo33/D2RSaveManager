@@ -20,7 +20,7 @@
           "key": "unique:120",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+              "id": "a234c43e",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -72,10 +72,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 7,
-              "contentHash": "4cfff62a3a96c93b"
+              "contentHash": "4cfff62a3a96c93b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+              "id": "ddfc004d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -127,10 +129,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 8,
-              "contentHash": "24ebabc34db82ece"
+              "contentHash": "24ebabc34db82ece",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+              "id": "2bb6117d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -182,15 +186,17 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 9,
-              "contentHash": "c0a1e99f56212c56"
+              "contentHash": "c0a1e99f56212c56",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#7",
+          "key": "item:f35a3773",
           "items": [
             {
-              "id": "/Ilda#7",
+              "id": "f35a3773",
               "item": {
                 "name": "Cercle de pierre",
                 "baseName": "Anneau",
@@ -244,15 +250,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "15b4643d4daaf119"
+              "contentHash": "15b4643d4daaf119",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#35",
+          "key": "item:584dcc74",
           "items": [
             {
-              "id": "/Valhara#35",
+              "id": "584dcc74",
               "item": {
                 "name": "Cercle inéluctable",
                 "baseName": "Anneau",
@@ -306,7 +314,9 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "45fad8f096619874"
+              "contentHash": "45fad8f096619874",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -314,7 +324,7 @@
           "key": "unique:275",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#1",
+              "id": "3cb77848",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -368,10 +378,12 @@
               "locationLabel": "Onglet 1",
               "x": 2,
               "y": 8,
-              "contentHash": "21b3ce5fc7808135"
+              "contentHash": "21b3ce5fc7808135",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#3",
+              "id": "2df36af2",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -425,10 +437,12 @@
               "locationLabel": "Onglet 1",
               "x": 1,
               "y": 8,
-              "contentHash": "ef43cb0e7df2acc2"
+              "contentHash": "ef43cb0e7df2acc2",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#4",
+              "id": "c92a127f",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -482,10 +496,12 @@
               "locationLabel": "Onglet 1",
               "x": 0,
               "y": 8,
-              "contentHash": "1c2ab378044a14ef"
+              "contentHash": "1c2ab378044a14ef",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#7",
+              "id": "059db059",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -539,10 +555,12 @@
               "locationLabel": "Onglet 1",
               "x": 3,
               "y": 8,
-              "contentHash": "75d0fe050110a9f8"
+              "contentHash": "75d0fe050110a9f8",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#30",
+              "id": "e67154f0",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -596,10 +614,12 @@
               "locationLabel": "Onglet 1",
               "x": 4,
               "y": 8,
-              "contentHash": "6a9d82dbec38f215"
+              "contentHash": "6a9d82dbec38f215",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Lydia#23",
+              "id": "/Lydia#3be56f6e",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -653,10 +673,12 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "f4239045101d1c02"
+              "contentHash": "f4239045101d1c02",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "Archive/Lydia#23",
+              "id": "Archive/Lydia#3be56f6e",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -710,7 +732,9 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "f4239045101d1c02"
+              "contentHash": "f4239045101d1c02",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -718,7 +742,7 @@
           "key": "unique:319",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#9",
+              "id": "3d837978",
               "item": {
                 "name": "Feu follet",
                 "baseName": "Anneau",
@@ -772,10 +796,12 @@
               "locationLabel": "Onglet 1",
               "x": 0,
               "y": 9,
-              "contentHash": "3cbd8d376b31c9a8"
+              "contentHash": "3cbd8d376b31c9a8",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#16",
+              "id": "98a9f684",
               "item": {
                 "name": "Feu follet",
                 "baseName": "Anneau",
@@ -829,10 +855,12 @@
               "locationLabel": "Onglet 1",
               "x": 2,
               "y": 9,
-              "contentHash": "224e729e25dc21ab"
+              "contentHash": "224e729e25dc21ab",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#34",
+              "id": "f555a585",
               "item": {
                 "name": "Feu follet",
                 "baseName": "Anneau",
@@ -886,7 +914,9 @@
               "locationLabel": "Onglet 1",
               "x": 1,
               "y": 9,
-              "contentHash": "05a5e6995bff1424"
+              "contentHash": "05a5e6995bff1424",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -894,7 +924,7 @@
           "key": "unique:415",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#18",
+              "id": "90d33cba",
               "item": {
                 "name": "Fronde",
                 "baseName": "Anneau",
@@ -948,10 +978,12 @@
               "locationLabel": "Onglet 1",
               "x": 5,
               "y": 9,
-              "contentHash": "ba9c0d753bfeb4cb"
+              "contentHash": "ba9c0d753bfeb4cb",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#19",
+              "id": "b1464174",
               "item": {
                 "name": "Fronde",
                 "baseName": "Anneau",
@@ -1005,7 +1037,9 @@
               "locationLabel": "Onglet 1",
               "x": 6,
               "y": 9,
-              "contentHash": "fa675c57c76c9235"
+              "contentHash": "fa675c57c76c9235",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1013,7 +1047,7 @@
           "key": "unique:121",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#27",
+              "id": "57a32704",
               "item": {
                 "name": "Guérison de Manald",
                 "baseName": "Anneau",
@@ -1066,10 +1100,12 @@
               "locationLabel": "Onglet 1",
               "x": 8,
               "y": 7,
-              "contentHash": "c2d115e2bf54338b"
+              "contentHash": "c2d115e2bf54338b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Ilda#22",
+              "id": "41e452fc",
               "item": {
                 "name": "Guérison de Manald",
                 "baseName": "Anneau",
@@ -1121,10 +1157,12 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 3,
-              "contentHash": "f71a0f6a00bd5f23"
+              "contentHash": "f71a0f6a00bd5f23",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Ilda#5",
+              "id": "0a9e3e1a",
               "item": {
                 "name": "Guérison de Manald",
                 "baseName": "Anneau",
@@ -1176,10 +1214,12 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "b9bf98388019d96c"
+              "contentHash": "b9bf98388019d96c",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/MuleItemV#33",
+              "id": "2e41833e",
               "item": {
                 "name": "Guérison de Manald",
                 "baseName": "Anneau",
@@ -1231,10 +1271,12 @@
               "locationLabel": "Coffre personnel",
               "x": 6,
               "y": 4,
-              "contentHash": "f4fe23d3985bffb5"
+              "contentHash": "f4fe23d3985bffb5",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/MuleItemV#32",
+              "id": "43173937",
               "item": {
                 "name": "Guérison de Manald",
                 "baseName": "Anneau",
@@ -1286,15 +1328,17 @@
               "locationLabel": "Inventaire",
               "x": 9,
               "y": 3,
-              "contentHash": "ef4bb45489afac3c"
+              "contentHash": "ef4bb45489afac3c",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#49",
+          "key": "item:/Lydia#2f020e91",
           "items": [
             {
-              "id": "/Lydia#49",
+              "id": "/Lydia#2f020e91",
               "item": {
                 "name": "Maître de la bête",
                 "baseName": "Anneau",
@@ -1347,15 +1391,17 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 1,
-              "contentHash": "9f9989cc616776e4"
+              "contentHash": "9f9989cc616776e4",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#49",
+          "key": "item:Archive/Lydia#2f020e91",
           "items": [
             {
-              "id": "Archive/Lydia#49",
+              "id": "Archive/Lydia#2f020e91",
               "item": {
                 "name": "Maître de la bête",
                 "baseName": "Anneau",
@@ -1408,7 +1454,9 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 1,
-              "contentHash": "9f9989cc616776e4"
+              "contentHash": "9f9989cc616776e4",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1416,7 +1464,7 @@
           "key": "unique:300",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#17",
+              "id": "ba9ebe62",
               "item": {
                 "name": "Paix de la nature",
                 "baseName": "Anneau",
@@ -1469,10 +1517,12 @@
               "locationLabel": "Onglet 1",
               "x": 3,
               "y": 9,
-              "contentHash": "aa315e93225093dd"
+              "contentHash": "aa315e93225093dd",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#20",
+              "id": "c131944f",
               "item": {
                 "name": "Paix de la nature",
                 "baseName": "Anneau",
@@ -1525,15 +1575,17 @@
               "locationLabel": "Onglet 1",
               "x": 7,
               "y": 9,
-              "contentHash": "a0a2fd808eea9e33"
+              "contentHash": "a0a2fd808eea9e33",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#20",
+          "key": "item:75cc2269",
           "items": [
             {
-              "id": "/Eikar#20",
+              "id": "75cc2269",
               "item": {
                 "name": "Poigne de pierre",
                 "baseName": "Anneau",
@@ -1587,15 +1639,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "dd10691bc5a6b2ca"
+              "contentHash": "dd10691bc5a6b2ca",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#22",
+          "key": "item:/Lydia#d4ff5090",
           "items": [
             {
-              "id": "/Lydia#22",
+              "id": "/Lydia#d4ff5090",
               "item": {
                 "name": "Prise de la Mort",
                 "baseName": "Anneau",
@@ -1648,15 +1702,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "ce3af267b0271734"
+              "contentHash": "ce3af267b0271734",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#22",
+          "key": "item:Archive/Lydia#d4ff5090",
           "items": [
             {
-              "id": "Archive/Lydia#22",
+              "id": "Archive/Lydia#d4ff5090",
               "item": {
                 "name": "Prise de la Mort",
                 "baseName": "Anneau",
@@ -1709,15 +1765,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "ce3af267b0271734"
+              "contentHash": "ce3af267b0271734",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#30",
+          "key": "item:/Lydia#7c9ab144",
           "items": [
             {
-              "id": "/Lydia#30",
+              "id": "/Lydia#7c9ab144",
               "item": {
                 "name": "Spire du crâne",
                 "baseName": "Anneau",
@@ -1769,15 +1827,17 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 0,
-              "contentHash": "a6128db6053aca16"
+              "contentHash": "a6128db6053aca16",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#30",
+          "key": "item:Archive/Lydia#7c9ab144",
           "items": [
             {
-              "id": "Archive/Lydia#30",
+              "id": "Archive/Lydia#7c9ab144",
               "item": {
                 "name": "Spire du crâne",
                 "baseName": "Anneau",
@@ -1829,7 +1889,9 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 0,
-              "contentHash": "a6128db6053aca16"
+              "contentHash": "a6128db6053aca16",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1837,7 +1899,7 @@
           "key": "unique:378",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#28",
+              "id": "e8d8cb2e",
               "item": {
                 "name": "Torsade de charogne",
                 "baseName": "Anneau",
@@ -1892,15 +1954,17 @@
               "locationLabel": "Onglet 1",
               "x": 4,
               "y": 9,
-              "contentHash": "3782abca151fef93"
+              "contentHash": "3782abca151fef93",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#21",
+          "key": "item:a342669f",
           "items": [
             {
-              "id": "/Valhara#21",
+              "id": "a342669f",
               "item": {
                 "name": "Tour de la bête",
                 "baseName": "Anneau",
@@ -1953,15 +2017,17 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 5,
-              "contentHash": "c2c801cb8665a969"
+              "contentHash": "c2c801cb8665a969",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#34",
+          "key": "item:17c661fd",
           "items": [
             {
-              "id": "/Valhara#34",
+              "id": "17c661fd",
               "item": {
                 "name": "Tour de la Mort",
                 "baseName": "Anneau",
@@ -2015,15 +2081,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "b71d142f5d408304"
+              "contentHash": "b71d142f5d408304",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#21",
+          "key": "item:32013c61",
           "items": [
             {
-              "id": "/Eikar#21",
+              "id": "32013c61",
               "item": {
                 "name": "Tour inéluctable",
                 "baseName": "Anneau",
@@ -2076,15 +2144,17 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "7bd593c89040b7d3"
+              "contentHash": "7bd593c89040b7d3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#37",
+          "key": "item:5367deef",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#37",
+              "id": "5367deef",
               "item": {
                 "name": "Œil de l’aigle",
                 "baseName": "Anneau",
@@ -2138,7 +2208,9 @@
               "locationLabel": "Onglet 1",
               "x": 4,
               "y": 5,
-              "contentHash": "831c538cf41e7971"
+              "contentHash": "831c538cf41e7971",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

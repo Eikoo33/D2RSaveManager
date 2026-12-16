@@ -21,7 +21,7 @@
           "key": "unique:436",
           "items": [
             {
-              "id": "/Valhara#26",
+              "id": "1a402153",
               "item": {
                 "name": "Briseur d’os renouvelé",
                 "baseName": "Charme majeur",
@@ -73,15 +73,17 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 1,
-              "contentHash": "0c99b1d807992d3b"
+              "contentHash": "0c99b1d807992d3b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#7",
+          "key": "item:6399746f",
           "items": [
             {
-              "id": "/Valhara#7",
+              "id": "6399746f",
               "item": {
                 "name": "Charme majeur aiguisé d’avidité",
                 "baseName": "Charme majeur",
@@ -129,15 +131,17 @@
               "locationLabel": "Inventaire",
               "x": 9,
               "y": 1,
-              "contentHash": "a4ebec5dea9d91de"
+              "contentHash": "a4ebec5dea9d91de",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#17",
+          "key": "item:475e6f7f",
           "items": [
             {
-              "id": "/Valhara#17",
+              "id": "475e6f7f",
               "item": {
                 "name": "Charme majeur aiguisé de force",
                 "baseName": "Charme majeur",
@@ -185,15 +189,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 1,
-              "contentHash": "771a3936ec20d533"
+              "contentHash": "771a3936ec20d533",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#6",
+          "key": "item:a16a4e92",
           "items": [
             {
-              "id": "/Valhara#6",
+              "id": "a16a4e92",
               "item": {
                 "name": "Charme majeur aiguisé de qualité",
                 "baseName": "Charme majeur",
@@ -240,15 +246,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 1,
-              "contentHash": "22511de6daaf455a"
+              "contentHash": "22511de6daaf455a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#4",
+          "key": "item:37a6e21c",
           "items": [
             {
-              "id": "/Valhara#4",
+              "id": "37a6e21c",
               "item": {
                 "name": "Charme majeur aiguisé de subsistance",
                 "baseName": "Charme majeur",
@@ -296,15 +304,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 1,
-              "contentHash": "6b744fae861edf6c"
+              "contentHash": "6b744fae861edf6c",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#5",
+          "key": "item:4444f456",
           "items": [
             {
-              "id": "/Valhara#5",
+              "id": "4444f456",
               "item": {
                 "name": "Charme majeur aiguisé de subsistance",
                 "baseName": "Charme majeur",
@@ -352,15 +362,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 1,
-              "contentHash": "bf7f4674eb0de2df"
+              "contentHash": "bf7f4674eb0de2df",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#3",
+          "key": "item:37555085",
           "items": [
             {
-              "id": "/Valhara#3",
+              "id": "37555085",
               "item": {
                 "name": "Charme majeur aiguisé du glacier",
                 "baseName": "Charme majeur",
@@ -408,15 +420,17 @@
               "locationLabel": "Inventaire",
               "x": 4,
               "y": 1,
-              "contentHash": "27d06a3e7d8a75ee"
+              "contentHash": "27d06a3e7d8a75ee",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#14",
+          "key": "item:/Lydia#4b4de48d",
           "items": [
             {
-              "id": "/Lydia#14",
+              "id": "/Lydia#4b4de48d",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -462,15 +476,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 0,
-              "contentHash": "8d9a67e5fb515a3f"
+              "contentHash": "8d9a67e5fb515a3f",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#16",
+          "key": "item:/Lydia#aaa74645",
           "items": [
             {
-              "id": "/Lydia#16",
+              "id": "/Lydia#aaa74645",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -516,15 +532,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 0,
-              "contentHash": "2bcb2f556901fed6"
+              "contentHash": "2bcb2f556901fed6",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#19",
+          "key": "item:/Lydia#08888392",
           "items": [
             {
-              "id": "/Lydia#19",
+              "id": "/Lydia#08888392",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -570,15 +588,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 0,
-              "contentHash": "a2605ed2f0915309"
+              "contentHash": "a2605ed2f0915309",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#14",
+          "key": "item:Archive/Lydia#4b4de48d",
           "items": [
             {
-              "id": "Archive/Lydia#14",
+              "id": "Archive/Lydia#4b4de48d",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -624,15 +644,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 0,
-              "contentHash": "8d9a67e5fb515a3f"
+              "contentHash": "8d9a67e5fb515a3f",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#16",
+          "key": "item:Archive/Lydia#aaa74645",
           "items": [
             {
-              "id": "Archive/Lydia#16",
+              "id": "Archive/Lydia#aaa74645",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -678,15 +700,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 0,
-              "contentHash": "2bcb2f556901fed6"
+              "contentHash": "2bcb2f556901fed6",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#19",
+          "key": "item:Archive/Lydia#08888392",
           "items": [
             {
-              "id": "Archive/Lydia#19",
+              "id": "Archive/Lydia#08888392",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -732,15 +756,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 0,
-              "contentHash": "a2605ed2f0915309"
+              "contentHash": "a2605ed2f0915309",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#15",
+          "key": "item:/Lydia#a84e3407",
           "items": [
             {
-              "id": "/Lydia#15",
+              "id": "/Lydia#a84e3407",
               "item": {
                 "name": "Charme majeur de Fletcher d’amputation",
                 "baseName": "Charme majeur",
@@ -787,15 +813,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 0,
-              "contentHash": "1765c4c7ef081423"
+              "contentHash": "1765c4c7ef081423",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#15",
+          "key": "item:Archive/Lydia#a84e3407",
           "items": [
             {
-              "id": "Archive/Lydia#15",
+              "id": "Archive/Lydia#a84e3407",
               "item": {
                 "name": "Charme majeur de Fletcher d’amputation",
                 "baseName": "Charme majeur",
@@ -842,15 +870,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 0,
-              "contentHash": "1765c4c7ef081423"
+              "contentHash": "1765c4c7ef081423",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Eikar#8",
+          "key": "item:094108d4",
           "items": [
             {
-              "id": "/Eikar#8",
+              "id": "094108d4",
               "item": {
                 "name": "Charme majeur miroitant",
                 "baseName": "Charme majeur",
@@ -896,15 +926,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 1,
-              "contentHash": "dd8630ca4ec24008"
+              "contentHash": "dd8630ca4ec24008",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#15",
+          "key": "item:5cee298d",
           "items": [
             {
-              "id": "/Ilda#15",
+              "id": "5cee298d",
               "item": {
                 "name": "Charme majeur miroitant des tempêtes",
                 "baseName": "Charme majeur",
@@ -951,7 +983,9 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 1,
-              "contentHash": "7ecedfb0a9618b1d"
+              "contentHash": "7ecedfb0a9618b1d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -959,7 +993,7 @@
           "key": "unique:433",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#47",
+              "id": "b4359830",
               "item": {
                 "name": "Faille ardente renouvelée",
                 "baseName": "Charme majeur",
@@ -1011,7 +1045,9 @@
               "locationLabel": "Onglet 2",
               "x": 8,
               "y": 2,
-              "contentHash": "32eb50b77e703a08"
+              "contentHash": "32eb50b77e703a08",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1019,7 +1055,7 @@
           "key": "unique:430",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#42",
+              "id": "f4c7e958",
               "item": {
                 "name": "Fissure putride latente",
                 "baseName": "Charme majeur",
@@ -1066,7 +1102,9 @@
               "locationLabel": "Onglet 2",
               "x": 9,
               "y": 2,
-              "contentHash": "2ce55d99d8a7b2dd"
+              "contentHash": "2ce55d99d8a7b2dd",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1074,7 +1112,7 @@
           "key": "unique:359",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#104",
+              "id": "ffa7e397",
               "item": {
                 "name": "Fortune de Gheed",
                 "baseName": "Charme majeur",
@@ -1122,10 +1160,12 @@
               "locationLabel": "Onglet 5",
               "x": 4,
               "y": 7,
-              "contentHash": "262aa48e2970ed9f"
+              "contentHash": "262aa48e2970ed9f",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Eikar#7",
+              "id": "b855555e",
               "item": {
                 "name": "Fortune de Gheed",
                 "baseName": "Charme majeur",
@@ -1173,10 +1213,12 @@
               "locationLabel": "Inventaire",
               "x": 4,
               "y": 1,
-              "contentHash": "53d03a739d86e3cc"
+              "contentHash": "53d03a739d86e3cc",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Lydia#18",
+              "id": "/Lydia#418b1273",
               "item": {
                 "name": "Fortune de Gheed",
                 "baseName": "Charme majeur",
@@ -1224,10 +1266,12 @@
               "locationLabel": "Inventaire",
               "x": 4,
               "y": 0,
-              "contentHash": "b323bdb15eacb81d"
+              "contentHash": "b323bdb15eacb81d",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "/MuleItemV#31",
+              "id": "82df6f66",
               "item": {
                 "name": "Fortune de Gheed",
                 "baseName": "Charme majeur",
@@ -1275,10 +1319,12 @@
               "locationLabel": "Inventaire",
               "x": 9,
               "y": 0,
-              "contentHash": "371ef9dbe29c539d"
+              "contentHash": "371ef9dbe29c539d",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "Archive/Lydia#18",
+              "id": "Archive/Lydia#418b1273",
               "item": {
                 "name": "Fortune de Gheed",
                 "baseName": "Charme majeur",
@@ -1326,7 +1372,9 @@
               "locationLabel": "Inventaire",
               "x": 4,
               "y": 0,
-              "contentHash": "b323bdb15eacb81d"
+              "contentHash": "b323bdb15eacb81d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1334,7 +1382,7 @@
           "key": "unique:402",
           "items": [
             {
-              "id": "/Eikar#0",
+              "id": "f976938d",
               "item": {
                 "name": "La Faille ardente",
                 "baseName": "Charme majeur",
@@ -1381,7 +1429,9 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 1,
-              "contentHash": "c4ba2642a64b0708"
+              "contentHash": "c4ba2642a64b0708",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1389,7 +1439,7 @@
           "key": "unique:401",
           "items": [
             {
-              "id": "/Lydia#31",
+              "id": "/Lydia#caf0e5f6",
               "item": {
                 "name": "La Rupture glaciale",
                 "baseName": "Charme majeur",
@@ -1436,10 +1486,12 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 0,
-              "contentHash": "65f44f28d117f787"
+              "contentHash": "65f44f28d117f787",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "Archive/Lydia#31",
+              "id": "Archive/Lydia#caf0e5f6",
               "item": {
                 "name": "La Rupture glaciale",
                 "baseName": "Charme majeur",
@@ -1486,7 +1538,9 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 0,
-              "contentHash": "65f44f28d117f787"
+              "contentHash": "65f44f28d117f787",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         }

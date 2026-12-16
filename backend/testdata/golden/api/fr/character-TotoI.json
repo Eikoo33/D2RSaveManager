@@ -39,7 +39,7 @@
       },
       "items": [
         {
-          "id": "/TotoI#4",
+          "id": "f2ee32cc",
           "item": {
             "name": "Barre de Milabrega",
             "baseName": "Sceptre de guerre",
@@ -92,10 +92,12 @@
           "locationLabel": "Coffre personnel",
           "x": 0,
           "y": 0,
-          "contentHash": "73440bab9440c3fa"
+          "contentHash": "73440bab9440c3fa",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#5",
+          "id": "762ff354",
           "item": {
             "name": "Roc de fer",
             "baseName": "Marteau de guerre",
@@ -149,10 +151,12 @@
           "locationLabel": "Coffre personnel",
           "x": 2,
           "y": 0,
-          "contentHash": "24d29d8781fa99ae"
+          "contentHash": "24d29d8781fa99ae",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#6",
+          "id": "49c4e140",
           "item": {
             "name": "Dents de Poséidon",
             "baseName": "Trident",
@@ -208,10 +212,12 @@
           "locationLabel": "Coffre personnel",
           "x": 8,
           "y": 0,
-          "contentHash": "cd52f61440334035"
+          "contentHash": "cd52f61440334035",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#7",
+          "id": "51594105",
           "item": {
             "name": "Soif du Démon",
             "baseName": "Tabard",
@@ -266,10 +272,12 @@
           "locationLabel": "Coffre personnel",
           "x": 8,
           "y": 4,
-          "contentHash": "9d56b2e3b03a196d"
+          "contentHash": "9d56b2e3b03a196d",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#8",
+          "id": "052cca1f",
           "item": {
             "name": "Cadence d’Aldur",
             "baseName": "Étoile crénelée",
@@ -329,10 +337,12 @@
           "locationLabel": "Coffre personnel",
           "x": 9,
           "y": 7,
-          "contentHash": "57d9c36351f32455"
+          "contentHash": "57d9c36351f32455",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#9",
+          "id": "9646a822",
           "item": {
             "name": "Boulets de Vidala",
             "baseName": "Bottes en plaques légères",
@@ -383,10 +393,12 @@
           "locationLabel": "Coffre personnel",
           "x": 0,
           "y": 3,
-          "contentHash": "e808b2fc99fc502e"
+          "contentHash": "e808b2fc99fc502e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#10",
+          "id": "d919aad6",
           "item": {
             "name": "Clous de Tancred",
             "baseName": "Bottes",
@@ -438,10 +450,12 @@
           "locationLabel": "Coffre personnel",
           "x": 2,
           "y": 3,
-          "contentHash": "0f71256f89574cc6"
+          "contentHash": "0f71256f89574cc6",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#11",
+          "id": "dd23ee09",
           "item": {
             "name": "Cotte de faucon",
             "baseName": "Armure en écaille",
@@ -493,10 +507,12 @@
           "locationLabel": "Coffre personnel",
           "x": 4,
           "y": 3,
-          "contentHash": "83aef5b48a5e7eb2"
+          "contentHash": "83aef5b48a5e7eb2",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#12",
+          "id": "fc5747bf",
           "item": {
             "name": "Regard en acier trempé",
             "baseName": "Coutelas",
@@ -552,10 +568,12 @@
           "locationLabel": "Coffre personnel",
           "x": 8,
           "y": 7,
-          "contentHash": "4270122569b48f2e"
+          "contentHash": "4270122569b48f2e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#13",
+          "id": "930831a2",
           "item": {
             "name": "Robe de Milabrega",
             "baseName": "Armure ancienne",
@@ -606,10 +624,12 @@
           "locationLabel": "Coffre personnel",
           "x": 0,
           "y": 5,
-          "contentHash": "88a0696c6e073a8d"
+          "contentHash": "88a0696c6e073a8d",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#14",
+          "id": "62b7a020",
           "item": {
             "name": "Rédempteur cobalt de Sazabi",
             "baseName": "Épée mystérieuse",
@@ -666,10 +686,12 @@
           "locationLabel": "Coffre personnel",
           "x": 2,
           "y": 5,
-          "contentHash": "e534ba77464941d7"
+          "contentHash": "e534ba77464941d7",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#15",
+          "id": "9d76e5af",
           "item": {
             "name": "Parade d’Isenhart",
             "baseName": "Bouclier gothique",
@@ -723,10 +745,12 @@
           "locationLabel": "Coffre personnel",
           "x": 4,
           "y": 6,
-          "contentHash": "b0622d6687021722"
+          "contentHash": "b0622d6687021722",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#16",
+          "id": "6f9eaa28",
           "item": {
             "name": "Visage de Corne-Noire",
             "baseName": "Masque funéraire",
@@ -779,10 +803,12 @@
           "locationLabel": "Coffre personnel",
           "x": 0,
           "y": 8,
-          "contentHash": "e7fc92939663814f"
+          "contentHash": "e7fc92939663814f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#17",
+          "id": "ad533e4b",
           "item": {
             "name": "Jugement du Venin",
             "baseName": "Cuirasse",
@@ -834,10 +860,12 @@
           "locationLabel": "Inventaire",
           "x": 2,
           "y": 0,
-          "contentHash": "6292fc928172f64e"
+          "contentHash": "6292fc928172f64e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#18",
+          "id": "a5bc827b",
           "item": {
             "name": "Torche d’Isenhart",
             "baseName": "Épée large",
@@ -891,10 +919,12 @@
           "locationLabel": "Inventaire",
           "x": 6,
           "y": 0,
-          "contentHash": "39daea47ecd28281"
+          "contentHash": "39daea47ecd28281",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#19",
+          "id": "c610ed03",
           "item": {
             "name": "Husoldal Evo",
             "baseName": "Bec-de-Corbeau",
@@ -950,10 +980,12 @@
           "locationLabel": "Coffre personnel",
           "x": 6,
           "y": 6,
-          "contentHash": "c0bbd458f9290b2a"
+          "contentHash": "c0bbd458f9290b2a",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#20",
+          "id": "bd9b65d1",
           "item": {
             "name": "Étoffe de Cathan",
             "baseName": "Tunique de mailles",
@@ -1005,10 +1037,12 @@
           "locationLabel": "Coffre personnel",
           "x": 6,
           "y": 3,
-          "contentHash": "0a4779a4fd300d22"
+          "contentHash": "0a4779a4fd300d22",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#21",
+          "id": "5d959056",
           "item": {
             "name": "Bec-de-corbeau de Tancred",
             "baseName": "Épieu militaire",
@@ -1063,10 +1097,12 @@
           "locationLabel": "Coffre personnel",
           "x": 6,
           "y": 0,
-          "contentHash": "a473b7fad60ed3f7"
+          "contentHash": "a473b7fad60ed3f7",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#22",
+          "id": "f632012f",
           "item": {
             "name": "Croissant de sang",
             "baseName": "Cimeterre",
@@ -1123,10 +1159,12 @@
           "locationLabel": "Inventaire",
           "x": 8,
           "y": 0,
-          "contentHash": "473fe788c8c14003"
+          "contentHash": "473fe788c8c14003",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#23",
+          "id": "54557ef9",
           "item": {
             "name": "Faux luisante",
             "baseName": "Fauchon",
@@ -1182,10 +1220,12 @@
           "locationLabel": "Inventaire",
           "x": 9,
           "y": 0,
-          "contentHash": "9e667e2653751b7c"
+          "contentHash": "9e667e2653751b7c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#24",
+          "id": "a38fe6e2",
           "item": {
             "name": "Arc du rogue",
             "baseName": "Arc composite",
@@ -1241,10 +1281,12 @@
           "locationLabel": "Coffre personnel",
           "x": 4,
           "y": 0,
-          "contentHash": "9d86839c102c6da0"
+          "contentHash": "9d86839c102c6da0",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#25",
+          "id": "e352146b",
           "item": {
             "name": "Signe infernal",
             "baseName": "Ceinture lourde",
@@ -1296,10 +1338,12 @@
           "locationLabel": "Inventaire",
           "x": 8,
           "y": 3,
-          "contentHash": "5222200b10e88287"
+          "contentHash": "5222200b10e88287",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#26",
+          "id": "0e1029f5",
           "item": {
             "name": "Brouillard nocturne",
             "baseName": "Ceinture",
@@ -1352,10 +1396,12 @@
           "locationLabel": "Inventaire",
           "x": 6,
           "y": 3,
-          "contentHash": "053eb715c90a0299"
+          "contentHash": "053eb715c90a0299",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#27",
+          "id": "dc3b1b88",
           "item": {
             "name": "Sphère de Radamant",
             "baseName": "Bouclier ancien",
@@ -1412,10 +1458,12 @@
           "locationLabel": "Inventaire",
           "x": 4,
           "y": 0,
-          "contentHash": "bd0b44607c1288b1"
+          "contentHash": "bd0b44607c1288b1",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#28",
+          "id": "47dbf8a0",
           "item": {
             "name": "Toile fine de Tal Rasha",
             "baseName": "Ceinture maillée",
@@ -1470,10 +1518,12 @@
           "locationLabel": "Inventaire",
           "x": 2,
           "y": 3,
-          "contentHash": "861c4386e1c52071"
+          "contentHash": "861c4386e1c52071",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#29",
+          "id": "cc81772a",
           "item": {
             "name": "Regard glacial d’Aldur",
             "baseName": "Masque de chasseur",
@@ -1532,10 +1582,12 @@
           "locationLabel": "Coffre personnel",
           "x": 2,
           "y": 8,
-          "contentHash": "72519d687989a0d6"
+          "contentHash": "72519d687989a0d6",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/TotoI#30",
+          "id": "691820fe",
           "item": {
             "name": "Bardiche de Dimoak",
             "baseName": "Bardiche",
@@ -1589,7 +1641,9 @@
           "locationLabel": "Inventaire",
           "x": 0,
           "y": 0,
-          "contentHash": "701797e716d27629"
+          "contentHash": "701797e716d27629",
+          "compact": false,
+          "duplicateId": false
         }
       ],
       "hiddenCells": [],

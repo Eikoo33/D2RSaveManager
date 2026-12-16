@@ -6,7 +6,7 @@
 use std::fmt;
 
 /// A character, as the API names it: `<folder>/<name>`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct OwnerId {
     /// Archive folder, empty for the active characters.
     pub folder: String,
@@ -29,7 +29,7 @@ impl OwnerId {
 }
 
 /// An item of a character, as the API names it: `<folder>/<name>#<number>`.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ItemId {
     /// The character.
     pub owner: OwnerId,

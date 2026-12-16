@@ -12,6 +12,7 @@ use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::history_store::{RunPage, page_of};
 use d2r_app::history::scan_history::ScanRecord;
 use d2r_app::inbound::Application;
+use d2r_app::scan::item_keys::ItemKeys;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
@@ -198,6 +199,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         quests: Default::default(),
         skills: Default::default(),
         signatures: Vec::new(),
+        item_keys: ItemKeys::default(),
     }
 }
 

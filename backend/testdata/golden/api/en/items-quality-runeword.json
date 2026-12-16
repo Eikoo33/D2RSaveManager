@@ -20,7 +20,7 @@
           "key": "runeword:bulwark",
           "items": [
             {
-              "id": "/Valhara#44",
+              "id": "96dc7a83",
               "item": {
                 "name": "Bulwark",
                 "baseName": "Bone Visage",
@@ -175,7 +175,9 @@
               "locationLabel": "Mercenary",
               "x": 1,
               "y": 0,
-              "contentHash": "176bdbc8adfec3c1"
+              "contentHash": "176bdbc8adfec3c1",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -183,7 +185,7 @@
           "key": "runeword:coven",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#12",
+              "id": "7ee3b2bd",
               "item": {
                 "name": "Coven",
                 "baseName": "Demonhead",
@@ -338,7 +340,9 @@
               "locationLabel": "Tab 1",
               "x": 0,
               "y": 0,
-              "contentHash": "a5040cfcbcf9159b"
+              "contentHash": "a5040cfcbcf9159b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -346,7 +350,7 @@
           "key": "runeword:crescent moon",
           "items": [
             {
-              "id": "/Mule-OneHand#5",
+              "id": "9e2c9ad3",
               "item": {
                 "name": "Crescent Moon",
                 "baseName": "Crystal Sword",
@@ -506,7 +510,9 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 7,
-              "contentHash": "ccd25c893683eed0"
+              "contentHash": "ccd25c893683eed0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -514,7 +520,7 @@
           "key": "runeword:edge",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#49",
+              "id": "94900d8b",
               "item": {
                 "name": "Edge",
                 "baseName": "Short Battle Bow",
@@ -674,7 +680,9 @@
               "locationLabel": "Tab 2",
               "x": 0,
               "y": 0,
-              "contentHash": "367ea58580c94ff5"
+              "contentHash": "367ea58580c94ff5",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -682,7 +690,7 @@
           "key": "runeword:eternity",
           "items": [
             {
-              "id": "/Valhara#42",
+              "id": "00000000",
               "item": {
                 "name": "Eternity",
                 "baseName": "Grand Matron Bow",
@@ -916,7 +924,9 @@
               "locationLabel": "Equipped — Right hand",
               "x": 4,
               "y": 0,
-              "contentHash": "e6d93c9a906fd07a"
+              "contentHash": "e6d93c9a906fd07a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -924,7 +934,7 @@
           "key": "runeword:flickering flame",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#8",
+              "id": "e1d9a31d",
               "item": {
                 "name": "Flickering Flame",
                 "baseName": "Death Mask",
@@ -1080,7 +1090,9 @@
               "locationLabel": "Tab 1",
               "x": 6,
               "y": 0,
-              "contentHash": "da0841bb9c27e2f5"
+              "contentHash": "da0841bb9c27e2f5",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1088,7 +1100,7 @@
           "key": "runeword:fortitude",
           "items": [
             {
-              "id": "/Valhara#33",
+              "id": "201c1f90",
               "item": {
                 "name": "Fortitude",
                 "baseName": "Archon Plate",
@@ -1280,7 +1292,9 @@
               "locationLabel": "Equipped — Torso",
               "x": 3,
               "y": 0,
-              "contentHash": "e08b966e1a20d83c"
+              "contentHash": "e08b966e1a20d83c",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1288,7 +1302,7 @@
           "key": "runeword:ice",
           "items": [
             {
-              "id": "/Lydia#50",
+              "id": "/Lydia#86b96c3e",
               "item": {
                 "name": "Ice",
                 "baseName": "Matriarchal Bow",
@@ -1486,10 +1500,12 @@
               "locationLabel": "Equipped — Right hand",
               "x": 4,
               "y": 0,
-              "contentHash": "cb954c11efd742a7"
+              "contentHash": "cb954c11efd742a7",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "Archive/Lydia#50",
+              "id": "Archive/Lydia#86b96c3e",
               "item": {
                 "name": "Ice",
                 "baseName": "Matriarchal Bow",
@@ -1687,7 +1703,9 @@
               "locationLabel": "Equipped — Right hand",
               "x": 4,
               "y": 0,
-              "contentHash": "cb954c11efd742a7"
+              "contentHash": "cb954c11efd742a7",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1695,7 +1713,7 @@
           "key": "runeword:insight",
           "items": [
             {
-              "id": "/Ilda#45",
+              "id": "1742323f",
               "item": {
                 "name": "Insight",
                 "baseName": "Colossus Voulge",
@@ -1889,10 +1907,12 @@
               "locationLabel": "Mercenary",
               "x": 4,
               "y": 0,
-              "contentHash": "e59a00466a74dd73"
+              "contentHash": "e59a00466a74dd73",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#31",
+              "id": "04d99db1",
               "item": {
                 "name": "Insight",
                 "baseName": "Cryptic Axe",
@@ -2086,10 +2106,12 @@
               "locationLabel": "Tab 1",
               "x": 8,
               "y": 2,
-              "contentHash": "fddbcb73a71afa7a"
+              "contentHash": "fddbcb73a71afa7a",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#51",
+              "id": "2cb465b6",
               "item": {
                 "name": "Insight",
                 "baseName": "Thresher",
@@ -2283,7 +2305,9 @@
               "locationLabel": "Tab 2",
               "x": 4,
               "y": 0,
-              "contentHash": "f5e8c07bb2edb2ea"
+              "contentHash": "f5e8c07bb2edb2ea",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2291,7 +2315,7 @@
           "key": "runeword:lawbringer",
           "items": [
             {
-              "id": "/Mule-OneHand#4",
+              "id": "210ef597",
               "item": {
                 "name": "Lawbringer",
                 "baseName": "Ancient Sword",
@@ -2451,7 +2475,9 @@
               "locationLabel": "Personal stash",
               "x": 9,
               "y": 0,
-              "contentHash": "e458c6fab1b96222"
+              "contentHash": "e458c6fab1b96222",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2459,7 +2485,7 @@
           "key": "runeword:mania",
           "items": [
             {
-              "id": "/Valhara#40",
+              "id": "6926f596",
               "item": {
                 "name": "Mania",
                 "baseName": "Short Bow",
@@ -2616,7 +2642,9 @@
               "locationLabel": "Equipped — Right hand (swap)",
               "x": 11,
               "y": 0,
-              "contentHash": "5e7113e5e6ccc291"
+              "contentHash": "5e7113e5e6ccc291",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2624,7 +2652,7 @@
           "key": "runeword:pride",
           "items": [
             {
-              "id": "/Valhara#45",
+              "id": "2a69cdb4",
               "item": {
                 "name": "Pride",
                 "baseName": "Giant Thresher",
@@ -2818,7 +2846,9 @@
               "locationLabel": "Mercenary",
               "x": 4,
               "y": 0,
-              "contentHash": "d28f2b09a79ec495"
+              "contentHash": "d28f2b09a79ec495",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2826,7 +2856,7 @@
           "key": "runeword:spirit",
           "items": [
             {
-              "id": "/Ilda#42",
+              "id": "d25b1e2a",
               "item": {
                 "name": "Spirit",
                 "baseName": "Monarch",
@@ -3020,10 +3050,12 @@
               "locationLabel": "Equipped — Left hand",
               "x": 5,
               "y": 0,
-              "contentHash": "29c8fd6862bc8aa9"
+              "contentHash": "29c8fd6862bc8aa9",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#14",
+              "id": "64e8cf73",
               "item": {
                 "name": "Spirit",
                 "baseName": "Monarch",
@@ -3217,7 +3249,9 @@
               "locationLabel": "Tab 1",
               "x": 2,
               "y": 0,
-              "contentHash": "a42ac0340bfeef1e"
+              "contentHash": "a42ac0340bfeef1e",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -3225,7 +3259,7 @@
           "key": "runeword:treachery",
           "items": [
             {
-              "id": "/Ilda#44",
+              "id": "a099ca19",
               "item": {
                 "name": "Treachery",
                 "baseName": "Loricated Mail",
@@ -3379,10 +3413,12 @@
               "locationLabel": "Mercenary",
               "x": 3,
               "y": 0,
-              "contentHash": "c8f76896f076d088"
+              "contentHash": "c8f76896f076d088",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#50",
+              "id": "1460e9ff",
               "item": {
                 "name": "Treachery",
                 "baseName": "Kraken Shell",
@@ -3536,7 +3572,9 @@
               "locationLabel": "Tab 2",
               "x": 2,
               "y": 0,
-              "contentHash": "acd7a461fd701ea7"
+              "contentHash": "acd7a461fd701ea7",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

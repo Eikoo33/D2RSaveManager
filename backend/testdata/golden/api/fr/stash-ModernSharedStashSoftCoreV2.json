@@ -13,7 +13,7 @@
     "body": {
       "items": [
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#0",
+          "id": "94539caf",
           "item": {
             "name": "Hymne du séraphin",
             "baseName": "Amulette",
@@ -67,10 +67,12 @@
           "locationLabel": "Onglet 1",
           "x": 1,
           "y": 7,
-          "contentHash": "4b1a8715cbfb892c"
+          "contentHash": "4b1a8715cbfb892c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#1",
+          "id": "3cb77848",
           "item": {
             "name": "Corbeau gelé",
             "baseName": "Anneau",
@@ -124,10 +126,12 @@
           "locationLabel": "Onglet 1",
           "x": 2,
           "y": 8,
-          "contentHash": "21b3ce5fc7808135"
+          "contentHash": "21b3ce5fc7808135",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#2",
+          "id": "9559e5f7",
           "item": {
             "name": "Grille",
             "baseName": "Amulette",
@@ -179,10 +183,12 @@
           "locationLabel": "Onglet 1",
           "x": 3,
           "y": 7,
-          "contentHash": "84d4659df2fb5391"
+          "contentHash": "84d4659df2fb5391",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#3",
+          "id": "2df36af2",
           "item": {
             "name": "Corbeau gelé",
             "baseName": "Anneau",
@@ -236,10 +242,12 @@
           "locationLabel": "Onglet 1",
           "x": 1,
           "y": 8,
-          "contentHash": "ef43cb0e7df2acc2"
+          "contentHash": "ef43cb0e7df2acc2",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#4",
+          "id": "c92a127f",
           "item": {
             "name": "Corbeau gelé",
             "baseName": "Anneau",
@@ -293,10 +301,12 @@
           "locationLabel": "Onglet 1",
           "x": 0,
           "y": 8,
-          "contentHash": "1c2ab378044a14ef"
+          "contentHash": "1c2ab378044a14ef",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#5",
+          "id": "3f2d794f",
           "item": {
             "name": "Croissant de lune",
             "baseName": "Amulette",
@@ -349,10 +359,12 @@
           "locationLabel": "Onglet 1",
           "x": 2,
           "y": 7,
-          "contentHash": "c133c5814fb15e09"
+          "contentHash": "c133c5814fb15e09",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#6",
+          "id": "6af208c0",
           "item": {
             "name": "Récit des Perles",
             "baseName": "Amulette",
@@ -403,10 +415,12 @@
           "locationLabel": "Onglet 1",
           "x": 0,
           "y": 7,
-          "contentHash": "9494890b3aa2659a"
+          "contentHash": "9494890b3aa2659a",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#7",
+          "id": "059db059",
           "item": {
             "name": "Corbeau gelé",
             "baseName": "Anneau",
@@ -460,10 +474,12 @@
           "locationLabel": "Onglet 1",
           "x": 3,
           "y": 8,
-          "contentHash": "75d0fe050110a9f8"
+          "contentHash": "75d0fe050110a9f8",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#8",
+          "id": "e1d9a31d",
           "item": {
             "name": "Flamme vacillante",
             "baseName": "Masque funéraire",
@@ -619,10 +635,12 @@
           "locationLabel": "Onglet 1",
           "x": 6,
           "y": 0,
-          "contentHash": "da0841bb9c27e2f5"
+          "contentHash": "da0841bb9c27e2f5",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#9",
+          "id": "3d837978",
           "item": {
             "name": "Feu follet",
             "baseName": "Anneau",
@@ -676,10 +694,12 @@
           "locationLabel": "Onglet 1",
           "x": 0,
           "y": 9,
-          "contentHash": "3cbd8d376b31c9a8"
+          "contentHash": "3cbd8d376b31c9a8",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#10",
+          "id": "b701e0d8",
           "item": {
             "name": "Nœud Wraithra",
             "baseName": "Amulette",
@@ -733,10 +753,12 @@
           "locationLabel": "Onglet 1",
           "x": 0,
           "y": 6,
-          "contentHash": "8ddae21024cee8d4"
+          "contentHash": "8ddae21024cee8d4",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#11",
+          "id": "aa7b2753",
           "item": {
             "name": "Marque du crâne",
             "baseName": "Amulette",
@@ -792,10 +814,12 @@
           "locationLabel": "Onglet 1",
           "x": 1,
           "y": 6,
-          "contentHash": "74ff46dc6ebb160d"
+          "contentHash": "74ff46dc6ebb160d",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#12",
+          "id": "7ee3b2bd",
           "item": {
             "name": "Cabale",
             "baseName": "Tête de démon",
@@ -950,10 +974,12 @@
           "locationLabel": "Onglet 1",
           "x": 0,
           "y": 0,
-          "contentHash": "a5040cfcbcf9159b"
+          "contentHash": "a5040cfcbcf9159b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#13",
+          "id": "e65eeacd",
           "item": {
             "name": "Nœud des ténèbres",
             "baseName": "Amulette",
@@ -1007,10 +1033,12 @@
           "locationLabel": "Onglet 1",
           "x": 2,
           "y": 6,
-          "contentHash": "0aab9c5b72ccdb51"
+          "contentHash": "0aab9c5b72ccdb51",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#14",
+          "id": "64e8cf73",
           "item": {
             "name": "Esprit",
             "baseName": "Bouclier de monarque",
@@ -1204,10 +1232,12 @@
           "locationLabel": "Onglet 1",
           "x": 2,
           "y": 0,
-          "contentHash": "a42ac0340bfeef1e"
+          "contentHash": "a42ac0340bfeef1e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#15",
+          "id": "23b8cc8c",
           "item": {
             "name": "Spire de la Désolation",
             "baseName": "Joyau",
@@ -1255,10 +1285,12 @@
           "locationLabel": "Onglet 1",
           "x": 9,
           "y": 6,
-          "contentHash": "bee90e8d029721bb"
+          "contentHash": "bee90e8d029721bb",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#16",
+          "id": "98a9f684",
           "item": {
             "name": "Feu follet",
             "baseName": "Anneau",
@@ -1312,10 +1344,12 @@
           "locationLabel": "Onglet 1",
           "x": 2,
           "y": 9,
-          "contentHash": "224e729e25dc21ab"
+          "contentHash": "224e729e25dc21ab",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#17",
+          "id": "ba9ebe62",
           "item": {
             "name": "Paix de la nature",
             "baseName": "Anneau",
@@ -1368,10 +1402,12 @@
           "locationLabel": "Onglet 1",
           "x": 3,
           "y": 9,
-          "contentHash": "aa315e93225093dd"
+          "contentHash": "aa315e93225093dd",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#18",
+          "id": "90d33cba",
           "item": {
             "name": "Fronde",
             "baseName": "Anneau",
@@ -1425,10 +1461,12 @@
           "locationLabel": "Onglet 1",
           "x": 5,
           "y": 9,
-          "contentHash": "ba9c0d753bfeb4cb"
+          "contentHash": "ba9c0d753bfeb4cb",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#19",
+          "id": "b1464174",
           "item": {
             "name": "Fronde",
             "baseName": "Anneau",
@@ -1482,10 +1520,12 @@
           "locationLabel": "Onglet 1",
           "x": 6,
           "y": 9,
-          "contentHash": "fa675c57c76c9235"
+          "contentHash": "fa675c57c76c9235",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#20",
+          "id": "c131944f",
           "item": {
             "name": "Paix de la nature",
             "baseName": "Anneau",
@@ -1538,10 +1578,12 @@
           "locationLabel": "Onglet 1",
           "x": 7,
           "y": 9,
-          "contentHash": "a0a2fd808eea9e33"
+          "contentHash": "a0a2fd808eea9e33",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+          "id": "a234c43e",
           "item": {
             "name": "Anneau de Nagel",
             "baseName": "Anneau",
@@ -1593,10 +1635,12 @@
           "locationLabel": "Onglet 1",
           "x": 9,
           "y": 7,
-          "contentHash": "4cfff62a3a96c93b"
+          "contentHash": "4cfff62a3a96c93b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+          "id": "ddfc004d",
           "item": {
             "name": "Anneau de Nagel",
             "baseName": "Anneau",
@@ -1648,10 +1692,12 @@
           "locationLabel": "Onglet 1",
           "x": 9,
           "y": 8,
-          "contentHash": "24ebabc34db82ece"
+          "contentHash": "24ebabc34db82ece",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#23",
+          "id": "8fb545ff",
           "item": {
             "name": "Cimier arlequin",
             "baseName": "Shako",
@@ -1739,10 +1785,12 @@
           "locationLabel": "Onglet 1",
           "x": 4,
           "y": 0,
-          "contentHash": "b54a13078736f228"
+          "contentHash": "b54a13078736f228",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+          "id": "2bb6117d",
           "item": {
             "name": "Anneau de Nagel",
             "baseName": "Anneau",
@@ -1794,10 +1842,12 @@
           "locationLabel": "Onglet 1",
           "x": 9,
           "y": 9,
-          "contentHash": "c0a1e99f56212c56"
+          "contentHash": "c0a1e99f56212c56",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#25",
+          "id": "2ebac022",
           "item": {
             "name": "L’Œil d’Etlich",
             "baseName": "Amulette",
@@ -1849,10 +1899,12 @@
           "locationLabel": "Onglet 1",
           "x": 4,
           "y": 7,
-          "contentHash": "765dca26c11b7f85"
+          "contentHash": "765dca26c11b7f85",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#26",
+          "id": "17a8acf6",
           "item": {
             "name": "Œil du chat",
             "baseName": "Amulette",
@@ -1904,10 +1956,12 @@
           "locationLabel": "Onglet 1",
           "x": 5,
           "y": 7,
-          "contentHash": "4105aa3ab78d4195"
+          "contentHash": "4105aa3ab78d4195",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#27",
+          "id": "57a32704",
           "item": {
             "name": "Guérison de Manald",
             "baseName": "Anneau",
@@ -1960,10 +2014,12 @@
           "locationLabel": "Onglet 1",
           "x": 8,
           "y": 7,
-          "contentHash": "c2d115e2bf54338b"
+          "contentHash": "c2d115e2bf54338b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#28",
+          "id": "e8d8cb2e",
           "item": {
             "name": "Torsade de charogne",
             "baseName": "Anneau",
@@ -2018,10 +2074,12 @@
           "locationLabel": "Onglet 1",
           "x": 4,
           "y": 9,
-          "contentHash": "3782abca151fef93"
+          "contentHash": "3782abca151fef93",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#29",
+          "id": "73992a14",
           "item": {
             "name": "Cœur redoutable",
             "baseName": "Joyau",
@@ -2068,10 +2126,12 @@
           "locationLabel": "Onglet 1",
           "x": 8,
           "y": 6,
-          "contentHash": "cabf2aecc0551e21"
+          "contentHash": "cabf2aecc0551e21",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#30",
+          "id": "e67154f0",
           "item": {
             "name": "Corbeau gelé",
             "baseName": "Anneau",
@@ -2125,10 +2185,12 @@
           "locationLabel": "Onglet 1",
           "x": 4,
           "y": 8,
-          "contentHash": "6a9d82dbec38f215"
+          "contentHash": "6a9d82dbec38f215",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#31",
+          "id": "04d99db1",
           "item": {
             "name": "Spiritualité",
             "baseName": "Hache mystérieuse",
@@ -2322,10 +2384,12 @@
           "locationLabel": "Onglet 1",
           "x": 8,
           "y": 2,
-          "contentHash": "fddbcb73a71afa7a"
+          "contentHash": "fddbcb73a71afa7a",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#32",
+          "id": "b7f0cda9",
           "item": {
             "name": "Le Rédempteur",
             "baseName": "Sceptre de puissance",
@@ -2384,10 +2448,12 @@
           "locationLabel": "Onglet 1",
           "x": 7,
           "y": 2,
-          "contentHash": "0bb0b4f8b497322b"
+          "contentHash": "0bb0b4f8b497322b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#33",
+          "id": "8caf8f19",
           "item": {
             "name": "Œil vampirique",
             "baseName": "Heaume macabre",
@@ -2441,10 +2507,12 @@
           "locationLabel": "Onglet 1",
           "x": 8,
           "y": 0,
-          "contentHash": "516db4dd66786bbe"
+          "contentHash": "516db4dd66786bbe",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#34",
+          "id": "f555a585",
           "item": {
             "name": "Feu follet",
             "baseName": "Anneau",
@@ -2498,10 +2566,12 @@
           "locationLabel": "Onglet 1",
           "x": 1,
           "y": 9,
-          "contentHash": "05a5e6995bff1424"
+          "contentHash": "05a5e6995bff1424",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#35",
+          "id": "5d67b158",
           "item": {
             "name": "Bâton de bataille de téléportation",
             "baseName": "Bâton de bataille",
@@ -2555,10 +2625,12 @@
           "locationLabel": "Onglet 1",
           "x": 6,
           "y": 2,
-          "contentHash": "c59bdf3896861d75"
+          "contentHash": "c59bdf3896861d75",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#36",
+          "id": "7de30d32",
           "item": {
             "name": "Scarabée d’Atma",
             "baseName": "Amulette",
@@ -2611,10 +2683,12 @@
           "locationLabel": "Onglet 1",
           "x": 6,
           "y": 7,
-          "contentHash": "da2f26c478ef6401"
+          "contentHash": "da2f26c478ef6401",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#37",
+          "id": "5367deef",
           "item": {
             "name": "Œil de l’aigle",
             "baseName": "Anneau",
@@ -2668,10 +2742,12 @@
           "locationLabel": "Onglet 1",
           "x": 4,
           "y": 5,
-          "contentHash": "831c538cf41e7971"
+          "contentHash": "831c538cf41e7971",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#38",
+          "id": "85d734cb",
           "item": {
             "name": "Torche des flammes infernales",
             "baseName": "Grand charme",
@@ -2722,10 +2798,12 @@
           "locationLabel": "Onglet 2",
           "x": 9,
           "y": 0,
-          "contentHash": "97c851cad8cb09f1"
+          "contentHash": "97c851cad8cb09f1",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#39",
+          "id": "07811978",
           "item": {
             "name": "Torche des flammes infernales",
             "baseName": "Grand charme",
@@ -2776,10 +2854,12 @@
           "locationLabel": "Onglet 2",
           "x": 8,
           "y": 0,
-          "contentHash": "bc668d061304d13f"
+          "contentHash": "bc668d061304d13f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#40",
+          "id": "96437090",
           "item": {
             "name": "Torche des flammes infernales",
             "baseName": "Grand charme",
@@ -2830,10 +2910,12 @@
           "locationLabel": "Onglet 2",
           "x": 7,
           "y": 0,
-          "contentHash": "8114d2b4ef1138d2"
+          "contentHash": "8114d2b4ef1138d2",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#41",
+          "id": "4edee3bf",
           "item": {
             "name": "Charme mineur de baraka",
             "baseName": "Charme mineur",
@@ -2879,10 +2961,12 @@
           "locationLabel": "Onglet 2",
           "x": 0,
           "y": 6,
-          "contentHash": "70b1c118ef1a5cc4"
+          "contentHash": "70b1c118ef1a5cc4",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#42",
+          "id": "f4c7e958",
           "item": {
             "name": "Fissure putride latente",
             "baseName": "Charme majeur",
@@ -2929,10 +3013,12 @@
           "locationLabel": "Onglet 2",
           "x": 9,
           "y": 2,
-          "contentHash": "2ce55d99d8a7b2dd"
+          "contentHash": "2ce55d99d8a7b2dd",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#43",
+          "id": "f0b63087",
           "item": {
             "name": "Charme mineur de baraka",
             "baseName": "Charme mineur",
@@ -2978,10 +3064,12 @@
           "locationLabel": "Onglet 2",
           "x": 2,
           "y": 6,
-          "contentHash": "c623cffad0fbb19e"
+          "contentHash": "c623cffad0fbb19e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#44",
+          "id": "02bf08b0",
           "item": {
             "name": "Charme mineur de baraka",
             "baseName": "Charme mineur",
@@ -3027,10 +3115,12 @@
           "locationLabel": "Onglet 2",
           "x": 3,
           "y": 6,
-          "contentHash": "36fcbcaf0e492284"
+          "contentHash": "36fcbcaf0e492284",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#45",
+          "id": "1bd2b0c6",
           "item": {
             "name": "Charme mineur en acier de baraka",
             "baseName": "Charme mineur",
@@ -3077,10 +3167,12 @@
           "locationLabel": "Onglet 2",
           "x": 1,
           "y": 6,
-          "contentHash": "9b8a2c46c58cf939"
+          "contentHash": "9b8a2c46c58cf939",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#46",
+          "id": "15829137",
           "item": {
             "name": "Charme mineur de vita",
             "baseName": "Charme mineur",
@@ -3126,10 +3218,12 @@
           "locationLabel": "Onglet 2",
           "x": 0,
           "y": 7,
-          "contentHash": "95fc2c2dffe3782a"
+          "contentHash": "95fc2c2dffe3782a",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#47",
+          "id": "b4359830",
           "item": {
             "name": "Faille ardente renouvelée",
             "baseName": "Charme majeur",
@@ -3181,10 +3275,12 @@
           "locationLabel": "Onglet 2",
           "x": 8,
           "y": 2,
-          "contentHash": "32eb50b77e703a08"
+          "contentHash": "32eb50b77e703a08",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#48",
+          "id": "2e308f5e",
           "item": {
             "name": "Charme mineur irrégulier de baraka",
             "baseName": "Charme mineur",
@@ -3231,10 +3327,12 @@
           "locationLabel": "Onglet 2",
           "x": 4,
           "y": 6,
-          "contentHash": "eb2b847f4edcaf50"
+          "contentHash": "eb2b847f4edcaf50",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#49",
+          "id": "94900d8b",
           "item": {
             "name": "Arête",
             "baseName": "Arc court de bataille",
@@ -3394,10 +3492,12 @@
           "locationLabel": "Onglet 2",
           "x": 0,
           "y": 0,
-          "contentHash": "367ea58580c94ff5"
+          "contentHash": "367ea58580c94ff5",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#50",
+          "id": "1460e9ff",
           "item": {
             "name": "Traîtrise",
             "baseName": "Carapace de kraken",
@@ -3551,10 +3651,12 @@
           "locationLabel": "Onglet 2",
           "x": 2,
           "y": 0,
-          "contentHash": "acd7a461fd701ea7"
+          "contentHash": "acd7a461fd701ea7",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#51",
+          "id": "2cb465b6",
           "item": {
             "name": "Spiritualité",
             "baseName": "Batteuse",
@@ -3748,10 +3850,12 @@
           "locationLabel": "Onglet 2",
           "x": 4,
           "y": 0,
-          "contentHash": "f5e8c07bb2edb2ea"
+          "contentHash": "f5e8c07bb2edb2ea",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#52",
+          "id": "9704f016",
           "item": {
             "name": "Casque en os",
             "baseName": "Casque en os",
@@ -3797,10 +3901,12 @@
           "locationLabel": "Onglet 2",
           "x": 0,
           "y": 3,
-          "contentHash": "5ca18eec109b7ee3"
+          "contentHash": "5ca18eec109b7ee3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#53",
+          "id": "3d3fd2b5",
           "item": {
             "name": "Bâton ancestral",
             "baseName": "Bâton ancestral",
@@ -3851,10 +3957,12 @@
           "locationLabel": "Onglet 2",
           "x": 9,
           "y": 6,
-          "contentHash": "e008b0d0c2ff6a75"
+          "contentHash": "e008b0d0c2ff6a75",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#54",
+          "id": "e5a95054",
           "item": {
             "name": "Charme mineur de pestilence",
             "baseName": "Charme mineur",
@@ -3900,10 +4008,12 @@
           "locationLabel": "Onglet 2",
           "x": 0,
           "y": 9,
-          "contentHash": "26afcc9e459a1048"
+          "contentHash": "26afcc9e459a1048",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#55",
+          "id": "193b0e6a",
           "item": {
             "name": "Charme mineur d’anthrax",
             "baseName": "Charme mineur",
@@ -3949,10 +4059,12 @@
           "locationLabel": "Onglet 2",
           "x": 1,
           "y": 9,
-          "contentHash": "942bea49cd62b78c"
+          "contentHash": "942bea49cd62b78c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#56",
+          "id": "208680e2",
           "item": {
             "name": "Charme mineur rubescent",
             "baseName": "Charme mineur",
@@ -3998,10 +4110,12 @@
           "locationLabel": "Onglet 2",
           "x": 0,
           "y": 8,
-          "contentHash": "0ac897196e547c00"
+          "contentHash": "0ac897196e547c00",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#57",
+          "id": "a3a95457",
           "item": {
             "name": "Charme mineur d’ambre du glacier",
             "baseName": "Charme mineur",
@@ -4048,10 +4162,12 @@
           "locationLabel": "Onglet 2",
           "x": 1,
           "y": 8,
-          "contentHash": "6bcf1cac957cadf0"
+          "contentHash": "6bcf1cac957cadf0",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#58",
+          "id": "6d16d74c",
           "item": {
             "name": "Charme mineur saphir",
             "baseName": "Charme mineur",
@@ -4097,10 +4213,12 @@
           "locationLabel": "Onglet 2",
           "x": 2,
           "y": 8,
-          "contentHash": "2b1b7205ec4f9f9e"
+          "contentHash": "2b1b7205ec4f9f9e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#59",
+          "id": "5579b481",
           "item": {
             "name": "Charme mineur saphir",
             "baseName": "Charme mineur",
@@ -4146,10 +4264,12 @@
           "locationLabel": "Onglet 2",
           "x": 3,
           "y": 8,
-          "contentHash": "b78214816fe2191b"
+          "contentHash": "b78214816fe2191b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#60",
+          "id": "7b05d10a",
           "item": {
             "name": "Charme mineur de pestilence",
             "baseName": "Charme mineur",
@@ -4195,10 +4315,12 @@
           "locationLabel": "Onglet 2",
           "x": 2,
           "y": 9,
-          "contentHash": "7e43bf98922fac52"
+          "contentHash": "7e43bf98922fac52",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#61",
+          "id": "64aab683",
           "item": {
             "name": "Linceul crépusculaire",
             "baseName": "Linceul crépusculaire",
@@ -4244,10 +4366,12 @@
           "locationLabel": "Onglet 2",
           "x": 2,
           "y": 3,
-          "contentHash": "153c96113b4339d3"
+          "contentHash": "153c96113b4339d3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#62",
+          "id": "4897adc0",
           "item": {
             "name": "Fulgurance sacrée de Bul-Kathos",
             "baseName": "Lame de colosse",
@@ -4301,10 +4425,12 @@
           "locationLabel": "Onglet 3",
           "x": 0,
           "y": 6,
-          "contentHash": "81e64dc9032b62b4"
+          "contentHash": "81e64dc9032b62b4",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#63",
+          "id": "8c2b8783",
           "item": {
             "name": "Esquille de la tombe",
             "baseName": "Pertuisane",
@@ -4361,10 +4487,12 @@
           "locationLabel": "Onglet 3",
           "x": 2,
           "y": 6,
-          "contentHash": "acc5cc581eb22af3"
+          "contentHash": "acc5cc581eb22af3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#64",
+          "id": "4b8c0737",
           "item": {
             "name": "Sonneur de glas",
             "baseName": "Sceptre",
@@ -4420,10 +4548,12 @@
           "locationLabel": "Onglet 3",
           "x": 9,
           "y": 7,
-          "contentHash": "9c1b1828fae9aa4f"
+          "contentHash": "9c1b1828fae9aa4f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#65",
+          "id": "cd75ef49",
           "item": {
             "name": "Lagon noir",
             "baseName": "Hache jumelle",
@@ -4480,10 +4610,12 @@
           "locationLabel": "Onglet 3",
           "x": 4,
           "y": 7,
-          "contentHash": "3468a2b7b259b894"
+          "contentHash": "3468a2b7b259b894",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#66",
+          "id": "190c0197",
           "item": {
             "name": "Le Défenseur",
             "baseName": "Bouclier gothique",
@@ -4539,10 +4671,12 @@
           "locationLabel": "Onglet 3",
           "x": 0,
           "y": 2,
-          "contentHash": "40b465b2d6196cef"
+          "contentHash": "40b465b2d6196cef",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#67",
+          "id": "9dd12366",
           "item": {
             "name": "Fracas de la tempête",
             "baseName": "Arc court de bataille",
@@ -4598,10 +4732,12 @@
           "locationLabel": "Onglet 3",
           "x": 6,
           "y": 7,
-          "contentHash": "1c23296032406034"
+          "contentHash": "1c23296032406034",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#68",
+          "id": "2e090604",
           "item": {
             "name": "Joyau précieux",
             "baseName": "Joyau",
@@ -4647,10 +4783,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 7,
-          "contentHash": "d4eadd013f31da67"
+          "contentHash": "d4eadd013f31da67",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#69",
+          "id": "14128348",
           "item": {
             "name": "Joyau de colère",
             "baseName": "Joyau",
@@ -4696,10 +4834,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 8,
-          "contentHash": "d9f8463b9821caa1"
+          "contentHash": "d9f8463b9821caa1",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#70",
+          "id": "de7ce9da",
           "item": {
             "name": "Joyau glauque",
             "baseName": "Joyau",
@@ -4745,10 +4885,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 9,
-          "contentHash": "9d0a271c01c64679"
+          "contentHash": "9d0a271c01c64679",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#71",
+          "id": "6e0d89f2",
           "item": {
             "name": "Joyau de virilité",
             "baseName": "Joyau",
@@ -4794,10 +4936,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 9,
-          "contentHash": "97071ff258c099e3"
+          "contentHash": "97071ff258c099e3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#72",
+          "id": "c19425fb",
           "item": {
             "name": "Joyau rubescent de virilité",
             "baseName": "Joyau",
@@ -4844,10 +4988,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 8,
-          "contentHash": "e06eea0f3893cd11"
+          "contentHash": "e06eea0f3893cd11",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#73",
+          "id": "27cc81ad",
           "item": {
             "name": "Joyau pourpre de courroux",
             "baseName": "Joyau",
@@ -4893,10 +5039,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 6,
-          "contentHash": "a2fd99be5495a415"
+          "contentHash": "a2fd99be5495a415",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#74",
+          "id": "3c4f636e",
           "item": {
             "name": "Joyau de virilité",
             "baseName": "Joyau",
@@ -4942,10 +5090,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 6,
-          "contentHash": "c161a459f01fde7e"
+          "contentHash": "c161a459f01fde7e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#75",
+          "id": "c7fab3a6",
           "item": {
             "name": "Joyau d’avarice",
             "baseName": "Joyau",
@@ -4991,10 +5141,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 9,
-          "contentHash": "88d3764ecc2ebedc"
+          "contentHash": "88d3764ecc2ebedc",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#76",
+          "id": "64dbd1ac",
           "item": {
             "name": "Joyau de courroux",
             "baseName": "Joyau",
@@ -5040,10 +5192,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 8,
-          "contentHash": "e729a8eb0e40f071"
+          "contentHash": "e729a8eb0e40f071",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#77",
+          "id": "aace5007",
           "item": {
             "name": "Joyau de liberté",
             "baseName": "Joyau",
@@ -5089,10 +5243,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 7,
-          "contentHash": "0f93676f3e4b4daa"
+          "contentHash": "0f93676f3e4b4daa",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#78",
+          "id": "80e00f52",
           "item": {
             "name": "scarab pestiféré",
             "baseName": "Joyau",
@@ -5139,10 +5295,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 7,
-          "contentHash": "289e2cd7b9607589"
+          "contentHash": "289e2cd7b9607589",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#79",
+          "id": "f8936448",
           "item": {
             "name": "Joyau grenat",
             "baseName": "Joyau",
@@ -5188,10 +5346,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 6,
-          "contentHash": "5ade15453f2377b9"
+          "contentHash": "5ade15453f2377b9",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#80",
+          "id": "a4e5da04",
           "item": {
             "name": "Joyau de témérité",
             "baseName": "Joyau",
@@ -5237,10 +5397,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 5,
-          "contentHash": "224beca92e7a374f"
+          "contentHash": "224beca92e7a374f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#81",
+          "id": "477cf30c",
           "item": {
             "name": "Joyau rouge pâle de virilité",
             "baseName": "Joyau",
@@ -5287,10 +5449,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 5,
-          "contentHash": "0bcfb575e61cf682"
+          "contentHash": "0bcfb575e61cf682",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#82",
+          "id": "11937df6",
           "item": {
             "name": "Joyau de prospérité",
             "baseName": "Joyau",
@@ -5336,10 +5500,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 5,
-          "contentHash": "22d253d647059f60"
+          "contentHash": "22d253d647059f60",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#83",
+          "id": "1d605792",
           "item": {
             "name": "Joyau rouge pâle",
             "baseName": "Joyau",
@@ -5385,10 +5551,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 4,
-          "contentHash": "fc078035499e39a3"
+          "contentHash": "fc078035499e39a3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#84",
+          "id": "16ae9367",
           "item": {
             "name": "Talisman des ténèbres",
             "baseName": "Joyau",
@@ -5437,10 +5605,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 4,
-          "contentHash": "6720ff3d66c61f8e"
+          "contentHash": "6720ff3d66c61f8e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#85",
+          "id": "daea6d09",
           "item": {
             "name": "Joyau de carnage",
             "baseName": "Joyau",
@@ -5486,10 +5656,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 4,
-          "contentHash": "92b06d57f497f6ae"
+          "contentHash": "92b06d57f497f6ae",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#86",
+          "id": "7d2f65bf",
           "item": {
             "name": "Œil pestiféré",
             "baseName": "Joyau",
@@ -5538,10 +5710,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 3,
-          "contentHash": "2dfaed17dffcdc9e"
+          "contentHash": "2dfaed17dffcdc9e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#87",
+          "id": "6eeef8a0",
           "item": {
             "name": "Joyau grenat",
             "baseName": "Joyau",
@@ -5587,10 +5761,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 3,
-          "contentHash": "328a5cc8eaf7b24c"
+          "contentHash": "328a5cc8eaf7b24c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#88",
+          "id": "0a2db146",
           "item": {
             "name": "Joyau de prospérité",
             "baseName": "Joyau",
@@ -5636,10 +5812,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 3,
-          "contentHash": "183df4cf7245a4b7"
+          "contentHash": "183df4cf7245a4b7",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#89",
+          "id": "e2f0a285",
           "item": {
             "name": "Joyau pourpre",
             "baseName": "Joyau",
@@ -5685,10 +5863,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 2,
-          "contentHash": "7c64c099acbef8e5"
+          "contentHash": "7c64c099acbef8e5",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#90",
+          "id": "9bd302f8",
           "item": {
             "name": "Joyau de malice",
             "baseName": "Joyau",
@@ -5734,10 +5914,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 2,
-          "contentHash": "8965cb1e75844462"
+          "contentHash": "8965cb1e75844462",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#91",
+          "id": "6033ea8f",
           "item": {
             "name": "scarab redoutable",
             "baseName": "Joyau",
@@ -5785,10 +5967,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 1,
-          "contentHash": "cc464a5869df996e"
+          "contentHash": "cc464a5869df996e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#92",
+          "id": "82077a13",
           "item": {
             "name": "Talisman de la bête",
             "baseName": "Joyau",
@@ -5836,10 +6020,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 1,
-          "contentHash": "7b8afd523873f9bf"
+          "contentHash": "7b8afd523873f9bf",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#93",
+          "id": "71dfe75e",
           "item": {
             "name": "Œil des ténèbres",
             "baseName": "Joyau",
@@ -5887,10 +6073,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 1,
-          "contentHash": "772fa5260a112443"
+          "contentHash": "772fa5260a112443",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#94",
+          "id": "3b6239ed",
           "item": {
             "name": "Joyau de liberté",
             "baseName": "Joyau",
@@ -5936,10 +6124,12 @@
           "locationLabel": "Onglet 5",
           "x": 9,
           "y": 0,
-          "contentHash": "9c77da9d68a12f13"
+          "contentHash": "9c77da9d68a12f13",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#95",
+          "id": "095902ff",
           "item": {
             "name": "Joyau de carnage",
             "baseName": "Joyau",
@@ -5985,10 +6175,12 @@
           "locationLabel": "Onglet 5",
           "x": 8,
           "y": 0,
-          "contentHash": "af5ba311c7f385f3"
+          "contentHash": "af5ba311c7f385f3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#96",
+          "id": "a5145d14",
           "item": {
             "name": "Joyau d’honneur",
             "baseName": "Joyau",
@@ -6034,10 +6226,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 0,
-          "contentHash": "514effa45c84ca2c"
+          "contentHash": "514effa45c84ca2c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#97",
+          "id": "858aeaa7",
           "item": {
             "name": "Joyau argenté",
             "baseName": "Joyau",
@@ -6083,10 +6277,12 @@
           "locationLabel": "Onglet 5",
           "x": 6,
           "y": 0,
-          "contentHash": "de3726fa9f7e37d6"
+          "contentHash": "de3726fa9f7e37d6",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#98",
+          "id": "22e493e4",
           "item": {
             "name": "Homoncule",
             "baseName": "Trophée de hiérophante",
@@ -6148,10 +6344,12 @@
           "locationLabel": "Onglet 5",
           "x": 0,
           "y": 6,
-          "contentHash": "90283b55f28c078c"
+          "contentHash": "90283b55f28c078c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#99",
+          "id": "ba22ab4f",
           "item": {
             "name": "Cimier arlequin",
             "baseName": "Shako",
@@ -6204,10 +6402,12 @@
           "locationLabel": "Onglet 5",
           "x": 0,
           "y": 4,
-          "contentHash": "a177cadc3f849992"
+          "contentHash": "a177cadc3f849992",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#100",
+          "id": "013f6cde",
           "item": {
             "name": "Torche d’Isenhart",
             "baseName": "Épée large",
@@ -6262,10 +6462,12 @@
           "locationLabel": "Onglet 5",
           "x": 2,
           "y": 7,
-          "contentHash": "02c9b0cea3f63452"
+          "contentHash": "02c9b0cea3f63452",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#101",
+          "id": "fc8b940f",
           "item": {
             "name": "Bouclier de la tempête",
             "baseName": "Bouclier de monarque",
@@ -6324,10 +6526,12 @@
           "locationLabel": "Onglet 5",
           "x": 2,
           "y": 4,
-          "contentHash": "6826e910374c47be"
+          "contentHash": "6826e910374c47be",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#102",
+          "id": "27dd73b2",
           "item": {
             "name": "Joyau de jade de joie",
             "baseName": "Joyau",
@@ -6374,10 +6578,12 @@
           "locationLabel": "Onglet 5",
           "x": 7,
           "y": 2,
-          "contentHash": "36e1d3c89d59a34d"
+          "contentHash": "36e1d3c89d59a34d",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#103",
+          "id": "ac5cb61c",
           "item": {
             "name": "Joyau de carnage",
             "baseName": "Joyau",
@@ -6423,10 +6629,12 @@
           "locationLabel": "Onglet 5",
           "x": 6,
           "y": 1,
-          "contentHash": "938daecb4c24d28c"
+          "contentHash": "938daecb4c24d28c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#104",
+          "id": "ffa7e397",
           "item": {
             "name": "Fortune de Gheed",
             "baseName": "Charme majeur",
@@ -6474,10 +6682,12 @@
           "locationLabel": "Onglet 5",
           "x": 4,
           "y": 7,
-          "contentHash": "262aa48e2970ed9f"
+          "contentHash": "262aa48e2970ed9f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#105",
+          "id": "d5a1ade0",
           "item": {
             "name": "Joyau d’esprit",
             "baseName": "Joyau",
@@ -6523,7 +6733,9 @@
           "locationLabel": "Onglet 5",
           "x": 6,
           "y": 2,
-          "contentHash": "20901e372c513a72"
+          "contentHash": "20901e372c513a72",
+          "compact": false,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#106",
@@ -6570,7 +6782,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "6d679a4b404fc65c"
+          "contentHash": "6d679a4b404fc65c",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#107",
@@ -6617,7 +6831,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "29e8ce6312c675be"
+          "contentHash": "29e8ce6312c675be",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#108",
@@ -6664,7 +6880,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "321b84dc017919d3"
+          "contentHash": "321b84dc017919d3",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#109",
@@ -6711,7 +6929,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "40ef5d999a7a7cb0"
+          "contentHash": "40ef5d999a7a7cb0",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#110",
@@ -6758,7 +6978,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "298eada5a04612d5"
+          "contentHash": "298eada5a04612d5",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#111",
@@ -6805,7 +7027,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "f79c7ba340067ac4"
+          "contentHash": "f79c7ba340067ac4",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#112",
@@ -6852,7 +7076,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "3fcdeda63e2ce505"
+          "contentHash": "3fcdeda63e2ce505",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#113",
@@ -6899,7 +7125,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "da22c8a29e6f7f35"
+          "contentHash": "da22c8a29e6f7f35",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#114",
@@ -6946,7 +7174,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "31b415974de94f18"
+          "contentHash": "31b415974de94f18",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#118",
@@ -6993,7 +7223,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "6cba494b3fbc86e4"
+          "contentHash": "6cba494b3fbc86e4",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#119",
@@ -7040,10 +7272,12 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "67fce6e9ac29cf2d"
+          "contentHash": "67fce6e9ac29cf2d",
+          "compact": true,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#120",
+          "id": "304f59ec",
           "item": {
             "name": "Gage d’absolution",
             "baseName": "Gage d’absolution",
@@ -7087,10 +7321,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "ce5f0168a74de738"
+          "contentHash": "ce5f0168a74de738",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#121",
+          "id": "f3c07533",
           "item": {
             "name": "Essence brûlante de terreur",
             "baseName": "Essence brûlante de terreur",
@@ -7134,7 +7370,9 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "943759a44ea5ab42"
+          "contentHash": "943759a44ea5ab42",
+          "compact": false,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#122",
@@ -7181,7 +7419,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "691b6ca3808fdd2e"
+          "contentHash": "691b6ca3808fdd2e",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#123",
@@ -7228,7 +7468,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "5a5b3aa408d7a559"
+          "contentHash": "5a5b3aa408d7a559",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#124",
@@ -7275,7 +7517,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "ddb7054aed7b4c0d"
+          "contentHash": "ddb7054aed7b4c0d",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#125",
@@ -7322,7 +7566,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "36696e4d64d75bbe"
+          "contentHash": "36696e4d64d75bbe",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#126",
@@ -7369,7 +7615,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "fe658d7ec6db17bc"
+          "contentHash": "fe658d7ec6db17bc",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#127",
@@ -7416,7 +7664,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "be00c14db0ca3299"
+          "contentHash": "be00c14db0ca3299",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#128",
@@ -7463,7 +7713,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "de4fcb4aedfcf64a"
+          "contentHash": "de4fcb4aedfcf64a",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#129",
@@ -7510,7 +7762,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "36624d4d64d104fd"
+          "contentHash": "36624d4d64d104fd",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#130",
@@ -7557,7 +7811,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "f7c0f391e628d2b0"
+          "contentHash": "f7c0f391e628d2b0",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#131",
@@ -7604,7 +7860,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "be078f4db0cffc51"
+          "contentHash": "be078f4db0cffc51",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#132",
@@ -7651,7 +7909,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "92e58d1e9b514cb0"
+          "contentHash": "92e58d1e9b514cb0",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#134",
@@ -7698,7 +7958,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "c4d9eb538a013bfc"
+          "contentHash": "c4d9eb538a013bfc",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#135",
@@ -7745,7 +8007,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "65c3ee1d5ef91253"
+          "contentHash": "65c3ee1d5ef91253",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#136",
@@ -7792,7 +8056,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "48fc3e1f0281a727"
+          "contentHash": "48fc3e1f0281a727",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#137",
@@ -7839,7 +8105,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "5babd61b16c54850"
+          "contentHash": "5babd61b16c54850",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#138",
@@ -7886,7 +8154,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "3c168f1d47d447e1"
+          "contentHash": "3c168f1d47d447e1",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#139",
@@ -7933,7 +8203,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "adb40a1d88779258"
+          "contentHash": "adb40a1d88779258",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#140",
@@ -7980,7 +8252,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "6426821deff5eaa1"
+          "contentHash": "6426821deff5eaa1",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#141",
@@ -8027,7 +8301,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "1a6b7e1c12c548ad"
+          "contentHash": "1a6b7e1c12c548ad",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#142",
@@ -8074,7 +8350,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "1b7ead1c13af0191"
+          "contentHash": "1b7ead1c13af0191",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#143",
@@ -8121,7 +8399,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "a5d9491c61fb1c27"
+          "contentHash": "a5d9491c61fb1c27",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#144",
@@ -8168,7 +8448,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "20c5f9a478ff65f1"
+          "contentHash": "20c5f9a478ff65f1",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#145",
@@ -8215,7 +8497,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "e854851ad4aa9209"
+          "contentHash": "e854851ad4aa9209",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#146",
@@ -8262,7 +8546,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "fb03891ed656d6c7"
+          "contentHash": "fb03891ed656d6c7",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#147",
@@ -8309,7 +8595,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "1c84871dc6b9c400"
+          "contentHash": "1c84871dc6b9c400",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#148",
@@ -8356,7 +8644,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "3f0c6e1d4a583117"
+          "contentHash": "3f0c6e1d4a583117",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#149",
@@ -8403,7 +8693,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "22fe711e5c226dfd"
+          "contentHash": "22fe711e5c226dfd",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#150",
@@ -8450,7 +8742,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "cbfb2c1ac3f0aa52"
+          "contentHash": "cbfb2c1ac3f0aa52",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#151",
@@ -8497,7 +8791,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "f7fc8d1d219824c1"
+          "contentHash": "f7fc8d1d219824c1",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#152",
@@ -8544,10 +8840,12 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "029c5f1c05e6c8be"
+          "contentHash": "029c5f1c05e6c8be",
+          "compact": true,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#153",
+          "id": "dcf84d9a",
           "item": {
             "name": "Clé de la Terreur",
             "baseName": "Clé de la Terreur",
@@ -8591,10 +8889,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "b806e74c91e81f36"
+          "contentHash": "b806e74c91e81f36",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#154",
+          "id": "a1dd7001",
           "item": {
             "name": "Clé de la Haine",
             "baseName": "Clé de la Haine",
@@ -8638,10 +8938,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "a1c85a93e235aa7b"
+          "contentHash": "a1c85a93e235aa7b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#155",
+          "id": "b01b226e",
           "item": {
             "name": "Clé de la Destruction",
             "baseName": "Clé de la Destruction",
@@ -8685,10 +8987,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "212bf913833deb13"
+          "contentHash": "212bf913833deb13",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#156",
+          "id": "3ca91f7b",
           "item": {
             "name": "Essence chargée de haine",
             "baseName": "Essence chargée de haine",
@@ -8732,10 +9036,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "5807b6d4d741f3d2"
+          "contentHash": "5807b6d4d741f3d2",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#157",
+          "id": "2547a1cd",
           "item": {
             "name": "Essence tordue de souffrance",
             "baseName": "Essence tordue de souffrance",
@@ -8779,7 +9085,9 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "a33cf0dc770fe203"
+          "contentHash": "a33cf0dc770fe203",
+          "compact": false,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#158",
@@ -8826,7 +9134,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "15eff71ca15263b2"
+          "contentHash": "15eff71ca15263b2",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#159",
@@ -8873,7 +9183,9 @@
           "locationLabel": "Runes",
           "x": 0,
           "y": 0,
-          "contentHash": "4bed3da5b3a96e8a"
+          "contentHash": "4bed3da5b3a96e8a",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#160",
@@ -8920,7 +9232,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "a23c111d693e5220"
+          "contentHash": "a23c111d693e5220",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#161",
@@ -8967,7 +9281,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "074f1a5d2b1c7085"
+          "contentHash": "074f1a5d2b1c7085",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#162",
@@ -9014,7 +9330,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "967d755ceb264514"
+          "contentHash": "967d755ceb264514",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#163",
@@ -9061,7 +9379,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "3002465f85f4f9c6"
+          "contentHash": "3002465f85f4f9c6",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#164",
@@ -9108,7 +9428,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "d60f2d49c72a0860"
+          "contentHash": "d60f2d49c72a0860",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#165",
@@ -9155,7 +9477,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "951e3c49a39d7d05"
+          "contentHash": "951e3c49a39d7d05",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#166",
@@ -9202,7 +9526,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "5a410a4d797ae810"
+          "contentHash": "5a410a4d797ae810",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#167",
@@ -9249,7 +9575,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "51226c48578cb83f"
+          "contentHash": "51226c48578cb83f",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#168",
@@ -9296,7 +9624,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "3a4a5d5f8c3d39fb"
+          "contentHash": "3a4a5d5f8c3d39fb",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#169",
@@ -9343,7 +9673,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "3d632a6072ba322c"
+          "contentHash": "3d632a6072ba322c",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#170",
@@ -9390,7 +9722,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "5a3d814d7977c96e"
+          "contentHash": "5a3d814d7977c96e",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#171",
@@ -9437,7 +9771,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "5f54eca13173a950"
+          "contentHash": "5f54eca13173a950",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#172",
@@ -9484,7 +9820,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "cf0dc95f4e913a3f"
+          "contentHash": "cf0dc95f4e913a3f",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#173",
@@ -9531,7 +9869,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "e67fe24c14c23e9c"
+          "contentHash": "e67fe24c14c23e9c",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#174",
@@ -9578,7 +9918,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "e66b844c14b0f5d8"
+          "contentHash": "e66b844c14b0f5d8",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#175",
@@ -9625,7 +9967,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "10b1d74d4e9b5580"
+          "contentHash": "10b1d74d4e9b5580",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#176",
@@ -9672,7 +10016,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "2db1624c3d9e8c85"
+          "contentHash": "2db1624c3d9e8c85",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#178",
@@ -9719,7 +10065,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "4ff933945d1d407a"
+          "contentHash": "4ff933945d1d407a",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#179",
@@ -9766,7 +10114,9 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "9249fc49a135d562"
+          "contentHash": "9249fc49a135d562",
+          "compact": true,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#180",
@@ -9813,10 +10163,12 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "7aa503183895cd40"
+          "contentHash": "7aa503183895cd40",
+          "compact": true,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#181",
+          "id": "622c8af1",
           "item": {
             "name": "Fragment oriental de la pierre-monde",
             "baseName": "Fragment oriental de la pierre-monde",
@@ -9860,10 +10212,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "840dabe42bee0436"
+          "contentHash": "840dabe42bee0436",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#182",
+          "id": "db062378",
           "item": {
             "name": "Douleur de Korlic",
             "baseName": "Douleur de Korlic",
@@ -9907,7 +10261,9 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "0f7162157f013c80"
+          "contentHash": "0f7162157f013c80",
+          "compact": false,
+          "duplicateId": false
         },
         {
           "id": "/ModernSharedStashSoftCoreV2.d2i#183",
@@ -9954,10 +10310,12 @@
           "locationLabel": "Gemmes",
           "x": 0,
           "y": 0,
-          "contentHash": "4fdac0945d037f82"
+          "contentHash": "4fdac0945d037f82",
+          "compact": true,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#184",
+          "id": "46cf7160",
           "item": {
             "name": "Fragment méridional de la pierre-monde",
             "baseName": "Fragment méridional de la pierre-monde",
@@ -10001,10 +10359,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "53fc718472cc6c4a"
+          "contentHash": "53fc718472cc6c4a",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#185",
+          "id": "c065bbdc",
           "item": {
             "name": "Fragment occidental de la pierre-monde",
             "baseName": "Fragment occidental de la pierre-monde",
@@ -10048,10 +10408,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "2b40724e93412fe9"
+          "contentHash": "2b40724e93412fe9",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#186",
+          "id": "42ac3e2c",
           "item": {
             "name": "Colère de Madawc",
             "baseName": "Colère de Madawc",
@@ -10095,10 +10457,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "bf399cf73eb0b2cf"
+          "contentHash": "bf399cf73eb0b2cf",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#187",
+          "id": "3f75753a",
           "item": {
             "name": "Fragment abyssal de la pierre-monde",
             "baseName": "Fragment abyssal de la pierre-monde",
@@ -10142,10 +10506,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "480e29ebc67c5119"
+          "contentHash": "480e29ebc67c5119",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#188",
+          "id": "85adab8c",
           "item": {
             "name": "Angoisse de Talic",
             "baseName": "Angoisse de Talic",
@@ -10189,10 +10555,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "e6c516a72b6606fd"
+          "contentHash": "e6c516a72b6606fd",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#189",
+          "id": "ff339fe9",
           "item": {
             "name": "Fragment septentrional de la pierre-monde",
             "baseName": "Fragment septentrional de la pierre-monde",
@@ -10236,10 +10604,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "e15b701179103df3"
+          "contentHash": "e15b701179103df3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#191",
+          "id": "d7cc9ec8",
           "item": {
             "name": "Essence suintante de destruction",
             "baseName": "Essence suintante de destruction",
@@ -10283,10 +10653,12 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "6e0256c86db2702e"
+          "contentHash": "6e0256c86db2702e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/ModernSharedStashSoftCoreV2.d2i#192",
+          "id": "c5558ba8",
           "item": {
             "name": "Cauchemar de Bul-Kathos",
             "baseName": "Cauchemar de Bul-Kathos",
@@ -10330,7 +10702,9 @@
           "locationLabel": "Matériaux",
           "x": 0,
           "y": 0,
-          "contentHash": "c9b28b87778f2f24"
+          "contentHash": "c9b28b87778f2f24",
+          "compact": false,
+          "duplicateId": false
         }
       ],
       "hiddenCells": [],

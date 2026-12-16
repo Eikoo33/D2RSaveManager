@@ -21,7 +21,7 @@
           "key": "unique:120",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+              "id": "a234c43e",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -73,10 +73,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 7,
-              "contentHash": "4cfff62a3a96c93b"
+              "contentHash": "4cfff62a3a96c93b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+              "id": "ddfc004d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -128,10 +130,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 8,
-              "contentHash": "24ebabc34db82ece"
+              "contentHash": "24ebabc34db82ece",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+              "id": "2bb6117d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -183,7 +187,9 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 9,
-              "contentHash": "c0a1e99f56212c56"
+              "contentHash": "c0a1e99f56212c56",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -191,7 +197,7 @@
           "key": "unique:62",
           "items": [
             {
-              "id": "/MuleItemV#20",
+              "id": "8094509f",
               "item": {
                 "name": "Arc du rogue",
                 "baseName": "Arc composite",
@@ -247,10 +253,12 @@
               "locationLabel": "Coffre personnel",
               "x": 5,
               "y": 5,
-              "contentHash": "67bf53dbaa7fd0a1"
+              "contentHash": "67bf53dbaa7fd0a1",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#24",
+              "id": "a38fe6e2",
               "item": {
                 "name": "Arc du rogue",
                 "baseName": "Arc composite",
@@ -306,7 +314,9 @@
               "locationLabel": "Coffre personnel",
               "x": 4,
               "y": 0,
-              "contentHash": "9d86839c102c6da0"
+              "contentHash": "9d86839c102c6da0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -314,7 +324,7 @@
           "key": "unique:48",
           "items": [
             {
-              "id": "/TotoI#30",
+              "id": "691820fe",
               "item": {
                 "name": "Bardiche de Dimoak",
                 "baseName": "Bardiche",
@@ -368,7 +378,9 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 0,
-              "contentHash": "701797e716d27629"
+              "contentHash": "701797e716d27629",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -376,7 +388,7 @@
           "key": "unique:116",
           "items": [
             {
-              "id": "/MuleItemIII#22",
+              "id": "f1b5b219",
               "item": {
                 "name": "Boucle-lame",
                 "baseName": "Ceinture en plaques",
@@ -430,7 +442,9 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 3,
-              "contentHash": "4541233bf0484c75"
+              "contentHash": "4541233bf0484c75",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -438,7 +452,7 @@
           "key": "unique:253",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#101",
+              "id": "fc8b940f",
               "item": {
                 "name": "Bouclier de la tempête",
                 "baseName": "Bouclier de monarque",
@@ -497,7 +511,9 @@
               "locationLabel": "Onglet 5",
               "x": 2,
               "y": 4,
-              "contentHash": "6826e910374c47be"
+              "contentHash": "6826e910374c47be",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -505,7 +521,7 @@
           "key": "unique:139",
           "items": [
             {
-              "id": "/Mule-OneHand#10",
+              "id": "7b017275",
               "item": {
                 "name": "Branche de suicide",
                 "baseName": "Baguette brûlée",
@@ -561,10 +577,12 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 4,
-              "contentHash": "f3b0ed39929f4ef1"
+              "contentHash": "f3b0ed39929f4ef1",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Mule-OneHand#11",
+              "id": "8044c09e",
               "item": {
                 "name": "Branche de suicide",
                 "baseName": "Baguette brûlée",
@@ -620,7 +638,9 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 4,
-              "contentHash": "262a9ff4db06ff29"
+              "contentHash": "262a9ff4db06ff29",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -628,7 +648,7 @@
           "key": "unique:436",
           "items": [
             {
-              "id": "/Valhara#26",
+              "id": "1a402153",
               "item": {
                 "name": "Briseur d’os renouvelé",
                 "baseName": "Charme majeur",
@@ -680,7 +700,9 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 1,
-              "contentHash": "0c99b1d807992d3b"
+              "contentHash": "0c99b1d807992d3b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -688,7 +710,7 @@
           "key": "unique:114",
           "items": [
             {
-              "id": "/MuleItemIII#15",
+              "id": "9a6e777e",
               "item": {
                 "name": "Brouillard nocturne",
                 "baseName": "Ceinture",
@@ -741,10 +763,12 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 9,
-              "contentHash": "afdfc5d8596a995b"
+              "contentHash": "afdfc5d8596a995b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#26",
+              "id": "0e1029f5",
               "item": {
                 "name": "Brouillard nocturne",
                 "baseName": "Ceinture",
@@ -797,7 +821,9 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 3,
-              "contentHash": "053eb715c90a0299"
+              "contentHash": "053eb715c90a0299",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -805,7 +831,7 @@
           "key": "unique:147",
           "items": [
             {
-              "id": "/MuleItemVI#25",
+              "id": "0c37ef24",
               "item": {
                 "name": "Broyeuse",
                 "baseName": "Massue barbelée",
@@ -863,7 +889,9 @@
               "locationLabel": "Coffre personnel",
               "x": 7,
               "y": 4,
-              "contentHash": "dae9d0347a13210d"
+              "contentHash": "dae9d0347a13210d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -871,7 +899,7 @@
           "key": "unique:198",
           "items": [
             {
-              "id": "/Valhara#0",
+              "id": "0c65f4ff",
               "item": {
                 "name": "Buriza-do kyanon",
                 "baseName": "Baliste",
@@ -929,7 +957,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 6,
-              "contentHash": "7f4609605eacdc71"
+              "contentHash": "7f4609605eacdc71",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -937,7 +967,7 @@
           "key": "unique:369",
           "items": [
             {
-              "id": "/Eikar#24",
+              "id": "817adb91",
               "item": {
                 "name": "Chemin des sables",
                 "baseName": "Bottes caparaçonnées",
@@ -993,10 +1023,12 @@
               "locationLabel": "Équipé — Pieds",
               "x": 9,
               "y": 0,
-              "contentHash": "9cde89f6b330586b"
+              "contentHash": "9cde89f6b330586b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Ilda#9",
+              "id": "46140901",
               "item": {
                 "name": "Chemin des sables",
                 "baseName": "Bottes caparaçonnées",
@@ -1052,7 +1084,9 @@
               "locationLabel": "Équipé — Pieds",
               "x": 9,
               "y": 0,
-              "contentHash": "bf8bc5f5e4adf2f4"
+              "contentHash": "bf8bc5f5e4adf2f4",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1060,7 +1094,7 @@
           "key": "unique:14",
           "items": [
             {
-              "id": "/MuleItemV#29",
+              "id": "4cc3734f",
               "item": {
                 "name": "Chêne noueux",
                 "baseName": "Massue",
@@ -1115,7 +1149,9 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 0,
-              "contentHash": "30112177db998550"
+              "contentHash": "30112177db998550",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1123,7 +1159,7 @@
           "key": "unique:248",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#23",
+              "id": "8fb545ff",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -1211,10 +1247,12 @@
               "locationLabel": "Onglet 1",
               "x": 4,
               "y": 0,
-              "contentHash": "b54a13078736f228"
+              "contentHash": "b54a13078736f228",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#99",
+              "id": "ba22ab4f",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -1267,10 +1305,12 @@
               "locationLabel": "Onglet 5",
               "x": 0,
               "y": 4,
-              "contentHash": "a177cadc3f849992"
+              "contentHash": "a177cadc3f849992",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Eikar#13",
+              "id": "2f252ade",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -1357,10 +1397,12 @@
               "locationLabel": "Équipé — Tête",
               "x": 1,
               "y": 0,
-              "contentHash": "b307c91df54e36aa"
+              "contentHash": "b307c91df54e36aa",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Valhara#31",
+              "id": "8ad894b5",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -1461,7 +1503,9 @@
               "locationLabel": "Équipé — Tête",
               "x": 1,
               "y": 0,
-              "contentHash": "fa2688a0bf5cce52"
+              "contentHash": "fa2688a0bf5cce52",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1469,7 +1513,7 @@
           "key": "unique:142",
           "items": [
             {
-              "id": "/MuleItemVI#22",
+              "id": "26e353e5",
               "item": {
                 "name": "Clé de la main noire",
                 "baseName": "Baguette de tombeau",
@@ -1527,7 +1571,9 @@
               "locationLabel": "Coffre personnel",
               "x": 6,
               "y": 3,
-              "contentHash": "82234c192f24d98d"
+              "contentHash": "82234c192f24d98d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1535,7 +1581,7 @@
           "key": "unique:411",
           "items": [
             {
-              "id": "/Eikar#37",
+              "id": "54dbb14d",
               "item": {
                 "name": "Colère mesurée",
                 "baseName": "Texte brûlé",
@@ -1632,7 +1678,9 @@
               "locationLabel": "Équipé — Main gauche",
               "x": 5,
               "y": 0,
-              "contentHash": "422033ed68ad36f6"
+              "contentHash": "422033ed68ad36f6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1640,7 +1688,7 @@
           "key": "unique:275",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#1",
+              "id": "3cb77848",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -1694,10 +1742,12 @@
               "locationLabel": "Onglet 1",
               "x": 2,
               "y": 8,
-              "contentHash": "21b3ce5fc7808135"
+              "contentHash": "21b3ce5fc7808135",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#3",
+              "id": "2df36af2",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -1751,10 +1801,12 @@
               "locationLabel": "Onglet 1",
               "x": 1,
               "y": 8,
-              "contentHash": "ef43cb0e7df2acc2"
+              "contentHash": "ef43cb0e7df2acc2",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#4",
+              "id": "c92a127f",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -1808,10 +1860,12 @@
               "locationLabel": "Onglet 1",
               "x": 0,
               "y": 8,
-              "contentHash": "1c2ab378044a14ef"
+              "contentHash": "1c2ab378044a14ef",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#7",
+              "id": "059db059",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -1865,10 +1919,12 @@
               "locationLabel": "Onglet 1",
               "x": 3,
               "y": 8,
-              "contentHash": "75d0fe050110a9f8"
+              "contentHash": "75d0fe050110a9f8",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#30",
+              "id": "e67154f0",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -1922,10 +1978,12 @@
               "locationLabel": "Onglet 1",
               "x": 4,
               "y": 8,
-              "contentHash": "6a9d82dbec38f215"
+              "contentHash": "6a9d82dbec38f215",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Lydia#23",
+              "id": "/Lydia#3be56f6e",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -1979,10 +2037,12 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "f4239045101d1c02"
+              "contentHash": "f4239045101d1c02",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "Archive/Lydia#23",
+              "id": "Archive/Lydia#3be56f6e",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -2036,7 +2096,9 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "f4239045101d1c02"
+              "contentHash": "f4239045101d1c02",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -2044,7 +2106,7 @@
           "key": "unique:84",
           "items": [
             {
-              "id": "/MuleItemIII#13",
+              "id": "5a4c98b0",
               "item": {
                 "name": "Cotte de faucon",
                 "baseName": "Armure en écaille",
@@ -2096,10 +2158,12 @@
               "locationLabel": "Coffre personnel",
               "x": 6,
               "y": 5,
-              "contentHash": "b5b54d992dba64f3"
+              "contentHash": "b5b54d992dba64f3",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#11",
+              "id": "dd23ee09",
               "item": {
                 "name": "Cotte de faucon",
                 "baseName": "Armure en écaille",
@@ -2151,7 +2215,9 @@
               "locationLabel": "Coffre personnel",
               "x": 4,
               "y": 3,
-              "contentHash": "83aef5b48a5e7eb2"
+              "contentHash": "83aef5b48a5e7eb2",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2159,7 +2225,7 @@
           "key": "unique:235",
           "items": [
             {
-              "id": "/Valhara#38",
+              "id": "eec19569",
               "item": {
                 "name": "Coulée de lave",
                 "baseName": "Gantelets de bataille",
@@ -2212,7 +2278,9 @@
               "locationLabel": "Équipé — Mains",
               "x": 10,
               "y": 0,
-              "contentHash": "e89f4f595ade8c22"
+              "contentHash": "e89f4f595ade8c22",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -2220,7 +2288,7 @@
           "key": "unique:276",
           "items": [
             {
-              "id": "/Lydia#44",
+              "id": "/Lydia#5004bf43",
               "item": {
                 "name": "Courroux du Seigneur",
                 "baseName": "Amulette",
@@ -2273,10 +2341,12 @@
               "locationLabel": "Équipé — Cou",
               "x": 2,
               "y": 0,
-              "contentHash": "56dc715e246e4fea"
+              "contentHash": "56dc715e246e4fea",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "/Valhara#32",
+              "id": "019aaf81",
               "item": {
                 "name": "Courroux du Seigneur",
                 "baseName": "Amulette",
@@ -2329,10 +2399,12 @@
               "locationLabel": "Équipé — Cou",
               "x": 2,
               "y": 0,
-              "contentHash": "71fad6f3cc3e2c64"
+              "contentHash": "71fad6f3cc3e2c64",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "Archive/Lydia#44",
+              "id": "Archive/Lydia#5004bf43",
               "item": {
                 "name": "Courroux du Seigneur",
                 "baseName": "Amulette",
@@ -2385,7 +2457,9 @@
               "locationLabel": "Équipé — Cou",
               "x": 2,
               "y": 0,
-              "contentHash": "56dc715e246e4fea"
+              "contentHash": "56dc715e246e4fea",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -2393,7 +2467,7 @@
           "key": "unique:75",
           "items": [
             {
-              "id": "/MuleItemVI#15",
+              "id": "73fff6f0",
               "item": {
                 "name": "Crâne de ver",
                 "baseName": "Heaume en os",
@@ -2445,7 +2519,9 @@
               "locationLabel": "Coffre personnel",
               "x": 5,
               "y": 5,
-              "contentHash": "e7deb0d854763c28"
+              "contentHash": "e7deb0d854763c28",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

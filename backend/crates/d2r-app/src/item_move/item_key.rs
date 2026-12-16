@@ -17,7 +17,7 @@ use crate::item_move::item_id::{ItemId, OwnerId};
 const GAME_IDENTIFIER_DIGITS: usize = 8;
 
 /// An item, as the API names it.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ItemKey {
     /// An item whose game identifier is held by no other item.
     Game(u32),

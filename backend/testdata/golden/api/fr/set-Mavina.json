@@ -23,7 +23,7 @@
           "categoryLabel": "Casques",
           "owners": [
             {
-              "itemId": "/Lydia#5",
+              "itemId": "/Lydia#2964c10c",
               "ownerType": "character",
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
@@ -34,7 +34,7 @@
               "locationLabel": "Coffre personnel"
             },
             {
-              "itemId": "Archive/Lydia#5",
+              "itemId": "Archive/Lydia#2964c10c",
               "ownerType": "character",
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
@@ -55,7 +55,7 @@
           "categoryLabel": "Armures",
           "owners": [
             {
-              "itemId": "/Lydia#13",
+              "itemId": "/Lydia#9407214c",
               "ownerType": "character",
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
@@ -66,7 +66,7 @@
               "locationLabel": "Coffre personnel"
             },
             {
-              "itemId": "Archive/Lydia#13",
+              "itemId": "Archive/Lydia#9407214c",
               "ownerType": "character",
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
@@ -87,7 +87,7 @@
           "categoryLabel": "Gants",
           "owners": [
             {
-              "itemId": "/Lydia#3",
+              "itemId": "/Lydia#cafdf7dc",
               "ownerType": "character",
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
@@ -98,7 +98,7 @@
               "locationLabel": "Coffre personnel"
             },
             {
-              "itemId": "Archive/Lydia#3",
+              "itemId": "Archive/Lydia#cafdf7dc",
               "ownerType": "character",
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
@@ -119,7 +119,7 @@
           "categoryLabel": "Ceintures",
           "owners": [
             {
-              "itemId": "/Lydia#6",
+              "itemId": "/Lydia#d4c59f8a",
               "ownerType": "character",
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
@@ -130,7 +130,7 @@
               "locationLabel": "Coffre personnel"
             },
             {
-              "itemId": "Archive/Lydia#6",
+              "itemId": "Archive/Lydia#d4c59f8a",
               "ownerType": "character",
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",
@@ -151,7 +151,7 @@
           "categoryLabel": "Armes",
           "owners": [
             {
-              "itemId": "/Lydia#42",
+              "itemId": "/Lydia#43d50eb3",
               "ownerType": "character",
               "ownerId": "/Lydia",
               "ownerName": "Lydia",
@@ -162,7 +162,7 @@
               "locationLabel": "Coffre personnel"
             },
             {
-              "itemId": "Archive/Lydia#42",
+              "itemId": "Archive/Lydia#43d50eb3",
               "ownerType": "character",
               "ownerId": "Archive/Lydia",
               "ownerName": "Lydia",

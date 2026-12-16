@@ -17,10 +17,10 @@
       "size": 100,
       "entries": [
         {
-          "key": "item:Archive/Lydia#14",
+          "key": "item:Archive/Lydia#4b4de48d",
           "items": [
             {
-              "id": "Archive/Lydia#14",
+              "id": "Archive/Lydia#4b4de48d",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -66,15 +66,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 0,
-              "contentHash": "8d9a67e5fb515a3f"
+              "contentHash": "8d9a67e5fb515a3f",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#16",
+          "key": "item:Archive/Lydia#aaa74645",
           "items": [
             {
-              "id": "Archive/Lydia#16",
+              "id": "Archive/Lydia#aaa74645",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -120,15 +122,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 0,
-              "contentHash": "2bcb2f556901fed6"
+              "contentHash": "2bcb2f556901fed6",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#19",
+          "key": "item:Archive/Lydia#08888392",
           "items": [
             {
-              "id": "Archive/Lydia#19",
+              "id": "Archive/Lydia#08888392",
               "item": {
                 "name": "Charme majeur de Fletcher",
                 "baseName": "Charme majeur",
@@ -174,15 +178,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 0,
-              "contentHash": "a2605ed2f0915309"
+              "contentHash": "a2605ed2f0915309",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#15",
+          "key": "item:Archive/Lydia#a84e3407",
           "items": [
             {
-              "id": "Archive/Lydia#15",
+              "id": "Archive/Lydia#a84e3407",
               "item": {
                 "name": "Charme majeur de Fletcher d’amputation",
                 "baseName": "Charme majeur",
@@ -229,15 +235,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 0,
-              "contentHash": "1765c4c7ef081423"
+              "contentHash": "1765c4c7ef081423",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#20",
+          "key": "item:Archive/Lydia#de502584",
           "items": [
             {
-              "id": "Archive/Lydia#20",
+              "id": "Archive/Lydia#de502584",
               "item": {
                 "name": "Charme mineur de cobalt de dextérité",
                 "baseName": "Charme mineur",
@@ -284,15 +292,17 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 3,
-              "contentHash": "98b1e2ff8d4d591b"
+              "contentHash": "98b1e2ff8d4d591b",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#17",
+          "key": "item:Archive/Lydia#e4569de5",
           "items": [
             {
-              "id": "Archive/Lydia#17",
+              "id": "Archive/Lydia#e4569de5",
               "item": {
                 "name": "Charme mineur rubescent de force",
                 "baseName": "Charme mineur",
@@ -339,15 +349,17 @@
               "locationLabel": "Inventaire",
               "x": 8,
               "y": 3,
-              "contentHash": "053f42f755be9203"
+              "contentHash": "053f42f755be9203",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#11",
+          "key": "item:Archive/Lydia#0d561596",
           "items": [
             {
-              "id": "Archive/Lydia#11",
+              "id": "Archive/Lydia#0d561596",
               "item": {
                 "name": "Charme mineur rubescent de vita",
                 "baseName": "Charme mineur",
@@ -394,15 +406,17 @@
               "locationLabel": "Inventaire",
               "x": 5,
               "y": 3,
-              "contentHash": "1146ef2f79bc5e1d"
+              "contentHash": "1146ef2f79bc5e1d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#45",
+          "key": "item:Archive/Lydia#9b404464",
           "items": [
             {
-              "id": "Archive/Lydia#45",
+              "id": "Archive/Lydia#9b404464",
               "item": {
                 "name": "Charme mineur saphir",
                 "baseName": "Charme mineur",
@@ -448,15 +462,17 @@
               "locationLabel": "Inventaire",
               "x": 9,
               "y": 3,
-              "contentHash": "6b7dea85e112f2fb"
+              "contentHash": "6b7dea85e112f2fb",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#46",
+          "key": "item:Archive/Lydia#49ebd334",
           "items": [
             {
-              "id": "Archive/Lydia#46",
+              "id": "Archive/Lydia#49ebd334",
               "item": {
                 "name": "Charme mineur saphir de force",
                 "baseName": "Charme mineur",
@@ -503,15 +519,17 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 3,
-              "contentHash": "52ada48df3eeaf95"
+              "contentHash": "52ada48df3eeaf95",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#9",
+          "key": "item:Archive/Lydia#7cd3c2af",
           "items": [
             {
-              "id": "Archive/Lydia#9",
+              "id": "Archive/Lydia#7cd3c2af",
               "item": {
                 "name": "Charme mineur saphir de vita",
                 "baseName": "Charme mineur",
@@ -558,15 +576,17 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 3,
-              "contentHash": "2d319c4708e57928"
+              "contentHash": "2d319c4708e57928",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#10",
+          "key": "item:Archive/Lydia#173a5bd2",
           "items": [
             {
-              "id": "Archive/Lydia#10",
+              "id": "Archive/Lydia#173a5bd2",
               "item": {
                 "name": "Charme mineur smaragdin des tempêtes",
                 "baseName": "Charme mineur",
@@ -613,7 +633,9 @@
               "locationLabel": "Inventaire",
               "x": 4,
               "y": 3,
-              "contentHash": "5b82d7143f7a0d5a"
+              "contentHash": "5b82d7143f7a0d5a",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -621,7 +643,7 @@
           "key": "unique:275",
           "items": [
             {
-              "id": "Archive/Lydia#23",
+              "id": "Archive/Lydia#3be56f6e",
               "item": {
                 "name": "Corbeau gelé",
                 "baseName": "Anneau",
@@ -675,7 +697,9 @@
               "locationLabel": "Équipé — Anneau gauche",
               "x": 7,
               "y": 0,
-              "contentHash": "f4239045101d1c02"
+              "contentHash": "f4239045101d1c02",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -683,7 +707,7 @@
           "key": "unique:276",
           "items": [
             {
-              "id": "Archive/Lydia#44",
+              "id": "Archive/Lydia#5004bf43",
               "item": {
                 "name": "Courroux du Seigneur",
                 "baseName": "Amulette",
@@ -736,15 +760,17 @@
               "locationLabel": "Équipé — Cou",
               "x": 2,
               "y": 0,
-              "contentHash": "56dc715e246e4fea"
+              "contentHash": "56dc715e246e4fea",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#43",
+          "key": "item:Archive/Lydia#04b925f5",
           "items": [
             {
-              "id": "Archive/Lydia#43",
+              "id": "Archive/Lydia#04b925f5",
               "item": {
                 "name": "Cube horadrique",
                 "baseName": "Cube horadrique",
@@ -788,7 +814,9 @@
               "locationLabel": "Inventaire",
               "x": 0,
               "y": 0,
-              "contentHash": "95308cd6df05bda7"
+              "contentHash": "95308cd6df05bda7",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -796,7 +824,7 @@
           "key": "unique:262",
           "items": [
             {
-              "id": "Archive/Lydia#48",
+              "id": "Archive/Lydia#1f01c66e",
               "item": {
                 "name": "Dague-sorcière",
                 "baseName": "Coutelas en os",
@@ -852,7 +880,9 @@
               "locationLabel": "Équipé — Main droite (arme secondaire)",
               "x": 11,
               "y": 0,
-              "contentHash": "1f20c31ccc7a593f"
+              "contentHash": "1f20c31ccc7a593f",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -860,7 +890,7 @@
           "key": "unique:282",
           "items": [
             {
-              "id": "Archive/Lydia#2",
+              "id": "Archive/Lydia#c8213acf",
               "item": {
                 "name": "Dessein de Lycander",
                 "baseName": "Arc de cérémonie",
@@ -922,7 +952,9 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 6,
-              "contentHash": "41e56f4d87d40139"
+              "contentHash": "41e56f4d87d40139",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -930,7 +962,7 @@
           "key": "set:93",
           "items": [
             {
-              "id": "Archive/Lydia#6",
+              "id": "Archive/Lydia#d4c59f8a",
               "item": {
                 "name": "Doctrine de M’avina",
                 "baseName": "Ceinture en peau de requin",
@@ -983,7 +1015,9 @@
               "locationLabel": "Coffre personnel",
               "x": 6,
               "y": 0,
-              "contentHash": "84446077ed8b8870"
+              "contentHash": "84446077ed8b8870",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -991,7 +1025,7 @@
           "key": "set:91",
           "items": [
             {
-              "id": "Archive/Lydia#13",
+              "id": "Archive/Lydia#9407214c",
               "item": {
                 "name": "Étreinte de M’avina",
                 "baseName": "Carapace de kraken",
@@ -1081,7 +1115,9 @@
               "locationLabel": "Coffre personnel",
               "x": 4,
               "y": 0,
-              "contentHash": "0c9bb1e617b9e67d"
+              "contentHash": "0c9bb1e617b9e67d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1089,7 +1125,7 @@
           "key": "set:92",
           "items": [
             {
-              "id": "Archive/Lydia#3",
+              "id": "Archive/Lydia#cafdf7dc",
               "item": {
                 "name": "Étreinte glacée de M’avina",
                 "baseName": "Gantelets de bataille",
@@ -1145,7 +1181,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 0,
-              "contentHash": "b9bff9bab9428623"
+              "contentHash": "b9bff9bab9428623",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1153,7 +1191,7 @@
           "key": "unique:232",
           "items": [
             {
-              "id": "Archive/Lydia#0",
+              "id": "Archive/Lydia#9eb45d0e",
               "item": {
                 "name": "Étreinte venimeuse",
                 "baseName": "Gants en cuir de démon",
@@ -1207,7 +1245,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 4,
-              "contentHash": "84aa7b8472e06373"
+              "contentHash": "84aa7b8472e06373",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1215,7 +1255,7 @@
           "key": "unique:359",
           "items": [
             {
-              "id": "Archive/Lydia#18",
+              "id": "Archive/Lydia#418b1273",
               "item": {
                 "name": "Fortune de Gheed",
                 "baseName": "Charme majeur",
@@ -1263,15 +1303,17 @@
               "locationLabel": "Inventaire",
               "x": 4,
               "y": 0,
-              "contentHash": "b323bdb15eacb81d"
+              "contentHash": "b323bdb15eacb81d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#26",
+          "key": "item:Archive/Lydia#69edc693",
           "items": [
             {
-              "id": "Archive/Lydia#26",
+              "id": "Archive/Lydia#69edc693",
               "item": {
                 "name": "Gantelets de guerre d’archer d’alacrité",
                 "baseName": "Gantelets de guerre",
@@ -1320,7 +1362,9 @@
               "locationLabel": "Équipé — Mains",
               "x": 10,
               "y": 0,
-              "contentHash": "8f96a197e48b2027"
+              "contentHash": "8f96a197e48b2027",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1328,7 +1372,7 @@
           "key": "runeword:glace",
           "items": [
             {
-              "id": "Archive/Lydia#50",
+              "id": "Archive/Lydia#86b96c3e",
               "item": {
                 "name": "Glace",
                 "baseName": "Arc matriarcal",
@@ -1526,7 +1570,9 @@
               "locationLabel": "Équipé — Main droite",
               "x": 4,
               "y": 0,
-              "contentHash": "cb954c11efd742a7"
+              "contentHash": "cb954c11efd742a7",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1534,7 +1580,7 @@
           "key": "set:96",
           "items": [
             {
-              "id": "Archive/Lydia#7",
+              "id": "Archive/Lydia#ab08eddd",
               "item": {
                 "name": "Imposition des Mains",
                 "baseName": "Gants de ronce",
@@ -1586,7 +1632,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 2,
-              "contentHash": "0cfd3e2f45e00551"
+              "contentHash": "0cfd3e2f45e00551",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1594,7 +1642,7 @@
           "key": "set:94",
           "items": [
             {
-              "id": "Archive/Lydia#42",
+              "id": "Archive/Lydia#43d50eb3",
               "item": {
                 "name": "Invocateur de M’avina",
                 "baseName": "Arc de Gaïa",
@@ -1689,7 +1737,9 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 0,
-              "contentHash": "01c2fb43705cb637"
+              "contentHash": "01c2fb43705cb637",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1697,7 +1747,7 @@
           "key": "unique:118",
           "items": [
             {
-              "id": "Archive/Lydia#4",
+              "id": "Archive/Lydia#f23cf81e",
               "item": {
                 "name": "L’Œil d’Etlich",
                 "baseName": "Amulette",
@@ -1749,7 +1799,9 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 0,
-              "contentHash": "cdf6e7f0b1d51bdc"
+              "contentHash": "cdf6e7f0b1d51bdc",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1757,7 +1809,7 @@
           "key": "unique:401",
           "items": [
             {
-              "id": "Archive/Lydia#31",
+              "id": "Archive/Lydia#caf0e5f6",
               "item": {
                 "name": "La Rupture glaciale",
                 "baseName": "Charme majeur",
@@ -1804,7 +1856,9 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 0,
-              "contentHash": "65f44f28d117f787"
+              "contentHash": "65f44f28d117f787",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1812,7 +1866,7 @@
           "key": "unique:230",
           "items": [
             {
-              "id": "Archive/Lydia#47",
+              "id": "Archive/Lydia#6405a9a2",
               "item": {
                 "name": "Le Mur vigilant",
                 "baseName": "Bouclier macabre",
@@ -1869,15 +1923,17 @@
               "locationLabel": "Équipé — Main gauche (arme secondaire)",
               "x": 12,
               "y": 0,
-              "contentHash": "9789a442bf13c87a"
+              "contentHash": "9789a442bf13c87a",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#49",
+          "key": "item:Archive/Lydia#2f020e91",
           "items": [
             {
-              "id": "Archive/Lydia#49",
+              "id": "Archive/Lydia#2f020e91",
               "item": {
                 "name": "Maître de la bête",
                 "baseName": "Anneau",
@@ -1930,7 +1986,9 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 1,
-              "contentHash": "9f9989cc616776e4"
+              "contentHash": "9f9989cc616776e4",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1938,7 +1996,7 @@
           "key": "unique:110",
           "items": [
             {
-              "id": "Archive/Lydia#1",
+              "id": "Archive/Lydia#55a15f36",
               "item": {
                 "name": "Orteils de Gobelin",
                 "baseName": "Bottes en plaques légères",
@@ -1991,15 +2049,17 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 8,
-              "contentHash": "cbe66ee2a13a724c"
+              "contentHash": "cbe66ee2a13a724c",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#12",
+          "key": "item:Archive/Lydia#5cd39989",
           "items": [
             {
-              "id": "Archive/Lydia#12",
+              "id": "Archive/Lydia#5cd39989",
               "item": {
                 "name": "Poigne de sang",
                 "baseName": "Gantelets de croisé",
@@ -2051,15 +2111,17 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 6,
-              "contentHash": "c3f10cb10867e8e2"
+              "contentHash": "c3f10cb10867e8e2",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#22",
+          "key": "item:Archive/Lydia#d4ff5090",
           "items": [
             {
-              "id": "Archive/Lydia#22",
+              "id": "Archive/Lydia#d4ff5090",
               "item": {
                 "name": "Prise de la Mort",
                 "baseName": "Anneau",
@@ -2112,15 +2174,17 @@
               "locationLabel": "Équipé — Anneau droit",
               "x": 6,
               "y": 0,
-              "contentHash": "ce3af267b0271734"
+              "contentHash": "ce3af267b0271734",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#25",
+          "key": "item:Archive/Lydia#853458b4",
           "items": [
             {
-              "id": "Archive/Lydia#25",
+              "id": "Archive/Lydia#853458b4",
               "item": {
                 "name": "Rôdeur du Corbeau",
                 "baseName": "Bottes en anneaux",
@@ -2173,15 +2237,17 @@
               "locationLabel": "Équipé — Pieds",
               "x": 9,
               "y": 0,
-              "contentHash": "1caf739e133d351a"
+              "contentHash": "1caf739e133d351a",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#30",
+          "key": "item:Archive/Lydia#7c9ab144",
           "items": [
             {
-              "id": "Archive/Lydia#30",
+              "id": "Archive/Lydia#7c9ab144",
               "item": {
                 "name": "Spire du crâne",
                 "baseName": "Anneau",
@@ -2233,7 +2299,9 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 0,
-              "contentHash": "a6128db6053aca16"
+              "contentHash": "a6128db6053aca16",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -2241,7 +2309,7 @@
           "key": "unique:243",
           "items": [
             {
-              "id": "Archive/Lydia#24",
+              "id": "Archive/Lydia#7bc0ee5e",
               "item": {
                 "name": "Tranchant du rasoir",
                 "baseName": "Ceinture en peau de requin",
@@ -2294,7 +2362,9 @@
               "locationLabel": "Équipé — Ceinture",
               "x": 8,
               "y": 0,
-              "contentHash": "45afcb9139434b01"
+              "contentHash": "45afcb9139434b01",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -2302,7 +2372,7 @@
           "key": "set:90",
           "items": [
             {
-              "id": "Archive/Lydia#5",
+              "id": "Archive/Lydia#2964c10c",
               "item": {
                 "name": "Vision de M’avina",
                 "baseName": "Diadème",
@@ -2392,7 +2462,9 @@
               "locationLabel": "Coffre personnel",
               "x": 6,
               "y": 1,
-              "contentHash": "402aa053a4fcac34"
+              "contentHash": "402aa053a4fcac34",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         }

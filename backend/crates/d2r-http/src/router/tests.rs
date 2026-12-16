@@ -19,6 +19,7 @@ use d2r_app::item_move::buffer::{
     BufferEntry, BufferListing, ListedItem, RemovalReason, RemovedReference, UnverifiedReference,
 };
 use d2r_app::item_move::item_id::ItemId;
+use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
 use d2r_app::models::restore::BackupCopy;
 use d2r_app::models::saves::{CarryConflict, CharacterInfo, FolderInfo, StashInfo};
@@ -152,6 +153,8 @@ fn item(owner_id: &str, n: usize) -> IndexedItem {
         x: u16::try_from(n).unwrap(),
         y: 0,
         content_hash: ContentHash(0),
+        compact: false,
+        duplicate_id: false,
     })
 }
 
@@ -768,6 +771,7 @@ fn buffer_of(ids: &[&str]) -> BufferListing {
             },
             place: reference(&id.owner.name).place,
             item: ListedItem {
+                key: ItemKey::Compact(id.clone()),
                 id,
                 location: Location::Inventory,
                 x: 0,

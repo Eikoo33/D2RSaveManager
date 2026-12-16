@@ -33,6 +33,7 @@ use thiserror::Error;
 use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::item_key::ItemKey;
 use crate::item_move::save_items::{
     OwnerFileError, character_items, is_stash, owner_file, stash_items,
 };
@@ -97,11 +98,12 @@ pub struct MovePreview {
     pub item_hash: u64,
 }
 
-/// A move of a series to one owner: the item, and where it goes in the save of that owner.
+/// A move of a series to one owner: the item, named by its number (`ItemId`) or by its key
+/// (`ItemKey`), and where it goes in the save of that owner.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SeriesMove {
+pub struct SeriesMove<I = ItemId> {
     /// The item to move.
-    pub item: ItemId,
+    pub item: I,
     /// Where it goes.
     pub target: Target,
 }
@@ -160,6 +162,9 @@ pub enum ItemMoveError {
     /// The character has no item of this number.
     #[error("no item {} for the character", .0.number)]
     ItemNotFound(ItemId),
+    /// The key names no item of the saves scanned.
+    #[error("no item {0} in the saves scanned")]
+    UnknownItem(ItemKey),
     /// The item lies where it cannot be moved from.
     #[error("the item cannot be moved from where it lies: {0:?}")]
     SourceNotAllowed(RefusedSource),

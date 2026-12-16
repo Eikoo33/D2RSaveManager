@@ -236,6 +236,8 @@ mod tests {
             x: 0,
             y: 0,
             content_hash: ContentHash(0),
+            compact: false,
+            duplicate_id: false,
         }
     }
 
