@@ -38,6 +38,8 @@ const rec = (n: number, name: string, location: string, x = 0, y = 0) =>
       socketed: [],
     } as unknown as DescribedItem,
     contentHash: `hash-${n}`,
+    compact: false,
+    duplicateId: false,
     ownerType: 'character',
     ownerId: '/Azula',
     ownerName: 'Azula',

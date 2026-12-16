@@ -27,6 +27,8 @@ const rec = (ownerId: string, n: number, location: string, x = 0, y = 0, code = 
       equipSlots: [4, 5, 11, 12],
     },
     contentHash: `hash-${n}`,
+    compact: false,
+    duplicateId: false,
     ownerType: ownerId.endsWith('.d2i') ? 'stash' : 'character',
     ownerId,
     ownerName: 'Azula',

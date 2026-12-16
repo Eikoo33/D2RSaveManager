@@ -157,6 +157,8 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
     x: 0,
     y: 0,
     contentHash: '0000000000000000',
+    compact: false,
+    duplicateId: false,
     ...other,
   }
 }
