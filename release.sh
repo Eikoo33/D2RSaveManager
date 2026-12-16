@@ -2,7 +2,8 @@
 # Automates the mechanical steps of a release (doc/development/release.md), from WSL, on `main`.
 # The documentation of the version (README title and history, version-history.md entry, release note
 # doc/versions/release-notes/<tag>.md, Backlog tasks of the milestone X.Y set to Done) is written beforehand: the script
-# checks it, it does not write it. It archives the Backlog milestone X.Y and creates the next one.
+# checks it, it does not write it. It creates the next Backlog milestone; published milestones stay active, so that
+# `backlog browser` keeps showing them (an archived milestone disappears from it).
 #
 # Usage:
 #   ./release.sh X.Y [options]            the whole release: prepare, checks, publish, then the next beta
@@ -227,12 +228,6 @@ publish() {
   [ -s "doc/versions/release-notes/$TAG.md" ] || die "doc/versions/release-notes/$TAG.md is missing or empty"
   git rev-parse -q --verify "refs/tags/$TAG" >/dev/null && die "the tag $TAG already exists locally"
   check_milestone
-  local milestone
-  milestone="$(milestone_id "$TAG")"
-  if [ -n "$milestone" ]; then
-    step "Backlog milestone $TAG archived"
-    backlog milestone archive "$milestone" >/dev/null
-  fi
 
   local previous docs
   previous="$(git describe --tags --abbrev=0 2>/dev/null || true)"
@@ -245,7 +240,6 @@ release: D2R Save Manager v$TAG
 - Version $VERSION: backend/Cargo.toml and Cargo.lock, frontend/package.json and package-lock.json, both openapi.yaml
 - User guide: version $VERSION on its title page, PDF regenerated
 - Documents: ${docs:-none}
-- Backlog: milestone $TAG archived
 $(checks_line)
 $(trailer)
 EOF
