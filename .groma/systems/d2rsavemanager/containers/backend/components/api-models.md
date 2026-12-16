@@ -31,6 +31,8 @@ groma:
       file: backend/crates/d2r-app/src/models/statistics.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/models/skills.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/models/restore.rs
   technology: Rust, crate d2r-app, serde
 description: Data transfer objects served by the API
 ---

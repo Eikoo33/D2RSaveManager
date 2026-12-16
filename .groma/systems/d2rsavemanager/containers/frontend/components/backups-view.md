@@ -8,11 +8,15 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/BackupView.vue
+    - scanner: vue
+      file: frontend/src/components/BackupRestore.vue
+    - scanner: vue
+      file: frontend/src/components/BackupSettings.vue
   technology: Vue
-description: Backup settings, manual backup and its history
+description: Backup settings and history, and the restore of a character from a backup
 ---
 
-The Backups tab: folder, schedule and git options, the last run and the repository, the manual backup button and the history of runs.
+The Backups tab, in two sub-tabs. Settings (shown first): folder, schedule and git options, the last run and the repository, the manual backup button and the history of runs. Restore: the dated backups, the characters of one of them, the read-only sheet of a character and its Restore button.
 
 ## Relationships
 

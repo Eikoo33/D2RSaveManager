@@ -26,6 +26,8 @@ groma:
       file: backend/crates/d2r-app/src/inbound/settings_commands.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/inbound/tray.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/inbound/restore_commands.rs
   technology: Rust, crate d2r-app
 description: Entry point of every use case for HTTP, timers and the icon
 ---

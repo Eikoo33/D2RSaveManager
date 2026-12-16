@@ -20,6 +20,11 @@ groma:
       file: frontend/src/selection.ts
     - scanner: vue
       file: frontend/src/selection.ts
+    - scanner: typescript
+      file: frontend/src/ownerLabel.ts
+      symbol: ownerLabel
+    - scanner: vue
+      file: frontend/src/ownerLabel.ts
   technology: Vue
 description: Selecting items and moving them between saves
 ---

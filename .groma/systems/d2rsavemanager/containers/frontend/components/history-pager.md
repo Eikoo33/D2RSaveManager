@@ -8,14 +8,18 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/HistoryPager.vue
+    - scanner: typescript
+      file: frontend/src/pagedHistory.ts
+      symbol: usePagedHistory
+    - scanner: vue
+      file: frontend/src/pagedHistory.ts
+    - scanner: typescript
+      file: frontend/src/polling.ts
+      symbol: usePolling
+    - scanner: vue
+      file: frontend/src/polling.ts
   technology: Vue
 description: Paging of the backup and scan histories
 ---
 
 Pages a history list; shared by the Backups and Scans tabs.
-
-## Derived relationships
-
-| Source | Target | Description | Technology |
-| --- | --- | --- | --- |
-| [frontend/src/components/HistoryPager.vue](../../../../../../frontend/src/components/HistoryPager.vue) | [frontend/src/pagedHistory.ts](../../../../../../frontend/src/pagedHistory.ts) | Invokes supplied callbacks: update:page, update:size | vue |

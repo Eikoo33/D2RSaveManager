@@ -12,11 +12,13 @@ groma:
       file: frontend/src/components/FolderSidebar.vue
     - scanner: vue
       file: frontend/src/components/SizeSelect.vue
+    - scanner: vue
+      file: frontend/src/components/CharacterCard.vue
   technology: Vue
 description: Character and stash cards, folders and filters
 ---
 
-The Characters tab: the folder sidebar (active saves, played characters, mules, shared stashes, archive folders, drag and drop to archive), the cards with their filters and sorting, and the free-space filter of mules.
+The Characters tab: the folder sidebar (active saves, played characters, mules, shared stashes, archive folders, drag and drop to archive), the cards with their filters and sorting, and the free-space filter of mules. A character card is its own component, CharacterCard, reused read-only by the Restore sub-tab of the Backups tab.
 
 ## Relationships
 

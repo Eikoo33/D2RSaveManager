@@ -20,6 +20,11 @@ groma:
       file: frontend/src/dialogs.ts
     - scanner: vue
       file: frontend/src/components/AboutDialog.vue
+    - scanner: typescript
+      file: frontend/src/dropdown.ts
+      symbol: useDropdown
+    - scanner: vue
+      file: frontend/src/dropdown.ts
   technology: Vue, TypeScript
 description: Header, tabs, status polling and the dialog host
 ---
