@@ -1302,10 +1302,11 @@ components:
       description: an aura the items the mercenary wears give when equipped
       type: object
       additionalProperties: false
-      required: [skill, name, level, sources]
+      required: [skill, name, element, level, sources]
       properties:
         skill: { type: string, description: 'language-independent identifier of the aura: its skill column of skills.txt (Concentration, Conviction...), for its icon; empty if the skill is unknown' }
         name: { type: string, description: 'name of the aura in the item language, "?" if the skill is unknown' }
+        element: { $ref: '#/components/schemas/SkillElement' }
         level: { type: integer, format: int64, minimum: 1, description: 'level of the aura: the levels of the items that give it, added up' }
         sources:
           description: 'one item line per item that gives it (kind item, its name and itemId), adding up to level'

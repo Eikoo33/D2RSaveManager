@@ -5822,6 +5822,7 @@
           {
             "skill": "Concentration",
             "name": "Concentration",
+            "element": null,
             "level": 20,
             "sources": [
               {

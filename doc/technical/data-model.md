@@ -195,9 +195,11 @@ MercenaryInfo   { name, kind, act, difficulty, variant, variantSkill, variantSki
                   // auras: the auras the items it wears give when equipped (item_aura), the items whose
                   // requirements it does not meet left out, sorted by skill id (*Id of skills.txt), [] without any;
                   // its own aura (variant) is not one of them (d2r-core statistics::skills::mercenary_item_auras)
-MercenaryAura   { skill, name, level, sources: SourceLine[] }
+MercenaryAura   { skill, name, element: SkillElement, level, sources: SourceLine[] }
                   // skill: language-independent identifier (skill column of skills.txt, e.g. "Concentration"),
-                  // for the icon, "" if unknown; name: in the item language, "?" if unknown; level: the levels of
+                  // for the icon, "" if unknown; name: in the item language, "?" if unknown; element: its damage
+                  // element (EType of skills.txt, as ItemSkillLine.element: Holy Freeze "cold", Concentration
+                  // null), null without one or for an unknown skill; level: the levels of
                   // the items that give it, added up; sources: one item line per item (name, itemId, value),
                   // adding up to level
                   // level: from its experience (hireling.txt), for the requirements of its items; base: the values of

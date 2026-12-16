@@ -2,6 +2,7 @@
 
 use d2r_core::mercenaries::MercenaryIdentity;
 use d2r_core::scan_labels::Location;
+use d2r_core::skills_and_classes::SkillElement;
 use d2r_core::statistics::SkillLevel;
 use d2r_core::statistics::skills::CharacterSkill;
 use serde::Serialize;
@@ -207,6 +208,9 @@ pub struct MercenaryAura {
     pub skill: String,
     /// Name of the aura in the item language, `?` if the skill is unknown.
     pub name: String,
+    /// Its damage element (`EType` of `skills.txt`), null without one or for an unknown
+    /// skill.
+    pub element: Option<SkillElement>,
     /// Its level: the levels the items give, added up.
     pub level: i64,
     /// One line per item that gives it, adding up to its level.
@@ -222,6 +226,7 @@ impl MercenaryAura {
                 .skill(aura.skill_id)
                 .map_or_else(String::new, |skill| skill.skill.clone()),
             name: names.skill(aura.skill_id),
+            element: names.skills.skill_element(aura.skill_id),
             level: aura.level.with_items,
             sources: names.sources.lines(aura.level.detail),
         }
@@ -322,7 +327,7 @@ mod tests {
 
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
-    use d2r_core::skills_and_classes::SkillsAndClasses;
+    use d2r_core::skills_and_classes::{SkillElement, SkillsAndClasses};
     use d2r_core::statistics::skills::CharacterSkill;
     use d2r_core::statistics::{Contribution, SkillLevel, Source};
     use d2r_core::string_table::StringTable;
@@ -446,6 +451,7 @@ mod tests {
             auras: vec![MercenaryAura {
                 skill: "Concentration".to_owned(),
                 name: "Concentration".to_owned(),
+                element: None,
                 level: 20,
                 sources: vec![SourceLine {
                     kind: SourceKind::Item,
@@ -463,7 +469,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&mercenary).expect("serializable"),
-            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","variantSkillLevel":16,"variantSkillLevelWithItems":16,"variantSkillLevelSources":[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":16}],"auras":[{"skill":"Concentration","name":"Concentration","level":20,"sources":[{"kind":"item","name":"Pride","itemId":"/Valhara#45","pieces":null,"value":20}]}],"dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
+            r#"{"name":"Alhizeer","kind":"Desert Mercenary","act":2,"difficulty":3,"variant":"Holy Freeze","variantSkill":"Holy Freeze","variantSkillLevel":16,"variantSkillLevelWithItems":16,"variantSkillLevelSources":[{"kind":"base","name":null,"itemId":null,"pieces":null,"value":16}],"auras":[{"skill":"Concentration","name":"Concentration","element":null,"level":20,"sources":[{"kind":"item","name":"Pride","itemId":"/Valhara#45","pieces":null,"value":20}]}],"dead":false,"level":94,"experience":110609912,"levelExperience":109124600,"nextLevelExperience":null}"#
         );
     }
 
@@ -504,6 +510,7 @@ mod tests {
             MercenaryAura {
                 skill: "Holy Freeze".to_owned(),
                 name: "Immobilisation sacrée".to_owned(),
+                element: Some(SkillElement::Cold),
                 level: 5,
                 sources: vec![SourceLine {
                     kind: SourceKind::Item,
@@ -517,9 +524,18 @@ mod tests {
     }
 
     #[test]
+    fn an_aura_of_the_mercenary_without_an_element_has_none() {
+        // Conviction
+        assert_eq!(aura_in_french(123).element, None);
+    }
+
+    #[test]
     fn an_unknown_aura_of_the_mercenary_has_no_identifier() {
         let aura = aura_in_french(-1);
-        assert_eq!((aura.skill.as_str(), aura.name.as_str()), ("", "?"));
+        assert_eq!(
+            (aura.skill.as_str(), aura.name.as_str(), aura.element),
+            ("", "?", None)
+        );
     }
 
     #[test]
