@@ -4,11 +4,10 @@ title: Languages taken from the game
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:47Z'
-updated_date: '2026-12-16T19:34:48Z'
+updated_date: '2026-12-16T19:46:47Z'
 labels:
   - backend
   - frontend
-milestone: m-4
 dependencies: []
 references:
   - doc/functional/functional-specification.md

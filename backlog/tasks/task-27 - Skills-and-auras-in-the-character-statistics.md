@@ -4,11 +4,10 @@ title: Skills and auras in the character statistics
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:01:45Z'
-updated_date: '2026-12-16T19:34:48Z'
+updated_date: '2026-12-16T19:47:03Z'
 labels:
   - backend
   - game-data
-milestone: m-4
 dependencies: []
 type: feature
 ordinal: 27000
