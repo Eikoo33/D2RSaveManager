@@ -1,6 +1,8 @@
 # Restore from a backup
 
-Working file of the feature (branch `feature/restore-backup`, started on 2026-12-16). Entry of the [roadmap](../roadmap.md) ("Restore from a backup").
+> **Archived** on 2026-12-16: merged into `main` by the commit 96ef00b. No longer maintained.
+
+Working file of the feature (branch `feature/restore-backup`, started on 2026-12-16). Entry of the [roadmap](../../roadmap.md) ("Restore from a backup").
 
 ## Decisions (user, 2026-12-16)
 
