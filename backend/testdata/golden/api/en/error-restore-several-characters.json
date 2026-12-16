@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/backup/copies/20260101/restore",
+    "params": {},
+    "body": "{\"name\":\"Lydia\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "FILE_EXISTS",
+      "message": "Several characters are named Lydia (Active characters, Archive): keep only one before restoring.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

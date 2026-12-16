@@ -327,6 +327,8 @@ RestoreResult   { name, folder, replaced: boolean, setAside: string | null, file
                   // folder: where the character was restored, "" for the active characters; replaced: a current
                   // character of that name was set aside, into setAside ("backup/20261216/Lydia-143012", relative
                   // to the saves folder; null when there was none); files: names of the restored files
+RestoreRequest  { folder?, name }   // body of POST /api/backup/copies/{day}/restore: folder of the character in the
+                  // backup ("" or absent: its top), name required (MISSING_PARAMETER without it)
 MoveDestination { owner, place, slot?, cell? }   // item move: owner = id of CharacterInfo / StashInfo; place = inventory | stash | cube |
                   // equipped | mercenary | stash-tab-<n>; slot 1–12 for equipped / mercenary only; cell { x, y } optional (first free cell)
 MovePreview     { location, locationLabel,       // where the item arrives (ItemRecord.location and its label in the interface language)

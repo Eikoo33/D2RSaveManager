@@ -1,0 +1,336 @@
+//! The routes of the dated backups, answered by the router on a fake application
+//! ([`FakeApp`]): what they command, and what they answer.
+
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use axum::body::{Body, to_bytes};
+use axum::http::Request;
+use axum::http::header::CONTENT_TYPE;
+use d2r_app::backup::restore_error::RestoreError;
+use d2r_app::models::restore::BackupCopy;
+use d2r_app::save_store::SaveStoreError;
+use d2r_core::language::Language;
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+use super::super::router;
+use super::super::tests::characters_snapshot;
+use crate::fakes::{FakeApp, RestoreCommand, error_now};
+
+/// The answer of the router on `app` to `method uri` with the JSON body `body`, if any: its
+/// status and body.
+async fn send(app: &Arc<FakeApp>, method: &str, uri: &str, body: Option<&str>) -> (u16, Value) {
+    let request = Request::builder().method(method).uri(uri);
+    let request = match body {
+        Some(body) => request
+            .header(CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_owned())),
+        None => request.body(Body::empty()),
+    }
+    .unwrap();
+    let response = router(FakeApp::state(app)).oneshot(request).await.unwrap();
+    let status = response.status().as_u16();
+    let content_type = response.headers().get(CONTENT_TYPE).unwrap().clone();
+    assert_eq!(content_type, "application/json");
+    let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap())
+}
+
+async fn get(app: &Arc<FakeApp>, uri: &str) -> (u16, Value) {
+    send(app, "GET", uri, None).await
+}
+
+/// A fake application, interface and items in `language`, each backup holding the characters
+/// of [`characters_snapshot`].
+fn app_in(language: Language) -> FakeApp {
+    let mut app = FakeApp::new();
+    app.settings.language = language;
+    app.settings.item_language = language;
+    app.restore.backup = characters_snapshot(language);
+    app
+}
+
+/// `app` refusing its next command with `refusal`.
+fn refusing(app: FakeApp, refusal: RestoreError) -> Arc<FakeApp> {
+    *app.restore.refusal.lock().unwrap() = Some(refusal);
+    Arc::new(app)
+}
+
+/// The commands received by `app`.
+fn received(app: &FakeApp) -> Vec<RestoreCommand> {
+    std::mem::take(&mut *app.restore.received.lock().unwrap())
+}
+
+fn day(day: &str) -> String {
+    day.to_owned()
+}
+
+// ------------------------------------------------------------------ list of the backups
+
+#[tokio::test]
+async fn the_backups_are_listed_as_the_application_gives_them() {
+    let mut app = FakeApp::new();
+    app.restore.copies = vec![
+        BackupCopy {
+            day: day("20260102"),
+            date: "2026-01-02".to_owned(),
+            character_count: 3,
+        },
+        BackupCopy {
+            day: day("20260101"),
+            date: "2026-01-01".to_owned(),
+            character_count: 0,
+        },
+    ];
+    let app = Arc::new(app);
+    assert_eq!(
+        get(&app, "/api/backup/copies").await,
+        (
+            200,
+            json!([
+                {"day": "20260102", "date": "2026-01-02", "characterCount": 3},
+                {"day": "20260101", "date": "2026-01-01", "characterCount": 0}
+            ])
+        )
+    );
+    assert_eq!(received(&app), [RestoreCommand::Copies]);
+}
+
+#[tokio::test]
+async fn without_a_folder_of_the_copies_the_backups_are_a_bad_request_in_the_interface_language() {
+    // golden `api/en|fr/error-backup-copies-without-dir.json`
+    for (language, message) in [
+        (Language::En, "No backup folder configured"),
+        (Language::Fr, "Aucun dossier de copie n'est configuré"),
+    ] {
+        let app = refusing(app_in(language), RestoreError::NoBackupFolder);
+        assert_eq!(
+            get(&app, "/api/backup/copies").await,
+            (400, error_now("BAD_REQUEST", message))
+        );
+    }
+}
+
+// ------------------------------------------------------------------ characters of a backup
+
+#[tokio::test]
+async fn the_characters_of_a_backup_are_listed_their_errors_in_the_interface_language() {
+    let app = Arc::new(app_in(Language::Fr));
+    let (status, body) = get(&app, "/api/backup/copies/20260101/characters").await;
+    assert_eq!(status, 200);
+    let ids: Vec<&str> = body
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|character| character["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, ["/Bad", "/Lydia", "Archive/Lydia"]);
+    assert_eq!(body[0]["error"], "Statistique inconnue : 9");
+    assert_eq!(body[2]["archived"], true);
+    assert_eq!(
+        received(&app),
+        [RestoreCommand::Characters {
+            day: day("20260101")
+        }]
+    );
+}
+
+#[tokio::test]
+async fn the_characters_of_an_unknown_backup_are_not_found() {
+    // golden `api/en/error-backup-characters-unknown-day.json`
+    let refusal = RestoreError::BackupNotFound {
+        day: day("20261316"),
+    };
+    let app = refusing(app_in(Language::En), refusal);
+    assert_eq!(
+        get(&app, "/api/backup/copies/20261316/characters").await,
+        (404, error_now("NOT_FOUND", "No backup of the day 20261316"))
+    );
+    assert_eq!(
+        received(&app),
+        [RestoreCommand::Characters {
+            day: day("20261316")
+        }]
+    );
+}
+
+// ------------------------------------------------------------------ character of a backup
+
+#[tokio::test]
+async fn a_character_of_a_backup_is_read_by_folder_and_name_the_top_by_default() {
+    let app = Arc::new(app_in(Language::En));
+    let (status, body) = get(
+        &app,
+        "/api/backup/copies/20260101/character?folder=Archive&name=Lydia",
+    )
+    .await;
+    assert_eq!(status, 200);
+    assert_eq!(body["character"]["id"], "Archive/Lydia");
+    let (status, body) = get(&app, "/api/backup/copies/20260101/character?name=Bad").await;
+    assert_eq!(status, 200);
+    assert_eq!(body["character"]["id"], "/Bad");
+    assert_eq!(body["character"]["error"], "Unknown stat: 9");
+    assert_eq!(
+        received(&app),
+        [
+            RestoreCommand::Character {
+                day: day("20260101"),
+                folder: "Archive".to_owned(),
+                name: "Lydia".to_owned(),
+            },
+            RestoreCommand::Character {
+                day: day("20260101"),
+                folder: String::new(),
+                name: "Bad".to_owned(),
+            },
+        ]
+    );
+}
+
+#[tokio::test]
+async fn a_character_missing_from_a_backup_is_not_found_in_the_interface_language() {
+    // goldens `api/en|fr/error-backup-character-unknown.json`
+    for (language, message) in [
+        (
+            Language::En,
+            "No save of Nope at this place of the backup of the day 20260101",
+        ),
+        (
+            Language::Fr,
+            "Aucune sauvegarde de Nope à cet endroit de la copie du jour 20260101",
+        ),
+    ] {
+        let app = Arc::new(app_in(language));
+        assert_eq!(
+            get(&app, "/api/backup/copies/20260101/character?name=Nope").await,
+            (404, error_now("NOT_FOUND", message))
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_character_of_a_backup_without_name_is_refused_naming_the_parameter() {
+    let app = Arc::new(app_in(Language::En));
+    assert_eq!(
+        get(&app, "/api/backup/copies/20260101/character?folder=Archive").await,
+        (
+            400,
+            error_now("MISSING_PARAMETER", "Missing parameter: name")
+        )
+    );
+    assert_eq!(received(&app), []);
+}
+
+// ------------------------------------------------------------------ restore
+
+/// `POST /api/backup/copies/{day}/restore` on `app` with the body `body`.
+async fn restore(app: &Arc<FakeApp>, day: &str, body: &str) -> (u16, Value) {
+    let uri = format!("/api/backup/copies/{day}/restore");
+    send(app, "POST", &uri, Some(body)).await
+}
+
+#[tokio::test]
+async fn a_character_is_restored_as_the_body_asks_its_result_answered() {
+    let app = Arc::new(app_in(Language::En));
+    assert_eq!(
+        restore(&app, "20260101", r#"{"folder":"Archive","name":"Lydia"}"#).await,
+        (
+            200,
+            json!({
+                "name": "Lydia",
+                "folder": "Archive",
+                "replaced": true,
+                "setAside": "backup/20260101/Lydia-000000",
+                "files": ["Lydia.d2s"]
+            })
+        )
+    );
+    let (status, body) = restore(&app, "20260102", r#"{"name":"Eikar"}"#).await;
+    assert_eq!((status, &body["folder"]), (200, &json!("")));
+    assert_eq!(
+        received(&app),
+        [
+            RestoreCommand::Restore {
+                day: day("20260101"),
+                folder: Some("Archive".to_owned()),
+                name: "Lydia".to_owned(),
+            },
+            RestoreCommand::Restore {
+                day: day("20260102"),
+                folder: None,
+                name: "Eikar".to_owned(),
+            },
+        ]
+    );
+}
+
+#[tokio::test]
+async fn a_restore_without_name_or_with_a_malformed_body_is_refused_before_any_command() {
+    let app = Arc::new(app_in(Language::En));
+    assert_eq!(
+        restore(&app, "20260101", r#"{"folder":"Archive"}"#).await,
+        (
+            400,
+            error_now("MISSING_PARAMETER", "Missing parameter: name")
+        )
+    );
+    let (status, body) = restore(&app, "20260101", "{").await;
+    assert_eq!((status, &body["code"]), (400, &json!("MALFORMED_BODY")));
+    assert_eq!(received(&app), []);
+}
+
+#[tokio::test]
+async fn a_refused_restore_is_answered_with_the_code_and_status_of_its_error() {
+    let unwritable = SaveStoreError::Unwritable {
+        path: PathBuf::from(r"C:\saves\Lydia.d2s"),
+        reason: "disk full".to_owned(),
+    };
+    let refusals = [
+        (
+            RestoreError::GameRunning,
+            409,
+            "GAME_RUNNING",
+            "Diablo II: Resurrected is running. Quit the game before restoring a character \
+             (otherwise it may overwrite the files).",
+        ),
+        (
+            RestoreError::SeveralCharacters {
+                name: "Lydia".to_owned(),
+                folders: vec![String::new(), "Archive".to_owned()],
+            },
+            409,
+            "FILE_EXISTS",
+            "Several characters are named Lydia (Active characters, Archive): keep only one \
+             before restoring.",
+        ),
+        (
+            RestoreError::NoBackupFolder,
+            400,
+            "BAD_REQUEST",
+            "No backup folder configured",
+        ),
+        (
+            RestoreError::CharacterNotFound {
+                name: "Nope".to_owned(),
+                day: day("20260101"),
+            },
+            404,
+            "NOT_FOUND",
+            "No save of Nope at this place of the backup of the day 20260101",
+        ),
+        (
+            RestoreError::Store(unwritable),
+            500,
+            "IO_ERROR",
+            r"C:\saves\Lydia.d2s: disk full",
+        ),
+    ];
+    for (refusal, status, code, message) in refusals {
+        let app = refusing(app_in(Language::En), refusal);
+        assert_eq!(
+            restore(&app, "20260101", r#"{"name":"Lydia"}"#).await,
+            (status, error_now(code, message))
+        );
+    }
+}

@@ -36,6 +36,8 @@ mod move_commands;
 pub(crate) use move_commands::{FakeMoves, MoveCommand};
 mod buffer_commands;
 pub(crate) use buffer_commands::{BufferCommand, FakeBuffer};
+mod restore_commands;
+pub(crate) use restore_commands::{FakeRestore, RestoreCommand};
 
 /// 2026-01-01T00:00:00Z, the time of the fake clock.
 pub(crate) const NEW_YEAR: i64 = 1_767_225_600_000;
@@ -89,6 +91,8 @@ pub(crate) struct FakeApp {
     pub moves: FakeMoves,
     /// The move buffer.
     pub buffer: FakeBuffer,
+    /// The dated backups and the restore.
+    pub restore: FakeRestore,
 }
 
 /// The export of the fake application: its writers are fakes, its clock stopped at
@@ -155,6 +159,7 @@ impl FakeApp {
             ),
             moves: FakeMoves::default(),
             buffer: FakeBuffer::default(),
+            restore: FakeRestore::new(empty_snapshot(PathBuf::from("C:/copies/20260101"))),
         }
     }
 

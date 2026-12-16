@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/backup/copies/20260101/character",
+    "params": {
+      "folder": "Archive"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "MISSING_PARAMETER",
+      "message": "Paramètre manquant : name",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}
