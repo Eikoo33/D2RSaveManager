@@ -636,11 +636,9 @@ async function restore() {
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />
             <ItemSize :item="selected.item" />
-            <!-- ensembles et exemplaires des uniques : ceux des sauvegardes, avec leurs liens, pas pour une copie -->
-            <template v-if="!readOnly">
-              <SetPanel :item="selected.item" :item-id="selected.id" />
-              <UniquePanel :item="selected.item" :item-id="selected.id" />
-            </template>
+            <!-- ensembles et exemplaires des uniques : ceux des sauvegardes, sans lien vers eux pour une copie -->
+            <SetPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
+            <UniquePanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
           </template>
           <!-- invitation à choisir un objet -->
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>

@@ -1010,6 +1010,9 @@ describe('fiche du personnage', () => {
       for (const name of ['ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel'])
         expect(w.findComponent({ name }).props('item')).toMatchObject({ name: 'Anneau' })
       expect(w.findComponent({ name: 'SetPanel' }).props('itemId')).toBe('Anneau')
+      // liens vers les propriétaires
+      expect(w.findComponent({ name: 'SetPanel' }).props('readOnly')).toBe(false)
+      expect(w.findComponent({ name: 'UniquePanel' }).props('readOnly')).toBe(false)
       expect(w.find('.preview .empty').exists()).toBe(false)
     })
 
@@ -2079,11 +2082,13 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     expect(pickCount()).toBe(0)
   })
 
-  it('ne montre ni les ensembles ni les exemplaires des uniques, menant aux sauvegardes', async () => {
+  it("montre l'ensemble et les exemplaires de l'unique sans lien vers les personnages des sauvegardes", async () => {
     const w = await backupSheet()
     await w.findAll('.list .item')[0].trigger('click')
     expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
-    expect(w.findComponent({ name: 'SetPanel' }).exists()).toBe(false)
-    expect(w.findComponent({ name: 'UniquePanel' }).exists()).toBe(false)
+    for (const name of ['SetPanel', 'UniquePanel']) {
+      expect(w.findComponent({ name }).props('item'), name).toMatchObject({ name: 'Shako' })
+      expect(w.findComponent({ name }).props('readOnly'), name).toBe(true)
+    }
   })
 })

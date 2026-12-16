@@ -4,13 +4,19 @@ import { t } from '../i18n'
 
 /**
  * Nom d'un personnage (ou d'un coffre partagé) cliquable : ouvre sa fiche dans l'onglet Characters.
- * Avec `itemId`, l'objet y est sélectionné ; `detail` (son emplacement, par exemple) fait partie du lien.
+ * Avec `itemId`, l'objet y est sélectionné ; `detail` (son emplacement, par exemple) fait partie du lien. Avec `plain`
+ * (fiche en lecture seule d'une copie de sauvegarde), le nom et le détail en simple texte, qui n'ouvrent rien.
  */
-defineProps<{ ownerType: string; ownerId: string; name: string; itemId?: string; detail?: string }>()
+defineProps<{ ownerType: string; ownerId: string; name: string; itemId?: string; detail?: string; plain?: boolean }>()
 </script>
 
 <template>
+  <span v-if="plain"
+    ><span class="name">{{ name }}</span
+    ><span v-if="detail" class="detail"> · {{ detail }}</span></span
+  >
   <span
+    v-else
     class="owner-link"
     role="link"
     tabindex="0"

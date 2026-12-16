@@ -59,6 +59,7 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
   store.revision = 0
   store.toasts.splice(0)
+  store.navigate = null
 })
 
 describe("objets d'un set", () => {
@@ -115,6 +116,25 @@ describe("objets d'un set", () => {
     await flushPromises()
     await w.findAll('.owner-link')[1].trigger('click')
     expect(store.navigate).toEqual({ kind: 'stash', id: 'id-MuleSet', itemId: 'i2' })
+  })
+
+  it('en lecture seule, liste les objets du set et leurs propriétaires sans lien vers eux', async () => {
+    vi.spyOn(api, 'set').mockResolvedValue(SIGHT)
+    const w = mount(SetPanel, { props: { item: item('3', 12), readOnly: true } })
+    await flushPromises()
+    expect(w.findAll('.member .m-name').map((m) => m.text())).toEqual([
+      "Cathan's Sigil",
+      "Cathan's Seal",
+      "Cathan's Visage",
+    ])
+    expect(w.findAll('.owners li').map((o) => o.text())).toEqual([
+      'Azula · Inventory',
+      'MuleSet · Tab 2Mules',
+      'Kara · Equipped',
+    ])
+    expect(w.find('.owner-link').exists()).toBe(false)
+    await w.findAll('.owner')[1].trigger('click')
+    expect(store.navigate).toBeNull()
   })
 
   it("affiche l'erreur du chargement et laisse le panneau vide", async () => {
