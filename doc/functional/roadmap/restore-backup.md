@@ -12,6 +12,29 @@ Working file of the feature (branch `feature/restore-backup`, started on 2026-12
 - **Copy from the backup**: the backup itself is never modified (`RG-COP-02`); the files are copied with safe writing (temporary file then rename) and the original dates kept; all or nothing: on an error, what was copied is removed and the current one moved back.
 - **Game running**: the restore is refused while `D2R.exe` runs, without a way to force it (like the item move, `RG-DEP-10`).
 
+## API (planned)
+
+- `GET /api/backup/copies`: `BackupCopy[]` `{ day: "20261216", date: "2026-12-16", characterCount }`, newest first (folders of 8 digits forming a valid date); `[]` when the copies folder does not exist; 400 without a copies folder.
+- `GET /api/backup/copies/{day}/characters`: `CharacterInfo[]` of that backup (`folder` / `archived` describe its place in the backup); 404 unknown or invalid day.
+- `GET /api/backup/copies/{day}/character?folder=&name=`: the existing `CharacterDetail`, read-only decided by the front end.
+- `POST /api/backup/copies/{day}/restore` `{ folder?, name }`: `RestoreResult { name, folder, replaced, setAside: "backup/20261216/Lydia-143012" | null, files }`; errors `GAME_RUNNING` (409, no force), `BAD_REQUEST` (no copies folder, folder name, reserved `backup`), `NOT_FOUND` (day, character, saves folder), `FILE_EXISTS` (stray file, set-aside folder exists), `IO_ERROR` (interrupted, everything put back). No new error code.
+- Backups read by a separate one-slot cache (`BackupSnapshots`, its own parse cache), never the live `SaveLibrary`; `backup` (any case) is never an archive folder (`may_be_archive_folder`), reserved as a folder name; the daily copy skips `<saves>/backup`; new port method `SaveWriter::copy_new_file` (never overwrites, keeps the date, `.tmp` then rename).
+
 ## Increments
 
-To be planned.
+| Wave | # | Content | State |
+|---|---|---|---|
+| 1 | B1 | d2r-core: `backup` not an archive folder, reserved name; golden error | in progress |
+| 1 | B3 | d2r-app: `backup/copies.rs` (list, day validation, `BackupSnapshots`), `models/restore.rs` | in progress |
+| 1 | B4 | port `copy_new_file` (FakeDisk, FsSaveStore) | in progress |
+| 1 | B9 | golden replay with a copies folder (`<BACKUP_DIR>`) | in progress |
+| 1 | F1 | api.ts: types and functions | in progress |
+| 1 | F2 | Backups tab: sub-tabs Restore / Settings (`BackupSettings.vue`) | in progress |
+| 1 | F3 | `CharacterCard.vue` extracted from `CharactersView` | in progress |
+| 2 | B2 | daily copy skips `<saves>/backup` (git: to decide) | to do |
+| 2 | B5 | restore use case `backup/restore.rs` | to do |
+| 2 | F4 | `CharacterDetail` read-only backup mode | to do |
+| 3 | B6 | inbound port, facade wiring | to do |
+| 3 | F5 | `BackupRestore.vue` | to do |
+| 4 | B7 | HTTP routes, openapi, goldens | to do |
+| 5 | B8 | end-to-end test on a copy | to do |
