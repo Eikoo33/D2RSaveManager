@@ -107,6 +107,28 @@ describe('routes', () => {
     ['runBackup', () => api.runBackup(), 'POST', '/api/backup/run', undefined],
     ['backupRuns', () => api.backupRuns(), 'GET', '/api/backup/runs?page=0&size=20', undefined],
     ['backupRuns (page)', () => api.backupRuns(2, 10), 'GET', '/api/backup/runs?page=2&size=10', undefined],
+    ['backupCopies', () => api.backupCopies(), 'GET', '/api/backup/copies', undefined],
+    [
+      'backupCharacters',
+      () => api.backupCharacters('20261216'),
+      'GET',
+      '/api/backup/copies/20261216/characters',
+      undefined,
+    ],
+    [
+      'backupCharacter',
+      () => api.backupCharacter('20261216', 'Mules #1', 'Azula'),
+      'GET',
+      '/api/backup/copies/20261216/character?folder=Mules%20%231&name=Azula',
+      undefined,
+    ],
+    [
+      'restoreCharacter',
+      () => api.restoreCharacter('20261216', 'Mules #1', 'Azula'),
+      'POST',
+      '/api/backup/copies/20261216/restore',
+      { folder: 'Mules #1', name: 'Azula' },
+    ],
     ['folders', () => api.folders(), 'GET', '/api/folders', undefined],
     ['createFolder', () => api.createFolder('A'), 'POST', '/api/folders', { name: 'A' }],
     [
