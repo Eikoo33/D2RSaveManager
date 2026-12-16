@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T20:12:37Z'
-updated_date: '2026-12-16T21:51:20Z'
+updated_date: '2026-12-16T23:06:37Z'
 labels:
   - backend
   - frontend
@@ -14,6 +14,7 @@ dependencies: []
 references:
   - item-key
   - item-keys
+  - duplicatemark
 modified_files:
   - backend/crates/d2r-app/src/item_move/item_key.rs
   - backend/crates/d2r-app/src/item_move.rs
@@ -67,6 +68,32 @@ modified_files:
   - backend/testdata/openapi.yaml
   - backend/testdata/golden/api/
   - .groma/systems/d2rsavemanager/containers/backend/components/item-keys.md
+  - frontend/src/components/BufferPanel.test.ts
+  - frontend/src/components/BufferPanel.vue
+  - frontend/src/components/BufferToggle.test.ts
+  - frontend/src/components/BufferToggle.vue
+  - frontend/src/components/CharacterDetail.test.ts
+  - frontend/src/components/CharacterDetail.vue
+  - frontend/src/components/CharacterLayout.vue
+  - frontend/src/components/DuplicateMark.test.ts
+  - frontend/src/components/DuplicateMark.vue
+  - frontend/src/components/EquipmentDoll.test.ts
+  - frontend/src/components/EquipmentDoll.vue
+  - frontend/src/components/ItemGrid.test.ts
+  - frontend/src/components/ItemGrid.vue
+  - frontend/src/components/ItemTile.vue
+  - frontend/src/components/ItemsView.vue
+  - frontend/src/components/OwnerPanel.vue
+  - frontend/src/components/StashDetail.test.ts
+  - frontend/src/components/StashDetail.vue
+  - frontend/src/itemDrag.test.ts
+  - frontend/src/itemDrag.ts
+  - frontend/src/locales/en.ts
+  - frontend/src/locales/fr.ts
+  - frontend/src/moveBuffer.test.ts
+  - frontend/src/style.css
+  - >-
+    .groma/systems/d2rsavemanager/containers/frontend/components/duplicatemark.md
 type: refactor
 ordinal: 57000
 ---
@@ -119,4 +146,8 @@ Decision (user, 2026-12-16): the duplicated identifier mark is also shown on the
 R2, R3, R4 done (runner green, GATES OK, 2311 tests): ItemKeys (scan/item_keys.rs) in the snapshot, built in a two-phase scan from every top-level item of every readable save (mercenary, corpses, golem, belt and materials tab included; socketed items not counted); records get id, compact, duplicateId; BufferedItem.duplicateId; the facade resolves an ItemKey to the ItemId through the snapshot (unknown key: 404 NOT_FOUND); compact rule: COMPACT_ITEM_STAYS_IN_FILE and COMPACT_ITEM_NOT_BUFFERABLE (409), one message "The item cannot be moved out of its character." / "L'objet n'est pas déplaçable hors du personnage." (user text, 2026-12-16), checked before the hidden-item rule (a potion to a shared stash is refused even when misc items are shown).
 Decision (user, 2026-12-16): the same identifier twice in one save: each copy gets <folder>/<name>#<rank>, duplicateId true, compact false, movable like any complete item.
 Golden: request bodies use the new ids; error-item-move-unknown-character/folder now name a valid item to an unknown destination; error-buffer-unknown-folder answers 404 NOT_FOUND.
+
+F2 done (runner green, 1279 tests, 100% lines and branches): no buffer button on a compact item (BufferToggle); a compact item is not offered to the buffer panel (no white outline, dragover not accepted); itemDrag.stayIn + outOfFile: red footprint on a grid or doll of another owner (new owner prop of ItemGrid, EquipmentDoll, passed by CharacterLayout and OwnerPanel); DuplicateMark.vue (orange ⧉, --duplicate #ff9a3c in style.css, key badge.duplicateId) after the name in rows, top left corner of layout tiles and buffer tiles (ItemTile duplicateId prop), BufferedItem.duplicateId.
+Decision (user, 2026-12-17): the ⧉ mark also on the banner of a group of copies of the Items tab (F3).
+Decision (user, 2026-12-17): two copies of one character must not exist; follow-up TASK-50.
 <!-- SECTION:NOTES:END -->
