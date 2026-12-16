@@ -171,6 +171,109 @@ paths:
               schema: { $ref: '#/components/schemas/BackupRunPage' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
 
+  /backup/copies:
+    get:
+      operationId: listBackupCopies
+      tags: [backups]
+      summary: Dated backups of the copies folder, newest first
+      description: |
+        The folders `<copies folder>/YYYYMMDD` whose name is a valid date; `[]` when the copies folder does not
+        exist. Rejected (400) when no copies folder is set.
+      responses:
+        '200':
+          description: Dated backups
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/BackupCopy' }
+        '400': { $ref: '#/components/responses/BadRequestApi' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /backup/copies/{day}/characters:
+    parameters:
+      - $ref: '#/components/parameters/BackupDay'
+    get:
+      operationId: listBackupCharacters
+      tags: [backups]
+      summary: Characters of a dated backup, active and archived (`folder` and `archived` give their place in it)
+      responses:
+        '200':
+          description: Characters of the backup
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CharacterInfo' }
+        '400': { $ref: '#/components/responses/BadRequestApi' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /backup/copies/{day}/character:
+    parameters:
+      - $ref: '#/components/parameters/BackupDay'
+    get:
+      operationId: getBackupCharacter
+      tags: [backups]
+      summary: Detail of a character of a dated backup, as `GET /character` gives a character of the saves
+      parameters:
+        - name: folder
+          in: query
+          required: false
+          description: folder of the character in the backup ("" or absent = its top)
+          schema: { type: string, default: '' }
+        - name: name
+          in: query
+          required: true
+          description: name of the character (compared case-insensitively)
+          schema: { type: string }
+      responses:
+        '200':
+          description: Detail of the character
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CharacterDetail' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /backup/copies/{day}/restore:
+    parameters:
+      - $ref: '#/components/parameters/BackupDay'
+    post:
+      operationId: restoreCharacter
+      tags: [backups]
+      summary: Restores a character of a dated backup in its place (rejected while the game is running, without a way to force it)
+      description: |
+        All the files of the character are copied from the backup, which is never modified. A character of that name in
+        the saves (active or archived) is replaced in its folder, its files first moved into
+        `<saves folder>/backup/YYYYMMDD/<Name>-HHMMSS/`; without one, the character goes to the folder it had in the
+        backup. Everything is checked before the first write; a failure midway puts everything back.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RestoreRequest' }
+      responses:
+        '200':
+          description: Character restored
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RestoreResult' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Game running, several characters of that name in the saves, set-aside folder or file already present
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [GAME_RUNNING, FILE_EXISTS] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+
   # ---------------------------------------------------------------- folders
   /folders:
     get:
@@ -754,6 +857,13 @@ components:
       description: rows per page, bounded to 1–100
       schema: { type: integer, format: int32, default: 20 }
 
+    BackupDay:
+      name: day
+      in: path
+      required: true
+      description: 'dated folder of the backup, `YYYYMMDD` (`BackupCopy.day`); an unknown day or one that is not a valid date is not found (404)'
+      schema: { type: string }
+
   responses:
     BadRequest:
       description: 'Request rejected by the application (`BAD_REQUEST`), or JSON body absent, malformed or of the wrong type (`MALFORMED_BODY`, the message giving the English text of the JSON reader: `Invalid JSON body: EOF while parsing an object at line 1 column 1`, `Missing JSON body`)'
@@ -1123,6 +1233,34 @@ components:
         total: { type: integer, format: int64, minimum: 0 }
         page: { type: integer, format: int32, minimum: 0 }
         size: { type: integer, format: int32, minimum: 1, maximum: 100 }
+    BackupCopy:
+      description: A dated folder of the copies folder (`<copies folder>/YYYYMMDD`)
+      type: object
+      additionalProperties: false
+      required: [day, date, characterCount]
+      properties:
+        day: { type: string, pattern: '^[0-9]{8}$', description: 'name of the folder, `YYYYMMDD`: the key of the other routes of the backup' }
+        date: { type: string, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$', description: 'the same day, `YYYY-MM-DD`' }
+        characterCount: { type: integer, format: int32, minimum: 0, description: 'characters (`.d2s` files) at its top and in its archive folders' }
+    RestoreRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        folder: { type: [string, 'null'], description: 'folder of the character in the backup, "" or absent = its top' }
+        name: { type: string, description: 'name of the character' }
+    RestoreResult:
+      type: object
+      additionalProperties: false
+      required: [name, folder, replaced, setAside, files]
+      properties:
+        name: { type: string }
+        folder: { type: string, description: 'folder the character was restored into, "" = active characters' }
+        replaced: { type: boolean, description: 'a character of that name was set aside' }
+        setAside:
+          type: [string, 'null']
+          description: 'folder the replaced character was moved to, relative to the saves folder (`backup/20261216/Lydia-143012`: date and local time of the restore); null when none was replaced'
+        files: { type: array, items: { type: string }, description: 'names of the restored files' }
     GitRepo:
       description: git repository that contains the saves folder (detection cached for 30 s)
       type: object

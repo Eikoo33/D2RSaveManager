@@ -19,14 +19,16 @@ type MoveHook = Box<dyn FnOnce() + Send>;
 type RewriteHook = Arc<dyn Fn() + Send + Sync>;
 
 /// Disk whose entries change with the writes. Folders may be unlistable, entries refuse to
-/// be written, the moves may all fail after a number of them, and the first move may run a
-/// hook (one that blocks, for instance). Its clones share its entries.
+/// be written, the moves and the copies to a new file may all fail after a number of them,
+/// and the first move may run a hook (one that blocks, for instance). Its clones share its
+/// entries.
 #[derive(Clone, Default)]
 pub struct FakeDisk {
     entries: Arc<Mutex<Entries>>,
     unlistable: Vec<PathBuf>,
     refused: Vec<PathBuf>,
     moves_left: Arc<Mutex<Option<usize>>>,
+    copies_left: Arc<Mutex<Option<usize>>>,
     before_first_move: Arc<Mutex<Option<MoveHook>>>,
     on_rewrite: Option<RewriteHook>,
 }
@@ -60,6 +62,12 @@ impl FakeDisk {
     /// Accepts `moves` moves, then refuses all the next ones (a full disk).
     pub fn with_moves_left(self, moves: usize) -> Self {
         *self.moves_left.lock().expect("moves") = Some(moves);
+        self
+    }
+
+    /// Accepts `copies` copies to a new file, then refuses all the next ones (a full disk).
+    pub fn with_copies_left(self, copies: usize) -> Self {
+        *self.copies_left.lock().expect("copies") = Some(copies);
         self
     }
 
@@ -199,7 +207,30 @@ impl SaveWriter for FakeDisk {
         if self.refused.iter().any(|r| r == folder) {
             return Err(Self::refuse(folder, "refused"));
         }
-        self.entries().remove(folder);
+        let mut entries = self.entries();
+        if entries.keys().any(|path| path.parent() == Some(folder)) {
+            return Err(Self::refuse(folder, "not empty"));
+        }
+        entries.remove(folder);
+        Ok(())
+    }
+
+    /// Copies the content; the date is not kept, every entry of this disk having date 0.
+    fn copy_new_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
+        let mut copies_left = self.copies_left.lock().expect("copies");
+        if *copies_left == Some(0) {
+            return Err(Self::refuse(to, "disk full"));
+        }
+        let mut entries = self.entries();
+        if entries.contains_key(to) {
+            return Err(Self::refuse(to, "already exists"));
+        }
+        if self.refused.iter().any(|r| r == to) {
+            return Err(Self::refuse(to, "refused"));
+        }
+        *copies_left = copies_left.map(|left| left - 1);
+        let content = entries[from].clone();
+        entries.insert(to.to_path_buf(), content);
         Ok(())
     }
 }
@@ -261,6 +292,65 @@ mod tests {
         assert_eq!(disk.content("Saves/Hero.d2s"), "new");
         disk.delete_file(copy).unwrap();
         assert_eq!(disk.names("Saves"), ["Hero.d2s"]);
+    }
+
+    #[test]
+    fn a_file_is_copied_whole_to_a_new_file() {
+        let disk = FakeDisk::default()
+            .with_folder("Backup")
+            .with_file("Backup/Hero.d2s", "save")
+            .with_folder("Saves");
+        disk.copy_new_file(Path::new("Backup/Hero.d2s"), Path::new("Saves/Hero.d2s"))
+            .unwrap();
+        assert_eq!(disk.content("Saves/Hero.d2s"), "save");
+        assert_eq!(disk.content("Backup/Hero.d2s"), "save");
+    }
+
+    #[test]
+    fn a_copy_onto_an_existing_or_a_refused_file_changes_nothing() {
+        let disk = FakeDisk::default()
+            .with_folder("Saves")
+            .with_file("Saves/Hero.d2s", "old")
+            .with_file("Saves/Hero.key", "key")
+            .with_refused("Saves/Hero.ctl");
+        let from = Path::new("Saves/Hero.key");
+        let refusals = [
+            ("Saves/Hero.d2s", "already exists"),
+            ("Saves/Hero.ctl", "refused"),
+        ]
+        .map(|(to, reason)| {
+            (
+                disk.copy_new_file(from, Path::new(to)),
+                Err(SaveStoreError::Unwritable {
+                    path: PathBuf::from(to),
+                    reason: reason.to_owned(),
+                }),
+            )
+        });
+        for (refused, expected) in refusals {
+            assert_eq!(refused, expected);
+        }
+        assert_eq!(disk.names("Saves"), ["Hero.d2s", "Hero.key"]);
+        assert_eq!(disk.content("Saves/Hero.d2s"), "old");
+    }
+
+    #[test]
+    fn after_the_copies_left_every_copy_is_refused() {
+        let disk = FakeDisk::default()
+            .with_folder("Saves")
+            .with_file("Saves/Hero.d2s", "save")
+            .with_copies_left(1);
+        let from = Path::new("Saves/Hero.d2s");
+        disk.copy_new_file(from, Path::new("Saves/Copy.d2s"))
+            .unwrap();
+        assert_eq!(
+            disk.copy_new_file(from, Path::new("Saves/Other.d2s")),
+            Err(SaveStoreError::Unwritable {
+                path: PathBuf::from("Saves/Other.d2s"),
+                reason: "disk full".to_owned()
+            })
+        );
+        assert_eq!(disk.names("Saves"), ["Copy.d2s", "Hero.d2s"]);
     }
 
     #[test]

@@ -1,0 +1,537 @@
+//! The dated backups: the folders `YYYYMMDD` of the folder of the copies, listed and checked
+//! through the `SaveStore` port.
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
+
+use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::save_files::extension;
+
+use crate::backup::restore_error::RestoreError;
+use crate::models::restore::BackupCopy;
+use crate::save_store::SaveStore;
+use crate::scan::parse_cache::SaveCache;
+use crate::scan::save_files::{file_name, is_archive_folder};
+use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
+use crate::scan::{Languages, MiscItems};
+use crate::time::clock::Clock;
+
+/// The snapshot of the last backup read, kept while its files do not change. A backup is
+/// scanned with its own cache of the analyses: the library of the saves, its snapshot, its
+/// cache and the history of its scans are never touched.
+pub struct BackupSnapshots<S, C> {
+    store: S,
+    clock: C,
+    describer: ItemDescriber<'static>,
+    slot: Mutex<Slot>,
+}
+
+/// The last snapshot of a backup, and the cache of the analyses of its saves.
+#[derive(Default)]
+struct Slot {
+    snapshot: Option<Arc<Snapshot>>,
+    cache: SaveCache,
+}
+
+impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
+    /// No snapshot yet: the first read scans.
+    pub fn new(store: S, clock: C, describer: ItemDescriber<'static>) -> Self {
+        BackupSnapshots {
+            store,
+            clock,
+            describer,
+            slot: Mutex::default(),
+        }
+    }
+
+    /// The snapshot of the backup folder `dir` in `languages`, its miscellaneous items
+    /// `misc_items`: the last one if it was taken of the same folder, in the same languages,
+    /// with the same miscellaneous items, and its files did not change since; otherwise a new
+    /// scan, which replaces it.
+    pub fn snapshot(
+        &self,
+        dir: &Path,
+        languages: Languages,
+        misc_items: MiscItems,
+    ) -> Arc<Snapshot> {
+        let mut slot = self.slot.lock().unwrap_or_else(PoisonError::into_inner);
+        let fingerprint = quick_fingerprint(&self.store, dir, languages, misc_items);
+        if let Some(snapshot) = &slot.snapshot
+            && snapshot.root == dir
+            && snapshot.languages == languages
+            && snapshot.misc_items == misc_items
+            && snapshot.fingerprint == fingerprint
+        {
+            return Arc::clone(snapshot);
+        }
+        let snapshot = Arc::new(scan_saves(
+            &self.store,
+            &self.describer,
+            &self.clock,
+            dir,
+            languages,
+            misc_items,
+            &mut slot.cache,
+        ));
+        slot.snapshot = Some(Arc::clone(&snapshot));
+        snapshot
+    }
+}
+
+/// The dated folders of `copies_dir`, newest first, each with its number of characters;
+/// none if `copies_dir` does not exist. A folder is dated when its name is a date written
+/// `YYYYMMDD`; its characters are its `.d2s` files and those of its archive folders, counted
+/// without being read (a dated or archive folder that cannot be listed counts none). Only a
+/// folder of the copies that cannot be listed is an error.
+pub fn list_copies(
+    store: &dyn SaveStore,
+    copies_dir: &Path,
+) -> Result<Vec<BackupCopy>, RestoreError> {
+    if !store.is_directory(copies_dir) {
+        return Ok(Vec::new());
+    }
+    let mut copies = Vec::new();
+    for dir in store.list(copies_dir)? {
+        let day = file_name(&dir);
+        if let Some(date) = backup_date(&day)
+            && store.is_directory(&dir)
+        {
+            copies.push(BackupCopy {
+                character_count: character_count(store, &dir),
+                day,
+                date,
+            });
+        }
+    }
+    copies.sort_by(|a, b| b.day.cmp(&a.day));
+    Ok(copies)
+}
+
+/// Number of `.d2s` regular files in `dir` and in its archive folders; a folder that cannot
+/// be listed counts none.
+fn character_count(store: &dyn SaveStore, dir: &Path) -> usize {
+    entries(store, dir)
+        .iter()
+        .map(|entry| {
+            if is_archive_folder(store, entry) {
+                entries(store, entry)
+                    .iter()
+                    .filter(|file| is_character_save(store, file))
+                    .count()
+            } else {
+                usize::from(is_character_save(store, entry))
+            }
+        })
+        .sum()
+}
+
+/// Entries of `dir`, none if it cannot be listed.
+fn entries(store: &dyn SaveStore, dir: &Path) -> Vec<PathBuf> {
+    store.list(dir).unwrap_or_default()
+}
+
+/// Whether `entry` is a `.d2s` regular file.
+fn is_character_save(store: &dyn SaveStore, entry: &Path) -> bool {
+    extension(&file_name(entry)).eq_ignore_ascii_case("d2s") && store.is_regular_file(entry)
+}
+
+/// The dated folder `day` of `copies_dir`. Refused (`BackupNotFound`) unless `day` is a date
+/// written `YYYYMMDD` in ASCII digits, which rules out any other path, and its folder exists.
+pub fn day_dir(
+    store: &dyn SaveStore,
+    copies_dir: &Path,
+    day: &str,
+) -> Result<PathBuf, RestoreError> {
+    let dir = copies_dir.join(day);
+    if backup_date(day).is_some() && store.is_directory(&dir) {
+        Ok(dir)
+    } else {
+        Err(RestoreError::BackupNotFound {
+            day: day.to_owned(),
+        })
+    }
+}
+
+/// The date `YYYY-MM-DD` of a day written `YYYYMMDD` in ASCII digits, none if `day` is not
+/// one or not a valid date of the Gregorian calendar.
+fn backup_date(day: &str) -> Option<String> {
+    if day.len() != 8 || !day.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    let (year, month, day_of_month) = (&day[..4], &day[4..6], &day[6..]);
+    let (y, m, d) = (number(year), number(month), number(day_of_month));
+    (d >= 1 && d <= days_in_month(y, m)).then(|| format!("{year}-{month}-{day_of_month}"))
+}
+
+/// Value of ASCII digits.
+fn number(digits: &str) -> u32 {
+    digits
+        .bytes()
+        .fold(0, |value, digit| value * 10 + u32::from(digit - b'0'))
+}
+
+/// Number of days of the month `month` (1 to 12) of `year`, 0 for another month.
+fn days_in_month(year: u32, month: u32) -> u32 {
+    match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if is_leap_year(year) => 29,
+        2 => 28,
+        _ => 0,
+    }
+}
+
+/// Whether `year` has a 29th of February in the Gregorian calendar.
+fn is_leap_year(year: u32) -> bool {
+    year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400))
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::{Path, PathBuf};
+    use std::sync::Arc;
+
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language;
+    use tracing::Level;
+
+    use super::{BackupSnapshots, day_dir, list_copies};
+    use crate::backup::restore_error::RestoreError;
+    use crate::models::restore::BackupCopy;
+    use crate::save_store::SaveStoreError;
+    use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+    use crate::scan::parse_cache::CacheStats;
+    use crate::scan::{Languages, MiscItems};
+    use crate::testing::clock::FakeClock;
+    use crate::testing::disk::FakeDisk;
+    use crate::testing::log_capture::captured;
+
+    const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
+    const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+    const ILDA: &[u8] = include_bytes!("../../../../testdata/saves/Ilda.d2s");
+
+    const ENGLISH: Languages = Languages {
+        ui: Language::En,
+        items: Language::En,
+    };
+
+    const DAY: &str = "copies/20261216";
+
+    /// The saves, holding Lydia, and a backup of the day holding Lydia and the archived Eikar.
+    fn disk() -> FakeDisk {
+        FakeDisk::default()
+            .with_folder("saves")
+            .with_file("saves/Lydia.d2s", LYDIA)
+            .with_folder("copies")
+            .with_folder(DAY)
+            .with_file("copies/20261216/Lydia.d2s", LYDIA)
+            .with_folder("copies/20261216/Mules")
+            .with_file("copies/20261216/Mules/Eikar.d2s", EIKAR)
+    }
+
+    fn snapshots(disk: &FakeDisk) -> BackupSnapshots<FakeDisk, FakeClock> {
+        BackupSnapshots::new(
+            disk.clone(),
+            FakeClock::new(1000, 25),
+            ItemDescriber::game(),
+        )
+    }
+
+    /// Names and folders of the characters of a snapshot.
+    fn characters(snapshot: &super::Snapshot) -> Vec<(String, String)> {
+        snapshot
+            .characters
+            .iter()
+            .map(|character| (character.name.clone(), character.folder.clone()))
+            .collect()
+    }
+
+    #[test]
+    fn a_backup_is_scanned_as_a_folder_of_saves_with_its_archive_folders() {
+        let snapshot = snapshots(&disk()).snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        assert_eq!(
+            (
+                snapshot.root.as_path(),
+                snapshot.languages,
+                snapshot.misc_items
+            ),
+            (Path::new(DAY), ENGLISH, MiscItems::Hidden)
+        );
+        assert_eq!(
+            characters(&snapshot),
+            [
+                ("Lydia".to_owned(), String::new()),
+                ("Eikar".to_owned(), "Mules".to_owned())
+            ]
+        );
+    }
+
+    #[test]
+    fn reading_a_backup_leaves_the_library_of_the_saves_untouched() {
+        let disk = disk();
+        let library = SaveLibrary::new(
+            disk.clone(),
+            FakeClock::new(1000, 25),
+            ItemDescriber::game(),
+        );
+        let settings = ScanSettings {
+            saves_dir: PathBuf::from("saves"),
+            languages: ENGLISH,
+            misc_items: MiscItems::Hidden,
+        };
+        let live = library.current(&settings);
+        let (_, logged) =
+            captured(|| snapshots(&disk).snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden));
+        // the debug logs of the scan only, never the info log of a scan of the library
+        assert!(
+            logged.iter().all(|(level, _)| *level == Level::DEBUG),
+            "{logged:?}"
+        );
+        assert!(Arc::ptr_eq(
+            &live,
+            &library.fresh(&settings).expect("still published")
+        ));
+        assert_eq!(library.last_trigger(), Some(ScanTrigger::Startup));
+        // its cache still holds the save of the library, and only it
+        let again = library.refresh(&settings, ScanTrigger::Manual);
+        assert_eq!(
+            again.stats,
+            CacheStats {
+                reread: 0,
+                from_cache: 1
+            }
+        );
+    }
+
+    #[test]
+    fn the_snapshot_of_a_backup_is_kept_while_its_files_and_its_settings_do_not_change() {
+        let snapshots = snapshots(&disk());
+        let first = snapshots.snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        assert!(Arc::ptr_eq(
+            &first,
+            &snapshots.snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden)
+        ));
+        assert_each_scanned_again(&snapshots, first, &[DAY, "copies/20261216/Mules"]);
+    }
+
+    #[test]
+    fn an_absent_backup_is_scanned_again_with_other_settings_despite_its_empty_fingerprint() {
+        let snapshots = snapshots(&disk());
+        let first = snapshots.snapshot(Path::new("copies/20261217"), ENGLISH, MiscItems::Hidden);
+        assert_eq!((first.root_exists, first.fingerprint), (false, 0));
+        assert_each_scanned_again(&snapshots, first, &["copies/20261217", "copies/20261218"]);
+    }
+
+    /// Reads, after `first` (`dir`, `ENGLISH`, hidden miscellaneous items), each other setting
+    /// of `dir` then `other`, and checks that each read scans again with its own settings.
+    fn assert_each_scanned_again(
+        snapshots: &BackupSnapshots<FakeDisk, FakeClock>,
+        first: Arc<super::Snapshot>,
+        [dir, other]: &[&str; 2],
+    ) {
+        let french_ui = Languages {
+            ui: Language::Fr,
+            items: Language::En,
+        };
+        let french = Languages {
+            ui: Language::Fr,
+            items: Language::Fr,
+        };
+        let others = [
+            (*dir, french_ui, MiscItems::Hidden),
+            (*dir, french, MiscItems::Hidden),
+            (*dir, french, MiscItems::Listed),
+            (*other, french, MiscItems::Listed),
+        ];
+        let mut previous = first;
+        for (dir, languages, misc_items) in others {
+            let next = snapshots.snapshot(Path::new(dir), languages, misc_items);
+            assert_eq!(
+                (next.root.as_path(), next.languages, next.misc_items),
+                (Path::new(dir), languages, misc_items)
+            );
+            assert!(next.scanned_at > previous.scanned_at);
+            previous = next;
+        }
+    }
+
+    #[test]
+    fn a_backup_whose_files_changed_is_scanned_again() {
+        let disk = disk();
+        let snapshots = snapshots(&disk);
+        let first = snapshots.snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        let _ = disk.clone().with_file("copies/20261216/Ilda.d2s", ILDA);
+        let next = snapshots.snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        assert!(next.scanned_at > first.scanned_at);
+        assert_eq!(next.characters.len(), 3);
+    }
+
+    fn copy(day: &str, date: &str, character_count: usize) -> BackupCopy {
+        BackupCopy {
+            day: day.to_owned(),
+            date: date.to_owned(),
+            character_count,
+        }
+    }
+
+    #[test]
+    fn the_dated_folders_are_listed_newest_first_with_their_characters() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_folder("copies/20261215")
+            .with_file("copies/20261215/Lydia.d2s", "")
+            .with_file("copies/20261215/Lydia.key", "")
+            .with_file("copies/20261215/Eikar.D2S", "")
+            .with_file("copies/20261215/Shared.d2i", "")
+            .with_folder("copies/20261215/Folder.d2s")
+            .with_folder("copies/20261215/Mules")
+            .with_file("copies/20261215/Mules/Toto.d2s", "")
+            .with_file("copies/20261215/Mules/notes.txt", "")
+            .with_folder("copies/20261215/.git")
+            .with_file("copies/20261215/.git/Hidden.d2s", "")
+            .with_folder("copies/20261216")
+            .with_folder("copies/20251231")
+            .with_file("copies/20251231/Ilda.d2s", "")
+            .with_folder("copies/20261332")
+            .with_folder("copies/notes")
+            .with_folder("copies/2026121")
+            .with_file("copies/20261214", "");
+        assert_eq!(
+            list_copies(&disk, "copies".as_ref()),
+            Ok(vec![
+                copy("20261216", "2026-12-16", 0),
+                copy("20261215", "2026-12-15", 3),
+                copy("20251231", "2025-12-31", 1),
+            ])
+        );
+    }
+
+    #[test]
+    fn there_is_no_copy_without_the_folder_of_the_copies() {
+        assert_eq!(
+            list_copies(&FakeDisk::default(), "copies".as_ref()),
+            Ok(Vec::new())
+        );
+    }
+
+    #[test]
+    fn only_an_unlistable_folder_of_the_copies_is_an_error() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_unlistable("copies");
+        assert_eq!(
+            list_copies(&disk, "copies".as_ref()),
+            Err(RestoreError::Store(SaveStoreError::Unlistable {
+                folder: PathBuf::from("copies"),
+                reason: "unlistable".to_owned(),
+            }))
+        );
+    }
+
+    #[test]
+    fn an_unlistable_day_or_archive_folder_counts_no_character_and_the_rest_still_counts() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_folder("copies/20261216")
+            .with_file("copies/20261216/Lydia.d2s", "")
+            .with_folder("copies/20261216/Mules")
+            .with_file("copies/20261216/Mules/Toto.d2s", "")
+            .with_unlistable("copies/20261216/Mules")
+            .with_folder("copies/20261216/Archive")
+            .with_file("copies/20261216/Archive/Eikar.d2s", "")
+            .with_folder("copies/20261215")
+            .with_file("copies/20261215/Ilda.d2s", "")
+            .with_unlistable("copies/20261215");
+        assert_eq!(
+            list_copies(&disk, "copies".as_ref()),
+            Ok(vec![
+                copy("20261216", "2026-12-16", 2),
+                copy("20261215", "2026-12-15", 0),
+            ])
+        );
+    }
+
+    fn not_found(day: &str) -> Result<PathBuf, RestoreError> {
+        Err(RestoreError::BackupNotFound {
+            day: day.to_owned(),
+        })
+    }
+
+    #[test]
+    fn the_folder_of_an_existing_day_is_found() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_folder("copies/20261216");
+        assert_eq!(
+            day_dir(&disk, "copies".as_ref(), "20261216"),
+            Ok(PathBuf::from("copies/20261216"))
+        );
+    }
+
+    #[test]
+    fn a_day_whose_folder_is_absent_or_a_file_is_not_found() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_file("copies/20261215", "");
+        for day in ["20261216", "20261215"] {
+            assert_eq!(day_dir(&disk, "copies".as_ref(), day), not_found(day));
+        }
+    }
+
+    #[test]
+    fn only_a_valid_date_of_eight_ascii_digits_is_a_day() {
+        let days = [
+            "20240229", "20000229", "20260131", "20260331", "20260430", "20260531", "20260630",
+            "20260731", "20260831", "20260930", "20261031", "20261130", "20261231", "20260228",
+            "20260101", "00010101",
+        ];
+        let not_days = [
+            "",
+            "2026121",
+            "202612160",
+            "2026-1216",
+            "+2026121",
+            "２０２６１２１６",
+            "20261316",
+            "20260016",
+            "20261200",
+            "20261232",
+            "20260132",
+            "20260229",
+            "19000229",
+            "20250229",
+            "20260332",
+            "20260431",
+            "20260532",
+            "20260631",
+            "20260732",
+            "20260832",
+            "20260931",
+            "20261032",
+            "20261131",
+            "..",
+            "../20261216",
+            "2026121a",
+        ];
+        let disk = [days.as_slice(), not_days.as_slice()]
+            .concat()
+            .iter()
+            .fold(FakeDisk::default().with_folder("copies"), |disk, day| {
+                disk.with_folder(&format!("copies/{day}"))
+            });
+        for day in days {
+            assert_eq!(
+                day_dir(&disk, "copies".as_ref(), day),
+                Ok(PathBuf::from(format!("copies/{day}"))),
+                "{day}"
+            );
+        }
+        for day in not_days {
+            assert_eq!(
+                day_dir(&disk, "copies".as_ref(), day),
+                not_found(day),
+                "{day}"
+            );
+        }
+    }
+}

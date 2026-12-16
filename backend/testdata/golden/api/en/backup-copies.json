@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/backup/copies",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": [
+      {
+        "day": "20260101",
+        "date": "2026-01-01",
+        "characterCount": 3
+      }
+    ]
+  }
+}

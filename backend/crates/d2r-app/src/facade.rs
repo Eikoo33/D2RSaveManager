@@ -13,9 +13,12 @@ use d2r_core::move_buffer::ItemReference;
 
 use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
 use crate::backup::backup_scheduler::{BackupScheduler, Backups};
+use crate::backup::copies::{BackupSnapshots, day_dir, list_copies};
 use crate::backup::game_process::{GameProbe, GameProcess};
 use crate::backup::git_sync::{GitClient, GitRepo, GitSync};
 use crate::backup::recorded_backups::RecordedBackups;
+use crate::backup::restore::{RestoreRequest, RestoreService};
+use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
@@ -25,7 +28,7 @@ use crate::history::history_store::{HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
-    MoveCommands, SettingsCommands, TrayFacade,
+    MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
 };
 use crate::item_move::buffer::{BufferError, BufferListing, BufferService};
 use crate::item_move::buffer_store::MoveBufferStore;
@@ -34,17 +37,20 @@ use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview,
 };
 use crate::models::archive::MoveResult;
+use crate::models::restore::{BackupCopy, RestoreResult};
+use crate::models::saves::{CharacterDetail, CharacterInfo};
 use crate::save_store::{SaveRewriter, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::MiscItems;
 use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+use crate::scan::read_queries;
 use crate::scan::recorded_scans::RecordedScans;
 use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
 use crate::scan::snapshot::Snapshot;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{
     AppSettings, BackupUpdate, ConfiguredSettings, Settings, SettingsError, SettingsUpdate,
-    detect_saves_dir,
+    absolute, detect_saves_dir, local_path,
 };
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
@@ -144,6 +150,8 @@ type CopySchedule<P> =
 pub struct AppFacade<P: Ports> {
     settings: Arc<AppSettings<P::Settings>>,
     library: Arc<Library<P>>,
+    /// The snapshot of the last backup read, apart from the library of the saves.
+    backups: BackupSnapshots<P::Saves, P::Clock>,
     scans: Arc<Scans<P>>,
     scan_schedule: ScanSchedule<P>,
     copies: Copies<P>,
@@ -151,6 +159,7 @@ pub struct AppFacade<P: Ports> {
     git: Git<P>,
     game: Game<P>,
     archive: ArchiveService<P::Saves, Game<P>, Arc<Library<P>>>,
+    restore: RestoreService<P::Saves, Game<P>, P::Clock, Arc<Library<P>>>,
     moves: MoveService<P::Saves, Game<P>, P::Saves, Arc<Library<P>>>,
     export: InventoryExport<P::Csv, P::Xlsx, P::Clock>,
     clock: P::Clock,
@@ -185,6 +194,7 @@ impl<P: Ports> AppFacade<P> {
             clock.clone(),
             ItemDescriber::game(),
         ));
+        let backups = BackupSnapshots::new(saves.clone(), clock.clone(), ItemDescriber::game());
         let scans = Arc::new(RecordedScans::new(library.clone(), histories.clone()));
         let game = Arc::new(GameProcess::new(game, clock.clone()));
         let scan_schedule = ScanScheduler::new(
@@ -225,11 +235,19 @@ impl<P: Ports> AppFacade<P> {
         );
         let archive =
             ArchiveService::new(saves.clone(), game.clone(), library.clone(), writes.clone());
+        let restore = RestoreService::new(
+            saves.clone(),
+            game.clone(),
+            clock.clone(),
+            library.clone(),
+            writes.clone(),
+        );
         let moves = MoveService::new(saves.clone(), game.clone(), saves.clone(), library.clone());
         let export = InventoryExport::new(csv, xlsx, clock.clone());
         AppFacade {
             settings,
             library,
+            backups,
             scans,
             scan_schedule,
             copies,
@@ -237,6 +255,7 @@ impl<P: Ports> AppFacade<P> {
             git,
             game,
             archive,
+            restore,
             moves,
             export,
             clock,
@@ -256,6 +275,15 @@ impl<P: Ports> AppFacade<P> {
     /// Schedules the copies following the settings, then copies at once if asked at startup.
     pub fn start_backups(&self) {
         self.copy_schedule.start();
+    }
+
+    /// The snapshot of the backup `day` of the folder of the copies of the settings, in their
+    /// languages and with their miscellaneous items.
+    fn backup_snapshot(&self, day: &str) -> Result<Arc<Snapshot>, RestoreError> {
+        let settings = self.settings.current();
+        let dir = day_dir(&self.saves, &copies_dir(&settings)?, day)?;
+        let scan = ScanSettings::of(&settings);
+        Ok(self.backups.snapshot(&dir, scan.languages, scan.misc_items))
     }
 
     /// The buffer over the saves folder of `settings`, its miscellaneous items hidden or
@@ -315,6 +343,50 @@ impl<P: Ports> BackupCommands for AppFacade<P> {
 
     fn run_backup(&self, trigger: BackupTrigger) -> Result<(), BackupError> {
         self.copies.run(trigger).map(|_| ())
+    }
+}
+
+/// The folder of the copies of `settings`, refused when none is set.
+fn copies_dir(settings: &Settings) -> Result<PathBuf, RestoreError> {
+    let dir = settings.backup.dir.trim();
+    if dir.is_empty() {
+        return Err(RestoreError::NoBackupFolder);
+    }
+    Ok(absolute(&local_path(dir)))
+}
+
+impl<P: Ports> RestoreCommands for AppFacade<P> {
+    fn backup_copies(&self) -> Result<Vec<BackupCopy>, RestoreError> {
+        list_copies(&self.saves, &copies_dir(&self.settings.current())?)
+    }
+
+    fn backup_characters(&self, day: &str) -> Result<Vec<CharacterInfo>, RestoreError> {
+        Ok(self.backup_snapshot(day)?.characters.clone())
+    }
+
+    fn backup_character(
+        &self,
+        day: &str,
+        folder: &str,
+        name: &str,
+    ) -> Result<CharacterDetail, RestoreError> {
+        let snapshot = self.backup_snapshot(day)?;
+        read_queries::character(&snapshot, folder, name).map_err(|_| {
+            RestoreError::CharacterNotFound {
+                name: name.to_owned(),
+                day: day.to_owned(),
+            }
+        })
+    }
+
+    fn restore_character(
+        &self,
+        request: RestoreRequest<'_>,
+    ) -> Result<RestoreResult, RestoreError> {
+        let settings = self.settings.current();
+        let copies_dir = copies_dir(&settings)?;
+        self.restore
+            .restore(&settings.saves_dir, &copies_dir, request)
     }
 }
 

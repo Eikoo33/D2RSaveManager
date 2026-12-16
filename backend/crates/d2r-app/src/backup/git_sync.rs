@@ -2,7 +2,8 @@
 //! it is in a git repository, with the git of the machine or the one of `D2R_GIT` (its
 //! configuration, its credentials). Only this folder is concerned: `git add` and
 //! `git commit` are limited to it (`-- .`), even if it is only a part of the repository, and
-//! leave out the safety copies and the temporary files (`*.bak`, `*.tmp`). The
+//! leave out the safety copies and the temporary files (`*.bak`, `*.tmp`) and the folder of
+//! the versions set aside by a restore (`backup`, unless it is an archive folder). The
 //! push only takes place if the current branch follows an upstream branch; a push that failed
 //! is tried again at the next copy.
 //!
@@ -25,6 +26,7 @@ use serde::{Deserialize, Serialize};
 use crate::backup::{BackupTrigger, CommitSaves, LEFT_OUT_EXTENSIONS};
 use crate::save_store::SaveStore;
 use crate::saves_write_lock::SavesWriteLock;
+use crate::scan::save_files::{file_name, is_set_aside_versions_folder};
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, default_git_message, local_path};
 use crate::time::clock::Clock;
@@ -302,11 +304,11 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
         upstream: bool,
         language: Language,
     ) -> Result<GitResult, Failure> {
-        let paths = saves_paths();
-        let paths: Vec<&str> = paths.iter().map(String::as_str).collect();
         // `git add` and `git commit -- .` read the files of the saves: under the lock of the
         // writes, released before the push, which only sends what is already committed
         let writes = self.writes.hold();
+        let paths = saves_paths(&self.files, dir);
+        let paths: Vec<&str> = paths.iter().map(String::as_str).collect();
         let add = self.git(dir, &[&["add", "--all"], &paths[..]].concat())?;
         if add.code != 0 {
             return Ok(failed("git add", &add, language));
@@ -466,14 +468,23 @@ struct Failure {
 }
 
 /// The paths given to `git add`, `git diff --cached` and `git commit`: the folder of the
-/// saves (`-- .`) without the files left out ([`is_left_out`](crate::backup::is_left_out)),
-/// whatever their case (`:(exclude,icase)*.bak`), in subfolders too. The `.gitignore` and the
-/// configuration of the repository of the user are not touched.
-fn saves_paths() -> Vec<String> {
+/// saves `dir` (`-- .`) without the files left out
+/// ([`is_left_out`](crate::backup::is_left_out)), whatever their case
+/// (`:(exclude,icase)*.bak`), in subfolders too, nor the folder of the set-aside versions
+/// ([`is_set_aside_versions_folder`], `:(exclude)backup`) seen in `files`. The `.gitignore`
+/// and the configuration of the repository of the user are not touched.
+fn saves_paths(files: &dyn SaveStore, dir: &Path) -> Vec<String> {
     let excluded = LEFT_OUT_EXTENSIONS.map(|extension| format!(":(exclude,icase)*.{extension}"));
+    let set_aside = files
+        .list(dir)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|entry| is_set_aside_versions_folder(files, entry))
+        .map(|folder| format!(":(exclude){}", file_name(&folder)));
     ["--".to_owned(), ".".to_owned()]
         .into_iter()
         .chain(excluded)
+        .chain(set_aside)
         .collect()
 }
 
@@ -764,10 +775,32 @@ mod tests {
         clock: FakeClock,
         writes: &SavesWriteLock,
     ) -> Sync {
+        sync_on(git, settings, clock, writes, FakeStore::new(&["key"], &[]))
+    }
+
+    /// Like [`sync`], the files of the saves seen in `files`.
+    fn sync_of(git: &FakeGit, files: FakeStore) -> Sync {
+        sync_on(
+            git,
+            settings("en", ""),
+            FakeClock::new(T0, 0),
+            &SavesWriteLock::default(),
+            files,
+        )
+    }
+
+    /// Like [`sync_under`], the files of the saves seen in `files`.
+    fn sync_on(
+        git: &FakeGit,
+        settings: Arc<AppSettings<FakeSettingsStore>>,
+        clock: FakeClock,
+        writes: &SavesWriteLock,
+        files: FakeStore,
+    ) -> Sync {
         GitSync::new(
             settings,
             git.clone(),
-            FakeStore::new(&["key"], &[]),
+            files,
             clock.in_zone(|_| 3600),
             PathBuf::from(DATA),
             false,
@@ -1109,6 +1142,39 @@ mod tests {
                 "{expected} not in {commands:?}"
             );
         }
+    }
+
+    #[test]
+    fn the_folder_of_the_set_aside_versions_is_neither_added_nor_committed() {
+        let set_aside = FakeStore::new(
+            &["key", "Backup/20261216/Lydia-143012/Lydia.d2s"],
+            &["Backup", "Backup/20261216", "Backup/20261216/Lydia-143012"],
+        );
+        let git = FakeGit::flow(vec![("diff --cached --quiet *", out(1, ""))]);
+        assert_eq!(
+            sync_of(&git, set_aside).commit_and_push(&dir(), Daily, "Copie {trigger}"),
+            result(GitStatus::Pushed, Some("abc1234"), None)
+        );
+        let excluded = "-- . :(exclude,icase)*.bak :(exclude,icase)*.tmp :(exclude)Backup";
+        let commands = git.commands();
+        for expected in [
+            format!("add --all {excluded}"),
+            format!("diff --cached --quiet {excluded}"),
+            format!("commit --quiet -m Copie Daily -m D2R Save Manager (DAILY) {excluded}"),
+        ] {
+            assert!(
+                commands.contains(&expected),
+                "{expected} not in {commands:?}"
+            );
+        }
+        // a user archive folder of that name is committed like any archive folder
+        let archive = FakeStore::new(&["key", "backup/Mule.d2s"], &["backup"]);
+        let git = FakeGit::flow(vec![]);
+        sync_of(&git, archive).commit_and_push(&dir(), Daily, "");
+        assert!(
+            git.commands()
+                .contains(&concat!("add --all ", paths!()).to_owned())
+        );
     }
 
     #[test]

@@ -7,9 +7,12 @@
 //! `BackupTarget` port, whose adapter lives in `d2r-infra`.
 
 pub mod backup_scheduler;
+pub mod copies;
 pub mod game_process;
 pub mod git_sync;
 pub mod recorded_backups;
+pub mod restore;
+pub mod restore_error;
 
 use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -94,7 +97,9 @@ pub trait BackupTarget {
     fn is_directory(&self, path: &Path) -> bool;
 
     /// Copies the files of `source` that are missing from `target`, or whose copy is not up
-    /// to date ([`is_unchanged`]), creating `target` and its folders; hidden folders,
+    /// to date ([`is_unchanged`]), creating `target` and its folders; hidden folders, the
+    /// folder of the set-aside versions at the top of `source`
+    /// ([`is_set_aside_versions_folder`](crate::scan::save_files::is_set_aside_versions_folder)),
     /// symbolic links and the files left out ([`is_left_out`]: `*.bak`, `*.tmp`) are skipped,
     /// nothing is deleted.
     fn copy_new_files(&self, source: &Path, target: &Path) -> CopyReport;

@@ -817,6 +817,28 @@ export interface BufferView {
   unverified: UnverifiedBufferItem[]
 }
 
+/** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
+export interface BackupCopy {
+  /** nom du dossier de la copie, `AAAAMMJJ` (`20261216`) : la clé des autres routes de la copie */
+  day: string
+  /** même jour, au format ISO (`2026-12-16`) */
+  date: string
+  characterCount: number
+}
+
+/** personnage restauré depuis une copie quotidienne (`POST /api/backup/copies/{day}/restore`) */
+export interface RestoreResult {
+  name: string
+  /** "" = actifs */
+  folder: string
+  /** un personnage du même nom était à cette place */
+  replaced: boolean
+  /** dossier où les fichiers remplacés ont été mis de côté (`backup/20261216/Lydia-143012`), null sans remplacement */
+  setAside: string | null
+  /** fichiers restaurés */
+  files: string[]
+}
+
 /** codes d'erreur du backend : ceux de l'application, puis ceux de la couche HTTP */
 export type ApiErrorCode =
   | 'BAD_REQUEST'
@@ -907,6 +929,19 @@ export const api = {
   runBackup: () => request<BackupOverview>('POST', '/api/backup/run'),
   backupRuns: (page = 0, size = 20) =>
     request<RunPage<BackupRun>>('GET', `/api/backup/runs?page=${page}&size=${size}`),
+  /** copies quotidiennes du dossier des copies, la plus récente d'abord */
+  backupCopies: () => request<BackupCopy[]>('GET', '/api/backup/copies'),
+  /** personnages d'une copie ; `folder` / `archived` donnent leur place dans la copie */
+  backupCharacters: (day: string) => request<CharacterInfo[]>('GET', `/api/backup/copies/${enc(day)}/characters`),
+  /** fiche d'un personnage d'une copie, en lecture seule */
+  backupCharacter: (day: string, folder: string, name: string) =>
+    request<CharacterDetail>(
+      'GET',
+      `/api/backup/copies/${enc(day)}/character?folder=${enc(folder)}&name=${enc(name)}`,
+    ),
+  /** restaure un personnage d'une copie à sa place ; celui qu'il remplace est mis de côté dans `backup/` */
+  restoreCharacter: (day: string, folder: string, name: string) =>
+    request<RestoreResult>('POST', `/api/backup/copies/${enc(day)}/restore`, { folder, name }),
 
   folders: () => request<FolderInfo[]>('GET', '/api/folders'),
   createFolder: (name: string) => request<FolderInfo[]>('POST', '/api/folders', { name }),

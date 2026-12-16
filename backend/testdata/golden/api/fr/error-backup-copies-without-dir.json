@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/backup/copies",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Aucun dossier de copie n'est configuré",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

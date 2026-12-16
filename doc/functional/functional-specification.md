@@ -34,7 +34,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 |---|---|
 | Saves folder | folder where D2R reads and writes its saves (`Saved Games/Diablo II Resurrected` by default) |
 | Active character | character whose files are at the root of the saves folder: the game sees it |
-| Archive folder | direct, non-hidden subfolder of the saves folder: the game does not see the characters it contains |
+| Archive folder | direct, non-hidden subfolder of the saves folder: the game does not see the characters it contains; a folder named `backup` (any case) is one only when it holds a `.d2s` file at its top level (`RG-ARC-05`) |
 | Mule | character whose name matches the mule pattern; used for storage |
 | Shared stash | `.d2i` file, common to the characters of a mode (softcore / hardcore), in tabs |
 | Materials tab | tab of the modern stash (*Reign of the Warlock*) made of stacks: runes, gems, materials |
@@ -173,11 +173,11 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **RG-ARC-02** No file is ever overwritten: a name conflict blocks the whole operation.
 - **RG-ARC-03** All checks take place before the first move. If an error occurs during the move, the files already moved go back to their place.
 - **RG-ARC-04** The move is refused if `D2R.exe` is running. The interface then offers to force it.
-- **RG-ARC-05** Folder names are validated to stay compatible with Windows.
+- **RG-ARC-05** Folder names are validated to stay compatible with Windows. The name `backup` (any case) is reserved for the folder of the versions set aside by a restore from a backup: an archive folder cannot be created or renamed so, and a folder `backup` is neither listed nor scanned unless it holds a `.d2s` file at its own top level (then it stays an archive folder of the user).
 
 ### 4.9 Copying the saves (Backups tab)
 
-- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, into `<copies folder>/AAAAMMJJ` (local date of the day).
+- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, as well as the folder of the versions set aside by a restore (`RG-COP-06`), into `<copies folder>/AAAAMMJJ` (local date of the day).
 - **EF-COP-02** Triggers, only if automatic copy is enabled and a folder is chosen:
   - at application startup;
   - during play: when D2R starts, every N minutes (30 by default, 0 = none) and when it closes;
@@ -190,7 +190,8 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **RG-COP-03** Safe writing: copy to a temporary file then rename, and no truncated file. The failure of one file is noted without stopping the others.
 - **RG-COP-04** The copies folder is absolute and never inside the saves folder. This is refused at save time, then checked at each copy. Two copies never overlap.
 - **RG-COP-05** The safety copies (`*.bak`) and the temporary files (`*.tmp`) that the item move leaves in the saves folder are neither copied nor committed to git, whatever the case of their extension. The `.gitignore` of the saves repository is not touched.
-- **EF-GIT-01** Git option, active only with automatic copy: after each copy, even a failed one, if the saves folder is in a git repository, its changes (and only its own) are committed. They are then pushed if the branch tracks a remote branch. A failed push is retried at the next copy.
+- **RG-COP-06** The folder `backup` of the saves folder (any case), where a restore sets the replaced versions aside (`backup/AAAAMMJJ/<Name>-HHMMSS/`), is neither copied nor committed to git (user decision, 2026-12-16): every dated folder is a full copy, the replaced version is already in the backup of its day and in the git history. A folder `backup` holding a `.d2s` file at its own top level is an archive folder of the user (`RG-ARC-05`): it is copied and committed like any archive folder. The `.gitignore` of the saves repository is not touched.
+- **EF-GIT-01** Git option, active only with automatic copy: after each copy, even a failed one, if the saves folder is in a git repository, its changes (and only its own, without the files of `RG-COP-05` nor the folder of `RG-COP-06`) are committed. They are then pushed if the branch tracks a remote branch. A failed push is retried at the next copy.
 - **EF-GIT-02** The tab shows the detected repository (root, branch, remote branch or "commit only"), "not in a git repository" or "git not found". The git checkbox can only be ticked if a repository is found.
 - **EF-GIT-03** Configurable commit message (`{date}`, `{time}`, `{trigger}`, a line of at most 200 characters, live preview, "Default message" button). The default message is in the interface language (served by the backend as `defaultGitMessage`); changing the language, or loading settings saved with the default of another language, replaces it with the default of the current language, a custom message is kept. The Backups tab shows the stored message as it changes (periodic refresh, return to the tab, after a backup) as long as the user has not modified the field; a message being typed is never overwritten. A private SSH key can be given for the push.
 - **RG-GIT-01** Result of a git copy: nothing to commit, commit, pushed, push failed, or error (a missing SSH key is one). An error after "Back up now" is also shown as a notification.
@@ -282,6 +283,18 @@ Moving items between saves, and inside one save: the invariants and the API code
 - **RG-DEP-18** Hidden items (user decisions, 2026-12-13, feature "potion images", extended on 2026-12-14 and 2026-12-15, feature "hidden consumables"): a hidden item (RG-OBJ-01) of the inventory, the personal stash, the cube or the equipment of a character, or of a normal tab of a shared stash, is served for the layouts (selectable, with its card) and moves like any item, by drag and drop or "Move to…", with the usual checks (free cells, game running, item changed…). While the setting hides them, it never goes to a shared stash, not even to another tab of its own: "This item cannot go to a shared stash while the miscellaneous items are hidden from the lists (see the settings): only to the inventory, the personal stash, the cube or the equipment of a character." / "Cet objet ne peut pas aller dans un coffre partagé tant que les objets divers sont masqués des listes (voir les réglages) : seulement dans l'inventaire, le coffre personnel, le cube ou l'équipement d'un personnage." (`HIDDEN_ITEM_TO_SHARED_STASH`, also for each hidden item of a series, whose other items still move), and it does not go into the buffer: "This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner." / "Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire." (`HIDDEN_ITEM_NOT_BUFFERABLE`); a reference put in the buffer while they were listed stays there. With the setting on, these items are listed and move like any item, to a shared stash and into the buffer. A potion is never worn (the equipment and the mercenary refuse it, RG-DEP-06); the items of the belt stay out of reach (RG-DEP-03). In the interface, a hidden item is drawn in the layouts with its image (the pictogram of its category for the few items without a game image), has no row, no pick checkbox and no buffer button; it is picked for "Move to…" by a click on its tile in the Transfer tab; a refusal is shown like any refused move; the cells of a hidden item that is not served are hatched ("Miscellaneous item (not listed)" / "Objet divers (non listé)").
 - **RG-DEP-17** Messages: the server gives the reason only; the interface names the item in front of it ("{name}: {message}" / "{name} : {message}", user decision 2026-12-11). Every message is in the interface language; the names of the items in the item language.
 
+### 4.15 Restore from a backup
+
+- **EF-RST-01** A character of a dated backup (`<copies folder>/AAAAMMJJ`, EF-COP-01), active or archived in it, can be restored into the saves: all its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
+- **EF-RST-02** The **Backups** tab has two sub-tabs: **Settings** (shown first and opened by default: the copy and git settings, the next copy, the history of the copies, git) and **Restore**. Restore lists the dated backups, newest first, with their number of characters; a backup shows its characters as cards, grouped by folder (active, then archive folders); a character opens its sheet **read-only** (every tab, the items and their detail; no move, no buffer, owners without links) under a banner naming the backup, with a **Restore** button that asks for a confirmation (the current character set aside, not deleted) and then shows where the character was restored and where the current one was set aside, or the reason of a refusal. What is typed and not saved in Settings is kept while switching sub-tabs.
+- **RG-RST-01** The restore is refused while `D2R.exe` is running, and cannot be forced (`GAME_RUNNING`).
+- **RG-RST-02** Where the restored character goes, "in its place": if a character of that name exists in the saves (active, or in an archive folder), into the folder where it is; otherwise into the folder it had in the backup (active, or its archive folder, created if missing).
+- **RG-RST-03** Several characters of that name in the saves (active and archived, or in two archive folders): the restore is refused, the message naming their folders ("Several characters are named {name} ({folders}): keep only one before restoring." / "Plusieurs personnages s'appellent {name} ({folders}) : n'en gardez qu'un avant de restaurer.", `FILE_EXISTS`).
+- **RG-RST-04** The current character is never overwritten: its files are moved into `<saves folder>/backup/AAAAMMJJ/<Name>-HHMMSS/` (local date and time of the restore), from where the user can put it back by hand. If that folder already exists, the restore is refused (`FILE_EXISTS`). This folder `backup` is not an archive folder (RG-ARC-05).
+- **RG-RST-05** An archive folder of the user named `backup` (any case) that holds `.d2s` files at its top level blocks the restore, with a message asking to rename it (`BAD_REQUEST`).
+- **RG-RST-06** Nothing is overwritten: a file of the character's name left in the target folder once the current character is set aside (a file without its save, for instance) refuses the restore (`FILE_EXISTS`). The files are copied with their original date, through a temporary file then a rename (RG-COP-03); the backup itself is never modified (RG-COP-02).
+- **RG-RST-07** All or nothing: every check takes place before the first write; if a write fails, the files already copied are removed, the current character is moved back and the folders created are removed ("Restore interrupted ({reason}), files put back" / "Restauration interrompue ({reason}), fichiers remis en place", `IO_ERROR`). An unknown day of backup, or a character absent from the place asked in the backup, is not found (`NOT_FOUND`); an invalid folder name is refused (`BAD_REQUEST`).
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
@@ -289,7 +302,7 @@ Moving items between saves, and inside one save: the invariants and the API code
 | Characters | folder menu, cards, character or stash sheet | 4.2, 4.3, 4.4, 4.8 |
 | Items | search, facets, grouped results, preview, full export | 4.5, 4.6, 4.13 |
 | Transfer *(item move)* | two owner panels with their layouts, drag and drop, move buffer, pick bar and "Move to…", item card column | 4.14 |
-| Backups | copy and git settings, copy history | 4.9 |
+| Backups | Settings sub-tab (copy and git settings, copy history); Restore sub-tab (dated backups, their characters, read-only sheet, restore) | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
 | ⚙ Settings (dialogue) | folder, languages, mule pattern, miscellaneous items | 4.10, 4.11 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
@@ -333,3 +346,4 @@ Each function of the interface goes through a REST route (details: [api.md](../t
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) |
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` |
+| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore` |

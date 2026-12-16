@@ -11,7 +11,7 @@ use d2r_http::contract::Contract;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 
-use super::{Failure, Replay, golden_request, normalise, replay, uri};
+use super::{Failure, Replay, golden_request, normalise, replay, request_body, uri};
 
 /// A small contract: `/api/value` answers a JSON object, whose `scannedAt` is an integer.
 const YAML: &str = r#"
@@ -54,6 +54,7 @@ components:
 "#;
 
 const SAVES_DIR: &str = r"C:\Users\player\saves";
+const BACKUP_DIR: &str = r"C:\Users\player\copies";
 const VERSION: &str = "0.17.0";
 
 /// A router that answers every request with `status`, `content_type` and `body`.
@@ -117,6 +118,7 @@ async fn run_with(
         golden_dir: goldens.path(),
         requests,
         saves_dir: SAVES_DIR,
+        backup_dir: Some(BACKUP_DIR),
         version: VERSION,
         contract: &contract,
         update,
@@ -310,6 +312,35 @@ async fn a_body_is_sent_as_json_the_saves_folder_in_place_of_its_marker() {
 }
 
 #[tokio::test]
+async fn a_body_is_sent_with_the_backup_folder_in_place_of_its_marker() {
+    let request = send("PUT", "/api/value", r#"{"dir":"<BACKUP_DIR>"}"#);
+    let expected = json!({
+        "method": "PUT",
+        "contentType": "application/json",
+        "body": r#"{"dir":"C:\\Users\\player\\copies"}"#
+    });
+    let goldens = Goldens::new(&[("value", &golden(request, 200, expected))]);
+    assert_eq!(run(echoing_body(), &goldens, &["value"]).await, []);
+}
+
+#[test]
+fn the_folder_markers_of_a_body_are_replaced_by_the_folders_as_json_text() {
+    let request = golden_request(
+        &json!({ "request": send("PUT", "/api/value", r#"{"a":"<BACKUP_DIR>\\x","b":"<SAVES_DIR>"}"#) })
+            .to_string(),
+    )
+    .unwrap();
+    assert_eq!(
+        request_body(&request, r"C:\saves", r"C:\saves-copies"),
+        Some(r#"{"a":"C:\\saves-copies\\x","b":"C:\\saves"}"#.to_owned())
+    );
+    assert_eq!(
+        request_body(&request, r"C:\saves", ""),
+        Some(r#"{"a":"\\x","b":"C:\\saves"}"#.to_owned())
+    );
+}
+
+#[tokio::test]
 async fn without_body_nothing_is_sent() {
     let request = json!({ "method": "DELETE", "path": "/api/value", "params": {}, "body": null });
     let expected = json!({ "method": "DELETE", "contentType": null, "body": "" });
@@ -349,6 +380,16 @@ async fn the_values_of_the_time_and_the_machine_are_normalised_at_any_depth() {
         "build": "2-0.17.0",
         "other": r"C:\Users\player"
     });
+    let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, expected))]);
+    let router = serving(200, Some("application/json"), served);
+    assert_eq!(run(router, &goldens, &["value"]).await, []);
+}
+
+#[tokio::test]
+async fn the_backup_folder_of_the_application_is_normalised() {
+    let served =
+        r#"{"dir":"C:\\Users\\player\\copies","day":"C:\\Users\\player\\copies\\20260101"}"#;
+    let expected = json!({ "dir": "<BACKUP_DIR>", "day": r"<BACKUP_DIR>\20260101" });
     let goldens = Goldens::new(&[("value", &golden(get("/api/value"), 200, expected))]);
     let router = serving(200, Some("application/json"), served);
     assert_eq!(run(router, &goldens, &["value"]).await, []);
@@ -624,7 +665,7 @@ fn a_normalised_value_keeps_its_version_and_build_unless_they_are_those_given() 
         "other": { "build": "1-0.16.0", "version": "0.16.0" }
     });
     assert_eq!(
-        normalise(served.clone(), r"C:\saves", None),
+        normalise(served.clone(), r"C:\saves", None, None),
         json!({
             "durationMs": "<DURATION>",
             "dir": r"<SAVES_DIR>\Archive",
@@ -634,8 +675,27 @@ fn a_normalised_value_keeps_its_version_and_build_unless_they_are_those_given() 
         })
     );
     assert_eq!(
-        normalise(served, r"C:\saves", Some("0.16.0"))["other"],
+        normalise(served, r"C:\saves", None, Some("0.16.0"))["other"],
         json!({ "build": "1-dev", "version": "dev" })
+    );
+}
+
+#[test]
+fn the_backup_folder_is_replaced_by_its_marker_before_the_saves_folder() {
+    let served = json!({
+        "dir": r"C:\saves-copies",
+        "runs": [{ "targetDir": r"C:\saves-copies\20260101", "source": r"C:\saves" }]
+    });
+    assert_eq!(
+        normalise(served.clone(), r"C:\saves", Some(r"C:\saves-copies"), None),
+        json!({
+            "dir": "<BACKUP_DIR>",
+            "runs": [{ "targetDir": r"<BACKUP_DIR>\20260101", "source": "<SAVES_DIR>" }]
+        })
+    );
+    assert_eq!(
+        normalise(served, r"C:\saves", None, None)["dir"],
+        json!(r"<SAVES_DIR>-copies")
     );
 }
 
@@ -653,7 +713,7 @@ fn a_date_is_normalised_only_in_its_format_with_milliseconds_in_utc() {
     for date in dates {
         let served = json!({ "timestamp": date, "startedAt": date });
         assert_eq!(
-            normalise(served.clone(), "C:\\saves", None),
+            normalise(served.clone(), "C:\\saves", None, None),
             served,
             "{date}"
         );
@@ -662,13 +722,50 @@ fn a_date_is_normalised_only_in_its_format_with_milliseconds_in_utc() {
         normalise(
             json!({ "timestamp": null, "startedAt": 0 }),
             "C:\\saves",
+            None,
             None
         ),
         json!({ "timestamp": null, "startedAt": 0 })
     );
     let served = json!({ "timestamp": "2026-12-31T23:59:59.999Z" });
     assert_eq!(
-        normalise(served, "C:\\saves", None),
+        normalise(served, "C:\\saves", None, None),
         json!({ "timestamp": "<TIMESTAMP>" })
+    );
+}
+
+#[test]
+fn the_day_and_time_of_a_set_aside_folder_are_normalised_only_in_its_format() {
+    let set_aside = |path: &str| {
+        normalise(
+            json!({ "setAside": path, "folder": path }),
+            "C:\\saves",
+            None,
+            None,
+        )
+    };
+    assert_eq!(
+        set_aside("backup/20261216/Eikar-143012"),
+        json!({ "setAside": "backup/<DAY>/Eikar-<TIME>", "folder": "backup/20261216/Eikar-143012" })
+    );
+    assert_eq!(
+        set_aside("backup/20261216/Mule-One-090000")["setAside"],
+        "backup/<DAY>/Mule-One-<TIME>"
+    );
+    let kept = [
+        "backup/2026121/Eikar-143012",
+        "backup/2026121x/Eikar-143012",
+        "backup/20261216/Eikar-14301",
+        "backup/20261216/Eikar-14301x",
+        "backup/20261216/Eikar143012",
+        "copies/20261216/Eikar-143012",
+        "backup/20261216",
+    ];
+    for path in kept {
+        assert_eq!(set_aside(path)["setAside"], path, "{path}");
+    }
+    assert_eq!(
+        normalise(json!({ "setAside": null }), "C:\\saves", None, None),
+        json!({ "setAside": null })
     );
 }

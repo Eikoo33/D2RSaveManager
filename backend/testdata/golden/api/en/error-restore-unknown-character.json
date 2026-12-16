@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/backup/copies/20260101/restore",
+    "params": {},
+    "body": "{\"folder\":\"\",\"name\":\"Nope\"}"
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "No save of Nope at this place of the backup of the day 20260101",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

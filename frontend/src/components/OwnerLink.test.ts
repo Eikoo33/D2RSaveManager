@@ -39,4 +39,16 @@ describe('lien vers le propriétaire', () => {
     expect(row.vm.events).toBe(0)
     expect(store.navigate).toEqual({ kind: 'character', id: 'a', itemId: undefined })
   })
+
+  it('en simple texte (fiche en lecture seule), montre le nom et le détail sans rien ouvrir', async () => {
+    const owner = mount(OwnerLink, {
+      props: { ownerType: 'character', ownerId: 'a', name: 'Azula', itemId: 'i7', detail: 'Inventory', plain: true },
+    })
+    expect(owner.text()).toBe('Azula · Inventory')
+    expect(owner.classes()).not.toContain('owner-link')
+    for (const name of ['role', 'tabindex', 'title']) expect(owner.attributes(name), name).toBeUndefined()
+    await owner.trigger('click')
+    await owner.trigger('keydown', { key: 'Enter' })
+    expect(store.navigate).toBeNull()
+  })
 })

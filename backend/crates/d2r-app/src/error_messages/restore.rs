@@ -1,0 +1,240 @@
+//! Messages of the refusals of the reading of the backups and of the restore of a character,
+//! each with its code.
+
+use d2r_core::language::Language;
+use d2r_core::translations::{text, text_with};
+
+use super::{
+    ErrorCode, ErrorReport, ToErrorReport, bad_request, error, folder_name_message, io_error,
+    not_found, owned, store_message,
+};
+use crate::backup::restore_error::RestoreError;
+
+impl ToErrorReport for RestoreError {
+    fn to_error_report(&self, language: Language) -> ErrorReport {
+        let with =
+            |key, values: &[(&str, &dyn std::fmt::Display)]| text_with(language, key, values);
+        match self {
+            RestoreError::GameRunning => error(
+                ErrorCode::GameRunning,
+                owned(language, "error.restore.gameRunning"),
+            ),
+            RestoreError::SavesDirNotFound { dir } => {
+                not_found(with("error.savesDirNotFound", &[("dir", &dir.display())]))
+            }
+            RestoreError::NoBackupFolder => {
+                bad_request(owned(language, "error.backup.noBackupFolder"))
+            }
+            RestoreError::BackupNotFound { day } => {
+                not_found(with("error.restore.backupNotFound", &[("day", day)]))
+            }
+            RestoreError::FolderName(name) => bad_request(folder_name_message(name, language)),
+            RestoreError::CharacterNotFound { name, day } => not_found(with(
+                "error.restore.characterNotFound",
+                &[("name", name), ("day", day)],
+            )),
+            RestoreError::SetAsideFolderInUse { name } => {
+                bad_request(with("error.restore.setAsideFolderInUse", &[("name", name)]))
+            }
+            RestoreError::SeveralCharacters { name, folders } => {
+                let folders = folders
+                    .iter()
+                    .map(|folder| match folder.as_str() {
+                        "" => text(language, "folder.activeCharacters"),
+                        folder => folder,
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                error(
+                    ErrorCode::FileExists,
+                    with(
+                        "error.restore.severalCharacters",
+                        &[("name", name), ("folders", &folders)],
+                    ),
+                )
+            }
+            RestoreError::SetAsideExists { path } => error(
+                ErrorCode::FileExists,
+                with("error.restore.setAsideExists", &[("path", path)]),
+            ),
+            RestoreError::FileExists { file, name } => error(
+                ErrorCode::FileExists,
+                with(
+                    "error.restore.fileExists",
+                    &[("file", file), ("name", name)],
+                ),
+            ),
+            RestoreError::Interrupted(failure) => io_error(with(
+                "error.restore.interrupted",
+                &[("reason", &store_message(failure))],
+            )),
+            RestoreError::Store(failure) => io_error(store_message(failure)),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use d2r_core::language::Language::{En, Fr};
+    use d2r_core::save_files::FolderNameError;
+
+    use super::super::{ErrorCode, ErrorReport, ToErrorReport};
+    use crate::backup::restore_error::RestoreError;
+    use crate::save_store::SaveStoreError;
+
+    /// The error in English and in French.
+    fn both(error: &RestoreError) -> [ErrorReport; 2] {
+        [En, Fr].map(|language| error.to_error_report(language))
+    }
+
+    /// `code` with the English then the French message.
+    fn expected(code: ErrorCode, english: &str, french: &str) -> [ErrorReport; 2] {
+        [english, french].map(|message| ErrorReport {
+            code,
+            message: message.to_owned(),
+        })
+    }
+
+    fn named(name: &str) -> String {
+        name.to_owned()
+    }
+
+    #[test]
+    fn a_running_game_refuses_with_its_own_code() {
+        assert_eq!(
+            both(&RestoreError::GameRunning),
+            expected(
+                ErrorCode::GameRunning,
+                "Diablo II: Resurrected is running. Quit the game before restoring a character \
+                 (otherwise it may overwrite the files).",
+                "Diablo II: Resurrected est lancé. Quittez le jeu avant de restaurer un \
+                 personnage (sinon il risque de réécrire les fichiers).",
+            )
+        );
+    }
+
+    #[test]
+    fn what_the_request_names_and_does_not_exist_is_not_found() {
+        let errors = [
+            (
+                RestoreError::SavesDirNotFound {
+                    dir: PathBuf::from(r"C:\saves"),
+                },
+                r"Saves folder not found: C:\saves",
+                r"Dossier des sauvegardes introuvable : C:\saves",
+            ),
+            (
+                RestoreError::BackupNotFound {
+                    day: named("20261316"),
+                },
+                "No backup of the day 20261316",
+                "Aucune copie du jour 20261316",
+            ),
+            (
+                RestoreError::CharacterNotFound {
+                    name: named("Lydia"),
+                    day: named("20261216"),
+                },
+                "No save of Lydia at this place of the backup of the day 20261216",
+                "Aucune sauvegarde de Lydia à cet endroit de la copie du jour 20261216",
+            ),
+        ];
+        for (error, english, french) in errors {
+            assert_eq!(both(&error), expected(ErrorCode::NotFound, english, french));
+        }
+    }
+
+    #[test]
+    fn a_request_that_cannot_be_served_as_asked_is_a_bad_request() {
+        let errors = [
+            (
+                RestoreError::NoBackupFolder,
+                "No backup folder configured",
+                "Aucun dossier de copie n'est configuré",
+            ),
+            (
+                RestoreError::FolderName(FolderNameError::Empty),
+                "Empty folder name",
+                "Nom de dossier vide",
+            ),
+            (
+                RestoreError::SetAsideFolderInUse {
+                    name: named("Backup"),
+                },
+                "The archive folder “Backup” holds characters, but its name is reserved for \
+                 the restore safety copies: rename it before restoring.",
+                "Le dossier d'archive « Backup » contient des personnages, mais son nom est \
+                 réservé aux copies de sécurité des restaurations : renommez-le avant de \
+                 restaurer.",
+            ),
+        ];
+        for (error, english, french) in errors {
+            assert_eq!(
+                both(&error),
+                expected(ErrorCode::BadRequest, english, french)
+            );
+        }
+    }
+
+    #[test]
+    fn what_the_restore_would_overwrite_or_mix_up_is_an_existing_file() {
+        let errors = [
+            (
+                RestoreError::SeveralCharacters {
+                    name: named("Lydia"),
+                    folders: vec![named(""), named("Mules"), named("Old")],
+                },
+                "Several characters are named Lydia (Active characters, Mules, Old): keep only \
+                 one before restoring.",
+                "Plusieurs personnages s'appellent Lydia (Personnages actifs, Mules, Old) : \
+                 n'en gardez qu'un avant de restaurer.",
+            ),
+            (
+                RestoreError::SetAsideExists {
+                    path: named("backup/20261216/Lydia-143012"),
+                },
+                "The safety copy folder backup/20261216/Lydia-143012 already exists: restore \
+                 cancelled.",
+                "Le dossier de copie de sécurité backup/20261216/Lydia-143012 existe déjà : \
+                 restauration annulée.",
+            ),
+            (
+                RestoreError::FileExists {
+                    file: named("Lydia.key"),
+                    name: named("Lydia"),
+                },
+                "The target folder already contains Lydia.key: restore of Lydia cancelled.",
+                "Le dossier cible contient déjà Lydia.key : restauration de Lydia annulée.",
+            ),
+        ];
+        for (error, english, french) in errors {
+            assert_eq!(
+                both(&error),
+                expected(ErrorCode::FileExists, english, french)
+            );
+        }
+    }
+
+    #[test]
+    fn a_failed_write_is_an_input_output_error_with_its_path_and_reason() {
+        let failure = SaveStoreError::Unwritable {
+            path: PathBuf::from(r"C:\saves\Lydia.key"),
+            reason: "disk full".to_owned(),
+        };
+        assert_eq!(
+            both(&RestoreError::Interrupted(failure.clone())),
+            expected(
+                ErrorCode::IoError,
+                r"Restore interrupted (C:\saves\Lydia.key: disk full), files put back",
+                r"Restauration interrompue (C:\saves\Lydia.key: disk full), fichiers remis en place",
+            )
+        );
+        let message = r"C:\saves\Lydia.key: disk full";
+        assert_eq!(
+            both(&RestoreError::Store(failure)),
+            expected(ErrorCode::IoError, message, message)
+        );
+    }
+}

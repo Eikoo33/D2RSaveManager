@@ -33,6 +33,9 @@ const JSON: &str = "application/json";
 /// Marker of the saves folder in the golden files.
 const SAVES_DIR: &str = "<SAVES_DIR>";
 
+/// Marker of the backup folder (the copies folder) in the golden files.
+const BACKUP_DIR: &str = "<BACKUP_DIR>";
+
 /// Fields whose value depends on the time or the machine, and their marker in the golden files.
 const MARKERS: [(&str, &str); 6] = [
     ("scannedAt", "<TIMESTAMP>"),
@@ -61,6 +64,20 @@ fn is_api_date(text: &str) -> bool {
         })
 }
 
+/// Field of the folder a restore set the replaced character aside in, relative to the saves
+/// folder: `backup/<YYYYMMDD>/<name>-<HHMMSS>`, day and time of the restore.
+const SET_ASIDE: &str = "setAside";
+
+/// `text`, a set-aside folder (`backup/20261216/Eikar-143012`), its day and time replaced by
+/// `<DAY>` and `<TIME>`; none if it does not have this format.
+fn set_aside_marked(text: &str) -> Option<String> {
+    let (day, rest) = text.strip_prefix("backup/")?.split_once('/')?;
+    let (name, time) = rest.rsplit_once('-')?;
+    let digits =
+        |text: &str, count| text.len() == count && text.bytes().all(|b| b.is_ascii_digit());
+    (digits(day, 8) && digits(time, 6)).then(|| format!("backup/<DAY>/{name}-<TIME>"))
+}
+
 /// `version` of the application in the golden files, as recorded by a development build.
 const RECORDED_VERSION: &str = "dev";
 
@@ -75,6 +92,8 @@ pub struct Replay<'a> {
     pub requests: &'a [&'a str],
     /// Saves folder of the application, as it serves it.
     pub saves_dir: &'a str,
+    /// Backup folder (copies folder) of the application, as it serves it, if any.
+    pub backup_dir: Option<&'a str>,
     /// Version of the application (`1.2.0`), recorded `dev`; the `build` of its scans
     /// (`1-<version>`) is recorded `1-dev`.
     pub version: &'a str,
@@ -188,7 +207,12 @@ async fn exchange(router: Router, name: String, replay: &Replay<'_>) -> Vec<Fail
     let actual = envelope(
         &request,
         &served,
-        normalise(body, replay.saves_dir, Some(replay.version)),
+        normalise(
+            body,
+            replay.saves_dir,
+            replay.backup_dir,
+            Some(replay.version),
+        ),
     );
     let actual = serde_json::to_string_pretty(&actual).expect("a JSON value") + "\n";
     let mut failures: Vec<Failure> = if replay.update {
@@ -266,7 +290,11 @@ async fn send(router: Router, request: &GoldenRequest, replay: &Replay<'_>) -> S
     let sent = Request::builder()
         .method(request.method.as_str())
         .uri(uri(request));
-    let sent = match request_body(request, replay.saves_dir) {
+    let sent = match request_body(
+        request,
+        replay.saves_dir,
+        replay.backup_dir.unwrap_or_default(),
+    ) {
         Some(body) => sent.header(CONTENT_TYPE, JSON).body(Body::from(body)),
         None => sent.body(Body::empty()),
     }
@@ -300,58 +328,91 @@ fn envelope(request: &Value, served: &Served, body: Value) -> Value {
 /// `value` made independent of the time and the machine: the value of a
 /// field of [`MARKERS`] replaced by its marker (a date of [`DATES`] only in the format of the
 /// API, `2026-01-01T10:15:30.120Z`: another value is kept, so that it differs from the golden
-/// file), `saves_dir` by its marker in the strings and, if the `version` of the application is
-/// given, a `version` field equal to it and a `build` field of this version (`1-<version>`) by
-/// the recorded ones.
-pub fn normalise(value: Value, saves_dir: &str, version: Option<&str>) -> Value {
-    let build = version.map(|version| format!("1-{version}"));
-    normalise_member(None, value, saves_dir, version, build.as_deref())
-}
-
-/// [`normalise`] of `value`, held by the field `key` (`None` at the top or in an array).
-fn normalise_member(
-    key: Option<&str>,
+/// file), the backup folder `backup_dir`, if given, then `saves_dir` by their markers in the
+/// strings (the backup folder first, so that one named after the saves folder,
+/// `<saves>-copies`, is still recognised) and, if the `version` of the application is given, a
+/// `version` field equal to it and a `build` field of this version (`1-<version>`) by the
+/// recorded ones; the day and time of a `setAside` folder (`backup/20261216/Eikar-143012`) by
+/// `<DAY>` and `<TIME>`.
+pub fn normalise(
     value: Value,
     saves_dir: &str,
+    backup_dir: Option<&str>,
     version: Option<&str>,
-    build: Option<&str>,
 ) -> Value {
-    if let Some((field, marker)) = MARKERS.iter().find(|(field, _)| Some(*field) == key) {
-        // a date out of the format of the API is left as served, so that it differs
-        let unformatted = DATES.contains(field) && !value.as_str().is_some_and(is_api_date);
-        if !unformatted {
-            return Value::from(*marker);
+    let build = version.map(|version| format!("1-{version}"));
+    let environment = Environment {
+        saves_dir,
+        backup_dir,
+        version,
+        build: build.as_deref(),
+    };
+    environment.normalise(None, value)
+}
+
+/// What [`normalise`] replaces besides the fields of [`MARKERS`].
+struct Environment<'a> {
+    saves_dir: &'a str,
+    backup_dir: Option<&'a str>,
+    version: Option<&'a str>,
+    build: Option<&'a str>,
+}
+
+impl Environment<'_> {
+    /// [`normalise`] of `value`, held by the field `key` (`None` at the top or in an array).
+    fn normalise(&self, key: Option<&str>, value: Value) -> Value {
+        if let Some((field, marker)) = MARKERS.iter().find(|(field, _)| Some(*field) == key) {
+            // a date out of the format of the API is left as served, so that it differs
+            let unformatted = DATES.contains(field) && !value.as_str().is_some_and(is_api_date);
+            if !unformatted {
+                return Value::from(*marker);
+            }
+        }
+        match value {
+            Value::String(text)
+                if key == Some("version") && Some(text.as_str()) == self.version =>
+            {
+                Value::from(RECORDED_VERSION)
+            }
+            Value::String(text) if key == Some("build") && Some(text.as_str()) == self.build => {
+                Value::from(RECORDED_BUILD)
+            }
+            Value::String(text) if key == Some(SET_ASIDE) => {
+                Value::from(set_aside_marked(&text).unwrap_or(text))
+            }
+            Value::String(text) => Value::from(self.folders(text)),
+            Value::Array(elements) => elements
+                .into_iter()
+                .map(|element| self.normalise(None, element))
+                .collect(),
+            Value::Object(members) => members
+                .into_iter()
+                .map(|(name, member)| {
+                    let member = self.normalise(Some(&name), member);
+                    (name, member)
+                })
+                .collect(),
+            other => other,
         }
     }
-    match value {
-        Value::String(text) if key == Some("version") && Some(text.as_str()) == version => {
-            Value::from(RECORDED_VERSION)
-        }
-        Value::String(text) if key == Some("build") && Some(text.as_str()) == build => {
-            Value::from(RECORDED_BUILD)
-        }
-        Value::String(text) => Value::from(text.replace(saves_dir, SAVES_DIR)),
-        Value::Array(elements) => elements
-            .into_iter()
-            .map(|element| normalise_member(None, element, saves_dir, version, build))
-            .collect(),
-        Value::Object(members) => members
-            .into_iter()
-            .map(|(name, member)| {
-                let member = normalise_member(Some(&name), member, saves_dir, version, build);
-                (name, member)
-            })
-            .collect(),
-        other => other,
+
+    /// `text`, the backup folder then the saves folder replaced by their markers.
+    fn folders(&self, text: String) -> String {
+        let text = match self.backup_dir {
+            Some(backup_dir) => text.replace(backup_dir, BACKUP_DIR),
+            None => text,
+        };
+        text.replace(self.saves_dir, SAVES_DIR)
     }
 }
 
-/// The JSON body to send for `request`, if any, its saves folder marker replaced by `saves_dir`.
-pub fn request_body(request: &GoldenRequest, saves_dir: &str) -> Option<String> {
-    request
-        .body
-        .as_ref()
-        .map(|body| body.replace(SAVES_DIR, &json_text(saves_dir)))
+/// The JSON body to send for `request`, if any, its saves folder marker replaced by `saves_dir`
+/// and its backup folder marker by `backup_dir` (empty if the application has none).
+pub fn request_body(request: &GoldenRequest, saves_dir: &str, backup_dir: &str) -> Option<String> {
+    request.body.as_ref().map(|body| {
+        body.replace(SAVES_DIR, &json_text(saves_dir))
+            .replace(BACKUP_DIR, &json_text(backup_dir))
+    })
 }
 
 /// `text` as written inside a JSON string, without the quotes.

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/backup/copies/20260101/restore",
+    "params": {},
+    "body": "{\"name\":\"Lydia\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "FILE_EXISTS",
+      "message": "Plusieurs personnages s'appellent Lydia (Personnages actifs, Archive) : n'en gardez qu'un avant de restaurer.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}
