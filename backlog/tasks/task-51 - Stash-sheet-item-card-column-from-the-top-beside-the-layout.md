@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-17T13:55:18Z'
-updated_date: '2026-12-17T16:26:00Z'
+updated_date: '2026-12-17T16:28:40Z'
 labels:
   - frontend
 milestone: m-4
@@ -22,10 +22,10 @@ User report (2026-12-17, screenshot of the shared stash sheet SC, 'Tous les ongl
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On the shared stash sheet, the item card column starts just under the tab and filter bar, level with the top of the Disposition block
-- [ ] #2 The card column runs the whole height of the sheet beside the layout and the item rows, and the card stays visible while scrolling (sticky, as today)
-- [ ] #3 The layout grids and the item rows take the remaining width to the left of the column; nothing overlaps at common window widths
-- [ ] #4 Narrow windows keep a usable layout (the column goes below or the sheet stacks, as today)
+- [x] #1 On the shared stash sheet, the item card column starts just under the tab and filter bar, level with the top of the Disposition block
+- [x] #2 The card column runs the whole height of the sheet beside the layout and the item rows, and the card stays visible while scrolling (sticky, as today)
+- [x] #3 The layout grids and the item rows take the remaining width to the left of the column; nothing overlaps at common window widths
+- [x] #4 Narrow windows keep a usable layout (the column goes below or the sheet stacks, as today)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -48,7 +48,7 @@ User report (2026-12-17, screenshot of the shared stash sheet SC, 'Tous les ongl
 | 1 | D1 | orchestrator | on-screen check: overlap found at a 1440 px window (drawer ~500 px, left column 74 px, grids under the card); nothing committed | — | — | done (defect) |
 | 2 | F2 | frontend-developer | adaptive: container query `stash-sheet` on `.detail`, from 766 px of sheet width (2 × 190 + 12 + 14 + 360) the card column from the top, below it the layout full width above the list and the card (pre-F1); same rule for one tab | f79efc9 / 8a6b07d | 1448 tests, 100%, build OK | done |
 | 2 | D1b | orchestrator | on-screen check at 1440, 1731 / 1732 (switch between 765 and 766 px), 1920, 2560, one tab, Runes / Gems / Materials: no overlap, sticky card; stash-sheet.png (1440, narrow layout) unchanged, guide unchanged | — | — | done |
-| 3 | V1 | runners | final check of the branch (front; backend unchanged) | 31d2456 (testing.md) | — | in progress |
+| 3 | V1 | runners | final check of the branch (front; backend unchanged) | 33a8b5c | front 82 files, 1448 tests, 100%, build OK | done |
 | 4 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
