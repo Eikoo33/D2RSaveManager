@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T23:05:58Z'
-updated_date: '2026-12-17T08:56:28Z'
+updated_date: '2026-12-17T09:17:30Z'
 labels:
   - backend
   - frontend
@@ -58,12 +58,12 @@ User decision (2026-12-17, while doing TASK-49): there can only be one copy of a
 
 | Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
 |---|---|---|---|---|---|---|
-| 1 | R1 | rust-developer | `CharacterInfo.homonymFolders`: the other folders (`""` for the active characters) holding a save of the same name, regardless of case, computed over every character of the scan; `[]` for the characters of a backup; golden files, `openapi.yaml` | — | — | to do |
-| 1 | R2 | rust-developer | archive messages naming the folder: a save of the name in the target folder → "{name} is already in {folder}: move cancelled."; an active homonym → the same with the active characters; a stray file keeps `fileExists`, naming the folder; tests proving that no move nor restore adds a copy | — | — | to do |
-| 1 | F1 | frontend-developer | `api.ts` `homonymFolders`; orange badge "⧉ {n} copies" on `CharacterCard` (colour `--duplicate`), tooltip naming the other folders; same badge in the header of the sheet; i18n en / fr | — | — | to do |
-| 2 | D1 | orchestrator | documentation: functional-specification (RG-ARC, EF of the characters view), business-rules if needed, data-model, api, openapi.yaml, frontend, ui-design, testing | — | — | to do |
-| 2 | D2 | orchestrator | user guide (badge, messages), screenshots if a screen changes, PDF | — | — | to do |
-| 2 | V1 | runners | final check of the branch | — | — | to do |
+| 1 | R1 | rust-developer | `CharacterInfo.homonymFolders`: the other folders (`""` for the active characters, first, then the archive folders in the order of the scan) holding a save of the same name, regardless of case; `scan/homonyms.rs` `mark_homonyms`, called by `SaveLibrary::refresh_locked` after `scan_saves`; `[]` for the characters of a backup; 32 golden files (Lydia, active and in `Archive`, of the golden saves: `["Archive"]` / `[""]`), `openapi.yaml` | b784bcb / 54779ef | GATES OK, 2316 tests | done |
+| 1 | R2 | rust-developer | `ArchiveError::AlreadyInFolder { name, folder }` replaces `ActiveHomonym`, `FileExists` carries the folder; `check_target` lists the target folder and compares regardless of case; texts `error.archive.alreadyInFolder`, `alreadyActive`, `fileExists`, `fileExistsActive`; code unchanged (`FILE_EXISTS`, 409); test of every move between three folders, twice: the number of saves of a name never changes | d150d8b / fb1838a | GATES OK, 2315 tests | done |
+| 1 | F1 | frontend-developer | `api.ts` `homonymFolders`; `HomonymBadge` (orange ⧉ "{n} copies", tooltip "Also in: {folders}", keys `badge.homonymCopies`, `badge.homonymFolders`) on `CharacterCard` (after the partial badge) and in the header of `CharacterDetail` | 3688e1e / d7f7dc6 | 1284 tests, 100%, build OK | done |
+| 2 | D1 | orchestrator | documentation: functional-specification (RG-ARC-02 messages, RG-ARC-06, EF-PERS-01), data-model, api, architecture, frontend, ui-design; testing after V1 | — | — | done |
+| 2 | D2 | orchestrator | user guide (badge, refusal of a move, troubleshooting entry), PDF regenerated; screenshots unchanged (no homonym in the saves of the screenshots) | — | — | done |
+| 2 | V1 | runners | final check of the branch | — | GATES OK, 2320 Rust tests, openapi.yaml copies identical; 1284 front tests, 100%, build OK | done |
 | 3 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -80,4 +80,14 @@ User decision (2026-12-17, while doing TASK-49): there can only be one copy of a
 | 2026-12-17 | The refusal messages of the archive name the folder where the character is | user |
 | 2026-12-17 | Signal: an orange badge "⧉ n copies" on the card of each copy, tooltip naming the other folders | user |
 | 2026-12-17 | The other folders are computed by the backend (`CharacterInfo.homonymFolders`), the front end only shows them | orchestrator |
+| 2026-12-17 | A save of the name in an archive target folder is refused with the message naming the folder (before: the file name), checked before another file of the character | developer, in the frame of the user decision |
+| 2026-12-17 | The golden file `error-move-file-exists` keeps its name and now shows the case "already in the active characters" | developer, accepted by the orchestrator |
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `groma scan` / `groma lint` after the merge of R2 | `.groma/` unchanged; 27 possible duplicates, the same as before the branch |
+| Restore, case-insensitive | already proven by `the_backup_takes_the_place_of_the_current_character_wherever_it_is` and `a_character_in_several_folders_of_the_saves_is_not_restored` |
+| Restore, stray file of another case in the target folder | not detected by the fake disk (`exists` is case-sensitive there); Windows detects it, and no save copy is added |
 <!-- SECTION:NOTES:END -->
