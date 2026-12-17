@@ -7,6 +7,7 @@ import { showBuffer } from '../moveBuffer'
 import { ownerLabel } from '../ownerLabel'
 import { qualityClass, store, toast } from '../store'
 import DuplicateMark from './DuplicateMark.vue'
+import ItemSearchPicker from './ItemSearchPicker.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
@@ -109,6 +110,22 @@ async function remove(l: FavouriteList) {
 
 function removeEntry(l: FavouriteList, e: FavouriteItem) {
   void run(entryRefusal, () => api.removeFavourite(l.name, e.id))
+}
+
+/** ajoute l'objet choisi dans la recherche à la liste choisie */
+function addEntry(l: FavouriteList, r: ItemRecord) {
+  void run(entryRefusal, () => api.addFavourite(l.name, r.id))
+}
+
+/**
+ * raison de refuser un objet de la recherche : compact (sans identifiant du jeu), ou déjà dans la liste choisie (un
+ * de ses objets a un exemplaire de cet id). Les objets cachés ne sont jamais dans les résultats (la recherche ne
+ * liste que les objets listés) : aucune règle ne les concerne.
+ */
+function exclusion(l: FavouriteList, r: ItemRecord): string | null {
+  if (r.compact) return t('itemPicker.compact')
+  if (l.entries.some((e) => e.copies.some((c) => c.id === r.id))) return t('favourites.alreadyInList')
+  return null
 }
 
 /**
@@ -232,7 +249,10 @@ function hover(e: FavouriteItem) {
         </li>
       </ul>
       <p v-else class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
-      <!-- place du champ de recherche qui ajoute des objets à la liste choisie (incrément F5b, ItemSearchPicker) -->
+      <div class="add-items">
+        <h4>{{ t('favourites.addItems') }}</h4>
+        <ItemSearchPicker :exclude="(r) => exclusion(current!, r)" @pick="(r) => addEntry(current!, r)" />
+      </div>
     </section>
     <aside class="item-card panel">
       <div class="sticky">
@@ -257,8 +277,16 @@ function hover(e: FavouriteItem) {
 h2 {
   margin: 0 0 12px;
 }
-h3 {
+h3,
+h4 {
   margin: 0;
+}
+/* recherche d'objets à ajouter, sous les objets de la liste choisie */
+.add-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
 }
 p {
   margin: 0;

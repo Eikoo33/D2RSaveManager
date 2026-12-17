@@ -81,6 +81,8 @@ const messages: Record<Key, string> = {
   'transfer.tab.favourites': 'Favoris',
   'favourites.title': 'Listes de favoris',
   'favourites.empty': 'Aucune liste de favoris pour le moment.',
+  'favourites.addItems': 'Ajouter des objets',
+  'favourites.alreadyInList': 'Déjà dans la liste',
   'favourites.listEmpty': 'Cette liste est vide.',
   'favourites.notFound': 'Introuvable',
   'favourites.newPlaceholder': 'Nom de la nouvelle liste',
