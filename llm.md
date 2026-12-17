@@ -47,7 +47,7 @@ Windows delivery (the Linux delivery has been removed).
 
 Manual procedures, one file each, followed by hand (user decision, 2026-12-15).
 
-- [Updating the game data after a D2R patch](doc/procedures/game-data-update.md): sources of the embedded game tables and how to refresh them, what a new item, stat, image or save format does today (read error, base name, missing line, generic image), what a patch does not change (item ids, favourites, move buffer), steps of the update.
+- [Updating the game data after a D2R patch](doc/procedures/game-data-update.md): sources of the embedded game tables and how to refresh them, what a new item, stat, image or save format does today (read error, base name, missing line, generic image), what a patch does not change (item ids, favourites, move buffer), how an item is stored in a save (what is independent of the format, what needs the codec tables), steps of the update.
 
 ### Versions ([doc/versions/](doc/versions/))
 

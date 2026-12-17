@@ -16,6 +16,23 @@ The game tables are embedded in the binary (`backend/crates/d2r-save/donnees/`, 
 
 Procedure: (1) compare the new data with the embedded tables, cell by cell on the rows matched by `*ID` (the comparison of 2026-12-12 found d2data identical for `hireling`, and different on `uniqueitems` / `setitems` / `sets` only for the rows of ladder seasons 15 and 16, none touching strength or dexterity: see `business-rules.md`, "Active items"); report any difference to the user before replacing a table; (2) replace the files, keeping their format; (3) run the tests, regenerate the golden files if the output changes (see `backend/testdata/golden/README.md`) and review the diff; (4) update the commit and date in the README, in `donnees/LICENSE-*.txt` when the source's notice names it, in `business-rules.md` and here; (5) update the game version mentioned in the README.
 
+## How an item is stored in a save
+
+Why some game additions break the reading and others do not (user's question, 2026-12-17). An item of a `.d2s` / `.d2i` is a run of bits whose field widths are not written in the file: the reader must already know what it reads to find where a field ends (`backend/crates/d2r-save/src/item.rs`, `read_item`). In order:
+
+1. 32 bits of flags (ethereal, socketed, runeword, personalized, compact…);
+2. the format and the position, then the **code of the base** (`cap`, `amu`…), Huffman-coded;
+3. for a complete item: the number of socketed items, the game identifier (32 bits), the item level, the **quality**;
+4. depending on the quality, a **number**: superior or inferior row (3 bits), magic prefix and suffix (11 bits each), **set item** (12 bits), **unique** (12 bits), rare or crafted affixes; for a runeword, its **runeword** number (16 bits);
+5. fields that depend on the **base**, found in `armor.txt` / `weapons.txt` / `misc.txt` of the codec: defense for an armor, durability, quantity for a stackable item, sockets;
+6. the **list of stats**: each a 9-bit identifier then its value on the width given by `itemstatcost.txt` of the codec (`Save Bits`, plus its parameter bits), until the end marker.
+
+So:
+
+- **Independent of the format**: a new unique, set item, set or runeword is only a number (12 or 16 bits) in the item; the reading goes on even when the number is unknown, and the tables of `d2r-core` only give its name, set bonuses and requirements. New combinations or values of existing stats are data of the item.
+- **Dependent on the codec tables**: a new base code (the reader does not know which fields follow nor their widths) and a new stat or a stat whose width changed (the reader does not know how many bits its value takes). The reading cannot go on, and the following items of the same file are lost; updating `donnees/codec/` is enough, with no code change.
+- **The format itself** (version 97 to 105 at offset 4 of the file) changes only when Blizzard changes the layout (sections, header, new per-item fields), with major patches rather than content additions; that needs code (`CodecTables::for_version`, `character.rs` / `stash.rs`).
+
 ## When a patch adds an item, a stat or a save format
 
 What the application reads from a save and what it takes from the embedded tables (user's question, 2026-12-15): the **rolled values of each item come from the save** (each property is saved as a stat identifier and its value; so are the rolled defense, the runeword stats, the own set bonuses, the sockets, ethereal…), so two copies of an item from before and after a patch each show their own values. The **tables give what every item of a kind shares**: names, property texts, requirements, base damage of weapons, whole-set bonuses, mercenary statistics; they are those of the embedded game version, the way the game recomputes them from its current tables. A patch only needs work when it adds something the embedded tables do not know. How each case shows today:
