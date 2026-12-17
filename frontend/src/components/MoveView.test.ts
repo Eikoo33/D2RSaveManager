@@ -196,8 +196,10 @@ describe('onglet Transfert : propriétaires', () => {
     expect(w.find('.load-error').exists()).toBe(false)
   })
 
-  it('se centre sur la largeur large des pages', () => {
-    expect(mount(MoveView).classes()).toEqual(expect.arrayContaining(['move-view', 'centred-page', 'wide']))
+  it('occupe toute la largeur, sans centrage sur la largeur des pages', () => {
+    const classes = mount(MoveView).classes()
+    expect(classes).toContain('move-view')
+    expect(classes).not.toContain('centred-page')
   })
 
   it("explique en haut de l'onglet comment déplacer et choisir un objet", async () => {
