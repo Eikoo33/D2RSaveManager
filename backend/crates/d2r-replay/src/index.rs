@@ -182,13 +182,15 @@ mod tests {
     use std::collections::BTreeSet;
     use std::path::Path;
 
+    use d2r_core::language::Language;
+
     use super::API_REQUESTS;
 
     #[test]
     fn the_index_names_each_golden_file_of_each_language_once() {
         let index: BTreeSet<&str> = API_REQUESTS.into_iter().collect();
         assert_eq!(index.len(), API_REQUESTS.len());
-        for language in ["en", "fr"] {
+        for language in Language::ALL.map(Language::key) {
             let folder = Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("../../testdata/golden/api")
                 .join(language);

@@ -8,6 +8,7 @@ use std::cmp::Reverse;
 
 use d2r_save::item::ItemStat;
 
+use super::badges::{Badge, BadgeStat};
 use super::item_describer::ItemDescriber;
 use super::text_format::{Arg, format};
 use crate::language::Language;
@@ -35,11 +36,20 @@ const ENHANCED_MIN_DAMAGE: i32 = 18;
 const POISON_MIN: i32 = 57;
 const POISON_MAX: i32 = 58;
 const POISON_LENGTH: i32 = 59;
+const FIRE_RESIST: i32 = 39;
 
-/// A property and its priority.
+/// A property, its priority and the badge of its stat, if any.
 struct Line {
     text: String,
     priority: i32,
+    badge: Option<Badge>,
+}
+
+/// Lines of properties, by decreasing priority, and the badges of their stats, each tied to its
+/// line, in the order of the lines.
+pub(super) struct Properties {
+    pub(super) lines: Vec<String>,
+    pub(super) badges: Vec<Badge>,
 }
 
 /// Lines under construction and stats already described.
@@ -50,9 +60,13 @@ struct Lines {
 }
 
 impl Lines {
-    /// Adds `text` with `priority`, the stats `ids` being described by it.
-    fn add(&mut self, text: String, priority: i32, ids: &[i32]) {
-        self.lines.push(Line { text, priority });
+    /// Adds `text` with `priority` and its `badge`, the stats `ids` being described by it.
+    fn add(&mut self, text: String, priority: i32, ids: &[i32], badge: Option<Badge>) {
+        self.lines.push(Line {
+            text,
+            priority,
+            badge,
+        });
         self.consumed.extend_from_slice(ids);
     }
 }
@@ -65,6 +79,18 @@ impl ItemDescriber<'_> {
         character_level: i32,
         language: Language,
     ) -> Vec<String> {
+        self.describe_properties(stats, character_level, language)
+            .lines
+    }
+
+    /// Lines describing `stats` for a character of `character_level`, by decreasing priority,
+    /// and the badges of their stats.
+    pub(super) fn describe_properties(
+        &self,
+        stats: &[ItemStat],
+        character_level: i32,
+        language: Language,
+    ) -> Properties {
         let merged = merge(stats);
         // stats without parameter, each identifier once after the merge
         let simple: Vec<(i32, i32)> = merged
@@ -83,7 +109,9 @@ impl ItemDescriber<'_> {
                 &[Arg::Int(i64::from(max))],
             );
             let priority = self.priority(ENHANCED_MAX_DAMAGE);
-            lines.add(text, priority, &[ENHANCED_MAX_DAMAGE, ENHANCED_MIN_DAMAGE]);
+            let badge = Badge::new(BadgeStat::EnhancedDamage, i64::from(max));
+            let ids = [ENHANCED_MAX_DAMAGE, ENHANCED_MIN_DAMAGE];
+            lines.add(text, priority, &ids, Some(badge));
         }
         if value(PRIMARY_DAMAGE.0).is_some() || value(PRIMARY_DAMAGE.1).is_some() {
             lines
@@ -100,18 +128,23 @@ impl ItemDescriber<'_> {
             let length = value(POISON_LENGTH).unwrap_or(0);
             let (min, max) = (poison(min, length), poison(max, length));
             let seconds = Arg::Int(i64::from(length / 25));
-            let text = if min == max {
-                format(
+            let badge = Badge::new(BadgeStat::PoisonDamage, min);
+            let (text, badge) = if min == max {
+                let text = format(
                     self.text("strModPoisonDamage", language),
                     &[Arg::Int(min), seconds],
-                )
+                );
+                (text, badge)
             } else {
-                format(
+                let text = format(
                     self.text("strModPoisonDamageRange", language),
                     &[Arg::Int(min), Arg::Int(max), seconds],
-                )
+                );
+                let max = Some(max);
+                (text, Badge { max, ..badge })
             };
-            lines.add(text, self.priority(POISON_MIN), &[POISON_MIN, POISON_MAX]);
+            let priority = self.priority(POISON_MIN);
+            lines.add(text, priority, &[POISON_MIN, POISON_MAX], Some(badge));
         }
         self.groups(&mut lines, &simple, language);
 
@@ -123,14 +156,25 @@ impl ItemDescriber<'_> {
             if let Some(text) =
                 self.stat_text(stat.id, stat.layer, stat.value, character_level, language)
             {
-                lines.add(text, self.priority(stat.id), &[]);
+                let badge = self.stat_badge(stat.id, stat.layer, stat.value, language);
+                lines.add(text, self.priority(stat.id), &[], badge);
             }
         }
 
         // stable sort: lines of equal priority keep their order
         let mut lines = lines.lines;
         lines.sort_by_key(|line| Reverse(line.priority));
-        lines.into_iter().map(|line| line.text).collect()
+        let mut properties = Properties {
+            lines: Vec::with_capacity(lines.len()),
+            badges: Vec::new(),
+        };
+        for (property, line) in lines.into_iter().enumerate() {
+            if let Some(badge) = line.badge {
+                properties.badges.push(Badge { property, ..badge });
+            }
+            properties.lines.push(line.text);
+        }
+        properties
     }
 
     /// Line of the description groups (all resistances, all attributes): the first member met
@@ -162,7 +206,11 @@ impl ItemDescriber<'_> {
                         language,
                     )
                     .expect("text of a group");
-                lines.add(text, def.desc_priority, members);
+                // the group of the resistances is the one holding the fire resistance
+                let badge = members
+                    .contains(&FIRE_RESIST)
+                    .then(|| Badge::new(BadgeStat::AllResist, i64::from(value)));
+                lines.add(text, def.desc_priority, members, badge);
             }
         }
     }
@@ -184,7 +232,7 @@ impl ItemDescriber<'_> {
         } else {
             format(self.text(range, language), &[number(min), number(max)])
         };
-        lines.add(text, self.priority(min_id), &[min_id, max_id]);
+        lines.add(text, self.priority(min_id), &[min_id, max_id], None);
     }
 
     /// Description priority of stat `id`, known.

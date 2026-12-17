@@ -23,11 +23,11 @@ When the patch also changes the save layout (a new header field, a longer skills
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
 | Width of the class parameter of item stats | `codec/105/itemstatcost.txt`, `Save Param Bits` (3 for `item_addclassskills`, stat 83: at most 8 classes; 16 for `item_addskill_tab`, 188; 9 for `item_singleskill` / `item_nonclassskill`, 107 / 97: skill ids up to 511) | `backend/crates/d2r-save/src/item.rs` through `CodecTables` |
 | Mercenary types | `donnees/excel/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-core/src/mercenaries.rs` |
-| Class portrait, colour, abbreviation | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
+| Class portrait, colour | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
 | Skill icons | `frontend/src/assets/skills/<key>.png` | `frontend/src/skillIcons.ts` |
 | Class name in the Skills summary | `frontend/src/components/SkillsSummary.vue` (`CLASSES`) and i18n keys `skills.class.<name>` | `SkillsSummary.vue`, `bonusText` |
 
-The order of the classes is the same everywhere: identifier in the save = index in `CLASS_CODES` = index in `CLASS_KEYS` / `TREE_KEYS` = row of `charstats.txt` without `Expansion` = `val1` of the class property of `properties.txt` = index in `CLASS_ABBR`, `CLASS_COLOR`, `CLASS_FILES`, `CLASS_NAMES` (front) and `CLASSES` (`SkillsSummary.vue`). A new class is always appended at the end.
+The order of the classes is the same everywhere: identifier in the save = index in `CLASS_CODES` = index in `CLASS_KEYS` / `TREE_KEYS` = row of `charstats.txt` without `Expansion` = `val1` of the class property of `properties.txt` = index in `CLASS_COLOR`, `CLASS_FILES` (front) and `CLASSES` (`SkillsSummary.vue`). A new class is always appended at the end.
 
 ## Impact by layer
 
@@ -50,10 +50,8 @@ The order of the classes is the same everywhere: identifier in the save = index 
 
 | Element | File | What to add |
 |---|---|---|
-| Abbreviation (en / fr) | `frontend/src/classIcons.ts`, `CLASS_ABBR` | one entry per language |
 | Colour | `classIcons.ts`, `CLASS_COLOR` (also the doc comment listing the tints) | one hex colour, distinct from the eight others |
 | Portrait | `classIcons.ts`, `CLASS_FILES`; image `frontend/src/assets/classes/<name>.webp`; `assets/classes/README.md` | file name and image |
-| Name recognition (grand charm badge) | `classIcons.ts`, `CLASS_NAMES` | the start of the English and French names, without accents |
 | Summary of the Skills tab | `frontend/src/components/SkillsSummary.vue`, `CLASSES` | the key suffix |
 | i18n | `frontend/src/locales/en.ts`, `fr.ts`: `skills.class.<name>` | the class name in both languages |
 | Skill icons | `frontend/src/assets/skills/<key>.png` and its `README.md` | one image per new skill |
@@ -89,11 +87,11 @@ Found by reading the code (not by a run).
 
 | Case | Code | Result |
 |---|---|---|
-| Portrait | `CharacterCard.vue:44`, `CharacterDetail.vue:346`: `CLASS_IMAGE[classId]` undefined | Falls back to the abbreviation block: `CLASS_ABBR[lang][classId] ?? '?'` → **"?"** |
+| Portrait | `CharacterCard.vue:44`, `CharacterDetail.vue:346`: `CLASS_IMAGE[classId]` undefined | Falls back to the first two letters of `className`: **"?"** for a class the backend does not know |
 | Colour | `classIcons.ts:20` `classColor` → `var(--gold)`; `CLASS_COLOR[classId]` (portrait border / abbreviation colour) → `undefined`, no inline colour | Name in gold, "?" in the default text colour |
 | Class filter of the Characters list | `CharactersView.vue:154`, built from `classId` / `className` of the characters | An entry "?" with its count; works |
 | Skills summary | `SkillsSummary.vue:33`, `CLASSES[classId]` undefined | "+N to class skills" (`skills.bonus.anyClassSkills`) instead of the class name |
-| Grand charm badge "+1 to … Skills (X Only)" | `itemBadges.ts:71` `classIndexFromName` → -1 | No class icon, the class stays in the text |
+| Grand charm badge "+1 to … Skills (X Only)" | `itemBadges.ts`, `skillTab`: `CLASS_IMAGE[classId]` undefined | No class icon, the class stays in the text |
 | Skill icon | `skillIcons.ts:12` → `undefined` | The skill name is written instead (`SkillTreesPanel.vue:152`, `SkillDetails.vue:84`) |
 | Prerequisite in another tree | `SkillTreesPanel.vue`, `arrows`: `tree.skills.find(...)` | the arrow is left out, the rest of the panel renders. The game has none today; the backend (`parse_skills`) does not filter `requires` to the same tree |
 | Skill at row 7 or column 4 | `SkillTreesPanel.vue`, `WIDTH = 3 * COLUMN`, `HEIGHT = 6 * ROW` | Drawn outside the grid of its tree |
@@ -186,7 +184,7 @@ Only if the patch adds a mercenary whose monster class (`Class` of `hireling.txt
 
 In order, each with its test first (`frontend/src/**/<module>.test.ts`, Vitest):
 
-1. `frontend/src/classIcons.ts`: append to `CLASS_ABBR.en`, `CLASS_ABBR.fr`, `CLASS_COLOR` (and its comment listing the tints), `CLASS_FILES`, `CLASS_NAMES` (accent-free English and French prefixes; check that no prefix is the start of another class name). Update the header comment ("Index des classes du jeu…"). Tests in `classIcons.test.ts`: the colour of the new id, `classColor(<next id>)` still `var(--gold)` (the test uses `8` as unknown: move it), the list of image files, the abbreviations, `classIndexFromName` in both languages.
+1. `frontend/src/classIcons.ts`: append to `CLASS_COLOR` (and its comment listing the tints) and `CLASS_FILES`. Update the header comment ("Index des classes du jeu…"). Tests in `classIcons.test.ts`: the colour of the new id, `classColor(<next id>)` still `var(--gold)` (the test uses `8` as unknown: move it), the list of image files.
 2. Portrait: `frontend/src/assets/classes/<name>.webp` (100 × 100, the name of `CLASS_FILES`), and its source in `assets/classes/README.md` (the list of names too).
 3. `frontend/src/components/SkillsSummary.vue`, `CLASSES`: append the key; `locales/en.ts` and `locales/fr.ts`: `skills.class.<name>` (en defines the key, fr is typed `Record<Key, string>`: vue-tsc fails without it; the parity test of `i18n.test.ts` checks it again). Test in `SkillsSummary.test.ts`: a `classSkills` bonus of the new class is "+N to <Class> Skills".
 4. Skill icons: one image per skill in `frontend/src/assets/skills/`, named by the `icon` key the backend gives (`SkillTreeCell.icon`: the `skill` column of `skills.txt` in lower case, keeping only ASCII letters and digits, `skills_and_classes.rs:329` `icon_key`), square; update the count and the source in `assets/skills/README.md`. Test in `skillIcons.test.ts`: the icon of one new skill exists.
@@ -256,7 +254,7 @@ The class name shown in the list and in the sheet comes from the backend (`class
 - [ ] `describe/stat.rs` function 13 comment / `expect` reviewed; `describe/stats` golden cases for stats 83 and 188 of the new class
 - [ ] Class-only types, hand rules, rates and skill levels tested for the new class
 - [ ] Mercenary kind, slots and texts if a new mercenary type
-- [ ] Front: `CLASS_ABBR`, `CLASS_COLOR`, `CLASS_FILES`, `CLASS_NAMES`, `SkillsSummary` `CLASSES`, `skills.class.<name>` (en, fr), portrait, skill icons and both READMEs
+- [ ] Front: `CLASS_COLOR`, `CLASS_FILES`, `SkillsSummary` `CLASSES`, `skills.class.<name>` (en, fr), portrait, skill icons and both READMEs
 - [ ] Golden files regenerated and reviewed; `openapi.yaml` copies identical if touched
 - [ ] Runners green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game

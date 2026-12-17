@@ -575,6 +575,9 @@ const messages = {
   'stats.source.penalty': 'Difficulty penalty',
   'stats.source.cap': 'Cap',
   'stats.source.total': 'Total',
+  // durées (formatDuration) : sous la seconde, puis en secondes
+  'duration.ms': '{n} ms',
+  'duration.s': '{n} s',
   'mercenary.auras': 'Auras',
   'mercenary.kindLine': '{kind} · Act {act} · {difficulty}',
   'experience.level': 'Level {n}',

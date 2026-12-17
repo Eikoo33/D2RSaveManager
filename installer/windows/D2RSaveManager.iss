@@ -3,7 +3,8 @@
 ; the backend when the user's session opens (Run key of HKCU). Built by installer/windows/build.sh, which prepares installer/build/stage.
 ;
 ; Command-line parameters (silent installation: /VERYSILENT), all optional:
-;   /SAVESDIR=  /PORT=  /LANGUAGE=en|fr  /ITEMLANGUAGE=en|fr  /SCANINTERVAL=  /LIVESCAN=  /MULEREGEX=
+;   /SAVESDIR=  /PORT=  /LANGUAGE=  /ITEMLANGUAGE=  /SCANINTERVAL=  /LIVESCAN=  /MULEREGEX=
+; (/LANGUAGE and /ITEMLANGUAGE: a code of FillLangs, en or fr; any other value gives en)
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -51,8 +52,9 @@ UninstallDisplayIcon={app}\{#AppExe}
 CloseApplications=no
 
 [Languages]
-Name: "french"; MessagesFile: "compiler:Languages\French.isl"
+; the first one is used when Windows is in a language that is not listed
 Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [CustomMessages]
 french.AppPageTitle=Application
@@ -161,6 +163,8 @@ var
   GitPage: TOutputMsgWizardPage;
   SavesEdit, PortEdit, IntervalEdit, LiveEdit, MuleEdit: TNewEdit;
   LangCombo, ItemLangCombo: TNewComboBox;
+  // languages of the application, in the order of the lists: code written in settings.json, and name shown
+  LangCodes, LangNames: TArrayOfString;
   NextTop: Integer;
   // set when the user cancels the installation from the previous-installation box: the wizard closes without
   // Inno's "Exit Setup?" confirmation (see CancelButtonClick)
@@ -199,9 +203,38 @@ begin
     Result := GetPreviousData(Param, Default);
 end;
 
+procedure AddLang(Code, Name: String);
+var
+  N: Integer;
+begin
+  N := GetArrayLength(LangCodes);
+  SetArrayLength(LangCodes, N + 1);
+  SetArrayLength(LangNames, N + 1);
+  LangCodes[N] := Code;
+  LangNames[N] := Name;
+end;
+
+// the languages of the application (Language::ALL of d2r-core); the first one is the default
+procedure FillLangs();
+begin
+  AddLang('en', 'English');
+  AddLang('fr', 'Français');
+end;
+
+// position of a language in the lists, the default one for an unknown code
+function LangIndex(Code: String): Integer;
+var
+  I: Integer;
+begin
+  Result := 0;
+  for I := 0 to GetArrayLength(LangCodes) - 1 do
+    if LangCodes[I] = Code then
+      Result := I;
+end;
+
 function LangKey(Combo: TNewComboBox): String;
 begin
-  if Combo.ItemIndex = 1 then Result := 'fr' else Result := 'en';
+  Result := LangCodes[Combo.ItemIndex];
 end;
 
 // arguments of d2r-server.exe (Run key, shortcut, launch at the end of the setup): its port and the compiled
@@ -296,22 +329,15 @@ begin
 end;
 
 procedure CreateLangPage();
-var
-  Langs: array of String;
-  I: Integer;
 begin
+  FillLangs();
   LangPage := CreateCustomPage(AppPage.ID, CustomMessage('LangPageTitle'), CustomMessage('LangPageDesc'));
-  SetArrayLength(Langs, 2);
-  Langs[0] := 'English';
-  Langs[1] := 'Français';
   NextTop := 0;
   AddLabel(LangPage, CustomMessage('Language'), 0, LangPage.SurfaceWidth);
-  if Initial('Language', 'fr') = 'fr' then I := 1 else I := 0;
-  LangCombo := AddCombo(LangPage, Langs, I);
+  LangCombo := AddCombo(LangPage, LangNames, LangIndex(Initial('Language', LangCodes[0])));
   NextTop := NextTop + RowHeight();
   AddLabel(LangPage, CustomMessage('ItemLanguage'), 0, LangPage.SurfaceWidth);
-  if Initial('ItemLanguage', 'en') = 'fr' then I := 1 else I := 0;
-  ItemLangCombo := AddCombo(LangPage, Langs, I);
+  ItemLangCombo := AddCombo(LangPage, LangNames, LangIndex(Initial('ItemLanguage', LangCodes[0])));
 end;
 
 procedure CreateScanPage();

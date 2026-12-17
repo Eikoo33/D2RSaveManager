@@ -153,7 +153,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **History:** backups and scans each have their own history, viewable in the interface.
 
 **Languages**
-- **Two independent settings, in French or English:** the interface language (French by default) and the item language (English by default, as in the game). Item texts come from the game's language files.
+- **Two independent settings, in French or English:** the interface language and the item language, both English by default. Item texts come from the game's language files.
 
 ## Installation
 
@@ -330,7 +330,7 @@ The saves folder is chosen in this order:
 | Variable | Role | Default |
 |---|---|---|
 | `D2R_SAVES_DIR` | saves folder | detected |
-| `D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` | interface / item language (`en` or `fr`) | `fr` / `en` |
+| `D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` | interface / item language (`en` or `fr`) | `en` / `en` |
 | `D2R_SCAN_INTERVAL` | scan interval, in minutes (`0` = off) | `10` |
 | `D2R_LIVE_SCAN_SECONDS` | continuous scanning while playing, in seconds (`0` = off) | `2` |
 | `D2R_MULE_REGEX` | mule pattern (case-insensitive; empty = no mules) | `^(Mule\|Toto)` |

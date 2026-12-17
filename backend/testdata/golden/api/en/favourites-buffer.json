@@ -64,6 +64,13 @@
                       "properties": [
                         "Fire Resist +11%"
                       ],
+                      "badges": [
+                        {
+                          "stat": "fireResist",
+                          "property": 0,
+                          "value": 11
+                        }
+                      ],
                       "setBonuses": [],
                       "socketed": [],
                       "setKey": null,
@@ -268,6 +275,13 @@
               "sockets": 0,
               "properties": [
                 "Fire Resist +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "fireResist",
+                  "property": 0,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],

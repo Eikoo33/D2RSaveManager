@@ -545,10 +545,14 @@ mod tests {
         assert!(!scheduler.is_live());
     }
 
-    /// Settings of the folder `saves`, scan every 10 minutes and live check every 2 seconds.
+    /// Settings of the folder `saves`, scan every 10 minutes and live check every 2 seconds,
+    /// interface in French and items in English.
     fn app_settings() -> AppSettings<FakeSettingsStore> {
         AppSettings::new(
-            &ConfiguredSettings::default(),
+            &ConfiguredSettings {
+                language: "fr".to_owned(),
+                ..ConfiguredSettings::default()
+            },
             FakeSettingsStore::empty(),
             || PathBuf::from(SAVES),
         )

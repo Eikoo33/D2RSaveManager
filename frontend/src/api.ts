@@ -227,6 +227,47 @@ export interface DescribedItem {
   graphic: number | null
   /** emplacements d'équipement (1 à 12) d'un personnage qui acceptent le type de l'objet ; vide s'il ne s'équipe pas */
   equipSlots: number[]
+  /** icônes de statistiques choisies par le backend, dans leur ordre d'affichage ; absent quand il n'y en a aucune */
+  badges?: ItemStatBadge[]
+}
+
+/** statistique représentée par une icône dans les listes d'objets */
+export type BadgeStat =
+  | 'fireResist'
+  | 'coldResist'
+  | 'lightningResist'
+  | 'poisonResist'
+  | 'allResist'
+  | 'minDamage'
+  | 'maxDamage'
+  | 'enhancedDamage'
+  | 'attackSpeed'
+  | 'castRate'
+  | 'life'
+  | 'mana'
+  | 'manaPerKill'
+  | 'lifeLeech'
+  | 'manaLeech'
+  | 'runSpeed'
+  | 'poisonDamage'
+  | 'hitRecovery'
+  | 'goldFind'
+  | 'magicFind'
+  | 'skillTab'
+
+/** icône d'une statistique d'un objet, indépendante de la langue (le texte reste celui de la propriété) */
+export interface ItemStatBadge {
+  stat: BadgeStat
+  /** indice dans `DescribedItem.properties` de la ligne d'origine, affichée en infobulle */
+  property: number
+  /** nombre affiché */
+  value: number
+  /** fin d'une plage (`value`-`max`), dégâts de poison seulement */
+  max?: number
+  /** classe de l'arbre de compétences (identifiant comme CharacterInfo.classId), skillTab seulement */
+  classId?: number
+  /** la ligne sans la classe entre parenthèses, skillTab seulement */
+  text?: string
 }
 
 export interface SetOwner {

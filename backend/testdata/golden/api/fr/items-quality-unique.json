@@ -50,6 +50,13 @@
                   "L’adversaire subit des dégâts de 3",
                   "30% de chances suppl. d’obtenir des objets magiques"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 30
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -107,6 +114,13 @@
                   "L’adversaire subit des dégâts de 3",
                   "30% de chances suppl. d’obtenir des objets magiques"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 30
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -163,6 +177,13 @@
                   "Dégâts magiques réduits de 3",
                   "L’adversaire subit des dégâts de 3",
                   "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 30
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1472,6 +1493,23 @@
                       "25% d’or suppl. sur les monstres",
                       "35% de chances suppl. d’obtenir des objets magiques"
                     ],
+                    "badges": [
+                      {
+                        "stat": "enhancedDamage",
+                        "property": 1,
+                        "value": 49
+                      },
+                      {
+                        "stat": "goldFind",
+                        "property": 5,
+                        "value": 25
+                      },
+                      {
+                        "stat": "magicFind",
+                        "property": 6,
+                        "value": 35
+                      }
+                    ],
                     "setBonuses": [],
                     "socketed": [],
                     "setKey": null,
@@ -1719,6 +1757,13 @@
                   "Absorption du Froid : +20%",
                   "Ne peut pas être gelé"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1777,6 +1822,13 @@
                   "+40 au Mana",
                   "Absorption du Froid : +20%",
                   "Ne peut pas être gelé"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1837,6 +1889,13 @@
                   "Absorption du Froid : +20%",
                   "Ne peut pas être gelé"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1895,6 +1954,13 @@
                   "+40 au Mana",
                   "Absorption du Froid : +20%",
                   "Ne peut pas être gelé"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1955,6 +2021,13 @@
                   "Absorption du Froid : +20%",
                   "Ne peut pas être gelé"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2014,6 +2087,13 @@
                   "Absorption du Froid : +20%",
                   "Ne peut pas être gelé"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2072,6 +2152,13 @@
                   "+40 au Mana",
                   "Absorption du Froid : +20%",
                   "Ne peut pas être gelé"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2319,6 +2406,18 @@
                   "Résistance à la Foudre : +35%",
                   "L’adversaire subit des dégâts de Foudre de 15"
                 ],
+                "badges": [
+                  {
+                    "stat": "attackSpeed",
+                    "property": 1,
+                    "value": 20
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 35
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2377,6 +2476,18 @@
                   "Résistance à la Foudre : +35%",
                   "L’adversaire subit des dégâts de Foudre de 15"
                 ],
+                "badges": [
+                  {
+                    "stat": "attackSpeed",
+                    "property": 1,
+                    "value": 20
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 35
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2434,6 +2545,18 @@
                   "+35% de chances de coup mortel (Selon niv. du perso.)",
                   "Résistance à la Foudre : +35%",
                   "L’adversaire subit des dégâts de Foudre de 15"
+                ],
+                "badges": [
+                  {
+                    "stat": "attackSpeed",
+                    "property": 1,
+                    "value": 20
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 35
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

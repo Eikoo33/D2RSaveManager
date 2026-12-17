@@ -32,16 +32,15 @@ describe("langue de l'interface", () => {
     expect([lang.value, locale.value]).toEqual(['fr', 'fr-FR'])
   })
 
-  it('reprend la dernière langue connue tant que le statut manque, le français par défaut', () => {
-    expect(lang.value).toBe('fr')
-    localStorage.setItem('lang', 'en')
-    expect(lang.value).toBe('fr')
-    settings('en')
-    store.status = null
+  it("reprend la dernière langue connue tant que le statut manque, l'anglais par défaut", () => {
     expect(lang.value).toBe('en')
+    localStorage.setItem('lang', 'fr')
+    settings('fr')
+    store.status = null
+    expect(lang.value).toBe('fr')
     localStorage.setItem('lang', 'de')
     settings('de')
-    expect(lang.value).toBe('fr')
+    expect(lang.value).toBe('en')
   })
 })
 
@@ -170,5 +169,18 @@ describe('formats', () => {
     expect(formatDuration(2440)).toBe('2,4 s')
     settings('en')
     expect(formatDuration(2440)).toBe('2.4 s')
+  })
+
+  it('prend les unités de durée dans le dictionnaire de la langue', () => {
+    settings('fr')
+    const { 'duration.ms': ms, 'duration.s': s } = LANGUAGES.fr.messages
+    try {
+      LANGUAGES.fr.messages['duration.ms'] = '{n} msec'
+      LANGUAGES.fr.messages['duration.s'] = '{n} sec'
+      expect([formatDuration(850), formatDuration(2440)]).toEqual(['850 msec', '2,4 sec'])
+    } finally {
+      LANGUAGES.fr.messages['duration.ms'] = ms
+      LANGUAGES.fr.messages['duration.s'] = s
+    }
   })
 })

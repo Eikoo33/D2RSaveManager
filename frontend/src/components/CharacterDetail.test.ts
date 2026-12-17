@@ -839,6 +839,12 @@ describe('fiche du personnage', () => {
       }
     })
 
+    it('montre les deux premières lettres du nom envoyé pour une classe que le front ne connaît pas', async () => {
+      const w = await sheet({ ...CHARACTER, classId: 8, className: 'Bard' })
+      expect(w.find('header img').exists()).toBe(false)
+      expect(w.get('header .portrait.abbr').text()).toBe('Ba')
+    })
+
     it("montre « ? » pour une classe inconnue", async () => {
       const w = await sheet({ ...CHARACTER, classId: 42, className: '?' })
       expect(w.get('header .portrait.abbr').text()).toBe('?')

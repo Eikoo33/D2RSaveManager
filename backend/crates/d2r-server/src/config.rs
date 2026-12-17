@@ -5,7 +5,7 @@
 use std::fmt;
 use std::path::PathBuf;
 
-use d2r_app::settings::ConfiguredSettings;
+use d2r_app::settings::{ConfiguredSettings, DEFAULT_LANGUAGE};
 
 /// The configuration of the executable.
 #[derive(Clone, Debug, PartialEq)]
@@ -144,12 +144,12 @@ const SAVES_DIR: Property = Property {
 const LANGUAGE: Property = Property {
     name: "d2r.language",
     env: "D2R_LANGUAGE",
-    default: "fr",
+    default: DEFAULT_LANGUAGE.key(),
 };
 const ITEM_LANGUAGE: Property = Property {
     name: "d2r.item-language",
     env: "D2R_ITEM_LANGUAGE",
-    default: "en",
+    default: DEFAULT_LANGUAGE.key(),
 };
 const SCAN_INTERVAL: Property = Property {
     name: "d2r.scan.interval-minutes",
@@ -318,6 +318,18 @@ mod tests {
                 log_max_size_mb: 10,
                 tray: true,
             })
+        );
+    }
+
+    #[test]
+    fn by_default_the_interface_and_the_items_are_in_english() {
+        let configured = read(&[], &[]).unwrap().configured;
+        assert_eq!(
+            (
+                configured.language.as_str(),
+                configured.item_language.as_str()
+            ),
+            ("en", "en")
         );
     }
 

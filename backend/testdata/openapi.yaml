@@ -65,6 +65,9 @@ paths:
       description: |
         A change of folder or of either language starts a new scan on the next access; the scan interval
         and the continuous scan are rescheduled live.
+        `language` and `itemLanguage` accept exactly the code of a language (`en`, `fr`); a blank string
+        changes nothing; any other value is refused (400 BAD_REQUEST, naming the value and the accepted
+        codes) before anything is changed.
       requestBody:
         required: true
         content:
@@ -1289,8 +1292,8 @@ components:
       additionalProperties: false
       properties:
         savesDir: { type: [string, 'null'], description: '"" = unchanged' }
-        language: { type: [string, 'null'], enum: [en, fr, null] }
-        itemLanguage: { type: [string, 'null'], enum: [en, fr, null] }
+        language: { type: [string, 'null'], enum: [en, fr, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
+        itemLanguage: { type: [string, 'null'], enum: [en, fr, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         scanIntervalMinutes: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 1440 }
         muleRegex: { type: [string, 'null'], description: "regular expression (Rust `regex` syntax: no lookaround nor back-reference), case-insensitive" }
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
@@ -2139,6 +2142,10 @@ components:
         quantity: { type: [integer, 'null'], format: int32, minimum: 0 }
         sockets: { type: integer, format: int32, minimum: 0 }
         properties: { type: array, items: { type: string }, description: "lines as displayed in the game" }
+        badges:
+          type: array
+          items: { $ref: '#/components/schemas/Badge' }
+          description: "status badges shown as icons in the item lists, each tied to its line of properties: the stats of charms, jewels, rings and amulets (cm1 cm2 cm3 jew cjw rin amu) and the skill tab of grand charms (cm3); first line of each stat, lines with a negative number left out; skill tab first, then the stats in the order of BadgeStat, then the resistances in the order of the properties; absent when empty"
         setBonuses: { type: array, items: { type: string } }
         socketed:
           type: array
@@ -2154,6 +2161,22 @@ components:
           items: { type: integer, format: int32, minimum: 1, maximum: 12 }
           description: 'equipment slots of a character that accept the type of the item (1 head, 2 neck, 3 torso, 4 right hand, 5 left hand, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 and 12 secondary weapons), ascending; empty when it cannot be equipped'
         graphic: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 7, description: "image variant" }
+    Badge:
+      type: object
+      additionalProperties: false
+      required: [stat, property, value]
+      properties:
+        stat: { $ref: '#/components/schemas/BadgeStat' }
+        property: { type: integer, format: int32, minimum: 0, description: index of its line in properties }
+        value: { type: integer, format: int64, minimum: 0, description: "number shown in the line, the minimum of a range" }
+        max: { type: integer, format: int64, minimum: 0, description: "maximum of a range (poison damage a-b), absent for a single value" }
+        classId: { type: integer, format: int32, minimum: 0, maximum: 7, description: "skillTab only: class of the tab, as CharacterInfo.classId" }
+        text: { type: string, description: "skillTab only: the line without its class, in the item language" }
+    BadgeStat:
+      type: string
+      enum: [skillTab, minDamage, maxDamage, enhancedDamage, attackSpeed, castRate, life, mana, manaPerKill, lifeLeech,
+             manaLeech, runSpeed, poisonDamage, hitRecovery, goldFind, magicFind, fireResist, coldResist, lightningResist,
+             poisonResist, allResist]
     RequiredClass:
       type: object
       additionalProperties: false

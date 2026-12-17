@@ -51,6 +51,18 @@
       "uniqueId": 198
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "runSpeed",
+          "value": 3
+        },
+        {
+          "property": 1,
+          "stat": "fireResist",
+          "value": 8
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -87,6 +99,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "fireResist",
+          "value": 11
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -122,6 +141,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "maxDamage",
+          "value": 10
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -159,6 +185,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "maxDamage",
+          "value": 9
+        },
+        {
+          "property": 2,
+          "stat": "life",
+          "value": 25
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -196,6 +234,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "maxDamage",
+          "value": 10
+        },
+        {
+          "property": 2,
+          "stat": "life",
+          "value": 29
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -233,6 +283,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "maxDamage",
+          "value": 12
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -269,6 +326,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "maxDamage",
+          "value": 8
+        },
+        {
+          "property": 2,
+          "stat": "goldFind",
+          "value": 23
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -306,6 +375,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "runSpeed",
+          "value": 3
+        },
+        {
+          "property": 1,
+          "stat": "poisonResist",
+          "value": 9
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -426,6 +507,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "runSpeed",
+          "value": 3
+        },
+        {
+          "property": 1,
+          "stat": "poisonResist",
+          "value": 11
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -663,6 +756,13 @@
       "uniqueId": 241
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "maxDamage",
+          "value": 9
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -700,6 +800,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "runSpeed",
+          "value": 3
+        },
+        {
+          "property": 1,
+          "stat": "lightningResist",
+          "value": 11
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -736,6 +848,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "runSpeed",
+          "value": 3
+        },
+        {
+          "property": 1,
+          "stat": "coldResist",
+          "value": 6
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -772,6 +896,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "maxDamage",
+          "value": 2
+        },
+        {
+          "property": 0,
+          "stat": "runSpeed",
+          "value": 3
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -809,6 +945,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "mana",
+          "value": 22
+        },
+        {
+          "property": 2,
+          "stat": "lightningResist",
+          "value": 8
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",
@@ -891,6 +1039,18 @@
       "uniqueId": 215
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "runSpeed",
+          "value": 3
+        },
+        {
+          "property": 1,
+          "stat": "coldResist",
+          "value": 6
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -969,6 +1129,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 3,
+          "stat": "allResist",
+          "value": 15
+        }
+      ],
       "baseName": "Grand charme",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -1225,6 +1392,23 @@
       "setKey": null,
       "socketed": [
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "enhancedDamage",
+              "value": 49
+            },
+            {
+              "property": 5,
+              "stat": "goldFind",
+              "value": 25
+            },
+            {
+              "property": 6,
+              "stat": "magicFind",
+              "value": 35
+            }
+          ],
           "baseName": "Joyau",
           "category": "jewl",
           "categoryLabel": "Joyaux",
@@ -1272,6 +1456,18 @@
       "uniqueId": 248
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "attackSpeed",
+          "value": 20
+        },
+        {
+          "property": 4,
+          "stat": "lightningResist",
+          "value": 35
+        }
+      ],
       "baseName": "Amulette",
       "category": "amul",
       "categoryLabel": "Amulettes",
@@ -1495,6 +1691,33 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "minDamage",
+          "value": 6
+        },
+        {
+          "property": 3,
+          "stat": "mana",
+          "value": 34
+        },
+        {
+          "property": 2,
+          "stat": "manaLeech",
+          "value": 6
+        },
+        {
+          "property": 5,
+          "stat": "magicFind",
+          "value": 6
+        },
+        {
+          "property": 4,
+          "stat": "lightningResist",
+          "value": 10
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",
@@ -1538,6 +1761,23 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "manaLeech",
+          "value": 4
+        },
+        {
+          "property": 4,
+          "stat": "lightningResist",
+          "value": 24
+        },
+        {
+          "property": 5,
+          "stat": "poisonResist",
+          "value": 8
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",

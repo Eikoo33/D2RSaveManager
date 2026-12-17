@@ -254,6 +254,13 @@
                 "+5 à toutes les caractéristiques",
                 "+21 à toutes les résistances"
               ],
+              "badges": [
+                {
+                  "stat": "allResist",
+                  "property": 2,
+                  "value": 21
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -592,6 +599,18 @@
                 "Rend +6 PV",
                 "Rend 20% de mana"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 1,
+                  "value": 20
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 0,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -825,6 +844,18 @@
                 "+20 aux points de vie",
                 "Rend +6 PV",
                 "Rend 20% de mana"
+              ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 1,
+                  "value": 20
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 0,
+                  "value": 6
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -1130,6 +1161,13 @@
                 "+20 de défense contre les projectiles",
                 "+3 à la portée lumineuse"
               ],
+              "badges": [
+                {
+                  "stat": "lifeLeech",
+                  "property": 2,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -1187,6 +1225,13 @@
                 "+40 au Mana",
                 "Absorption du Froid : +20%",
                 "Ne peut pas être gelé"
+              ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 40
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -1304,6 +1349,18 @@
                 "+35% de chances de coup mortel (Selon niv. du perso.)",
                 "Résistance à la Foudre : +35%",
                 "L’adversaire subit des dégâts de Foudre de 15"
+              ],
+              "badges": [
+                {
+                  "stat": "attackSpeed",
+                  "property": 1,
+                  "value": 20
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 4,
+                  "value": 35
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -1545,6 +1602,13 @@
                 "Absorption du Froid : +20%",
                 "Ne peut pas être gelé"
               ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 40
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -1603,6 +1667,13 @@
                 "Niveau 12 Vierge de fer (6/20 charges)",
                 "Niveau 22 Golem de fer (6/11 charges)"
               ],
+              "badges": [
+                {
+                  "stat": "allResist",
+                  "property": 2,
+                  "value": 27
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -1660,6 +1731,13 @@
                 "+40 au Mana",
                 "Absorption du Froid : +20%",
                 "Ne peut pas être gelé"
+              ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 40
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -1720,6 +1798,13 @@
                 "Absorption du Froid : +20%",
                 "Ne peut pas être gelé"
               ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 40
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -1779,6 +1864,23 @@
                 "+10% des dégâts subis sont soustraits au mana",
                 "-2 à la portée lumineuse"
               ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 2,
+                  "value": 45
+                },
+                {
+                  "stat": "lifeLeech",
+                  "property": 1,
+                  "value": 5
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 0,
+                  "value": 12
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -1836,6 +1938,13 @@
                 "+40 au Mana",
                 "Absorption du Froid : +20%",
                 "Ne peut pas être gelé"
+              ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 40
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -1896,6 +2005,13 @@
                 "Niveau 5 Cœur de serval (10/13 charges)",
                 "Niveau 7 Esprit vengeur (6/11 charges)"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 2,
+                  "value": 19
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -1955,6 +2071,13 @@
                 "Niveau 5 Cœur de serval (4/13 charges)",
                 "Niveau 7 Esprit vengeur (9/11 charges)"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 2,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2012,6 +2135,13 @@
                 "Résistance au Poison : +21%",
                 "Dégâts réduits de 9",
                 "Niveau 5 Sage du Chêne (15/27 charges)"
+              ],
+              "badges": [
+                {
+                  "stat": "poisonResist",
+                  "property": 2,
+                  "value": 21
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -2072,6 +2202,18 @@
                 "+15 à l’Énergie",
                 "20% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "castRate",
+                  "property": 0,
+                  "value": 10
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 5,
+                  "value": 20
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2131,6 +2273,18 @@
                 "+13 à l’Énergie",
                 "11% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "castRate",
+                  "property": 0,
+                  "value": 10
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 5,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2189,6 +2343,13 @@
                 "Dégâts réduits de 10",
                 "Niveau 5 Sage du Chêne (21/27 charges)"
               ],
+              "badges": [
+                {
+                  "stat": "poisonResist",
+                  "property": 2,
+                  "value": 29
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2246,6 +2407,13 @@
                 "L’adversaire subit des dégâts de 3",
                 "30% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 3,
+                  "value": 30
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2302,6 +2470,13 @@
                 "Dégâts magiques réduits de 3",
                 "L’adversaire subit des dégâts de 3",
                 "30% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 3,
+                  "value": 30
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -2453,6 +2628,13 @@
                 "L’adversaire subit des dégâts de 3",
                 "30% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 3,
+                  "value": 30
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2511,6 +2693,13 @@
                 "+13 de défense contre les projectiles",
                 "+4 à la portée lumineuse"
               ],
+              "badges": [
+                {
+                  "stat": "lifeLeech",
+                  "property": 2,
+                  "value": 3
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2568,6 +2757,18 @@
                 "+100 de défense contre les projectiles",
                 "+25 à la Dextérité"
               ],
+              "badges": [
+                {
+                  "stat": "attackSpeed",
+                  "property": 1,
+                  "value": 20
+                },
+                {
+                  "stat": "runSpeed",
+                  "property": 0,
+                  "value": 30
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2624,6 +2825,23 @@
                 "+20 aux points de vie",
                 "Rend +8 PV",
                 "Rend 20% de mana"
+              ],
+              "badges": [
+                {
+                  "stat": "castRate",
+                  "property": 0,
+                  "value": 10
+                },
+                {
+                  "stat": "life",
+                  "property": 2,
+                  "value": 20
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 1,
+                  "value": 6
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -2685,6 +2903,18 @@
                 "+10% des dégâts subis sont soustraits au mana",
                 "Niveau 21 Lierre empoisonné (13/15 charges)"
               ],
+              "badges": [
+                {
+                  "stat": "lifeLeech",
+                  "property": 2,
+                  "value": 7
+                },
+                {
+                  "stat": "poisonResist",
+                  "property": 4,
+                  "value": 55
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2743,6 +2973,13 @@
                 "+40 au Mana",
                 "Absorption du Froid : +20%",
                 "Ne peut pas être gelé"
+              ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 40
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -2926,6 +3163,13 @@
                 "Niveau 5 Cœur de serval (10/13 charges)",
                 "Niveau 7 Esprit vengeur (11/11 charges)"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 2,
+                  "value": 17
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -2984,6 +3228,18 @@
                 "Résistance au Poison : +75%",
                 "L’adversaire subit des dégâts de 5",
                 "+3 à la portée lumineuse"
+              ],
+              "badges": [
+                {
+                  "stat": "poisonDamage",
+                  "property": 2,
+                  "value": 40
+                },
+                {
+                  "stat": "poisonResist",
+                  "property": 3,
+                  "value": 75
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -6941,6 +7197,18 @@
                 "Rend +5 PV",
                 "Rend 20% de mana"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 1,
+                  "value": 20
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 0,
+                  "value": 4
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -6997,6 +7265,18 @@
                 "+20 aux points de vie",
                 "Rend +5 PV",
                 "Rend 20% de mana"
+              ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 1,
+                  "value": 20
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 0,
+                  "value": 4
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -9441,6 +9721,23 @@
                     "25% d’or suppl. sur les monstres",
                     "35% de chances suppl. d’obtenir des objets magiques"
                   ],
+                  "badges": [
+                    {
+                      "stat": "enhancedDamage",
+                      "property": 1,
+                      "value": 49
+                    },
+                    {
+                      "stat": "goldFind",
+                      "property": 5,
+                      "value": 25
+                    },
+                    {
+                      "stat": "magicFind",
+                      "property": 6,
+                      "value": 35
+                    }
+                  ],
                   "setBonuses": [],
                   "socketed": [],
                   "setKey": null,
@@ -9507,6 +9804,18 @@
                 "+33% de chances de coup mortel (Selon niv. du perso.)",
                 "Résistance à la Foudre : +35%",
                 "L’adversaire subit des dégâts de Foudre de 15"
+              ],
+              "badges": [
+                {
+                  "stat": "attackSpeed",
+                  "property": 1,
+                  "value": 20
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 4,
+                  "value": 35
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -9925,6 +10234,13 @@
                 "+20 de défense contre les projectiles",
                 "+3 à la portée lumineuse"
               ],
+              "badges": [
+                {
+                  "stat": "lifeLeech",
+                  "property": 2,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -9982,6 +10298,13 @@
                 "+40 au Mana",
                 "Absorption du Froid : +20%",
                 "Ne peut pas être gelé"
+              ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 40
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -10099,6 +10422,18 @@
                 "+35% de chances de coup mortel (Selon niv. du perso.)",
                 "Résistance à la Foudre : +35%",
                 "L’adversaire subit des dégâts de Foudre de 15"
+              ],
+              "badges": [
+                {
+                  "stat": "attackSpeed",
+                  "property": 1,
+                  "value": 20
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 4,
+                  "value": 35
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -10343,6 +10678,23 @@
                 "+50 aux points de vie",
                 "+42 au Mana",
                 "Résistance à la Foudre : +33%"
+              ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 2,
+                  "value": 50
+                },
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 42
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 4,
+                  "value": 33
+                }
               ],
               "setBonuses": [
                 "Vitesse de sort très rapide : +10%"
@@ -11092,6 +11444,18 @@
                 "Résistance au Froid : +18%",
                 "Résistance au Poison : +49%",
                 "L’adversaire subit des dégâts de 8"
+              ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 1,
+                  "value": 18
+                },
+                {
+                  "stat": "poisonResist",
+                  "property": 2,
+                  "value": 49
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -17614,6 +17978,28 @@
                 "Effet du poison réduit de 25%",
                 "+1 de mana après chaque victime"
               ],
+              "badges": [
+                {
+                  "stat": "castRate",
+                  "property": 0,
+                  "value": 10
+                },
+                {
+                  "stat": "manaPerKill",
+                  "property": 5,
+                  "value": 1
+                },
+                {
+                  "stat": "lifeLeech",
+                  "property": 2,
+                  "value": 7
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 3,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -17671,6 +18057,23 @@
                 "+76 au score d’attaque",
                 "Résistance au Froid : +25%",
                 "Dégâts magiques réduits de 2"
+              ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 1,
+                  "value": 1
+                },
+                {
+                  "stat": "castRate",
+                  "property": 0,
+                  "value": 10
+                },
+                {
+                  "stat": "coldResist",
+                  "property": 3,
+                  "value": 25
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -17731,6 +18134,33 @@
                 "Résistance au Feu : +16%",
                 "8% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "castRate",
+                  "property": 0,
+                  "value": 10
+                },
+                {
+                  "stat": "mana",
+                  "property": 2,
+                  "value": 5
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 5,
+                  "value": 8
+                },
+                {
+                  "stat": "coldResist",
+                  "property": 3,
+                  "value": 26
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 4,
+                  "value": 16
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -17790,6 +18220,23 @@
                 "+6 à toutes les résistances",
                 "Niveau 1 Esprit d’os (22/22 charges)"
               ],
+              "badges": [
+                {
+                  "stat": "minDamage",
+                  "property": 1,
+                  "value": 7
+                },
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 20
+                },
+                {
+                  "stat": "allResist",
+                  "property": 4,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -17847,6 +18294,28 @@
                 "+4 à l’Énergie",
                 "Résistance au Feu : +23%",
                 "7% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 1,
+                  "value": 1
+                },
+                {
+                  "stat": "lifeLeech",
+                  "property": 2,
+                  "value": 5
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 5,
+                  "value": 7
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 4,
+                  "value": 23
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -17961,6 +18430,23 @@
                 "6% de mana volé à chaque coup",
                 "+5 d’Endurance maximale",
                 "Résistance à la Foudre : +27%"
+              ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 4
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 2,
+                  "value": 6
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 4,
+                  "value": 27
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -18077,6 +18563,18 @@
                 "+11 à la Force",
                 "+25 aux points de vie"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 3,
+                  "value": 25
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 1,
+                  "value": 5
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -18135,6 +18633,23 @@
                 "Résistance au Feu : +10%",
                 "Dégâts magiques réduits de 2"
               ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 2,
+                  "value": 5
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 0,
+                  "value": 4
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 3,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -18190,6 +18705,23 @@
                 "Récupération très rapide après un coup : +7%",
                 "+10 aux dégâts min.",
                 "27% d’or suppl. sur les monstres"
+              ],
+              "badges": [
+                {
+                  "stat": "minDamage",
+                  "property": 1,
+                  "value": 10
+                },
+                {
+                  "stat": "hitRecovery",
+                  "property": 0,
+                  "value": 7
+                },
+                {
+                  "stat": "goldFind",
+                  "property": 2,
+                  "value": 27
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -18299,6 +18831,23 @@
                 "Résistance au Poison : +11%",
                 "+5 à la portée lumineuse"
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 1
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 3,
+                  "value": 5
+                },
+                {
+                  "stat": "poisonResist",
+                  "property": 4,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -18354,6 +18903,13 @@
                 "Ajoute 7 à 2 pts de dégâts",
                 "Résistance au Poison : +29%"
               ],
+              "badges": [
+                {
+                  "stat": "poisonResist",
+                  "property": 1,
+                  "value": 29
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -18408,6 +18964,18 @@
                 "+7 à la Dextérité",
                 "Résistance au Froid : +21%"
               ],
+              "badges": [
+                {
+                  "stat": "minDamage",
+                  "property": 0,
+                  "value": 7
+                },
+                {
+                  "stat": "coldResist",
+                  "property": 3,
+                  "value": 21
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -18461,6 +19029,18 @@
                 "Dégâts contre les démons : +40%",
                 "+46 au score d’attaque contre les démons",
                 "+10 au Mana"
+              ],
+              "badges": [
+                {
+                  "stat": "enhancedDamage",
+                  "property": 0,
+                  "value": 28
+                },
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 10
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -18621,6 +19201,13 @@
                 "+6 aux points de vie",
                 "+12 d’Endurance maximale"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 1,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -18735,6 +19322,18 @@
                 "Résistance à la Foudre : +8%",
                 "Dégâts magiques réduits de 2",
                 "Niveau 4 Sceau : Léthargie (24/30 charges)"
+              ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 1,
+                  "value": 22
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 2,
+                  "value": 8
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -18853,6 +19452,33 @@
                 "Résistance à la Foudre : +10%",
                 "6% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "minDamage",
+                  "property": 0,
+                  "value": 6
+                },
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 34
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 2,
+                  "value": 6
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 5,
+                  "value": 6
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 4,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -18911,6 +19537,23 @@
                 "+3 à l’Énergie",
                 "Résistance à la Foudre : +24%",
                 "Résistance au Poison : +8%"
+              ],
+              "badges": [
+                {
+                  "stat": "manaLeech",
+                  "property": 1,
+                  "value": 4
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 4,
+                  "value": 24
+                },
+                {
+                  "stat": "poisonResist",
+                  "property": 5,
+                  "value": 8
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -19027,6 +19670,23 @@
                 "+5 d’Endurance maximale",
                 "Résistance à la Foudre : +27%"
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 4
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 2,
+                  "value": 6
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 4,
+                  "value": 27
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -19142,6 +19802,18 @@
                 "+11 à la Force",
                 "+25 aux points de vie"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 3,
+                  "value": 25
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 1,
+                  "value": 5
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -19199,6 +19871,23 @@
                 "+5 au Mana",
                 "Résistance au Feu : +10%",
                 "Dégâts magiques réduits de 2"
+              ],
+              "badges": [
+                {
+                  "stat": "mana",
+                  "property": 2,
+                  "value": 5
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 0,
+                  "value": 4
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 3,
+                  "value": 10
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -19266,6 +19955,23 @@
                 "Rend 6% de mana",
                 "Résistance au Feu : +19%"
               ],
+              "badges": [
+                {
+                  "stat": "castRate",
+                  "property": 1,
+                  "value": 9
+                },
+                {
+                  "stat": "mana",
+                  "property": 4,
+                  "value": 16
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 6,
+                  "value": 19
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -19325,6 +20031,23 @@
                 "+11 au Mana",
                 "Rend 4% de mana"
               ],
+              "badges": [
+                {
+                  "stat": "castRate",
+                  "property": 2,
+                  "value": 8
+                },
+                {
+                  "stat": "mana",
+                  "property": 5,
+                  "value": 11
+                },
+                {
+                  "stat": "lifeLeech",
+                  "property": 4,
+                  "value": 5
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -19383,6 +20106,28 @@
                 "Rend 8% de mana",
                 "Résistance au Froid : +12%",
                 "Dégâts magiques réduits de 1"
+              ],
+              "badges": [
+                {
+                  "stat": "castRate",
+                  "property": 1,
+                  "value": 10
+                },
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 13
+                },
+                {
+                  "stat": "manaLeech",
+                  "property": 2,
+                  "value": 4
+                },
+                {
+                  "stat": "coldResist",
+                  "property": 5,
+                  "value": 12
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -19445,6 +20190,38 @@
                 "Résistance au Feu : +12%",
                 "Résistance au Poison : +28%"
               ],
+              "badges": [
+                {
+                  "stat": "castRate",
+                  "property": 2,
+                  "value": 9
+                },
+                {
+                  "stat": "mana",
+                  "property": 3,
+                  "value": 20
+                },
+                {
+                  "stat": "coldResist",
+                  "property": 5,
+                  "value": 12
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 6,
+                  "value": 12
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 7,
+                  "value": 12
+                },
+                {
+                  "stat": "poisonResist",
+                  "property": 8,
+                  "value": 28
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -19503,6 +20280,33 @@
                 "+19 au Mana",
                 "Rend 6% de mana",
                 "Résistance au Feu : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 2,
+                  "value": 1
+                },
+                {
+                  "stat": "castRate",
+                  "property": 1,
+                  "value": 7
+                },
+                {
+                  "stat": "mana",
+                  "property": 4,
+                  "value": 19
+                },
+                {
+                  "stat": "lifeLeech",
+                  "property": 3,
+                  "value": 3
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 6,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -19623,6 +20427,13 @@
                 "+3 aux compétences chaotiques (Démoniste uniquement)",
                 "19% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 19
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -19728,6 +20539,13 @@
               "sockets": 0,
               "properties": [
                 "38% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 0,
+                  "value": 38
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -19948,6 +20766,13 @@
               "properties": [
                 "Résistance au Froid : +7%"
               ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 0,
+                  "value": 7
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -19998,6 +20823,13 @@
               "sockets": 0,
               "properties": [
                 "+2 aux dégâts max."
+              ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 2
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -20153,6 +20985,13 @@
                 "+5 à la Force",
                 "Résistance au Feu : +27%"
               ],
+              "badges": [
+                {
+                  "stat": "fireResist",
+                  "property": 1,
+                  "value": 27
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -20306,6 +21145,13 @@
               "properties": [
                 "25% d’or suppl. sur les monstres"
               ],
+              "badges": [
+                {
+                  "stat": "goldFind",
+                  "property": 0,
+                  "value": 25
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -20356,6 +21202,13 @@
               "sockets": 0,
               "properties": [
                 "+7 aux dégâts max."
+              ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 7
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -20458,6 +21311,13 @@
               "sockets": 0,
               "properties": [
                 "Résistance au Feu : +8%"
+              ],
+              "badges": [
+                {
+                  "stat": "fireResist",
+                  "property": 0,
+                  "value": 8
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -20562,6 +21422,13 @@
                 "+6% de dégâts supplémentaires",
                 "+2 à la Force"
               ],
+              "badges": [
+                {
+                  "stat": "enhancedDamage",
+                  "property": 0,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -20612,6 +21479,13 @@
               "sockets": 0,
               "properties": [
                 "7% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 0,
+                  "value": 7
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -20664,6 +21538,13 @@
               "properties": [
                 "+5% de dégâts supplémentaires"
               ],
+              "badges": [
+                {
+                  "stat": "enhancedDamage",
+                  "property": 0,
+                  "value": 5
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -20714,6 +21595,13 @@
               "sockets": 0,
               "properties": [
                 "+14 aux dégâts max."
+              ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 14
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -20766,6 +21654,13 @@
               "properties": [
                 "Résistance au Feu : +11%"
               ],
+              "badges": [
+                {
+                  "stat": "fireResist",
+                  "property": 0,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -20816,6 +21711,13 @@
               "sockets": 0,
               "properties": [
                 "6% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 0,
+                  "value": 6
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -21021,6 +21923,13 @@
               "properties": [
                 "+13 aux dégâts max."
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 13
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -21175,6 +22084,18 @@
                 "+4 aux dégâts min.",
                 "Résistance au Poison : +21%"
               ],
+              "badges": [
+                {
+                  "stat": "minDamage",
+                  "property": 0,
+                  "value": 4
+                },
+                {
+                  "stat": "poisonResist",
+                  "property": 1,
+                  "value": 21
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -21226,6 +22147,13 @@
               "properties": [
                 "+14 aux dégâts max."
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 14
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -21276,6 +22204,13 @@
               "sockets": 0,
               "properties": [
                 "+3 aux points de vie"
+              ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 0,
+                  "value": 3
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -21991,6 +22926,13 @@
               "properties": [
                 "6% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 0,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22041,6 +22983,13 @@
               "sockets": 0,
               "properties": [
                 "Résistance à la Foudre : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "lightningResist",
+                  "property": 0,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -22094,6 +23043,18 @@
                 "+18 aux points de vie",
                 "Résistance au Feu : +11%"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 0,
+                  "value": 18
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 1,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22144,6 +23105,13 @@
               "sockets": 0,
               "properties": [
                 "Résistance au Feu : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "fireResist",
+                  "property": 0,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -22196,6 +23164,13 @@
               "properties": [
                 "Résistance au Froid : +11%"
               ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 0,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22246,6 +23221,13 @@
               "sockets": 0,
               "properties": [
                 "Résistance à la Foudre : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "lightningResist",
+                  "property": 0,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -22300,6 +23282,18 @@
                 "26% de chances suppl. d’obtenir des objets magiques",
                 "Réduit les prix des marchands de 11%"
               ],
+              "badges": [
+                {
+                  "stat": "goldFind",
+                  "property": 0,
+                  "value": 156
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 26
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22350,6 +23344,13 @@
               "sockets": 0,
               "properties": [
                 "+14 à toutes les résistances"
+              ],
+              "badges": [
+                {
+                  "stat": "allResist",
+                  "property": 0,
+                  "value": 14
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -22403,6 +23404,18 @@
                 "Résistance au Feu : +10%",
                 "5% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 5
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 0,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22453,6 +23466,13 @@
               "sockets": 0,
               "properties": [
                 "+4 à toutes les résistances"
+              ],
+              "badges": [
+                {
+                  "stat": "allResist",
+                  "property": 0,
+                  "value": 4
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -22505,6 +23525,13 @@
               "properties": [
                 "Résistance au Froid : +10%"
               ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 0,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22555,6 +23582,13 @@
               "sockets": 0,
               "properties": [
                 "Résistance au Froid : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 0,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -22607,6 +23641,13 @@
               "properties": [
                 "Résistance à la Foudre : +10%"
               ],
+              "badges": [
+                {
+                  "stat": "lightningResist",
+                  "property": 0,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22657,6 +23698,13 @@
               "sockets": 0,
               "properties": [
                 "Résistance au Poison : +8%"
+              ],
+              "badges": [
+                {
+                  "stat": "poisonResist",
+                  "property": 0,
+                  "value": 8
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -22709,6 +23757,13 @@
               "properties": [
                 "6% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 0,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22759,6 +23814,13 @@
               "sockets": 0,
               "properties": [
                 "Récupération très rapide après un coup : +5%"
+              ],
+              "badges": [
+                {
+                  "stat": "hitRecovery",
+                  "property": 0,
+                  "value": 5
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -22812,6 +23874,18 @@
                 "Résistance à la Foudre : +9%",
                 "4% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 4
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 0,
+                  "value": 9
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22863,6 +23937,13 @@
               "properties": [
                 "Ajoute 1 à 27 pts de dégâts de Foudre",
                 "+13 à toutes les résistances"
+              ],
+              "badges": [
+                {
+                  "stat": "allResist",
+                  "property": 1,
+                  "value": 13
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -22916,6 +23997,13 @@
                 "Ajoute 1 à 8 pts de dégâts de Foudre",
                 "6% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -22967,6 +24055,18 @@
               "properties": [
                 "Résistance à la Foudre : +4%",
                 "4% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 4
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 0,
+                  "value": 4
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23020,6 +24120,18 @@
                 "+17 aux points de vie",
                 "Résistance au Froid : +10%"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 0,
+                  "value": 17
+                },
+                {
+                  "stat": "coldResist",
+                  "property": 1,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -23071,6 +24183,13 @@
               "properties": [
                 "Ajoute 1 à 21 pts de dégâts de Foudre",
                 "Résistance au Poison : +10%"
+              ],
+              "badges": [
+                {
+                  "stat": "poisonResist",
+                  "property": 1,
+                  "value": 10
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23124,6 +24243,18 @@
                 "+18 aux points de vie",
                 "Résistance au Feu : +11%"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 0,
+                  "value": 18
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 1,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -23174,6 +24305,15 @@
               "sockets": 0,
               "properties": [
                 "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+              ],
+              "badges": [
+                {
+                  "stat": "skillTab",
+                  "property": 0,
+                  "value": 1,
+                  "classId": 0,
+                  "text": "+1 à l’arc et à l’arbalète"
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23227,6 +24367,20 @@
                 "+1 à l’arc et à l’arbalète (Amazone uniquement)",
                 "+3 aux dégâts max."
               ],
+              "badges": [
+                {
+                  "stat": "skillTab",
+                  "property": 0,
+                  "value": 1,
+                  "classId": 0,
+                  "text": "+1 à l’arc et à l’arbalète"
+                },
+                {
+                  "stat": "maxDamage",
+                  "property": 1,
+                  "value": 3
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -23277,6 +24431,15 @@
               "sockets": 0,
               "properties": [
                 "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+              ],
+              "badges": [
+                {
+                  "stat": "skillTab",
+                  "property": 0,
+                  "value": 1,
+                  "classId": 0,
+                  "text": "+1 à l’arc et à l’arbalète"
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23329,6 +24492,13 @@
               "properties": [
                 "+1 à la Force",
                 "Résistance au Feu : +10%"
+              ],
+              "badges": [
+                {
+                  "stat": "fireResist",
+                  "property": 1,
+                  "value": 10
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23383,6 +24553,18 @@
                 "36% de chances suppl. d’obtenir des objets magiques",
                 "Réduit les prix des marchands de 11%"
               ],
+              "badges": [
+                {
+                  "stat": "goldFind",
+                  "property": 0,
+                  "value": 92
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 36
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -23433,6 +24615,15 @@
               "sockets": 0,
               "properties": [
                 "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+              ],
+              "badges": [
+                {
+                  "stat": "skillTab",
+                  "property": 0,
+                  "value": 1,
+                  "classId": 0,
+                  "text": "+1 à l’arc et à l’arbalète"
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23485,6 +24676,13 @@
               "properties": [
                 "+2 à la Dextérité",
                 "Résistance au Froid : +9%"
+              ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 1,
+                  "value": 9
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23589,6 +24787,13 @@
               "properties": [
                 "Résistance au Froid : +11%"
               ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 0,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -23640,6 +24845,13 @@
               "properties": [
                 "+2 à la Force",
                 "Résistance au Froid : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 1,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23697,6 +24909,13 @@
                 "+8 à la portée lumineuse",
                 "Niveau 30 Hydre (10/10 charges)"
               ],
+              "badges": [
+                {
+                  "stat": "allResist",
+                  "property": 3,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -23752,6 +24971,13 @@
                 "+11 à toutes les résistances",
                 "+8 à la portée lumineuse",
                 "Niveau 30 Hydre (10/10 charges)"
+              ],
+              "badges": [
+                {
+                  "stat": "allResist",
+                  "property": 3,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23809,6 +25035,13 @@
                 "+8 à la portée lumineuse",
                 "Niveau 30 Hydre (10/10 charges)"
               ],
+              "badges": [
+                {
+                  "stat": "allResist",
+                  "property": 3,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -23859,6 +25092,13 @@
               "sockets": 0,
               "properties": [
                 "6% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 0,
+                  "value": 6
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -23963,6 +25203,13 @@
               "properties": [
                 "6% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 0,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24013,6 +25260,13 @@
               "sockets": 0,
               "properties": [
                 "6% de chances suppl. d’obtenir des objets magiques"
+              ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 0,
+                  "value": 6
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -24066,6 +25320,13 @@
                 "+34 au score d’attaque",
                 "6% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 6
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24116,6 +25377,13 @@
               "sockets": 0,
               "properties": [
                 "+20 aux points de vie"
+              ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 0,
+                  "value": 20
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -24226,6 +25494,18 @@
                 "+1 aux dégâts max.",
                 "7% de chances suppl. d’obtenir des objets magiques"
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 1
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 7
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24276,6 +25556,13 @@
               "sockets": 0,
               "properties": [
                 "+25 pts de dégâts de Poison en 5 s"
+              ],
+              "badges": [
+                {
+                  "stat": "poisonDamage",
+                  "property": 0,
+                  "value": 25
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -24328,6 +25615,13 @@
               "properties": [
                 "+50 pts de dégâts de Poison en 6 s"
               ],
+              "badges": [
+                {
+                  "stat": "poisonDamage",
+                  "property": 0,
+                  "value": 50
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24378,6 +25672,13 @@
               "sockets": 0,
               "properties": [
                 "Résistance au Feu : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "fireResist",
+                  "property": 0,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -24431,6 +25732,13 @@
                 "Ajoute 3 à 5 pts de dégâts de Froid",
                 "Résistance à la Foudre : +10%"
               ],
+              "badges": [
+                {
+                  "stat": "lightningResist",
+                  "property": 1,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24481,6 +25789,13 @@
               "sockets": 0,
               "properties": [
                 "Résistance au Froid : +10%"
+              ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 0,
+                  "value": 10
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -24533,6 +25848,13 @@
               "properties": [
                 "Résistance au Froid : +11%"
               ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 0,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24583,6 +25905,13 @@
               "sockets": 0,
               "properties": [
                 "+25 pts de dégâts de Poison en 5 s"
+              ],
+              "badges": [
+                {
+                  "stat": "poisonDamage",
+                  "property": 0,
+                  "value": 25
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -24637,6 +25966,18 @@
                 "33% de chances suppl. d’obtenir des objets magiques",
                 "Réduit les prix des marchands de 10%"
               ],
+              "badges": [
+                {
+                  "stat": "goldFind",
+                  "property": 0,
+                  "value": 104
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 33
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24690,6 +26031,18 @@
                 "24% de chances suppl. d’obtenir des objets magiques",
                 "Réduit les prix des marchands de 11%"
               ],
+              "badges": [
+                {
+                  "stat": "goldFind",
+                  "property": 0,
+                  "value": 144
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 24
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24742,6 +26095,18 @@
                 "+3% à la Marche/Course",
                 "Résistance au Feu : +8%"
               ],
+              "badges": [
+                {
+                  "stat": "runSpeed",
+                  "property": 0,
+                  "value": 3
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 1,
+                  "value": 8
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24792,6 +26157,13 @@
               "sockets": 0,
               "properties": [
                 "Résistance au Feu : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "fireResist",
+                  "property": 0,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -24846,6 +26218,13 @@
                 "+57 au score d’attaque",
                 "Ajoute 3 à 7 pts de dégâts de Froid"
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -24898,6 +26277,18 @@
                 "+9 aux dégâts max.",
                 "+76 au score d’attaque",
                 "+25 aux points de vie"
+              ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 9
+                },
+                {
+                  "stat": "life",
+                  "property": 2,
+                  "value": 25
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -24952,6 +26343,18 @@
                 "+53 au score d’attaque",
                 "+29 aux points de vie"
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 10
+                },
+                {
+                  "stat": "life",
+                  "property": 2,
+                  "value": 29
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -25003,6 +26406,13 @@
               "properties": [
                 "+12 aux dégâts max.",
                 "+69 au score d’attaque"
+              ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 12
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -25057,6 +26467,18 @@
                 "+52 au score d’attaque",
                 "23% d’or suppl. sur les monstres"
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 8
+                },
+                {
+                  "stat": "goldFind",
+                  "property": 2,
+                  "value": 23
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -25109,6 +26531,18 @@
                 "+3% à la Marche/Course",
                 "Résistance au Poison : +9%"
               ],
+              "badges": [
+                {
+                  "stat": "runSpeed",
+                  "property": 0,
+                  "value": 3
+                },
+                {
+                  "stat": "poisonResist",
+                  "property": 1,
+                  "value": 9
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -25160,6 +26594,18 @@
               "properties": [
                 "+3% à la Marche/Course",
                 "Résistance au Poison : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "runSpeed",
+                  "property": 0,
+                  "value": 3
+                },
+                {
+                  "stat": "poisonResist",
+                  "property": 1,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -25214,6 +26660,13 @@
                 "+72 au score d’attaque",
                 "+5 à la Force"
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 0,
+                  "value": 9
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -25266,6 +26719,18 @@
                 "+3% à la Marche/Course",
                 "Résistance à la Foudre : +11%"
               ],
+              "badges": [
+                {
+                  "stat": "runSpeed",
+                  "property": 0,
+                  "value": 3
+                },
+                {
+                  "stat": "lightningResist",
+                  "property": 1,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -25317,6 +26782,18 @@
               "properties": [
                 "+3% à la Marche/Course",
                 "Résistance au Froid : +6%"
+              ],
+              "badges": [
+                {
+                  "stat": "runSpeed",
+                  "property": 0,
+                  "value": 3
+                },
+                {
+                  "stat": "coldResist",
+                  "property": 1,
+                  "value": 6
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -25371,6 +26848,18 @@
                 "+2 aux dégâts max.",
                 "+11 au score d’attaque"
               ],
+              "badges": [
+                {
+                  "stat": "maxDamage",
+                  "property": 1,
+                  "value": 2
+                },
+                {
+                  "stat": "runSpeed",
+                  "property": 0,
+                  "value": 3
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -25422,6 +26911,18 @@
               "properties": [
                 "+3% à la Marche/Course",
                 "Résistance au Froid : +6%"
+              ],
+              "badges": [
+                {
+                  "stat": "runSpeed",
+                  "property": 0,
+                  "value": 3
+                },
+                {
+                  "stat": "coldResist",
+                  "property": 1,
+                  "value": 6
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -25478,6 +26979,13 @@
                 "+15 à toutes les résistances",
                 "+8 à la portée lumineuse",
                 "Niveau 30 Hydre (10/10 charges)"
+              ],
+              "badges": [
+                {
+                  "stat": "allResist",
+                  "property": 3,
+                  "value": 15
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -25588,6 +27096,18 @@
                 "+17 aux points de vie",
                 "Résistance au Froid : +10%"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 0,
+                  "value": 17
+                },
+                {
+                  "stat": "coldResist",
+                  "property": 1,
+                  "value": 10
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -25639,6 +27159,13 @@
               "properties": [
                 "Ajoute 1 à 21 pts de dégâts de Foudre",
                 "Résistance au Poison : +10%"
+              ],
+              "badges": [
+                {
+                  "stat": "poisonResist",
+                  "property": 1,
+                  "value": 10
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -25692,6 +27219,18 @@
                 "+18 aux points de vie",
                 "Résistance au Feu : +11%"
               ],
+              "badges": [
+                {
+                  "stat": "life",
+                  "property": 0,
+                  "value": 18
+                },
+                {
+                  "stat": "fireResist",
+                  "property": 1,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -25742,6 +27281,15 @@
               "sockets": 0,
               "properties": [
                 "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+              ],
+              "badges": [
+                {
+                  "stat": "skillTab",
+                  "property": 0,
+                  "value": 1,
+                  "classId": 0,
+                  "text": "+1 à l’arc et à l’arbalète"
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -25795,6 +27343,20 @@
                 "+1 à l’arc et à l’arbalète (Amazone uniquement)",
                 "+3 aux dégâts max."
               ],
+              "badges": [
+                {
+                  "stat": "skillTab",
+                  "property": 0,
+                  "value": 1,
+                  "classId": 0,
+                  "text": "+1 à l’arc et à l’arbalète"
+                },
+                {
+                  "stat": "maxDamage",
+                  "property": 1,
+                  "value": 3
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -25845,6 +27407,15 @@
               "sockets": 0,
               "properties": [
                 "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+              ],
+              "badges": [
+                {
+                  "stat": "skillTab",
+                  "property": 0,
+                  "value": 1,
+                  "classId": 0,
+                  "text": "+1 à l’arc et à l’arbalète"
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -25897,6 +27468,13 @@
               "properties": [
                 "+1 à la Force",
                 "Résistance au Feu : +10%"
+              ],
+              "badges": [
+                {
+                  "stat": "fireResist",
+                  "property": 1,
+                  "value": 10
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -25951,6 +27529,18 @@
                 "36% de chances suppl. d’obtenir des objets magiques",
                 "Réduit les prix des marchands de 11%"
               ],
+              "badges": [
+                {
+                  "stat": "goldFind",
+                  "property": 0,
+                  "value": 92
+                },
+                {
+                  "stat": "magicFind",
+                  "property": 1,
+                  "value": 36
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -26001,6 +27591,15 @@
               "sockets": 0,
               "properties": [
                 "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+              ],
+              "badges": [
+                {
+                  "stat": "skillTab",
+                  "property": 0,
+                  "value": 1,
+                  "classId": 0,
+                  "text": "+1 à l’arc et à l’arbalète"
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -26053,6 +27652,13 @@
               "properties": [
                 "+2 à la Dextérité",
                 "Résistance au Froid : +9%"
+              ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 1,
+                  "value": 9
+                }
               ],
               "setBonuses": [],
               "socketed": [],
@@ -26157,6 +27763,13 @@
               "properties": [
                 "Résistance au Froid : +11%"
               ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 0,
+                  "value": 11
+                }
+              ],
               "setBonuses": [],
               "socketed": [],
               "setKey": null,
@@ -26208,6 +27821,13 @@
               "properties": [
                 "+2 à la Force",
                 "Résistance au Froid : +11%"
+              ],
+              "badges": [
+                {
+                  "stat": "coldResist",
+                  "property": 1,
+                  "value": 11
+                }
               ],
               "setBonuses": [],
               "socketed": [],

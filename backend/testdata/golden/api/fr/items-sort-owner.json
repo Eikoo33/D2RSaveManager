@@ -374,6 +374,13 @@
                   "L’adversaire subit des dégâts de 3",
                   "30% de chances suppl. d’obtenir des objets magiques"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 30
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -431,6 +438,13 @@
                   "L’adversaire subit des dégâts de 3",
                   "30% de chances suppl. d’obtenir des objets magiques"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 30
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -487,6 +501,13 @@
                   "Dégâts magiques réduits de 3",
                   "L’adversaire subit des dégâts de 3",
                   "30% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 30
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

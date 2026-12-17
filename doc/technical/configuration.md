@@ -17,7 +17,7 @@ An invalid value (a port or an interval that is not an integer, a boolean other 
 | Property | Variable | Default |
 |---|---|---|
 | `d2r.saves-dir` | `D2R_SAVES_DIR` | automatic detection: `%USERPROFILE%\Saved Games\Diablo II Resurrected`, else that folder under the home folder |
-| `d2r.language` | `D2R_LANGUAGE` | `fr` (interface) |
+| `d2r.language` | `D2R_LANGUAGE` | `en` (interface; user decision, 2026-12-17). A language is read regardless of case, surrounding spaces and region (`FR`, `fr-CA`); an unknown one, here or in `settings.json`, is English, with a warning in the log; a blank one is the default here, and leaves the configured one in `settings.json` |
 | `d2r.item-language` | `D2R_ITEM_LANGUAGE` | `en` (items) |
 | `d2r.scan.interval-minutes` | `D2R_SCAN_INTERVAL` | `10` (minutes, 0 = disabled) |
 | `d2r.scan.live-seconds` | `D2R_LIVE_SCAN_SECONDS` | `2` (live scan while the game is running, 0 = disabled) |
