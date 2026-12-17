@@ -229,7 +229,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 
 ![The Transfer tab](images/user-guide/transfer.png)
 
-*The **Move** sub-tab of the Transfer tab: Magefist picked (the selection bar above the buffer), three items in the buffer, the Favourites panel opened on the list "For Ilda" (under each item, where it is), Eikar on the left, the mule MuleItemV on the right, and the card of the hovered favourite; the items in a favourite list carry a small gold ★ on their image.*
+*The **Move** sub-tab of the Transfer tab: Magefist picked (the selection bar above the buffer), three items in the buffer, the Favourites panel opened on the list "For Ilda" (under each item, where it is), Eikar on the left, the mule MuleItemV on the right, and the card of the hovered favourite with the box of its lists under it; the items in a favourite list carry a small gold ★ on their image.*
 
 ### Favourite lists
 
@@ -251,7 +251,7 @@ A favourite list is a named list of items: the items you are collecting for a ch
 
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
-*The **Favourites** sub-tab: three lists, the list "Magic find" chosen, with Goblin Toe found twice (a duplicated item) and The Meat Scraper no longer in the saves, last seen in the inventory of MuleItemVI; under it, a search to add items (a copy in an archive folder shows its folder); on the right, the card of the hovered Harlequin Crest.*
+*The **Favourites** sub-tab: three lists, the list "Magic find" chosen, with Goblin Toe found twice (a duplicated item) and The Meat Scraper no longer in the saves, last seen in the inventory of MuleItemVI; under it, a search for "harlequin" to add items: a click on Eikar's Harlequin Crest opened the menu of the lists, where Magic find and Trade are ticked; on the right, the card of the hovered Harlequin Crest, with the box naming its two lists.*
 
 ### Archiving a character
 
