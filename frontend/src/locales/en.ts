@@ -589,6 +589,10 @@ const messages = {
   'items.archivedIn': 'Archived in “{folder}”',
   'items.pick': 'Select an item to see its full description.<br />Arrow keys ↑ ↓ to navigate.',
 
+  // recherche d'objets à ajouter à une liste de favoris
+  'itemPicker.add': 'Add to the list',
+  'itemPicker.compact': 'Cannot be a favourite',
+
   // infobulle
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptional',
