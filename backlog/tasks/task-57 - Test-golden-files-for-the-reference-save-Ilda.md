@@ -1,9 +1,10 @@
 ---
 id: TASK-57
 title: 'Test: golden files for the reference save Ilda'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T17:59:41Z'
+updated_date: '2026-12-17T18:48:12Z'
 labels:
   - backend
 milestone: m-4
@@ -34,3 +35,20 @@ Found by the documentation audit (TASK-52). Ilda.d2s is the only reference save 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | R4 | rust-developer | Golden files of Ilda: describe en / fr, /api/character en / fr | | | In progress |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-17 | One branch for the latent bugs and chores of the audit, feature/latent-fixes | orchestrator |
+| 2026-12-17 | Same pattern as Valhara, no other golden file may change | orchestrator |
+<!-- SECTION:NOTES:END -->

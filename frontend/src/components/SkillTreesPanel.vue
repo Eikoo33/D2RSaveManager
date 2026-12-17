@@ -47,16 +47,18 @@ const centerY = (row: number) => (row - 1) * ROW + ICON_TOP + ICON / 2
  * jusqu'au bord de celle de la compétence, là où le segment entre les deux centres entre dans son carré : sa pointe
  * reste visible. Le segment est ramené vers le centre d'arrivée dans le rapport demi-côté / plus grand écart. Une
  * flèche vers une compétence sans point investi est grisée (`inactive`, trait et pointe), même si les objets lui
- * donnent un niveau : sa couleur ne dépend pas du jeu d'armes affiché
+ * donnent un niveau : sa couleur ne dépend pas du jeu d'armes affiché. Un prérequis absent de l'arbre ne donne pas
+ * de flèche
  */
 const arrows = (tree: SkillTree) =>
   tree.skills.flatMap((s) =>
-    s.requires.map((id) => {
-      const from = tree.skills.find((p) => p.id === id)!
+    s.requires.flatMap((id) => {
+      const from = tree.skills.find((p) => p.id === id)
+      if (!from) return []
       const [x1, y1, x2, y2] = [centerX(from.column), centerY(from.row), centerX(s.column), centerY(s.row)]
       const ratio = ICON / 2 / Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2))
       const inactive = !s.base
-      return { key: `${id}-${s.id}`, x1, y1, x2: x2 + (x1 - x2) * ratio, y2: y2 + (y1 - y2) * ratio, inactive }
+      return [{ key: `${id}-${s.id}`, x1, y1, x2: x2 + (x1 - x2) * ratio, y2: y2 + (y1 - y2) * ratio, inactive }]
     }),
   )
 

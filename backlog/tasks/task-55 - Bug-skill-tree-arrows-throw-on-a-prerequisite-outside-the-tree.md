@@ -1,9 +1,10 @@
 ---
 id: TASK-55
 title: 'Bug: skill tree arrows throw on a prerequisite outside the tree'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T17:54:01Z'
+updated_date: '2026-12-17T18:48:12Z'
 labels:
   - frontend
 milestone: m-4
@@ -33,3 +34,20 @@ Latent bug found by the documentation audit (TASK-52). In frontend/src/component
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | F5 | frontend-developer | SkillTreesPanel.vue: no arrow for a prerequisite outside the tree | | | In progress |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-17 | One branch for the latent bugs and chores of the audit, feature/latent-fixes | orchestrator |
+| 2026-12-17 | The arrow is left out without a message | orchestrator |
+<!-- SECTION:NOTES:END -->

@@ -94,8 +94,8 @@ Found by reading the code (not by a run).
 | Class filter of the Characters list | `CharactersView.vue:154`, built from `classId` / `className` of the characters | An entry "?" with its count; works |
 | Skills summary | `SkillsSummary.vue:33`, `CLASSES[classId]` undefined | "+N to class skills" (`skills.bonus.anyClassSkills`) instead of the class name |
 | Grand charm badge "+1 to … Skills (X Only)" | `itemBadges.ts:71` `classIndexFromName` → -1 | No class icon, the class stays in the text |
-| Skill icon | `skillIcons.ts:12` → `undefined` | The skill name is written instead (`SkillTreesPanel.vue:150`, `SkillDetails.vue:84`) |
-| Prerequisite in another tree | `SkillTreesPanel.vue`, `arrows`: `tree.skills.find(...)!` | `from` undefined → **TypeError** when the tree renders. The game has none today; the backend (`parse_skills`) does not filter `requires` to the same tree |
+| Skill icon | `skillIcons.ts:12` → `undefined` | The skill name is written instead (`SkillTreesPanel.vue:152`, `SkillDetails.vue:84`) |
+| Prerequisite in another tree | `SkillTreesPanel.vue`, `arrows`: `tree.skills.find(...)` | the arrow is left out, the rest of the panel renders. The game has none today; the backend (`parse_skills`) does not filter `requires` to the same tree |
 | Skill at row 7 or column 4 | `SkillTreesPanel.vue`, `WIDTH = 3 * COLUMN`, `HEIGHT = 6 * ROW` | Drawn outside the grid of its tree |
 
 ## Step by step
@@ -241,7 +241,7 @@ The class name shown in the list and in the sheet comes from the backend (`class
 - **A missing string is shown as its key** (`StringTable::get`): check every new key exists in `enUS` and `frFR`.
 - **Two languages**: `className` and the move warnings are in the interface language (`languages.ui`); tree, skill names and item cards in the item language (`languages.items`, `tItem` on the front). Do not mix them up.
 - **Skills in save order** = sorted by `*Id`, not by tree or by `skilldesc.txt` order.
-- **Prerequisite outside the tree** crashes `SkillTreesPanel.vue` (`find(...)!`): if the game ever does it, filter `requires` to the same tree in `parse_skills` or guard the arrow.
+- **Prerequisite outside the tree**: `SkillTreesPanel.vue` leaves its arrow out without a message. If the game ever has one, decide how to show it.
 - **Mercenary kinds** decide what a mercenary wears (`mercenary_slots`): a new kind without slots is refused everything.
 - **Backend texts** (`mercenary.kind.*`) go into `en.json` and `fr.json`, sorted, each key used as a literal in `crates/*/src`.
 - Rust lints: `CLASS_CODES` stays `pub(crate)` (`unreachable_pub`); no truncating `as` when turning an index into a class id (`clippy::cast_possible_truncation`: the code uses `(0..).zip(CLASS_CODES)`, keep that pattern).

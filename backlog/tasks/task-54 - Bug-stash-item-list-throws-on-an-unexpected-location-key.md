@@ -1,9 +1,10 @@
 ---
 id: TASK-54
 title: 'Bug: stash item list throws on an unexpected location key'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T17:53:57Z'
+updated_date: '2026-12-17T18:48:12Z'
 labels:
   - frontend
 milestone: m-4
@@ -33,3 +34,20 @@ Latent bug found by the documentation audit (TASK-52). In frontend/src/component
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | F4 | frontend-developer | StashDetail.vue: a tab is added for an unexpected location | | | In progress |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-17 | One branch for the latent bugs and chores of the audit, feature/latent-fixes | orchestrator |
+| 2026-12-17 | Such a location gets its own tab, named by the label the backend sends, after the known tabs; no layout grid | orchestrator |
+<!-- SECTION:NOTES:END -->
