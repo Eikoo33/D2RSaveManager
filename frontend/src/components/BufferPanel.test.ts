@@ -177,6 +177,7 @@ describe('panneau du tampon : lecture', () => {
     const w = await open()
     expect(read).toHaveBeenCalledOnce()
     expect(panel(w).get('.panel-title').text()).toBe('Buffer (2)')
+    expect(panel(w).get('ul.entries').classes()).toContain('tile-grid')
     expect(listed(w)).toEqual([
       ['Ruby Small Charm', 'Eikar', 'Inventory'],
       ['Venom Grip', 'Lydia (Archive)', 'Personal stash'],

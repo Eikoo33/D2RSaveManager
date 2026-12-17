@@ -3,16 +3,16 @@ import { computed, ref } from 'vue'
 import type { FavouriteItem } from '../api'
 import { favourites, favouritesToBuffer, followFavourites } from '../favourites'
 import { t } from '../i18n'
-import { notFoundText, recordPlace } from '../ownerLabel'
-import { qualityClass } from '../store'
-import ItemTypeIcon from './ItemTypeIcon.vue'
+import { locationLabel, recordOwner } from '../ownerLabel'
+import ItemTile from './ItemTile.vue'
 
 /**
  * Panneau des favoris, sous le tampon de Transfert › Déplacer : replié par défaut, ouvert ou replié par ▸ / ▾ (état
  * mémorisé). Ouvert : le choix d'une liste (la dernière choisie est mémorisée ; la première quand elle n'existe pas ou
- * plus), ses objets en tuiles (image, nom dans la couleur de sa qualité, ×N quand il a plusieurs exemplaires, puis la
- * place de son premier exemplaire, ou « Introuvable » grisé sans exemplaire, suivi du dernier endroit où il a été vu),
- * et « Mettre dans le tampon ». Le survol d'un objet trouvé est signalé, pour montrer la fiche de son premier
+ * plus), ses objets en tuiles comme celles du tampon (`ItemTile` : image, nom dans la couleur de sa qualité, ×N quand
+ * il a plusieurs exemplaires, puis le propriétaire et la place de son premier exemplaire, chacun sur sa ligne ; sans
+ * exemplaire, la tuile est grisée et dit « Introuvable », suivi du propriétaire où il a été vu en dernier, sa place
+ * dessous), et « Mettre dans le tampon ». Le survol d'un objet trouvé est signalé, pour montrer la fiche de son premier
  * exemplaire. Un refus de la mise dans le tampon reste affiché jusqu'au choix d'une autre liste ou à la mise suivante.
  */
 const emit = defineEmits<{
@@ -38,6 +38,15 @@ function choose(name: string) {
   chosenName.value = name
   localStorage.setItem(LIST_KEY, name)
   refusal.value = null
+}
+
+/** lignes 2 et 3 de la tuile : le propriétaire et la place du premier exemplaire, ou du dernier endroit vu */
+function lines(e: FavouriteItem): [string, string] {
+  const r = e.copies[0] ?? e.lastSeen
+  if (!r) return [t('favourites.notFound'), '']
+  const owner = recordOwner(r)
+  const shown = e.copies.length > 0 ? owner : t('favourites.notFoundLastSeen', { place: owner })
+  return [shown, locationLabel(r.location, r.x)]
 }
 
 /** refus de la dernière mise dans le tampon */
@@ -89,7 +98,7 @@ async function toBuffer() {
           </button>
         </div>
         <p v-if="refusal" class="refused error-text">{{ refusal }}</p>
-        <ul v-if="current.entries.length > 0" class="entries">
+        <ul v-if="current.entries.length > 0" class="entries tile-grid">
           <li
             v-for="e in current.entries"
             :key="e.id"
@@ -97,15 +106,12 @@ async function toBuffer() {
             :class="{ missing: e.copies.length === 0 }"
             @mouseenter="e.copies.length > 0 && emit('hover', e)"
           >
-            <ItemTypeIcon :code="e.code" :category="e.category" :quality="e.quality" :hints="e" small />
-            <span class="text">
-              <span class="title">
-                <span class="name item-name" :class="qualityClass(e.quality, false)">{{ e.name }}</span>
-                <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
-              </span>
-              <span v-if="e.copies.length > 0" class="place muted">{{ recordPlace(e.copies[0]) }}</span>
-              <span v-else class="not-found">{{ notFoundText(e) }}</span>
-            </span>
+            <ItemTile
+              :item="e"
+              :owner="lines(e)[0]"
+              :place="lines(e)[1]"
+              :times="e.copies.length > 1 ? e.copies.length : undefined"
+            />
           </li>
         </ul>
         <p v-else class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
@@ -148,50 +154,8 @@ async function toBuffer() {
 p {
   margin: 0;
 }
-/* petites tuiles, en colonnes qui remplissent la largeur du panneau */
-.entries {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 4px;
-}
-.entry {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 6px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-.entry:hover {
-  background: var(--panel-3);
-}
-/* objet introuvable dans les sauvegardes : grisé */
+/* objet introuvable dans les sauvegardes : tuile grisée */
 .entry.missing {
   opacity: 0.5;
-}
-.text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.times {
-  margin-left: 6px;
-  color: var(--duplicate);
-}
-.place,
-.not-found {
-  font-size: 12px;
-  line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>

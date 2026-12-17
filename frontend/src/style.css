@@ -3,6 +3,10 @@
   --panel: #16130f;
   --panel-2: #1e1914;
   --panel-3: #272019;
+  /* tuiles d'objets en grille (.tile-grid) : tampon et panneau des favoris de Transfert › Déplacer */
+  --tile-width: 220px;
+  --tile-height: 64px;
+  --tile-gap: 6px;
   --border: #3a2f23;
   --border-strong: #5a4733;
   --text: #ece3d3;
@@ -246,6 +250,29 @@ input::placeholder {
 
 /* titre d'un panneau encadré (« Équipement (10) », « Statistiques ») : marges et graisse remises à zéro pour un titre
    h4 */
+/* grille de tuiles d'objets (ItemTile dans des li) : les colonnes s'élargissent pour remplir toute la largeur (des
+   pistes fixes laissaient une bande vide à droite) ; chaque tuile encadrée, éclairée au survol */
+.tile-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));
+  grid-auto-rows: var(--tile-height);
+  gap: var(--tile-gap);
+  align-content: start;
+}
+.tile-grid > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.tile-grid > li:hover {
+  background: var(--panel-3);
+}
 .panel-title {
   margin: 0 0 5px;
   font-size: 11.5px;

@@ -143,36 +143,45 @@ describe('FavouritesPanel, liste choisie', () => {
     expect(grip.get('.name').classes()).toContain('q-unique')
     expect(grip.find('.times').exists()).toBe(false)
     expect(grip.classes()).not.toContain('missing')
-    expect(grip.find('.not-found').exists()).toBe(false)
     expect(shako.get('.times').text()).toBe('×2')
     expect(ring.classes()).toContain('missing')
     expect(ring.get('.name').classes()).toContain('q-set')
-    expect(ring.get('.not-found').text()).toBe('Not found')
   })
 
-  it('montre sous le nom la place du premier exemplaire, « Introuvable » sans exemplaire', async () => {
+  it('dispose ses tuiles comme celles du tampon : nom, propriétaire, puis place, chacun sur sa ligne', async () => {
     const w = await opened()
+    expect(w.get('ul.entries').classes()).toContain('tile-grid')
     const [grip, shako, ring] = entries(w)
-    expect(grip.get('.place').text()).toBe('Eikar · Inventory')
-    expect(shako.get('.place').text()).toBe('Eikar · Inventory')
-    expect(ring.find('.place').exists()).toBe(false)
-    expect(ring.get('.not-found').text()).toBe('Not found')
+    expect(entries(w).map((e) => e.find('.item-tile').exists())).toEqual([true, true, true])
+    expect(grip.get('.type-icon').classes()).not.toContain('small')
+    expect(grip.get('.name').text()).toBe('Venom Grip')
+    expect(grip.get('.owner').text()).toBe('Eikar')
+    expect(grip.get('.place').text()).toBe('Inventory')
+    expect(shako.get('.owner').text()).toBe('Eikar')
+    expect(ring.get('.owner').text()).toBe('Not found')
+    expect(ring.get('.place').text()).toBe('')
   })
 
-  it('donne le dernier endroit où un introuvable a été vu', async () => {
-    const shared = { ...SEEN, ownerType: 'stash', ownerName: 'Shared stash', archived: false, location: 'stash-tab-3' }
-    const seen = { ...RING, lastSeen: shared }
-    read.mockResolvedValue({ lists: [list('Build', seen as FavouriteItem)] })
+  it('donne sur deux lignes le dernier endroit où un introuvable a été vu : propriétaire, puis place', async () => {
+    read.mockResolvedValue({ lists: [list('Build', { ...RING, lastSeen: SEEN })] })
     const w = await opened()
-    expect(entries(w)[0].get('.not-found').text()).toBe('Not found — last seen: Shared stash · Tab 3')
+    const [ring] = entries(w)
+    expect(ring.get('.owner').text()).toBe('Not found — last seen: Lydia (Season 1)')
+    expect(ring.get('.place').text()).toBe('Equipment — Right ring')
   })
 
-  it('écrit le nom dans la police des noms d’objets de l’onglet Objets', async () => {
+  it('donne à l’image d’un objet haut la hauteur de sa taille, comme le tampon', async () => {
+    read.mockResolvedValue({ lists: [list('Build', { ...GRIP, invHeight: 3 })] })
+    const w = await opened()
+    expect(entries(w)[0].get('.type-icon').attributes('style')).toContain('height: 48px')
+  })
+
+  it('écrit le nom dans la police de l’interface, comme le tampon, pas dans celle des noms d’objets', async () => {
     const w = await opened()
     expect(entries(w).map((e) => e.get('.name').classes())).toEqual([
-      expect.arrayContaining(['item-name', 'q-unique']),
-      expect.arrayContaining(['item-name', 'q-unique']),
-      expect.arrayContaining(['item-name', 'q-set']),
+      expect.not.arrayContaining(['item-name']),
+      expect.not.arrayContaining(['item-name']),
+      expect.not.arrayContaining(['item-name']),
     ])
   })
 

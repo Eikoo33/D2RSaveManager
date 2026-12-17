@@ -6,12 +6,22 @@ import type { ImageHints } from '../itemIcons'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /**
+ * Ce que l'icône lit d'un objet : un objet décrit, ou l'instantané d'un favori (`FavouriteItem`), sans libellé de
+ * catégorie ni mot runique
+ */
+type IconItem = Pick<
+  DescribedItem,
+  'code' | 'category' | 'quality' | 'invHeight' | 'graphic' | 'uniqueId' | 'setItemId'
+> &
+  Partial<Pick<DescribedItem, 'categoryLabel' | 'runeword'>>
+
+/**
  * Icône du type d'objet (image réelle ou pictogramme de catégorie), teintée selon la qualité.
  * Avec un objet décrit (`item`), ou avec son code, sa catégorie et sa qualité (objets d'un set, par exemple), et ses
  * indices d'image (`hints` : variante, unique, pièce de set ; instantané d'un favori).
  */
 const props = defineProps<{
-  item?: DescribedItem
+  item?: IconItem
   code?: string
   category?: string
   categoryLabel?: string
