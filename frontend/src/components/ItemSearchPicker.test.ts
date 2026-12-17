@@ -1,5 +1,4 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { h } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, api, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
 import { store } from '../store'
@@ -38,13 +37,9 @@ const rec = (id: string, over: Partial<ItemRecord> = {}, item: Partial<Described
     ...over,
   }) as ItemRecord
 
-/** menu donné par le parent : l'id de l'exemplaire, et un bouton qui le ferme */
-const menu = ({ record, close }: { record: ItemRecord; close: () => void }) =>
-  h('div', { class: 'menu-stub' }, [record.id, h('button', { type: 'button', class: 'close', onClick: close })])
-
-/** monte le composant (avec le menu de test), tape `q` et laisse passer la temporisation et la réponse */
-async function typed(q: string, props: Record<string, unknown> = {}, options: { attachTo?: HTMLElement } = {}) {
-  const w = mount(ItemSearchPicker, { props, slots: { menu }, ...options })
+/** monte le composant, tape `q` et laisse passer la temporisation et la réponse */
+async function typed(q: string, props: Record<string, unknown> = {}) {
+  const w = mount(ItemSearchPicker, { props })
   await w.get('input[type=search]').setValue(q)
   vi.advanceTimersByTime(220)
   await flushPromises()
@@ -137,68 +132,39 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(places).toEqual(['Lydia · Inventory', 'Lydia (Archive) · Inventory'])
   })
 
-  it('la ligne est le bouton : un clic ouvre sous elle le menu donné par le parent, un second le ferme', async () => {
+  it('la ligne est le bouton : un clic émet pick avec son exemplaire', async () => {
     const second = rec('a2', { ownerName: 'MuleA' })
     vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1'), second] }] }))
-    const w = await typed('shako', {}, { attachTo: document.body })
-    const rows = w.findAll('li.result')
-    expect(w.find('button.add').exists()).toBe(false)
-    const pick = rows[1].get('button.pick')
+    const w = await typed('shako')
+    const pick = w.findAll('li.result')[1].get('button.pick')
     expect(pick.attributes('type')).toBe('button')
     expect(pick.text()).toContain('Harlequin Crest')
     expect(pick.text()).toContain('MuleA')
     expect(pick.attributes('title')).toBe('Add to a favourite list')
-    expect(pick.attributes('aria-haspopup')).toBe('menu')
-    expect(pick.attributes('aria-expanded')).toBe('false')
+    expect(pick.attributes('aria-haspopup')).toBeUndefined()
+    expect(pick.attributes('aria-disabled')).toBeUndefined()
+    expect(pick.find('.mark').exists()).toBe(false)
     await pick.trigger('click')
-    expect(pick.attributes('aria-expanded')).toBe('true')
-    expect(rows[1].get('.menu-stub').text()).toBe('a2')
-    expect(rows[0].find('.menu-stub').exists()).toBe(false)
-    await pick.trigger('click')
-    expect(w.find('.menu-stub').exists()).toBe(false)
-    w.unmount()
+    expect(w.emitted('pick')).toEqual([[second]])
   })
 
-  it('un clic sur une autre ligne y déplace le menu', async () => {
-    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1'), rec('a2')] }] }))
-    const w = await typed('shako', {}, { attachTo: document.body })
-    await w.findAll('button.pick')[0].trigger('click')
-    await w.findAll('button.pick')[1].trigger('mousedown')
-    await w.findAll('button.pick')[1].trigger('click')
-    expect(w.findAll('.menu-stub').map((m) => m.text())).toEqual(['a2'])
-    w.unmount()
-  })
-
-  it('le menu se ferme par Échap (le clavier revient à la ligne), un clic ailleurs, ou par le parent', async () => {
-    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1')] }] }))
-    const w = await typed('shako', {}, { attachTo: document.body })
-    const pick = w.get('button.pick')
-    await pick.trigger('click')
-    await w.get('.menu-stub').trigger('keydown', { key: 'Escape' })
-    expect(w.find('.menu-stub').exists()).toBe(false)
-    expect(document.activeElement).toBe(pick.element)
-    await pick.trigger('click')
-    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
-    await w.vm.$nextTick()
-    expect(w.find('.menu-stub').exists()).toBe(false)
-    await pick.trigger('click')
-    await w.get('.menu-stub').trigger('mousedown')
-    expect(w.find('.menu-stub').exists()).toBe(true)
-    await w.get('.menu-stub button.close').trigger('click')
-    expect(w.find('.menu-stub').exists()).toBe(false)
-    w.unmount()
-  })
-
-  it('une nouvelle recherche ferme le menu', async () => {
-    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1')] }] }))
-    const w = await typed('shako', {}, { attachTo: document.body })
-    await w.get('button.pick').trigger('click')
-    await w.get('input[type=search]').setValue('shak')
-    vi.advanceTimersByTime(220)
-    await flushPromises()
-    expect(w.get('button.pick').attributes('aria-expanded')).toBe('false')
-    expect(w.find('.menu-stub').exists()).toBe(false)
-    w.unmount()
+  it('une ligne marquée par le parent porte ✓ et sa raison, sans être grisée, et son clic n’émet rien', async () => {
+    const a1 = rec('a1')
+    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [a1, rec('a2')] }] }))
+    const marked = (r: ItemRecord) => (r.id === 'a1' ? 'Already there' : null)
+    const w = await typed('shako', { marked })
+    const [held, free] = w.findAll('button.pick')
+    expect(held.attributes('disabled')).toBeUndefined()
+    expect(held.attributes('aria-disabled')).toBe('true')
+    expect(held.attributes('title')).toBe('Already there')
+    expect(held.get('.mark').text()).toBe('✓ Already there')
+    expect(free.find('.mark').exists()).toBe(false)
+    expect(free.attributes('title')).toBe('Add to a favourite list')
+    await held.trigger('click')
+    expect(w.emitted('pick')).toBeUndefined()
+    await free.trigger('click')
+    expect(w.emitted('pick')).toHaveLength(1)
+    expect(w.emitted('pick')![0]).not.toContain(a1)
   })
 
   it('émet hover avec l’exemplaire survolé ou pris par le clavier, puis null quand il est quitté', async () => {

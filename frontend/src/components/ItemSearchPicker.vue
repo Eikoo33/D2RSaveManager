@@ -1,29 +1,32 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { api, type ItemRecord } from '../api'
-import { useDropdown } from '../dropdown'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { recordPlace } from '../ownerLabel'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Recherche d'objets à ajouter à des listes de favoris : le moteur de l'onglet Objets (première page), chaque
- * exemplaire d'un groupe sur sa ligne. La ligne entière est un bouton : un clic ouvre sous elle le menu du parent (slot
- * `menu`, qui reçoit l'exemplaire `record` et `close`), un second clic le ferme ; il se ferme aussi par Échap (le
- * clavier revient à la ligne), par un clic hors des résultats et à chaque nouvelle recherche. `exclude` donne la raison
- * de refuser un objet (bulle de la ligne désactivée) ; par défaut, un objet compact est refusé. `hover` émet
- * l'exemplaire survolé ou pris par le clavier, puis `null` quand il est quitté ou qu'une recherche part. Rien n'est
- * conservé.
+ * Recherche d'objets à ajouter à une liste de favoris : le moteur de l'onglet Objets (première page), chaque
+ * exemplaire d'un groupe sur sa ligne. La ligne entière est un bouton : un clic (ou Entrée, Espace) émet `pick` avec
+ * l'exemplaire. `exclude` donne la raison de refuser un objet (ligne désactivée, la raison en bulle) ; par défaut, un
+ * objet compact est refusé. `marked` donne la raison de marquer un objet (✓ suivi de la raison, en fin de ligne et en
+ * bulle) : la ligne n'est pas grisée, mais son clic n'émet rien. `hover` émet l'exemplaire survolé ou pris par le
+ * clavier, puis `null` quand il est quitté ou qu'une recherche part. Rien n'est conservé.
  */
 const props = withDefaults(
   defineProps<{
     placeholder?: string
     exclude?: (record: ItemRecord) => string | null
+    marked?: (record: ItemRecord) => string | null
   }>(),
-  { placeholder: undefined, exclude: (record: ItemRecord) => (record.compact ? t('favourite.cannot') : null) },
+  {
+    placeholder: undefined,
+    exclude: (record: ItemRecord) => (record.compact ? t('favourite.cannot') : null),
+    marked: () => null,
+  },
 )
-const emit = defineEmits<{ hover: [record: ItemRecord | null] }>()
+const emit = defineEmits<{ pick: [record: ItemRecord]; hover: [record: ItemRecord | null] }>()
 
 const PAGE_SIZE = 20
 
@@ -35,19 +38,12 @@ const error = ref('')
 let requestId = 0
 let timer: number | undefined
 
-/** liste des résultats : un clic hors d'elle ferme le menu */
-const list = ref<HTMLElement | null>(null)
-const dropdown = useDropdown(list)
-/** id de l'exemplaire dont le menu est ouvert */
-const openId = ref<string | null>(null)
-
 async function search() {
   const id = ++requestId
   const text = q.value.trim()
   error.value = ''
   results.value = []
   searched.value = false
-  dropdown.close()
   emit('hover', null)
   if (!text) return
   try {
@@ -65,18 +61,11 @@ watch(q, () => {
   timer = window.setTimeout(() => search(), 220)
 })
 
-const pickLabel = (r: ItemRecord) => props.exclude(r) ?? t('favourite.add')
-const isOpen = (r: ItemRecord) => dropdown.open.value && openId.value === r.id
+const pickLabel = (r: ItemRecord) => props.exclude(r) ?? props.marked(r) ?? t('favourite.add')
 
-function toggle(r: ItemRecord) {
-  if (isOpen(r)) return dropdown.close()
-  openId.value = r.id
-  dropdown.show()
-}
-/** Échap dans le menu : il se ferme et le clavier revient à sa ligne */
-function escape(e: KeyboardEvent) {
-  dropdown.close()
-  ;(e.currentTarget as HTMLElement).querySelector('button')!.focus()
+/** une ligne marquée ne s'ajoute pas */
+function pick(r: ItemRecord) {
+  if (!props.marked(r)) emit('pick', r)
 }
 </script>
 
@@ -90,7 +79,7 @@ function escape(e: KeyboardEvent) {
     />
     <div v-if="error" class="error-text">{{ error }}</div>
     <div v-else-if="searched && results.length === 0" class="empty faint">{{ t('items.none') }}</div>
-    <ul v-else ref="list" class="results">
+    <ul v-else class="results">
       <li
         v-for="r in results"
         :key="r.id"
@@ -99,24 +88,22 @@ function escape(e: KeyboardEvent) {
         @mouseleave="emit('hover', null)"
         @focusin="emit('hover', r)"
         @focusout="emit('hover', null)"
-        @keydown.esc="escape"
       >
         <button
           type="button"
           class="pick"
           :disabled="!!exclude(r)"
           :title="pickLabel(r)"
-          aria-haspopup="menu"
-          :aria-expanded="isOpen(r)"
-          @click="toggle(r)"
+          :aria-disabled="marked(r) ? 'true' : undefined"
+          @click="pick(r)"
         >
           <ItemTypeIcon :item="r.item" small />
           <span class="col-name">
             <span :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">{{ r.item.name }}</span>
             <span class="place faint small">{{ recordPlace(r) }}</span>
           </span>
+          <span v-if="marked(r)" class="mark small"><span aria-hidden="true">✓</span> {{ marked(r) }}</span>
         </button>
-        <slot v-if="isOpen(r)" name="menu" :record="r" :close="dropdown.close" />
       </li>
     </ul>
   </div>
@@ -132,15 +119,12 @@ function escape(e: KeyboardEvent) {
 input {
   width: 100%;
 }
-/* pas de défilement propre : le menu d'une ligne déborde des résultats sans les faire défiler */
 .results {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-/* une ligne porte le menu de sa ligne, posé sous elle */
 .result {
-  position: relative;
   border-bottom: 1px solid var(--border);
 }
 /* la ligne entière est le bouton, sans cadre ni fond propres (comme le bouton d'objet des lignes des fiches) */
@@ -155,9 +139,17 @@ input {
   background: transparent;
   text-align: left;
 }
-.pick:hover:not(:disabled),
-.pick[aria-expanded='true'] {
+.pick:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--panel-3);
+}
+/* objet déjà dans la liste : la ligne reste lisible, ✓ et la raison en fin de ligne, sans effet au clic */
+.pick[aria-disabled='true'] {
+  cursor: default;
+}
+.mark {
+  flex: none;
+  color: var(--gold);
+  white-space: nowrap;
 }
 .col-name {
   display: flex;
