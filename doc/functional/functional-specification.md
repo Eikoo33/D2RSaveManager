@@ -216,7 +216,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   - the **interface language** (English by default, user decision of 2026-12-17): texts, locations, tabs, classes, errors;
   - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet and searched text.
 - **RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access: the items are described again, and that scan counts every save as rewritten in the history (likewise after a new version of the application or without a history file).
-- **RG-LANG-02** Only Romance and Germanic languages will be offered (user decision, 2026-12-17): French, Spanish, Italian, Portuguese…, English, German, Dutch…; no other family (Slavic, Semitic, East Asian…). The search, by start of word and regardless of accents, is designed for them.
+- **RG-LANG-02** Only languages written in the Latin alphabet will be offered, Germanic ones included (user decision, 2026-12-17): French, Spanish, Italian, English, German, Dutch…; no Cyrillic, Greek, Arabic, Hebrew, Chinese, Japanese or Korean. The search, by start of word and regardless of accents, is designed for them.
 
 ### 4.12 History of the scans
 
