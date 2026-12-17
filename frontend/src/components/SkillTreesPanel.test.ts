@@ -144,6 +144,20 @@ describe('arbres de compétences', () => {
     expect([a.x1, a.y1, a.x2, a.y2].map(Number)).toEqual([32, 24, 76, 24])
   })
 
+  it('omet sans message la flèche d’un prérequis absent de l’arbre ; le reste s’affiche', () => {
+    // Demonic Mastery requiert Summon Goatman (dans l'arbre) et une compétence 99 qui n'y est pas
+    const goatman = cell({ id: 60, name: 'Summon Goatman', row: 1, column: 1 })
+    const mastery = cell({ id: 61, name: 'Demonic Mastery', row: 1, column: 2, requires: [60, 99] })
+    const w = panel({ ...SKILLS, trees: [{ name: 'Demon', skills: [goatman, mastery] }, ...SKILLS.trees.slice(1)] })
+    expect(w.findAll('.tree .panel-title').map((t) => t.text())).toEqual(['Demon', 'Lightning Spells', 'Cold Spells'])
+    expect(skill(w, 'Summon Goatman').exists()).toBe(true)
+    expect(skill(w, 'Demonic Mastery').exists()).toBe(true)
+    const arrows = w.findAll('.tree')[0].findAll('line.arrow')
+    expect(arrows).toHaveLength(1)
+    const a = arrows[0].attributes()
+    expect([a.x1, a.y1, a.x2, a.y2].map(Number)).toEqual([32, 24, 76, 24])
+  })
+
   it('n’écrit aucun niveau pour une compétence sans point ni bonus, estompée comme dans le jeu', () => {
     const w = panel()
     expect(skill(w, 'Warmth').find('.level').exists()).toBe(false)
