@@ -8,6 +8,7 @@ import {
   type FavouriteItem,
   type FavouriteList,
   type FavouritesView as View,
+  type ItemPage,
   type ItemRecord,
   type Status,
 } from '../api'
@@ -511,5 +512,85 @@ describe("FavouritesView, listes d'un objet (openFavourites)", () => {
     await flushPromises()
     expect(w.find('.item-filter').exists()).toBe(false)
     expect(lists(w)).toEqual(['Build 2', 'Gear 2', 'runes 0'])
+  })
+})
+
+describe('FavouritesView, ajout par la recherche', () => {
+  const page = (items: ItemRecord[]): ItemPage => ({
+    total: items.length,
+    entryTotal: items.length,
+    page: 0,
+    size: 20,
+    entries: [{ key: 'k', items }],
+    categories: [],
+    qualities: [],
+    owners: [],
+  })
+  const RUNE = record({ id: '/Eikar#r1', item: described({ name: 'Ber Rune', code: 'r30' }), compact: true })
+  const OTHER = record({ id: '/Eikar#cafebabe', item: described({ name: 'Arachnid Mesh' }) })
+  /** l'objet déjà dans la liste Build, par l'un de ses exemplaires */
+  const HELD = SHAKO.copies[1]
+
+  /** tape `q` dans la recherche de la liste choisie et laisse passer la temporisation et la réponse */
+  async function searched(w: Wrapper, q: string) {
+    await w.get('.add-items input[type=search]').setValue(q)
+    vi.advanceTimersByTime(220)
+    await flushPromises()
+  }
+  const results = (w: Wrapper) => w.findAll('.add-items .result')
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.spyOn(api, 'items').mockResolvedValue(page([OTHER, RUNE, HELD]))
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('propose la recherche sous les objets de la liste choisie, seulement quand une liste est choisie', async () => {
+    const w = await view()
+    const column = w.get('.entries-column')
+    expect(column.get('.add-items h4').text()).toBe('Add items')
+    expect(column.element.lastElementChild).toBe(w.get('.add-items').element)
+    favourites.mockResolvedValue({ lists: [] })
+    const empty = await view()
+    expect(empty.find('.add-items').exists()).toBe(false)
+  })
+
+  it('refuse un objet compact ou déjà dans la liste, en disant pourquoi', async () => {
+    const w = await view()
+    await searched(w, 'x')
+    expect(results(w).map((r) => [r.get('.item-name').text(), r.get('button.add').attributes('title')])).toEqual([
+      ['Arachnid Mesh', 'Add to the list'],
+      ['Ber Rune', 'Cannot be a favourite'],
+      ['Harlequin Crest', 'Already in the list'],
+    ])
+    expect(results(w).map((r) => r.get('button.add').attributes('disabled') !== undefined)).toEqual([false, true, true])
+    await w.findAll('.lists li')[1].trigger('click')
+    expect(results(w)[2].get('button.add').attributes('title')).toBe('Add to the list')
+  })
+
+  it('ajoute l’objet choisi à la liste choisie et montre les listes renvoyées', async () => {
+    const MESH = entry({ id: 'cafebabe', name: 'Arachnid Mesh', copies: [OTHER] })
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: [list('Build', [GRIP, SHAKO, RING, MESH])] })
+    const w = await view()
+    await searched(w, 'mesh')
+    await results(w)[0].get('button.add').trigger('click')
+    await flushPromises()
+    expect(add).toHaveBeenCalledWith('Build', '/Eikar#cafebabe')
+    expect(entries(w).map((e) => e.get('.name').text())).toEqual([
+      'Venom Grip',
+      'Harlequin Crest',
+      'Bul-Kathos Wedding Band',
+      'Arachnid Mesh',
+    ])
+    expect(results(w)[0].get('button.add').attributes('title')).toBe('Already in the list')
+  })
+
+  it("affiche le refus de l'ajout au-dessus des objets", async () => {
+    vi.spyOn(api, 'addFavourite').mockRejectedValue(new Error('Unknown item.'))
+    const w = await view()
+    await searched(w, 'mesh')
+    await results(w)[0].get('button.add').trigger('click')
+    await flushPromises()
+    expect(w.get('.entries-column .refused.error-text').text()).toBe('Unknown item.')
   })
 })
