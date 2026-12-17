@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { h } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, api, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
 import { store } from '../store'
@@ -37,9 +38,13 @@ const rec = (id: string, over: Partial<ItemRecord> = {}, item: Partial<Described
     ...over,
   }) as ItemRecord
 
-/** monte le composant, tape `q` et laisse passer la temporisation et la réponse */
-async function typed(q: string, props: Record<string, unknown> = {}) {
-  const w = mount(ItemSearchPicker, { props })
+/** menu donné par le parent : l'id de l'exemplaire, et un bouton qui le ferme */
+const menu = ({ record, close }: { record: ItemRecord; close: () => void }) =>
+  h('div', { class: 'menu-stub' }, [record.id, h('button', { type: 'button', class: 'close', onClick: close })])
+
+/** monte le composant (avec le menu de test), tape `q` et laisse passer la temporisation et la réponse */
+async function typed(q: string, props: Record<string, unknown> = {}, options: { attachTo?: HTMLElement } = {}) {
+  const w = mount(ItemSearchPicker, { props, slots: { menu }, ...options })
   await w.get('input[type=search]').setValue(q)
   vi.advanceTimersByTime(220)
   await flushPromises()
@@ -132,40 +137,111 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(places).toEqual(['Lydia · Inventory', 'Lydia (Archive) · Inventory'])
   })
 
-  it('+ émet pick avec l’exemplaire choisi', async () => {
+  it('la ligne est le bouton : un clic ouvre sous elle le menu donné par le parent, un second le ferme', async () => {
     const second = rec('a2', { ownerName: 'MuleA' })
     vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1'), second] }] }))
-    const w = await typed('shako')
-    const add = w.findAll('li.result')[1].get('button.add')
-    expect(add.classes()).toContain('ghost')
-    expect(add.attributes('title')).toBe('Add to the list')
-    expect(add.attributes('aria-label')).toBe('Add to the list')
-    await add.trigger('click')
-    expect(w.emitted('pick')).toEqual([[second]])
+    const w = await typed('shako', {}, { attachTo: document.body })
+    const rows = w.findAll('li.result')
+    expect(w.find('button.add').exists()).toBe(false)
+    const pick = rows[1].get('button.pick')
+    expect(pick.attributes('type')).toBe('button')
+    expect(pick.text()).toContain('Harlequin Crest')
+    expect(pick.text()).toContain('MuleA')
+    expect(pick.attributes('title')).toBe('Add to a favourite list')
+    expect(pick.attributes('aria-haspopup')).toBe('menu')
+    expect(pick.attributes('aria-expanded')).toBe('false')
+    await pick.trigger('click')
+    expect(pick.attributes('aria-expanded')).toBe('true')
+    expect(rows[1].get('.menu-stub').text()).toBe('a2')
+    expect(rows[0].find('.menu-stub').exists()).toBe(false)
+    await pick.trigger('click')
+    expect(w.find('.menu-stub').exists()).toBe(false)
+    w.unmount()
   })
 
-  it('par défaut, un objet compact ne peut pas être ajouté : + désactivé, avec la raison', async () => {
+  it('un clic sur une autre ligne y déplace le menu', async () => {
+    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1'), rec('a2')] }] }))
+    const w = await typed('shako', {}, { attachTo: document.body })
+    await w.findAll('button.pick')[0].trigger('click')
+    await w.findAll('button.pick')[1].trigger('mousedown')
+    await w.findAll('button.pick')[1].trigger('click')
+    expect(w.findAll('.menu-stub').map((m) => m.text())).toEqual(['a2'])
+    w.unmount()
+  })
+
+  it('le menu se ferme par Échap (le clavier revient à la ligne), un clic ailleurs, ou par le parent', async () => {
+    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1')] }] }))
+    const w = await typed('shako', {}, { attachTo: document.body })
+    const pick = w.get('button.pick')
+    await pick.trigger('click')
+    await w.get('.menu-stub').trigger('keydown', { key: 'Escape' })
+    expect(w.find('.menu-stub').exists()).toBe(false)
+    expect(document.activeElement).toBe(pick.element)
+    await pick.trigger('click')
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await w.vm.$nextTick()
+    expect(w.find('.menu-stub').exists()).toBe(false)
+    await pick.trigger('click')
+    await w.get('.menu-stub').trigger('mousedown')
+    expect(w.find('.menu-stub').exists()).toBe(true)
+    await w.get('.menu-stub button.close').trigger('click')
+    expect(w.find('.menu-stub').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it('une nouvelle recherche ferme le menu', async () => {
+    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1')] }] }))
+    const w = await typed('shako', {}, { attachTo: document.body })
+    await w.get('button.pick').trigger('click')
+    await w.get('input[type=search]').setValue('shak')
+    vi.advanceTimersByTime(220)
+    await flushPromises()
+    expect(w.get('button.pick').attributes('aria-expanded')).toBe('false')
+    expect(w.find('.menu-stub').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it('émet hover avec l’exemplaire survolé ou pris par le clavier, puis null quand il est quitté', async () => {
+    const first = rec('a1')
+    const compact = rec('r1', { compact: true }, { name: 'Ber Rune' })
+    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [first, compact] }] }))
+    const w = await typed('shako')
+    const [a1, r1] = w.findAll('li.result')
+    await a1.trigger('mouseenter')
+    await a1.trigger('mouseleave')
+    await r1.trigger('mouseenter')
+    await a1.trigger('focusin')
+    await a1.trigger('focusout')
+    expect(w.emitted('hover')).toEqual([[null], [first], [null], [compact], [first], [null]])
+  })
+
+  it('émet hover null à chaque nouvelle recherche (la ligne survolée a pu disparaître)', async () => {
+    vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'x', items: [rec('a1')] }] }))
+    const w = await typed('shako')
+    expect(w.emitted('hover')).toEqual([[null]])
+  })
+
+  it('par défaut, un objet compact ne peut pas être ajouté : sa ligne désactivée, avec la raison', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(
       page({ entries: [{ key: 'item:r', items: [rec('r1', { compact: true }, { name: 'Ber Rune' })] }] }),
     )
-    const add = (await typed('ber')).get('button.add')
-    expect(add.attributes('disabled')).toBeDefined()
-    expect(add.attributes('title')).toBe('Cannot be a favourite')
-    expect(add.attributes('aria-label')).toBe('Cannot be a favourite')
+    const pick = (await typed('ber')).get('button.pick')
+    expect(pick.attributes('disabled')).toBeDefined()
+    expect(pick.attributes('title')).toBe('Cannot be a favourite')
   })
 
-  it('le parent donne ses raisons de refus (déjà dans la liste, caché…), qui remplacent celle par défaut', async () => {
+  it('le parent donne ses raisons de refus, qui remplacent celle par défaut', async () => {
     vi.spyOn(api, 'items').mockResolvedValue(
       page({ entries: [{ key: 'x', items: [rec('a1'), rec('a2'), rec('r1', { compact: true })] }] }),
     )
-    const exclude = (r: ItemRecord) => (r.id === 'a1' ? 'Already in the list' : null)
+    const exclude = (r: ItemRecord) => (r.id === 'a1' ? 'Hidden' : null)
     const w = await typed('shako', { exclude })
-    const [a1, a2, r1] = w.findAll('button.add')
+    const [a1, a2, r1] = w.findAll('button.pick')
     expect(a1.attributes('disabled')).toBeDefined()
-    expect(a1.attributes('title')).toBe('Already in the list')
+    expect(a1.attributes('title')).toBe('Hidden')
     expect(a2.attributes('disabled')).toBeUndefined()
     expect(r1.attributes('disabled')).toBeUndefined()
-    expect(r1.attributes('title')).toBe('Add to the list')
+    expect(r1.attributes('title')).toBe('Add to a favourite list')
   })
 
   it('dit quand aucun objet ne correspond', async () => {
@@ -217,8 +293,8 @@ describe('recherche d’objets à ajouter à une liste', () => {
     )
     const w = await typed('shako')
     expect(w.get('input[type=search]').attributes('placeholder')).toBe('Rechercher un objet, une propriété…')
-    const [a1, r1] = w.findAll('button.add')
-    expect(a1.attributes('title')).toBe('Ajouter à la liste')
+    const [a1, r1] = w.findAll('button.pick')
+    expect(a1.attributes('title')).toBe('Ajouter à une liste de favoris')
     expect(r1.attributes('title')).toBe('Ne peut pas être un favori')
     vi.spyOn(api, 'items').mockResolvedValue(page())
     await w.get('input[type=search]').setValue('zzz')

@@ -86,7 +86,6 @@ const messages = {
   'favourites.title': 'Favourite lists',
   'favourites.empty': 'No favourite list yet.',
   'favourites.addItems': 'Add items',
-  'favourites.alreadyInList': 'Already in the list',
   'favourites.listEmpty': 'This list is empty.',
   'favourites.notFound': 'Not found',
   'favourites.notFoundLastSeen': 'Not found — last seen: {place}',
@@ -283,6 +282,7 @@ const messages = {
   'moveView.hoverHint': 'Hover an item to see its card',
   'favourite.inNone': 'In no favourite list',
   'favourite.in': 'In: {lists}',
+  'favourite.listsTitle': 'Favourite lists',
   'favourite.add': 'Add to a favourite list',
   'favourite.addSelection': 'Add to a list…',
   'favourite.addSelectionHint': 'Add the selected items to a favourite list',
@@ -628,9 +628,6 @@ const messages = {
   'items.locationLabel': 'Location:',
   'items.archivedIn': 'Archived in “{folder}”',
   'items.pick': 'Select an item to see its full description.<br />Arrow keys ↑ ↓ to navigate.',
-
-  // recherche d'objets à ajouter à une liste de favoris
-  'itemPicker.add': 'Add to the list',
 
   // infobulle
   'tier.normal': 'Normal',

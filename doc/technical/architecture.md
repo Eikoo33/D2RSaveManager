@@ -203,7 +203,9 @@ frontend/src/
                     FavouriteButtons (★ and + of an item row, pure), FavouriteListMenu (menu of the lists under
                     + of a row or "Add to a list…" of the pick bar, pure), ItemFavourites (FavouriteButtons
                     wired to favourites.ts, on the rows of the sheets and of the Items tab), ItemSearchPicker
-                    (search of items to add to a list, engine of the Items tab), FavouriteMark (gold ★ of an item
+                    (search of items to add to lists, engine of the Items tab; each row a button that opens the
+                    menu of its parent), ItemFavouriteLists (box of the lists of an item, under every item
+                    card of a read item), FavouriteMark (gold ★ of an item
                     in a list, next to BufferMark on rows and tiles) (favourite lists, TASK-26),
                     ExperienceBar (level and experience bar, shared by MercenaryCard and the Character tab),
                     QuestsPanel (quests and waypoints grids of the Quests tab),

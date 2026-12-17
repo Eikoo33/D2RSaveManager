@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
 import { itemLang, LANGUAGES, t } from '../i18n'
+import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
@@ -358,7 +359,8 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 
     <aside class="preview scroll">
       <template v-if="selected">
-        <ItemTooltip :item="selected.item" :item-id="selected.id" />
+        <ItemTooltip :item="selected.item" />
+        <ItemFavouriteLists :item-id="selected.id" />
         <div class="where">
           <div>
             <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}

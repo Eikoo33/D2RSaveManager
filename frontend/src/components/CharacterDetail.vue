@@ -18,6 +18,7 @@ import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, lang, t } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import { moveCharacters } from '../dialogs'
+import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
 import CharacterLayout from './CharacterLayout.vue'
@@ -654,7 +655,8 @@ async function restore() {
             @pick="selectItem"
           />
           <template v-else-if="selected">
-            <ItemTooltip :item="selected.item" :item-id="selected.id" :wearer="wearer" />
+            <ItemTooltip :item="selected.item" :wearer="wearer" />
+            <ItemFavouriteLists :item-id="selected.id" />
             <ItemSize :item="selected.item" />
             <!-- ensembles et exemplaires des uniques : ceux des sauvegardes, sans lien vers eux pour une copie -->
             <SetPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />

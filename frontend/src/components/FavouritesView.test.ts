@@ -226,7 +226,9 @@ describe('FavouritesView, listes et objets', () => {
     expect(w.get('.hover-hint').text()).toBe('Hover an item to see its card')
     await entries(w)[1].trigger('mouseenter')
     expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
-    expect(w.get('.item-card .favourite-lists').text()).toBe('★ In: Build')
+    const lists = w.get('.item-card .item-favourite-lists')
+    expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
+    expect(w.get('.item-card .tooltip').element.nextElementSibling).toBe(lists.element)
     await entries(w)[2].trigger('mouseenter')
     expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
     favourites.mockResolvedValue({ lists: [list('Build', [GRIP, entry({ ...SHAKO, copies: [] })])] })
@@ -575,42 +577,85 @@ describe('FavouritesView, ajout par la recherche', () => {
     expect(empty.find('.add-items').exists()).toBe(false)
   })
 
-  it('refuse un objet compact ou déjà dans la liste, en disant pourquoi', async () => {
+  it('ne refuse qu’un objet compact, en disant pourquoi ; un objet déjà dans une liste reste proposé', async () => {
     const w = await view()
     await searched(w, 'x')
-    expect(results(w).map((r) => [r.get('.item-name').text(), r.get('button.add').attributes('title')])).toEqual([
-      ['Arachnid Mesh', 'Add to the list'],
+    expect(results(w).map((r) => [r.get('.item-name').text(), r.get('button.pick').attributes('title')])).toEqual([
+      ['Arachnid Mesh', 'Add to a favourite list'],
       ['Ber Rune', 'Cannot be a favourite'],
-      ['Harlequin Crest', 'Already in the list'],
+      ['Harlequin Crest', 'Add to a favourite list'],
     ])
-    expect(results(w).map((r) => r.get('button.add').attributes('disabled') !== undefined)).toEqual([false, true, true])
-    await w.findAll('.lists li')[1].trigger('click')
-    expect(results(w)[2].get('button.add').attributes('title')).toBe('Add to the list')
+    const disabled = results(w).map((r) => r.get('button.pick').attributes('disabled') !== undefined)
+    expect(disabled).toEqual([false, true, false])
   })
 
-  it('ajoute l’objet choisi à la liste choisie et montre les listes renvoyées', async () => {
-    const MESH = entry({ id: 'cafebabe', name: 'Arachnid Mesh', copies: [OTHER] })
-    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: [list('Build', [GRIP, SHAKO, RING, MESH])] })
+  it('un clic sur un résultat ouvre sous lui le menu des listes, cochées quand l’objet y est', async () => {
+    const w = await view()
+    await searched(w, 'x')
+    await results(w)[2].get('button.pick').trigger('click')
+    const rows = results(w)[2].findAll('[role="menu"] label')
+    expect(rows.map((r) => r.text())).toEqual(['Build', 'runes'])
+    expect(rows.map((r) => (r.get('input').element as HTMLInputElement).checked)).toEqual([true, false])
+    expect(results(w)[2].get('[role="menu"] button.new').text()).toBe('New list…')
+  })
+
+  it('cocher une liste y ajoute l’objet, décocher l’en retire, et le menu se ferme', async () => {
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
+    const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue(VIEW)
+    const w = await view()
+    await searched(w, 'x')
+    await results(w)[2].get('button.pick').trigger('click')
+    await results(w)[2].findAll('[role="menu"] input')[1].setValue(true)
+    await flushPromises()
+    expect(add).toHaveBeenCalledWith('runes', HELD.id)
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+    await results(w)[2].get('button.pick').trigger('click')
+    await results(w)[2].findAll('[role="menu"] input')[0].setValue(false)
+    await flushPromises()
+    expect(remove).toHaveBeenCalledWith('Build', SHAKO.id)
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+  })
+
+  it('« New list… » crée la liste avec l’objet, et le menu se ferme', async () => {
+    const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(VIEW)
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
     const w = await view()
     await searched(w, 'mesh')
-    await results(w)[0].get('button.add').trigger('click')
+    await results(w)[0].get('button.pick').trigger('click')
+    await results(w)[0].get('[role="menu"] button.new').trigger('click')
+    await results(w)[0].get('[role="menu"] input[type="text"]').setValue(' Trade ')
+    await results(w)[0].get('[role="menu"] form').trigger('submit')
     await flushPromises()
-    expect(add).toHaveBeenCalledWith('Build', '/Eikar#cafebabe')
-    expect(entries(w).map((e) => e.get('.name').text())).toEqual([
-      'Venom Grip',
-      'Harlequin Crest',
-      'Bul-Kathos Wedding Band',
-      'Arachnid Mesh',
-    ])
-    expect(results(w)[0].get('button.add').attributes('title')).toBe('Already in the list')
+    expect(create).toHaveBeenCalledWith('Trade')
+    expect(add).toHaveBeenCalledWith('Trade', OTHER.id)
+    expect(w.find('[role="menu"]').exists()).toBe(false)
   })
 
-  it("affiche le refus de l'ajout au-dessus des objets", async () => {
+  it("montre le refus de l'ajout dans un toast d'erreur, comme le + des lignes", async () => {
+    store.toasts.splice(0)
     vi.spyOn(api, 'addFavourite').mockRejectedValue(new Error('Unknown item.'))
     const w = await view()
     await searched(w, 'mesh')
-    await results(w)[0].get('button.add').trigger('click')
+    await results(w)[0].get('button.pick').trigger('click')
+    await results(w)[0].findAll('[role="menu"] input')[0].setValue(true)
     await flushPromises()
-    expect(w.get('.entries-column .refused.error-text').text()).toBe('Unknown item.')
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Unknown item.']])
+    expect(w.find('.entries-column .refused').exists()).toBe(false)
+  })
+
+  it('montre la fiche du résultat survolé ou pris par le clavier, puis revient à la précédente', async () => {
+    const w = await view()
+    await searched(w, 'x')
+    await results(w)[0].trigger('mouseenter')
+    expect(w.get('.item-card .name').text()).toBe('Arachnid Mesh')
+    await results(w)[0].trigger('mouseleave')
+    expect(w.find('.item-card .name').exists()).toBe(false)
+    expect(w.find('.hover-hint').exists()).toBe(true)
+    await entries(w)[0].trigger('mouseenter')
+    await results(w)[2].trigger('focusin')
+    expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
+    expect(w.findAll('.item-card .item-favourite-lists li').map((li) => li.text())).toEqual(['Build'])
+    await results(w)[2].trigger('focusout')
+    expect(w.get('.item-card .name').text()).toBe('Venom Grip')
   })
 })
