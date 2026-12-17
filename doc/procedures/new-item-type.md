@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Manual procedure (user request, 2026-12-17), to follow when a patch of Diablo II: Resurrected adds a **new item type** (a new row of `itemtypes.txt`: a new family of weapons or armour, a new kind of miscellaneous item, a new quest item kind…) or when the application should show a **new category** (a new chip in the "Type" facet of the Items tab, a new pictogram, a new export sheet rule). Symptoms today: a save that holds an item of a new base code is unreadable ("Unknown item: 'xyz'" in the Scans tab, `UnknownItem`) until the codec tables are refreshed; once they are, an item whose type reaches none of the known category roots is shown as **Misc** (`misc` chip, scroll pictogram), cannot be equipped, and is listed even if it is a consumable that should be hidden. The general steps of a patch (spot the problem, work on a copy of the saves, get the new tables from their sources) are in [game-data-update.md](game-data-update.md); this file covers what is specific to types and categories. A new equipment slot or storage place is in [new-item-location.md](new-item-location.md), a class restriction of a new class in [new-class-or-skills.md](new-class-or-skills.md), a change of the bits of an item in [new-save-format.md](new-save-format.md) and [new-item-quality-or-field.md](new-item-quality-or-field.md).
+Manual procedure (user request, 2026-12-17), to follow when a patch of Diablo II: Resurrected adds a **new item type** (a new row of `itemtypes.txt`: a new family of weapons or armour, a new kind of miscellaneous item, a new quest item kind…) or when the application should show a **new category** (a new chip in the "Type" facet of the Items tab, a new pictogram, a new export sheet rule). Symptoms today: a save that holds an item of a new base code is unreadable ("Item 'xyz' unreadable (bit …): Unknown item: 'xyz'" in the Scans tab, `UnknownItem` wrapped in `UnreadableItem`) until the codec tables are refreshed; once they are, an item whose type reaches none of the known category roots is shown as **Misc** (`misc` chip, scroll pictogram), cannot be equipped, and is listed even if it is a consumable that should be hidden. The general steps of a patch (spot the problem, work on a copy of the saves, get the new tables from their sources) are in [game-data-update.md](game-data-update.md); this file covers what is specific to types and categories. A new equipment slot or storage place is in [new-item-location.md](new-item-location.md), a class restriction of a new class in [new-class-or-skills.md](new-class-or-skills.md), a change of the bits of an item in [new-save-format.md](new-save-format.md) and [new-item-quality-or-field.md](new-item-quality-or-field.md).
 
 ## Words used here
 
@@ -72,7 +72,7 @@ Found by reading the code (2026-12-17).
 
 | Where | Unknown value | What happens |
 |---|---|---|
-| `d2r-save` reading | base code missing from `weapons.txt` / `armor.txt` / `misc.txt` of the codec | `CodecTables::item` returns `ReadError::UnknownItem` ([`d2r-save/src/codec_tables.rs:130`](../../backend/crates/d2r-save/src/codec_tables.rs)); the item list of that save (or stash tab) fails, the file shows in the Scans tab with "Unknown item: '{code}'" (`error.read.unknownItem`) |
+| `d2r-save` reading | base code missing from `weapons.txt` / `armor.txt` / `misc.txt` of the codec | `CodecTables::item` returns `ReadError::UnknownItem` ([`d2r-save/src/codec_tables.rs:130`](../../backend/crates/d2r-save/src/codec_tables.rs)); the item list that holds it fails with the lists after it (for a shared stash, only that tab's list), the file shows in the Scans tab with "Item '{code}' unreadable (bit …): Unknown item: '{code}'" (`error.read.unreadableItem` wrapping `error.read.unknownItem`) |
 | `d2r-save` reading | known code whose type is missing from `itemtypes.txt`, or descends from none of the eight roots | every flag false: no defense, no durability, no charm affix, nothing skipped in normal quality. Correct only if the game saves it the same way (case E otherwise: misalignment, then `UnknownStat` or garbage a little further) |
 | `d2r-core` category | type outside every category root, or type missing from `itemtypes.txt` | `Category::Misc` (`map_or(Category::Misc, …)`, [`d2r-core/src/codec_tables.rs:348`](../../backend/crates/d2r-core/src/codec_tables.rs)); tested by `takes_the_first_category_containing_the_type` (`"zzz"`, `""`) |
 | `d2r-core` hidden items | new consumable type outside `MISC_ITEM_TYPES` roots, new quest code outside `REAL_QUEST_ITEMS` | `misc_item = false` (line 369): the item is **listed**, searched and counted like any item |
@@ -97,7 +97,7 @@ Strict TDD (see [testing.md](../development/testing.md)): for each step that cha
 
 Files: `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, `armor.txt`, `weapons.txt`, `misc.txt` (tab-separated, same columns, same line endings: these files are `-text`, see `backend/.gitattributes`). The description (`d2r-core`) and the equipment rules read **the same files** (`SOURCES_105`), so there is a single copy to update. Strings of the new bases: `backend/crates/d2r-core/donnees/strings/item-names.json` (`Key` = `namestr` of the base, `enUS`, `frFR`).
 
-1. Compare with the embedded tables first and report the differences to the user ([game-data-update.md](game-data-update.md#refreshing-the-embedded-tables)).
+1. Compare with the embedded tables first and report the differences to the user ([game-data-update.md](game-data-update.md#comparing-a-new-table-with-the-embedded-one)).
 2. Replace the files.
 3. For the new type, write down: its roots (`Equiv1` / `Equiv2` chain), `BodyLoc1` / `BodyLoc2`, `Class`, `Shoots` / `Quiver`, `VarInvGfx`, `Throwable`, `Beltable`; for each new base: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`.
 
@@ -119,7 +119,7 @@ These lists are **not** derived from the tables. Reread each one against the new
 | `REAL_QUEST_ITEMS` (14 codes) | same file, line 320 | quest items that are hidden | case B, a new quest item that is a real quest item (others of type `ques` stay listed) |
 | `["char", "tpot"]` | same file, `parse_items` | `charm`, `throwing_potion` (never exported) | a new throwing consumable outside `tpot` |
 | `family("weap")`, `family("h2h")` | `d2r-core/src/placement/equipment.rs` `EquipmentTypes::parse` | two weapons (barbarian), two claws (assassin) | a new claw-like family |
-| quiver pairs `(bowq, bow)`, `(xboq, xbow)` | same, `quivers` | ammunition only with its launcher | a new launcher / ammunition pair (the game has `Shoots` / `Quiver` columns, not read today) |
+| quiver pairs `(bowq, bow)`, `(xboq, xbow)` | same, `quivers` | ammunition only with its launcher | a new launcher / ammunition pair (the pairs are hard-coded in `EquipmentTypes::parse`; the `Shoots` / `Quiver` columns of `itemtypes.txt` are not read) |
 | `MERCENARY_FAMILIES` and `mercenary_slots` | same, line 461 and `mercenary_slots` | what each mercenary holds | a new type a mercenary can hold |
 | `BARBARIAN`, `ASSASSIN` | same | class rules of the hands | a new class: [new-class-or-skills.md](new-class-or-skills.md) |
 | `Socketed::InWeapon` / `InShield` / `InArmor` | `d2r-core/src/placement/attributes.rs` `socketed_properties` | which column of `gems.txt` | a new category that the game treats as a weapon or shield (`gems.txt` only knows the three kinds) |
@@ -230,7 +230,7 @@ Only when a response changes (case C, or a reference item changes category, size
 - **Priority order**: a type with two parents in two categories takes the first one of `PRIORITY` (`hybrid` → `Helm` in the tests); `type2` of a base is ignored (`the_second_type_does_not_change_the_category`). Adding a category before another one can move existing items: review the golden diff.
 - **Hidden items** stay in the grids (their cells are occupied, `hiddenCells`), even if a new kind is hidden; potions and throwing potions are never exported, whatever the setting.
 - **Item positions**: the size of a new base comes from `invwidth` × `invheight`; a size of 0 or an unknown base takes one cell and cannot be moved (`UNKNOWN_SIZE`).
-- **Contract enum**: the `Category` enum of `openapi.yaml` does not hold `poti` today (see gap below); a response with a value outside the enum only fails in `contract_golden.rs`, so a category that no reference save holds is not checked by any test.
+- **Contract enum**: the `Category` enum of `openapi.yaml` must list every `Category` code (`poti` included); a response with a value outside the enum only fails in `contract_golden.rs`, so a category that no reference save holds is not checked by any test.
 - **Two `ItemTypes` readers**: `d2r-save::codec_tables::ItemTypes` is the only tree; `d2r-core` and `placement::equipment` reuse it with `SOURCES_105`. Do not copy the tables into `d2r-core`.
 - **Lints**: `unreachable_pub` (a new helper not used outside its crate is `pub(crate)`), `clippy::cast_possible_truncation` (no truncating `as`), arrays sized by hand (`[Category; 15]`, `[&str; 8]`, `[&str; 14]`): the compiler reports a wrong length.
 - **Translations**: a `category.*` key in `en.json` and `fr.json`, sorted, same parameters, used as a literal in `crates/*/src` (the four tests of `d2r_core::translations`).
@@ -238,12 +238,6 @@ Only when a response changes (case C, or a reference item changes category, size
 - **Front**: `api.ts` types `category` as `string`: no compile error warns that the front lacks a pictogram; the test of `itemTypeIcons.ts` is the guard. `vue-tsc` also checks the test files.
 - **Windows only**: run Rust from WSL through `cargo.exe`; the golden update needs `WSLENV`.
 - **Never** test on the real saves; stop only the server you started (`--quit` with the same `--d2r.settings-file`).
-
-## Gaps between code and documentation noticed (2026-12-17)
-
-- `openapi.yaml` `Category` enum lists 14 values without `poti`, while `Category::Potion` serializes as `poti` and its description says potions are returned while `showMiscItems` is on; [`data-model.md`](../technical/data-model.md) line 16 says "poti never returned", which `RG-OBJ-01` contradicts ("lists them all like any item, potions included"). To fix with the next contract change (add `poti` to the enum and correct `data-model.md`).
-- The `Shoots` / `Quiver` columns of `itemtypes.txt` are not read: the launcher / ammunition pairs are hard-coded (`bowq`/`bow`, `xboq`/`xbow`).
-- The sub-type chips of `ItemsView.vue` draw their fallback pictogram with `category="char"` whatever the category.
 
 ## Checklist
 

@@ -106,11 +106,12 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
   - `api.ts`: types and REST client;
   - `store.ts`: status, revision, `openOwner` navigation, `isMule`;
   - `i18n.ts`: `LANGUAGES` (single list of the languages, `Lang` type), `t()` / `tItem()`, formats; `locales/<code>.ts`: one file per language (name, locale, dictionary, search examples, size units), `en.ts` defines the keys;
+  - `dialogs.ts`: confirm / alert / prompt dialogs and the archive actions built on them (move characters, create a folder);
   - `components/`: the views.
 
 ## Conventions and pitfalls
 
-- **i18n**: every key must exist in every language: `locales/en.ts` defines the keys, the other `locales/<code>.ts` type their dictionary `Record<Key, string>` (otherwise vue-tsc fails), checked again by the parity test of `i18n.test.ts`. Use `t('key', { param })`. The languages are listed only in `LANGUAGES` (`i18n.ts`): never write `'fr' | 'en'`, use `Lang`. Adding a language: a `locales/<code>.ts` file and one entry in `LANGUAGES` (see `doc/technical/frontend.md`); the backend also needs its `translations/<code>.json` and the game tables only hold `enUS` / `frFR`.
+- **i18n**: every key must exist in every language: `locales/en.ts` defines the keys, the other `locales/<code>.ts` type their dictionary `Record<Key, string>` (otherwise vue-tsc fails), checked again by the parity test of `i18n.test.ts`. Use `t('key', { param })`. The languages are listed only in `LANGUAGES` (`i18n.ts`): never write `'fr' | 'en'`, use `Lang`. Adding a language: a `locales/<code>.ts` file and one entry in `LANGUAGES`, plus its entry in `CLASS_ABBR` of `classIcons.ts` (keyed by language: vue-tsc fails without it), its class-name prefixes in `CLASS_NAMES` and its property texts in the patterns of `itemBadges.ts` (not type-checked: a missing one silently gives no icon); full procedure in `doc/procedures/new-language.md`; the backend also needs its `translations/<code>.json` and the game tables only hold `enUS` / `frFR`.
 - **Backend texts**: every text the backend writes for the user goes into `backend/crates/d2r-core/translations/en.json` **and** `fr.json` (same keys, same `{parameters}`, keys sorted, each key used as a literal in `crates/*/src`: tests of `d2r_core::translations` check all four), looked up with `translations::text` / `text_with`; never a French / English pair in the code. Logs and game texts excepted.
 - **Two languages**:
   - `language` (interface): site texts (`t()`, `lang`), locations, tabs, classes, errors;
@@ -118,7 +119,7 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
   In the backend, the language is always an argument (`Languages { ui, items }` of the scan): `ui` labels and `items` describes; do not mix them up.
 - **Item positions** (`ItemRecord.x/y`):
   - for an equipped item (`location: 'equipped'`), `x` is the slot number: 1 head, 2 neck, 3 torso, 4 right hand, 5 left hand, 6 and 7 rings, 8 belt, 9 feet, 10 gloves, 11 and 12 secondary weapons;
-  - elsewhere, `x/y` are the column and row in the grid: inventory 10×4, personal stash 10×10, cube 3×4.
+  - elsewhere, `x/y` are the column and row in the grid: inventory 10×4, personal stash 10×10, cube 3×4, normal tab of the shared stash 10×10 (`Grid` of `d2r-core` `placement.rs`).
 - **Hidden items** (miscellaneous items: potions, tomes, scrolls, keys, quivers, throwing potions, ears, real quest items; `ItemBase.misc_item` of `d2r-core`, `RG-OBJ-01`): while the setting `showMiscItems` is false (default), they are never listed, searched nor counted (potions and throwing potions are never exported, whatever the setting). Their occupied cells are returned separately (`hiddenCells` of `CharacterDetail` and `StashDetail`), and the hidden items of the grids, the equipment and the shared stash tabs as full records in `hiddenItems`, for the layouts only (selectable, movable by their `id` like any item, never to a shared stash nor into the buffer while hidden: `HIDDEN_ITEM_TO_SHARED_STASH`, `HIDDEN_ITEM_NOT_BUFFERABLE`); those of the belt and of the materials tab are not served. The setting is an input of the scan (`scan::MiscItems`, in the fingerprint).
 - **Mules**: a name matching `muleRegex` (setting, case-insensitive, `^(Mule|Toto)` by default; `regex` crate, so no lookaround or back-reference). On the front end, use `isMule(name)` / `muleRegex()` from `store.ts`.
 - **Result grouping keys**: `unique:<id>`, `set:<id>`, `runeword:<name>`, `item:<id>`.

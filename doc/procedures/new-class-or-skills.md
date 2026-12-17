@@ -110,7 +110,7 @@ The project is in strict TDD: each step starts with a failing test, then the min
 
 ### 2. Game tables (`d2r-core`, `d2r-save`)
 
-Replace, keeping the format (tab-separated, CRLF, only the columns and keys the application reads; compare first and report the differences to the user, see [game-data-update.md](game-data-update.md#refreshing-the-embedded-tables)):
+Replace, keeping the format (these `.txt` files are whole game files: copy them as they are, tab-separated, CRLF; the strings keep only `id`, `Key`, `enUS`, `frFR`; compare first and report the differences to the user, see [game-data-update.md](game-data-update.md#comparing-a-new-table-with-the-embedded-one) and [Converting the source data](game-data-update.md#converting-the-source-data)):
 
 - `backend/crates/d2r-core/donnees/excel/skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt` (the new class property, e.g. `xyz  8  21  item_addclassskills`), `hireling.txt` if needed;
 - `backend/crates/d2r-core/donnees/strings/skills.json`, `ui.json`, `item-modifiers.json` (the `StrAllSkills` / `StrSkillTab*` / `StrClassOnly` keys must be there: `StringTable::get` returns the **key itself** when it is missing, `string_table.rs:109`, so a missing string shows as `StrSklTabItem25` on the card);
