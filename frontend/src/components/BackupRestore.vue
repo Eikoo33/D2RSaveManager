@@ -302,7 +302,7 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
 }
 /* chemin complet de la mise de côté, long et sans espace : passe à la ligne n'importe où, reste sélectionnable */
 .restored .path {
-  font-size: 11.5px;
+  font-size: 14px;
   word-break: break-all;
 }
 /* la fiche prend le reste de la hauteur et défile en elle-même */
