@@ -86,7 +86,7 @@ Why some game additions break the reading and others do not (user's question, 20
 3. for a complete item: the number of socketed items, the game identifier (32 bits), the item level, the **quality**;
 4. depending on the quality, a **number**: superior or inferior row (3 bits), magic prefix and suffix (11 bits each), **set item** (12 bits), **unique** (12 bits), rare or crafted affixes; for a runeword, its **runeword** number (16 bits);
 5. fields that depend on the **base**, found in `armor.txt` / `weapons.txt` / `misc.txt` of the codec: defense for an armor, durability, quantity for a stackable item, sockets (their widths are those of the matching stats of `itemstatcost.txt`);
-6. the **list of stats**: each a 9-bit identifier, its parameter (layer) on `Save Param Bits`, then its value on `Save Bits` (minus `Save Add`), followed for a few stats by the values of their **paired stats**, saved without identifier (17 → 18, 48 → 49, 50 → 51, 52 → 53, 54 → 55 and 56, 57 → 58 and 59: `paired_stats`, `item.rs:814`), until the identifier 511.
+6. the **list of stats**: each a 9-bit identifier, its parameter (layer) on `Save Param Bits`, then its value on `Save Bits` (minus `Save Add`), followed for a few stats by the values of their **paired stats**, saved without identifier (17 → 18, 48 → 49, 50 → 51, 52 → 53, 54 → 55 and 56, 57 → 58 and 59: `paired_stats`, `item.rs`), until the identifier 511.
 
 So:
 
@@ -94,7 +94,7 @@ So:
 - **Dependent on the codec tables**: a new base code (the reader does not know which fields follow nor their widths) and a new stat or a stat whose width changed (the reader does not know how many bits its value takes). The reading cannot go on: the item list that holds the item and the lists after it are lost, the lists read before it are kept (in a shared stash, only that tab's list: `read_d2i` reads each tab on its own); updating `donnees/codec/` is enough, with no code change, unless the new stat is saved with paired stats (see [Case 2](#case-2-new-base-or-new-stat-of-a-known-kind)).
 - **The format itself** (version 97 to 105 at offset 4 of the file) changes only when Blizzard changes the layout (sections, header, new per-item fields), with major patches rather than content additions; that needs code (`CodecTables::for_version`, `character.rs` / `stash.rs`): [new-save-format.md](new-save-format.md).
 
-The width of a stat in an **item** is `Save Bits` (with `Save Add` and `Save Param Bits`); `CSvBits` is its width in the **character's statistics** section of a `.d2s` (`character.rs:460`), a different place.
+The width of a stat in an **item** is `Save Bits` (with `Save Add` and `Save Param Bits`); `CSvBits` is its width in the **character's statistics** section of a `.d2s` (`character.rs`, `read_stats`), a different place.
 
 ## What a patch changes and how it shows today
 
@@ -103,14 +103,14 @@ What the application reads from a save and what it takes from the embedded table
 | What the patch changes | What the application does | How it shows |
 |---|---|---|
 | **New save format version** (106 or later) | Not refused: `read_d2s` refuses only a version below 97, and `CodecTables::for_version` reads every version from 104 on with the tables of `donnees/codec/105/` (98 and below: `97/`, 99 to 103: `99/`) | If the layout did not change, the save reads normally. If a section moved, its marker is not found: the save is unreadable (`MissingSection`). If the item format changed, the item list fails (`item_error`). **Limit**: every header field is read before the `Woo!` marker is checked, so a field that changes width shifts the marker and is caught (`MissingSection`); only a field that moves without changing the total size is read wrongly without an error ([new-save-format.md](new-save-format.md)); check the character's name, class, level and statistics against the game |
-| **New item base** (code unknown to `armor.txt` / `weapons.txt` / `misc.txt` of the codec) | `CodecTables::item` returns `UnknownItem` (`d2r-save/src/codec_tables.rs:130`, called from `item.rs:536`); the bits of the following items cannot be aligned either, so the item list that holds it fails, with the lists after it (`read_item_list` and `read_items` of `character.rs`: inventory, then corpses, mercenary, golem); the lists read before are kept, and in a shared stash only that tab's list is lost | Error of the file in the Scans tab ("Item 'xyz' unreadable (bit …): Unknown item: 'xyz'", `error.read.unknownItem` wrapped in `error.read.unreadableItem`), the other saves are read (`EF-SCAN-03`) |
-| **New stat** (identifier unknown to `itemstatcost.txt` of the codec), or a stat whose item width (`Save Bits`, `Save Add`, `Save Param Bits`) changed | `UnknownStat` (`codec_tables.rs:125`, called from `item.rs:793`), or a misalignment that fails a little further; the item list fails as above | Error of the file ("Item '…' unreadable (bit …): Unknown stat: 512") |
-| **New unique, set item, set or runeword** (row unknown to the tables of `d2r-core`) | No error: `own_name` finds no row and the item is named by its base (`describe/name.rs:21-22`); its properties are shown from the save; `uniqueId` / `setItemId` of its `DescribedItem` are `null` | Wrong name (the base's), no set bonuses for an unknown set, required level from the base only, image of the base |
-| **New stat with a known description function, but its string key missing** from `strings/` | `ItemDescriber::text` returns the key itself when the string table does not have it (`describe/item_describer.rs:49`, `string_table.rs:110`) | A property line showing the raw key (`ModStr9z`) |
-| **New stat without description** (`descfunc` empty or 0) | No line (`describe/stat.rs:19`) | Nothing on the card (like the game) |
-| **New description function** (a `descfunc` the describer does not know) | Falls into the default arm of `describe` (`describe/stat.rs:96`): the text formatted with the value, followed by `descstr2` | A line that may be wrong: the value where the text has a `%d`, no value if the text has no `%`, no skill, class or monster name |
+| **New item base** (code unknown to `armor.txt` / `weapons.txt` / `misc.txt` of the codec) | `CodecTables::item` returns `UnknownItem` (`d2r-save/src/codec_tables.rs`, called from `item.rs`, `read_compact`); the bits of the following items cannot be aligned either, so the item list that holds it fails, with the lists after it (`read_item_list` and `read_items` of `character.rs`: inventory, then corpses, mercenary, golem); the lists read before are kept, and in a shared stash only that tab's list is lost | Error of the file in the Scans tab ("Item 'xyz' unreadable (bit …): Unknown item: 'xyz'", `error.read.unknownItem` wrapped in `error.read.unreadableItem`), the other saves are read (`EF-SCAN-03`) |
+| **New stat** (identifier unknown to `itemstatcost.txt` of the codec), or a stat whose item width (`Save Bits`, `Save Add`, `Save Param Bits`) changed | `UnknownStat` (`codec_tables.rs`, called from `item.rs`, `read_stats`), or a misalignment that fails a little further; the item list fails as above | Error of the file ("Item '…' unreadable (bit …): Unknown stat: 512") |
+| **New unique, set item, set or runeword** (row unknown to the tables of `d2r-core`) | No error: `own_name` finds no row and the item is named by its base (`describe/name.rs`); its properties are shown from the save; `uniqueId` / `setItemId` of its `DescribedItem` are `null` | Wrong name (the base's), no set bonuses for an unknown set, required level from the base only, image of the base |
+| **New stat with a known description function, but its string key missing** from `strings/` | `ItemDescriber::text` returns the key itself when the string table does not have it (`describe/item_describer.rs`, `string_table.rs`, `StringTable::get`) | A property line showing the raw key (`ModStr9z`) |
+| **New stat without description** (`descfunc` empty or 0) | No line (`describe/stat.rs`, `stat_text`) | Nothing on the card (like the game) |
+| **New description function** (a `descfunc` the describer does not know) | Falls into the default arm of `describe` (`describe/stat.rs`): the text formatted with the value, followed by `descstr2` | A line that may be wrong: the value where the text has a `%d`, no value if the text has no `%`, no skill, class or monster name |
 | **Changed values in a table** (requirement, set bonus, mercenary) | The embedded values are used | The card or the statistics show the values of the old version until the table is updated |
-| **New image** (a new base, unique or set item, or a unique or set item given its own image) | The front end chooses the image from its own folders (`frontend/src/itemIcons.ts`, `itemTypeIcons.ts`): a unique or set item without an entry in `assets/uniques/index.json` takes the image of its base; a base code without an image in `assets/bases/` (`index.json`) gets the pictogram of its category (`itemTypeIcons.ts:66`) | No error: a generic image until the image is added |
+| **New image** (a new base, unique or set item, or a unique or set item given its own image) | The front end chooses the image from its own folders (`frontend/src/itemIcons.ts`, `itemTypeIcons.ts`): a unique or set item without an entry in `assets/uniques/index.json` takes the image of its base; a base code without an image in `assets/bases/` (`index.json`) gets the pictogram of its category (`itemTypeIcons.ts`) | No error: a generic image until the image is added |
 
 What a patch does not change: the **identifier of an item** is the game's own identifier, saved with the item (Backlog task TASK-49), so an item keeps its id across a patch; its favourite lists (`favourites/`) and its place in the move buffer (`move-buffer.json`), which reference it by that id, stay valid. A favourite entry also keeps the snapshot of its name and image taken when it was added or last refreshed (refreshed after each scan), so an item made unreadable by a patch still shows in its lists as "Not found" with its last known place.
 
@@ -124,7 +124,7 @@ These steps apply to every case of the [table](#impact-of-a-game-change-by-layer
 4. **Compare** the new tables with the embedded ones ([how](#comparing-a-new-table-with-the-embedded-one)), on the columns the application reads ([Where each table is read](#where-each-table-is-read)). Report every difference to the user before replacing anything (rows added, changed, removed or moved, widths changed).
 5. **Branch and test first**: the work goes on a feature branch `feature/<short-name>` created from `main` (CLAUDE.md, "One branch per feature") and follows strict TDD: for data, first the test that asserts the new value (red with the old table), then the new table (green).
 6. **Replace the files**, keeping their format exactly ([conversion](#converting-the-source-data)): same columns, same order of rows, tab-separated, CRLF for `.txt`, compact JSON for the strings.
-7. **Tests and golden files**: the full checks through the runners (`rust-test-runner`, `frontend-test-runner`); regenerate the golden files when the output changes on purpose and review the diff line by line ([Golden files](#golden-files)).
+7. **Tests and golden files**: run the [full checks](#running-the-tests); regenerate the golden files when the output changes on purpose and review the diff line by line ([Golden files](#golden-files)).
 8. **Run on the copy** and compare with the game ([Checks](#checks)).
 9. **Documents**: [Documents to update](#documents-to-update), then the merge into `main` and, on request, a release.
 
@@ -149,27 +149,70 @@ These steps apply to every case of the [table](#impact-of-a-game-change-by-layer
 
 ### Comparing a new table with the embedded one
 
-Compare row by row on the key of the table (`*ID`, `code`, `index`, or the row position for the affix tables) and column by column on the columns read. A sketch for a tab-separated table:
+Save this script as `compare_table.py` in a temporary folder outside the repository:
 
 ```python
+"""compare_table.py OLD NEW KEY [COLUMNS]: the rows added, removed and changed between two tables.
+
+KEY: the column that identifies a row ("*ID", "code", "index"), or "#" for the row position.
+COLUMNS: the columns to compare, separated by commas; every column when left out.
+Column names are read regardless of case, as the application does."""
 import sys
-def load(path, key):
+
+def load(path):
     lines = open(path, encoding='utf-8-sig').read().replace('\r', '').split('\n')
-    header = lines[0].split('\t')
-    rows = [dict(zip(header, line.split('\t'))) for line in lines[1:] if line.strip()]
-    return {row.get(key) or str(i): row for i, row in enumerate(rows)}
-old, new = load(sys.argv[1], sys.argv[3]), load(sys.argv[2], sys.argv[3])
-columns = sys.argv[4].split(',')            # e.g. "index,code,lvl req,carry1"
-for k in sorted(set(old) | set(new)):
-    if k not in new: print('removed', k)
-    elif k not in old: print('added', k, [new[k].get(c) for c in columns])
-    else:
-        for c in columns:
-            if old[k].get(c, '').strip() != new[k].get(c, '').strip():
-                print('changed', k, c, old[k].get(c), '->', new[k].get(c))
+    header = [name.strip().lower() for name in lines[0].split('\t')]
+    return header, [(position, [cell.strip() for cell in line.split('\t')])
+                    for position, line in enumerate(lines[1:], 1) if line.strip()]
+
+def filled(names, cells):
+    return ', '.join(f'{name}={cell}' for name, cell in zip(names, cells) if cell)
+
+def column(header, name, path):
+    if name.strip().lower() not in header:
+        sys.exit(f'{path} has no column "{name}"; it has: {", ".join(header)}')
+    return header.index(name.strip().lower())
+
+def keyed(path, key, names):
+    """The cells of each row by its key; a key met again, or missing, is numbered."""
+    header, rows = load(path)
+    at = [column(header, name, path) for name in names]
+    key_at = None if key == '#' else column(header, key, path)
+    seen, result = {}, {}
+    for position, row in rows:
+        cell = lambda i: row[i] if i < len(row) else ''
+        name = f'row {position}' if key_at is None else cell(key_at) or f'(no {key}) {cell(0)}'
+        seen[name] = seen.get(name, 0) + 1
+        result[name if seen[name] == 1 else f'{name} #{seen[name]}'] = [cell(i) for i in at]
+    assert len(result) == len(rows), 'a row was lost'
+    return result
+
+old_path, new_path, key = sys.argv[1:4]
+old_header, new_header = load(old_path)[0], load(new_path)[0]
+for name in [n for n in old_header if n not in new_header]: print('column removed', name)
+for name in [n for n in new_header if n not in old_header]: print('column added', name)
+names = sys.argv[4].split(',') if len(sys.argv) > 4 else [n for n in old_header if n and n in new_header]
+old, new = keyed(old_path, key, names), keyed(new_path, key, names)
+for k in old:
+    if k not in new: print('removed', k, '|', filled(names, old[k]))
+for k in new:
+    if k not in old: print('added', k, '|', filled(names, new[k]))
+for k in old:
+    for name, before, after in zip(names, old[k], new.get(k, old[k])):
+        if before != after: print('changed', k, name, before or '(empty)', '->', after or '(empty)')
+print(f'{len(old)} rows before, {len(new)} rows after')
 ```
 
-For a table keyed by row position, also check that every old row is still at the same position (`diff <(cut -f1 old.txt) <(cut -f1 new.txt)`): a row inserted in the middle shifts every saved id after it. The comparison of 2026-12-12 found d2data identical for `hireling`, and different on `uniqueitems` / `setitems` / `sets` only for the rows of ladder seasons 15 and 16, none touching strength or dexterity (see `business-rules.md`, "Active items").
+```bash
+E=backend/crates/d2r-core/donnees/excel
+python3 compare_table.py $E/uniqueitems.txt new/uniqueitems.txt '*ID'                # every column
+python3 compare_table.py $E/uniqueitems.txt new/uniqueitems.txt '*ID' 'index,code,lvl req'
+python3 compare_table.py $E/magicprefix.txt new/magicprefix.txt '#'                  # by row position
+```
+
+The last line it prints gives the number of rows of both files. A row without a key (the `Expansion` separators of `uniqueitems.txt` and `setitems.txt`) is compared too, under `(no *ID)` and its first cell. A column the file does not have stops the script with the list of those it has.
+
+For a table keyed by row position, every old row must still be at the same position: a row inserted in the middle shows as a `changed` line for every row after it, and shifts every saved id. The comparison of 2026-12-12 found d2data identical for `hireling`, and different on `uniqueitems` / `setitems` / `sets` only for the rows of ladder seasons 15 and 16, none touching strength or dexterity (see `business-rules.md`, "Active items").
 
 ## Case 1: content in existing categories
 
@@ -190,7 +233,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    - a new set item or unique on a **new base** needs that base in the codec tables first (Case 2);
    - a new property code used by `sets.txt` or `gems.txt` needs its row in `properties.txt` (converted from d2data);
    - a changed or new **property text** (`descstrpos` key) goes into `item-modifiers.json`.
-3. Run the `d2r-core` tests (runner): the test of step 1 turns green; tests that pin old game values (`reads_the_item_bases_of_the_game_tables`, requirements, set bonuses) may fail when the patch changed those values: check each failure against the patch notes, and change the expected value only when the patch explains it.
+3. Run the `d2r-core` tests (`cargo.exe test -p d2r-core`): the test of step 1 turns green; tests that pin old game values (`reads_the_item_bases_of_the_game_tables`, requirements, set bonuses) may fail when the patch changed those values: check each failure against the patch notes, and change the expected value only when the patch explains it.
 4. **Golden files** ([below](#golden-files)): `describe/en|fr/*.json` change if a reference save holds an item whose row or text changed; `api/en|fr/set-*.json` if a set of the index gained a member or bonuses; `describe/stats/*.json` if a stat text changed.
 
 ### Front end
@@ -207,8 +250,8 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
 1. **Test first**: in `backend/crates/d2r-save/src/codec_tables.rs`, extend `reads_the_item_bases_of_the_game_tables` (or `picks_the_tables_by_version`, which already checks that `wa1` exists only in 105) with the new code and its expected `ItemBase` families; in `backend/crates/d2r-core/src/codec_tables.rs`, a test on `CodecTables::game().item("<code>")` (category, tier, `inv_width` / `inv_height`, `misc_item`).
 2. **Replace** `weapons.txt`, `armor.txt`, `misc.txt` and `itemtypes.txt` of `backend/crates/d2r-save/donnees/codec/105/` (whole files). The `105/` folder serves every version from 104 on: if the patch changed a width an older save of the same version relies on, it needs a new folder and a version split ([new-save-format.md](new-save-format.md)).
 3. **Name**: the `namestr` key of the base goes into `strings/item-names.json` (otherwise the card shows the key).
-4. **Hidden items** (`RG-OBJ-01`): a base whose type descends from `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play` is hidden automatically (`MISC_ITEM_TYPES`, `d2r-core/src/codec_tables.rs:314`). A new **real quest item** (type `ques`) is hidden only if its code is added to `REAL_QUEST_ITEMS` (`codec_tables.rs:320`, with the array length), with a test in the same file and `business-rules.md` ("Miscellaneous items") updated.
-5. **A rune, gem or material** (shared stash Runes / Gems / Materials tabs): the order and the sub-groups of the stacks are in `frontend/src/components/StashDetail.vue` (`stackOrder`, `subgroupOf`, `MATERIALS`, lines 155-198): a rune `r34` fits `/^r\d\d$/`, a gem follows `g[cfslp][vybgrw]`; a new material code falls into the `other` sub-group, sorted last, until it is added to a list of `MATERIALS` (or a new list, with its `stash.sub.<key>` key in every `locales/<code>.ts`), with a test in `StashDetail.test.ts`. Its icon goes into `frontend/src/assets/items/<code>.png` (named by the code, see `assets/items/README.md`).
+4. **Hidden items** (`RG-OBJ-01`): a base whose type descends from `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play` is hidden automatically (`MISC_ITEM_TYPES`, `d2r-core/src/codec_tables.rs`). A new **real quest item** (type `ques`) is hidden only if its code is added to `REAL_QUEST_ITEMS` (`codec_tables.rs`, with the array length), with a test in the same file and `business-rules.md` ("Miscellaneous items") updated.
+5. **A rune, gem or material** (shared stash Runes / Gems / Materials tabs): the order and the sub-groups of the stacks are in `frontend/src/components/StashDetail.vue` (`stackOrder`, `subgroupOf`, `MATERIALS`): a rune `r34` fits `/^r\d\d$/`, a gem follows `g[cfslp][vybgrw]`; a new material code falls into the `other` sub-group, sorted last, until it is added to a list of `MATERIALS` (or a new list, with its `stash.sub.<key>` key in every `locales/<code>.ts`), with a test in `StashDetail.test.ts`. Its icon goes into `frontend/src/assets/items/<code>.png` (named by the code, see `assets/items/README.md`).
 6. **Image** of the base ([Item images](#item-images-front-end)).
 7. Golden files: unchanged unless a reference save holds the base.
 
@@ -221,12 +264,12 @@ A stat read like the existing ones (an identifier, a layer, a value) and describ
    - description: in `backend/crates/d2r-core/src/describe/stat.rs` `mod tests`, the identifier as a constant (in the `// itemstatcost.txt` block) and a test `texts(<ID>, <value>) == pair("<English text>", "<French text>")`, with the texts read in the game.
 2. **Replace** `itemstatcost.txt` of `codec/105/`. Its strings (`descstrpos`, `descstrneg`, `descstr2`) go into `strings/item-modifiers.json` (or the file the source has them in).
 3. **What needs code even for a "known kind"**:
-   - a stat **saved with followers** (values without identifier after it, like the elemental damages): add its arm to `paired_stats` (`backend/crates/d2r-save/src/item.rs:814`), with a test in the `item.rs` tests built with the bit writer (see `subtracts_save_add_from_the_paired_stat`); without it, the reading misaligns;
+   - a stat **saved with followers** (values without identifier after it, like the elemental damages): add its arm to `paired_stats` (`backend/crates/d2r-save/src/item.rs`), with a test in the `item.rs` tests built with the bit writer (see `subtracts_save_add_from_the_paired_stat`); without it, the reading misaligns;
    - a pair **described on one line** (minimum and maximum): add it to `ELEMENTAL_DAMAGES` (or a new `Pair`) in `describe/stats.rs`, with a test in that file's `mod tests`;
-   - a stat **per character level** is recognised by its **name**: `stat_text` applies `per_level` only if `Stat` contains `perlevel` (`describe/stat.rs:21`), with `op param` as the shift; a per-level stat named otherwise needs that condition changed (on `op`, for example), with a test;
+   - a stat **per character level** is recognised by its **name**: `stat_text` applies `per_level` only if `Stat` contains `perlevel` (`describe/stat.rs`), with `op param` as the shift; a per-level stat named otherwise needs that condition changed (on `op`, for example), with a test;
    - a stat in a **description group** (`dgrp`): `groups` (`describe/stats.rs`) assumes the group's function always gives a text (`.expect("text of a group")`): a group whose function can return `None` (13, 14) would panic;
    - a stat that changes the **character's statistics** (strength, dexterity, defense, resistances…): `d2r-core` `placement::attributes` and `statistics` read stats by identifier: see `business-rules.md` ("Active items", "Statistics of a wearer").
-4. **Golden files**: `describe/stats/en.json` and `fr.json` hold every identifier from 0 to 519 (`STAT_COUNT`, `backend/crates/d2r-core/tests/golden_describe_stats.rs:17`); identifiers 368 to 519 are unknown to the current tables and give `lines: []`. The update mode rewrites the `lines` of the existing cases but **never adds cases**: for a new stat that is per level, or that has a layer (class, skill tab, skill, monster), add its cases by hand in both files before regenerating (copy the cases of a stat of the same function: levels 1, 50 and 99 for a per-level stat; the representative layers at value 7 for a stat with a parameter).
+4. **Golden files**: `describe/stats/en.json` and `fr.json` hold every identifier from 0 to 519 (`STAT_COUNT`, `backend/crates/d2r-core/tests/golden_describe_stats.rs`); identifiers 368 to 519 are unknown to the current tables and give `lines: []`. The update mode rewrites the `lines` of the existing cases but **never adds cases**: for a new stat that is per level, or that has a layer (class, skill tab, skill, monster), add its cases by hand in both files before regenerating (copy the cases of a stat of the same function: levels 1, 50 and 99 for a per-level stat; the representative layers at value 7 for a stat with a parameter).
 
 ### Description functions (`descfunc`)
 
@@ -262,14 +305,14 @@ Functions handled (`stat.rs`, `describe`): 5 and 10 (value × 100 / 128), 11 (re
 
 ## Item images (front end)
 
-The back end sends, for each item, its `code`, its `category`, its `uniqueId` (`*ID` of `uniqueitems.txt`), its `setItemId` (`*ID` of `setitems.txt`) and its `graphic` (the image variant saved with the item) in `DescribedItem`; the front end picks the image. `itemImage` (`frontend/src/itemIcons.ts:74`) tries, in order:
+The back end sends, for each item, its `code`, its `category`, its `uniqueId` (`*ID` of `uniqueitems.txt`), its `setItemId` (`*ID` of `setitems.txt`) and its `graphic` (the image variant saved with the item) in `DescribedItem`; the front end picks the image. `itemImage` (`frontend/src/itemIcons.ts`) tries, in order:
 
 1. `assets/items/<code>.png`: runes, gems and materials, named by their code;
 2. for a charm, ring, amulet or jewel (codes of `VARIANTS`: `cm1`, `cm2`, `cm3`, `cs2`, `rin`, `amu`, `jew`), the own image of the unique in `assets/charms/index.json` or `assets/jewelry/index.json` (`uniques`: `uniqueId` → image name), else the variant `graphic % <number of variants>`;
 3. the own image of a unique or set item: `assets/uniques/index.json` (`uniques`: `uniqueId` → name, `sets`: `setItemId` → name) → `assets/uniques/<name>.png`;
 4. the base image: `assets/bases/index.json` (`code` → name, several codes sharing one image) → `assets/bases/<name>.png`.
 
-Without an image, `itemTypeIcon` (`frontend/src/itemTypeIcons.ts`) draws the pictogram of the code (`CODE_PATHS`), else of the category (`CATEGORY_PATHS`), else of `misc` (line 66).
+Without an image, `itemTypeIcon` (`frontend/src/itemTypeIcons.ts`) draws the pictogram of the code (`CODE_PATHS`), else of the category (`CATEGORY_PATHS`), else of `misc`.
 
 To add an image:
 
@@ -309,17 +352,38 @@ A data case (1 or 2) changes no DTO: `doc/technical/openapi.yaml` and `backend/t
 
 ## Checks
 
-1. **Through the runners only** (CLAUDE.md: never run the tests yourself): `cd backend && cargo.exe xtask verify --without-mutants` (fmt, clippy, tests, coverage, `cargo deny`), and for a front-end change `cd frontend && npm run test:coverage && npm run build`.
-2. **On a copy of the saves** (the saves that failed and a save of the new version), with a temporary settings file, a port other than 8080, no tray icon and a copy of the built front end:
+These steps are common to every procedure of this folder; the others link to them.
 
-   ```bash
-   cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
-     --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
-     --d2r.web-dir='C:/path/to/copy-of-dist/'
-   ```
+### Running the tests
 
-   Stop it with `--quit` and the **same** `--d2r.settings-file` (without it, `--quit` stops the user's own instance), and stop only the process you started.
-3. **What to compare with the game**: the Scans tab shows no error for the files that failed; the new items show their own name, their image, every property of their in-game card (in English and in French, through the item language), their required level, strength and dexterity; a set shows its new members and bonuses (set view); a new material lands in its sub-group. A check that needs the game and cannot be done now goes into a Backlog task of type `game-check`.
+```bash
+export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
+export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"   # Node.js is not on the default WSL PATH
+(cd backend && cargo.exe xtask verify --without-mutants)         # fmt, clippy, tests, coverage, ledgers, cargo deny: ends with GATES OK
+(cd frontend && npm run test:coverage && npm run build)          # for a front-end change; the build checks the types
+cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml     # the two copies of the contract are identical
+```
+
+While working, one crate or one test is enough: `cargo.exe test -p d2r-core <part of the test name>` (from `backend/`), `npx vitest run src/<module>.test.ts` (from `frontend/`).
+
+### Running on a copy of the saves
+
+Copy the saves that failed and a save of the new version to a temporary folder, never run on the real saves. Use a temporary settings file (its folder becomes the data folder), a port other than 8080, no tray icon and a copy of `frontend/dist/`:
+
+```bash
+cd backend
+cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
+  --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
+  --d2r.web-dir='C:/path/to/copy-of-dist/'
+# stop it, with the SAME settings file: without it, --quit stops the instance you use every day
+cargo.exe run --release -p d2r-server -- --quit --d2r.settings-file='C:\path\to\tmp\settings.json'
+```
+
+Open `http://127.0.0.1:18192` in a Windows browser; from WSL, use `/mnt/c/Windows/System32/curl.exe http://127.0.0.1:18192/api/…`. More: [Running without touching the real saves](../development/development.md#running-without-touching-the-real-saves).
+
+### Comparing with the game
+
+The Scans tab shows no error for the files that failed; the new items show their own name, their image, every property of their in-game card (in English and in French, through the item language), their required level, strength and dexterity; a set shows its new members and bonuses (set view); a new material lands in its sub-group. A check that needs the game and cannot be done now goes into a Backlog task of type `game-check`.
 
 ## Documents to update
 
@@ -330,7 +394,7 @@ A data case (1 or 2) changes no DTO: `doc/technical/openapi.yaml` and `backend/t
 | `doc/functional/business-rules.md` | a table source or commit changed; a rule taken from a table changed or was added (new `descfunc`, new hidden item, new paired stat) | the rule with its source (table and column, or "D2R behaviour") |
 | `doc/functional/functional-specification.md` | a visible behaviour changed (a new kind of hidden item, `RG-OBJ-01`) | the requirement |
 | `doc/technical/architecture.md` | a module or a file added to `d2r-core` / `d2r-save` | the tree and the table |
-| `doc/development/testing.md` | tests added or changed (after the runner's green) | "Current state" |
+| `doc/development/testing.md` | tests added or changed (once the checks are green) | "Current state" |
 | `doc/functional/user-guide.md` (and its PDF) | a supported version or a known limitation changed | "Limitations"; regenerate `frontend/public/user-guide.pdf` |
 | This file | a source, a commit, a table, a function or a step changed | the section concerned |
 | `CLAUDE.md` | a convention or a pitfall changed (supported versions) | the landmark |
@@ -338,8 +402,8 @@ A data case (1 or 2) changes no DTO: `doc/technical/openapi.yaml` and `backend/t
 ## Pitfalls
 
 - **Row position is a key** for `magicprefix.txt`, `magicsuffix.txt`, `rareprefix.txt`, `raresuffix.txt`, `lowqualityitems.txt` and `automagic.txt`: the saved number is the row. Never sort, filter or delete a row; a blank line is ignored by `TxtTable`, so it would shift the following rows compared with the game.
-- **A runeword is found by its string id** (`item-runes.json` `id`), and `Runewords::parse` **panics** if a `Name` of `runes.txt` is missing from the strings (`runewords.rs:51`): replace `runes.txt` and `item-runes.json` together.
-- **A read item or a set item whose base is unknown to the codec panics** in the description (`describe/described_item.rs:127` and `:214`, `name.rs:16`: `expect("base of a read item")`, `expect("base of a set item")`): update the codec tables before or with `setitems.txt`.
+- **A runeword is found by its string id** (`item-runes.json` `id`), and `Runewords::parse` **panics** if a `Name` of `runes.txt` is missing from the strings (`runewords.rs`): replace `runes.txt` and `item-runes.json` together.
+- **A read item or a set item whose base is unknown to the codec panics** in the description (`describe/described_item.rs`, `describe_item` and `set_members`, `name.rs`: `expect("base of a read item")`, `expect("base of a set item")`): update the codec tables before or with `setitems.txt`.
 - **One codec folder serves several versions**: replacing `codec/105/` also changes how saves of 104 and 105 are read. If a width changed, keep the old files for the old versions ([new-save-format.md](new-save-format.md)).
 - **`descval` is not read**: the strings carry the value. A new string without `%` shows no value through the default arm.
 - **Per-level stats are found by their name** (`perlevel` in `Stat`).
@@ -363,6 +427,6 @@ A data case (1 or 2) changes no DTO: `doc/technical/openapi.yaml` and `backend/t
 - [ ] Code for the exceptions: `paired_stats`, a new `descfunc` arm, `REAL_QUEST_ITEMS`, a per-level stat not named `perlevel`, the material lists
 - [ ] Images added (`assets/bases/`, `assets/uniques/`, `assets/charms/`, `assets/jewelry/`, `assets/items/`) with their `index.json` and README
 - [ ] Golden files regenerated (stats cases added by hand when needed), diff reviewed; the two `openapi.yaml` identical
-- [ ] Runners green (`xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`)
+- [ ] Checks green (`xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`)
 - [ ] Run on a copy, compared with the game; `--quit` with the same settings file
 - [ ] Documents updated (README sources, `LICENSE-*.txt`, `business-rules.md`, this file…); the remaining game checks in a `game-check` Backlog task

@@ -23,7 +23,7 @@ Related procedures: [new-item-type.md](new-item-type.md) (a new base family), [n
 
 Everything happens in `backend/crates/d2r-save/src/item.rs`. An item is a run of bits without any length field: each field's width is known by the code, so **one bit too many or too few shifts every following field**, of this item and of the next items of the list.
 
-`read_item` (item.rs:484) reads the 32 bits of flags, builds an `Item` with `Item::new` (item.rs:403, every field at its default), then calls `read_compact` (item.rs:520) for a compact item (runes, gems, potions…: flag `FLAG_COMPACT`) or `read_complete` (item.rs:547) otherwise, aligns to the next byte, reads the socketed items that follow (each one a full item, read recursively by `read_item`), and records `byte_range`, the bytes the item occupies, socketed items included.
+`read_item` (item.rs) reads the 32 bits of flags, builds an `Item` with `Item::new` (item.rs, every field at its default), then calls `read_compact` (item.rs) for a compact item (runes, gems, potions…: flag `FLAG_COMPACT`) or `read_complete` (item.rs) otherwise, aligns to the next byte, reads the socketed items that follow (each one a full item, read recursively by `read_item`), and records `byte_range`, the bytes the item occupies, socketed items included.
 
 Order of the fields of a **complete** item (`read_complete`), with their widths:
 
@@ -37,17 +37,17 @@ Order of the fields of a **complete** item (`read_complete`), with their widths:
 | 5 | number of socketed items | 3 | | returned, then `filled_sockets` |
 | 6 | game identifier | 32 | | `identifier` |
 | 7 | item level | 7 | | `level` (at least 1) |
-| 8 | **quality** | **4** | `Quality::from(read_bits_u8::<4>())` (item.rs:563) | `quality` (via step 11) |
+| 8 | **quality** | **4** | `Quality::from(read_bits_u8::<4>())` (item.rs, `read_complete`) | `quality` (via step 11) |
 | 9 | graphic variant, announced by a bit | 1 + 3 | | `graphic` |
 | 10 | automatic affix, announced by a bit | 1 + 11 | | `auto_affix` |
-| 11 | **data of the quality** | depends on the quality | `read_quality_data` (item.rs:660) | `quality: QualityData` |
+| 11 | **data of the quality** | depends on the quality | `read_quality_data` (item.rs) | `quality: QualityData` |
 | 12 | runeword number (flag `FLAG_RUNEWORD`) | 16 | | `runeword_id` |
 | 13 | ear (flag `FLAG_EAR`) or personalized name (flag `FLAG_PERSONALIZED`) | 3 + 7 + name / name | `read_ear`, `read_name` (7-bit characters up to v97, 8-bit after) | `ear_level`, `ear_name` / `personalized_name` |
 | 14 | realm data, announced by a bit | 1 (+ 128) | `read_realm_data` | skipped |
 | 15 | armour: defense, then durability; weapon: durability; gold: amount | `Save Bits` of stats 31, 73, 72 | `read_value`, `read_durability`, `read_gold` | `defense`, `max_durability`, `durability` |
 | 16 | quantity: a presence bit since v105, stackable bases before | (1 +) 9 | `read_quantity` | `quantity` |
 | 17 | number of sockets (flag `FLAG_SOCKETED`) | `Save Bits` of stat 194 | | `total_sockets` |
-| 18 | set bonus mask (quality `Set` only) | 5 | (item.rs:594) | `set_bonus_mask` |
+| 18 | set bonus mask (quality `Set` only) | 5 | (item.rs, `read_complete`) | `set_bonus_mask` |
 | 19 | own stats, until stat 511 | 9 per id + `Save Param Bits` + `Save Bits` | `read_stats` | `stats` |
 | 20 | one stat list per bit of the set bonus mask | | | `set_bonus_stats` |
 | 21 | runeword stats (flag `FLAG_RUNEWORD`) | | | `runeword_stats` |
@@ -56,7 +56,7 @@ Order of the fields of a **complete** item (`read_complete`), with their widths:
 
 A **compact** item (`read_compact`) has only: flags, format, position, code (or ear), gold amount for a gold item, quest difficulty for a quest item that has one, realm data and stack size. It has no quality: `Item::new` leaves `QualityData::Normal { charm_affix: None }`.
 
-Data of each quality (`read_quality_data`, item.rs:660–691; `QualityData`, item.rs:158–200):
+Data of each quality (`read_quality_data` and `QualityData`, item.rs):
 
 | Saved value | `Quality` | `QualityData` | Bits read after the 4 bits of quality |
 |---|---|---|---|
@@ -71,9 +71,9 @@ Data of each quality (`read_quality_data`, item.rs:660–691; `QualityData`, ite
 | 9 | `Tempered` | `Tempered(RareName)` | 8 + 8 (name words only, `read_rare_name`) |
 | 0, 10–15 | `Unknown(u8)` | `Unknown(u8)` | **0** |
 
-`Quality` is converted back to its saved value by `impl From<Quality> for u8` (item.rs:137), and `QualityData::kind()` (item.rs:204) gives the `Quality` of the data.
+`Quality` is converted back to its saved value by `impl From<Quality> for u8` (item.rs), and `QualityData::kind()` (item.rs) gives the `Quality` of the data.
 
-The **item move** never re-encodes an item: `graft.rs` (character file) and `stash_graft.rs` (shared stash) cut and insert the bytes of `Item::byte_range`, and `item_position.rs` only rewrites the position bits (bits 35 to 52, `POSITION_START`). Before a move, `read_one_item` (item_position.rs:108) re-reads the moved bytes and refuses them if the reading does not end exactly at their end (`MoveError::ExtraBytes`). The move also refuses a character whose item lists did not read completely (`character.item_error`, `d2r-app/src/item_move/move_service.rs` and `buffer.rs`). So a new quality or field needs no change to the move code, but **its reading must be exact**: a wrong width gives wrong `byte_range` values, and the item cut out would not be the whole item. The content hash of the move buffer (`d2r_core::move_buffer::content_hash`) hashes the item's bytes, position bits excluded, so a new field is covered by it without any change.
+The **item move** never re-encodes an item: `graft.rs` (character file) and `stash_graft.rs` (shared stash) cut and insert the bytes of `Item::byte_range`, and `item_position.rs` only rewrites the position bits (bits 35 to 52, `POSITION_START`). Before a move, `read_one_item` (item_position.rs) re-reads the moved bytes and refuses them if the reading does not end exactly at their end (`MoveError::ExtraBytes`). The move also refuses a character whose item lists did not read completely (`character.item_error`, `d2r-app/src/item_move/move_service.rs` and `buffer.rs`). So a new quality or field needs no change to the move code, but **its reading must be exact**: a wrong width gives wrong `byte_range` values, and the item cut out would not be the whole item. The content hash of the move buffer (`d2r_core::move_buffer::content_hash`) hashes the item's bytes, position bits excluded, so a new field is covered by it without any change.
 
 ## Impact by layer
 
@@ -83,7 +83,7 @@ The **item move** never re-encodes an item: `graft.rs` (character file) and `sta
 | **`d2r-core`** | `describe/described_item.rs` `quality()` (key and label), `describe/name.rs` `own_name` (name of the item), `describe/required_level.rs` (level given by the quality), and every `match item.quality` with a `_` arm that should know it (list below); `translations/en.json` and `fr.json` (`quality.<key>`) | `DescribedItem` (new field, filled by `describe_item`) when it is exposed; a property line, a name or a requirement when it changes them |
 | **`d2r-app`** | `scan/item_search.rs` `QUALITY_ORDER` (facet and sort order), `export/sheet.rs` `Sheet::of` (and a new `Sheet` if it gets its own sheet), `scan/stash_scan.rs` (counts by quality key, only if it counts as unique / set) | search text (`scan/search_index.rs` `append_item`), a filter (`ItemQuery`), an export column (`export/rows.rs`), the favourites snapshot (`favourites/favourite_items.rs`, `favourite_list.rs`) when the field is needed there |
 | **`d2r-infra`** | none (the favourites store keeps the quality key as a string) | only if the field is persisted in the favourites snapshot (`json_favourites_store.rs` tests) |
-| **`d2r-http`** | none (`quality` is a free string in `ItemParams`, `router.rs:553`) | a query parameter in `ItemParams` / `items()` (`router.rs`) for a new filter |
+| **`d2r-http`** | none (`quality` is a free string in `ItemParams`, `router.rs`) | a query parameter in `ItemParams` / `items()` (`router.rs`) for a new filter |
 | **`d2r-server`** | none | none |
 | **Contract / golden** | `Quality` and `QualityFacetKey` enums of `openapi.yaml` (×2), `ExportSheet` enum if a sheet is added; golden files change only if a reference save holds such an item | `DescribedItem` schema (`required` + `properties`, `additionalProperties: false`), `FavouriteItem` if persisted; every `describe/` and `api/` golden file holding items changes; `parse/` only if `golden_parse.rs` writes the field |
 | **Front, internal** | `style.css` (`--q-<key>` variable and `.q-<key>` class): nothing else, the labels come from the backend | `api.ts` (`DescribedItem`, `FavouriteItem`), the component that shows it (`ItemTooltip.vue`, a badge rule in `itemBadges.ts`, `ItemsView.vue` filter), i18n `locales/en.ts` and `fr.ts`, test fixtures |
@@ -94,18 +94,18 @@ Read from the code (a value outside 1–9 of the 4-bit field, `Quality::Unknown(
 
 | Layer | What the code does | Where |
 |---|---|---|
-| Reading | `Quality::from` maps 0 and 10–15 to `Unknown(value)`; `read_quality_data` returns `QualityData::Unknown(value)` and reads **no bit**. Reading then goes on with step 12 (runeword…). If the game wrote data for this quality, every following field is shifted: most often a later step fails (`UnknownStat`, `EndOfFile`, `InvalidHuffmanCode` on the next item's code), wrapped in `ReadError::UnreadableItem { code, bit, cause }` (item.rs:501). If the shifted bits happen to read cleanly, the item is read with wrong values and **no error** | item.rs:119–135, 688, test `an_unknown_quality_has_no_data` |
-| Item list after an error | `read_item_list` collects with `?`: the **whole list** holding the item is lost (items read before it in the same list included), and, for a character, the lists after it too (corpse, mercenary, golem); the lists before are kept in the `Character`, the error goes into `character.item_error`. For a shared stash, the tab's list is lost and its `error` set; the other tabs are read | item.rs:460–480, character.rs:261–295, stash.rs:101–121 |
-| Scan | the save is listed with its error (`CharacterInfo.error` / `StashInfo.error`), in the interface language: "Item '{code}' unreadable (bit {bit}): {cause}" (`error.read.unreadableItem`) | `d2r-app/src/scan/character_scan.rs:228`, `error_messages.rs:268` |
-| Move | refused for a character whose `item_error` is set | `item_move/move_service.rs:383`, `item_move/buffer.rs:510` |
-| Description (item read without error) | key `unknown`, label "Unknown" / "Inconnu" (`quality.unknown`), unless the item is a runeword (label of the runewords); name: that of the base (`QualityData::Unknown(_) => None` in `own_name`); required level: base, sockets and skills only (`_ => 0` in `required_level`); no unique / set row (`_ => (None, None)`) | `describe/described_item.rs:241`, `describe/name.rs:67`, `describe/required_level.rs:92`, `described_item.rs:129–133` |
-| Search | the label "Unknown" / "Inconnu" is in the searched text (`append_item`); facet key `unknown`, placed **last** (`ordered`: `usize::MAX` for a key missing from `QUALITY_ORDER`); sort by quality: rank 99 (`OTHER_QUALITY_RANK`), after every known quality; `quality=unknown` filters them (no validation of the parameter) | `scan/search_index.rs:148–171`, `scan/item_search.rs:18–23, 129–133, 225–227, 278–282` |
+| Reading | `Quality::from` maps 0 and 10–15 to `Unknown(value)`; `read_quality_data` returns `QualityData::Unknown(value)` and reads **no bit**. Reading then goes on with step 12 (runeword…). If the game wrote data for this quality, every following field is shifted: most often a later step fails (`UnknownStat`, `EndOfFile`, `InvalidHuffmanCode` on the next item's code), wrapped in `ReadError::UnreadableItem { code, bit, cause }` (item.rs, `read_item`). If the shifted bits happen to read cleanly, the item is read with wrong values and **no error** | item.rs, `impl From<u8> for Quality` and `read_quality_data`, test `an_unknown_quality_has_no_data` |
+| Item list after an error | `read_item_list` collects with `?`: the **whole list** holding the item is lost (items read before it in the same list included), and, for a character, the lists after it too (corpse, mercenary, golem); the lists before are kept in the `Character`, the error goes into `character.item_error`. For a shared stash, the tab's list is lost and its `error` set; the other tabs are read | `read_item_list` of item.rs, `read_d2s` of character.rs, `read_d2i` of stash.rs |
+| Scan | the save is listed with its error (`CharacterInfo.error` / `StashInfo.error`), in the interface language: "Item '{code}' unreadable (bit {bit}): {cause}" (`error.read.unreadableItem`) | `d2r-app/src/scan/character_scan.rs`, `error_messages.rs`, `read_error_message` |
+| Move | refused for a character whose `item_error` is set | `item_move/move_service.rs`, `item_move/buffer.rs` |
+| Description (item read without error) | key `unknown`, label "Unknown" / "Inconnu" (`quality.unknown`), unless the item is a runeword (label of the runewords); name: that of the base (`QualityData::Unknown(_) => None` in `own_name`); required level: base, sockets and skills only (`_ => 0` in `required_level`); no unique / set row (`_ => (None, None)`) | `describe/described_item.rs`, `describe/name.rs`, `describe/required_level.rs` |
+| Search | the label "Unknown" / "Inconnu" is in the searched text (`append_item`); facet key `unknown`, placed **last** (`ordered`: `usize::MAX` for a key missing from `QUALITY_ORDER`); sort by quality: rank 99 (`OTHER_QUALITY_RANK`), after every known quality; `quality=unknown` filters them (no validation of the parameter) | `scan/search_index.rs`, `scan/item_search.rs` |
 | Grouping | `item:<id>` (no unique / set row, not a runeword) | `scan/item_search.rs` `group_key` |
-| Export | sheet "Normal" (`_ => Sheet::Normal`); the Quality column holds the label | `export/sheet.rs:109`, `export/rows.rs:49` |
-| Stash counts | counted neither as unique nor as set | `scan/stash_scan.rs:155–156` |
-| Favourites | snapshot `quality: "unknown"` saved in the list file | `favourites/favourite_items.rs:190` |
+| Export | sheet "Normal" (`_ => Sheet::Normal`); the Quality column holds the label | `export/sheet.rs`, `Sheet::of`, `export/rows.rs` |
+| Stash counts | counted neither as unique nor as set | `scan/stash_scan.rs`, `readable` |
+| Favourites | snapshot `quality: "unknown"` saved in the list file | `favourites/favourite_items.rs`, `stored` |
 | Contract | `unknown` is already in the `Quality` and `QualityFacetKey` enums | `openapi.yaml` (`Quality`, `QualityFacetKey`) |
-| Front | `qualityClass('unknown', false)` gives `q-unknown`, which **has no rule** in `style.css`: the name, the tile border (`currentColor`), the type pictogram tint and the facet chip keep the inherited colour (the text colour `--text`); the label shown is the backend's | `frontend/src/store.ts:90–92`, `style.css:336–366`, `ItemsView.vue:214`, `ItemTypeIcon.vue:37` |
+| Front | `qualityClass('unknown', false)` gives `q-unknown`, which **has no rule** in `style.css`: the name, the tile border (`currentColor`), the type pictogram tint and the facet chip keep the inherited colour (the text colour `--text`); the label shown is the backend's | `frontend/src/store.ts`, `style.css`, `ItemsView.vue`, `ItemTypeIcon.vue` |
 
 A new **field** unknown to the reader has no "unknown" path at all: the reader does not know it is there, so its bits are read as the next fields (same consequences as the first row).
 
@@ -164,21 +164,21 @@ The compiler then lists every exhaustive `match` on `Quality` / `QualityData` to
 
 ### A3. `d2r-core`: describe it
 
-1. **Key and label**: `backend/crates/d2r-core/src/describe/described_item.rs`, function `quality()` (line 230): add `Quality::Mythic => ("mythic", "quality.mythic")`. Test first: extend `the_quality_has_a_key_and_a_label_and_is_unknown_outside_the_game_values` (line 397) with `(QualityData::Mythic { row: 0 }, "mythic", "<en label>", "<fr label>")`.
+1. **Key and label**: `backend/crates/d2r-core/src/describe/described_item.rs`, function `quality()`: add `Quality::Mythic => ("mythic", "quality.mythic")`. Test first: extend `the_quality_has_a_key_and_a_label_and_is_unknown_outside_the_game_values` with `(QualityData::Mythic { row: 0 }, "mythic", "<en label>", "<fr label>")`.
 2. **Texts**: `backend/crates/d2r-core/translations/en.json` and `fr.json`, key `quality.mythic`, in its alphabetical place (keys sorted), same key in both files. The tests of `d2r_core::translations` check parity, order and that every key appears as a literal in `crates/*/src` (here, in `quality()`). Take the game's own word: search the string tables (`backend/crates/d2r-core/donnees/strings/`, `enUS` / `frFR`).
-3. **Name**: `describe/name.rs`, `own_name` (line 27): decide how the game names the item. A row of a new table: add a table to `d2r-core` (load it like `uniques_and_sets.rs`, embedded with `include_str!` from `donnees/excel/`, columns kept to those read) and return its name; name words like rare and tempered: join the `QualityData::Rare(..) | Crafted(..) | Tempered(name)` arm; the base name: join the `Normal { charm_affix: None } | Unknown(_) => None` arm. Tests in `name.rs`'s `mod tests` (helper `item(code, quality)`, `names(&item)` returns `(en, fr)`), with names checked against the game.
-4. **Required level**: `describe/required_level.rs`. `item_required_level` (line 35) takes the level of a unique / set row (`_ => None` otherwise) and `required_level` (line 68) the level of the affixes (`_ => 0` otherwise). If the game adds a level for the new quality, add its arm; test in the module's tests (compare with the game's card).
+3. **Name**: `describe/name.rs`, `own_name`: decide how the game names the item. A row of a new table: add a table to `d2r-core` (load it like `uniques_and_sets.rs`, embedded with `include_str!` from `donnees/excel/`, columns kept to those read) and return its name; name words like rare and tempered: join the `QualityData::Rare(..) | Crafted(..) | Tempered(name)` arm; the base name: join the `Normal { charm_affix: None } | Unknown(_) => None` arm. Tests in `name.rs`'s `mod tests` (helper `item(code, quality)`, `names(&item)` returns `(en, fr)`), with names checked against the game.
+4. **Required level**: `describe/required_level.rs`. `item_required_level` takes the level of a unique / set row (`_ => None` otherwise) and `required_level` the level of the affixes (`_ => 0` otherwise). If the game adds a level for the new quality, add its arm; test in the module's tests (compare with the game's card).
 5. **Other `match item.quality` with a `_` arm** (no compiler help, check each one):
-   - `described_item.rs:129` (`unique_id`, `set_item_id`): an identifier of the new row, if the front must show its own image or a details panel (then also a new `DescribedItem` field, see procedure B);
-   - `placement/attributes.rs:595` `set_row` (set bonuses of worn items) and `placement/limited_charms.rs:13` `limited_unique` (Annihilus, Torch, Gheed: one per character): only if the new quality takes part in a set or a carry limit;
+   - `describe_item` of `described_item.rs` (`unique_id`, `set_item_id`): an identifier of the new row, if the front must show its own image or a details panel (then also a new `DescribedItem` field, see procedure B);
+   - `placement/attributes.rs` `set_row` (set bonuses of worn items) and `placement/limited_charms.rs` `limited_unique` (Annihilus, Torch, Gheed: one per character): only if the new quality takes part in a set or a carry limit;
    - `statistics.rs` and `statistics/*.rs` read `item.stats`, not the quality: nothing to do unless the quality changes how stats apply.
 6. **Business rules**: any rule deduced from the game for this quality (name, level, colour) goes into `doc/functional/business-rules.md` with its source.
 
 ### A4. `d2r-app`: search, sort, export
 
-1. **Facet and sort order**: `backend/crates/d2r-app/src/scan/item_search.rs`, `QUALITY_ORDER` (line 18, size in its type `[&str; N]`): insert `"mythic"` where the game ranks it. Test: extend `the_items_are_sorted_by_owner_quality_or_level_then_by_name` and the facet tests (helper `facet(key, label, count)`).
-2. **Export sheet**: `export/sheet.rs`, `Sheet::of` (line 91). Without change, the new quality goes into "Normal" (`_ => Sheet::Normal`). A sheet of its own: a `Sheet` variant, its place in `Sheet::ALL` (the order of the sheets), `key()` and `label()`, the translations `export.sheet.<key>` (en / fr), an arm `(_, "mythic") => Sheet::Mythic`; tests in `sheet.rs`'s `mod tests` (the `(QualityData, Sheet)` table at line ~365, and the keys and labels tests). This is a functional choice: ask the user, then record it in `RG-EXP-02`.
-3. **Counts**: `scan/stash_scan.rs:155–156` counts uniques and sets of a shared stash by key: nothing to do unless the new quality must be counted there.
+1. **Facet and sort order**: `backend/crates/d2r-app/src/scan/item_search.rs`, `QUALITY_ORDER` (size in its type `[&str; N]`): insert `"mythic"` where the game ranks it. Test: extend `the_items_are_sorted_by_owner_quality_or_level_then_by_name` and the facet tests (helper `facet(key, label, count)`).
+2. **Export sheet**: `export/sheet.rs`, `Sheet::of`. Without change, the new quality goes into "Normal" (`_ => Sheet::Normal`). A sheet of its own: a `Sheet` variant, its place in `Sheet::ALL` (the order of the sheets), `key()` and `label()`, the translations `export.sheet.<key>` (en / fr), an arm `(_, "mythic") => Sheet::Mythic`; tests in `sheet.rs`'s `mod tests` (the `(QualityData, Sheet)` table at line ~365, and the keys and labels tests). This is a functional choice: ask the user, then record it in `RG-EXP-02`.
+3. **Counts**: `scan/stash_scan.rs`, `readable` counts uniques and sets of a shared stash by key: nothing to do unless the new quality must be counted there.
 4. **Grouping** (`group_key` in `item_search.rs`): copies are grouped by `unique:<id>`, `set:<id>`, `runeword:<name>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`: a functional choice (ask), also in `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`.
 5. **Search**: nothing to do, the label is already in the searched text (`search_index.rs` `append_item`).
 
@@ -188,9 +188,9 @@ The compiler then lists every exhaustive `match` on `Quality` / `QualityData` to
 
 ### A6. Front end
 
-The front end has no list of qualities: it receives `quality` (key) and `qualityLabel` (label, in the item language) from the backend, and `qualityClass(quality, runeword)` (`frontend/src/store.ts:90`) returns `q-<key>` (`q-runeword` for a runeword).
+The front end has no list of qualities: it receives `quality` (key) and `qualityLabel` (label, in the item language) from the backend, and `qualityClass(quality, runeword)` (`frontend/src/store.ts`) returns `q-<key>` (`q-runeword` for a runeword).
 
-1. `frontend/src/style.css`: a variable in `:root` next to the others (`--q-tempered: #e08cff;` at line 50) and a class next to `.q-tempered` (line 354):
+1. `frontend/src/style.css`: a variable in `:root` next to the others (`--q-tempered: #e08cff;`) and a class next to `.q-tempered`:
 
    ```css
    --q-mythic: #rrggbb;
@@ -200,8 +200,8 @@ The front end has no list of qualities: it receives `quality` (key) and `quality
    }
    ```
 
-   The colour is the game's colour of that quality (its colour code in the strings, `ÿc<n>`); check its contrast on the tooltip background and on `--panel` (see the comment at the top of `style.css`). This class colours the item name everywhere (`ItemsView`, `ItemGrid` and `EquipmentDoll` tiles and their border via `currentColor`, `ItemTooltip` name, picture and base line, `ItemTypeIcon` tint, `ItemSearchPicker`, `StashDetail`, `CharacterDetail`, `FavouritesView`) and the facet chip of the Items tab (`ItemsView.vue:214`, `'q-' + f.key`).
-2. `ItemTooltip.vue:68`: the base line is grey (`q-inferior`) for a runeword or a normal item, otherwise in the quality's colour: decide whether the new quality follows it.
+   The colour is the game's colour of that quality (its colour code in the strings, `ÿc<n>`); check its contrast on the tooltip background and on `--panel` (see the comment at the top of `style.css`). This class colours the item name everywhere (`ItemsView`, `ItemGrid` and `EquipmentDoll` tiles and their border via `currentColor`, `ItemTooltip` name, picture and base line, `ItemTypeIcon` tint, `ItemSearchPicker`, `StashDetail`, `CharacterDetail`, `FavouritesView`) and the facet chip of the Items tab (`ItemsView.vue`, `'q-' + f.key`).
+2. `ItemTooltip.vue`: the base line is grey (`q-inferior`) for a runeword or a normal item, otherwise in the quality's colour: decide whether the new quality follows it.
 3. No i18n key on the front (the labels come from the backend). No Vitest test is required for CSS alone; `store.test.ts` already covers `qualityClass`. If a component gets a rule specific to the quality, test it in its `*.test.ts`.
 4. Visual check on a copy of the saves holding such an item (see [Checks](#checks)).
 
@@ -233,7 +233,7 @@ For **B2 and beyond**, keep the value:
 
 ### B2. `d2r-core`: use it in the description
 
-1. **Expose** (B3): add a field to `DescribedItem` (`backend/crates/d2r-core/src/describe/described_item.rs`, `#[serde(rename_all = "camelCase")]`, so `my_field` is sent as `myField`), with a doc comment, and fill it in `describe_item` (line 121). Tests in `described_item.rs`'s `mod tests`: a test like the one of `graphic` (line ~942: several values in, the same out), and the JSON test of the serialisation (line ~340: the whole expected JSON, in the field order of the struct).
+1. **Expose** (B3): add a field to `DescribedItem` (`backend/crates/d2r-core/src/describe/described_item.rs`, `#[serde(rename_all = "camelCase")]`, so `my_field` is sent as `myField`), with a doc comment, and fill it in `describe_item`. Tests in `described_item.rs`'s `mod tests`: a test like the one of `graphic` (line ~942: several values in, the same out), and the JSON test of the serialisation (line ~340: the whole expected JSON, in the field order of the struct).
 2. Fix the full literals of `DescribedItem` the compiler reports (`described_item.rs` tests, `d2r-app/src/models/buffer.rs`, `d2r-app/src/scan/search_index.rs`, `d2r-http/src/router/buffer/tests.rs`…; those with `..described` need nothing).
 3. `backend/crates/d2r-core/tests/golden_describe.rs`, `described_value`: add `"myField": item.my_field` in its alphabetical place, then regenerate `describe/en|fr/`.
 4. If the field changes a **text** (a property line, the name, a requirement), change the function concerned (`describe/stats.rs`, `name.rs`, `required_level.rs`, `required_attributes.rs`) with its tests, and the texts in `translations/en.json` / `fr.json` (backend texts) or the game strings (item texts, in the **item language**).
@@ -241,7 +241,7 @@ For **B2 and beyond**, keep the value:
 ### B3. `d2r-app`, `d2r-infra`, `d2r-http`
 
 - **API DTOs**: `ItemRecord` (`d2r-app/src/models/items.rs`) embeds `DescribedItem` as `item`: a field of `DescribedItem` reaches `/api/items`, `/api/character`, `/api/stash`, the buffer, the move routes without other change.
-- **Search text** (B4): `scan/search_index.rs` `append_item` (line 148) writes the searched text; a boolean is written as fixed words in both languages (`"ethere ethereal\n"`, `"serti socketed {n} sockets\n"`). Test in the module (`search_text` / `matching`).
+- **Search text** (B4): `scan/search_index.rs` `append_item` writes the searched text; a boolean is written as fixed words in both languages (`"ethere ethereal\n"`, `"serti socketed {n} sockets\n"`). Test in the module (`search_text` / `matching`).
 - **Filter** (B4): a field of `ItemQuery` (`search_index.rs`, kept by `matching`), a parameter of `ItemParams` and `items()` in `backend/crates/d2r-http/src/router.rs` (typed parameters use `deserialize_with = "boolean"` / `"number"`, giving the existing 400 errors), tests in `router/tests.rs` (query parsing) and `item_search.rs` / `search_index.rs`; the parameter in `openapi.yaml`, `api.md`, and an exchange in the golden files (`API_REQUESTS` of `backend/crates/d2r-replay/src/index.rs`, file with only its `request`).
 - **Export**: a column is a key of `HEADERS` and a cell of `row()` in `export/rows.rs` (header text `export.column.<name>` in `translations/*.json`), tests in `rows.rs`; RG-EXP in `functional-specification.md`.
 - **Favourites snapshot** (only if the list must show it when the item is gone): `FavouriteItem` / `StoredFavourite` in `favourites/favourite_list.rs`, filled in `favourites/favourite_items.rs` (line ~190), the store tests of `d2r-infra/src/json_favourites_store.rs`, `storage.md` (format of the favourites file) and the `FavouriteItem` schema. An old list file has no such key: make the field optional on reading (`#[serde(default)]`) and test reading an old file.
@@ -260,31 +260,14 @@ For **B2 and beyond**, keep the value:
 ## Contract and golden files
 
 - `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical: edit one, copy it over the other, `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`. Every object is closed (`additionalProperties: false`): a new `DescribedItem` field must go into `required` and `properties`, otherwise `backend/crates/d2r-http/tests/contract_golden.rs` refuses the golden exchanges. Bump nothing (the version changes only at a release).
-- Regenerate after an **intended** change of the output (procedure B3, or A when a reference save holds the new quality):
-
-  ```bash
-  export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-  cd backend
-  D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast
-  ```
-
-  Run it a second time if a test that only reads golden files ran before its writer; the second run must be green. Review `git diff testdata/golden` line by line (a new `DescribedItem` field touches every item of `describe/` and `api/`: check a few items against the game, and that no other key moved), and commit it with the change and the contract. Details: [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md).
+- Regenerate after an **intended** change of the output (procedure B3, or A when a reference save holds the new quality): [Golden files](game-data-update.md#golden-files). Review the diff line by line (a new `DescribedItem` field touches every item of `describe/` and `api/`: check a few items against the game, and that no other key moved), and commit it with the change and the contract. Details: [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md).
 - A key added to a golden JSON goes in its alphabetical place (`cargo test --workspace` enables serde_json's `preserve_order`, cargo-mutants does not).
 
 ## Checks
 
-1. Rust, through the test runner as for any increment: `cd backend && cargo.exe xtask verify --without-mutants` (fmt, clippy, tests, 100 % coverage, `cargo deny`), and the mutation gate of the changed files (`cargo.exe xtask verify` runs it in full).
-2. Front end: `cd frontend && npm run test:coverage && npm run build` (Node is not on the default WSL PATH: `export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"`).
-3. On a **copy** of the saves holding the new items, never the real saves, with a temporary settings file, another port and no tray icon, serving a copy of `frontend/dist/`:
-
-   ```bash
-   cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
-     --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
-     --d2r.web-dir='C:/path/to/copy-of-dist/'
-   ```
-
-   Stop it with `--quit` and **the same** `--d2r.settings-file` (otherwise `--quit` stops the user's own instance). From WSL, reach it with `/mnt/c/Windows/System32/curl.exe http://127.0.0.1:18192/api/…`.
-4. Compare with the game: the Scans tab has no error for the file; each new item has the game's name, colour, quality label (en and fr), required level, defense, durability, sockets and properties; the item **after** it in the same grid is right too (proof that the width is right); the Items tab facet shows the new quality in its place, and the sort by quality puts it there; the export puts it in the expected sheet; a move of the item on the copy, then a read of the file in the game, keeps it intact.
+1. The tests: [Running the tests](game-data-update.md#running-the-tests), then the mutations of the changed files (`cargo.exe xtask verify` runs them all).
+2. The application on a **copy** of the saves holding the new items: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves).
+3. Compare with the game: the Scans tab has no error for the file; each new item has the game's name, colour, quality label (en and fr), required level, defense, durability, sockets and properties; the item **after** it in the same grid is right too (proof that the width is right); the Items tab facet shows the new quality in its place, and the sort by quality puts it there; the export puts it in the expected sheet; a move of the item on the copy, then a read of the file in the game, keeps it intact.
 
 ## Documents to update
 
@@ -292,14 +275,14 @@ For **B2 and beyond**, keep the value:
 |---|---|
 | `doc/functional/business-rules.md` | the rules of the new quality or field, each with its source (table and column, or "deduced from the game"): name, required level, colour, how it is saved (widths, version) |
 | `doc/functional/functional-specification.md` | `EF-OBJ-01` (list of qualities "name according to quality"), `RG-EXP-02` (sheet of the quality), any new requirement for a shown field or filter (`EF-`/`RG-` without renumbering the others) |
-| `doc/technical/data-model.md` | the `quality` list of `DescribedItem` (line 17), the sheet list (line 289), a new field of `DescribedItem` / `FavouriteItem` |
+| `doc/technical/data-model.md` | the `quality` list of `DescribedItem`, the sheet list, a new field of `DescribedItem` / `FavouriteItem` |
 | `doc/technical/api.md` | a new filter parameter of `GET /items`, a new grouping key |
 | `doc/technical/openapi.yaml` (×2) | see [Contract](#contract-and-golden-files) |
 | `doc/technical/storage.md` | a field added to the favourites snapshot |
 | `doc/technical/architecture.md` | a new module or table of `d2r-core` (for a quality with its own table), the item reading if its structure changes |
 | `doc/technical/ui-design.md` | the colour of the new quality in the "Item qualities" list; a new badge |
 | `doc/technical/frontend.md` | a new filter, badge or tooltip line, new i18n keys |
-| `doc/development/testing.md` | "Current state" once the runner validated the tests |
+| `doc/development/testing.md` | "Current state" once the checks are green |
 | `doc/procedures/game-data-update.md` and this file | the field table above and "How an item is stored in a save", if the item layout changed |
 | `doc/functional/user-guide.md` | the new quality or field when it is visible (screenshots retaken if a shown screen changes, PDF regenerated with `npm run user-guide:pdf`) |
 | `README.md` | the supported game version, if the patch changes it |
@@ -330,6 +313,6 @@ For **B2 and beyond**, keep the value:
 - [ ] `d2r-http`: filter parameter if any
 - [ ] `openapi.yaml` ×2 identical (`cmp`); golden files regenerated twice and reviewed
 - [ ] Front: `.q-<key>` and `--q-<key>` in `style.css`; or `api.ts`, fixtures, component, badge, `en.ts` / `fr.ts`
-- [ ] Runners green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
+- [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game (the item after the new one too), the server stopped with `--quit` and its own settings file
 - [ ] Documents updated (table above), user guide and its PDF if visible
