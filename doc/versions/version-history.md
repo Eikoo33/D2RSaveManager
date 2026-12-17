@@ -4,6 +4,19 @@
 
 All versions of D2R Save Manager, from the most recent to the oldest. Each entry summarises the commits since the previous tag. Versions are tagged `0.1`, `0.2`… then `1.0`, and pushing a tag publishes the GitHub release (see [development.md](../development/development.md#ci-and-release-github-actions)). The [README](../../README.md) keeps only the last three.
 
+## 1.5
+
+- **Restore from a backup** ([EF-RST-01, EF-RST-02, RG-RST-*](../functional/functional-specification.md)): Restore sub-tab of the Backups tab (dated copies, characters of a copy, read-only sheet, confirmed restore). The replaced character is copied into `<data folder>/set-aside/YYYYMMDD/<Name>-HHMMSS`, compared, then removed from the saves; everything is put back when a step fails. API: routes of `/api/backup/copies`.
+- **Favourite item lists** ([EF-FAV-01 to EF-FAV-06](../functional/functional-specification.md)): named lists, one JSON file each in `favourites/` of the data folder; ★ and + on the item rows, Favourites sub-tab and panel of the Transfer tab, list put into the buffer, entries refreshed after every scan with their last known place. API: routes of `/api/favourites`.
+- **Mercenary**: auras given by its items, with their level and sources; tab laid out like the Character tab.
+- **Item identity** (RG-DEP-19): the id exchanged with the API is the game identifier of the item; a duplicated identifier is marked ⧉; compact items (runes, gems…) move only inside their own save and never enter the buffer (`COMPACT_ITEM_STAYS_IN_FILE`, `COMPACT_ITEM_NOT_BUFFERABLE`). An item that changed since the last scan is refused by the buffer (`ITEM_CHANGED`).
+- **One copy of a character at a time** (RG-ARC-02, RG-ARC-06): a move to a folder that already holds the name is refused, regardless of case; copies made outside the application are signalled (`CharacterInfo.homonymFolders`).
+- **Languages**: English by default for the interface and the items; an unknown code gives English with a warning at start-up and is refused by `PUT /api/settings`; one list of languages per side, status icons sent by the backend (`DescribedItem.badges`). Only languages written in the Latin alphabet will be offered (RG-LANG-02).
+- **Shared stash sheet**: card column from the top, beside the layout, on a wide sheet; an item of an unexpected location has a tab of its own.
+- **Fixes**: arrows left to the drop-down lists of the Items tab; a git without answer stopped with all its descendants.
+- **Tooling and documentation**: work tracked on the Backlog board; seven procedures for the changes of the game (`doc/procedures/`), documentation audited against the code; `tools/groma_lint.py` shows only the findings of `groma lint` not yet accepted.
+- **Tests**: backend 2,451 Rust tests, front end 1,456 tests; 172 golden requests per language.
+
 ## 1.4
 
 - **Skills tab** of the character sheet ([RG-SKL-01 to RG-SKL-03](../functional/functional-specification.md), [business-rules.md](../functional/business-rules.md)): the three trees of the class from `skills.txt` / `skilldesc.txt` with the prerequisite arrows (grey towards a skill without base points), the level of each skill per weapon set and its composition by source (points, all skills, class, tab, element `item_elemskill`, named skill, set bonuses by worn pieces; a skill without points needs an item that names it, its level in a dashed square), out-of-class skills and item auras (`item_aura`, highest level kept, mercenary items excluded) in a frame below the trees, the damage element of each skill (`EType`), the summary of item skill bonuses, coloured sources (charms, Hellfire Torch, Annihilus, whole set bonus in the game's gold); labels in the interface language, game texts in the item language. API: `CharacterDetail.skills`, `SkillCell.element`, `ItemSkillLine.aura`.

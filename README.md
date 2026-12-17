@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.4
+# D2R Save Manager — v1.5
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
@@ -84,6 +84,25 @@ Start with [llm.md](llm.md), the index of the documentation: [overview](doc/tech
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.5
+
+**New features**
+
+- **Restore a character from a backup.** The Backups tab has a new **Restore** sub-tab: choose a dated backup, look at its characters and open their sheet (read-only), then restore the one you want. The character it replaces is never deleted: its files are set aside in the data folder of the application, and the message tells you where.
+- **Favourite lists.** Keep the items that matter to you in named lists: a set to complete, the gear of a future character, items to trade…
+  - **★** and **+** at the end of every item row show and choose the lists of an item. The new **Favourites** sub-tab of the Transfer tab manages the lists and searches for items to add.
+  - A list follows its items wherever you move them. An item that is no longer in your saves stays in the list, greyed, with the last place where it was seen.
+  - One click puts all the items of a list into the move buffer, ready to be dropped on a character.
+- **Auras of the mercenary.** The Mercenary tab shows the auras given by its items (Infinity's Conviction, Insight's Meditation…), with their level and the items they come from. The tab is now laid out like the Character tab.
+- **Duplicates are easier to spot.** An orange **⧉** marks an item found twice in your saves, and a character present in several folders. The application itself refuses to create a second copy of a character.
+- **Shared stash sheet.** On a wide screen, the card of the selected item is now beside the layout, from the top.
+- **English by default.** A new installation offers English first, for the interface and for the items; French is still one choice away, and an update keeps your languages.
+
+**Bug fixes**
+
+- In the Items tab, the up and down arrows now change the option of the drop-down list you are in, instead of the selected item.
+- When git stops answering during a backup, it is now stopped with every program it started.
+
 ### 1.4
 
 **New features**
@@ -126,26 +145,6 @@ The last three versions. The full history is in [version-history.md](doc/version
 **Bug fixes**
 
 - The layout grids of a sheet wrap onto another line instead of shrinking their cells in a narrow window.
-
-### 1.2
-
-**New features**
-
-- **Move items between your characters and shared stashes.** An item is moved, never copied, and the game files are written safely: all or nothing, after a safety copy, and never while Diablo II: Resurrected is running.
-  - **"Move to…"**: select items, choose a place (equipment, inventory, personal stash, cube or a tab of a shared stash of any character, mule or stash), see the destination with your items in place, drag them to another cell or rearrange what is already there, then move.
-  - **Transfer tab**: two characters or stashes side by side; drag and drop items from one layout to the other.
-  - **Move buffer**: put items aside from several places, then move them together; a "buffered" filter finds them in the search.
-  - The game's rules are checked: equipment slot, type and hands (mercenary included), one Annihilus, torch or other unique charm per inventory, the cube only for a character who has one. A warning tells you when the level, strength or dexterity of the wearer is too low.
-- **Character statistics.** The sheet of a character and of its mercenary shows their statistics, without and with their items: attributes, life, mana, stamina, resistances in Normal, Nightmare and Hell (Anya's scrolls counted), speeds, magic find and more. Hover a value to see where it comes from: each item, set bonuses, quests.
-- **Item requirements.** The card of an item shows its required strength, dexterity and class, and its required level now counts magic and rare affixes. An unmet requirement is shown in red on the character sheet.
-- **Horadric Cube** shown in the layout of a character who owns it.
-- **Potions in the layouts.** The potions of the inventory, personal stash and cube are drawn with their image; select one to see its card, and move it like any item (not to a shared stash nor into the buffer). They stay out of the lists and counts.
-
-**Bug fixes**
-
-- Every screen can now be scrolled in a small window, and the item list of a sheet no longer shrinks to nothing.
-- The shared stash sheet is laid out like the character sheet.
-- The interface holds on a narrow window.
 
 ## Sources and licences
 
