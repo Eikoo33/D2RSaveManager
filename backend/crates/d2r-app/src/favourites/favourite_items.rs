@@ -7,8 +7,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite, same_name};
 use crate::favourites::favourites_service::FavouritesError;
-use crate::item_move::buffer::{BufferError, BulkOutcome};
-use crate::item_move::item_id::ItemId;
+use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
 use crate::item_move::item_key::ItemKey;
 use crate::models::favourites::{
     BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
@@ -123,13 +122,14 @@ pub fn entry(snapshot: &Snapshot, key: &ItemKey) -> Result<StoredFavourite, Favo
 
 /// Adds items to the move buffer, in their order, each with its outcome (as
 /// `BufferService::add_items` does).
-pub type AddToBuffer<'a> = dyn Fn(&[ItemId]) -> Result<Vec<BulkOutcome>, BufferError> + 'a;
+pub type AddToBuffer<'a> = dyn Fn(&[ScannedItem]) -> Result<Vec<BulkOutcome>, BufferError> + 'a;
 
 /// Puts the list `name` of `favourites` (regardless of case) in the buffer through `add`,
 /// called once with the items to add in the order of the list: of each entry, the first of
-/// its copies (named in `keys`); an entry without copy is not found, an entry with several
-/// copies reported as taken by its first copy only. An item that the buffer refuses is
-/// reported as not found. The names reported are those of the entries.
+/// its copies (named in `keys`, with the game identifier the scan saw on it); an entry
+/// without copy is not found, an entry with several copies reported as taken by its first
+/// copy only. An item that the buffer refuses (one that changed in its save since the scan
+/// included) is reported as not found. The names reported are those of the entries.
 pub fn put_in_buffer(
     favourites: &FavouritesView,
     name: &str,
@@ -144,21 +144,21 @@ pub fn put_in_buffer(
             name: name.to_owned(),
         })?;
     let mut buffered = BufferedFavourites::default();
-    let picks: Vec<(&String, Option<ItemId>)> =
-        list.entries
-            .iter()
-            .map(|favourite| {
-                let name = &favourite.entry.name;
-                if favourite.copies.len() > 1 {
-                    buffered.first_copy_only.push(name.clone());
-                }
-                let first = favourite.copies.iter().find_map(|copy| {
-                    ItemKey::parse(&copy.id).and_then(|key| keys.item(&key).cloned())
-                });
-                (name, first)
-            })
-            .collect();
-    let items: Vec<ItemId> = picks.iter().filter_map(|(_, item)| item.clone()).collect();
+    let picks: Vec<(&String, Option<ScannedItem>)> = list
+        .entries
+        .iter()
+        .map(|favourite| {
+            let name = &favourite.entry.name;
+            if favourite.copies.len() > 1 {
+                buffered.first_copy_only.push(name.clone());
+            }
+            let first = favourite.copies.iter().find_map(|copy| {
+                ItemKey::parse(&copy.id).and_then(|key| ScannedItem::of(keys, &key))
+            });
+            (name, first)
+        })
+        .collect();
+    let items: Vec<ScannedItem> = picks.iter().filter_map(|(_, item)| item.clone()).collect();
     let mut outcomes = add(&items).map_err(FavouritesError::Buffer)?.into_iter();
     for (name, item) in picks {
         let names = match item.and_then(|_| outcomes.next()) {
@@ -226,7 +226,7 @@ mod tests {
     use super::{entry, put_in_buffer, refreshed, view};
     use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
     use crate::favourites::favourites_service::FavouritesError;
-    use crate::item_move::buffer::{BufferError, BulkOutcome};
+    use crate::item_move::buffer::{BufferError, BulkOutcome, ScannedItem};
     use crate::item_move::item_id::{ItemId, OwnerId};
     use crate::item_move::item_key::ItemKey;
     use crate::item_move::move_service::RefusedSource;
@@ -634,6 +634,14 @@ mod tests {
         }
     }
 
+    /// The item `number` of `name`, whose game identifier the scan saw as `identifier`.
+    fn scanned(name: &str, number: usize, identifier: u32) -> ScannedItem {
+        ScannedItem {
+            id: item(name, number),
+            identifier: Some(identifier),
+        }
+    }
+
     /// A reference added to the buffer.
     fn reference() -> ItemReference {
         ItemReference {
@@ -668,14 +676,15 @@ mod tests {
             ])
         });
 
-        // the first copy of each entry, in the order of the list
+        // the first copy of each entry, in the order of the list, with the game identifier
+        // the scan saw on it
         assert_eq!(
             asked.into_inner(),
             [
-                item("Eikar", 1),
-                item("Lydia", 0),
-                item("Lydia", 1),
-                item("Eikar", 3)
+                scanned("Eikar", 1, 0x0c),
+                scanned("Lydia", 0, 0x0a),
+                scanned("Lydia", 1, 0x0b),
+                scanned("Eikar", 3, 0x0e)
             ]
         );
         assert_eq!(
@@ -703,7 +712,7 @@ mod tests {
     }
 
     /// A buffer that cannot be written.
-    fn unwritable(_: &[ItemId]) -> Result<Vec<BulkOutcome>, BufferError> {
+    fn unwritable(_: &[ScannedItem]) -> Result<Vec<BulkOutcome>, BufferError> {
         Err(BufferError::Unwritable("disk full".to_owned()))
     }
 

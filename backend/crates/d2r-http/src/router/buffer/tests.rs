@@ -318,7 +318,7 @@ fn locked() -> BufferError {
 async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refusal() {
     let remove = format!(r#"{{"reference":"{SHAKO_KEY}"}}"#);
     let add = Some(r#"{"itemId":"/Lydia#4"}"#);
-    let cases: [RefusedCase<'_>; 11] = [
+    let cases: [RefusedCase<'_>; 12] = [
         (
             "POST",
             BUFFER,
@@ -364,6 +364,15 @@ async fn a_refused_command_is_answered_with_the_status_and_the_code_of_its_refus
             404,
             "NOT_FOUND",
             "Objet introuvable dans la sauvegarde.",
+        ),
+        (
+            "POST",
+            BUFFER,
+            add,
+            || BufferError::ItemChanged,
+            409,
+            "ITEM_CHANGED",
+            "L'objet a changé depuis son affichage : relancez un scan, puis réessayez.",
         ),
         (
             "POST",
