@@ -31,8 +31,8 @@ watch(
 
 <template>
   <div class="transfer-view">
-    <!-- barre des sous-onglets : celle de l'onglet Sauvegardes, centrée sur la largeur du sous-onglet affiché -->
-    <div class="tabs centred-page" :class="{ wide: tab === 'move' }" role="tablist">
+    <!-- barre des sous-onglets : celle de l'onglet Sauvegardes, centrée sur la largeur des pages -->
+    <div class="tabs centred-page" role="tablist">
       <button
         v-for="k in SUB_TABS"
         :key="k"
@@ -61,7 +61,7 @@ watch(
   display: flex;
   flex-direction: column;
 }
-/* barre alignée sur le contenu du sous-onglet affiché (.centred-page de style.css : mêmes marges de côté) */
+/* barre centrée sur la largeur des pages (.centred-page de style.css), alignée sur le contenu de Favoris */
 .tabs {
   display: flex;
   flex-wrap: wrap;

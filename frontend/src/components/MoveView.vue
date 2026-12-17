@@ -151,7 +151,7 @@ async function putDragged() {
 </script>
 
 <template>
-  <div class="move-view centred-page wide" :class="{ dragging: dragged !== null }" @dragend="dragged = null">
+  <div class="move-view" :class="{ dragging: dragged !== null }" @dragend="dragged = null">
     <div class="main">
       <p class="help muted">{{ t('moveView.help') }}</p>
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
@@ -187,24 +187,20 @@ async function putDragged() {
       </div>
     </div>
     <aside class="item-card panel">
-      <div class="sticky">
-        <ItemTooltip v-if="hovered" :item="hovered.item" />
-        <ItemFavouriteLists v-if="hovered" :item-id="hovered.id" />
-        <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
-      </div>
+      <ItemTooltip v-if="hovered" :item="hovered.item" />
+      <ItemFavouriteLists v-if="hovered" :item-id="hovered.id" />
+      <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
     </aside>
   </div>
 </template>
 
 <style scoped>
 /* l'onglet défile en entier (c'est le conteneur de défilement) : à gauche tout son contenu, à droite la colonne de
-   la fiche, de toute la hauteur (la rangée unique s'étire au moins à la hauteur de l'onglet) ; contenu centré sur la
-   largeur large des pages (.centred-page.wide de style.css) */
+   la fiche */
 .move-view {
   height: 100%;
   overflow: auto;
-  padding-top: 14px;
-  padding-bottom: 14px;
+  padding: 14px 18px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(360px + var(--panel-frame));
   gap: 16px;
@@ -223,8 +219,9 @@ p {
   padding-left: 18px;
   color: #ffcc66;
 }
-/* la fiche reste en vue pendant que l'onglet défile, sans sortir de sa colonne */
-.item-card .sticky {
+/* la colonne de la fiche s'arrête sous son contenu et reste en vue, en haut, pendant que l'onglet défile */
+.item-card {
+  align-self: start;
   position: sticky;
   top: 0;
 }

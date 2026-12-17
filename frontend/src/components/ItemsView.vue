@@ -360,7 +360,6 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
     <aside class="preview scroll">
       <template v-if="selected">
         <ItemTooltip :item="selected.item" />
-        <ItemFavouriteLists :item-id="selected.id" />
         <div class="where">
           <div>
             <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}
@@ -381,6 +380,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             <FolderBadge>{{ t('items.archivedIn', { folder: selected.folder }) }}</FolderBadge>
           </div>
         </div>
+        <ItemFavouriteLists :item-id="selected.id" />
         <SetPanel :item="selected.item" :item-id="selected.id" />
         <UniquePanel :item="selected.item" :item-id="selected.id" />
       </template>

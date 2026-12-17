@@ -224,6 +224,10 @@ describe('fiche du coffre partagé', () => {
       await flushPromises()
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Épée' })
       expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('Épée')
+      // l'encadré des listes de favoris vient après la ligne de la taille
+      const size = w.getComponent({ name: 'ItemSize' }).element
+      const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
+      expect(size.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
     it("désélectionne l'objet qui n'est plus dans le coffre", async () => {
