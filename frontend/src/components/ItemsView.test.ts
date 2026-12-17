@@ -346,6 +346,7 @@ describe('recherche', () => {
       const sub = w.findAll('.sub-types .chip')
       expect(sub.map((c) => text(c.text()))).toEqual(['Small Charm 2', 'Grand Charm 3'])
       expect(sub.map((c) => c.find('item-type-icon-stub').attributes('code'))).toEqual(['cm1', 'cm3'])
+      expect(sub.map((c) => c.find('item-type-icon-stub').attributes('category'))).toEqual(['char', 'char'])
 
       await sub[1].trigger('click')
       await flushPromises()

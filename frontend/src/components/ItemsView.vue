@@ -240,7 +240,13 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             :class="{ on: query.code === f.key }"
             @click="toggleFacet('code', f.key)"
           >
-            <ItemTypeIcon :code="f.key.split(',')[0]" category="char" :category-label="f.label" quality="normal" small />
+            <ItemTypeIcon
+              :code="f.key.split(',')[0]"
+              :category="query.category"
+              :category-label="f.label"
+              quality="normal"
+              small
+            />
             {{ f.label }} <span class="n">{{ f.count }}</span>
           </button>
         </div>
