@@ -33,9 +33,6 @@ impl ToErrorReport for RestoreError {
                 "error.restore.characterNotFound",
                 &[("name", name), ("day", day)],
             )),
-            RestoreError::SetAsideFolderInUse { name } => {
-                bad_request(with("error.restore.setAsideFolderInUse", &[("name", name)]))
-            }
             RestoreError::SeveralCharacters { name, folders } => {
                 let folders = folders
                     .iter()
@@ -166,16 +163,6 @@ mod tests {
                 RestoreError::FolderName(FolderNameError::Empty),
                 "Empty folder name",
                 "Nom de dossier vide",
-            ),
-            (
-                RestoreError::SetAsideFolderInUse {
-                    name: named("Backup"),
-                },
-                "The archive folder “Backup” holds characters, but its name is reserved for \
-                 the restore safety copies: rename it before restoring.",
-                "Le dossier d'archive « Backup » contient des personnages, mais son nom est \
-                 réservé aux copies de sécurité des restaurations : renommez-le avant de \
-                 restaurer.",
             ),
         ];
         for (error, english, french) in errors {

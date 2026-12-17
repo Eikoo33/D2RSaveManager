@@ -40,13 +40,6 @@ pub enum RestoreError {
         /// Day of the backup.
         day: String,
     },
-    /// An archive folder of the saves holds characters under the name of the folder of the
-    /// set-aside versions: it must be renamed first.
-    #[error("the archive folder {name} has the name reserved for the set-aside versions")]
-    SetAsideFolderInUse {
-        /// Name of the folder, as on the disk.
-        name: String,
-    },
     /// Several characters of the saves have the name of the character.
     #[error("{name} is in several folders of the saves")]
     SeveralCharacters {
@@ -138,12 +131,6 @@ mod tests {
                     day: "20261216".to_owned(),
                 },
                 "no save of Lydia in the backup of the day 20261216",
-            ),
-            (
-                RestoreError::SetAsideFolderInUse {
-                    name: "Backup".to_owned(),
-                },
-                "the archive folder Backup has the name reserved for the set-aside versions",
             ),
             (
                 RestoreError::SeveralCharacters {

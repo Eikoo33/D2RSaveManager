@@ -526,7 +526,7 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
     }
 
     #[test]
-    fn the_folder_of_the_set_aside_versions_is_neither_added_nor_committed() {
+    fn a_folder_named_backup_is_added_and_committed_like_any_other() {
         let temp = TempDir::new().expect("temporary folder");
         let (repo, saves) = repository(&temp, true);
         let sync = sync(&temp);
@@ -535,30 +535,16 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
                 .status,
             GitStatus::Committed
         );
-        // a restore: the current version moved into the set-aside folder, the restored one
-        // written in its place
-        let set_aside = saves.join("Backup").join("20261216").join("Azula-143012");
-        fs::create_dir_all(&set_aside).expect("set aside");
-        fs::rename(saves.join("Azula.d2s"), set_aside.join("Azula.d2s")).expect("moved");
-        fs::write(saves.join("Azula.d2s"), "v0").expect("restored");
+        // a save two levels down, none at its top
+        let deep = saves.join("Backup").join("20261216").join("Azula-143012");
+        fs::create_dir_all(&deep).expect("folders");
+        fs::write(deep.join("Azula.d2s"), "v0").expect("save");
         let committed = sync.commit_and_push(&saves, BackupTrigger::Manual, "");
         assert_eq!(committed.status, GitStatus::Committed, "{committed:?}");
         assert_eq!(
             setup(&temp, &repo, &["show", "--name-only", "--format=", "HEAD"]),
-            "saves/Azula.d2s"
+            "saves/Backup/20261216/Azula-143012/Azula.d2s"
         );
-        assert_eq!(
-            setup(
-                &temp,
-                &repo,
-                &["status", "--porcelain", "--untracked-files=all"]
-            ),
-            "?? saves/Backup/20261216/Azula-143012/Azula.d2s"
-        );
-        // a save at its top: a user archive folder, committed
-        fs::write(saves.join("Backup").join("Mule.d2s"), "mule").expect("mule");
-        let archived = sync.commit_and_push(&saves, BackupTrigger::Manual, "");
-        assert_eq!(archived.status, GitStatus::Committed, "{archived:?}");
         assert_eq!(
             setup(
                 &temp,

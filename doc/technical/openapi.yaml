@@ -247,9 +247,10 @@ paths:
       summary: Restores a character of a dated backup in its place (rejected while the game is running, without a way to force it)
       description: |
         All the files of the character are copied from the backup, which is never modified. A character of that name in
-        the saves (active or archived) is replaced in its folder, its files first moved into
-        `<saves folder>/backup/YYYYMMDD/<Name>-HHMMSS/`; without one, the character goes to the folder it had in the
-        backup. Everything is checked before the first write; a failure midway puts everything back.
+        the saves (active or archived) is replaced in its folder, its files first copied, checked, then deleted, into
+        `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`; without one, the character goes to the folder it had in the
+        backup. Everything is checked before the first write; a failure midway puts everything back, except a set-aside
+        copy whose original could not be put back, which is kept.
       requestBody:
         required: true
         content:
@@ -2492,7 +2493,7 @@ components:
 
     # ---------------------------------------------------------------- favourite lists
     FavouriteListName:
-      description: name of a favourite list (80 characters at most, no character forbidden by Windows; unlike an archive folder, `backup` is allowed)
+      description: name of a favourite list (80 characters at most, no character forbidden by Windows)
       type: string
       minLength: 1
       maxLength: 80
