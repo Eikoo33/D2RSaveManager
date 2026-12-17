@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T10:12:17Z'
+updated_date: '2026-12-17T10:12:48Z'
 labels:
   - backend
   - frontend
@@ -121,4 +121,8 @@ To decide with the user before any development:
 | 2026-12-17 | Two buttons at the end of a row: ★ opens Transfer › Favourites on the lists of the item; **+** opens the menu of the lists to tick | user (replaces the ★ menu of 2026-12-16) |
 | 2026-12-17 | Items are added in the Favourites sub-tab through a search field (engine of the Items tab), "+" on each result | user |
 | 2026-12-17 | The API contract (routes, DTO, storage, error codes) is fixed first so that the backend and the front end advance in parallel | orchestrator |
+| 2026-12-17 | A list may be named "backup": only the Windows rules apply to list names | user |
+| 2026-12-17 | The name of an unreadable list file stays taken (never overwritten); a folder `favourites/` that cannot be listed is an error, an absent one means no list | developer, accepted by the orchestrator |
+| 2026-12-17 | ★ and + stay visible on a compact or hidden item, disabled, tooltip "Cannot be a favourite" | developer, accepted by the orchestrator |
+| 2026-12-17 | The search field searches nothing while empty, shows the first page (20 items) copy by copy, owners as plain text | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
