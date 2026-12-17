@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T14:27:22Z'
+updated_date: '2026-12-17T14:29:38Z'
 labels:
   - backend
   - frontend
@@ -114,7 +114,7 @@ To decide with the user before any development:
 | 8 | V3 | runners | final check of the branch | c00a123 | GATES OK, 2410 passed, 1 ignored, golden unchanged, cmp identical; front 82 files, 1449 tests, 100%, build OK | done |
 | 9 | F12 | frontend-developer | Move content back to full width (sub-tab bar and Favourites stay centred at 1180 px); Favourite lists box after the size line; card column of Move and Favourites ends with its content and sticks at the top | 13a1474, 2126074, b580341 / b00a69c | 1449 tests, 100%, build OK | done |
 | 9 | D2e | orchestrator | item-search.png and transfer.png retaken, card column checked on screen (ends with its content, stays at the top while scrolling), PDF | bc99f5d / 7aa7b89 | — | done |
-| 9 | V4 | runners | final check after F12 (front; backend unchanged since V3) | — | — | in progress |
+| 9 | V4 | runners | final check after F12 (front; backend unchanged since V3) | 7aa7b89 | front 82 files, 1449 tests, 100%, build OK | done |
 | 10 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
