@@ -508,12 +508,12 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
         self.favourites()
     }
 
-    /// The item is kept as the snapshot of the settings describes it, and the lists answered
-    /// are seen through that same snapshot.
+    /// The list is looked up before the item. The item is kept as the snapshot of the settings
+    /// describes it, and the lists answered are seen through that same snapshot.
     fn add_favourite(&self, list: &str, item: &ItemKey) -> Result<FavouritesView, FavouritesError> {
         let snapshot = self.snapshot_of(&self.settings.current());
         let lists = self.favourite_lists();
-        lists.add(list, entry(&snapshot, item)?)?;
+        lists.add(list, &|| entry(&snapshot, item))?;
         Ok(view(lists.lists()?, &snapshot))
     }
 

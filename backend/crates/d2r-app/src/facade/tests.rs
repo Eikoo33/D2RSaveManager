@@ -1069,6 +1069,33 @@ fn a_compact_a_hidden_or_an_unknown_item_is_not_added_to_a_list() {
 }
 
 #[test]
+fn an_unknown_list_is_not_found_before_the_item_is_checked() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Shared.d2i", STASH);
+    let facade = fixture.facade();
+    let compact = facade
+        .snapshot(&scan_settings(&facade))
+        .items
+        .iter()
+        .find(|indexed| indexed.record.compact)
+        .and_then(|indexed| ItemKey::parse(&indexed.record.id))
+        .expect("a compact item listed");
+
+    let refusals = [venom_grip(), compact, lydia_tome(), unknown_item()]
+        .map(|item| facade.add_favourite("Runes", &item));
+
+    assert_eq!(
+        refusals,
+        [(); 4].map(|()| Err(FavouritesError::ListNotFound {
+            name: "Runes".to_owned()
+        }))
+    );
+}
+
+#[test]
 fn a_favourite_list_is_put_in_the_buffer_after_the_items_it_already_holds() {
     let fixture = with_lydia("fr");
     let facade = fixture.facade();
