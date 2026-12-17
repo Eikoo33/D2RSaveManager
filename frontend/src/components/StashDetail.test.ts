@@ -376,7 +376,7 @@ describe('fiche du coffre partagé', () => {
       expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)'])
       expect(w.get('.layout-tab-title').attributes('title')).toBe('Tab 1')
       expect(w.get('.layout-grids').classes()).not.toContain('single')
-      // fiche de l'objet en colonne de droite depuis le haut, layout et liste à sa gauche : aucune variante
+      // disposition (fiche de l'objet depuis le haut ou layout au-dessus) selon la largeur (@container) : aucune classe
       expect(w.get('.body').classes()).toEqual(['body'])
       const grids = w.findAllComponents({ name: 'ItemGrid' })
       expect(grids.map((g) => (g.props('items') as ItemRecord[]).map((r) => r.id))).toEqual([
@@ -418,7 +418,7 @@ describe('fiche du coffre partagé', () => {
       expect(chip(w, 'Tab 2').classes()).toContain('on')
       expect(layoutTitles(w)).toEqual(['Tab 2 (0)'])
       expect(w.get('.layout-grids').classes()).toContain('single')
-      // même disposition qu'avec tous les onglets : aucune variante de la fiche
+      // même règle de largeur qu'avec tous les onglets : aucune variante de la fiche
       expect(w.get('.body').classes()).toEqual(['body'])
       expect(w.get('.list .empty').text()).toBe('No items')
     })
