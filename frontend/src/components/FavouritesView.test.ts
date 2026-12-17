@@ -165,6 +165,11 @@ describe('FavouritesView, listes et objets', () => {
     expect(ring.findAll('.copy')).toHaveLength(0)
   })
 
+  it('écrit les noms dans la police des noms d’objets de l’onglet Objets', async () => {
+    const w = await view()
+    expect(entries(w).every((e) => e.get('.name').classes().includes('item-name'))).toBe(true)
+  })
+
   it("montre l'image propre d'un introuvable d'après son instantané", async () => {
     favourites.mockResolvedValue({ lists: [list('Build', [entry({ code: 'hax', category: 'weap', uniqueId: 0 })])] })
     const w = await view()
@@ -236,6 +241,7 @@ describe('FavouritesView, gestion des listes', () => {
     expect(button.classes()).not.toContain('ghost')
     expect(button.attributes('disabled')).toBeDefined()
     expect(w.get('.new-list input').attributes('placeholder')).toBe('Name of the new list')
+    expect(w.get('.new-list input').attributes('type')).toBe('text')
     await w.get('.new-list input').setValue('  Sets ')
     expect(button.attributes('disabled')).toBeUndefined()
     await w.get('.new-list').trigger('submit')
@@ -282,6 +288,7 @@ describe('FavouritesView, gestion des listes', () => {
     expect(pen.classes()).toContain('ghost')
     expect(pen.attributes('title')).toBe('Rename')
     await pen.trigger('click')
+    expect(w.get('input.rename-input').attributes('type')).toBe('text')
     expect(w.findAll('.lists li')[0].classes()).toContain('on')
     const input = w.get('.lists li input.rename-input')
     expect((input.element as HTMLInputElement).value).toBe('Build')
@@ -338,7 +345,9 @@ describe('FavouritesView, gestion des listes', () => {
     const remove = vi.spyOn(api, 'deleteFavouriteList').mockResolvedValue({ lists: [list('runes')] })
     const w = await view()
     const bin = w.findAll('.lists li')[0].get('button.delete')
-    expect(bin.text()).toBe('🗑')
+    // une corbeille dessinée dans la couleur du bouton (l'émoji 🗑 n'était qu'un pavé sombre)
+    expect(bin.text()).toBe('')
+    expect(bin.get('svg.bin').attributes('stroke')).toBe('currentColor')
     expect(bin.classes()).toContain('ghost')
     expect(bin.attributes('title')).toBe('Delete the list')
     await bin.trigger('click')

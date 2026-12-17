@@ -3,16 +3,17 @@ import { computed, ref } from 'vue'
 import type { FavouriteItem } from '../api'
 import { favourites, favouritesToBuffer, followFavourites } from '../favourites'
 import { t } from '../i18n'
+import { recordPlace } from '../ownerLabel'
 import { qualityClass } from '../store'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
  * Panneau des favoris, sous le tampon de Transfert › Déplacer : replié par défaut, ouvert ou replié par ▸ / ▾ (état
  * mémorisé). Ouvert : le choix d'une liste (la dernière choisie est mémorisée ; la première quand elle n'existe pas ou
- * plus), ses objets en tuiles (image, nom dans la couleur de sa qualité, ×N quand il a plusieurs exemplaires,
- * « Introuvable » grisé sans exemplaire), et « Mettre dans le tampon ». Le survol d'un objet trouvé est signalé, pour
- * montrer la fiche de son premier exemplaire. Un refus de la mise dans le tampon reste affiché jusqu'au choix d'une
- * autre liste ou à la mise suivante.
+ * plus), ses objets en tuiles (image, nom dans la couleur de sa qualité, ×N quand il a plusieurs exemplaires, puis la
+ * place de son premier exemplaire, ou « Introuvable » grisé sans exemplaire), et « Mettre dans le tampon ». Le survol
+ * d'un objet trouvé est signalé, pour montrer la fiche de son premier exemplaire. Un refus de la mise dans le tampon
+ * reste affiché jusqu'au choix d'une autre liste ou à la mise suivante.
  */
 const emit = defineEmits<{
   /** objet trouvé survolé */
@@ -56,7 +57,7 @@ async function toBuffer() {
     <div class="head">
       <button
         type="button"
-        class="ghost small fold"
+        class="ghost fold"
         :title="open ? t('favourites.panelHide') : t('favourites.panelShow')"
         :aria-expanded="open"
         @click="fold"
@@ -99,10 +100,11 @@ async function toBuffer() {
             <ItemTypeIcon :code="e.code" :category="e.category" :quality="e.quality" :hints="e" small />
             <span class="text">
               <span class="title">
-                <span class="name" :class="qualityClass(e.quality, false)">{{ e.name }}</span>
+                <span class="name item-name" :class="qualityClass(e.quality, false)">{{ e.name }}</span>
                 <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
               </span>
-              <span v-if="e.copies.length === 0" class="not-found">{{ t('favourites.notFound') }}</span>
+              <span v-if="e.copies.length > 0" class="place muted">{{ recordPlace(e.copies[0]) }}</span>
+              <span v-else class="not-found">{{ t('favourites.notFound') }}</span>
             </span>
           </li>
         </ul>
@@ -184,8 +186,12 @@ p {
   margin-left: 6px;
   color: var(--duplicate);
 }
+.place,
 .not-found {
   font-size: 12px;
   line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 </style>

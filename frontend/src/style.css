@@ -335,6 +335,12 @@ input::placeholder {
 .q-inferior {
   color: var(--q-inferior);
 }
+/* nom d'un objet dans une liste (onglet Objets, favoris, recherche d'objets) : serif gras, pour que la couleur de sa
+   qualité se lise (un unique, presque blanc dans un trait fin) */
+.item-name {
+  font-family: Georgia, serif;
+  font-weight: 600;
+}
 
 .scroll {
   overflow: auto;

@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { api, type ItemRecord } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
+import { recordPlace } from '../ownerLabel'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
@@ -69,7 +70,7 @@ const addLabel = (r: ItemRecord) => props.exclude(r) ?? t('itemPicker.add')
         <ItemTypeIcon :item="r.item" small />
         <div class="col-name">
           <div :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">{{ r.item.name }}</div>
-          <div class="faint small">{{ r.ownerName }} · {{ r.locationLabel }}</div>
+          <div class="place faint small">{{ recordPlace(r) }}</div>
         </div>
         <button
           type="button"
