@@ -1,11 +1,11 @@
 //! The use cases of the favourite lists, kept through the `FavouritesStore` port: list them,
 //! create, rename and delete a list, add an item to a list and remove it. List names follow the
-//! rules of the archive folder names and are unique regardless of case; a file that cannot be
-//! read is logged and skipped, and its name stays taken.
+//! Windows rules of a file name (`backup` accepted, unlike an archive folder) and are unique
+//! regardless of case; a file that cannot be read is logged and skipped, and its name stays taken.
 
 use std::{io, mem};
 
-use d2r_core::save_files::{FolderNameError, validate_folder_name};
+use d2r_core::save_files::{WindowsNameError, validate_windows_name};
 use thiserror::Error;
 
 use crate::favourites::favourite_list::{FavouriteList, StoredFavourite, same_name};
@@ -16,7 +16,7 @@ use crate::favourites::favourites_store::{FavouritesStore, LoadedLists};
 pub enum FavouritesError {
     /// The name of the list is not a valid name.
     #[error("invalid list name")]
-    InvalidName(#[source] FolderNameError),
+    InvalidName(#[source] WindowsNameError),
     /// A list already has this name, regardless of case.
     #[error("a list named '{name}' already exists")]
     ListExists {
@@ -124,7 +124,7 @@ impl FavouritesService<'_> {
 
 /// `name` trimmed, if it is a valid list name.
 fn valid_name(name: &str) -> Result<String, FavouritesError> {
-    validate_folder_name(Some(name)).map_err(FavouritesError::InvalidName)
+    validate_windows_name(name).map_err(FavouritesError::InvalidName)
 }
 
 /// The list `name` among `lists`, regardless of case.
@@ -169,7 +169,7 @@ fn written(write: io::Result<()>) -> Result<(), FavouritesError> {
 
 #[cfg(test)]
 mod tests {
-    use d2r_core::save_files::FolderNameError;
+    use d2r_core::save_files::WindowsNameError;
     use tracing::Level;
 
     use super::{FavouritesError, FavouritesService};
@@ -270,25 +270,37 @@ mod tests {
     }
 
     #[test]
-    fn a_list_name_follows_the_rules_of_the_archive_folders() {
+    fn a_list_name_follows_the_windows_rules() {
         let store = FakeFavouritesStore::default();
         assert_eq!(
             service(&store).create("  "),
-            Err(FavouritesError::InvalidName(FolderNameError::Empty))
+            Err(FavouritesError::InvalidName(WindowsNameError::Empty))
         );
         assert_eq!(
             service(&store).create("a/b"),
-            Err(FavouritesError::InvalidName(FolderNameError::Invalid {
+            Err(FavouritesError::InvalidName(WindowsNameError::Invalid {
                 name: "a/b".to_owned()
             }))
         );
         assert_eq!(
             service(&store).create("CON"),
-            Err(FavouritesError::InvalidName(FolderNameError::Reserved {
+            Err(FavouritesError::InvalidName(WindowsNameError::Reserved {
                 name: "CON".to_owned()
             }))
         );
         assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn a_list_may_be_named_backup_whatever_its_case() {
+        for name in ["backup", "Backup", "BACKUP"] {
+            let store = FakeFavouritesStore::default();
+            assert_eq!(service(&store).create(name), Ok(()), "{name}");
+            assert_eq!(names(&store), [name]);
+            let store = store_with(&["Runes"]);
+            assert_eq!(service(&store).rename("Runes", name), Ok(()), "{name}");
+            assert_eq!(names(&store), [name]);
+        }
     }
 
     #[test]
@@ -364,7 +376,7 @@ mod tests {
         let store = store_with(&["Runes"]);
         assert_eq!(
             service(&store).rename("Runes", ""),
-            Err(FavouritesError::InvalidName(FolderNameError::Empty))
+            Err(FavouritesError::InvalidName(WindowsNameError::Empty))
         );
     }
 

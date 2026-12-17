@@ -2,7 +2,7 @@
 //! (files of the store, reason of a failed read or write) stay in the logs.
 
 use d2r_core::language::Language;
-use d2r_core::save_files::FolderNameError;
+use d2r_core::save_files::WindowsNameError;
 use d2r_core::translations::text_with;
 
 use super::{
@@ -35,25 +35,20 @@ impl ToErrorReport for FavouritesError {
     }
 }
 
-/// Message of an invalid list name: the rules are those of the archive folder names.
-fn list_name_message(error: &FolderNameError, language: Language) -> String {
+/// Message of an invalid list name: the rules are the Windows rules of a file name.
+fn list_name_message(error: &WindowsNameError, language: Language) -> String {
     let with_name = |key, name: &String| text_with(language, key, &[("name", name)]);
     match error {
-        FolderNameError::Missing | FolderNameError::Empty => {
-            owned(language, "error.favourites.nameEmpty")
-        }
-        FolderNameError::Invalid { name } => with_name("error.favourites.nameInvalid", name),
-        FolderNameError::Reserved { name } => with_name("error.folderName.reserved", name),
-        FolderNameError::ReservedForBackup { name } => {
-            with_name("error.favourites.nameReserved", name)
-        }
+        WindowsNameError::Empty => owned(language, "error.favourites.nameEmpty"),
+        WindowsNameError::Invalid { name } => with_name("error.favourites.nameInvalid", name),
+        WindowsNameError::Reserved { name } => with_name("error.folderName.reserved", name),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use d2r_core::language::Language::{En, Fr};
-    use d2r_core::save_files::FolderNameError;
+    use d2r_core::save_files::WindowsNameError;
 
     use super::super::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::favourites::favourites_service::FavouritesError;
@@ -112,29 +107,19 @@ mod tests {
         let name = || "a/b".to_owned();
         let cases = [
             (
-                FolderNameError::Missing,
+                WindowsNameError::Empty,
                 "Empty list name",
                 "Nom de liste vide",
             ),
             (
-                FolderNameError::Empty,
-                "Empty list name",
-                "Nom de liste vide",
-            ),
-            (
-                FolderNameError::Invalid { name: name() },
+                WindowsNameError::Invalid { name: name() },
                 "Invalid list name: “a/b”",
                 "Nom de liste invalide : « a/b »",
             ),
             (
-                FolderNameError::Reserved { name: name() },
+                WindowsNameError::Reserved { name: name() },
                 "Name reserved by Windows: “a/b”",
                 "Nom réservé par Windows : « a/b »",
-            ),
-            (
-                FolderNameError::ReservedForBackup { name: name() },
-                "The name “a/b” is reserved",
-                "Le nom « a/b » est réservé",
             ),
         ];
         for (error, english, french) in cases {
