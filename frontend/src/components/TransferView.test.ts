@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { Status } from '../api'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, type Status } from '../api'
 import { openFavourites, store } from '../store'
 import TransferView from './TransferView.vue'
 
@@ -10,6 +10,7 @@ beforeEach(() => {
   localStorage.clear()
   store.status = { language: 'en' } as Status
   store.openFavourites = null
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
 })
 
 /** l'onglet Transfert, le sous-onglet Déplacer (testé à part) remplacé par un bouchon */
