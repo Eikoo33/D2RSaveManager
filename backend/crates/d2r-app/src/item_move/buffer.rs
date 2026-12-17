@@ -4,8 +4,8 @@
 //! save: it is allowed while the game runs.
 
 use std::collections::BTreeSet;
-use std::iter;
 use std::path::{Path, PathBuf};
+use std::{iter, slice};
 
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -72,6 +72,17 @@ pub enum BufferError {
     /// The item is compact (without game identifier): it moves only inside its own file.
     #[error("a compact item does not go into the buffer")]
     CompactItemNotBufferable,
+}
+
+/// What became of one item of `BufferService::add_items`.
+#[derive(Debug, PartialEq)]
+pub enum BulkOutcome {
+    /// The item was added, as this reference.
+    Added(ItemReference),
+    /// The buffer already held the item (before the call, or earlier in the same call).
+    AlreadyInBuffer,
+    /// The item was refused, for this reason.
+    Refused(BufferError),
 }
 
 /// Where the item of a reference lies now, as the scan lists it (`ItemRecord`).
@@ -182,6 +193,52 @@ impl BufferService<'_> {
         item: &ItemId,
         language: Language,
     ) -> Result<ItemReference, BufferError> {
+        let outcome = self
+            .add_items(slice::from_ref(item), language)?
+            .into_iter()
+            .next()
+            .expect("one outcome per item");
+        match outcome {
+            BulkOutcome::Added(reference) => Ok(reference),
+            BulkOutcome::AlreadyInBuffer => Err(BufferError::AlreadyInBuffer),
+            BulkOutcome::Refused(error) => Err(error),
+        }
+    }
+
+    /// Adds the items named `items`, in their order, as `add_item` adds one, the buffer
+    /// loaded and written once: each item gets its outcome, in the order of `items`, and a
+    /// refused item does not stop the others. The buffer is written only when an item is
+    /// added; if it cannot be written, the call fails and no item is added.
+    pub fn add_items(
+        &self,
+        items: &[ItemId],
+        language: Language,
+    ) -> Result<Vec<BulkOutcome>, BufferError> {
+        let mut buffer = self.load();
+        let mut added = false;
+        let outcomes = items
+            .iter()
+            .map(|item| match self.reference(item, language) {
+                Ok(reference) => match buffer.add(reference.clone()) {
+                    Ok(()) => {
+                        added = true;
+                        BulkOutcome::Added(reference)
+                    }
+                    Err(AlreadyInBuffer) => BulkOutcome::AlreadyInBuffer,
+                },
+                Err(error) => BulkOutcome::Refused(error),
+            })
+            .collect();
+        if added {
+            self.save(buffer.references())?;
+        }
+        Ok(outcomes)
+    }
+
+    /// The reference to the item named `item`, read from its file, named in `language`;
+    /// refused if the move would not take it from where it lies, if it is compact, or if the
+    /// settings hide it.
+    fn reference(&self, item: &ItemId, language: Language) -> Result<ItemReference, BufferError> {
         let path =
             owner_file(self.saves, self.saves_dir, &item.owner).map_err(|error| match error {
                 OwnerFileError::CharacterNotFound(owner) => BufferError::CharacterNotFound(owner),
@@ -208,13 +265,7 @@ impl BufferService<'_> {
         let name = ItemDescriber::game()
             .describe_item(found.item, 1, language)
             .name;
-        let reference = ItemReference::new(file, list, found.item, &bytes, name);
-        let mut buffer = self.load();
-        buffer
-            .add(reference.clone())
-            .map_err(|AlreadyInBuffer| BufferError::AlreadyInBuffer)?;
-        self.save(buffer.references())?;
-        Ok(reference)
+        Ok(ItemReference::new(file, list, found.item, &bytes, name))
     }
 
     /// The references of the buffer, each one looked for in its file, then in the file of the
@@ -488,8 +539,8 @@ mod tests {
     use tracing::Level;
 
     use super::{
-        BufferEntry, BufferError, BufferListing, BufferService, ListedItem, RemovalReason,
-        RemovedReference, UnverifiedReference,
+        BufferEntry, BufferError, BufferListing, BufferService, BulkOutcome, ListedItem,
+        RemovalReason, RemovedReference, UnverifiedReference,
     };
     use crate::error_chain::ErrorChain;
     use crate::item_move::item_id::{ItemId, OwnerId};
@@ -1059,6 +1110,104 @@ mod tests {
         let buffer = FakeMoveBufferStore::default().unwritable();
         let added = service(&saves, &buffer).add_item(&item_id("/Lydia#0"), Language::En);
         assert_eq!(added, Err(BufferError::Unwritable("disk full".to_owned())));
+        assert_eq!(buffer.references(), None);
+    }
+
+    // ------------------------------------------------------------- add_items
+
+    #[test]
+    fn several_items_are_added_in_order_each_with_its_outcome_and_the_buffer_written_once() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![sacred_charge("")]);
+        let items = [
+            item_id("/Lydia#0"),
+            item_id("/Nobody#0"),
+            item_id(&format!("/{STASH_NAME}#62")),
+            item_id("/Lydia#33"),
+            item_id("/Lydia#0"),
+            item_id("/Lydia#21"),
+        ];
+        let outcomes = service(&saves, &buffer).add_items(&items, Language::En);
+        assert_eq!(
+            outcomes,
+            Ok(vec![
+                BulkOutcome::Added(venom_grip("")),
+                BulkOutcome::Refused(BufferError::CharacterNotFound(OwnerId {
+                    folder: String::new(),
+                    name: "Nobody".to_owned(),
+                })),
+                BulkOutcome::AlreadyInBuffer,
+                BulkOutcome::Refused(BufferError::HiddenItemNotBufferable),
+                BulkOutcome::AlreadyInBuffer,
+                BulkOutcome::Refused(BufferError::SourceNotAllowed(RefusedSource::Mode(
+                    Mode::Belt
+                ))),
+            ])
+        );
+        assert_eq!(
+            buffer.references(),
+            Some(vec![sacred_charge(""), venom_grip("")])
+        );
+        assert_eq!(buffer.writes(), 1);
+    }
+
+    #[test]
+    fn several_items_none_of_them_added_leave_the_buffer_unwritten() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("")]);
+        let items = [item_id("/Lydia#0"), item_id("/Lydia#21")];
+        let outcomes = service(&saves, &buffer).add_items(&items, Language::En);
+        assert_eq!(
+            outcomes,
+            Ok(vec![
+                BulkOutcome::AlreadyInBuffer,
+                BulkOutcome::Refused(BufferError::SourceNotAllowed(RefusedSource::Mode(
+                    Mode::Belt
+                ))),
+            ])
+        );
+        assert_eq!(buffer.writes(), 0);
+        assert_eq!(
+            service(&saves, &buffer).add_items(&[], Language::En),
+            Ok(vec![])
+        );
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn several_items_on_an_unreadable_buffer_start_it_again_with_one_warning() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().unreadable("broken");
+        let items = [item_id("/Lydia#0"), item_id("/Lydia#1")];
+        let (outcomes, logs) =
+            captured(|| service(&saves, &buffer).add_items(&items, Language::En));
+        assert!(
+            matches!(
+                outcomes.as_deref(),
+                Ok([BulkOutcome::Added(_), BulkOutcome::Added(_)])
+            ),
+            "{outcomes:?}"
+        );
+        assert_eq!(buffer.references().map(|added| added.len()), Some(2));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "The move buffer cannot be read, it starts empty: broken".to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn several_items_that_cannot_be_written_fail_the_whole_call() {
+        let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
+        let buffer = FakeMoveBufferStore::default().unwritable();
+        let items = [item_id("/Lydia#0"), item_id("/Lydia#1")];
+        let outcomes = service(&saves, &buffer).add_items(&items, Language::En);
+        assert_eq!(
+            outcomes,
+            Err(BufferError::Unwritable("disk full".to_owned()))
+        );
         assert_eq!(buffer.references(), None);
     }
 
