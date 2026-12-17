@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T20:12:37Z'
-updated_date: '2026-12-16T23:17:37Z'
+updated_date: '2026-12-17T08:32:46Z'
 labels:
   - backend
   - frontend
@@ -158,7 +158,7 @@ User decision (2026-12-16, while preparing the favourite lists, TASK-26): the it
 | 3 | F3 | frontend-developer | ⧉ on the banner of a group of copies of the Items tab (user decision) | 6633490 / ade1d94 | 1280 tests, 100% | done |
 | 3 | D1 | orchestrator | documentation: openapi.yaml, data-model, api, business-rules, functional-specification (RG-DEP-19), architecture, frontend, ui-design, testing | 83a5324, 7d0a891 | — | done |
 | 3 | C1 | orchestrator | check on a copy of the user's saves (port 18192): 2868 items, 6 marked ⧉ on 3 identifiers | — | — | done |
-| 4 | D2 | orchestrator | user guide (compact items, ⧉ mark), screenshots retaken, PDF regenerated | — | — | to do |
+| 4 | D2 | orchestrator | user guide (compact items, ⧉ mark, two troubleshooting entries), PDF regenerated; screenshots unchanged (no duplicated identifier in the reference saves, their compact items all in the Runes and Gems tabs, which had no buffer button already) | 037ab45 | — | done |
 | 4 | V1 | runners | final check of the branch: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build` | — | — | to do |
 | 4 | M1 | orchestrator | merge into `main` (`--no-ff`), push, branch deleted, task Done (when the user says the task is finished) | — | — | to do |
 <!-- SECTION:PLAN:END -->
