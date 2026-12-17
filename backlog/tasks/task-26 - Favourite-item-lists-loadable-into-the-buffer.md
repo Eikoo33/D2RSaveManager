@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T11:32:22Z'
+updated_date: '2026-12-17T12:03:48Z'
 labels:
   - backend
   - frontend
@@ -29,9 +29,9 @@ To decide with the user before any development:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Named lists are created, renamed and deleted in Transfer › Favourites; names follow the archive folder rules, unique regardless of case, sorted by name
+- [ ] #1 Named lists are created, renamed and deleted in Transfer › Favourites; names follow the Windows name rules (backup allowed), unique regardless of case, sorted by name
 - [ ] #2 Each list is its own file favourites/<name>.json of the data folder, and survives a restart of the application
-- [ ] #3 An item is added to a list from + at the end of its row, from its card, from the pick bar, or from the search field of the Favourites sub-tab; a compact or hidden item cannot be added
+- [ ] #3 An item is added to a list from + at the end of its row, from the pick bar, or from the search field of the Favourites sub-tab; its card shows the lists it is in (read only); a compact or hidden item cannot be added
 - [ ] #4 ★ is full and gold when the item is in a list, its tooltip names the lists, and a click opens Transfer › Favourites on those lists
 - [ ] #5 An item no longer in the saves stays in its list, greyed with Not found, with its name and image; ✕ removes it
 - [ ] #6 A duplicated identifier shows every copy (×N); Put in the buffer takes the first copy and says so
@@ -91,9 +91,10 @@ To decide with the user before any development:
 | 3 | B5 | rust-developer | routes `/api/favourites…`, error codes, contract `openapi.yaml`, golden files (18 cases per language) | f2831b7 / cb48d14 | GATES OK, 2395 tests | done |
 | 3 | F4 | frontend-developer | collapsible Favourites panel under the buffer in Move (list choice, tiles, put in the buffer), collapsed by default; FavouritesView on the shared module | 8edacd6 / fa33892 | 1395 tests, 100%, build OK | done |
 | 3 | F5b | frontend-developer | `ItemSearchPicker` in the Favourites sub-tab, + adds to the list shown | c1a48ad / 0251822 | green, 100%, build OK | done |
-| 3 | F6 | frontend-developer | "Add to a list…" in the pick bar (menu `FavouriteListMenu` shared with +); duplicate key `itemPicker.compact` removed; lists read once whatever the number of views | 7c4ff95 | — | in progress |
-| 4 | F7 | frontend-developer | read-only line "★ In: <lists>" on the item card (user decision: the card follows the hover, so no buttons on it); a list read failure shown once in the Favourites sub-tab | — | — | to do |
-| 5 | D1 | orchestrator | documentation: functional-specification, business-rules, api, openapi, data-model, storage, architecture, frontend, ui-design, testing | — | — | to do |
+| 3 | F6 | frontend-developer | "Add to a list…" in the pick bar (menu `FavouriteListMenu` shared with +); duplicate key `itemPicker.compact` removed; lists read once whatever the number of views | 7c4ff95, 29a006a, 0e91087 / d293d58 | 1406 tests, 100%, build OK | done |
+| 4 | B6 | rust-developer | adding an item: the list looked up before the item (unknown list → NOT_FOUND whatever the item); removing an entry: identifier compared regardless of ASCII case | 078fc56 / 8be9da8 | GATES OK, 2398 tests | done |
+| 4 | F7 | frontend-developer | read-only line "★ In: <lists>" at the end of the item card (user decision: the card follows the hover, so no buttons on it); a list read failure shown once (toast); Put in the buffer of the sub-tab disabled when no item is found | 342b40c / c013812 | 1408 tests, 100%, build OK | done |
+| 5 | D1 | orchestrator | documentation: functional-specification, business-rules, api, openapi, data-model, storage, architecture, frontend, ui-design, golden README (testing after V1) | 3319f88 / 2ffaac8, 526cff3 / a9b1021, 481a8d7 | — | done (testing.md after V1) |
 | 5 | D2 | orchestrator | user guide, screenshots (Transfer › Favourites), PDF | — | — | to do |
 | 5 | V1 | runners | final check of the branch | — | — | to do |
 | 6 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
@@ -115,7 +116,7 @@ To decide with the user before any development:
 | 2026-12-16 | An item is added to a list with a ★ button at the end of its row (sheets, Items results), the same menu on the item card, and "Add to a list…" in the pick bar | user |
 | 2026-12-16 | Depends on TASK-49 (the game identifier as the item id), done first on its own branch | user |
 | 2026-12-17 | A stored entry keeps a snapshot for the "Not found" display: name, base, quality, image (code, category, graphic, unique, set item) and size | user |
-| 2026-12-17 | List names follow the rules of the archive folder names, unique regardless of case, lists sorted by name | user |
+| 2026-12-17 | List names follow the rules of the archive folder names, unique regardless of case, lists sorted by name; then the Windows name rules only, `backup` allowed | user |
 | 2026-12-17 | ★ full and gold when the item is in at least one list, its tooltip naming the lists | user |
 | 2026-12-17 | Hidden items cannot be favourites, like the buffer; compact items neither | user |
 | 2026-12-17 | The Transfer tab gets two sub-tabs, **Move** (default) and **Favourites**: consult the lists, delete them, remove items, add items; the Favourites panel under the buffer stays in Move | user (replaces the panel as the only place, decision of 2026-12-16) |
@@ -126,4 +127,10 @@ To decide with the user before any development:
 | 2026-12-17 | The name of an unreadable list file stays taken (never overwritten); a folder `favourites/` that cannot be listed is an error, an absent one means no list | developer, accepted by the orchestrator |
 | 2026-12-17 | ★ and + stay visible on a compact or hidden item, disabled, tooltip "Cannot be a favourite" | developer, accepted by the orchestrator |
 | 2026-12-17 | The search field searches nothing while empty, shows the first page (20 items) copy by copy, owners as plain text | developer, accepted by the orchestrator |
+| 2026-12-17 | The item card follows the hover, so it gets no ★ / + buttons: a read-only line "★ In: <lists>" instead (F7) | user |
+| 2026-12-17 | A favourite list put in the buffer reports a refused item in notFound, without its reason (no fifth list) | orchestrator |
+| 2026-12-17 | `followFavourites` reads the lists once when the first view mounts, then on each new scan while a view is open | orchestrator |
+| 2026-12-17 | Adding an item looks up the list before checking the item; removing an entry compares the identifier regardless of ASCII case | orchestrator |
+| 2026-12-17 | A failure to read the lists is an error toast only; Put in the buffer is disabled when no item of the list is found, in the sub-tab as in the panel | orchestrator |
+| 2026-12-17 | An unreadable list file keeps its name taken and cannot be renamed nor deleted from the interface (by hand in `favourites/`); a hand-edited list file is read leniently (unknown field ignored) | orchestrator, reported to the user |
 <!-- SECTION:NOTES:END -->
