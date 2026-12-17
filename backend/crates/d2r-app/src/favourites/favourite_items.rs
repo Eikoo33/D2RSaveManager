@@ -18,9 +18,10 @@ use crate::scan::item_keys::ItemKeys;
 use crate::scan::snapshot::Snapshot;
 
 /// `lists`, each entry with the listed items of `snapshot` that hold its game identifier, in
-/// the order of the snapshot, and refreshed from the first of them (see [`refreshed`]).
+/// the order of the snapshot, and refreshed from the first of them (see [`refreshed`]); an
+/// item in several lists is seen with its copies in each of them.
 pub fn view(lists: Vec<FavouriteList>, snapshot: &Snapshot) -> FavouritesView {
-    let mut copies = copies(&lists, snapshot);
+    let copies = copies(&lists, snapshot);
     let lists = lists
         .into_iter()
         .map(|list| FavouriteListView {
@@ -29,7 +30,7 @@ pub fn view(lists: Vec<FavouriteList>, snapshot: &Snapshot) -> FavouritesView {
                 .entries
                 .into_iter()
                 .map(|entry| {
-                    let copies = copies.remove(&entry.id).unwrap_or_default();
+                    let copies = copies.get(&entry.id).cloned().unwrap_or_default();
                     FavouriteItem {
                         entry: refresh(entry, &copies),
                         copies,
@@ -431,6 +432,37 @@ mod tests {
                     },
                 ],
             }
+        );
+    }
+
+    #[test]
+    fn an_item_in_several_lists_is_seen_with_its_copies_in_each_of_them() {
+        let [_, axe_b_lydia, _, axe_b_eikar, ..] = listed();
+        let lists = ["Magic find", "Trade"].map(|name| FavouriteList {
+            name: name.to_owned(),
+            entries: vec![stored("0000000b", "Axe B")],
+        });
+        let seen_in = |name: &str| FavouriteListView {
+            name: name.to_owned(),
+            entries: vec![FavouriteItem {
+                entry: seen(stored("0000000b", "Axe B of Lydia"), "Lydia"),
+                copies: vec![axe_b_lydia.clone(), axe_b_eikar.clone()],
+            }],
+        };
+
+        assert_eq!(
+            view(lists.to_vec(), &snapshot()),
+            FavouritesView {
+                lists: vec![seen_in("Magic find"), seen_in("Trade")],
+            }
+        );
+        // and refreshed in each of them
+        assert_eq!(
+            refreshed(lists.to_vec(), &snapshot()),
+            ["Magic find", "Trade"].map(|name| FavouriteList {
+                name: name.to_owned(),
+                entries: vec![seen(stored("0000000b", "Axe B of Lydia"), "Lydia")],
+            })
         );
     }
 
