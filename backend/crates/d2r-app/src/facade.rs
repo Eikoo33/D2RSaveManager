@@ -33,7 +33,7 @@ use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands, Job, Jobs,
     LastCopy, MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
 };
-use crate::item_move::buffer::{BufferError, BufferListing, BufferService};
+use crate::item_move::buffer::{BufferError, BufferListing, BufferService, ScannedItem};
 use crate::item_move::buffer_store::MoveBufferStore;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::item_key::ItemKey;
@@ -478,12 +478,9 @@ impl<P: Ports> BufferCommands for AppFacade<P> {
     fn add_to_buffer(&self, item: &ItemKey) -> Result<ItemReference, BufferError> {
         let settings = self.settings.current();
         let snapshot = self.snapshot_of(&settings);
-        let item = snapshot
-            .item_keys
-            .item(item)
-            .ok_or(BufferError::NoSuchItem)?;
+        let scanned = ScannedItem::of(&snapshot.item_keys, item).ok_or(BufferError::NoSuchItem)?;
         self.buffer(&settings)
-            .add_item(item, settings.item_language)
+            .add_item(&scanned, settings.item_language)
     }
 
     fn list_buffer(&self) -> BufferListing {

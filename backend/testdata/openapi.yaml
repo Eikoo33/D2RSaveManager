@@ -802,13 +802,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestMove' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: The item is already in the buffer, lies where the move would not take it from, is hidden by the settings (a miscellaneous item while showMiscItems is false), or its save cannot be read
+          description: The item changed in its save since the last scan (its number now holds an item without the game identifier the scan saw), is already in the buffer, lies where the move would not take it from, is compact, is hidden by the settings (a miscellaneous item while showMiscItems is false), or its save cannot be read
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, COMPACT_ITEM_NOT_BUFFERABLE, HIDDEN_ITEM_NOT_BUFFERABLE, SAVE_UNREADABLE] } }
+                  - properties: { code: { enum: [ITEM_CHANGED, ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, COMPACT_ITEM_NOT_BUFFERABLE, HIDDEN_ITEM_NOT_BUFFERABLE, SAVE_UNREADABLE] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
