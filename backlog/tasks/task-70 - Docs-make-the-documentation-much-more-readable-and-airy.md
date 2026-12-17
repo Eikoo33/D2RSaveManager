@@ -4,6 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: To Do
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
+updated_date: '2026-12-17T23:44:35Z'
 labels:
   - docs
 milestone: m-9
@@ -37,3 +38,11 @@ User request of 2026-12-18. TASK-66 split frontend.md into sections and bullets;
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 - [ ] #6 frontend/public/user-guide.pdf regenerated if user-guide.md changes
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The user guide (doc/functional/user-guide.md, its screenshots and its PDF) is out of the scope for now | user |
+<!-- SECTION:NOTES:END -->
