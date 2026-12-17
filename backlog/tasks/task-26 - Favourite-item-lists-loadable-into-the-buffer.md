@@ -1,11 +1,11 @@
 ---
 id: TASK-26
 title: Favourite item lists, loadable into the buffer
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T15:40:11Z'
+updated_date: '2026-12-17T15:47:22Z'
 labels:
   - backend
   - frontend
@@ -41,11 +41,11 @@ To decide with the user before any development:
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [x] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -118,8 +118,8 @@ To decide with the user before any development:
 | 10 | F13 | frontend-developer | a click on a search result of the Favourites sub-tab adds it directly to the shown list (no menu); a result already in it marked "✓ Already in the list", not greyed | 25fb673 / 659b8e4 | 1447 tests, 100%, build OK | done |
 | 10 | F14 | frontend-developer | Favourites panel tiles laid out like the buffer tiles (`ItemTile`, shared `.tile-grid`: size, image, font, owner and place on their own lines), no ✕ | f5b4e20, c823cfb / d469712 | 1448 tests (with F13), 100%, build OK | done |
 | 10 | D2f | orchestrator | favourites.png and transfer.png retaken, favourites caption rewritten, PDF | 197c07f / 6890aed | — | done |
-| 10 | V5 | runners | final front check after F13 / F14 (backend unchanged since V3) | — | — | in progress |
-| 11 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
+| 10 | V5 | runners | final front check after F13 / F14 (backend unchanged since V3) | 64fa825 | front 82 files, 1448 tests, 100%, build OK | done |
+| 11 | M1 | orchestrator | merge into `main`, runners on the merged result, groma scan, push of `main`, branch deleted | 5c8f41e | GATES OK, 2410 passed, 1 ignored, cmp identical; front 82 files, 1448 tests, 100%, build OK | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -173,3 +173,18 @@ To decide with the user before any development:
 | 2026-12-17 | The Favourites panel tiles look exactly like the buffer tiles (same size, image, font, information in the same place) | user |
 | 2026-12-17 | Panel tiles: no ✕ (removal in the sub-tab), the panel grows with its list, a missing entry shows "Not found — last seen: <owner>" then its place on line 3 | developer, reported to the user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Favourite item lists, loadable into the buffer, merged into main by 5c8f41e (feature/favourite-lists), shipped in release 1.5 (milestone m-4).
+
+- Named lists (one file per list in favourites/ of the data folder, Windows name rules, backup allowed) created, renamed and deleted in the new Transfer › Favourites sub-tab; an entry is a reference by game identifier, the same item may be in several lists.
+- Items added from + at the end of a row, Add to a list… of the pick bar, or a click on a result of the sub-tab search (a result already in the shown list marked ✓); compact and hidden items refused.
+- ★ full and gold on rows and on layout images (★×N on group rows), a read-only Favourite lists box after the size line of the item card; ★ opens the sub-tab on the item's lists.
+- Lists refreshed after every scan: snapshot updated from the first copy, last known place kept, Not found entries greyed with their last place.
+- Put in the buffer from the sub-tab or the collapsible panel under the buffer of Transfer › Move (tiles like the buffer tiles): found items added, already there skipped, others reported, first copy of a duplicated identifier taken.
+- Favourites sub-tab centred at 1180 px like Backups; d2r-http routers share one refusal helper (found by groma lint).
+- Checks on the merged result: cargo xtask verify --without-mutants GATES OK (2410 passed, 1 ignored), npm run test:coverage 1448 tests 100% and build OK; golden files 18 cases per language, contract at 344 exchanges.
+- Follow-up outside this task: TASK-51 (card column of the stash sheet).
+<!-- SECTION:FINAL_SUMMARY:END -->
