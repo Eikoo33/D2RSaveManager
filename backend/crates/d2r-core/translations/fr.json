@@ -51,7 +51,6 @@
   "error.favourites.listNotFound": "Liste introuvable : {name}",
   "error.favourites.nameEmpty": "Nom de liste vide",
   "error.favourites.nameInvalid": "Nom de liste invalide : « {name} »",
-  "error.favourites.nameReserved": "Le nom « {name} » est réservé",
   "error.favourites.unreadable": "Les listes de favoris n'ont pas pu être lues.",
   "error.favourites.unwritable": "La liste de favoris n'a pas pu être écrite.",
   "error.folderName.empty": "Nom de dossier vide",

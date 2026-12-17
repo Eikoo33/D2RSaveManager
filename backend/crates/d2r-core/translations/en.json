@@ -51,7 +51,6 @@
   "error.favourites.listNotFound": "List not found: {name}",
   "error.favourites.nameEmpty": "Empty list name",
   "error.favourites.nameInvalid": "Invalid list name: “{name}”",
-  "error.favourites.nameReserved": "The name “{name}” is reserved",
   "error.favourites.unreadable": "The favourite lists could not be read.",
   "error.favourites.unwritable": "The favourite list could not be written.",
   "error.folderName.empty": "Empty folder name",

@@ -256,6 +256,12 @@ const messages = {
   'moveView.help': 'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
   'moveView.notMoved': '{name} not moved:',
   'moveView.hoverHint': 'Hover an item to see its card',
+  'favourite.inNone': 'In no favourite list',
+  'favourite.in': 'In: {lists}',
+  'favourite.add': 'Add to a favourite list',
+  'favourite.newList': 'New list…',
+  'favourite.create': 'Create',
+  'favourite.cannot': 'Cannot be a favourite',
   'buffer.title': 'Buffer ({n})',
   'buffer.empty': 'Drag an item here to put it in the buffer.',
   'buffer.put': 'Put in the buffer',
@@ -592,6 +598,10 @@ const messages = {
   'items.locationLabel': 'Location:',
   'items.archivedIn': 'Archived in “{folder}”',
   'items.pick': 'Select an item to see its full description.<br />Arrow keys ↑ ↓ to navigate.',
+
+  // recherche d'objets à ajouter à une liste de favoris
+  'itemPicker.add': 'Add to the list',
+  'itemPicker.compact': 'Cannot be a favourite',
 
   // infobulle
   'tier.normal': 'Normal',
