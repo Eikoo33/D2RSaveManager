@@ -5,13 +5,12 @@
 
 use axum::extract::Path as PathParam;
 use d2r_app::favourites::favourites_service::FavouritesError;
-use d2r_app::item_move::item_key::ItemKey;
-use d2r_app::item_move::move_request::InvalidMoveRequest;
 use d2r_app::models::favourites::{FavouritesBufferResult, FavouritesView};
 use serde::Deserialize;
 
+use super::Failure;
 use super::body::{RequestBody, json_body};
-use super::{Failure, app_error};
+use super::item_move::item_id;
 use crate::api_error::ApiError;
 use crate::ports::ApiState;
 
@@ -84,15 +83,7 @@ pub(super) fn add_item(
     body: &RequestBody,
 ) -> Result<FavouritesView, Failure> {
     let request: AddBody = json_body(body)?;
-    let id = request
-        .item_id
-        .ok_or(Failure::Missing("itemId".to_owned()))?;
-    let item = ItemKey::parse(&id).ok_or_else(|| {
-        app_error(
-            &InvalidMoveRequest::ItemId(id.clone()),
-            &state.app.settings(),
-        )
-    })?;
+    let item = item_id(request.item_id.as_deref(), &state.app.settings())?;
     refused(state, state.app.add_favourite(&name, &item))
 }
 
