@@ -82,7 +82,6 @@ const messages: Record<Key, string> = {
   'favourites.title': 'Listes de favoris',
   'favourites.empty': 'Aucune liste de favoris pour le moment.',
   'favourites.addItems': 'Ajouter des objets',
-  'favourites.alreadyInList': 'Déjà dans la liste',
   'favourites.listEmpty': 'Cette liste est vide.',
   'favourites.notFound': 'Introuvable',
   'favourites.notFoundLastSeen': 'Introuvable — vu en dernier : {place}',
@@ -283,6 +282,7 @@ const messages: Record<Key, string> = {
   'moveView.hoverHint': 'Survolez un objet pour voir sa fiche',
   'favourite.inNone': 'Dans aucune liste de favoris',
   'favourite.in': 'Dans : {lists}',
+  'favourite.listsTitle': 'Listes de favoris',
   'favourite.add': 'Ajouter à une liste de favoris',
   'favourite.addSelection': 'Ajouter à une liste…',
   'favourite.addSelectionHint': 'Ajouter les objets sélectionnés à une liste de favoris',
@@ -624,8 +624,6 @@ const messages: Record<Key, string> = {
   'items.locationLabel': 'Emplacement :',
   'items.archivedIn': 'Archivé dans « {folder} »',
   'items.pick': 'Sélectionnez un objet pour afficher sa description complète.<br />Flèches ↑ ↓ pour naviguer.',
-
-  'itemPicker.add': 'Ajouter à la liste',
 
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptionnel',

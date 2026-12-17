@@ -5,6 +5,7 @@ import { api, type ItemRecord, type OccupiedCells, type StashInfo } from '../api
 import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t } from '../i18n'
 import { normalizeSearchText } from '../searchText'
+import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
@@ -385,7 +386,8 @@ const groups = computed(() => {
       </div>
       <div v-if="!specialOnly" class="preview-column">
         <div class="preview">
-          <ItemTooltip v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <ItemTooltip v-if="selected" :item="selected.item" />
+          <ItemFavouriteLists v-if="selected" :item-id="selected.id" />
           <ItemSize v-if="selected" :item="selected.item" />
           <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
           <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />

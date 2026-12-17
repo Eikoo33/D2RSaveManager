@@ -19,6 +19,7 @@ import { unpick } from '../selection'
 import { changed, store, toast } from '../store'
 import BufferPanel from './BufferPanel.vue'
 import FavouritesPanel from './FavouritesPanel.vue'
+import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import OwnerPanel from './OwnerPanel.vue'
@@ -187,7 +188,8 @@ async function putDragged() {
     </div>
     <aside class="item-card panel">
       <div class="sticky">
-        <ItemTooltip v-if="hovered" :item="hovered.item" :item-id="hovered.id" />
+        <ItemTooltip v-if="hovered" :item="hovered.item" />
+        <ItemFavouriteLists v-if="hovered" :item-id="hovered.id" />
         <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
       </div>
     </aside>

@@ -500,7 +500,7 @@ describe('recherche', () => {
       await r[0].trigger('click')
       expect(r.map((x) => x.classes('sel'))).toEqual([true, false])
       expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
-      expect(w.findComponent({ name: 'ItemTooltip' }).props('itemId')).toBe('Shako')
+      expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('Shako')
       expect(w.findComponent({ name: 'SetPanel' }).props()).toMatchObject({ itemId: 'Shako' })
       expect(w.findComponent({ name: 'UniquePanel' }).props()).toMatchObject({ itemId: 'Shako' })
       expect(preview(w)).toEqual(['Owner: Lydia (Sorceress)', 'Location: Inventory'])
