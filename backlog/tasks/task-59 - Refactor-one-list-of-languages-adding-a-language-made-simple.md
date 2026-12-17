@@ -4,6 +4,7 @@ title: 'Refactor: one list of languages, adding a language made simple'
 status: To Do
 assignee: []
 created_date: '2026-12-17T18:00:02Z'
+updated_date: '2026-12-17T19:01:11Z'
 labels:
   - backend
   - frontend
@@ -38,3 +39,12 @@ User request (2026-12-17, documentation audit TASK-52): simplify adding a langua
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-17 | Default language: English for the interface and for the items; an unknown code at start-up gives the default, with a warning in the log | user |
+| 2026-12-17 | Status icons without text patterns: the user wants the present behaviour explained before choosing | pending |
+<!-- SECTION:NOTES:END -->
