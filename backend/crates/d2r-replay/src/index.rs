@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 154] = [
+pub const API_REQUESTS: [&str; 172] = [
     "status",
     "settings",
     "backup",
@@ -145,6 +145,24 @@ pub const API_REQUESTS: [&str; 154] = [
     "error-buffer-unknown-reference",
     "buffer-clear",
     "items-buffered-empty",
+    "favourites-empty",
+    "favourites-create",
+    "error-favourites-create-exists",
+    "error-favourites-create-reserved-name",
+    "favourites-add",
+    "favourites-add-duplicated-identifier",
+    "error-favourites-add-compact",
+    "error-favourites-add-hidden",
+    "error-favourites-add-unknown-list",
+    "favourites-rename",
+    "error-favourites-rename-unknown",
+    "favourites-buffer",
+    "error-favourites-buffer-unknown",
+    "favourites-remove",
+    "error-favourites-remove-unknown-item",
+    "favourites-delete",
+    "error-favourites-delete-unknown",
+    "favourites-buffer-cleared",
     "item-move",
     "backup-dir-cleared",
     "error-backup-enabled-without-dir",

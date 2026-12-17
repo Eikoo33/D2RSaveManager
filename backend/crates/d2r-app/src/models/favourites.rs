@@ -1,10 +1,11 @@
 //! The favourite lists as the API answers them (`FavouritesView`): each list with its entries,
 //! each entry being the item kept by the list and the copies of the last scan that hold its
-//! game identifier.
+//! game identifier; and what "put in the buffer" did with a list (`FavouritesBufferResult`).
 
 use serde::Serialize;
 
 use crate::favourites::favourite_list::StoredFavourite;
+use crate::models::buffer::BufferView;
 use crate::models::items::ItemRecord;
 
 /// The favourite lists, as the API answers them.
@@ -34,12 +35,45 @@ pub struct FavouriteItem {
     pub copies: Vec<ItemRecord>,
 }
 
+/// What "put in the buffer" did with a list: every list and the buffer once the items were
+/// added, and the names of the entries by outcome.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct FavouritesBufferResult {
+    /// Every list, unchanged by the command.
+    pub favourites: FavouritesView,
+    /// The buffer once the items were added.
+    pub buffer: BufferView,
+    /// The names of the entries by outcome (their fields written at the level of the result).
+    #[serde(flatten)]
+    pub names: BufferedFavourites,
+}
+
+/// The names of the entries of a list put in the buffer, by outcome, each in the order of the
+/// list.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BufferedFavourites {
+    /// The entries whose item was added to the buffer.
+    pub added: Vec<String>,
+    /// The entries whose item the buffer already held.
+    pub already_in_buffer: Vec<String>,
+    /// The entries whose item is in none of the saves scanned, or that the buffer refused.
+    pub not_found: Vec<String>,
+    /// The entries whose game identifier is held by several items: only the first one was
+    /// taken.
+    pub first_copy_only: Vec<String>,
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
 
-    use super::{FavouriteItem, FavouriteListView, FavouritesView};
+    use super::{
+        BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesBufferResult,
+        FavouritesView,
+    };
     use crate::favourites::favourite_list::StoredFavourite;
+    use crate::models::buffer::BufferView;
 
     #[test]
     fn an_entry_is_written_with_the_fields_of_the_kept_item_and_its_copies() {
@@ -84,6 +118,36 @@ mod tests {
                         "copies": [],
                     }],
                 }],
+            })
+        );
+    }
+
+    #[test]
+    fn a_list_put_in_the_buffer_is_written_with_the_names_of_its_entries_by_outcome() {
+        let names = |names: &[&str]| names.iter().map(|name| (*name).to_owned()).collect();
+        let result = FavouritesBufferResult {
+            favourites: FavouritesView { lists: Vec::new() },
+            buffer: BufferView {
+                entries: Vec::new(),
+                removed: Vec::new(),
+                unverified: Vec::new(),
+            },
+            names: BufferedFavourites {
+                added: names(&["Shako"]),
+                already_in_buffer: names(&["Ber Rune"]),
+                not_found: names(&["Sold axe"]),
+                first_copy_only: names(&["Shako"]),
+            },
+        };
+        assert_eq!(
+            serde_json::to_value(&result).expect("written"),
+            json!({
+                "favourites": { "lists": [] },
+                "buffer": { "entries": [], "removed": [], "unverified": [] },
+                "added": ["Shako"],
+                "alreadyInBuffer": ["Ber Rune"],
+                "notFound": ["Sold axe"],
+                "firstCopyOnly": ["Shako"],
             })
         );
     }

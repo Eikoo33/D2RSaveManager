@@ -1,0 +1,154 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/favourites/Wanted/items/f4a3bc82",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "lists": [
+        {
+          "name": "Wanted",
+          "entries": [
+            {
+              "id": "9eb45d0e",
+              "name": "Venom Grip",
+              "baseName": "Demonhide Gloves",
+              "quality": "unique",
+              "code": "xlg",
+              "category": "glov",
+              "graphic": null,
+              "uniqueId": 232,
+              "setItemId": null,
+              "invWidth": 2,
+              "invHeight": 2,
+              "copies": [
+                {
+                  "id": "/Lydia#9eb45d0e",
+                  "item": {
+                    "name": "Venom Grip",
+                    "baseName": "Demonhide Gloves",
+                    "code": "xlg",
+                    "category": "glov",
+                    "categoryLabel": "Gloves",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": "exceptional",
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 40,
+                    "levelReq": 29,
+                    "strengthReq": 20,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": 36,
+                    "durability": 6,
+                    "maxDurability": 12,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "+60 poison damage over 4 seconds",
+                      "5% Life stolen per hit",
+                      "+5% Chance of Crushing Blow",
+                      "+154% Enhanced Defense",
+                      "+19 Defense",
+                      "+5% to Maximum Poison Resist",
+                      "Poison Resist +30%"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 232,
+                    "invWidth": 2,
+                    "invHeight": 2,
+                    "equipSlots": [
+                      10
+                    ],
+                    "graphic": null
+                  },
+                  "ownerType": "character",
+                  "ownerId": "/Lydia",
+                  "ownerName": "Lydia",
+                  "ownerClass": "Amazon",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "x": 0,
+                  "y": 4,
+                  "contentHash": "84aa7b8472e06373",
+                  "compact": false,
+                  "duplicateId": true
+                },
+                {
+                  "id": "Archive/Lydia#9eb45d0e",
+                  "item": {
+                    "name": "Venom Grip",
+                    "baseName": "Demonhide Gloves",
+                    "code": "xlg",
+                    "category": "glov",
+                    "categoryLabel": "Gloves",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": "exceptional",
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 40,
+                    "levelReq": 29,
+                    "strengthReq": 20,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": 36,
+                    "durability": 6,
+                    "maxDurability": 12,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "+60 poison damage over 4 seconds",
+                      "5% Life stolen per hit",
+                      "+5% Chance of Crushing Blow",
+                      "+154% Enhanced Defense",
+                      "+19 Defense",
+                      "+5% to Maximum Poison Resist",
+                      "Poison Resist +30%"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 232,
+                    "invWidth": 2,
+                    "invHeight": 2,
+                    "equipSlots": [
+                      10
+                    ],
+                    "graphic": null
+                  },
+                  "ownerType": "character",
+                  "ownerId": "Archive/Lydia",
+                  "ownerName": "Lydia",
+                  "ownerClass": "Amazon",
+                  "folder": "Archive",
+                  "archived": true,
+                  "location": "stash",
+                  "locationLabel": "Personal stash",
+                  "x": 0,
+                  "y": 4,
+                  "contentHash": "84aa7b8472e06373",
+                  "compact": false,
+                  "duplicateId": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { api, type FavouriteItem, type FavouriteList, type FavouritesView, type ItemRecord } from '../api'
+import type { FavouriteItem, FavouriteList, ItemRecord } from '../api'
 import { confirmDialog } from '../dialogs'
+import {
+  addToList,
+  createList,
+  deleteList,
+  favourites,
+  favouritesToBuffer,
+  followFavourites,
+  removeFromList,
+  renameList,
+} from '../favourites'
 import { t } from '../i18n'
-import { showBuffer } from '../moveBuffer'
 import { ownerLabel } from '../ownerLabel'
-import { qualityClass, store, toast } from '../store'
+import { qualityClass, store } from '../store'
 import DuplicateMark from './DuplicateMark.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
 import ItemTooltip from './ItemTooltip.vue'
@@ -15,22 +24,10 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  * Sous-onglet Favoris de l'onglet Transfert, en trois colonnes : les listes (dans l'ordre de l'API, avec leur nombre
  * d'objets), les objets de la liste choisie (image et nom de leur instantané, exemplaires trouvés au dernier scan,
  * « introuvable » grisé), et la fiche du premier exemplaire de l'objet survolé. La liste choisie est gardée tant que
- * l'onglet reste monté ; les listes sont relues à chaque changement des sauvegardes. Chaque route des favoris renvoie
- * toutes les listes, qui remplacent celles affichées ; un refus de l'API est affiché dans la colonne de l'action (les
- * listes, ou les objets), jusqu'à l'action suivante.
+ * l'onglet reste monté. Les listes sont celles du module `favourites`, relues à chaque changement des sauvegardes ; un
+ * refus d'une action est affiché dans la colonne de l'action (les listes, ou les objets), jusqu'à l'action suivante.
  */
-const lists = ref<FavouriteList[]>([])
-const loadError = ref<string | null>(null)
-
-async function load() {
-  try {
-    lists.value = (await api.favourites()).lists
-    loadError.value = null
-  } catch (e) {
-    loadError.value = (e as Error).message
-  }
-}
-watch(() => store.revision, load, { immediate: true })
+followFavourites()
 
 /**
  * objet demandé par `openFavourites` (★ d'une ligne) : seules les listes qui le contiennent (un de leurs objets a un
@@ -44,7 +41,7 @@ watch(
 )
 const holdsItem = (e: FavouriteItem) => e.copies.some((c) => c.id === itemFilter.value)
 const shownLists = computed(() =>
-  itemFilter.value === null ? lists.value : lists.value.filter((l) => l.entries.some(holdsItem)),
+  itemFilter.value === null ? favourites.lists : favourites.lists.filter((l) => l.entries.some(holdsItem)),
 )
 
 /** nom de la liste choisie ; la première montrée quand elle n'est pas (ou plus) montrée */
@@ -59,11 +56,11 @@ function choose(l: FavouriteList) {
 const listRefusal = ref<string | null>(null)
 const entryRefusal = ref<string | null>(null)
 
-/** lance une action de l'API ; vrai si elle a réussi (ses listes sont alors affichées), sinon son refus est gardé */
-async function run(refusal: typeof listRefusal, action: () => Promise<FavouritesView>): Promise<boolean> {
+/** lance une action du module ; vrai si elle a réussi, sinon son refus est gardé */
+async function run(refusal: typeof listRefusal, action: () => Promise<void>): Promise<boolean> {
   refusal.value = null
   try {
-    lists.value = (await action()).lists
+    await action()
     return true
   } catch (e) {
     refusal.value = (e as Error).message
@@ -76,7 +73,7 @@ const draft = ref('')
 async function create() {
   const name = draft.value.trim()
   if (!name) return
-  if (await run(listRefusal, () => api.createFavouriteList(name))) {
+  if (await run(listRefusal, () => createList(name))) {
     chosenName.value = name
     draft.value = ''
   }
@@ -93,7 +90,7 @@ function startRename(l: FavouriteList) {
 async function submitRename(l: FavouriteList) {
   const name = renameText.value.trim()
   const wasCurrent = l === current.value
-  if (name && name !== l.name && !(await run(listRefusal, () => api.renameFavouriteList(l.name, name)))) return
+  if (name && name !== l.name && !(await run(listRefusal, () => renameList(l.name, name)))) return
   editing.value = null
   if (wasCurrent && name) chosenName.value = name
 }
@@ -105,16 +102,16 @@ async function remove(l: FavouriteList) {
     t('favourites.delete'),
     true,
   )
-  if (ok) await run(listRefusal, () => api.deleteFavouriteList(l.name))
+  if (ok) await run(listRefusal, () => deleteList(l.name))
 }
 
 function removeEntry(l: FavouriteList, e: FavouriteItem) {
-  void run(entryRefusal, () => api.removeFavourite(l.name, e.id))
+  void run(entryRefusal, () => removeFromList(l.name, e.id))
 }
 
 /** ajoute l'objet choisi dans la recherche à la liste choisie */
 function addEntry(l: FavouriteList, r: ItemRecord) {
-  void run(entryRefusal, () => api.addFavourite(l.name, r.id))
+  void run(entryRefusal, () => addToList(l.name, r.id))
 }
 
 /**
@@ -128,30 +125,9 @@ function exclusion(l: FavouriteList, r: ItemRecord): string | null {
   return null
 }
 
-/**
- * met les objets trouvés de la liste dans le tampon (la liste ne change pas) ; un toast résume le sort de chacun :
- * un succès si au moins un objet y est entré, une information sinon
- */
-async function toBuffer(l: FavouriteList) {
-  entryRefusal.value = null
-  try {
-    const r = await api.favouritesToBuffer(l.name)
-    lists.value = r.favourites.lists
-    showBuffer(r.buffer)
-    const parts = (
-      [
-        ['favourites.added', r.added],
-        ['favourites.alreadyInBuffer', r.alreadyInBuffer],
-        ['favourites.notFoundNames', r.notFound],
-        ['favourites.firstCopyOnly', r.firstCopyOnly],
-      ] as const
-    )
-      .filter(([, names]) => names.length > 0)
-      .map(([key, names]) => t(key, { names: names.join(', ') }))
-    toast(parts.join(' '), r.added.length > 0 ? 'ok' : 'info')
-  } catch (e) {
-    entryRefusal.value = (e as Error).message
-  }
+/** met les objets trouvés de la liste dans le tampon (la liste ne change pas) ; un refus s'affiche sur ses objets */
+function toBuffer(l: FavouriteList) {
+  void run(entryRefusal, () => favouritesToBuffer(l.name))
 }
 
 /** propriétaire et place d'un exemplaire */
@@ -170,7 +146,7 @@ function hover(e: FavouriteItem) {
   <div class="favourites-view">
     <aside class="lists-column">
       <h2>{{ t('favourites.title') }}</h2>
-      <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
+      <p v-if="favourites.loadError" class="load-error error-text">{{ favourites.loadError }}</p>
       <div v-if="itemFilter !== null" class="item-filter">
         {{ t('favourites.itemFilter') }}
         <button type="button" class="ghost small" :title="t('favourites.itemFilterClear')" @click="itemFilter = null">

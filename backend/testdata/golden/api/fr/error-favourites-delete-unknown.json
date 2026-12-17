@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/favourites/Wanted",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Liste introuvable : Wanted",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

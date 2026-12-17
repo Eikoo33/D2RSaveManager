@@ -1,0 +1,220 @@
+{
+  "request": {
+    "method": "PATCH",
+    "path": "/api/favourites/runes",
+    "params": {},
+    "body": "{\"newName\":\"Wanted\"}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "lists": [
+        {
+          "name": "Wanted",
+          "entries": [
+            {
+              "id": "f4a3bc82",
+              "name": "Charme mineur rubescent",
+              "baseName": "Charme mineur",
+              "quality": "magic",
+              "code": "cm1",
+              "category": "char",
+              "graphic": 0,
+              "uniqueId": null,
+              "setItemId": null,
+              "invWidth": 1,
+              "invHeight": 1,
+              "copies": [
+                {
+                  "id": "f4a3bc82",
+                  "item": {
+                    "name": "Charme mineur rubescent",
+                    "baseName": "Charme mineur",
+                    "code": "cm1",
+                    "category": "char",
+                    "categoryLabel": "Charmes",
+                    "quality": "magic",
+                    "qualityLabel": "Magique",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 80,
+                    "levelReq": 32,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "Résistance au Feu : +11%"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": 0
+                  },
+                  "ownerType": "character",
+                  "ownerId": "/Eikar",
+                  "ownerName": "Eikar",
+                  "ownerClass": "Démoniste",
+                  "folder": "",
+                  "archived": false,
+                  "location": "inventory",
+                  "locationLabel": "Inventaire",
+                  "x": 2,
+                  "y": 0,
+                  "contentHash": "e83120aeac99aa76",
+                  "compact": false,
+                  "duplicateId": false
+                }
+              ]
+            },
+            {
+              "id": "9eb45d0e",
+              "name": "Étreinte venimeuse",
+              "baseName": "Gants en cuir de démon",
+              "quality": "unique",
+              "code": "xlg",
+              "category": "glov",
+              "graphic": null,
+              "uniqueId": 232,
+              "setItemId": null,
+              "invWidth": 2,
+              "invHeight": 2,
+              "copies": [
+                {
+                  "id": "/Lydia#9eb45d0e",
+                  "item": {
+                    "name": "Étreinte venimeuse",
+                    "baseName": "Gants en cuir de démon",
+                    "code": "xlg",
+                    "category": "glov",
+                    "categoryLabel": "Gants",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": "exceptional",
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 40,
+                    "levelReq": 29,
+                    "strengthReq": 20,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": 36,
+                    "durability": 6,
+                    "maxDurability": 12,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "+60 pts de dégâts de Poison en 4 s",
+                      "5% de vie volée à chaque coup",
+                      "+5% de chances de coup écrasant",
+                      "Défense augmentée de +154%",
+                      "+19 à la défense",
+                      "+5% au max. de résistance au Poison",
+                      "Résistance au Poison : +30%"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 232,
+                    "invWidth": 2,
+                    "invHeight": 2,
+                    "equipSlots": [
+                      10
+                    ],
+                    "graphic": null
+                  },
+                  "ownerType": "character",
+                  "ownerId": "/Lydia",
+                  "ownerName": "Lydia",
+                  "ownerClass": "Amazone",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "locationLabel": "Coffre personnel",
+                  "x": 0,
+                  "y": 4,
+                  "contentHash": "84aa7b8472e06373",
+                  "compact": false,
+                  "duplicateId": true
+                },
+                {
+                  "id": "Archive/Lydia#9eb45d0e",
+                  "item": {
+                    "name": "Étreinte venimeuse",
+                    "baseName": "Gants en cuir de démon",
+                    "code": "xlg",
+                    "category": "glov",
+                    "categoryLabel": "Gants",
+                    "quality": "unique",
+                    "qualityLabel": "Unique",
+                    "tier": "exceptional",
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 40,
+                    "levelReq": 29,
+                    "strengthReq": 20,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": 36,
+                    "durability": 6,
+                    "maxDurability": 12,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "+60 pts de dégâts de Poison en 4 s",
+                      "5% de vie volée à chaque coup",
+                      "+5% de chances de coup écrasant",
+                      "Défense augmentée de +154%",
+                      "+19 à la défense",
+                      "+5% au max. de résistance au Poison",
+                      "Résistance au Poison : +30%"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": 232,
+                    "invWidth": 2,
+                    "invHeight": 2,
+                    "equipSlots": [
+                      10
+                    ],
+                    "graphic": null
+                  },
+                  "ownerType": "character",
+                  "ownerId": "Archive/Lydia",
+                  "ownerName": "Lydia",
+                  "ownerClass": "Amazone",
+                  "folder": "Archive",
+                  "archived": true,
+                  "location": "stash",
+                  "locationLabel": "Coffre personnel",
+                  "x": 0,
+                  "y": 4,
+                  "contentHash": "84aa7b8472e06373",
+                  "compact": false,
+                  "duplicateId": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,28 +1,71 @@
 import { onMounted, onUnmounted, reactive, watch } from 'vue'
-import { api, type FavouriteList, type ItemRecord } from './api'
+import { api, type FavouriteList, type FavouritesView, type ItemRecord } from './api'
 import { t } from './i18n'
+import { showBuffer } from './moveBuffer'
 import { store, toast, toastError } from './store'
 
 /**
- * Listes de favoris, partagées par les boutons ★ et + des lignes d'objets (fiches, onglet Objets) ; le sous-onglet
- * Favoris de Transfert pourra s'en servir aussi. API :
+ * Listes de favoris, partagées par les boutons ★ et + des lignes d'objets (fiches, onglet Objets), le sous-onglet
+ * Favoris de Transfert et le panneau des favoris sous le tampon. API :
  * - `followFavourites()`, dans le `setup` d'une vue : lit les listes à son ouverture, puis une fois par changement des
  *   sauvegardes (`store.revision`) tant qu'une vue est ouverte, quel que soit leur nombre ;
- * - `favourites.lists` (réactif), `listNames()`, `listsOf(id)` : ce qu'on lit ;
- * - `toggleFavourite(liste, objet, coché)`, `createFavouriteList(nom, objet?)`,
- *   `addToFavouriteList(liste, objets, créer?)` : ce qu'on change.
- * Chaque route des favoris renvoie la vue entière : elle remplace les listes. Chaque échec est un toast d'erreur qui
- * donne le message du backend.
+ * - `favourites.lists` (réactif), `favourites.loadError`, `listNames()`, `listsOf(id)` : ce qu'on lit ;
+ * - `toggleFavourite(liste, objet, coché)`, `createFavouriteList(nom, objet?)` : ce que changent les lignes ; chaque
+ *   échec est un toast d'erreur qui donne le message du backend ;
+ * - `createList`, `renameList`, `deleteList`, `addToList`, `removeFromList`, `favouritesToBuffer` : ce que changent
+ *   les vues des favoris ; chaque refus est levé, pour que la vue l'affiche à sa place ;
+ * - `addToFavouriteList(liste, objets, créer?)` : ce que change la barre de sélection ; chaque refus est un toast
+ *   d'erreur.
+ * Chaque route des favoris renvoie la vue entière : elle remplace les listes.
  */
-export const favourites = reactive({ lists: [] as FavouriteList[] })
+export const favourites = reactive({ lists: [] as FavouriteList[], loadError: null as string | null })
 
-/** lit les listes ; un échec est un toast d'erreur, les listes restent alors telles quelles */
+/**
+ * lit les listes ; un échec est un toast d'erreur et son message est gardé (`loadError`, effacé par la lecture
+ * suivante réussie), les listes restent alors telles quelles
+ */
 async function readFavourites(): Promise<void> {
   try {
     favourites.lists = (await api.favourites()).lists
+    favourites.loadError = null
   } catch (e) {
+    favourites.loadError = (e as Error).message
     toastError(e)
   }
+}
+
+/** applique les listes renvoyées par une route des favoris ; un refus est levé, les listes restent telles quelles */
+async function apply(change: Promise<FavouritesView>): Promise<void> {
+  favourites.lists = (await change).lists
+}
+export const createList = (name: string) => apply(api.createFavouriteList(name))
+export const renameList = (name: string, newName: string) => apply(api.renameFavouriteList(name, newName))
+export const deleteList = (name: string) => apply(api.deleteFavouriteList(name))
+/** ajoute l'objet lu `itemId` à la liste */
+export const addToList = (list: string, itemId: string) => apply(api.addFavourite(list, itemId))
+/** retire de la liste l'objet qui porte l'identifiant du jeu `id` (`FavouriteItem.id`) */
+export const removeFromList = (list: string, id: string) => apply(api.removeFavourite(list, id))
+
+/**
+ * Met les objets trouvés de la liste dans le tampon (la liste ne change pas) : montre le nouveau tampon, applique les
+ * listes reçues, et un toast résume le sort de chaque objet, un succès si au moins un objet est entré dans le tampon,
+ * une information sinon. Un refus est levé.
+ */
+export async function favouritesToBuffer(list: string): Promise<void> {
+  const r = await api.favouritesToBuffer(list)
+  favourites.lists = r.favourites.lists
+  showBuffer(r.buffer)
+  const parts = (
+    [
+      ['favourites.added', r.added],
+      ['favourites.alreadyInBuffer', r.alreadyInBuffer],
+      ['favourites.notFoundNames', r.notFound],
+      ['favourites.firstCopyOnly', r.firstCopyOnly],
+    ] as const
+  )
+    .filter(([, names]) => names.length > 0)
+    .map(([key, names]) => t(key, { names: names.join(', ') }))
+  toast(parts.join(' '), r.added.length > 0 ? 'ok' : 'info')
 }
 
 /** noms des listes, dans l'ordre du backend (par nom, sans tenir compte de la casse) */
@@ -44,11 +87,10 @@ export function listsOf(itemId: string): string[] {
  */
 export async function toggleFavourite(list: string, record: ItemRecord, on: boolean): Promise<void> {
   try {
-    if (on) favourites.lists = (await api.addFavourite(list, record.id)).lists
+    if (on) await addToList(list, record.id)
     else {
       const entries = favourites.lists.find((l) => l.name === list)!.entries
-      const entry = entries.find((e) => e.copies.some((c) => c.id === record.id))!
-      favourites.lists = (await api.removeFavourite(list, entry.id)).lists
+      await removeFromList(list, entries.find((e) => e.copies.some((c) => c.id === record.id))!.id)
     }
   } catch (e) {
     toastError(e)
@@ -61,8 +103,8 @@ export async function toggleFavourite(list: string, record: ItemRecord, on: bool
  */
 export async function createFavouriteList(name: string, record?: ItemRecord): Promise<void> {
   try {
-    favourites.lists = (await api.createFavouriteList(name)).lists
-    if (record) favourites.lists = (await api.addFavourite(name, record.id)).lists
+    await createList(name)
+    if (record) await addToList(name, record.id)
   } catch (e) {
     toastError(e)
   }
@@ -80,12 +122,12 @@ export async function addToFavouriteList(list: string, records: ItemRecord[], cr
   const already: string[] = []
   const cannot: string[] = []
   try {
-    if (create) favourites.lists = (await api.createFavouriteList(list)).lists
+    if (create) await createList(list)
     for (const r of records) {
       if (r.compact) cannot.push(r.item.name)
       else if (listsOf(r.id).includes(list)) already.push(r.item.name)
       else {
-        favourites.lists = (await api.addFavourite(list, r.id)).lists
+        await addToList(list, r.id)
         added.push(r.item.name)
       }
     }
