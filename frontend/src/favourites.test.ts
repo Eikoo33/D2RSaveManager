@@ -74,6 +74,24 @@ describe('lecture des favoris par les vues qui les montrent', () => {
     view.unmount()
   })
 
+  it("ne les lit qu'à l'ouverture de la première vue, puis à celle d'une vue après la fermeture de toutes", async () => {
+    const read = vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
+    const first = mount(Follower)
+    const second = mount(Follower)
+    await flushPromises()
+    expect(read).toHaveBeenCalledOnce()
+    first.unmount()
+    const third = mount(Follower)
+    await flushPromises()
+    expect(read).toHaveBeenCalledOnce()
+    second.unmount()
+    third.unmount()
+    const again = mount(Follower)
+    await flushPromises()
+    expect(read).toHaveBeenCalledTimes(2)
+    again.unmount()
+  })
+
   it('les relit une seule fois quand les sauvegardes changent, quel que soit le nombre de vues ouvertes', async () => {
     const read = vi.spyOn(api, 'favourites').mockResolvedValue(VIEW)
     const first = mount(Follower)

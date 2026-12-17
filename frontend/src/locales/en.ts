@@ -630,7 +630,6 @@ const messages = {
 
   // recherche d'objets à ajouter à une liste de favoris
   'itemPicker.add': 'Add to the list',
-  'itemPicker.compact': 'Cannot be a favourite',
 
   // infobulle
   'tier.normal': 'Normal',

@@ -1,5 +1,5 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type ItemRecord, type Status } from '../api'
 import { favourites } from '../favourites'
 import { store } from '../store'
@@ -9,6 +9,9 @@ import MoveSelectionBar from './MoveSelectionBar.vue'
 
 const rec = (id: string, ownerId = '/Azula') =>
   ({ id, item: { name: id }, location: 'inventory', ownerId }) as ItemRecord
+
+// les vues qui suivent les favoris se ferment après chaque test : la suivante les relit à son ouverture
+enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status

@@ -625,7 +625,6 @@ const messages: Record<Key, string> = {
   'items.pick': 'Sélectionnez un objet pour afficher sa description complète.<br />Flèches ↑ ↓ pour naviguer.',
 
   'itemPicker.add': 'Ajouter à la liste',
-  'itemPicker.compact': 'Ne peut pas être un favori',
 
   'tier.normal': 'Normal',
   'tier.exceptional': 'Exceptionnel',

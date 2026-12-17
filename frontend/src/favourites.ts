@@ -7,8 +7,9 @@ import { store, toast, toastError } from './store'
 /**
  * Listes de favoris, partagées par les boutons ★ et + des lignes d'objets (fiches, onglet Objets), le sous-onglet
  * Favoris de Transfert et le panneau des favoris sous le tampon. API :
- * - `followFavourites()`, dans le `setup` d'une vue : lit les listes à son ouverture, puis une fois par changement des
- *   sauvegardes (`store.revision`) tant qu'une vue est ouverte, quel que soit leur nombre ;
+ * - `followFavourites()`, dans le `setup` d'une vue : lit les listes à l'ouverture de la première vue qui les suit,
+ *   puis une fois par changement des sauvegardes (`store.revision`) tant qu'une vue est ouverte, quel que soit leur
+ *   nombre ;
  * - `favourites.lists` (réactif), `favourites.loadError`, `listNames()`, `listsOf(id)` : ce qu'on lit ;
  * - `toggleFavourite(liste, objet, coché)`, `createFavouriteList(nom, objet?)` : ce que changent les lignes ; chaque
  *   échec est un toast d'erreur qui donne le message du backend ;
@@ -154,11 +155,13 @@ watch(
   },
 )
 
-/** vue qui montre les favoris : elle les lit à son ouverture et les suit ensuite */
+/**
+ * vue qui montre les favoris : la première vue ouverte (aucune autre ne les suit) les lit, puis toutes les suivent ;
+ * une vue ouverte à côté d'une autre ne relit rien
+ */
 export function followFavourites(): void {
   onMounted(() => {
-    followers++
-    void readFavourites()
+    if (followers++ === 0) void readFavourites()
   })
   onUnmounted(() => followers--)
 }

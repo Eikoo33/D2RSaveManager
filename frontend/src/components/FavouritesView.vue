@@ -120,7 +120,7 @@ function addEntry(l: FavouriteList, r: ItemRecord) {
  * liste que les objets listés) : aucune règle ne les concerne.
  */
 function exclusion(l: FavouriteList, r: ItemRecord): string | null {
-  if (r.compact) return t('itemPicker.compact')
+  if (r.compact) return t('favourite.cannot')
   if (l.entries.some((e) => e.copies.some((c) => c.id === r.id))) return t('favourites.alreadyInList')
   return null
 }
