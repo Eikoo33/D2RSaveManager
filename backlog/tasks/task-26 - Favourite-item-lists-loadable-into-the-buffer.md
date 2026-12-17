@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T12:28:27Z'
+updated_date: '2026-12-17T12:30:00Z'
 labels:
   - backend
   - frontend
@@ -142,4 +142,5 @@ To decide with the user before any development:
 | 2026-12-17 | Screenshot defects fixed before the merge: archive folder in the search results, quality colour of the names, small controls, stray comma of the group rows | user |
 | 2026-12-17 | The favourite is updated from the item found, and we must always know where the item is: snapshot refreshed from the first copy, last known location kept and shown | user |
 | 2026-12-17 | A small ★ on the item image in the layouts when it is in at least one list, done like the buffer mark | user |
+| 2026-12-17 | The favourites are refreshed after every scan (not only when the view is built), so the last known location follows the saves in real time; only the lists that changed are saved | user |
 <!-- SECTION:NOTES:END -->
