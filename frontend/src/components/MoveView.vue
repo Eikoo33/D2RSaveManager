@@ -5,6 +5,7 @@ import {
   type ApiError,
   type BufferedItem,
   type CharacterInfo,
+  type DescribedItem,
   type ItemRecord,
   type MoveDestination,
   type StashInfo,
@@ -66,12 +67,15 @@ const ownerItems = ref<ItemRecord[][]>([[], []])
 type HoverKey = { id: string } | { reference: string } | { favourite: string }
 /** dernier objet survolé, dont la fiche est montrée */
 const hoveredKey = ref<HoverKey | null>(null)
-const hovered = computed(() => {
+const hovered = computed<{ id: string; item: DescribedItem } | undefined>(() => {
   const k = hoveredKey.value
   if (!k) return undefined
-  if ('id' in k) return ownerItems.value.flat().find((r) => r.id === k.id)?.item
-  if ('reference' in k) return moveBuffer.entries.find((e) => e.reference === k.reference)?.item
-  return favourites.lists.flatMap((l) => l.entries).find((e) => e.id === k.favourite)?.copies[0]?.item
+  if ('id' in k) return ownerItems.value.flat().find((r) => r.id === k.id)
+  if ('reference' in k) {
+    const e = moveBuffer.entries.find((e) => e.reference === k.reference)
+    return e && { id: e.itemId, item: e.item }
+  }
+  return favourites.lists.flatMap((l) => l.entries).find((e) => e.id === k.favourite)?.copies[0]
 })
 // l'objet survolé quitte son propriétaire (relecture, autre propriétaire) ou le tampon, ou le favori n'a plus
 // d'exemplaire : sa fiche aussi, même s'il y revient
@@ -183,7 +187,7 @@ async function putDragged() {
     </div>
     <aside class="item-card panel">
       <div class="sticky">
-        <ItemTooltip v-if="hovered" :item="hovered" />
+        <ItemTooltip v-if="hovered" :item="hovered.item" :item-id="hovered.id" />
         <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
       </div>
     </aside>

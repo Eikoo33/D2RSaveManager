@@ -198,6 +198,7 @@ describe('FavouritesView, listes et objets', () => {
     expect(w.get('.hover-hint').text()).toBe('Hover an item to see its card')
     await entries(w)[1].trigger('mouseenter')
     expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
+    expect(w.get('.item-card .favourite-lists').text()).toBe('★ In: Build')
     await entries(w)[2].trigger('mouseenter')
     expect(w.get('.item-card .name').text()).toBe('Harlequin Crest')
     favourites.mockResolvedValue({ lists: [list('Build', [GRIP, entry({ ...SHAKO, copies: [] })])] })
@@ -206,13 +207,13 @@ describe('FavouritesView, listes et objets', () => {
     expect(w.find('.hover-hint').exists()).toBe(true)
   })
 
-  it('affiche un échec de la lecture, effacé par la lecture suivante réussie', async () => {
+  it("n'affiche pas l'échec de la lecture dans sa colonne : le toast du module suffit", async () => {
     favourites.mockRejectedValueOnce(new Error('backend offline'))
     const w = await view()
-    expect(w.get('.load-error.error-text').text()).toBe('backend offline')
+    expect(w.find('.lists-column').text()).not.toContain('backend offline')
+    expect(w.find('.load-error').exists()).toBe(false)
     store.revision++
     await flushPromises()
-    expect(w.find('.load-error').exists()).toBe(false)
     expect(lists(w)).toEqual(['Build 3', 'runes 0'])
   })
 })
@@ -433,6 +434,12 @@ describe('FavouritesView, objets de la liste', () => {
     await w.findAll('.lists li')[1].trigger('click')
     expect(w.get('button.to-buffer').attributes('disabled')).toBeDefined()
     expect(w.find('.entries-column .refused').exists()).toBe(false)
+  })
+
+  it("ne propose pas la mise dans le tampon d'une liste dont aucun objet n'est trouvé", async () => {
+    favourites.mockResolvedValue({ lists: [list('Lost', [RING])] })
+    const w = await view()
+    expect(w.get('button.to-buffer').attributes('disabled')).toBeDefined()
   })
 })
 

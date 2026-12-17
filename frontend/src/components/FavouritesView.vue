@@ -24,8 +24,9 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  * Sous-onglet Favoris de l'onglet Transfert, en trois colonnes : les listes (dans l'ordre de l'API, avec leur nombre
  * d'objets), les objets de la liste choisie (image et nom de leur instantané, exemplaires trouvés au dernier scan,
  * « introuvable » grisé), et la fiche du premier exemplaire de l'objet survolé. La liste choisie est gardée tant que
- * l'onglet reste monté. Les listes sont celles du module `favourites`, relues à chaque changement des sauvegardes ; un
- * refus d'une action est affiché dans la colonne de l'action (les listes, ou les objets), jusqu'à l'action suivante.
+ * l'onglet reste monté. Les listes sont celles du module `favourites`, relues à chaque changement des sauvegardes (un
+ * échec de leur lecture n'est que le toast du module) ; un refus d'une action est affiché dans la colonne de l'action
+ * (les listes, ou les objets), jusqu'à l'action suivante.
  */
 followFavourites()
 
@@ -125,7 +126,10 @@ function exclusion(l: FavouriteList, r: ItemRecord): string | null {
   return null
 }
 
-/** met les objets trouvés de la liste dans le tampon (la liste ne change pas) ; un refus s'affiche sur ses objets */
+/**
+ * met les objets trouvés de la liste dans le tampon (la liste ne change pas ; proposé dès qu'un objet est trouvé, comme
+ * dans le panneau des favoris) ; un refus s'affiche sur ses objets
+ */
 function toBuffer(l: FavouriteList) {
   void run(entryRefusal, () => favouritesToBuffer(l.name))
 }
@@ -136,7 +140,7 @@ const copyLabel = (r: ItemRecord) =>
 
 /** identifiant du jeu de l'objet survolé, dont la fiche (premier exemplaire) est montrée */
 const hoveredId = ref<string | null>(null)
-const hovered = computed(() => current.value?.entries.find((e) => e.id === hoveredId.value)?.copies[0]?.item)
+const hovered = computed(() => current.value?.entries.find((e) => e.id === hoveredId.value)?.copies[0])
 function hover(e: FavouriteItem) {
   if (e.copies.length > 0) hoveredId.value = e.id
 }
@@ -146,7 +150,6 @@ function hover(e: FavouriteItem) {
   <div class="favourites-view">
     <aside class="lists-column">
       <h2>{{ t('favourites.title') }}</h2>
-      <p v-if="favourites.loadError" class="load-error error-text">{{ favourites.loadError }}</p>
       <div v-if="itemFilter !== null" class="item-filter">
         {{ t('favourites.itemFilter') }}
         <button type="button" class="ghost small" :title="t('favourites.itemFilterClear')" @click="itemFilter = null">
@@ -191,7 +194,7 @@ function hover(e: FavouriteItem) {
         <button
           type="button"
           class="small to-buffer"
-          :disabled="current.entries.length === 0"
+          :disabled="!current.entries.some((e) => e.copies.length > 0)"
           :title="t('favourites.toBufferHint')"
           @click="toBuffer(current)"
         >
@@ -232,7 +235,7 @@ function hover(e: FavouriteItem) {
     </section>
     <aside class="item-card panel">
       <div class="sticky">
-        <ItemTooltip v-if="hovered" :item="hovered" />
+        <ItemTooltip v-if="hovered" :item="hovered.item" :item-id="hovered.id" />
         <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
       </div>
     </aside>

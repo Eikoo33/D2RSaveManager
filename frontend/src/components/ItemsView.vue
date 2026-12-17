@@ -354,7 +354,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 
     <aside class="preview scroll">
       <template v-if="selected">
-        <ItemTooltip :item="selected.item" />
+        <ItemTooltip :item="selected.item" :item-id="selected.id" />
         <div class="where">
           <div>
             <span class="muted">{{ t('items.ownerLabel') }}</span>{{ ' ' }}

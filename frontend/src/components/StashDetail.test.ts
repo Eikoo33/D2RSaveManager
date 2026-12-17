@@ -223,6 +223,7 @@ describe('fiche du coffre partagé', () => {
       resolve(stashOf([...ITEMS]))
       await flushPromises()
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Épée' })
+      expect(tooltip(w).props('itemId')).toBe('Épée')
     })
 
     it("désélectionne l'objet qui n'est plus dans le coffre", async () => {
