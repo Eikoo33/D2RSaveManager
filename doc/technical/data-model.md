@@ -2,10 +2,10 @@
 
 [← Index](../../llm.md)
 
-JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
+JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown (except `ScanRun`, from `startedAt` to `errorCount` then the other fields in alphabetical order, and `BackupRun`, all its fields in alphabetical order: the order of the format kept from earlier versions, `d2r-http` `views/history.rs`), `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
 - the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo`), `quests.rs` (`QuestAct`, `QuestLine`, `WaypointLine`; `QuestStatus` is `d2r_core::quest_status::QuestStatus`), `skills.rs` (`SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, made from the skill levels of `d2r_core::statistics::skills` of both weapon sets, their sources as `SourceLine`s), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`), `restore.rs` (`BackupCopy`, `RestoreResult`), `export.rs` (`ExportSheet`) and `favourites.rs` (`FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites`; the stored entry, `StoredFavourite`, is in `backend/crates/d2r-app/src/favourites/favourite_list.rs`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
-- the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
+- the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, which declares its modules in `views/` (`state.rs`, `history.rs`), built from the records of the use cases; `RunPage`: `backend/crates/d2r-app/src/history/history_store.rs`; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
 The matching TypeScript types are in `frontend/src/api.ts`. The contract of each schema is [openapi.yaml](openapi.yaml).
@@ -13,7 +13,7 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
 ## DescribedItem
 ```ts
 {
-  name, baseName, code, category, categoryLabel,   // category : rune | gem | jewl | char | ring | amul | helm | tors | shld | glov | boot | belt | weap | poti | misc (poti never returned)
+  name, baseName, code, category, categoryLabel,   // category : rune | gem | jewl | char | ring | amul | helm | tors | shld | glov | boot | belt | weap | poti | misc (poti: potions, listed only while showMiscItems is true, otherwise only in hiddenItems; throwing potions are weap)
   quality, qualityLabel,                            // quality : inferior | normal | superior | magic | set | rare | unique | crafted | tempered | unknown ("runeword" is a facet and filter key, not a quality)
   tier,                                             // normal | exceptional | elite, null for a base without a tier (charms, rings…)
   runeword: boolean, ethereal: boolean, identified: boolean,
@@ -56,7 +56,7 @@ Values of `location`:
 
 Meaning of `x` / `y`:
 - `equipped` : `x` = slot number (see the table below), `y` = 0 ;
-- grids: column and row from 0; inventory 10×4, personal stash 10×10, cube 3×4.
+- grids: column and row from 0; inventory 10×4, personal stash 10×10, cube 3×4, normal tab of a shared stash (`stash-tab-<n>`) 10×10.
 
 | Slot | Number (`x`) |
 |---|---|
@@ -251,13 +251,13 @@ StatBreakdown   { strength, dexterity, vitality, energy, life, mana, stamina: So
                   // the parts of each value of StatValues (but maxResistances, not detailed), adding up to it;
                   // [] for a null value (vitality, energy, mana, stamina of a mercenary); made from
                   // d2r-core statistics::character_breakdown / mercenary_breakdown at scan time
-SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"percent"|"rounding"|"penalty"|"cap",
+SourceLine      { kind: "base"|"quest"|"item"|"ownSetBonus"|"setBonus"|"percent"|"dexterity"|"rounding"|"penalty"|"cap",
                   name: string | null, itemId: string | null, pieces: number | null, value }
                   // kind: base value; the scrolls of Anya's quest read in that difficulty or a previous one
                   // (resistances of a character, +10 each); an active item (its own stats, runeword, socketed
                   // items); the own set bonuses
-                  // of an active set item; the bonuses of a whole set; the percent bonuses of life / mana; the
-                  // rounding; the penalty of the difficulty; the bound of a resistance (its maximum, or -100)
+                  // of an active set item; the bonuses of a whole set; the percent bonuses of life / mana; what the
+                  // dexterity of the items adds (MercenaryDefense.sources only); the rounding; the penalty of the difficulty; the bound of a resistance (its maximum, or -100)
                   // name: the item (item, ownSetBonus) as the describer names it, or the set (setBonus), in the item
                   // language (itemLanguage); null otherwise. itemId: the ItemRecord.id of that item (item,
                   // ownSetBonus) among the items of its wearer (CharacterDetail.items, or hiddenItems for a hidden
@@ -335,6 +335,9 @@ RestoreResult   { name, folder, replaced: boolean, setAside: string | null, file
                   // folder: where the character was restored, "" for the active characters; replaced: a current
                   // character of that name was set aside, into setAside ("backup/20261216/Lydia-143012", relative
                   // to the saves folder; null when there was none); files: names of the restored files
+MoveResult      { name, from, to, files: string[] }   // a character moved by POST /api/characters/move, answered as
+                  // { moved: MoveResult[] } in the order asked; from / to: folders, "" for the active characters;
+                  // files: names of the files moved
 RestoreRequest  { folder?, name }   // body of POST /api/backup/copies/{day}/restore: folder of the character in the
                   // backup ("" or absent: its top), name required (MISSING_PARAMETER without it)
 MoveDestination { owner, place, slot?, cell? }   // item move: owner = id of CharacterInfo / StashInfo; place = inventory | stash | cube |
@@ -386,6 +389,9 @@ FavouriteLastSeen { ownerType, ownerId, ownerName, folder, archived, location, x
                                                   // ownerClass): the front end labels location / x / y itself; ownerName is the
                                                   // name of a character, or the label of a shared stash in the interface
                                                   // language of the scan that saw it last
+                                                  // location is stored as its key (ItemRecord.location) in the list file
+                                                  // (storage.md): renaming a key of Location leaves the old key in the
+                                                  // lastSeen of the lists written before
 FavouritesBufferResult { favourites: FavouritesView,  // every list, unchanged by POST /api/favourites/{name}/buffer
                   buffer: BufferView,             // the buffer once the items were added (labels in the interface language)
                   added: string[],                // names of the entries (FavouriteItem.name) whose item was added

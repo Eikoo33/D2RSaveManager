@@ -1195,9 +1195,9 @@ components:
       type: string
       enum: [en, fr]
     Category:
-      description: item category (potions, `poti`, are only returned while the miscellaneous items are listed, `showMiscItems`)
+      description: item category (potions, `poti`, are listed only while the miscellaneous items are listed, `showMiscItems`; otherwise only in the `hiddenItems` of the layouts; throwing potions are `weap`)
       type: string
-      enum: [rune, gem, jewl, char, ring, amul, helm, tors, shld, glov, boot, belt, weap, misc]
+      enum: [rune, gem, jewl, char, ring, amul, helm, tors, shld, glov, boot, belt, weap, poti, misc]
     Quality:
       type: string
       enum: [unknown, inferior, normal, superior, magic, set, rare, unique, crafted, tempered]
@@ -1310,7 +1310,7 @@ components:
         itemLanguage: { $ref: '#/components/schemas/Language' }
         build: { type: string }
         fingerprint: { $ref: '#/components/schemas/HexRevision' }
-        changed: { type: boolean, description: "at least one file written or removed in the database" }
+        changed: { type: boolean, description: "at least one save new, modified, rewritten or removed" }
         writtenFiles: { type: integer, format: int32, minimum: 0 }
         removedFiles: { type: integer, format: int32, minimum: 0 }
         reparsedFiles: { type: integer, format: int32, minimum: 0 }
@@ -2301,7 +2301,7 @@ components:
       properties:
         owner: { $ref: '#/components/schemas/OwnerId' }
         place:
-          description: 'character: inventory, stash (personal stash), cube, equipped, mercenary; shared stash: stash-tab-<n> (normal tabs, from 1)'
+          description: 'character: inventory, stash (personal stash), cube, equipped, mercenary; shared stash: stash-tab-<n> (normal tabs, from 1; `stash-tab-0` or a tab the stash does not have: refused, `NOT_FOUND`)'
           type: string
           anyOf:
             - enum: [inventory, stash, cube, equipped, mercenary]
@@ -2341,7 +2341,7 @@ components:
       properties:
         owner: { $ref: '#/components/schemas/OwnerId' }
         place:
-          description: 'character: inventory, stash (personal stash), cube, equipped, mercenary; shared stash: stash-tab-<n> (normal tabs, from 1)'
+          description: 'character: inventory, stash (personal stash), cube, equipped, mercenary; shared stash: stash-tab-<n> (normal tabs, from 1; `stash-tab-0` or a tab the stash does not have: refused, `NOT_FOUND`)'
           type: string
           anyOf:
             - enum: [inventory, stash, cube, equipped, mercenary]
