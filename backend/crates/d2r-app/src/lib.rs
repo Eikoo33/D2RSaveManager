@@ -11,6 +11,7 @@ pub mod error_chain;
 pub mod error_messages;
 pub mod export;
 pub mod facade;
+pub mod favourites;
 pub mod history;
 pub mod inbound;
 pub mod item_move;

@@ -1,0 +1,479 @@
+//! The use cases of the favourite lists, kept through the `FavouritesStore` port: list them,
+//! create, rename and delete a list, add an item to a list and remove it. List names follow the
+//! rules of the archive folder names and are unique regardless of case; a file that cannot be
+//! read is logged and skipped, and its name stays taken.
+
+use std::{io, mem};
+
+use d2r_core::save_files::{FolderNameError, validate_folder_name};
+use thiserror::Error;
+
+use crate::favourites::favourite_list::{FavouriteList, StoredFavourite, same_name};
+use crate::favourites::favourites_store::{FavouritesStore, LoadedLists};
+
+/// Why an action on the favourite lists failed. Its `Display` is an English text for the logs.
+#[derive(Debug, PartialEq, Error)]
+pub enum FavouritesError {
+    /// The name of the list is not a valid name.
+    #[error("invalid list name")]
+    InvalidName(#[source] FolderNameError),
+    /// A list already has this name, regardless of case.
+    #[error("a list named '{name}' already exists")]
+    ListExists {
+        /// Name of the list that exists.
+        name: String,
+    },
+    /// No list of this name.
+    #[error("no list named '{name}'")]
+    ListNotFound {
+        /// Name asked for.
+        name: String,
+    },
+    /// The list does not hold this item.
+    #[error("the item is not in the list")]
+    EntryNotFound,
+    /// The lists cannot be listed, for the reason given.
+    #[error("the favourite lists cannot be read: {0}")]
+    Unreadable(String),
+    /// The list cannot be written, for the reason given.
+    #[error("the favourite list cannot be written: {0}")]
+    Unwritable(String),
+}
+
+/// The use cases of the favourite lists, kept through `store`.
+pub struct FavouritesService<'a> {
+    /// The lists of the data folder.
+    pub store: &'a dyn FavouritesStore,
+}
+
+impl FavouritesService<'_> {
+    /// Every list that can be read, sorted by name regardless of case.
+    pub fn lists(&self) -> Result<Vec<FavouriteList>, FavouritesError> {
+        let mut lists = self.load()?.lists;
+        lists.sort_by_cached_key(|list| list.name.to_lowercase());
+        Ok(lists)
+    }
+
+    /// Creates the empty list `name` (trimmed).
+    pub fn create(&self, name: &str) -> Result<(), FavouritesError> {
+        let name = valid_name(name)?;
+        let loaded = self.load()?;
+        refuse_taken(&loaded, &name, None)?;
+        written(self.store.save(&FavouriteList::new(name)))
+    }
+
+    /// Renames the list `name` to `new_name` (trimmed); a change of case only is allowed.
+    pub fn rename(&self, name: &str, new_name: &str) -> Result<(), FavouritesError> {
+        let new_name = valid_name(new_name)?;
+        let loaded = self.load()?;
+        let mut list = found(loaded.lists.iter(), name)?;
+        if list.name == new_name {
+            return Ok(());
+        }
+        refuse_taken(&loaded, &new_name, Some(&list.name))?;
+        let old_name = mem::replace(&mut list.name, new_name);
+        written(self.store.rename(&old_name, &list))
+    }
+
+    /// Deletes the list `name`.
+    pub fn delete(&self, name: &str) -> Result<(), FavouritesError> {
+        let list = self.list(name)?;
+        written(self.store.delete(&list.name))
+    }
+
+    /// Adds `entry` at the end of the list `name`; an item already in it changes nothing.
+    pub fn add(&self, name: &str, entry: StoredFavourite) -> Result<(), FavouritesError> {
+        let mut list = self.list(name)?;
+        if list.entries.iter().any(|kept| kept.id == entry.id) {
+            return Ok(());
+        }
+        list.entries.push(entry);
+        written(self.store.save(&list))
+    }
+
+    /// Removes the item of game identifier `id` from the list `name`.
+    pub fn remove(&self, name: &str, id: &str) -> Result<(), FavouritesError> {
+        let mut list = self.list(name)?;
+        let index = list
+            .entries
+            .iter()
+            .position(|kept| kept.id == id)
+            .ok_or(FavouritesError::EntryNotFound)?;
+        list.entries.remove(index);
+        written(self.store.save(&list))
+    }
+
+    /// The list `name`, regardless of case.
+    fn list(&self, name: &str) -> Result<FavouriteList, FavouritesError> {
+        found(self.load()?.lists.iter(), name)
+    }
+
+    /// The lists of the store, each file that cannot be read logged.
+    fn load(&self) -> Result<LoadedLists, FavouritesError> {
+        let loaded = self.store.load().map_err(FavouritesError::Unreadable)?;
+        for file in &loaded.unreadable {
+            tracing::warn!(
+                "The favourite list {} cannot be read, it is skipped: {}",
+                file.file,
+                file.reason
+            );
+        }
+        Ok(loaded)
+    }
+}
+
+/// `name` trimmed, if it is a valid list name.
+fn valid_name(name: &str) -> Result<String, FavouritesError> {
+    validate_folder_name(Some(name)).map_err(FavouritesError::InvalidName)
+}
+
+/// The list `name` among `lists`, regardless of case.
+fn found<'a>(
+    mut lists: impl Iterator<Item = &'a FavouriteList>,
+    name: &str,
+) -> Result<FavouriteList, FavouritesError> {
+    lists
+        .find(|list| same_name(&list.name, name))
+        .cloned()
+        .ok_or_else(|| FavouritesError::ListNotFound {
+            name: name.to_owned(),
+        })
+}
+
+/// Refuses `name` if a list other than `renamed` (lists that cannot be read included) already
+/// has it, regardless of case.
+fn refuse_taken(
+    loaded: &LoadedLists,
+    name: &str,
+    renamed: Option<&str>,
+) -> Result<(), FavouritesError> {
+    let taken = loaded
+        .lists
+        .iter()
+        .map(|list| &list.name)
+        .chain(loaded.unreadable.iter().map(|file| &file.name))
+        .filter(|taken| renamed.is_none_or(|renamed| !same_name(taken, renamed)))
+        .find(|taken| same_name(taken, name));
+    match taken {
+        Some(taken) => Err(FavouritesError::ListExists {
+            name: taken.clone(),
+        }),
+        None => Ok(()),
+    }
+}
+
+/// The outcome of a write of the store.
+fn written(write: io::Result<()>) -> Result<(), FavouritesError> {
+    write.map_err(|error| FavouritesError::Unwritable(error.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::save_files::FolderNameError;
+    use tracing::Level;
+
+    use super::{FavouritesError, FavouritesService};
+    use crate::favourites::favourite_list::{FavouriteList, StoredFavourite};
+    use crate::testing::favourites_store::FakeFavouritesStore;
+    use crate::testing::log_capture::captured;
+
+    /// The service on `store`.
+    fn service(store: &FakeFavouritesStore) -> FavouritesService<'_> {
+        FavouritesService { store }
+    }
+
+    /// The entry of game identifier `id`, named `name`.
+    fn entry(id: &str, name: &str) -> StoredFavourite {
+        StoredFavourite {
+            id: id.to_owned(),
+            name: name.to_owned(),
+            base_name: "Grand Charm".to_owned(),
+            quality: "magic".to_owned(),
+            code: "cm3".to_owned(),
+            category: "char".to_owned(),
+            graphic: Some(2),
+            unique_id: None,
+            set_item_id: None,
+            inv_width: 1,
+            inv_height: 3,
+        }
+    }
+
+    /// The list `name` holding `entries`.
+    fn list(name: &str, entries: Vec<StoredFavourite>) -> FavouriteList {
+        FavouriteList {
+            name: name.to_owned(),
+            entries,
+        }
+    }
+
+    /// A store holding the lists named `names`, empty, in this order.
+    fn store_with(names: &[&str]) -> FakeFavouritesStore {
+        FakeFavouritesStore::default()
+            .with_lists(names.iter().map(|name| list(name, Vec::new())).collect())
+    }
+
+    /// The names of the lists held by `store`, in their order.
+    fn names(store: &FakeFavouritesStore) -> Vec<String> {
+        store.lists().into_iter().map(|list| list.name).collect()
+    }
+
+    #[test]
+    fn the_lists_are_sorted_by_name_regardless_of_case() {
+        let store = store_with(&["runes", "Build", "Tal Rasha", "amulets"]);
+        let names: Vec<String> = service(&store)
+            .lists()
+            .expect("lists")
+            .into_iter()
+            .map(|list| list.name)
+            .collect();
+        assert_eq!(names, ["amulets", "Build", "runes", "Tal Rasha"]);
+    }
+
+    #[test]
+    fn an_unreadable_list_is_logged_and_skipped() {
+        let store =
+            store_with(&["Runes"]).with_unreadable("Broken.json", "Broken", "expected value");
+        let (lists, logs) = captured(|| service(&store).lists());
+        assert_eq!(lists, Ok(vec![list("Runes", Vec::new())]));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "The favourite list Broken.json cannot be read, it is skipped: expected value"
+                    .to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn lists_that_cannot_be_listed_are_an_error() {
+        let store = FakeFavouritesStore::default().unlistable("access denied");
+        assert_eq!(
+            service(&store).lists(),
+            Err(FavouritesError::Unreadable("access denied".to_owned()))
+        );
+        assert_eq!(
+            service(&store).create("Runes"),
+            Err(FavouritesError::Unreadable("access denied".to_owned()))
+        );
+    }
+
+    #[test]
+    fn a_created_list_is_empty_and_its_name_trimmed() {
+        let store = store_with(&["Build"]);
+        assert_eq!(service(&store).create("  Runes \u{a0}"), Ok(()));
+        assert_eq!(
+            store.lists(),
+            [list("Build", Vec::new()), list("Runes", Vec::new())]
+        );
+    }
+
+    #[test]
+    fn a_list_name_follows_the_rules_of_the_archive_folders() {
+        let store = FakeFavouritesStore::default();
+        assert_eq!(
+            service(&store).create("  "),
+            Err(FavouritesError::InvalidName(FolderNameError::Empty))
+        );
+        assert_eq!(
+            service(&store).create("a/b"),
+            Err(FavouritesError::InvalidName(FolderNameError::Invalid {
+                name: "a/b".to_owned()
+            }))
+        );
+        assert_eq!(
+            service(&store).create("CON"),
+            Err(FavouritesError::InvalidName(FolderNameError::Reserved {
+                name: "CON".to_owned()
+            }))
+        );
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn a_name_already_taken_regardless_of_case_is_refused() {
+        let store = store_with(&["Runes"]);
+        assert_eq!(
+            service(&store).create("RUNES"),
+            Err(FavouritesError::ListExists {
+                name: "Runes".to_owned()
+            })
+        );
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn the_name_of_an_unreadable_list_stays_taken() {
+        let store = FakeFavouritesStore::default().with_unreadable("Runes.json", "Runes", "bad");
+        assert_eq!(
+            captured(|| service(&store).create("runes")).0,
+            Err(FavouritesError::ListExists {
+                name: "Runes".to_owned()
+            })
+        );
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn a_renamed_list_keeps_its_entries() {
+        let store = FakeFavouritesStore::default().with_lists(vec![
+            list("Runes", vec![entry("0000000a", "Ber Rune")]),
+            list("Build", Vec::new()),
+        ]);
+        assert_eq!(service(&store).rename("Runes", " High runes "), Ok(()));
+        assert_eq!(
+            store.lists(),
+            [
+                list("High runes", vec![entry("0000000a", "Ber Rune")]),
+                list("Build", Vec::new()),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_list_can_be_renamed_by_its_case_only() {
+        let store = store_with(&["runes"]);
+        assert_eq!(service(&store).rename("runes", "Runes"), Ok(()));
+        assert_eq!(names(&store), ["Runes"]);
+    }
+
+    #[test]
+    fn a_rename_to_the_same_name_writes_nothing() {
+        let store = store_with(&["Runes"]);
+        assert_eq!(service(&store).rename("Runes", "Runes "), Ok(()));
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn a_rename_to_the_name_of_another_list_is_refused() {
+        let store = store_with(&["Runes", "Build"]).with_unreadable("Old.json", "Old", "bad");
+        for (taken, existing) in [("build", "Build"), ("OLD", "Old")] {
+            assert_eq!(
+                captured(|| service(&store).rename("Runes", taken)).0,
+                Err(FavouritesError::ListExists {
+                    name: existing.to_owned()
+                })
+            );
+        }
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn a_rename_to_an_invalid_name_is_refused() {
+        let store = store_with(&["Runes"]);
+        assert_eq!(
+            service(&store).rename("Runes", ""),
+            Err(FavouritesError::InvalidName(FolderNameError::Empty))
+        );
+    }
+
+    #[test]
+    fn a_list_is_found_regardless_of_case() {
+        let store = store_with(&["Runes", "Build"]);
+        assert_eq!(service(&store).delete("RUNES"), Ok(()));
+        assert_eq!(names(&store), ["Build"]);
+    }
+
+    #[test]
+    fn an_unknown_list_is_not_found() {
+        let store = store_with(&["Runes"]);
+        let not_found = || {
+            Err(FavouritesError::ListNotFound {
+                name: "Build".to_owned(),
+            })
+        };
+        assert_eq!(service(&store).rename("Build", "Gear"), not_found());
+        assert_eq!(service(&store).delete("Build"), not_found());
+        assert_eq!(
+            service(&store).add("Build", entry("0000000a", "Ber Rune")),
+            not_found()
+        );
+        assert_eq!(service(&store).remove("Build", "0000000a"), not_found());
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn an_item_is_added_at_the_end_of_its_list() {
+        let store = FakeFavouritesStore::default().with_lists(vec![
+            list("Build", Vec::new()),
+            list("Runes", vec![entry("0000000a", "Ber Rune")]),
+        ]);
+        assert_eq!(
+            service(&store).add("runes", entry("0000000b", "Jah Rune")),
+            Ok(())
+        );
+        assert_eq!(
+            store.lists(),
+            [
+                list("Build", Vec::new()),
+                list(
+                    "Runes",
+                    vec![entry("0000000a", "Ber Rune"), entry("0000000b", "Jah Rune")]
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn an_item_already_in_the_list_changes_nothing() {
+        let store = FakeFavouritesStore::default()
+            .with_lists(vec![list("Runes", vec![entry("0000000a", "Ber Rune")])]);
+        assert_eq!(
+            service(&store).add("Runes", entry("0000000a", "Ber Rune renamed")),
+            Ok(())
+        );
+        assert_eq!(
+            store.lists(),
+            [list("Runes", vec![entry("0000000a", "Ber Rune")])]
+        );
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn an_item_is_removed_from_its_list() {
+        let store = FakeFavouritesStore::default().with_lists(vec![list(
+            "Runes",
+            vec![
+                entry("0000000a", "Ber Rune"),
+                entry("0000000b", "Jah Rune"),
+                entry("0000000c", "Sur Rune"),
+            ],
+        )]);
+        assert_eq!(service(&store).remove("Runes", "0000000b"), Ok(()));
+        assert_eq!(
+            store.lists(),
+            [list(
+                "Runes",
+                vec![entry("0000000a", "Ber Rune"), entry("0000000c", "Sur Rune")]
+            )]
+        );
+    }
+
+    #[test]
+    fn an_item_not_in_the_list_is_not_found() {
+        let store = FakeFavouritesStore::default()
+            .with_lists(vec![list("Runes", vec![entry("0000000a", "Ber Rune")])]);
+        assert_eq!(
+            service(&store).remove("Runes", "0000000b"),
+            Err(FavouritesError::EntryNotFound)
+        );
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn a_failed_write_is_an_error() {
+        let store = FakeFavouritesStore::default()
+            .with_lists(vec![list("Runes", vec![entry("0000000a", "Ber Rune")])])
+            .unwritable();
+        let unwritable = || Err(FavouritesError::Unwritable("disk full".to_owned()));
+        assert_eq!(service(&store).create("Build"), unwritable());
+        assert_eq!(service(&store).rename("Runes", "Build"), unwritable());
+        assert_eq!(
+            service(&store).add("Runes", entry("0000000b", "Jah Rune")),
+            unwritable()
+        );
+        assert_eq!(service(&store).remove("Runes", "0000000a"), unwritable());
+        assert_eq!(service(&store).delete("Runes"), unwritable());
+    }
+}
