@@ -25,8 +25,11 @@ const charactersError = ref('')
 const opened = ref<CharacterInfo | null>(null)
 /** restauration du personnage ouvert : en cours, son compte rendu ou son refus */
 const restoring = ref(false)
-/** compte rendu d'une restauration réussie, en deux lignes : la place du personnage, puis le sort du remplacé */
-const restored = ref<{ done: string; setAside: string } | null>(null)
+/**
+ * compte rendu d'une restauration réussie, en deux lignes : la place du personnage, puis le sort du remplacé ; le
+ * chemin de sa mise de côté est rendu à part, entre le texte qui le précède et celui qui le suit
+ */
+const restored = ref<{ done: string; setAside: { before: string; path: string; after: string } | null } | null>(null)
 const restoreError = ref('')
 
 /** date d'une copie (`2026-12-16`) en toutes lettres, dans la langue de l'interface */
@@ -98,8 +101,8 @@ function openCharacter(c: CharacterInfo) {
 
 /**
  * restaure le personnage ouvert, après confirmation : la version de la copie remplace celui du même nom, mis de côté
- * dans le dossier `backup` des sauvegardes ; les vues des sauvegardes se rechargent ensuite. Seul le résultat de la
- * dernière restauration confirmée reste affiché.
+ * dans le dossier `set-aside` du dossier de données de l'application ; les vues des sauvegardes se rechargent ensuite.
+ * Seul le résultat de la dernière restauration confirmée reste affiché.
  */
 async function restore(c: CharacterInfo, day: BackupCopy) {
   const ok = await confirmDialog(
@@ -113,9 +116,10 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
   restoring.value = true
   try {
     const r = await api.restoreCharacter(day.day, c.folder, c.name)
+    const [before, after] = t('restore.setAside').split('{path}')
     restored.value = {
       done: t('restore.done', { name: r.name, folder: folderLabel(r.folder) }),
-      setAside: r.setAside ? t('restore.setAside', { path: r.setAside }) : t('restore.notReplaced'),
+      setAside: r.setAside ? { before, path: r.setAside, after } : null,
     }
     changed()
   } catch (e) {
@@ -139,7 +143,11 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
       </div>
       <div v-if="restored" class="outcome restored">
         <p>{{ restored.done }}</p>
-        <p>{{ restored.setAside }}</p>
+        <p v-if="restored.setAside">
+          {{ restored.setAside.before }}<code class="path">{{ restored.setAside.path }}</code
+          >{{ restored.setAside.after }}
+        </p>
+        <p v-else>{{ t('restore.notReplaced') }}</p>
       </div>
       <p v-if="restoreError" class="outcome error-text">{{ restoreError }}</p>
       <div class="sheet">
@@ -291,6 +299,11 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
 }
 .restored p {
   margin: 0;
+}
+/* chemin complet de la mise de côté, long et sans espace : passe à la ligne n'importe où, reste sélectionnable */
+.restored .path {
+  font-size: 11.5px;
+  word-break: break-all;
 }
 /* la fiche prend le reste de la hauteur et défile en elle-même */
 .sheet {

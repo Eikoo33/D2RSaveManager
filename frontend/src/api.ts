@@ -902,7 +902,10 @@ export interface RestoreResult {
   folder: string
   /** un personnage du même nom était à cette place */
   replaced: boolean
-  /** dossier où les fichiers remplacés ont été mis de côté (`backup/20261216/Lydia-143012`), null sans remplacement */
+  /**
+   * chemin complet du dossier où les fichiers remplacés ont été mis de côté, dans le dossier de données de
+   * l'application (`C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`), null sans remplacement
+   */
   setAside: string | null
   /** fichiers restaurés */
   files: string[]
@@ -1011,7 +1014,10 @@ export const api = {
       'GET',
       `/api/backup/copies/${enc(day)}/character?folder=${enc(folder)}&name=${enc(name)}`,
     ),
-  /** restaure un personnage d'une copie à sa place ; celui qu'il remplace est mis de côté dans `backup/` */
+  /**
+   * restaure un personnage d'une copie à sa place ; celui qu'il remplace est mis de côté dans le dossier `set-aside` du
+   * dossier de données de l'application
+   */
   restoreCharacter: (day: string, folder: string, name: string) =>
     request<RestoreResult>('POST', `/api/backup/copies/${enc(day)}/restore`, { folder, name }),
 
