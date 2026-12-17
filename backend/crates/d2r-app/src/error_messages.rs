@@ -191,17 +191,33 @@ impl ToErrorReport for ArchiveError {
             ArchiveError::CharacterNotFound { name } => {
                 not_found(with_name("error.notFound.character", name))
             }
-            ArchiveError::FileExists { file, name } => error(
+            ArchiveError::AlreadyInFolder { name, folder } => error(
                 ErrorCode::FileExists,
-                text_with(
-                    language,
-                    "error.archive.fileExists",
-                    &[("file", file), ("name", name)],
-                ),
+                if folder.is_empty() {
+                    with_name("error.archive.alreadyActive", name)
+                } else {
+                    text_with(
+                        language,
+                        "error.archive.alreadyInFolder",
+                        &[("name", name), ("folder", folder)],
+                    )
+                },
             ),
-            ArchiveError::ActiveHomonym { name } => error(
+            ArchiveError::FileExists { file, name, folder } => error(
                 ErrorCode::FileExists,
-                with_name("error.archive.activeHomonym", name),
+                if folder.is_empty() {
+                    text_with(
+                        language,
+                        "error.archive.fileExistsActive",
+                        &[("file", file), ("name", name)],
+                    )
+                } else {
+                    text_with(
+                        language,
+                        "error.archive.fileExists",
+                        &[("folder", folder), ("file", file), ("name", name)],
+                    )
+                },
             ),
             ArchiveError::MoveInterrupted(failure) => io_error(text_with(
                 language,
@@ -570,9 +586,10 @@ mod tests {
                 golden!("error-move-unknown-target"),
             ),
             (
-                ArchiveError::FileExists {
-                    file: named("Lydia.d2s"),
+                // Lydia of the archive folder, while an active Lydia exists
+                ArchiveError::AlreadyInFolder {
                     name: named("Lydia"),
+                    folder: String::new(),
                 },
                 golden!("error-move-file-exists"),
             ),
@@ -648,16 +665,52 @@ mod tests {
     }
 
     #[test]
-    fn an_active_homonym_refuses_as_an_existing_file() {
-        let error = ArchiveError::ActiveHomonym {
+    fn a_character_already_in_the_target_folder_names_that_folder() {
+        let in_folder = |folder: &str| ArchiveError::AlreadyInFolder {
             name: "Lydia".to_owned(),
+            folder: folder.to_owned(),
         };
         assert_eq!(
-            both(&error),
+            both(&in_folder("Mules")),
             expected(
                 ErrorCode::FileExists,
-                "An active character is already named Lydia.",
-                "Un personnage actif s'appelle déjà Lydia.",
+                "Lydia is already in the folder “Mules”: move cancelled.",
+                "Lydia est déjà dans le dossier « Mules » : déplacement annulé.",
+            )
+        );
+        assert_eq!(
+            both(&in_folder("")),
+            expected(
+                ErrorCode::FileExists,
+                "Lydia is already in the active characters: move cancelled.",
+                "Lydia est déjà dans les personnages actifs : déplacement annulé.",
+            )
+        );
+    }
+
+    #[test]
+    fn another_file_of_the_character_in_the_target_folder_names_the_file_and_the_folder() {
+        let in_folder = |folder: &str| ArchiveError::FileExists {
+            file: "Lydia.key".to_owned(),
+            name: "Lydia".to_owned(),
+            folder: folder.to_owned(),
+        };
+        assert_eq!(
+            both(&in_folder("Mules")),
+            expected(
+                ErrorCode::FileExists,
+                "The folder “Mules” already contains Lydia.key: move of Lydia cancelled.",
+                "Le dossier « Mules » contient déjà Lydia.key : déplacement de Lydia annulé.",
+            )
+        );
+        assert_eq!(
+            both(&in_folder("")),
+            expected(
+                ErrorCode::FileExists,
+                "The active characters folder already contains Lydia.key: move of Lydia \
+                 cancelled.",
+                "Le dossier des personnages actifs contient déjà Lydia.key : déplacement de \
+                 Lydia annulé.",
             )
         );
     }

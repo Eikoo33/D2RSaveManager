@@ -317,9 +317,9 @@ async fn a_refused_move_answers_the_golden_errors() {
                 "error-move-file-exists",
                 moved("Archive", "Lydia"),
                 "",
-                ArchiveError::FileExists {
-                    file: "Lydia.d2s".to_owned(),
+                ArchiveError::AlreadyInFolder {
                     name: "Lydia".to_owned(),
+                    folder: String::new(),
                 },
             ),
             (
