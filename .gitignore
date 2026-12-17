@@ -15,6 +15,9 @@ frontend/*.tsbuildinfo
 installer/build/
 installer/dist/
 
+# Python
+__pycache__/
+
 # Rust
 backend/target/
 backend/mutants.out*/

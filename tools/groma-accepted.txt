@@ -1,0 +1,33 @@
+# Findings of `groma lint` accepted as they are: same shape, different role. Read by tools/groma_lint.py.
+# One line per finding: <file> <function> + <file> <function> | <reason>. A new line requires the user's approval;
+# a function that Groma no longer reports is removed from its line.
+backend/crates/d2r-app/src/archive.rs create_folder + backend/crates/d2r-app/src/archive.rs delete_folder | opposite operations, each with its own refusals
+backend/crates/d2r-app/src/backup/backup_scheduler.rs daily_if_due + backend/crates/d2r-app/src/backup/backup_scheduler.rs game_check_if_due + backend/crates/d2r-app/src/scan/scan_scheduler.rs scan_if_due | three schedules, each with its own lock and trigger
+backend/crates/d2r-app/src/export/rows.rs cell + backend/crates/d2r-app/src/settings.rs daily_time_text | one line, two unrelated texts (export cell, time of the daily copy)
+backend/crates/d2r-app/src/facade.rs next_at + backend/crates/d2r-app/src/facade.rs run_if_due | two questions asked of the same four jobs
+backend/crates/d2r-app/src/favourites/favourites_service.rs add + backend/crates/d2r-app/src/favourites/favourites_service.rs remove | opposite operations, each with its own rule
+backend/crates/d2r-app/src/history/backup_history.rs page + backend/crates/d2r-app/src/history/scan_history.rs page | one line, two histories of different types
+backend/crates/d2r-app/src/item_move/move_service.rs lists_of + backend/crates/d2r-app/src/item_move/move_service.rs tabs_of + backend/crates/d2r-app/src/item_move/move_service.rs item_bytes | three short readings of different structures
+backend/crates/d2r-app/src/item_move/reference_key.rs decimal + backend/crates/d2r-infra/src/xlsx_writer.rs unsigned_integer | four lines in two crates with no link between them
+backend/crates/d2r-app/src/models/items.rs serialize + backend/crates/d2r-infra/src/json_move_buffer_store.rs serialize | one line; the format of the API and that of a file may change apart
+backend/crates/d2r-app/src/scan/item_search.rs not_blank + backend/crates/d2r-app/src/scan/save_files.rs named | one line, a search text and a folder name
+backend/crates/d2r-app/src/scan/scan_scheduler.rs reschedule + backend/crates/d2r-app/src/scan/scan_scheduler.rs reschedule_live | two schedules with their own state and log
+backend/crates/d2r-core/src/affixes.rs magic_affixes + backend/crates/d2r-core/src/affixes.rs names | two row types of the affix tables
+backend/crates/d2r-core/src/skills_and_classes.rs class_skill_ids + backend/crates/d2r-core/src/uniques_and_sets.rs set_members | a list of identifiers and a list of definitions
+backend/crates/d2r-core/src/statistics.rs detail + backend/crates/d2r-core/src/statistics/damage.rs parts | a value and a range of damage
+backend/crates/d2r-http/src/params.rs deserialize_i32 + backend/crates/d2r-http/src/params.rs deserialize_bool | two types, the integer alone can be missing
+backend/crates/d2r-http/src/router.rs without_body + backend/crates/d2r-http/src/router.rs download | two kinds of answers, a JSON body and a file
+backend/crates/d2r-http/src/router.rs scans + backend/crates/d2r-http/src/router.rs backup_runs | two histories; only the scans need a language
+backend/crates/d2r-http/src/router.rs unique + backend/crates/d2r-http/src/router.rs set | two routes with their own query
+backend/crates/d2r-http/src/router/backup_writes.rs run_backup + backend/crates/d2r-http/src/router/restore.rs backup_characters + backend/crates/d2r-http/src/router/restore.rs backup_character | three routes with their own answer
+backend/crates/d2r-http/src/router/item_move.rs execute_move + backend/crates/d2r-http/src/router/item_move.rs preview_move | the preview and the move, which alone checks the hash
+backend/crates/d2r-infra/src/fs_backup_target.rs is_directory + backend/crates/d2r-infra/src/fs_save_store.rs is_directory | one line, two ports with their own adapter
+backend/crates/d2r-save/src/bit_reader.rs read_8bit_string + backend/crates/d2r-save/src/bit_reader.rs read_7bit_string | two encodings with their own limits
+frontend/src/App.vue rescan + frontend/src/components/ScansView.vue scanNow | two buttons; the Scans tab also reloads its page
+frontend/src/components/BackupView.vue choose + frontend/src/components/TransferView.vue choose | two lines in two independent views
+frontend/src/components/CharacterDetail.vue showItem + frontend/src/components/StashDetail.vue applyFocus | two sheets with their own tabs and stacks
+frontend/src/components/EquipmentDoll.vue dragStart + frontend/src/components/ItemGrid.vue dragStart | two lines in two components of different layout
+frontend/src/components/MercenaryAuras.vue choose + frontend/src/components/QuestsPanel.vue choose + frontend/src/components/SkillTreesPanel.vue choose | one line in three panels with their own selection
+frontend/src/components/StatsPanel.vue simple + frontend/src/components/StatsPanel.vue bonus | two row rules: unknown value, zero value
+backend/crates/d2r-http/src/router/buffer.rs add_to_buffer + backend/crates/d2r-http/src/router/favourites.rs create_list + backend/crates/d2r-http/src/router/favourites.rs rename_list + backend/crates/d2r-http/src/router/favourites.rs add_item | four routes with their own body, the item id parsed by the shared item_id
+frontend/src/components/CharacterDetail.vue onKey + frontend/src/components/ItemsView.vue onKey | two lists with their own rows and scrolling
