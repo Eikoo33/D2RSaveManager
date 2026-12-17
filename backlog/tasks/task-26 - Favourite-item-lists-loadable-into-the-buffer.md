@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T12:03:48Z'
+updated_date: '2026-12-17T12:28:27Z'
 labels:
   - backend
   - frontend
@@ -95,9 +95,15 @@ To decide with the user before any development:
 | 4 | B6 | rust-developer | adding an item: the list looked up before the item (unknown list → NOT_FOUND whatever the item); removing an entry: identifier compared regardless of ASCII case | 078fc56 / 8be9da8 | GATES OK, 2398 tests | done |
 | 4 | F7 | frontend-developer | read-only line "★ In: <lists>" at the end of the item card (user decision: the card follows the hover, so no buttons on it); a list read failure shown once (toast); Put in the buffer of the sub-tab disabled when no item is found | 342b40c / c013812 | 1408 tests, 100%, build OK | done |
 | 5 | D1 | orchestrator | documentation: functional-specification, business-rules, api, openapi, data-model, storage, architecture, frontend, ui-design, golden README (testing after V1) | 3319f88 / 2ffaac8, 526cff3 / a9b1021, 481a8d7 | — | done (testing.md after V1) |
-| 5 | D2 | orchestrator | user guide, screenshots (Transfer › Favourites), PDF | — | — | to do |
-| 5 | V1 | runners | final check of the branch | — | — | to do |
-| 6 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
+| 5 | D2 | orchestrator | user guide, screenshots (Transfer › Favourites), PDF | 20b07cc / a3f016b | — | done |
+| 5 | V1 | runners | final check of the branch | b3700a8 | GATES OK 2398; front 1408, 100%, build OK | done |
+| 6 | B7 | rust-developer | stored snapshot refreshed from the first copy at each view (saved only when changed); `lastSeen`, the last known location of the item | — | — | in progress |
+| 6 | F8a | frontend-developer | screenshot defects: archive folder in the search results, quality colour of the names, readable ✎ / 🗑 / ▸▾ and new-list field; location under the name in the panel tiles | — | — | in progress |
+| 6 | F8b | frontend-developer | `FavouriteMark` ★ wherever `BufferMark` is shown (tiles of the layouts, rows); stray comma of the group rows of the Items tab | — | — | in progress |
+| 7 | F9 | frontend-developer | "Not found" entries show their last known location (`lastSeen`) | — | — | to do |
+| 7 | D2b | orchestrator | screenshots retaken after F8 / F9, PDF | — | — | to do |
+| 7 | V2 | runners | final check of the branch after wave 6-7 | — | — | to do |
+| 8 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -133,4 +139,7 @@ To decide with the user before any development:
 | 2026-12-17 | Adding an item looks up the list before checking the item; removing an entry compares the identifier regardless of ASCII case | orchestrator |
 | 2026-12-17 | A failure to read the lists is an error toast only; Put in the buffer is disabled when no item of the list is found, in the sub-tab as in the panel | orchestrator |
 | 2026-12-17 | An unreadable list file keeps its name taken and cannot be renamed nor deleted from the interface (by hand in `favourites/`); a hand-edited list file is read leniently (unknown field ignored) | orchestrator, reported to the user |
+| 2026-12-17 | Screenshot defects fixed before the merge: archive folder in the search results, quality colour of the names, small controls, stray comma of the group rows | user |
+| 2026-12-17 | The favourite is updated from the item found, and we must always know where the item is: snapshot refreshed from the first copy, last known location kept and shown | user |
+| 2026-12-17 | A small ★ on the item image in the layouts when it is in at least one list, done like the buffer mark | user |
 <!-- SECTION:NOTES:END -->
