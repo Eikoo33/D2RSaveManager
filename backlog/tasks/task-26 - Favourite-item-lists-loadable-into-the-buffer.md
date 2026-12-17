@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T12:30:00Z'
+updated_date: '2026-12-17T13:15:30Z'
 labels:
   - backend
   - frontend
@@ -29,21 +29,21 @@ To decide with the user before any development:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Named lists are created, renamed and deleted in Transfer › Favourites; names follow the Windows name rules (backup allowed), unique regardless of case, sorted by name
-- [ ] #2 Each list is its own file favourites/<name>.json of the data folder, and survives a restart of the application
-- [ ] #3 An item is added to a list from + at the end of its row, from the pick bar, or from the search field of the Favourites sub-tab; its card shows the lists it is in (read only); a compact or hidden item cannot be added
-- [ ] #4 ★ is full and gold when the item is in a list, its tooltip names the lists, and a click opens Transfer › Favourites on those lists
-- [ ] #5 An item no longer in the saves stays in its list, greyed with Not found, with its name and image; ✕ removes it
-- [ ] #6 A duplicated identifier shows every copy (×N); Put in the buffer takes the first copy and says so
-- [ ] #7 Put in the buffer adds the found items to the current buffer, skips those already there, reports the others, and leaves the list unchanged
-- [ ] #8 The collapsible Favourites panel under the buffer of Transfer › Move shows a list and puts it in the buffer
+- [x] #1 Named lists are created, renamed and deleted in Transfer › Favourites; names follow the Windows name rules (backup allowed), unique regardless of case, sorted by name
+- [x] #2 Each list is its own file favourites/<name>.json of the data folder, and survives a restart of the application
+- [x] #3 An item is added to a list from + at the end of its row, from the pick bar, or from the search field of the Favourites sub-tab; its card shows the lists it is in (read only); a compact or hidden item cannot be added
+- [x] #4 ★ is full and gold when the item is in a list, its tooltip names the lists, and a click opens Transfer › Favourites on those lists
+- [x] #5 An item no longer in the saves stays in its list, greyed with Not found, with its name and image; ✕ removes it
+- [x] #6 A duplicated identifier shows every copy (×N); Put in the buffer takes the first copy and says so
+- [x] #7 Put in the buffer adds the found items to the current buffer, skips those already there, reports the others, and leaves the list unchanged
+- [x] #8 The collapsible Favourites panel under the buffer of Transfer › Move shows a list and puts it in the buffer
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
 - [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
@@ -97,12 +97,13 @@ To decide with the user before any development:
 | 5 | D1 | orchestrator | documentation: functional-specification, business-rules, api, openapi, data-model, storage, architecture, frontend, ui-design, golden README (testing after V1) | 3319f88 / 2ffaac8, 526cff3 / a9b1021, 481a8d7 | — | done (testing.md after V1) |
 | 5 | D2 | orchestrator | user guide, screenshots (Transfer › Favourites), PDF | 20b07cc / a3f016b | — | done |
 | 5 | V1 | runners | final check of the branch | b3700a8 | GATES OK 2398; front 1408, 100%, build OK | done |
-| 6 | B7 | rust-developer | stored snapshot refreshed from the first copy at each view (saved only when changed); `lastSeen`, the last known location of the item | — | — | in progress |
-| 6 | F8a | frontend-developer | screenshot defects: archive folder in the search results, quality colour of the names, readable ✎ / 🗑 / ▸▾ and new-list field; location under the name in the panel tiles | — | — | in progress |
-| 6 | F8b | frontend-developer | `FavouriteMark` ★ wherever `BufferMark` is shown (tiles of the layouts, rows); stray comma of the group rows of the Items tab | — | — | in progress |
-| 7 | F9 | frontend-developer | "Not found" entries show their last known location (`lastSeen`) | — | — | to do |
-| 7 | D2b | orchestrator | screenshots retaken after F8 / F9, PDF | — | — | to do |
-| 7 | V2 | runners | final check of the branch after wave 6-7 | — | — | to do |
+| 6 | B7 | rust-developer | favourites refreshed after every scan (`RecordedScans::after_each_scan`): stored snapshot updated from the first copy, `lastSeen` (last known location) kept; only the changed lists saved, a failure logged; the view refreshes in memory; golden files and contract with `lastSeen` | 8f4d864 / b7390b4 | GATES OK, 2406 tests, cmp identical | done |
+| 6 | F8a | frontend-developer | screenshot defects: archive folder in the search results (`recordPlace`), quality colour of the names (global `.item-name`), readable ✎ / 🗑 / ▸▾ and new-list field; location under the name in the panel tiles | b1f7aa0 / 54a176a | 1414 tests, 100%, build OK | done |
+| 6 | F8b | frontend-developer | `FavouriteMark` ★ wherever `BufferMark` is shown (tiles of the layouts, rows, ★×N on group rows); no marks on a backup sheet (`readOnly`); SVG chevron of the group rows (stray comma) | 13269a0 / ed3fba0 | 1423 tests, 100%, build OK | done |
+| 6 | D3 | orchestrator | documentation of B7 / F8: ui-design, frontend, architecture, functional-specification (EF-FAV-02/03/04, EF-DEP-05, EF-RST-02) | 31c18a6 / 6b63da1 | — | done |
+| 7 | F9 | frontend-developer | "Not found" entries show their last known location (`lastSeen`, `notFoundText`, `locationLabel`) | f581060 / 2f5e93a | 1437 tests, 100%, build OK | done |
+| 7 | D2b | orchestrator | user guide (★ mark, refresh after each scan, last known place), eight screenshots retaken, PDF; frontend, ui-design and functional-specification for F9 | 7c2fbd1 / e08d6bd | — | done |
+| 7 | V2 | runners | final check of the branch after wave 6-7 | 21935c7 (testing.md) | GATES OK, 2406 passed, 1 ignored, cmp identical; front 81 files, 1437 tests, 100%, build OK | done |
 | 8 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
@@ -143,4 +144,6 @@ To decide with the user before any development:
 | 2026-12-17 | The favourite is updated from the item found, and we must always know where the item is: snapshot refreshed from the first copy, last known location kept and shown | user |
 | 2026-12-17 | A small ★ on the item image in the layouts when it is in at least one list, done like the buffer mark | user |
 | 2026-12-17 | The favourites are refreshed after every scan (not only when the view is built), so the last known location follows the saves in real time; only the lists that changed are saved | user |
+| 2026-12-17 | No buffer nor favourite mark on a backup sheet (read-only layout): the buffer mark leaves the backup tiles | orchestrator, accepted by the user |
+| 2026-12-17 | Equipment places are named like the doll ("Equipment — Head", "Belt"); a shared stash is named by its owner name | orchestrator |
 <!-- SECTION:NOTES:END -->
