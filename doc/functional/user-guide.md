@@ -206,7 +206,7 @@ The facets, on the left, narrow the result and give the number of items for each
 
 ![A search](images/user-guide/item-search.png)
 
-*A search for "harlequin": the four copies of the unique are grouped on one row; under the card of the selected copy, a box names the favourite lists that hold it (Magic find), and lists where each copy is.*
+*A search for "harlequin": the four copies of the unique are grouped on one row; under the card of the selected copy, its owner, location and inventory size, then a box naming the favourite lists that hold it (Magic find and Trade), and the list of where each copy is.*
 
 ### Exporting the inventory
 
@@ -240,7 +240,7 @@ A favourite list is a named list of items: the items you are collecting for a ch
   - from any item row (character and stash sheets, Items tab): **+**, at the end of the row, opens a menu with one box per list, ticked when the item is in it; tick or untick a list, or **New list…** to create one with the item in it;
   - from the selection bar (sheets and Transfer tab): **Add to a list…** adds every picked item to the list chosen, or to a new one; a message says what was added and what was skipped;
   - from the Favourites sub-tab: type in **Add items** (same search syntax as the Items tab), then click a result: the same menu opens under it, to tick or untick each list (or **New list…**). An item can be in as many lists as you like, so a result already in a list is still offered; only compact items (runes, gems…) are greyed. Hover a result to see its card on the right.
-- **★ at the end of a row:** gold when the item is in at least one list (hover it to see which), hollow otherwise. A click opens the Favourites sub-tab showing only the lists of that item, its entries outlined; ✕ next to "Lists of this item" shows every list again. Under the card of an item in a list, a box **★ Favourite lists** names all its lists, one per line.
+- **★ at the end of a row:** gold when the item is in at least one list (hover it to see which), hollow otherwise. A click opens the Favourites sub-tab showing only the lists of that item, its entries outlined; ✕ next to "Lists of this item" shows every list again. A box **★ Favourite lists** names all the lists of an item, one per line: after the "Inventory size" line under its card (Items tab, character and stash sheets), right under its card in the Transfer tab.
 - **Gold ★ on an item:** an item in at least one list also carries a small gold ★ in the bottom right corner of its image, in the layouts of the sheets and of the Transfer tab, and after its name (after the buffer mark) in the rows; the row of a group of copies shows **★×N**, the number of copies in a list. Hover it to see the lists.
 - **Put in the buffer:** in the Favourites sub-tab, or in the **Favourites** panel of the Move sub-tab (under the buffer, collapsed by default: ▸ opens it; each item shows under its name where its first copy is), puts every item of the list that is found into the move buffer, after what it already holds; a message names the items put in, those already there, and those not found. Then drag them from the buffer onto a grid as usual. The list itself does not change, and nothing is written to the saves, so it works while the game is running.
 - **Always up to date:** after each scan (at start-up, at the scan interval, continuously while the game runs, or ⟳), the lists take again the name, quality and image of their items, and where each one is, so a list always knows where its items are, even when you move them in the game.
