@@ -162,9 +162,10 @@ function selectByKey(r: ItemRecord, e: KeyboardEvent) {
   void nextTick(() => listEl.value!.querySelector('.row.sel')!.scrollIntoView({ block: 'nearest' }))
 }
 
+/** flèches du clavier sur les résultats ; les listes déroulantes de l'onglet gardent les leurs */
 function onKey(e: KeyboardEvent) {
   const list = navigable.value
-  if (!list.length) return
+  if (!list.length || (e.target as HTMLElement).tagName === 'SELECT') return
   const i = selected.value ? list.findIndex((r) => r.id === selected.value!.id) : -1
   if (e.key === 'ArrowDown') selectByKey(list[Math.min(list.length - 1, i + 1)], e)
   else if (e.key === 'ArrowUp') selectByKey(list[Math.max(0, i - 1)], e)

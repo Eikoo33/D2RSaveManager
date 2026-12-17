@@ -665,6 +665,28 @@ describe('recherche', () => {
       await key(w, 'ArrowUp')
       expect(selected(w)).toBe('a')
     })
+
+    it('laisse les flèches aux listes déroulantes (châsses, propriétaire, tri)', async () => {
+      items.mockResolvedValue(page([[rec('a')], [rec('b')]]))
+      const w = await view()
+      const selects = w.findAll('select')
+      expect(selects).toHaveLength(3)
+      for (const s of selects) {
+        for (const k of ['ArrowDown', 'ArrowUp']) {
+          const ev = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })
+          s.element.dispatchEvent(ev)
+          await flushPromises()
+          expect(ev.defaultPrevented).toBe(false)
+          expect(w.find('item-tooltip-stub').exists()).toBe(false)
+        }
+      }
+      // depuis le champ de recherche, les flèches parcourent toujours les résultats
+      const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+      w.get('input[type="search"]').element.dispatchEvent(ev)
+      await flushPromises()
+      expect(ev.defaultPrevented).toBe(true)
+      expect(selected(w)).toBe('a')
+    })
   })
 
   describe('pages suivantes', () => {

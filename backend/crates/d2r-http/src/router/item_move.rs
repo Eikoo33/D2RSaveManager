@@ -97,7 +97,7 @@ pub(super) fn preview_move(
 ) -> Result<MoveAnswer, Failure> {
     let request: MoveBody = json_body(body)?;
     let settings = state.app.settings();
-    let item = item_id(&request, &settings)?;
+    let item = item_id(request.item_id.as_deref(), &settings)?;
     let destination = destination(request.destination.as_ref(), &settings)?;
     answer(
         state.app.preview_move(&item, &destination),
@@ -114,7 +114,7 @@ pub(super) fn execute_move(
 ) -> Result<MoveAnswer, Failure> {
     let request: MoveBody = json_body(body)?;
     let settings = state.app.settings();
-    let item = item_id(&request, &settings)?;
+    let item = item_id(request.item_id.as_deref(), &settings)?;
     let hash = required(request.content_hash.as_deref(), "contentHash")?;
     let hash = parse_content_hash(hash).map_err(|error| app_error(&error, &settings))?;
     let destination = destination(request.destination.as_ref(), &settings)?;
@@ -201,10 +201,11 @@ fn required<T>(value: Option<T>, path: &str) -> Result<T, Failure> {
     value.ok_or_else(|| Failure::Missing(path.to_owned()))
 }
 
-/// The item of `request`.
-fn item_id(request: &MoveBody, settings: &Settings) -> Result<ItemKey, Failure> {
-    let id = required(request.item_id.as_deref(), "itemId")?;
-    parse_item_id(id, settings)
+/// The item named by `id`, the `itemId` field of a body: refused as missing without one, then
+/// as invalid if it names no item. Shared by the routes of the move, the buffer and the
+/// favourite lists.
+pub(super) fn item_id(id: Option<&str>, settings: &Settings) -> Result<ItemKey, Failure> {
+    parse_item_id(required(id, "itemId")?, settings)
 }
 
 /// The item named `id`, refused if `id` names none.
