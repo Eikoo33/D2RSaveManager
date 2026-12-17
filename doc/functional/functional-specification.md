@@ -206,7 +206,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **RG-REG-01** Priority: `settings.json` > environment variables > defaults. For the saves folder: `D2R_SAVES_DIR` > `settings.json` > automatic detection.
 - **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included, control characters kept); the setting keeps the text as typed. (Until 2026-12-10, a Windows path typed under WSL designated `/mnt/<drive>/…`; removed with the Windows-only backend.)
 - **EF-ETAT-01** Header: "Game running" indicator, ⟳ button (date of the last and next scan on hover). A banner is shown if the backend is unreachable or the saves folder is not found.
-- **EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is in English only; the French tooltip says so ("Guide utilisateur (PDF, en anglais)").
+- **EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is always in English, whatever the languages of the interface (user decision, 2026-12-17); the French tooltip says so ("Guide utilisateur (PDF, en anglais)").
 - **EF-ETAT-03** About (user decision, 2026-12-13): the ⓘ button of the header, next to ⚙, opens an "About" window: the name of the application, its version (that of the status), its licence (Apache-2.0), links to the GitHub repository, to its releases and to its issues to report a problem or ask a question (user request, 2026-12-14; opened in a new tab), and a sentence saying that the third-party components and their licences are listed in the repository. It closes with its "Close" button, Escape or a click outside.
 - **EF-ETAT-04** New version (user decisions, 2026-12-15): when the page loads, the browser asks GitHub for the latest published release of the application (`releases/latest`, never a prerelease); when it is strictly greater than the version of the status, a turquoise banner under the header says "Version {version} is available." with a "Download" link to its release page. A ✕ closes it for that version (remembered in the browser), it comes back for the next one. Without internet access or on a GitHub error, nothing is shown. A beta version (`0.9.0-beta`) never checks.
 
@@ -216,6 +216,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   - the **interface language** (English by default, user decision of 2026-12-17): texts, locations, tabs, classes, errors;
   - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet and searched text.
 - **RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access: the items are described again, and that scan counts every save as rewritten in the history (likewise after a new version of the application or without a history file).
+- **RG-LANG-02** The application will never be offered in an East Asian language (Chinese, Japanese, Korean; user decision, 2026-12-17): the search, by start of word and regardless of accents, is designed for languages written with spaces.
 
 ### 4.12 History of the scans
 

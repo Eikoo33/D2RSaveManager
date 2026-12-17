@@ -32,7 +32,7 @@ Consequence: a new **interface** language needs both the application's own texts
 | Front/back interface | the closed value `Language` (`[en, fr]`) and the two `SettingsUpdate` enums; golden files of the new language if the user wants them | `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` (identical), `backend/testdata/golden/` |
 | Front end | `locales/<code>.ts`, `LANGUAGES`; tests | `src/locales/`, `src/i18n.ts`, `src/i18n.test.ts`, `src/components/SettingsDialog.test.ts` |
 | Installer | one line of `FillLangs` (lists and `/LANGUAGE=`, `/ITEMLANGUAGE=` values); optionally the wizard's own language | `installer/windows/D2RSaveManager.iss` |
-| User guide | settings and variables, search examples; the PDF stays in English | `doc/functional/user-guide.md`, `frontend/public/user-guide.pdf` |
+| User guide | settings and variables, search examples; the guide and its PDF are always in English (user decision, 2026-12-17: `EF-ETAT-02`) | `doc/functional/user-guide.md`, `frontend/public/user-guide.pdf` |
 
 ## What happens today with an unknown language code
 
@@ -189,11 +189,7 @@ The front end reads no game text: the class comes with its identifier and its na
 
 ### F3. Search text
 
-Nothing is language-specific in the search: the backend normalises (`d2r_core::search::normalize`, `backend/crates/d2r-core/src/search.rs`: NFD, every combining mark removed, Unicode lower case, `’` → `'`, no-break space → space) and matches each term against the **start of a word** (`matches`); the front-end filters do the same (`frontend/src/searchText.ts`). This suits Latin, Greek and Cyrillic scripts. Pitfalls to report to the user before adding such a language:
-
-- Japanese: removing marks also removes the voicing marks (`が` → `か`), so a search finds more than asked;
-- Chinese and Japanese write no spaces between words: a term only matches at the start of a run of letters, so searching a word in the middle of a name finds nothing;
-- Korean: NFD splits the syllables into jamo, harmless as both sides are normalised alike.
+Nothing is language-specific in the search: the backend normalises (`d2r_core::search::normalize`, `backend/crates/d2r-core/src/search.rs`: NFD, every combining mark removed, Unicode lower case, `’` → `'`, no-break space → space) and matches each term against the **start of a word** (`matches`); the front-end filters do the same (`frontend/src/searchText.ts`). This suits Latin, Greek and Cyrillic scripts. The application will never be offered in an East Asian language (user decision, 2026-12-17: `RG-LANG-02`), whose writing this search would not fit: nothing to plan for them.
 
 ### I1. Installer (`installer/windows/D2RSaveManager.iss`)
 
@@ -237,7 +233,6 @@ Nothing is language-specific in the search: the backend normalises (`d2r_core::s
 - **Contract**: the server accepts the new code as soon as it is in `Language::ALL`; the enums of `openapi.yaml` are written by hand and must list it too, or the golden exchanges in that language fail the contract test.
 - **Same game version**: rebuilding the string tables from a newer source than the embedded tables changes English and French texts too; keep the two operations apart.
 - **Plurals**: `t()` has a singular key (`…One`) and a plural one; languages with more forms need a change of `t()` (and of the backend texts, which have no plural rule either).
-- **Scripts without spaces or with meaningful marks** (CJK): the accent-insensitive, word-start search does not fit them as is.
 - **`settings.json` format**: one key per line, non-ASCII escaped, `\r\n`; the installer rewrites the `language` and `itemLanguage` lines itself.
 - **Windows only, no `unsafe`**: no change of platform code is needed for a language; keep the log messages in English.
 
