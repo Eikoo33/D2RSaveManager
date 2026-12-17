@@ -2,11 +2,13 @@
 import { computed } from 'vue'
 import type { DescribedItem } from '../api'
 import { qualityClass } from '../store'
+import type { ImageHints } from '../itemIcons'
 import { itemTypeIcon } from '../itemTypeIcons'
 
 /**
  * Icône du type d'objet (image réelle ou pictogramme de catégorie), teintée selon la qualité.
- * Avec un objet décrit (`item`), ou avec son code, sa catégorie et sa qualité (objets d'un set, par exemple).
+ * Avec un objet décrit (`item`), ou avec son code, sa catégorie et sa qualité (objets d'un set, par exemple), et ses
+ * indices d'image (`hints` : variante, unique, pièce de set ; instantané d'un favori).
  */
 const props = defineProps<{
   item?: DescribedItem
@@ -14,6 +16,7 @@ const props = defineProps<{
   category?: string
   categoryLabel?: string
   quality?: string
+  hints?: ImageHints
   /** variante compacte, pour les listes étroites */
   small?: boolean
 }>()
@@ -22,7 +25,7 @@ const code = computed(() => props.item?.code ?? props.code ?? '')
 const category = computed(() => props.item?.category ?? props.category ?? 'misc')
 const label = computed(() => props.item?.categoryLabel ?? props.categoryLabel ?? '')
 const tint = computed(() => qualityClass(props.item?.quality ?? props.quality ?? 'normal', props.item?.runeword ?? false))
-const icon = computed(() => itemTypeIcon(code.value, category.value, props.item))
+const icon = computed(() => itemTypeIcon(code.value, category.value, props.item ?? props.hints))
 
 /** hauteur d'une case de l'inventaire dans l'icône : l'image d'un objet haut (épée, armure…) garde ses proportions */
 const CELL_PX = 16

@@ -25,6 +25,17 @@ impl ToErrorReport for FavouritesError {
             FavouritesError::EntryNotFound => {
                 not_found(owned(language, "error.favourites.entryNotFound"))
             }
+            FavouritesError::ItemNotFound => {
+                not_found(owned(language, "error.itemMove.itemNotFound"))
+            }
+            FavouritesError::CompactItem => error(
+                ErrorCode::CompactItemNotFavourite,
+                owned(language, "error.favourites.compactItem"),
+            ),
+            FavouritesError::HiddenItem => error(
+                ErrorCode::HiddenItemNotFavourite,
+                owned(language, "error.favourites.hiddenItem"),
+            ),
             FavouritesError::Unreadable(_) => {
                 io_error(owned(language, "error.favourites.unreadable"))
             }
@@ -98,6 +109,38 @@ mod tests {
                 ErrorCode::NotFound,
                 "This item is not in the list.",
                 "Cet objet n'est pas dans la liste.",
+            )
+        );
+    }
+
+    #[test]
+    fn an_item_that_cannot_be_a_favourite_is_refused_with_its_own_code() {
+        assert_eq!(
+            both(&FavouritesError::ItemNotFound),
+            expected(
+                ErrorCode::NotFound,
+                "Item not found in the save.",
+                "Objet introuvable dans la sauvegarde.",
+            )
+        );
+        assert_eq!(
+            both(&FavouritesError::CompactItem),
+            expected(
+                ErrorCode::CompactItemNotFavourite,
+                "This item cannot be a favourite: it has no identifier of its own in the game \
+                 (runes, gems and other compact items).",
+                "Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le \
+                 jeu (runes, gemmes et autres objets compacts).",
+            )
+        );
+        assert_eq!(
+            both(&FavouritesError::HiddenItem),
+            expected(
+                ErrorCode::HiddenItemNotFavourite,
+                "This item cannot be a favourite while the miscellaneous items are hidden from \
+                 the lists (see the settings).",
+                "Cet objet ne peut pas être un favori tant que les objets divers sont masqués \
+                 des listes (voir les réglages).",
             )
         );
     }

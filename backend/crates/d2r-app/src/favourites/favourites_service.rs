@@ -32,6 +32,15 @@ pub enum FavouritesError {
     /// The list does not hold this item.
     #[error("the item is not in the list")]
     EntryNotFound,
+    /// The item to add is in none of the saves scanned.
+    #[error("no such item in the saves")]
+    ItemNotFound,
+    /// The item to add is compact (without game identifier): a list could not find it again.
+    #[error("a compact item cannot be a favourite")]
+    CompactItem,
+    /// The item to add is hidden by the settings (a miscellaneous item while they hide them).
+    #[error("a hidden item cannot be a favourite")]
+    HiddenItem,
     /// The lists cannot be listed, for the reason given.
     #[error("the favourite lists cannot be read: {0}")]
     Unreadable(String),
