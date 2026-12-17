@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T13:16:55Z'
+updated_date: '2026-12-17T13:58:11Z'
 labels:
   - backend
   - frontend
@@ -104,7 +104,15 @@ To decide with the user before any development:
 | 7 | F9 | frontend-developer | "Not found" entries show their last known location (`lastSeen`, `notFoundText`, `locationLabel`) | f581060 / 2f5e93a | 1437 tests, 100%, build OK | done |
 | 7 | D2b | orchestrator | user guide (★ mark, refresh after each scan, last known place), eight screenshots retaken, PDF; frontend, ui-design and functional-specification for F9 | 7c2fbd1 / e08d6bd | — | done |
 | 7 | V2 | runners | final check of the branch after wave 6-7 | 21935c7 (testing.md) | GATES OK, 2406 passed, 1 ignored, cmp identical; front 81 files, 1437 tests, 100%, build OK | done |
-| 8 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
+| 8 | G1 | orchestrator | groma scan, lint and curation of the 19 favourites components (3 components, relationships, 2 flows) | 3dd6338, a1a2f5c | — | done |
+| 8 | R1 | rust-developer | `ApiError::logging_failure`: one refusal helper for the buffer, favourites and item move routers (duplicate found by groma lint) | 796b04a / e65f6eb | GATES OK, 2408 tests, golden unchanged | done |
+| 8 | F10 | frontend-developer | a click on a search result of the Favourites sub-tab opens the list menu (no +, only compact items disabled), hover shows the card; "★ Favourite lists" box under every item card (line removed from the card) | f4bf43a / 01f7952 | 1447 tests, 100%, build OK | done |
+| 8 | D2c | orchestrator | item-search.png retaken with the lists box, PDF | e26a615 / 825adbf | — | done |
+| 8 | B8 | rust-developer | an item in several lists is found in each of them (the view consumed the copies of the first list) | 90d70e3 / f11c559 | GATES OK, 2410 tests, golden unchanged | done |
+| 8 | F11 | frontend-developer | Transfer tab centred like Backups: sub-tab bar and Favourites at 1180 px, Move at 1600 px (`.centred-page`) | 12d5525 / b6738f8 | 1449 tests, 100%, build OK | done |
+| 8 | D2d | orchestrator | Transfer screenshots (favourites.png, transfer.png) after F10, B8, F11; PDF | — | — | in progress |
+| 8 | V3 | runners | final check of the branch | — | — | to do |
+| 9 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -146,4 +154,9 @@ To decide with the user before any development:
 | 2026-12-17 | The favourites are refreshed after every scan (not only when the view is built), so the last known location follows the saves in real time; only the lists that changed are saved | user |
 | 2026-12-17 | No buffer nor favourite mark on a backup sheet (read-only layout): the buffer mark leaves the backup tiles | orchestrator, accepted by the user |
 | 2026-12-17 | Equipment places are named like the doll ("Equipment — Head", "Belt"); a shared stash is named by its owner name | orchestrator |
+| 2026-12-17 | The duplicated refusal helper of the routers (groma lint) is fixed before the merge (R1) | user |
+| 2026-12-17 | A click on a search result of the Favourites sub-tab opens the menu of the lists to tick; no + button; a result already in a list is not greyed (a favourite is only a reference, the same one may be in several lists); hover shows its card on the right | user |
+| 2026-12-17 | The lists of an item leave the card: a separate box under it lists every list the item is in | user |
+| 2026-12-17 | The lists box: card frame, more compact; its title in the interface language; the search results scroll with the page | developer, reported to the user |
+| 2026-12-17 | The Transfer tab gets the ergonomics of Backups: centred, Favourites and the bar at 1180 px, Move wider (1600 px) to keep its two layouts side by side | user (widths), developer (1600 px) |
 <!-- SECTION:NOTES:END -->
