@@ -25,6 +25,16 @@
               "setItemId": null,
               "invWidth": 1,
               "invHeight": 1,
+              "lastSeen": {
+                "ownerType": "character",
+                "ownerId": "/Eikar",
+                "ownerName": "Eikar",
+                "folder": "",
+                "archived": false,
+                "location": "inventory",
+                "x": 2,
+                "y": 0
+              },
               "copies": [
                 {
                   "id": "f4a3bc82",

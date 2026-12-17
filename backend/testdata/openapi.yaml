@@ -2529,10 +2529,10 @@ components:
         name: { $ref: '#/components/schemas/FavouriteListName' }
         entries: { type: array, items: { $ref: '#/components/schemas/FavouriteItem' }, description: 'in the order they were added' }
     FavouriteItem:
-      description: an entry of a list, the item as the list keeps it (taken when it was added, in the language of the items of that moment) and its copies in the last scan
+      description: an entry of a list, the item as the list keeps it (taken from its first copy by each scan that finds it, or when it was added, in the language of the items of that moment), where it was last seen, and its copies in the last scan
       type: object
       additionalProperties: false
-      required: [id, name, baseName, quality, code, category, graphic, uniqueId, setItemId, invWidth, invHeight, copies]
+      required: [id, name, baseName, quality, code, category, graphic, uniqueId, setItemId, invWidth, invHeight, lastSeen, copies]
       properties:
         id: { type: string, pattern: '^[0-9a-f]{8}$', description: 'game identifier of the item, 8 lower-case hexadecimal digits' }
         name: { type: string }
@@ -2545,7 +2545,26 @@ components:
         setItemId: { type: [integer, 'null'], format: int32, minimum: 0 }
         invWidth: { type: integer, format: int32, minimum: 1 }
         invHeight: { type: integer, format: int32, minimum: 1 }
+        lastSeen:
+          description: 'where its first copy lay the last time a scan found it, kept while it is not found; null when no scan found it since this field exists'
+          oneOf:
+            - $ref: '#/components/schemas/FavouriteLastSeen'
+            - type: 'null'
         copies: { type: array, items: { $ref: '#/components/schemas/ItemRecord' }, description: 'the listed items of the last scan holding its game identifier, in the order of the scan: none = not found, several = duplicated identifier (hidden items are not listed)' }
+    FavouriteLastSeen:
+      description: where an item of a favourite list lay the last time a scan found it, as the fields of ItemRecord of the same names (without the labels of the interface language, but ownerName)
+      type: object
+      additionalProperties: false
+      required: [ownerType, ownerId, ownerName, folder, archived, location, x, y]
+      properties:
+        ownerType: { $ref: '#/components/schemas/OwnerType' }
+        ownerId: { $ref: '#/components/schemas/OwnerId' }
+        ownerName: { type: string, description: 'name of the character; for a shared stash, its label in the interface language of that scan' }
+        folder: { type: string, description: '"" = active' }
+        archived: { type: boolean }
+        location: { $ref: '#/components/schemas/ItemLocation' }
+        x: { type: integer, format: int32, minimum: 0, description: 'column; equipped item: slot number (1–12)' }
+        y: { type: integer, format: int32, minimum: 0, description: 'row; equipped item: 0' }
     FavouritesBufferResult:
       type: object
       additionalProperties: false

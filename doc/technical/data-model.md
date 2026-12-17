@@ -370,13 +370,22 @@ FavouriteItem   { id, name, baseName, quality, code, category, graphic, uniqueId
                                                   // the stored entry (StoredFavourite), its fields at the level of the entry:
                                                   // id = game identifier of the item, 8 lower-case hexadecimal digits (the key
                                                   // of the entry, never an ItemRecord.id with an owner); the other fields are a
-                                                  // snapshot of the DescribedItem taken when it was added, in the item language
-                                                  // of that moment (name, baseName, quality and category keys, base code, image
-                                                  // variant, unique / set item id, inventory size), so that an item no longer in
-                                                  // the saves is still shown by its name and its image
+                                                  // snapshot of the DescribedItem, taken when it was added and again from its
+                                                  // first copy by each scan that finds it, in the item language of that moment
+                                                  // (name, baseName, quality and category keys, base code, image variant,
+                                                  // unique / set item id, inventory size), so that an item no longer in the
+                                                  // saves is still shown by its name and its image
+                  lastSeen: FavouriteLastSeen | null,  // where its first copy lay the last time a scan found it (kept while
+                                                  // not found); null when no scan found it since the field exists
                   copies: ItemRecord[] }          // the listed items of the last scan that hold its game identifier, in the order
                                                   // of the scan: [] = not found (hidden items are not listed), several = duplicated
                                                   // identifier
+FavouriteLastSeen { ownerType, ownerId, ownerName, folder, archived, location, x, y }
+                                                  // (LastSeen in the Rust code) the fields of ItemRecord of the same names and
+                                                  // types, without the labels of the interface language (no locationLabel,
+                                                  // ownerClass): the front end labels location / x / y itself; ownerName is the
+                                                  // name of a character, or the label of a shared stash in the interface
+                                                  // language of the scan that saw it last
 FavouritesBufferResult { favourites: FavouritesView,  // every list, unchanged by POST /api/favourites/{name}/buffer
                   buffer: BufferView,             // the buffer once the items were added (labels in the interface language)
                   added: string[],                // names of the entries (FavouriteItem.name) whose item was added

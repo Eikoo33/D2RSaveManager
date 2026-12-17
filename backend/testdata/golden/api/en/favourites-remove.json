@@ -25,6 +25,16 @@
               "setItemId": null,
               "invWidth": 2,
               "invHeight": 2,
+              "lastSeen": {
+                "ownerType": "character",
+                "ownerId": "/Lydia",
+                "ownerName": "Lydia",
+                "folder": "",
+                "archived": false,
+                "location": "stash",
+                "x": 0,
+                "y": 4
+              },
               "copies": [
                 {
                   "id": "/Lydia#9eb45d0e",

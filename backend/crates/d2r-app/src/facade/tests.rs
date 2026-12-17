@@ -21,6 +21,7 @@ use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTarget, BackupTrigger, CopyReport};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
+use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
 use crate::favourites::favourites_service::FavouritesError;
 use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands, Job, Jobs,
@@ -32,7 +33,7 @@ use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
 use crate::models::buffer::BufferView;
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
-use crate::models::items::ContentHash;
+use crate::models::items::{ContentHash, OwnerKind};
 use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::save_store::SaveStore;
 use crate::saves_write_lock::SavesWriteLock;
@@ -1035,6 +1036,65 @@ fn an_item_of_the_last_scan_is_added_to_a_list_and_removed_from_it() {
         facade.remove_favourite("Gloves", &venom_grip().to_string()),
         Err(FavouritesError::EntryNotFound)
     );
+}
+
+#[test]
+fn each_scan_refreshes_the_favourite_lists_from_the_first_copy_of_their_items() {
+    let mut fixture = with_lydia("fr");
+    let stale = StoredFavourite {
+        id: venom_grip().to_string(),
+        name: "Old name".to_owned(),
+        base_name: "Old base".to_owned(),
+        quality: "magic".to_owned(),
+        code: "xxx".to_owned(),
+        category: "misc".to_owned(),
+        graphic: None,
+        unique_id: None,
+        set_item_id: None,
+        inv_width: 1,
+        inv_height: 1,
+        last_seen: None,
+    };
+    fixture.favourites = FakeFavouritesStore::default().with_lists(vec![FavouriteList {
+        name: "Gloves".to_owned(),
+        entries: vec![stale],
+    }]);
+    let facade = fixture.facade();
+
+    // the scan at start
+    let scanned = facade
+        .snapshot(&scan_settings(&facade))
+        .items
+        .iter()
+        .find(|indexed| indexed.record.id == venom_grip().to_string())
+        .expect("Venom Grip scanned")
+        .record
+        .clone();
+
+    let kept = fixture.favourites.lists()[0].entries[0].clone();
+    assert_eq!(fixture.favourites.writes(), 1);
+    assert_eq!(kept.name, "Étreinte venimeuse");
+    assert_eq!(kept.code, scanned.item.code);
+    assert_eq!(
+        kept.last_seen,
+        Some(LastSeen {
+            owner_type: OwnerKind::Character,
+            owner_id: "/Lydia".to_owned(),
+            owner_name: "Lydia".to_owned(),
+            folder: String::new(),
+            archived: false,
+            location: scanned.location.key(),
+            x: scanned.x,
+            y: scanned.y,
+        })
+    );
+    assert_eq!(
+        facade.favourites().expect("view").lists[0].entries[0].entry,
+        kept
+    );
+    // a scan that changes nothing writes nothing
+    facade.rescan_now();
+    assert_eq!(fixture.favourites.writes(), 1);
 }
 
 #[test]

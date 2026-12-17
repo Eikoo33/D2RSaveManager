@@ -5,7 +5,7 @@
 //! its inbound adapters (routes, timers, icon).
 
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
@@ -23,7 +23,7 @@ use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
 use crate::export::table::{ExportWriteError, TableWriter};
-use crate::favourites::favourite_items::{entry, put_in_buffer, view};
+use crate::favourites::favourite_items::{entry, put_in_buffer, refreshed, view};
 use crate::favourites::favourites_service::{FavouritesError, FavouritesService};
 use crate::favourites::favourites_store::FavouritesStore;
 use crate::history::backup_history::BackupRecord;
@@ -175,7 +175,9 @@ pub struct AppFacade<P: Ports> {
     clock: P::Clock,
     saves: P::Saves,
     move_buffer: P::MoveBuffer,
-    favourite_lists: P::Favourites,
+    favourite_lists: Arc<P::Favourites>,
+    /// The lock of the changes of the favourite lists, shared with the refresh after a scan.
+    favourites_writing: Arc<Mutex<()>>,
     /// The lock of the writes of the saves, shared by every service that writes them.
     writes: SavesWriteLock,
 }
@@ -206,8 +208,23 @@ impl<P: Ports> AppFacade<P> {
             clock.clone(),
             ItemDescriber::game(),
         ));
+        let favourite_lists = Arc::new(favourites);
+        let favourites_writing = Arc::new(Mutex::new(()));
         let backups = BackupSnapshots::new(saves.clone(), clock.clone(), ItemDescriber::game());
-        let scans = Arc::new(RecordedScans::new(library.clone(), histories.clone()));
+        // after each scan, the favourite lists take their items as found: "where is it now"
+        let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
+        let scans = Arc::new(
+            RecordedScans::new(library.clone(), histories.clone()).after_each_scan(
+                move |snapshot| {
+                    let (store, writing) = &refreshed_lists;
+                    FavouritesService {
+                        store: &**store,
+                        writing,
+                    }
+                    .refresh(&|lists| refreshed(lists, snapshot));
+                },
+            ),
+        );
         let game = Arc::new(GameProcess::new(game, clock.clone()));
         let scan_schedule = ScanScheduler::new(
             LibraryScans {
@@ -273,7 +290,8 @@ impl<P: Ports> AppFacade<P> {
             clock,
             saves,
             move_buffer,
-            favourite_lists: favourites,
+            favourite_lists,
+            favourites_writing,
             writes,
         }
     }
@@ -307,7 +325,8 @@ impl<P: Ports> AppFacade<P> {
     /// The use cases of the favourite lists, over their files.
     fn favourite_lists(&self) -> FavouritesService<'_> {
         FavouritesService {
-            store: &self.favourite_lists,
+            store: &*self.favourite_lists,
+            writing: &self.favourites_writing,
         }
     }
 

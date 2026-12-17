@@ -9,7 +9,7 @@ use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 /// The favourite lists, as their inbound adapters command them.
 pub trait FavouritesCommands {
     /// Every list that can be read, sorted by name regardless of case, each entry with its
-    /// copies in the last scan.
+    /// copies in the last scan and taken from the first of them (as each scan writes it).
     fn favourites(&self) -> Result<FavouritesView, FavouritesError>;
 
     /// Creates the empty list `name`, then answers every list.
