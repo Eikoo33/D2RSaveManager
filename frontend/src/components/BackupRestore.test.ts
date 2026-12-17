@@ -203,6 +203,79 @@ describe('personnages d’une copie', () => {
   })
 })
 
+describe('réponses tardives d’une copie quittée', () => {
+  /** une lecture des personnages dont la réponse (ou le refus) arrive à la main */
+  function pending() {
+    let resolve!: (c: CharacterInfo[]) => void
+    let reject!: (e: Error) => void
+    const promise = new Promise<CharacterInfo[]>((res, rej) => {
+      resolve = res
+      reject = rej
+    })
+    return { promise, resolve, reject }
+  }
+
+  /** ouvre la copie `first`, revient à la liste et ouvre la copie `second` : deux lectures en attente */
+  async function reopened(first: number, second: number) {
+    const a = pending()
+    const b = pending()
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const read = vi.spyOn(api, 'backupCharacters').mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise)
+    const w = await view()
+    await w.findAll('.copy')[first].trigger('click')
+    await w.find('button.back').trigger('click')
+    await w.findAll('.copy')[second].trigger('click')
+    return { w, read, a, b }
+  }
+
+  it('la première réponse, arrivée après la seconde, ne remplace pas les personnages affichés', async () => {
+    vi.spyOn(api, 'restoreCharacter').mockResolvedValue({
+      name: 'Rune',
+      folder: 'Mules',
+      replaced: false,
+      setAside: null,
+      files: [],
+    })
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const { w, a, b } = await reopened(0, 1)
+    b.resolve([MULE])
+    await flushPromises()
+    a.resolve([AZULA, LYDIA])
+    await flushPromises()
+    expect(w.find('h2').text()).toBe('Backup of Tuesday, December 1, 2026')
+    expect(sections(w)).toEqual([['Mules (1)', ['Rune']]])
+    // la restauration prend la version affichée : celle de la copie du 1er décembre
+    const restore = vi.mocked(api.restoreCharacter)
+    await w.findAll('.card')[0].trigger('click')
+    await w.find('.backup-banner button.restore').trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(restore).toHaveBeenCalledWith('20261201', 'Mules', 'Rune')
+  })
+
+  it('le refus tardif de la première lecture n’affiche pas d’erreur sur la copie affichée', async () => {
+    const { w, a, b } = await reopened(0, 1)
+    b.resolve([MULE])
+    await flushPromises()
+    a.reject(new ApiError(404, 'NOT_FOUND', 'Backup not found: 20261216'))
+    await flushPromises()
+    expect(w.find('.error-text').exists()).toBe(false)
+    expect(sections(w)).toEqual([['Mules (1)', ['Rune']]])
+  })
+
+  it('la même copie rouverte : « Loading… » reste tant que la seconde lecture n’a pas répondu', async () => {
+    const { w, read, a, b } = await reopened(0, 0)
+    expect(read).toHaveBeenNthCalledWith(2, '20261216')
+    a.resolve([AZULA, LYDIA])
+    await flushPromises()
+    expect(w.findAll('.empty').map((e) => e.text())).toEqual(['Loading…'])
+    expect(w.find('.section').exists()).toBe(false)
+    b.resolve([MULE])
+    await flushPromises()
+    expect(sections(w)).toEqual([['Mules (1)', ['Rune']]])
+  })
+})
+
 describe('fiche d’un personnage de la copie', () => {
   async function sheetOpen() {
     const opened = await backupOpen()

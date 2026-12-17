@@ -67,18 +67,27 @@ onActivated(() => {
   if (mounted) void loadCopies()
 })
 
+/**
+ * numéro de la dernière lecture des personnages : la réponse d'une lecture dépassée (copie quittée, ou rouverte) est
+ * ignorée, pour que la liste affichée soit toujours celle de la copie ouverte
+ */
+let charactersRequest = 0
+
 async function openCopy(c: BackupCopy) {
+  const request = ++charactersRequest
   copy.value = c
   characters.value = []
   charactersError.value = ''
   charactersLoading.value = true
   try {
-    characters.value = await api.backupCharacters(c.day)
+    const read = await api.backupCharacters(c.day)
+    if (request !== charactersRequest) return
+    characters.value = read
   } catch (e) {
+    if (request !== charactersRequest) return
     charactersError.value = (e as Error).message
-  } finally {
-    charactersLoading.value = false
   }
+  charactersLoading.value = false
 }
 
 function openCharacter(c: CharacterInfo) {
