@@ -36,10 +36,11 @@ fn tier_name(tier: Tier) -> &'static str {
 }
 
 /// JSON of a described item: one key per field of `DescribedItem`, `null` for an
-/// absent value, the socketed items described the same way.
+/// absent value, the badges left out when there are none (as in the API), the socketed items
+/// described the same way.
 fn described_value(item: &DescribedItem) -> Value {
     let socketed: Vec<Value> = item.socketed.iter().map(described_value).collect();
-    json!({
+    let mut value = json!({
         "baseName": item.base_name,
         "category": item.category.code(),
         "categoryLabel": item.category_label,
@@ -71,7 +72,29 @@ fn described_value(item: &DescribedItem) -> Value {
         "strengthReq": item.strength_req,
         "tier": item.tier.map(tier_name),
         "uniqueId": item.unique_id,
-    })
+    });
+    if !item.badges.is_empty() {
+        value["badges"] = json!(item.badges);
+    }
+    sorted(value)
+}
+
+/// `value` with the keys of its objects in alphabetical order, with or without the
+/// `preserve_order` feature of serde_json (on with `cargo test --workspace`, off for a crate
+/// alone).
+fn sorted(value: Value) -> Value {
+    match value {
+        Value::Object(object) => {
+            let mut fields: Vec<(String, Value)> = object.into_iter().collect();
+            fields.sort_by(|(a, _), (b, _)| a.cmp(b));
+            fields
+                .into_iter()
+                .map(|(key, value)| (key, sorted(value)))
+                .collect()
+        }
+        Value::Array(values) => values.into_iter().map(sorted).collect(),
+        other => other,
+    }
 }
 
 fn describe_all(items: &[Item], language: Language, character_level: i32) -> Value {

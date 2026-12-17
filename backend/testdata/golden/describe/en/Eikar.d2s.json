@@ -40,6 +40,13 @@
       "uniqueId": 402
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "magicFind",
+          "value": 6
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -75,6 +82,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "lightningResist",
+          "value": 11
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -110,6 +124,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "life",
+          "value": 18
+        },
+        {
+          "property": 1,
+          "stat": "fireResist",
+          "value": 11
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -146,6 +172,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "fireResist",
+          "value": 11
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -181,6 +214,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "coldResist",
+          "value": 11
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -216,6 +256,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "lightningResist",
+          "value": 11
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -251,6 +298,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "goldFind",
+          "value": 156
+        },
+        {
+          "property": 1,
+          "stat": "magicFind",
+          "value": 26
+        }
+      ],
       "baseName": "Grand Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -288,6 +347,13 @@
       "uniqueId": 359
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "allResist",
+          "value": 14
+        }
+      ],
       "baseName": "Grand Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -631,6 +697,13 @@
       "uniqueId": 240
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "magicFind",
+          "value": 19
+        }
+      ],
       "baseName": "Amulet",
       "category": "amul",
       "categoryLabel": "Amulets",
@@ -702,6 +775,23 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "castRate",
+          "value": 9
+        },
+        {
+          "property": 4,
+          "stat": "mana",
+          "value": 16
+        },
+        {
+          "property": 6,
+          "stat": "fireResist",
+          "value": 19
+        }
+      ],
       "baseName": "Amulet",
       "category": "amul",
       "categoryLabel": "Amulets",
@@ -745,6 +835,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 2,
+          "stat": "allResist",
+          "value": 21
+        }
+      ],
       "baseName": "Amulet",
       "category": "amul",
       "categoryLabel": "Amulets",
@@ -784,6 +881,28 @@
       "uniqueId": 272
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "castRate",
+          "value": 10
+        },
+        {
+          "property": 5,
+          "stat": "manaPerKill",
+          "value": 1
+        },
+        {
+          "property": 2,
+          "stat": "lifeLeech",
+          "value": 7
+        },
+        {
+          "property": 3,
+          "stat": "fireResist",
+          "value": 10
+        }
+      ],
       "baseName": "Ring",
       "category": "ring",
       "categoryLabel": "Rings",
@@ -827,6 +946,23 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "maxDamage",
+          "value": 1
+        },
+        {
+          "property": 0,
+          "stat": "castRate",
+          "value": 10
+        },
+        {
+          "property": 3,
+          "stat": "coldResist",
+          "value": 25
+        }
+      ],
       "baseName": "Ring",
       "category": "ring",
       "categoryLabel": "Rings",
@@ -869,6 +1005,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "magicFind",
+          "value": 5
+        },
+        {
+          "property": 0,
+          "stat": "fireResist",
+          "value": 10
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -905,6 +1053,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "allResist",
+          "value": 4
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -1225,6 +1380,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "coldResist",
+          "value": 10
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -1260,6 +1422,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "coldResist",
+          "value": 11
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -1295,6 +1464,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "lightningResist",
+          "value": 10
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -1330,6 +1506,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "poisonResist",
+          "value": 8
+        }
+      ],
       "baseName": "Small Charm",
       "category": "char",
       "categoryLabel": "Charms",

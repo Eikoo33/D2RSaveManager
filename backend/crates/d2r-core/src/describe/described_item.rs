@@ -5,8 +5,10 @@ use d2r_save::item::{Item, ItemStat, Quality, QualityData};
 
 use serde::Serialize;
 
+use super::badges::{Badge, item_badges};
 use super::item_describer::ItemDescriber;
 use super::required_attributes::{RequiredAttributes, required_attributes};
+use super::stats::Properties;
 use super::text_format::plain;
 use crate::codec_tables::{Category, Tier};
 use crate::language::Language;
@@ -65,6 +67,10 @@ pub struct DescribedItem {
     /// the properties of the runes and gems there (`gems.txt`, by the kind of the item),
     /// identical stats summed.
     pub properties: Vec<String>,
+    /// Status badges: the stats shown as icons in the item lists, each tied to its line of
+    /// `properties`; left out of the JSON when empty.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub badges: Vec<Badge>,
     /// Bonuses of the set.
     pub set_bonuses: Vec<String>,
     /// Socketed items, in the order of the sockets.
@@ -156,6 +162,8 @@ impl ItemDescriber<'_> {
             name: class_name(self.strings, id, language),
         });
         let (quality, quality_label) = quality(item.quality.kind(), runeword, language);
+        let Properties { lines, badges } =
+            self.describe_properties(&stats, character_level, language);
 
         DescribedItem {
             name: self.name(item, language),
@@ -183,7 +191,8 @@ impl ItemDescriber<'_> {
                 .map(u16::from)
                 .or(item.quantity),
             sockets: item.total_sockets,
-            properties: self.describe_stats(&stats, character_level, language),
+            properties: lines,
+            badges: item_badges(&item.code, badges),
             set_bonuses,
             socketed,
             set_key: set_item.map(|set_item| set_item.set_key.clone()),
@@ -374,6 +383,7 @@ mod tests {
             quantity: None,
             sockets: 2,
             properties: Vec::new(),
+            badges: Vec::new(),
             set_bonuses: Vec::new(),
             socketed: Vec::new(),
             set_key: None,

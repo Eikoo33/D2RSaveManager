@@ -115,6 +115,18 @@
                   "+3% Faster Run/Walk",
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 3
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -171,6 +183,18 @@
                 "properties": [
                   "+3% Faster Run/Walk",
                   "Poison Resist +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 3
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 1,
+                    "value": 11
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -230,6 +254,18 @@
                   "+2 to Maximum Damage",
                   "+11 to Attack Rating"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 2
+                  },
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 3
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -286,6 +322,18 @@
                 "properties": [
                   "+3% Faster Run/Walk",
                   "Fire Resist +8%"
+                ],
+                "badges": [
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 3
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 1,
+                    "value": 8
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -527,6 +575,18 @@
                   "+3% Faster Run/Walk",
                   "Poison Resist +9%"
                 ],
+                "badges": [
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 3
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 1,
+                    "value": 9
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -584,6 +644,18 @@
                   "+3% Faster Run/Walk",
                   "Cold Resist +6%"
                 ],
+                "badges": [
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 3
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 1,
+                    "value": 6
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -640,6 +712,18 @@
                 "properties": [
                   "+3% Faster Run/Walk",
                   "Cold Resist +6%"
+                ],
+                "badges": [
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 3
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 1,
+                    "value": 6
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1444,6 +1528,18 @@
                   "+100 Defense",
                   "+100 Defense vs. Missile",
                   "+25 to Dexterity"
+                ],
+                "badges": [
+                  {
+                    "stat": "attackSpeed",
+                    "property": 1,
+                    "value": 20
+                  },
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 30
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

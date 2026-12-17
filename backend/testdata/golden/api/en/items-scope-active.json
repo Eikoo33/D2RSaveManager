@@ -319,6 +319,13 @@
                 "properties": [
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -374,6 +381,13 @@
                 "sockets": 0,
                 "properties": [
                   "Lightning Resist +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

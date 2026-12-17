@@ -111,6 +111,18 @@
                   "+52 au score d’attaque",
                   "23% d’or suppl. sur les monstres"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 8
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 2,
+                    "value": 23
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -169,6 +181,13 @@
                   "+72 au score d’attaque",
                   "+5 à la Force"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 9
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -225,6 +244,13 @@
                 "properties": [
                   "+12 aux dégâts max.",
                   "+69 au score d’attaque"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 12
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -283,6 +309,18 @@
                   "+9 aux dégâts max.",
                   "+76 au score d’attaque",
                   "+25 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 9
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 25
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

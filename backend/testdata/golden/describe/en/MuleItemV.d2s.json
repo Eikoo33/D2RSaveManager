@@ -1290,6 +1290,18 @@
       "uniqueId": 81
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "goldFind",
+          "value": 144
+        },
+        {
+          "property": 1,
+          "stat": "magicFind",
+          "value": 24
+        }
+      ],
       "baseName": "Grand Charm",
       "category": "char",
       "categoryLabel": "Charms",
@@ -1327,6 +1339,18 @@
       "uniqueId": 359
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "life",
+          "value": 20
+        },
+        {
+          "property": 0,
+          "stat": "manaLeech",
+          "value": 4
+        }
+      ],
       "baseName": "Ring",
       "category": "ring",
       "categoryLabel": "Rings",
@@ -1368,6 +1392,18 @@
       "uniqueId": 121
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "life",
+          "value": 20
+        },
+        {
+          "property": 0,
+          "stat": "manaLeech",
+          "value": 4
+        }
+      ],
       "baseName": "Ring",
       "category": "ring",
       "categoryLabel": "Rings",

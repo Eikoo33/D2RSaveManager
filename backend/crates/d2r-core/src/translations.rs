@@ -160,6 +160,24 @@ mod tests {
     }
 
     #[test]
+    fn every_translation_file_is_the_file_of_a_language_of_all() {
+        let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("translations");
+        for entry in std::fs::read_dir(folder).expect("translations folder") {
+            let name = entry
+                .expect("entry")
+                .file_name()
+                .into_string()
+                .expect("name");
+            let language = name.strip_suffix(".json").and_then(Language::from_key);
+            assert!(
+                language.is_some(),
+                "translations/{name} has no language in Language::ALL: add the language to \
+                 Language::ALL (d2r-core/src/language.rs)"
+            );
+        }
+    }
+
+    #[test]
     fn the_keys_of_a_file_are_sorted_without_duplicate() {
         for language in Language::ALL {
             let entries = entries(language);

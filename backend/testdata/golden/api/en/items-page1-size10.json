@@ -607,6 +607,18 @@
                   "Attacker Takes Damage of 5",
                   "+3 to Light Radius"
                 ],
+                "badges": [
+                  {
+                    "stat": "poisonDamage",
+                    "property": 2,
+                    "value": 40
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 3,
+                    "value": 75
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,

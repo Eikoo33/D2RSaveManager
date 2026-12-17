@@ -55,6 +55,38 @@
                   "Résistance au Feu : +12%",
                   "Résistance au Poison : +28%"
                 ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 2,
+                    "value": 9
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 20
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 5,
+                    "value": 12
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 6,
+                    "value": 12
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 7,
+                    "value": 12
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 8,
+                    "value": 28
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -119,6 +151,33 @@
                   "Rend 6% de mana",
                   "Résistance au Feu : +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 2,
+                    "value": 1
+                  },
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 7
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 4,
+                    "value": 19
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 3,
+                    "value": 3
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 6,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -182,6 +241,23 @@
                   "+16 au Mana",
                   "Rend 6% de mana",
                   "Résistance au Feu : +19%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 9
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 4,
+                    "value": 16
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 6,
+                    "value": 19
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -442,6 +518,13 @@
                   "Niveau 12 Vierge de fer (6/20 charges)",
                   "Niveau 22 Golem de fer (6/11 charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 2,
+                    "value": 27
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -568,6 +651,13 @@
                   "Niveau 5 Cœur de serval (10/13 charges)",
                   "Niveau 7 Esprit vengeur (6/11 charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 2,
+                    "value": 19
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -627,6 +717,13 @@
                   "Niveau 5 Cœur de serval (4/13 charges)",
                   "Niveau 7 Esprit vengeur (9/11 charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 2,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -685,6 +782,13 @@
                   "Niveau 2 Sage du Chêne (15/15 charges)",
                   "Niveau 5 Cœur de serval (10/13 charges)",
                   "Niveau 7 Esprit vengeur (11/11 charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 2,
+                    "value": 17
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1093,6 +1197,23 @@
                       "+3% au gain d’exp.",
                       "25% d’or suppl. sur les monstres",
                       "35% de chances suppl. d’obtenir des objets magiques"
+                    ],
+                    "badges": [
+                      {
+                        "stat": "enhancedDamage",
+                        "property": 1,
+                        "value": 49
+                      },
+                      {
+                        "stat": "goldFind",
+                        "property": 5,
+                        "value": 25
+                      },
+                      {
+                        "stat": "magicFind",
+                        "property": 6,
+                        "value": 35
+                      }
                     ],
                     "setBonuses": [],
                     "socketed": [],

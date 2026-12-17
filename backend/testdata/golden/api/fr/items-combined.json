@@ -53,6 +53,23 @@
                   "+5 d’Endurance maximale",
                   "Résistance à la Foudre : +27%"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 2,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 27
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -115,6 +132,23 @@
                   "6% de mana volé à chaque coup",
                   "+5 d’Endurance maximale",
                   "Résistance à la Foudre : +27%"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 2,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 27
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -180,6 +214,33 @@
                   "Résistance à la Foudre : +10%",
                   "6% de chances suppl. d’obtenir des objets magiques"
                 ],
+                "badges": [
+                  {
+                    "stat": "minDamage",
+                    "property": 0,
+                    "value": 6
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 34
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 2,
+                    "value": 6
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 5,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -243,6 +304,28 @@
                   "Résistance au Feu : +10%",
                   "Effet du poison réduit de 25%",
                   "+1 de mana après chaque victime"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "manaPerKill",
+                    "property": 5,
+                    "value": 1
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 2,
+                    "value": 7
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 3,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -308,6 +391,23 @@
                   "Résistance à la Foudre : +24%",
                   "Résistance au Poison : +8%"
                 ],
+                "badges": [
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 4
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 24
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 5,
+                    "value": 8
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -371,6 +471,23 @@
                   "Résistance au Feu : +10%",
                   "Dégâts magiques réduits de 2"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 3,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -433,6 +550,23 @@
                   "+5 au Mana",
                   "Résistance au Feu : +10%",
                   "Dégâts magiques réduits de 2"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 3,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -498,6 +632,23 @@
                   "Résistance au Poison : +11%",
                   "+5 à la portée lumineuse"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 1
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 3,
+                    "value": 5
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 4,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -560,6 +711,18 @@
                   "Résistance à la Foudre : +8%",
                   "Dégâts magiques réduits de 2",
                   "Niveau 4 Sceau : Léthargie (24/30 charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 1,
+                    "value": 22
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 2,
+                    "value": 8
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -625,6 +788,33 @@
                   "Résistance au Feu : +16%",
                   "8% de chances suppl. d’obtenir des objets magiques"
                 ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 5,
+                    "value": 8
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 26
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 16
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -687,6 +877,23 @@
                   "+76 au score d’attaque",
                   "Résistance au Froid : +25%",
                   "Dégâts magiques réduits de 2"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 1
+                  },
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 25
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
