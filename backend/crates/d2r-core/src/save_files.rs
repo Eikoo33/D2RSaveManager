@@ -1,9 +1,32 @@
 //! Rules on the names of the save files and folders, without input-output: base name and extension, extensions of a character's files, names
-//! that cannot be an archive folder, validation of an archive folder name (Windows rules).
+//! that cannot be an archive folder, validation of a name under the Windows rules, and of an archive folder name (the Windows rules, plus
+//! the name of the set-aside folder reserved).
 
 use thiserror::Error;
 
 use crate::text::utf16_len;
+
+/// Error of a name that breaks the Windows rules of a single-level file or folder name. Each
+/// variant carries what the adapters need to write the message in their own language. Its
+/// `Display` is an English text for the logs.
+#[derive(Debug, PartialEq, Error)]
+pub enum WindowsNameError {
+    /// Name empty once trimmed.
+    #[error("empty name")]
+    Empty,
+    /// Name too long, with a forbidden character, or starting or ending with a dot.
+    #[error("invalid name '{name}'")]
+    Invalid {
+        /// Name as it was given, not trimmed.
+        name: String,
+    },
+    /// Name reserved by Windows (`CON`, `NUL`, `COM1`…).
+    #[error("name '{name}' reserved by Windows")]
+    Reserved {
+        /// Name as it was given, not trimmed.
+        name: String,
+    },
+}
 
 /// Error of an archive folder name. Each variant carries what the adapters need to write
 /// the message in their own language. Its `Display` is an English text for the logs.
@@ -33,6 +56,16 @@ pub enum FolderNameError {
         /// Name as it was given, not trimmed.
         name: String,
     },
+}
+
+impl From<WindowsNameError> for FolderNameError {
+    fn from(error: WindowsNameError) -> Self {
+        match error {
+            WindowsNameError::Empty => FolderNameError::Empty,
+            WindowsNameError::Invalid { name } => FolderNameError::Invalid { name },
+            WindowsNameError::Reserved { name } => FolderNameError::Reserved { name },
+        }
+    }
 }
 
 /// Folder of the saves folder holding the versions set aside by the restores from a backup;
@@ -79,13 +112,25 @@ pub fn may_be_archive_folder(name: &str) -> bool {
         || extension == "fltr")
 }
 
-/// Validates an archive folder name (a single level, Windows compatible) and returns it
-/// trimmed of its Unicode whitespace.
+/// Validates an archive folder name (a single level, Windows compatible, not the name of the
+/// set-aside folder) and returns it trimmed of its Unicode whitespace.
 pub fn validate_folder_name(name: Option<&str>) -> Result<String, FolderNameError> {
     let name = name.ok_or(FolderNameError::Missing)?;
+    let trimmed = validate_windows_name(name)?;
+    if is_set_aside_folder(&trimmed) {
+        return Err(FolderNameError::ReservedForBackup {
+            name: name.to_string(),
+        });
+    }
+    Ok(trimmed)
+}
+
+/// Validates a single-level name under the Windows rules (length, characters, leading or
+/// trailing dot, device names) and returns it trimmed of its Unicode whitespace.
+pub fn validate_windows_name(name: &str) -> Result<String, WindowsNameError> {
     let trimmed = name.trim();
     if trimmed.is_empty() {
-        return Err(FolderNameError::Empty);
+        return Err(WindowsNameError::Empty);
     }
     // the length counts UTF-16 units, like Windows; a name starting with a dot covers `..`
     // as well
@@ -94,17 +139,12 @@ pub fn validate_folder_name(name: Option<&str>) -> Result<String, FolderNameErro
         || trimmed.starts_with('.')
         || trimmed.ends_with('.')
     {
-        return Err(FolderNameError::Invalid {
+        return Err(WindowsNameError::Invalid {
             name: name.to_string(),
         });
     }
     if is_reserved_by_windows(&trimmed.to_uppercase()) {
-        return Err(FolderNameError::Reserved {
-            name: name.to_string(),
-        });
-    }
-    if is_set_aside_folder(trimmed) {
-        return Err(FolderNameError::ReservedForBackup {
+        return Err(WindowsNameError::Reserved {
             name: name.to_string(),
         });
     }
@@ -141,9 +181,61 @@ fn is_ascii_number(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        FolderNameError, SET_ASIDE_FOLDER, base_name, extension, is_character_extension,
-        is_set_aside_folder, may_be_archive_folder, validate_folder_name,
+        FolderNameError, SET_ASIDE_FOLDER, WindowsNameError, base_name, extension,
+        is_character_extension, is_set_aside_folder, may_be_archive_folder, validate_folder_name,
+        validate_windows_name,
     };
+
+    #[test]
+    fn every_windows_name_error_has_an_english_text_for_the_logs() {
+        let texts = [
+            (WindowsNameError::Empty, "empty name"),
+            (
+                WindowsNameError::Invalid {
+                    name: " a/b ".to_owned(),
+                },
+                "invalid name ' a/b '",
+            ),
+            (
+                WindowsNameError::Reserved {
+                    name: "NUL".to_owned(),
+                },
+                "name 'NUL' reserved by Windows",
+            ),
+        ];
+        for (error, text) in texts {
+            assert_eq!(error.to_string(), text);
+            assert!(std::error::Error::source(&error).is_none());
+        }
+    }
+
+    #[test]
+    fn the_windows_rules_accept_the_name_of_the_set_aside_folder() {
+        for name in ["backup", "Backup", " BACKUP "] {
+            assert_eq!(
+                validate_windows_name(name),
+                Ok(name.trim().to_string()),
+                "{name:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_windows_rules_refuse_an_empty_an_invalid_or_a_reserved_name() {
+        assert_eq!(validate_windows_name(" "), Err(WindowsNameError::Empty));
+        assert_eq!(
+            validate_windows_name("a/b"),
+            Err(WindowsNameError::Invalid {
+                name: "a/b".to_owned()
+            })
+        );
+        assert_eq!(
+            validate_windows_name(" nul "),
+            Err(WindowsNameError::Reserved {
+                name: " nul ".to_owned()
+            })
+        );
+    }
 
     #[test]
     fn every_folder_name_error_has_an_english_text_for_the_logs() {
