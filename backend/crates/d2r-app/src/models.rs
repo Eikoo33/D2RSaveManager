@@ -3,6 +3,7 @@
 pub mod archive;
 pub mod buffer;
 pub mod export;
+pub mod favourites;
 pub mod item_move;
 pub mod items;
 pub mod quests;

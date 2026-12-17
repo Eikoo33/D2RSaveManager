@@ -2,10 +2,13 @@
 //! injection): the facade holds the use cases and their sequences, this module only chooses
 //! the adapters and their configuration.
 
+use std::io;
 use std::sync::Arc;
 
 use d2r_app::backup::game_process::GameProbe;
 use d2r_app::facade::{Adapters, AppFacade, Ports, Setup};
+use d2r_app::favourites::favourite_list::FavouriteList;
+use d2r_app::favourites::favourites_store::{FavouritesStore, LoadedLists};
 use d2r_infra::csv_zip_writer::CsvZipWriter;
 use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
@@ -35,6 +38,37 @@ impl Ports for ServerPorts {
     type Csv = CsvZipWriter;
     type Xlsx = XlsxWriter<SystemClock>;
     type MoveBuffer = JsonMoveBufferStore;
+    type Favourites = NoFavouritesStore;
+}
+
+/// The favourite lists, not kept by the server yet (no route serves them): none is listed,
+/// and every write is refused.
+pub struct NoFavouritesStore;
+
+impl FavouritesStore for NoFavouritesStore {
+    fn load(&self) -> Result<LoadedLists, String> {
+        Ok(LoadedLists::default())
+    }
+
+    fn save(&self, _list: &FavouriteList) -> io::Result<()> {
+        Err(not_kept())
+    }
+
+    fn rename(&self, _old_name: &str, _list: &FavouriteList) -> io::Result<()> {
+        Err(not_kept())
+    }
+
+    fn delete(&self, _name: &str) -> io::Result<()> {
+        Err(not_kept())
+    }
+}
+
+/// The refusal of a write of the favourite lists.
+fn not_kept() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::Unsupported,
+        "the favourite lists are not kept yet",
+    )
 }
 
 /// The services of the application, over the adapters of the server.
@@ -58,6 +92,7 @@ pub fn services(config: &Config, probe: Probe) -> Services {
             csv: CsvZipWriter,
             xlsx: XlsxWriter::new(clock),
             move_buffer: JsonMoveBufferStore::new(&data_dir),
+            favourites: NoFavouritesStore,
         },
         &Setup {
             configured: &config.configured,
@@ -80,17 +115,22 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
+    use d2r_app::favourites::favourite_list::FavouriteList;
+    use d2r_app::favourites::favourites_service::FavouritesError;
+    use d2r_app::favourites::favourites_store::FavouritesStore;
     use d2r_app::inbound::{
-        Application, ArchiveCommands, BackupCommands, BufferCommands, TrayFacade,
+        Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands,
+        TrayFacade,
     };
     use d2r_app::item_move::item_key::ItemKey;
+    use d2r_app::models::favourites::FavouritesView;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::time::clock::Clock;
     use d2r_core::language::Language;
     use d2r_infra::system_clock::SystemClock;
 
-    use super::{Services, services};
+    use super::{NoFavouritesStore, Services, services};
     use crate::config::Config;
     use tempfile::TempDir;
 
@@ -330,5 +370,23 @@ mod tests {
         let listing = fixture.services().list_buffer();
         assert_eq!(listing.entries.len(), 1);
         assert_eq!(listing.entries[0].reference, added);
+    }
+
+    #[test]
+    fn the_favourite_lists_are_not_kept_yet() {
+        let fixture = Fixture::new();
+        let services = fixture.services();
+
+        assert_eq!(
+            services.favourites(),
+            Ok(FavouritesView { lists: Vec::new() })
+        );
+        assert!(matches!(
+            services.create_favourite_list("Runes"),
+            Err(FavouritesError::Unwritable(_))
+        ));
+        let list = FavouriteList::new("Runes".to_owned());
+        assert!(NoFavouritesStore.rename("Build", &list).is_err());
+        assert!(NoFavouritesStore.delete("Runes").is_err());
     }
 }

@@ -2,8 +2,8 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, mpsc};
-use std::thread;
 use std::time::Duration;
+use std::{slice, thread};
 
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
@@ -21,14 +21,16 @@ use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTarget, BackupTrigger, CopyReport};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
+use crate::favourites::favourites_service::FavouritesError;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
-    MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands, Job, Jobs,
+    LastCopy, MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
 };
 use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
+use crate::models::favourites::FavouritesView;
 use crate::models::items::ContentHash;
 use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::save_store::SaveStore;
@@ -40,6 +42,7 @@ use crate::scan::{Languages, MiscItems};
 use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
 use crate::testing::clock::FakeClock;
 use crate::testing::disk::FakeDisk;
+use crate::testing::favourites_store::FakeFavouritesStore;
 use crate::testing::history_store::FakeHistoryStore;
 use crate::testing::move_buffer_store::FakeMoveBufferStore;
 use crate::testing::settings_store::FakeSettingsStore;
@@ -166,6 +169,7 @@ impl Ports for FakePorts {
     type Csv = FakeTableWriter;
     type Xlsx = FakeTableWriter;
     type MoveBuffer = FakeMoveBufferStore;
+    type Favourites = FakeFavouritesStore;
 }
 
 type Facade = AppFacade<FakePorts>;
@@ -181,6 +185,7 @@ struct Fixture {
     game: FakeGame,
     target: FakeTarget,
     buffer: FakeMoveBufferStore,
+    favourites: FakeFavouritesStore,
     git: FakeGit,
 }
 
@@ -200,6 +205,7 @@ impl Fixture {
             game: FakeGame::default(),
             target: FakeTarget::default().with_folder(SAVES),
             buffer: FakeMoveBufferStore::default(),
+            favourites: FakeFavouritesStore::default(),
             git: FakeGit::default(),
         }
     }
@@ -225,6 +231,7 @@ impl Fixture {
                 csv: FakeTableWriter::returning(b"csv"),
                 xlsx: FakeTableWriter::returning(b"xlsx"),
                 move_buffer: self.buffer.clone(),
+                favourites: self.favourites.clone(),
             },
             &Setup {
                 configured: &self.configured,
@@ -939,6 +946,121 @@ fn a_reference_is_removed_from_the_buffer_and_the_buffer_is_emptied() {
 
     assert_eq!(fixture.buffer.references(), Some(vec![]));
     assert_eq!(facade.list_buffer().entries, []);
+}
+
+/// The names of the lists of `view`, in its order.
+fn list_names(view: &FavouritesView) -> Vec<&str> {
+    view.lists.iter().map(|list| list.name.as_str()).collect()
+}
+
+#[test]
+fn the_favourite_lists_are_created_renamed_and_deleted_each_command_answering_every_list() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    assert_eq!(
+        facade.favourites(),
+        Ok(FavouritesView { lists: Vec::new() })
+    );
+
+    facade.create_favourite_list("Runes").unwrap();
+    let created = facade.create_favourite_list("build").unwrap();
+
+    assert_eq!(list_names(&created), ["build", "Runes"]);
+    let renamed = facade.rename_favourite_list("runes", "Wanted").unwrap();
+    assert_eq!(list_names(&renamed), ["build", "Wanted"]);
+    let deleted = facade.delete_favourite_list("BUILD").unwrap();
+    assert_eq!(list_names(&deleted), ["Wanted"]);
+    assert_eq!(facade.favourites(), Ok(deleted));
+    assert_eq!(
+        facade.delete_favourite_list("build"),
+        Err(FavouritesError::ListNotFound {
+            name: "build".to_owned()
+        })
+    );
+}
+
+#[test]
+fn lists_that_cannot_be_read_are_an_error_of_every_command() {
+    let mut fixture = with_lydia("en");
+    fixture.favourites = FakeFavouritesStore::default().unlistable("access denied");
+    let facade = fixture.facade();
+    let unreadable = || Err(FavouritesError::Unreadable("access denied".to_owned()));
+
+    assert_eq!(facade.favourites(), unreadable());
+    assert_eq!(facade.create_favourite_list("Runes"), unreadable());
+    assert_eq!(facade.rename_favourite_list("Runes", "Build"), unreadable());
+    assert_eq!(facade.delete_favourite_list("Runes"), unreadable());
+    assert_eq!(facade.add_favourite("Runes", &venom_grip()), unreadable());
+    assert_eq!(facade.remove_favourite("Runes", "9eb45d0e"), unreadable());
+}
+
+#[test]
+fn an_item_of_the_last_scan_is_added_to_a_list_and_removed_from_it() {
+    let fixture = with_lydia("fr");
+    let facade = fixture.facade();
+    facade.create_favourite_list("Gloves").unwrap();
+    let scanned = facade
+        .snapshot(&scan_settings(&facade))
+        .items
+        .iter()
+        .find(|indexed| indexed.record.id == venom_grip().to_string())
+        .expect("Venom Grip scanned")
+        .record
+        .clone();
+
+    let added = facade.add_favourite("gloves", &venom_grip()).unwrap();
+
+    let entry = &added.lists[0].entries[0];
+    // kept in the language of the items, with its copy in the saves
+    assert_eq!(entry.entry.id, venom_grip().to_string());
+    assert_eq!(entry.entry.name, "Étreinte venimeuse");
+    assert_eq!(entry.copies, [scanned]);
+    assert_eq!(
+        fixture.favourites.lists()[0].entries,
+        slice::from_ref(&entry.entry)
+    );
+    assert_eq!(facade.favourites(), Ok(added));
+
+    let removed = facade
+        .remove_favourite("Gloves", &venom_grip().to_string())
+        .unwrap();
+
+    assert_eq!(removed.lists[0].entries, []);
+    assert_eq!(
+        facade.remove_favourite("Gloves", &venom_grip().to_string()),
+        Err(FavouritesError::EntryNotFound)
+    );
+}
+
+#[test]
+fn a_compact_a_hidden_or_an_unknown_item_is_not_added_to_a_list() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Shared.d2i", STASH);
+    let facade = fixture.facade();
+    facade.create_favourite_list("Runes").unwrap();
+    let compact = facade
+        .snapshot(&scan_settings(&facade))
+        .items
+        .iter()
+        .find(|indexed| indexed.record.compact)
+        .and_then(|indexed| ItemKey::parse(&indexed.record.id))
+        .expect("a compact item listed");
+
+    let refusals =
+        [compact, lydia_tome(), unknown_item()].map(|item| facade.add_favourite("Runes", &item));
+
+    assert_eq!(
+        refusals,
+        [
+            Err(FavouritesError::CompactItem),
+            Err(FavouritesError::HiddenItem),
+            Err(FavouritesError::ItemNotFound),
+        ]
+    );
+    assert_eq!(fixture.favourites.lists()[0].entries, []);
 }
 
 /// The first item of Eikar, a charm.
