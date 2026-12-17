@@ -26,6 +26,9 @@ impl ToErrorReport for BufferError {
                 not_found(with_name("error.itemMove.stashNotFound", &owner.name))
             }
             BufferError::NoSuchItem => not_found(message("error.itemMove.itemNotFound")),
+            BufferError::ItemChanged => {
+                error(ErrorCode::ItemChanged, message("error.itemMove.changed"))
+            }
             BufferError::NotInBuffer => not_found(message("error.buffer.notInBuffer")),
             BufferError::HiddenItemNotBufferable => error(
                 ErrorCode::HiddenItemNotBufferable,
@@ -149,6 +152,18 @@ mod tests {
         assert_eq!(
             both(&BufferError::SourceNotAllowed(RefusedSource::MaterialsTab))[0].message,
             "A stack of the materials tab cannot be moved."
+        );
+    }
+
+    #[test]
+    fn an_item_that_changed_since_the_scan_asks_for_a_rescan_as_for_the_move() {
+        assert_eq!(
+            both(&BufferError::ItemChanged),
+            expected(
+                ErrorCode::ItemChanged,
+                "The item changed since it was shown: rescan the saves, then try again.",
+                "L'objet a changé depuis son affichage : relancez un scan, puis réessayez.",
+            )
         );
     }
 

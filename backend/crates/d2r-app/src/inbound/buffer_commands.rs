@@ -9,9 +9,10 @@ use crate::item_move::item_key::ItemKey;
 /// The move buffer, as its inbound adapters command it.
 pub trait BufferCommands {
     /// Adds the item named `item` by the API, named in the language of the items of the
-    /// settings; refused if the key names no item of the saves scanned (`NoSuchItem`), or if
-    /// the move would not take it from where it lies; allowed while the game runs, since it
-    /// writes no save.
+    /// settings; refused if the key names no item of the saves scanned (`NoSuchItem`), if the
+    /// item found at its number no longer has the game identifier the scan saw on it (the
+    /// save changed since the scan: `ItemChanged`), or if the move would not take it from
+    /// where it lies; allowed while the game runs, since it writes no save.
     fn add_to_buffer(&self, item: &ItemKey) -> Result<ItemReference, BufferError>;
 
     /// The references of the buffer, each one looked for again in the saves (a reference

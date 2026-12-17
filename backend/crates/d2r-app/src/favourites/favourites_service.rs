@@ -59,14 +59,17 @@ pub enum FavouritesError {
 pub struct FavouritesService<'a> {
     /// The lists of the data folder.
     pub store: &'a dyn FavouritesStore,
-    /// The lock of the changes of the lists, shared by every service over `store`: a change
-    /// reads then writes a list, and two changes never cross.
+    /// The lock of the lists, shared by every service over `store`: a change reads then writes
+    /// a list, and two changes never cross; a reading takes it too, as loading the lists may
+    /// take back a list an interrupted rename left aside.
     pub writing: &'a Mutex<()>,
 }
 
 impl FavouritesService<'_> {
-    /// Every list that can be read, sorted by name regardless of case.
+    /// Every list that can be read, sorted by name regardless of case; loaded under the lock of
+    /// the changes, as loading may take back a list an interrupted rename left aside.
     pub fn lists(&self) -> Result<Vec<FavouriteList>, FavouritesError> {
+        let _writing = self.writing();
         let mut lists = self.load()?.lists;
         lists.sort_by_cached_key(|list| list.name.to_lowercase());
         Ok(lists)
@@ -225,6 +228,7 @@ fn written(write: io::Result<()>) -> Result<(), FavouritesError> {
 
 #[cfg(test)]
 mod tests {
+    use std::io;
     use std::sync::{Mutex, mpsc};
     use std::thread;
     use std::time::Duration;
@@ -234,6 +238,7 @@ mod tests {
 
     use super::{FavouritesError, FavouritesService};
     use crate::favourites::favourite_list::{FavouriteList, StoredFavourite};
+    use crate::favourites::favourites_store::{FavouritesStore, LoadedLists};
     use crate::testing::favourites_store::FakeFavouritesStore;
     use crate::testing::log_capture::captured;
     use crate::testing::save_store::WAIT;
@@ -301,6 +306,57 @@ mod tests {
             .map(|list| list.name)
             .collect();
         assert_eq!(names, ["amulets", "Build", "runes", "Tal Rasha"]);
+    }
+
+    /// A store whose `load` tells whether the lock of the changes is held: a load is not a
+    /// read only (the adapter takes back a list a rename left aside).
+    struct LockWatchingStore<'a> {
+        store: FakeFavouritesStore,
+        writing: &'a Mutex<()>,
+        loads_under_lock: Mutex<Vec<bool>>,
+    }
+
+    impl FavouritesStore for LockWatchingStore<'_> {
+        fn load(&self) -> Result<LoadedLists, String> {
+            let held = self.writing.try_lock().is_err();
+            self.loads_under_lock.lock().expect("loads").push(held);
+            self.store.load()
+        }
+
+        fn save(&self, list: &FavouriteList) -> io::Result<()> {
+            self.store.save(list)
+        }
+
+        fn rename(&self, old_name: &str, list: &FavouriteList) -> io::Result<()> {
+            self.store.rename(old_name, list)
+        }
+
+        fn delete(&self, name: &str) -> io::Result<()> {
+            self.store.delete(name)
+        }
+    }
+
+    #[test]
+    fn every_load_of_the_lists_is_made_under_the_lock_of_the_changes() {
+        let writing = Mutex::new(());
+        let store = LockWatchingStore {
+            store: store_with(&["Runes"]),
+            writing: &writing,
+            loads_under_lock: Mutex::new(Vec::new()),
+        };
+        let service = FavouritesService {
+            store: &store,
+            writing: &writing,
+        };
+        assert_eq!(service.create("Build"), Ok(()));
+        assert_eq!(service.rename("Build", "Gear"), Ok(()));
+        assert_eq!(service.delete("Runes"), Ok(()));
+        assert_eq!(service.lists(), Ok(vec![list("Gear", Vec::new())]));
+        // create, rename, delete, then the reading
+        assert_eq!(
+            store.loads_under_lock.into_inner().expect("loads"),
+            [true, true, true, true]
+        );
     }
 
     #[test]

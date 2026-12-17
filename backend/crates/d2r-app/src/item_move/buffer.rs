@@ -47,6 +47,10 @@ pub enum BufferError {
     /// The save has no item of this number.
     #[error("no such item in the save")]
     NoSuchItem,
+    /// The item of this number does not have the game identifier the last scan saw on it:
+    /// the save changed since that scan.
+    #[error("the item changed since the last scan")]
+    ItemChanged,
     /// The item is already in the buffer.
     #[error("the item is already in the buffer")]
     AlreadyInBuffer,
@@ -72,6 +76,28 @@ pub enum BufferError {
     /// The item is compact (without game identifier): it moves only inside its own file.
     #[error("a compact item does not go into the buffer")]
     CompactItemNotBufferable,
+}
+
+/// An item to add to the buffer, as the last scan saw it: its number in its file and its game
+/// identifier, none for a compact item (without game identifier), whose identity is then not
+/// checked.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ScannedItem {
+    /// Its number in its file.
+    pub id: ItemId,
+    /// The game identifier the last scan saw on it.
+    pub identifier: Option<u32>,
+}
+
+impl ScannedItem {
+    /// The item named `key` in `keys`, the keys of a scan, with the game identifier that scan
+    /// saw on it; none if `key` names no item of the scan.
+    pub fn of(keys: &ItemKeys, key: &ItemKey) -> Option<ScannedItem> {
+        Some(ScannedItem {
+            id: keys.item(key)?.clone(),
+            identifier: keys.identifier(key),
+        })
+    }
 }
 
 /// What became of one item of `BufferService::add_items`.
@@ -184,13 +210,15 @@ pub struct BufferService<'a> {
 }
 
 impl BufferService<'_> {
-    /// Adds the item named `item` by the API, read from its file, named in `language`;
-    /// refused if the move would not take it from where it lies, if it is compact (without
-    /// game identifier), if the settings hide it, or if the buffer already holds it. An
-    /// unreadable buffer is logged and starts empty.
+    /// Adds the item `item`, read from its file at its number, named in `language`; refused
+    /// if the item found there no longer has the game identifier the scan saw on it (the
+    /// save changed since the scan; not checked for an item seen without one), if the move
+    /// would not take it from where it lies, if it is compact (without game identifier), if
+    /// the settings hide it, or if the buffer already holds it. An unreadable buffer is
+    /// logged and starts empty.
     pub fn add_item(
         &self,
-        item: &ItemId,
+        item: &ScannedItem,
         language: Language,
     ) -> Result<ItemReference, BufferError> {
         let outcome = self
@@ -211,7 +239,7 @@ impl BufferService<'_> {
     /// added; if it cannot be written, the call fails and no item is added.
     pub fn add_items(
         &self,
-        items: &[ItemId],
+        items: &[ScannedItem],
         language: Language,
     ) -> Result<Vec<BulkOutcome>, BufferError> {
         let mut buffer = self.load();
@@ -236,9 +264,15 @@ impl BufferService<'_> {
     }
 
     /// The reference to the item named `item`, read from its file, named in `language`;
-    /// refused if the move would not take it from where it lies, if it is compact, or if the
-    /// settings hide it.
-    fn reference(&self, item: &ItemId, language: Language) -> Result<ItemReference, BufferError> {
+    /// refused if the item of its number no longer has the game identifier the scan saw on
+    /// it (checked first, as the other refusals would be about another item), if the move
+    /// would not take it from where it lies, if it is compact, or if the settings hide it.
+    fn reference(
+        &self,
+        scanned: &ScannedItem,
+        language: Language,
+    ) -> Result<ItemReference, BufferError> {
+        let item = &scanned.id;
         let path =
             owner_file(self.saves, self.saves_dir, &item.owner).map_err(|error| match error {
                 OwnerFileError::CharacterNotFound(owner) => BufferError::CharacterNotFound(owner),
@@ -253,6 +287,12 @@ impl BufferService<'_> {
         let save = ReadSave::read(&file.name, &bytes).map_err(BufferError::Format)?;
         let numbered = save.numbered();
         let found = numbered.get(item.number).ok_or(BufferError::NoSuchItem)?;
+        if scanned
+            .identifier
+            .is_some_and(|identifier| found.item.identifier != Some(identifier))
+        {
+            return Err(BufferError::ItemChanged);
+        }
         found.movable().map_err(BufferError::SourceNotAllowed)?;
         if found.item.identifier.is_none() {
             return Err(BufferError::CompactItemNotBufferable);
@@ -532,7 +572,7 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_save::character::read_d2s;
     use d2r_save::error::ReadError;
-    use d2r_save::graft::{ListKind, insert_item, move_item};
+    use d2r_save::graft::{ListKind, insert_item, move_item, remove_item};
     use d2r_save::item::Mode;
     use d2r_save::item_position::{Placement, StoragePage};
     use d2r_save::stash::read_d2i;
@@ -540,7 +580,7 @@ mod tests {
 
     use super::{
         BufferEntry, BufferError, BufferListing, BufferService, BulkOutcome, ListedItem,
-        RemovalReason, RemovedReference, UnverifiedReference,
+        RemovalReason, RemovedReference, ScannedItem, UnverifiedReference,
     };
     use crate::error_chain::ErrorChain;
     use crate::item_move::item_id::{ItemId, OwnerId};
@@ -647,6 +687,39 @@ mod tests {
             },
             number: number.parse().expect("a number"),
         }
+    }
+
+    /// The item named `id` by the API (`<folder>/<name>#<number>`), as a compact item: without
+    /// a game identifier to check.
+    fn unchecked(id: &str) -> ScannedItem {
+        ScannedItem {
+            id: item_id(id),
+            identifier: None,
+        }
+    }
+
+    /// The item named `id` by the API (`<folder>/<name>#<number>`), seen by the last scan with
+    /// the game identifier `identifier`.
+    fn seen_as(id: &str, identifier: u32) -> ScannedItem {
+        ScannedItem {
+            id: item_id(id),
+            identifier: Some(identifier),
+        }
+    }
+
+    /// Lydia's save without her item `number`: the items after it take the number before.
+    fn lydia_without(number: usize) -> Vec<u8> {
+        let item = read_d2s(LYDIA).expect("character").items[number]
+            .byte_range
+            .clone();
+        remove_item(LYDIA, ListKind::Character, item).expect("removed")
+    }
+
+    /// The game identifier of Lydia's item `number`, in her reference save.
+    fn lydia_identifier(number: usize) -> u32 {
+        read_d2s(LYDIA).expect("character").items[number]
+            .identifier
+            .expect("a complete item")
     }
 
     /// The item `number` of the save `name` whose content is `bytes`, described as the scan
@@ -808,7 +881,7 @@ mod tests {
         let buffer = FakeMoveBufferStore::default();
         let service = service(&saves, &buffer);
         assert_eq!(
-            service.add_item(&item_id("/Lydia#0"), Language::En),
+            service.add_item(&unchecked("/Lydia#0"), Language::En),
             Ok(venom_grip(""))
         );
         // the 62nd item of the stash is the first one of its third tab
@@ -820,7 +893,7 @@ mod tests {
             "Fulgurance sacrée de Bul-Kathos",
         );
         assert_eq!(
-            service.add_item(&item_id("Archive/Stash.d2i#62"), Language::Fr),
+            service.add_item(&unchecked("Archive/Stash.d2i#62"), Language::Fr),
             Ok(charge.clone())
         );
         assert_eq!(buffer.references(), Some(vec![venom_grip(""), charge]));
@@ -832,10 +905,10 @@ mod tests {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
         let buffer = FakeMoveBufferStore::default();
         let service = service(&saves, &buffer);
-        let added = service.add_item(&item_id("/LYDIA#0"), Language::En);
+        let added = service.add_item(&unchecked("/LYDIA#0"), Language::En);
         assert_eq!(added, Ok(venom_grip("")));
         let stash = service.add_item(
-            &item_id("/modernsharedstashsoftcorev2.D2I#62"),
+            &unchecked("/modernsharedstashsoftcorev2.D2I#62"),
             Language::En,
         );
         assert_eq!(stash.map(|added| added.file), Ok(file("", STASH_NAME)));
@@ -845,7 +918,7 @@ mod tests {
     fn the_same_item_is_not_added_twice() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("Old")]);
-        let added = service(&saves, &buffer).add_item(&item_id("/Lydia#0"), Language::En);
+        let added = service(&saves, &buffer).add_item(&unchecked("/Lydia#0"), Language::En);
         assert_eq!(added, Err(BufferError::AlreadyInBuffer));
         assert_eq!(buffer.references(), Some(vec![venom_grip("Old")]));
         assert_eq!(buffer.writes(), 0);
@@ -857,13 +930,13 @@ mod tests {
         let buffer = FakeMoveBufferStore::default();
         // Lydia's last item is her quiver, a miscellaneous item: listed, it is taken
         let service = service_with(MiscItems::Listed, &saves, &buffer);
-        let lydia = service.add_item(&item_id("/Lydia#51"), Language::En);
+        let lydia = service.add_item(&unchecked("/Lydia#51"), Language::En);
         assert_eq!(
             lydia.map(|added| (added.place.list, added.name)),
             Ok((ItemList::Character, "Arrows".to_owned()))
         );
         // the last item of the third tab
-        let stash = service.add_item(&item_id(&format!("/{STASH_NAME}#67")), Language::En);
+        let stash = service.add_item(&unchecked(&format!("/{STASH_NAME}#67")), Language::En);
         assert_eq!(
             stash.map(|added| added.place.list),
             Ok(ItemList::StashTab(2))
@@ -880,7 +953,7 @@ mod tests {
         let saves = store(&[], &[("Lydia.d2s", &with_mercenary_item)]);
         let buffer = FakeMoveBufferStore::default();
         // Lydia has 52 items of her own
-        let added = service(&saves, &buffer).add_item(&item_id("/Lydia#52"), Language::En);
+        let added = service(&saves, &buffer).add_item(&unchecked("/Lydia#52"), Language::En);
         let mercenary = read_d2s(&with_mercenary_item).expect("character");
         let expected = ItemReference::new(
             file("", "Lydia.d2s"),
@@ -933,7 +1006,7 @@ mod tests {
         ];
         for (id, error) in refused {
             assert_eq!(
-                service.add_item(&item_id(id), Language::En),
+                service.add_item(&unchecked(id), Language::En),
                 Err(error),
                 "{id}"
             );
@@ -954,7 +1027,7 @@ mod tests {
         ];
         for (id, source) in refused {
             assert_eq!(
-                service.add_item(&item_id(&id), Language::En),
+                service.add_item(&unchecked(&id), Language::En),
                 Err(BufferError::SourceNotAllowed(source)),
                 "{id}"
             );
@@ -987,7 +1060,7 @@ mod tests {
         let buffer = FakeMoveBufferStore::default();
         for id in LYDIA_HIDDEN {
             assert_eq!(
-                service(&saves, &buffer).add_item(&item_id(id), Language::En),
+                service(&saves, &buffer).add_item(&unchecked(id), Language::En),
                 Err(BufferError::HiddenItemNotBufferable),
                 "{id}"
             );
@@ -1008,7 +1081,7 @@ mod tests {
         for misc_items in [MiscItems::Hidden, MiscItems::Listed] {
             assert_eq!(
                 service_with(misc_items, &saves, &buffer)
-                    .add_item(&item_id("/Lydia#21"), Language::En),
+                    .add_item(&unchecked("/Lydia#21"), Language::En),
                 Err(BufferError::CompactItemNotBufferable),
                 "{misc_items:?}"
             );
@@ -1023,7 +1096,10 @@ mod tests {
         let buffer = FakeMoveBufferStore::default();
         let listed = service_with(MiscItems::Listed, &saves, &buffer);
         for id in LYDIA_HIDDEN {
-            assert!(listed.add_item(&item_id(id), Language::En).is_ok(), "{id}");
+            assert!(
+                listed.add_item(&unchecked(id), Language::En).is_ok(),
+                "{id}"
+            );
         }
         assert_eq!(buffer.references().map(|added| added.len()), Some(3));
     }
@@ -1033,7 +1109,7 @@ mod tests {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default();
         let tome = service_with(MiscItems::Listed, &saves, &buffer)
-            .add_item(&item_id("/Lydia#33"), Language::En)
+            .add_item(&unchecked("/Lydia#33"), Language::En)
             .expect("added");
 
         let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
@@ -1062,14 +1138,14 @@ mod tests {
         let buffer = FakeMoveBufferStore::default();
         let readable = service(&files, &buffer);
         assert_eq!(
-            readable.add_item(&item_id("/Locked#0"), Language::En),
+            readable.add_item(&unchecked("/Locked#0"), Language::En),
             Err(BufferError::Store(SaveStoreError::Unreadable {
                 file: saves("Locked.d2s"),
                 reason: "locked".to_owned(),
             }))
         );
         assert_eq!(
-            readable.add_item(&item_id("/Broken#0"), Language::En),
+            readable.add_item(&unchecked("/Broken#0"), Language::En),
             Err(BufferError::Format(
                 read_d2s(b"not a save").expect_err("not a save")
             ))
@@ -1079,7 +1155,7 @@ mod tests {
         for id in ["/Lydia#0", "/Stash.d2i#0"] {
             assert!(
                 matches!(
-                    unlistable.add_item(&item_id(id), Language::En),
+                    unlistable.add_item(&unchecked(id), Language::En),
                     Err(BufferError::Store(SaveStoreError::Unlistable { .. }))
                 ),
                 "{id}"
@@ -1093,7 +1169,7 @@ mod tests {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().unreadable("broken");
         let (added, logs) =
-            captured(|| service(&saves, &buffer).add_item(&item_id("/Lydia#0"), Language::En));
+            captured(|| service(&saves, &buffer).add_item(&unchecked("/Lydia#0"), Language::En));
         assert_eq!(added, Ok(venom_grip("")));
         assert_eq!(
             logs,
@@ -1108,9 +1184,39 @@ mod tests {
     fn an_addition_that_cannot_be_written_is_refused() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().unwritable();
-        let added = service(&saves, &buffer).add_item(&item_id("/Lydia#0"), Language::En);
+        let added = service(&saves, &buffer).add_item(&unchecked("/Lydia#0"), Language::En);
         assert_eq!(added, Err(BufferError::Unwritable("disk full".to_owned())));
         assert_eq!(buffer.references(), None);
+    }
+
+    #[test]
+    fn an_item_whose_number_now_holds_another_item_is_refused_as_changed() {
+        // Venom Grip, Lydia's item 0, left her save since the scan: her item 1 is now the 0th
+        let saves = store(&[], &[("Lydia.d2s", &lydia_without(0))]);
+        let buffer = FakeMoveBufferStore::default();
+        let added = service(&saves, &buffer)
+            .add_item(&seen_as("/Lydia#0", lydia_identifier(0)), Language::En);
+        assert_eq!(added, Err(BufferError::ItemChanged));
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn a_changed_item_is_refused_as_changed_before_being_refused_for_what_it_is() {
+        // the scan saw Venom Grip at each number; found there now: a potion of the belt, a
+        // tome hidden by the settings, and the potion once compact in the personal stash
+        let compact = lydia_with_a_potion_in_the_stash();
+        let grip = lydia_identifier(0);
+        let buffer = FakeMoveBufferStore::default();
+        for (save, number) in [(LYDIA, 21), (LYDIA, 33), (compact.as_slice(), 21)] {
+            let saves = store(&[], &[("Lydia.d2s", save)]);
+            let id = format!("/Lydia#{number}");
+            assert_eq!(
+                service(&saves, &buffer).add_item(&seen_as(&id, grip), Language::En),
+                Err(BufferError::ItemChanged),
+                "{id}"
+            );
+        }
+        assert_eq!(buffer.writes(), 0);
     }
 
     // ------------------------------------------------------------- add_items
@@ -1120,12 +1226,12 @@ mod tests {
         let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
         let buffer = FakeMoveBufferStore::default().with_references(vec![sacred_charge("")]);
         let items = [
-            item_id("/Lydia#0"),
-            item_id("/Nobody#0"),
-            item_id(&format!("/{STASH_NAME}#62")),
-            item_id("/Lydia#33"),
-            item_id("/Lydia#0"),
-            item_id("/Lydia#21"),
+            unchecked("/Lydia#0"),
+            unchecked("/Nobody#0"),
+            unchecked(&format!("/{STASH_NAME}#62")),
+            unchecked("/Lydia#33"),
+            unchecked("/Lydia#0"),
+            unchecked("/Lydia#21"),
         ];
         let outcomes = service(&saves, &buffer).add_items(&items, Language::En);
         assert_eq!(
@@ -1152,10 +1258,30 @@ mod tests {
     }
 
     #[test]
+    fn a_changed_item_of_several_is_refused_as_changed_without_stopping_the_others() {
+        // Lydia's item 1 left her save since the scan: her item 2 is now the 1st
+        let saves = store(&[], &[("Lydia.d2s", &lydia_without(1))]);
+        let buffer = FakeMoveBufferStore::default();
+        let items = [
+            seen_as("/Lydia#0", lydia_identifier(0)),
+            seen_as("/Lydia#1", lydia_identifier(1)),
+        ];
+        let outcomes = service(&saves, &buffer).add_items(&items, Language::En);
+        assert_eq!(
+            outcomes,
+            Ok(vec![
+                BulkOutcome::Added(venom_grip("")),
+                BulkOutcome::Refused(BufferError::ItemChanged),
+            ])
+        );
+        assert_eq!(buffer.references(), Some(vec![venom_grip("")]));
+    }
+
+    #[test]
     fn several_items_none_of_them_added_leave_the_buffer_unwritten() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().with_references(vec![venom_grip("")]);
-        let items = [item_id("/Lydia#0"), item_id("/Lydia#21")];
+        let items = [unchecked("/Lydia#0"), unchecked("/Lydia#21")];
         let outcomes = service(&saves, &buffer).add_items(&items, Language::En);
         assert_eq!(
             outcomes,
@@ -1178,7 +1304,7 @@ mod tests {
     fn several_items_on_an_unreadable_buffer_start_it_again_with_one_warning() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().unreadable("broken");
-        let items = [item_id("/Lydia#0"), item_id("/Lydia#1")];
+        let items = [unchecked("/Lydia#0"), unchecked("/Lydia#1")];
         let (outcomes, logs) =
             captured(|| service(&saves, &buffer).add_items(&items, Language::En));
         assert!(
@@ -1202,7 +1328,7 @@ mod tests {
     fn several_items_that_cannot_be_written_fail_the_whole_call() {
         let saves = store(&[], &[("Lydia.d2s", LYDIA)]);
         let buffer = FakeMoveBufferStore::default().unwritable();
-        let items = [item_id("/Lydia#0"), item_id("/Lydia#1")];
+        let items = [unchecked("/Lydia#0"), unchecked("/Lydia#1")];
         let outcomes = service(&saves, &buffer).add_items(&items, Language::En);
         assert_eq!(
             outcomes,
@@ -1731,6 +1857,10 @@ mod tests {
                 "the save cannot be read",
             ),
             (BufferError::NoSuchItem, "no such item in the save"),
+            (
+                BufferError::ItemChanged,
+                "the item changed since the last scan",
+            ),
             (
                 BufferError::AlreadyInBuffer,
                 "the item is already in the buffer",

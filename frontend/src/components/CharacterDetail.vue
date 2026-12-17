@@ -657,7 +657,7 @@ async function restore() {
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />
             <ItemSize :item="selected.item" />
-            <ItemFavouriteLists :item-id="selected.id" />
+            <ItemFavouriteLists v-if="!readOnly" :item-id="selected.id" />
             <!-- ensembles et exemplaires des uniques : ceux des sauvegardes, sans lien vers eux pour une copie -->
             <SetPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
             <UniquePanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
