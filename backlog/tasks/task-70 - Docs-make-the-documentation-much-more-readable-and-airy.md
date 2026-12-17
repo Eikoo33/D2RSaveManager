@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: To Do
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-17T23:44:35Z'
+updated_date: '2026-12-17T23:45:53Z'
 labels:
   - docs
 milestone: m-9
@@ -17,16 +17,17 @@ ordinal: 78000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-User request of 2026-12-18. TASK-66 split frontend.md into sections and bullets; the other documents still pack many facts into one paragraph or bullet. Lines over 600 characters measured on 2026-12-18: business-rules.md 57 (longest 7,772), functional-specification.md 51 (3,716), ui-design.md 44 (6,455), frontend.md 33, architecture.md 24 (6,159), CLAUDE.md 13, api.md 12 (6,842), game-data-update.md 12, new-save-format.md 10, development.md 8, user-guide.md 8, windows-installer.md 5, and a few in the other procedures, testing.md, storage.md, release.md, data-model.md, llm.md and README.md. Goal: a reader finds a fact by scanning headings, then reads short bullets or a table, with blank lines between blocks. The facts, the requirement identifiers (EF-, RG-, ENF-) and their sources stay; frontend.md also loses the history notes that only say when a choice was made, once they are in git or in a Backlog task. Not concerned: doc/archive/, the release notes and version-history.md entries already published, the Backlog files. To decide with the user before starting: the maximum length of a line, the documents to do first, and whether the user guide (whose change means a new PDF) is in the scope.
+User requests of 2026-12-18. The documentation packs many facts into single paragraphs and bullets: a reader cannot find one fact without reading the whole block. The goal is not a maximum length but a division that makes sense for the reader: each block is cut along its own structure, as a list (steps, cases, items of the same kind), a table (several items with the same attributes), or several sub-paragraphs or sub-sections with a title (distinct topics), with blank lines between blocks. A short paragraph that says one thing stays a paragraph. Most loaded documents, measured on 2026-12-18 by their lines over 600 characters, only as a hint of where to look: business-rules.md 57, functional-specification.md 51, ui-design.md 44, frontend.md 33, architecture.md 24, CLAUDE.md 13, api.md 12, game-data-update.md 12, new-save-format.md 10, development.md 8, then windows-installer.md, the other procedures, testing.md, storage.md, release.md, data-model.md, llm.md and README.md. The facts, the requirement identifiers (EF-, RG-, ENF-) and their sources stay. Not concerned: the user guide and its PDF (user decision), doc/archive/, the release notes and the version-history.md entries already published, the Backlog files. To decide with the user before starting: the documents to do first.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 No paragraph, bullet or table cell of README.md, CLAUDE.md, llm.md and doc/ (outside doc/archive/ and the published versions) exceeds the length agreed with the user, checked by a script
-- [ ] #2 Each document has headings that name its topics, one fact per bullet, a table where several items share the same attributes, and a blank line between blocks
-- [ ] #3 No fact, requirement identifier or source is lost: the words of each document before and after are compared by a script, and every difference is explained
-- [ ] #4 Every relative link and anchor still resolves, and the anchors cited by other documents, the code and release.sh are kept or updated
-- [ ] #5 The procedures of doc/procedures/ can still be followed step by step
+- [ ] #1 No fact, requirement identifier or source is lost: the words of each document before and after are compared by a script, and every difference is explained
+- [ ] #2 Every relative link and anchor still resolves, and the anchors cited by other documents, the code and release.sh are kept or updated
+- [ ] #3 The procedures of doc/procedures/ can still be followed step by step
+- [ ] #4 Each block of README.md, CLAUDE.md, llm.md and doc/ (outside the user guide, doc/archive/ and the published versions) that holds several facts is cut along its structure: a list for steps, cases or items of the same kind, a table for items that share attributes, titled sub-paragraphs or sub-sections for distinct topics
+- [ ] #5 The form follows the content, not a length: a short paragraph that says one thing is kept, and no list or table is made of unrelated facts
+- [ ] #6 A reader finds a fact by scanning the headings and the first words of the bullets, checked by the user on the first document before the others are done
 <!-- AC:END -->
 
 ## Definition of Done
@@ -45,4 +46,6 @@ User request of 2026-12-18. TASK-66 split frontend.md into sections and bullets;
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-18 | The user guide (doc/functional/user-guide.md, its screenshots and its PDF) is out of the scope for now | user |
+
+| 2026-12-18 | The criterion is a relevant division that eases reading (a list, a table, several sub-paragraphs…), not a length of paragraph | user |
 <!-- SECTION:NOTES:END -->
