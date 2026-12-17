@@ -1,11 +1,11 @@
 ---
 id: TASK-49
 title: 'Refactor: the game identifier as the item id'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T20:12:37Z'
-updated_date: '2026-12-17T08:34:48Z'
+updated_date: '2026-12-17T08:43:15Z'
 labels:
   - backend
   - frontend
@@ -115,21 +115,21 @@ User decision (2026-12-16, while preparing the favourite lists, TASK-26): the it
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 An item with a game identifier has the id of its identifier in hexadecimal (e.g. 1a2b3c4d), the same wherever the item is
-- [ ] #2 When two items share a game identifier (duplicated item), each copy has the id <file>#<identifier> and is marked as a duplicated identifier in the interface
-- [ ] #3 A compact item keeps the id <file>#<rank>
-- [ ] #4 A compact item moves only inside its own file: between the inventory, the personal stash and the cube of its character, or between the tabs of its shared stash; any other destination is refused with a message
-- [ ] #5 A compact item has no buffer button and cannot be put in the buffer
-- [ ] #6 Every item route (lists, sheets, search, move, preview, buffer) takes and returns the new id; contract, golden files and documentation updated
+- [x] #1 An item with a game identifier has the id of its identifier in hexadecimal (e.g. 1a2b3c4d), the same wherever the item is
+- [x] #2 When two items share a game identifier (duplicated item), each copy has the id <file>#<identifier> and is marked as a duplicated identifier in the interface
+- [x] #3 A compact item keeps the id <file>#<rank>
+- [x] #4 A compact item moves only inside its own file: between the inventory, the personal stash and the cube of its character, or between the tabs of its shared stash; any other destination is refused with a message
+- [x] #5 A compact item has no buffer button and cannot be put in the buffer
+- [x] #6 Every item route (lists, sheets, search, move, preview, buffer) takes and returns the new id; contract, golden files and documentation updated
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -160,7 +160,7 @@ User decision (2026-12-16, while preparing the favourite lists, TASK-26): the it
 | 3 | C1 | orchestrator | check on a copy of the user's saves (port 18192): 2868 items, 6 marked ⧉ on 3 identifiers | — | — | done |
 | 4 | D2 | orchestrator | user guide (compact items, ⧉ mark, two troubleshooting entries), PDF regenerated; screenshots unchanged (no duplicated identifier in the reference saves, their compact items all in the Runes and Gems tabs, which had no buffer button already) | 037ab45 | — | done |
 | 4 | V1 | runners | final check of the branch: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build` | — | GATES OK, 2311 Rust tests, openapi.yaml copies identical; 1280 front tests, 100%, build OK | done |
-| 4 | M1 | orchestrator | merge into `main` (`--no-ff`), push, branch deleted, task Done (when the user says the task is finished) | — | — | to do |
+| 4 | M1 | orchestrator | merge into `main` (`--no-ff`), push, branch deleted, task Done (user: "merge", 2026-12-17) | — / 355ab22 | GATES OK, 2311 Rust tests; front 1280/1280, 100%, build OK (one intermittent failure under load, not reproduced in 5 isolated runs and a full rerun) | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -202,4 +202,22 @@ User decision (2026-12-16, while preparing the favourite lists, TASK-26): the it
 | `bb558fa6` | Fine Small Charm of Sustenance | inventory of Eikard, inventory of Eikrop |
 | `ae68537b` | Spirit | secondary weapon of Eikard and of Eikrop |
 | `00000000` | Eternity | right hand of Valhara, mercenary of Picsou |
+
+### Checks on `main` after the merge (2026-12-17)
+
+| Check | Result |
+|---|---|
+| `cargo xtask verify --without-mutants` | GATES OK, 2311 tests passed, 1 ignored (`measure_scan`); `openapi.yaml` copies identical |
+| `npm run test:coverage` (first run, machine loaded by the Rust check and `groma lint`) | 1279/1280: `CharacterDetail.test.ts` « lit le tampon à l'ouverture de la fiche… », row `Jah` not yet rendered |
+| `CharacterDetail.test.ts` alone, 5 runs | 139/139 each time |
+| `npm run test:coverage` (rerun) | 1280/1280, 100% lines and branches, gate without gap |
+| `npm run build` | vue-tsc and vite build OK |
+| `groma scan` | 0 created, 66 refreshed, `.groma/` unchanged |
+| `groma lint` | 11 possible duplicates, all older than TASK-49 |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The item id exchanged between the front end and the backend is now the game identifier of a complete item (8 hexadecimal digits), the same wherever the item moves; a duplicated identifier is qualified by its file and marked with an orange ⧉ (rows, tiles, buffer tiles, group banners); compact items (runes, gems, potions, scrolls, quest items, ears…) keep `<file>#<rank>`, move only inside their own save and never go into the buffer (`COMPACT_ITEM_STAYS_IN_FILE`, `COMPACT_ITEM_NOT_BUFFERABLE`, RG-DEP-19). Every item route, the contract, the golden files, the documentation and the user guide (and its PDF) are updated. Merged into `main` by 355ab22 (`--no-ff`), runners green on the merged result; ships in release 1.5. Follow-ups: TASK-26 (favourite lists, unblocked), TASK-50 (one copy of a character at a time). Risk: one front-end test (`CharacterDetail.test.ts`, buffer read at sheet opening) failed once under heavy load and was not reproduced.
+<!-- SECTION:FINAL_SUMMARY:END -->
