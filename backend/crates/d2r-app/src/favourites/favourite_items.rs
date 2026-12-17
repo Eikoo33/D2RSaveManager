@@ -1,16 +1,21 @@
 //! The favourite lists seen through a snapshot of the saves: each entry with the listed items
-//! that hold its game identifier, and the entry kept for an item of the snapshot, named by its
-//! key in the API.
+//! that hold its game identifier, the entry kept for an item of the snapshot, named by its
+//! key in the API, and a list put in the move buffer.
 
 use std::collections::{HashMap, HashSet};
 
 use d2r_core::describe::described_item::DescribedItem;
 
-use crate::favourites::favourite_list::{FavouriteList, StoredFavourite};
+use crate::favourites::favourite_list::{FavouriteList, StoredFavourite, same_name};
 use crate::favourites::favourites_service::FavouritesError;
+use crate::item_move::buffer::{BufferError, BulkOutcome};
+use crate::item_move::item_id::ItemId;
 use crate::item_move::item_key::ItemKey;
-use crate::models::favourites::{FavouriteItem, FavouriteListView, FavouritesView};
+use crate::models::favourites::{
+    BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
+};
 use crate::models::items::ItemRecord;
+use crate::scan::item_keys::ItemKeys;
 use crate::scan::snapshot::Snapshot;
 
 /// `lists`, each entry with the listed items of `snapshot` that hold its game identifier, in
@@ -74,6 +79,56 @@ pub fn entry(snapshot: &Snapshot, key: &ItemKey) -> Result<StoredFavourite, Favo
     Ok(stored(identifier, &record.item))
 }
 
+/// Adds items to the move buffer, in their order, each with its outcome (as
+/// `BufferService::add_items` does).
+pub type AddToBuffer<'a> = dyn Fn(&[ItemId]) -> Result<Vec<BulkOutcome>, BufferError> + 'a;
+
+/// Puts the list `name` of `favourites` (regardless of case) in the buffer through `add`,
+/// called once with the items to add in the order of the list: of each entry, the first of
+/// its copies (named in `keys`); an entry without copy is not found, an entry with several
+/// copies reported as taken by its first copy only. An item that the buffer refuses is
+/// reported as not found. The names reported are those of the entries.
+pub fn put_in_buffer(
+    favourites: &FavouritesView,
+    name: &str,
+    keys: &ItemKeys,
+    add: &AddToBuffer<'_>,
+) -> Result<BufferedFavourites, FavouritesError> {
+    let list = favourites
+        .lists
+        .iter()
+        .find(|list| same_name(&list.name, name))
+        .ok_or_else(|| FavouritesError::ListNotFound {
+            name: name.to_owned(),
+        })?;
+    let mut buffered = BufferedFavourites::default();
+    let picks: Vec<(&String, Option<ItemId>)> =
+        list.entries
+            .iter()
+            .map(|favourite| {
+                let name = &favourite.entry.name;
+                if favourite.copies.len() > 1 {
+                    buffered.first_copy_only.push(name.clone());
+                }
+                let first = favourite.copies.iter().find_map(|copy| {
+                    ItemKey::parse(&copy.id).and_then(|key| keys.item(&key).cloned())
+                });
+                (name, first)
+            })
+            .collect();
+    let items: Vec<ItemId> = picks.iter().filter_map(|(_, item)| item.clone()).collect();
+    let mut outcomes = add(&items).map_err(FavouritesError::Buffer)?.into_iter();
+    for (name, item) in picks {
+        let names = match item.and_then(|_| outcomes.next()) {
+            Some(BulkOutcome::Added(_)) => &mut buffered.added,
+            Some(BulkOutcome::AlreadyInBuffer) => &mut buffered.already_in_buffer,
+            Some(BulkOutcome::Refused(_)) | None => &mut buffered.not_found,
+        };
+        names.push(name.clone());
+    }
+    Ok(buffered)
+}
+
 /// The game identifier of `record`, written as 8 lower-case hexadecimal digits; none for a
 /// compact item.
 fn game_identifier(snapshot: &Snapshot, record: &ItemRecord) -> Option<String> {
@@ -110,12 +165,20 @@ mod tests {
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
 
-    use super::{entry, view};
+    use std::cell::RefCell;
+
+    use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
+
+    use super::{entry, put_in_buffer, view};
     use crate::favourites::favourite_list::{FavouriteList, StoredFavourite};
     use crate::favourites::favourites_service::FavouritesError;
+    use crate::item_move::buffer::{BufferError, BulkOutcome};
     use crate::item_move::item_id::{ItemId, OwnerId};
     use crate::item_move::item_key::ItemKey;
-    use crate::models::favourites::{FavouriteItem, FavouriteListView, FavouritesView};
+    use crate::item_move::move_service::RefusedSource;
+    use crate::models::favourites::{
+        BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
+    };
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::item_keys::ItemKeys;
     use crate::scan::search_index::IndexedItem;
@@ -381,6 +444,126 @@ mod tests {
                 Err(FavouritesError::ItemNotFound),
                 Err(FavouritesError::ItemNotFound),
             ]
+        );
+    }
+
+    /// The lists of [`snapshot`]: "Axes" holds the identifiers 0c (twice in Eikar's save), 0a,
+    /// 99 (in no save), 0b (held by Lydia then Eikar) and 0e; "Empty" holds nothing.
+    fn axes() -> FavouritesView {
+        let entries = vec![
+            stored("0000000c", "Axe C"),
+            stored("0000000a", "Axe A"),
+            stored("00000099", "Sold axe"),
+            stored("0000000b", "Axe B"),
+            stored("0000000e", "Axe E"),
+        ];
+        let lists = vec![
+            FavouriteList {
+                name: "Axes".to_owned(),
+                entries,
+            },
+            FavouriteList::new("Empty".to_owned()),
+        ];
+        view(lists, &snapshot())
+    }
+
+    /// The item `number` of `name`.
+    fn item(name: &str, number: usize) -> ItemId {
+        ItemId {
+            owner: owner(name),
+            number,
+        }
+    }
+
+    /// A reference added to the buffer.
+    fn reference() -> ItemReference {
+        ItemReference {
+            file: SaveFile {
+                folder: String::new(),
+                name: "Eikar.d2s".to_owned(),
+            },
+            place: ItemPlace {
+                list: ItemList::Character,
+                byte_range: 0..1,
+            },
+            identifier: Some(0x0c),
+            hash: 0,
+            name: "Axe".to_owned(),
+        }
+    }
+
+    fn names(names: &[&str]) -> Vec<String> {
+        names.iter().map(|name| (*name).to_owned()).collect()
+    }
+
+    #[test]
+    fn a_list_puts_the_first_copy_of_each_entry_in_the_buffer_and_reports_each_outcome() {
+        let asked = RefCell::new(Vec::new());
+        let buffered = put_in_buffer(&axes(), "AXES", &keys(), &|items| {
+            asked.borrow_mut().extend_from_slice(items);
+            Ok(vec![
+                BulkOutcome::Added(reference()),
+                BulkOutcome::AlreadyInBuffer,
+                BulkOutcome::Added(reference()),
+                BulkOutcome::Refused(BufferError::SourceNotAllowed(RefusedSource::Corpse)),
+            ])
+        });
+
+        // the first copy of each entry, in the order of the list
+        assert_eq!(
+            asked.into_inner(),
+            [
+                item("Eikar", 1),
+                item("Lydia", 0),
+                item("Lydia", 1),
+                item("Eikar", 3)
+            ]
+        );
+        assert_eq!(
+            buffered,
+            Ok(BufferedFavourites {
+                added: names(&["Axe C", "Axe B"]),
+                already_in_buffer: names(&["Axe A"]),
+                // not in the saves, or refused by the buffer, in the order of the list
+                not_found: names(&["Sold axe", "Axe E"]),
+                first_copy_only: names(&["Axe C", "Axe B"]),
+            })
+        );
+    }
+
+    #[test]
+    fn an_empty_list_is_put_in_the_buffer_without_any_item() {
+        let asked = RefCell::new(None);
+        let buffered = put_in_buffer(&axes(), "Empty", &keys(), &|items| {
+            *asked.borrow_mut() = Some(items.to_vec());
+            Ok(Vec::new())
+        });
+        assert_eq!(asked.into_inner(), Some(Vec::new()));
+        assert_eq!(buffered, Ok(BufferedFavourites::default()));
+    }
+
+    /// A buffer that cannot be written.
+    fn unwritable(_: &[ItemId]) -> Result<Vec<BulkOutcome>, BufferError> {
+        Err(BufferError::Unwritable("disk full".to_owned()))
+    }
+
+    #[test]
+    fn an_unknown_list_is_not_put_in_the_buffer() {
+        assert_eq!(
+            put_in_buffer(&axes(), "Runes", &keys(), &unwritable),
+            Err(FavouritesError::ListNotFound {
+                name: "Runes".to_owned()
+            })
+        );
+    }
+
+    #[test]
+    fn a_buffer_that_cannot_be_written_is_an_error() {
+        assert_eq!(
+            put_in_buffer(&axes(), "Axes", &keys(), &unwritable),
+            Err(FavouritesError::Buffer(BufferError::Unwritable(
+                "disk full".to_owned()
+            )))
         );
     }
 }
