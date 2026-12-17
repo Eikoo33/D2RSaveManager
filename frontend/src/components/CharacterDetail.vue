@@ -36,6 +36,7 @@ import BufferToggle from './BufferToggle.vue'
 import ItemFavourites from './ItemFavourites.vue'
 import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
+import FavouriteMark from './FavouriteMark.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
@@ -452,7 +453,8 @@ async function restore() {
                   <ItemTypeIcon :item="r.item" small />
                   <span class="item-text">
                     <span :class="qualityClass(r.item.quality, r.item.runeword)"
-                      >{{ r.item.name }}<template v-if="!readOnly">{{ ' ' }}<BufferMark :item-id="r.id" /></template
+                      >{{ r.item.name }}<template v-if="!readOnly"
+                        >{{ ' ' }}<BufferMark :item-id="r.id" />{{ ' ' }}<FavouriteMark :item-id="r.id" /></template
                       ><template v-if="r.duplicateId">{{ ' ' }}<DuplicateMark /></template
                     ></span>
                     <span class="faint small">
@@ -490,6 +492,7 @@ async function restore() {
             v-model:weapon-set="weaponSet"
             :selected-id="selected?.id"
             :unusable="stats?.unusableItems"
+            :read-only="readOnly"
             :mercenary-unusable="mercenaryStats?.unusableItems"
             @select="selected = $event"
           />
@@ -517,6 +520,7 @@ async function restore() {
                 v-model:weapon-set="weaponSet"
                 :selected-id="selected?.id"
                 :unusable="stats.unusableItems"
+                :read-only="readOnly"
                 @select="selected = $event"
               />
               <div class="stats-columns">
@@ -576,6 +580,7 @@ async function restore() {
                   :has-mercenary="character.hasMercenary"
                   :selected-id="selected?.id"
                   :mercenary-unusable="mercenaryStats?.unusableItems"
+                  :read-only="readOnly"
                   @select="selectMercenaryItem"
                 />
                 <div v-if="mercenaryStats" class="stats-columns">

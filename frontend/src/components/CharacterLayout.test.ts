@@ -34,6 +34,7 @@ type Props = {
   movable?: boolean
   unusable?: string[][]
   mercenaryUnusable?: string[]
+  readOnly?: boolean
 }
 const layout = (props: Props) => mount(CharacterLayout, { props: { name: 'Azula', ...props } })
 
@@ -505,5 +506,17 @@ describe('glisser-déposer (onglet Transfert)', () => {
     const w = layout({ items: all, movable: true })
     for (const b of w.findAll('.tile')) await b.trigger('mouseenter')
     expect(w.emitted('hover')).toEqual(all.map((r) => [r]))
+  })
+})
+
+describe("disposition d'une copie de sauvegarde, en lecture seule", () => {
+  it('passe la lecture seule à chaque poupée et à chaque grille (ni marque du tampon ni marque des favoris)', () => {
+    const items = [rec('h', 'equipped', 1), rec('m', 'mercenary', 1), rec('i', 'inventory', 0), BOX]
+    const props = (w: ReturnType<typeof layout>) =>
+      [...w.findAllComponents({ name: 'EquipmentDoll' }), ...w.findAllComponents({ name: 'ItemGrid' })].map((c) =>
+        c.props('readOnly'),
+      )
+    expect(props(layout({ items, readOnly: true }))).toEqual([true, true, true, true, true])
+    expect(props(layout({ items }))).toEqual([false, false, false, false, false])
   })
 })

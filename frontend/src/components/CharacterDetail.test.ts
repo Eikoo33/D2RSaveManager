@@ -2078,6 +2078,15 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       expect(buttons(w, 'Jah').find('.star').attributes('title')).toBe('In no favourite list')
     })
 
+    it("marque d'une ★ dorée, après la marque du tampon, le nom d'un objet d'une liste, et lui seul", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
+      const w = await sheet()
+      const mark = row(w, 'Épée')!.get('.item-text .favourite-mark')
+      expect(mark.attributes('title')).toBe('In: Build')
+      expect(mark.element.previousElementSibling!.classList.contains('buffer-mark')).toBe(true)
+      expect(row(w, 'Jah')!.find('.favourite-mark').exists()).toBe(false)
+    })
+
     it('les désactive sur un objet compact', async () => {
       const items = AZULA_ITEMS.map((r) => ({ ...r, compact: r.id === '/Azula#6' }))
       vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
@@ -2163,20 +2172,40 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     expect(w.find('.actions input.filter').exists()).toBe(true)
   })
 
-  it('ignore la sélection et le tampon des sauvegardes, objets du même id compris, sans les toucher', async () => {
+  it('ignore sélection, tampon et favoris des sauvegardes, objets du même id compris, sans y toucher', async () => {
     // objets choisis et mis dans le tampon sur la fiche du personnage des sauvegardes, qui a le même id
     const live = (id: string) => ({ ...full('Épée', 'inventory'), id, ownerId: '/Azula' }) as ItemRecord
     togglePick(live('/Azula#4'))
     togglePick(live('/Azula#9'))
     moveBuffer.entries = [buffered('/Azula#4', 'Épée')]
+    favourites.lists = [{ name: 'Build', entries: [{ id: '0000aaaa', copies: [live('/Azula#4')] }] }] as never
     const w = await backupSheet()
     expect(w.find('.move-selection').exists()).toBe(false)
     expect(w.find('.list .row.picked').exists()).toBe(false)
     expect(w.find('.list').classes()).not.toContain('checking')
     expect(w.find('.list .buffer-mark').exists()).toBe(false)
+    expect(w.find('.list .favourite-mark').exists()).toBe(false)
     expect(api.buffer).not.toHaveBeenCalled()
     // la sélection des sauvegardes reste entière (/Azula#9 n'est pas dans la copie)
     expect(pickCount()).toBe(2)
+  })
+
+  const WITH_MERC_BACKUP = { ...CHARACTER, folder: 'old', archived: true, hasMercenary: true }
+
+  it('met ses dispositions en lecture seule, celles de la fiche des sauvegardes non', async () => {
+    const w = await backupSheet()
+    await openTab(w, 'Overview')
+    expect(overviewLayout(w).props('readOnly')).toBe(true)
+    await openTab(w, 'Character')
+    expect(layoutPart(w, 'equipment').props('readOnly')).toBe(true)
+    const live = mount(CharacterDetail, { props: { character: CHARACTER, folders: [] }, global: { stubs: STUBS } })
+    await flushPromises()
+    expect(overviewLayout(live).props('readOnly')).toBe(false)
+    await openTab(live, 'Character')
+    expect(layoutPart(live, 'equipment').props('readOnly')).toBe(false)
+    const merc = await backupSheet(WITH_MERC_BACKUP)
+    await openTab(merc, 'Mercenary')
+    expect(layoutPart(merc, 'mercenary').props('readOnly')).toBe(true)
   })
 
   it("Ctrl+clic montre la fiche de l'objet sans le choisir pour le déplacement", async () => {

@@ -44,6 +44,8 @@ const props = defineProps<{
   unusable?: string[][]
   /** ids des objets du mercenaire inutilisables : fond rouge sur sa poupée */
   mercenaryUnusable?: string[]
+  /** copie de sauvegarde (lecture seule) : ni marque du tampon ni marque des favoris sur ses tuiles */
+  readOnly?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -179,6 +181,7 @@ const columns = computed(() => {
             :unusable="ownUnusable"
             :movable="movable"
             :owner="owner"
+            :read-only="readOnly"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
             @hover="emit('hover', $event)"
@@ -200,6 +203,7 @@ const columns = computed(() => {
             :unusable="mercenaryUnusable"
             :movable="movable"
             :owner="owner"
+            :read-only="readOnly"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
             @hover="emit('hover', $event)"
@@ -218,6 +222,7 @@ const columns = computed(() => {
             :unusable="ownUnusable"
             :movable="movable"
             :owner="owner"
+            :read-only="readOnly"
             @select="emit('select', $event)"
             @drag="emit('drag', $event)"
             @hover="emit('hover', $event)"
