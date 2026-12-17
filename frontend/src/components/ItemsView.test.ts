@@ -552,10 +552,14 @@ describe('recherche', () => {
       const w = await view()
       const banners = w.findAll('.group-row')
       expect(banners.map(names)).toEqual([
-        '▾Harlequin Crest | Shako · Unique',
-        '▾Spirit | Runeword',
-        '▾Monarch | Runeword',
+        'Harlequin Crest | Shako · Unique',
+        'Spirit | Runeword',
+        'Monarch | Runeword',
       ])
+      // le chevron est dessiné (pas un caractère « ▾ », que la police des noms réduisait à une virgule)
+      const chevrons = banners.map((b) => b.get('.item-name .chevron').element.tagName.toLowerCase())
+      expect(chevrons).toEqual(['svg', 'svg', 'svg'])
+      expect(banners[0].get('.chevron').attributes('aria-hidden')).toBe('true')
       expect(banners.map(owner)).toEqual(['×6 copies | A, B, C +2', '×2 copies | Lydia', '×2 copies | Lydia'])
       expect(banners[1].get('.item-name').classes()).toContain('q-runeword')
       expect(banners.map((b) => b.attributes('aria-expanded'))).toEqual(['false', 'false', 'false'])
@@ -941,6 +945,33 @@ describe('recherche', () => {
       expect(buttons(w, 'Shako').find('.star').attributes('title')).toBe('In: Build')
       expect(buttons(w, 'Cap').find('.star').attributes('title')).toBe('In no favourite list')
       expect(w.find('.group-row .favourite-buttons').exists()).toBe(false)
+    })
+
+    it("marque d'une ★ dorée, après la marque du tampon, le nom d'un résultat d'une liste, et lui seul", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
+      const w = await view()
+      const mark = result(w, 'Shako')!.get('.item-name .favourite-mark')
+      expect(mark.attributes('title')).toBe('In: Build')
+      expect(mark.element.previousElementSibling!.classList.contains('buffer-mark')).toBe(true)
+      expect(result(w, 'Cap')!.find('.favourite-mark').exists()).toBe(false)
+    })
+
+    it('marque le bandeau des exemplaires regroupés du nombre de ceux qui sont dans une liste', async () => {
+      const spirit = (id: string) => rec(id, { name: 'Spirit' })
+      items.mockResolvedValue(page([[spirit('s1'), spirit('s2')], [spirit('t1'), spirit('t2')]]))
+      vi.mocked(api.favourites).mockResolvedValue({
+        lists: [
+          { name: 'Runes', entries: [entry('0000bbbb', 's2')] },
+          { name: 'Trade', entries: [entry('0000cccc', 's2')] },
+        ],
+      })
+      const w = await view()
+      const banners = w.findAll('.group-row')
+      const mark = banners[0].get('.item-name .favourite-mark')
+      expect(text(mark.text())).toBe('★×1')
+      expect(mark.attributes('title')).toBe('In: Runes, Trade')
+      expect(banners[1].find('.favourite-mark').exists()).toBe(false)
     })
 
     it('les désactive sur un objet compact', async () => {

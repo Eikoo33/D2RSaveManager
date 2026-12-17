@@ -8,6 +8,7 @@ import { isPicked } from '../selection'
 import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, outOfFile, startRecordDrag } from '../itemDrag'
 import BufferMark from './BufferMark.vue'
 import DuplicateMark from './DuplicateMark.vue'
+import FavouriteMark from './FavouriteMark.vue'
 
 /**
  * Grille d'objets telle qu'en jeu (inventaire, coffre personnel, onglet de coffre partagé) : chaque objet occupe sa
@@ -30,6 +31,8 @@ const props = defineProps<{
   arriving?: string[]
   /** ids des objets inutilisables (conditions non remplies) : fond rouge, comme dans le jeu */
   unusable?: string[]
+  /** copie de sauvegarde (lecture seule) : ni marque du tampon ni marque des favoris, comme sur ses lignes */
+  readOnly?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -133,7 +136,10 @@ const footprint = computed(() => {
       <svg v-else viewBox="0 0 24 24" aria-hidden="true">
         <path v-for="(d, i) in (recordIcon(r) as { paths: string[] }).paths" :key="i" :d="d" />
       </svg>
-      <BufferMark class="corner" :item-id="r.id" />
+      <template v-if="!readOnly">
+        <BufferMark class="corner" :item-id="r.id" />
+        <FavouriteMark class="corner corner-bottom" :item-id="r.id" />
+      </template>
       <DuplicateMark v-if="r.duplicateId" class="corner corner-left" />
     </button>
   </div>
@@ -224,6 +230,11 @@ const footprint = computed(() => {
 .tile .corner-left {
   right: auto;
   left: 1px;
+}
+/* objet d'une liste de favoris : sa marque dans le coin bas droit */
+.tile .corner-bottom {
+  top: auto;
+  bottom: 1px;
 }
 /* objet arrivant (aperçu de « Déplacer vers… ») : entouré de la couleur du tampon */
 .tile.arriving {

@@ -22,6 +22,7 @@ import BufferToggle from './BufferToggle.vue'
 import ItemFavourites from './ItemFavourites.vue'
 import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
+import FavouriteMark from './FavouriteMark.vue'
 import FolderBadge from './FolderBadge.vue'
 
 const props = defineProps<{
@@ -368,6 +369,7 @@ const groups = computed(() => {
                   {{ r.item.name }}
                   <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
                   <BufferMark :item-id="r.id" />
+                  <FavouriteMark :item-id="r.id" />
                   <DuplicateMark v-if="r.duplicateId" />
                 </span>
                 <span class="faint small">

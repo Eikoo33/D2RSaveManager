@@ -824,6 +824,15 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       expect(w.find('.stacks .favourite-buttons').exists()).toBe(false)
     })
 
+    it("marque d'une ★ dorée, après la marque du tampon, le nom d'un objet d'une liste, et lui seul", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Shared#1', 'Shako')] }))
+      const w = await sheet()
+      const mark = row(w, 'Shako')!.get('.item-text .favourite-mark')
+      expect(mark.attributes('title')).toBe('In: Build')
+      expect(mark.element.previousElementSibling!.classList.contains('buffer-mark')).toBe(true)
+      expect(row(w, 'Épée')!.find('.favourite-mark').exists()).toBe(false)
+    })
+
     it('les désactive sur un objet compact', async () => {
       vi.mocked(api.stash).mockResolvedValue(stashOf(STASH_ITEMS.map((r) => ({ ...r, compact: r.id === '/Shared#3' }))))
       const w = await sheet()
