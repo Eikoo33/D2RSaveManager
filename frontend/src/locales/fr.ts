@@ -572,6 +572,9 @@ const messages: Record<Key, string> = {
   'stats.source.penalty': 'Pénalité de difficulté',
   'stats.source.cap': 'Plafond',
   'stats.source.total': 'Total',
+  // durées (formatDuration) : sous la seconde, puis en secondes
+  'duration.ms': '{n} ms',
+  'duration.s': '{n} s',
   'mercenary.auras': 'Auras',
   'mercenary.kindLine': '{kind} · Acte {act} · {difficulty}',
   'experience.level': 'Niveau {n}',

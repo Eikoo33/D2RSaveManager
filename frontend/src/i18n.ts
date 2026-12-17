@@ -30,10 +30,10 @@ function isLang(l: string | null | undefined): l is Lang {
   return l != null && Object.hasOwn(LANGUAGES, l)
 }
 
-/** Langue de l'interface : celle des réglages du backend, le français par défaut. */
+/** Langue de l'interface : celle des réglages du backend, l'anglais par défaut. */
 export const lang = computed<Lang>(() => {
   const l = store.status?.language ?? localStorage.getItem('lang')
-  return isLang(l) ? l : 'fr'
+  return isLang(l) ? l : 'en'
 })
 
 /** Langue des objets : celle des réglages du backend, l'anglais par défaut. */
@@ -94,5 +94,7 @@ export function formatBytes(n: number): string {
 
 /** durée lisible : 850 ms, 2,4 s */
 export function formatDuration(ms: number): string {
-  return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toLocaleString(locale.value, { maximumFractionDigits: 1 })} s`
+  return ms < 1000
+    ? t('duration.ms', { n: ms })
+    : t('duration.s', { n: (ms / 1000).toLocaleString(locale.value, { maximumFractionDigits: 1 }) })
 }

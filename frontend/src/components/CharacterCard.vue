@@ -6,8 +6,8 @@
  */
 import type { CharacterInfo } from '../api'
 import { isMule } from '../store'
-import { formatDate, lang, t } from '../i18n'
-import { CLASS_ABBR, CLASS_COLOR, CLASS_IMAGE, classColor } from '../classIcons'
+import { formatDate, t } from '../i18n'
+import { CLASS_COLOR, CLASS_IMAGE, classColor } from '../classIcons'
 import HomonymBadge from './HomonymBadge.vue'
 
 defineProps<{
@@ -50,7 +50,7 @@ defineEmits<{
       draggable="false"
     />
     <div v-else class="avatar" aria-hidden="true" :style="{ color: CLASS_COLOR[character.classId] }">
-      {{ CLASS_ABBR[lang][character.classId] ?? '?' }}
+      {{ character.className.slice(0, 2) }}
     </div>
     <div class="info">
       <div class="name" :style="{ color: classColor(character.classId) }">{{ character.name }}</div>

@@ -1,12 +1,12 @@
-import type { DescribedItem } from './api'
+import type { BadgeStat, DescribedItem, ItemStatBadge } from './api'
 import { t } from './i18n'
-import { CLASS_COLOR, CLASS_IMAGE, classIndexFromName } from './classIcons'
+import { CLASS_COLOR, CLASS_IMAGE } from './classIcons'
 
 /**
  * Icônes d'état affichées dans les listes d'objets à la place des statistiques.
  *
- * Pour ajouter une icône : écrire une règle (objet -> badge ou null) et l'ajouter à RULES.
- * L'ordre de RULES est l'ordre d'affichage.
+ * Le backend choisit les statistiques d'un objet qui ont une icône et leur ordre (`DescribedItem.badges`) ; ce module
+ * leur donne leur dessin (STAT_BADGES). Suivent l'état éthéré et les châsses, décidés ici.
  */
 export interface ItemBadge {
   /** identifiant stable (clé de rendu, classe CSS `badge-<key>`) */
@@ -56,32 +56,6 @@ const sockets: Rule = (item) =>
       }
     : null
 
-/** propriété « +N aux compétences d'un arbre (Classe uniquement) », en anglais ou en français ; groupe 1 : la classe */
-const SKILL_TAB = /^\+\d+ .*\((.+) (?:Only|uniquement)\)$/i
-
-/**
- * Grand charme : son « +1 to … Skills », la propriété qui fait sa valeur.
- * La classe entre parenthèses est remplacée par son icône, placée devant le texte.
- */
-const grandCharmSkill: Rule = (item) => {
-  if (item.code !== 'cm3') return null
-  for (const prop of item.properties) {
-    const m = SKILL_TAB.exec(prop)
-    if (!m) continue
-    const cls = classIndexFromName(m[1])
-    return {
-      key: 'skilltab',
-      paths: [],
-      image: cls >= 0 ? CLASS_IMAGE[cls] : undefined,
-      color: cls >= 0 ? CLASS_COLOR[cls] : undefined,
-      // sans icône connue, on garde la classe dans le texte
-      text: cls >= 0 && CLASS_IMAGE[cls] ? prop.replace(/\s*\([^)]*\)\s*$/, '') : prop,
-      title: prop,
-    }
-  }
-  return null
-}
-
 /** résistances élémentaires : icône et teinte par élément */
 const ELEMENTS = {
   fire: {
@@ -104,17 +78,7 @@ const ELEMENTS = {
     // goutte et bulle
     paths: ['M8 2 C8 2 3.5 7 3.5 10 a4.5 4.5 0 0 0 9 0 C12.5 7 8 2 8 2 Z', 'M6.3 10.5 a1.2 1.2 0 1 0 0.01 0'],
   },
-} as const
-type Element = keyof typeof ELEMENTS
-
-/** propriétés de résistance, en anglais et en français ; groupe « n » : la valeur */
-const RESIST_PATTERNS: [Element | 'all', RegExp][] = [
-  ['fire', /^(?:Fire Resist \+(?<n>\d+)%|Résistance au Feu\s*:\s*\+(?<n2>\d+)%)$/i],
-  ['cold', /^(?:Cold Resist \+(?<n>\d+)%|Résistance au Froid\s*:\s*\+(?<n2>\d+)%)$/i],
-  ['lightning', /^(?:Lightning Resist \+(?<n>\d+)%|Résistance à la Foudre\s*:\s*\+(?<n2>\d+)%)$/i],
-  ['poison', /^(?:Poison Resist \+(?<n>\d+)%|Résistance au Poison\s*:\s*\+(?<n2>\d+)%)$/i],
-  ['all', /^(?:All Resistances \+(?<n>\d+)|\+(?<n2>\d+) à toutes les résistances)$/i],
-]
+}
 
 /** toutes résistances : disque en quatre quarts aux couleurs des éléments, cerclé */
 const ALL_RESIST = {
@@ -127,29 +91,6 @@ const ALL_RESIST = {
     'M8 2 a6 6 0 1 1 0 12 a6 6 0 1 1 0 -12 Z',
   ],
   fills: [ELEMENTS.fire.color, ELEMENTS.cold.color, ELEMENTS.lightning.color, ELEMENTS.poison.color],
-}
-
-/**
- * objets dont les statistiques s'affichent en icônes : charmes (petit cm1, grand cm2, géant cm3), joyaux (jew, colossal
- * cjw), anneaux (rin) et amulettes (amu)
- */
-const STAT_CODES = new Set(['cm1', 'cm2', 'cm3', 'jew', 'cjw', 'rin', 'amu'])
-
-/** charme, joyau, anneau ou amulette : une icône par résistance (feu, froid, foudre, poison, toutes), avec son pourcentage */
-const charmResists: Rule = (item) => {
-  if (!STAT_CODES.has(item.code)) return null
-  const badges: ItemBadge[] = []
-  for (const prop of item.properties) {
-    for (const [kind, re] of RESIST_PATTERNS) {
-      const m = re.exec(prop)
-      if (!m) continue
-      const n = m.groups?.n ?? m.groups?.n2
-      const look = kind === 'all' ? ALL_RESIST : { ...ELEMENTS[kind], fills: undefined }
-      badges.push({ key: `res-${kind}`, paths: [...look.paths], fills: look.fills, color: look.color, text: `${n}%`, title: prop })
-      break
-    }
-  }
-  return badges
 }
 
 /** flasque (contour + liquide rempli de sa couleur), pour la vie et le mana */
@@ -168,154 +109,165 @@ const leech = (color: string) => ({
 /** épée (lame, garde, poignée), base des icônes de dégâts et de vitesse d'attaque */
 const SWORD = ['M13.5 2.5 L7 9 M13.5 2.5 H11 M13.5 2.5 V5', 'M4.5 7.5 L8.5 11.5', 'M6.5 9.5 L2.5 13.5']
 
-/** statistiques des charmes : icône, teinte, motifs en / fr (groupe « n » : la valeur) et format du nombre */
-const CHARM_STATS: { key: string; color: string; paths: string[]; fills?: string[]; re: RegExp; text: (n: string) => string }[] = [
-  {
-    key: 'mindmg',
-    color: '#c8d2dc',
-    // épée et flèche vers le bas (minimum)
-    paths: [...SWORD, 'M3 1.5 V6.5 M1.2 4.7 L3 6.5 L4.8 4.7'],
-    re: /^(?:\+(?<n>\d+) to Minimum Damage|\+(?<n2>\d+) aux dégâts min\.?)$/i,
-    text: (n) => `+${n}`,
-  },
-  {
-    key: 'maxdmg',
-    color: '#e6dcc8',
-    // épée et flèche vers le haut (maximum)
-    paths: [...SWORD, 'M3 6.5 V1.5 M1.2 3.3 L3 1.5 L4.8 3.3'],
-    re: /^(?:\+(?<n>\d+) to Maximum Damage|\+(?<n2>\d+) aux dégâts max\.?)$/i,
-    text: (n) => `+${n}`,
-  },
-  {
-    key: 'ed',
-    color: '#ff8a5a',
-    // deux épées croisées
-    paths: [
-      ...SWORD,
-      'M2.5 2.5 L9 9 M2.5 2.5 H5 M2.5 2.5 V5',
-      'M11.5 7.5 L7.5 11.5',
-      'M9.5 9.5 L13.5 13.5',
-    ],
-    re: /^(?:\+(?<n>\d+)% Enhanced Damage|\+(?<n2>\d+)% de dégâts supplémentaires)$/i,
-    text: (n) => `${n}%`,
-  },
-  {
-    key: 'ias',
-    color: '#ffd080',
-    // épée et traits de vitesse
-    paths: [...SWORD, 'M1 2.5 H5 M1 5 H3.5 M1 7.5 H2.5'],
-    re: /^(?:\+(?<n>\d+)% Increased Attack Speed|\+(?<n2>\d+)% à la vitesse d['’]attaque)$/i,
-    text: (n) => `${n}%`,
-  },
-  {
-    key: 'fcr',
-    color: '#c58cff',
-    // baguette et étincelles
-    paths: ['M2.5 13.5 L10 6', 'M12 1.5 V5.5 M10 3.5 H14', 'M13.5 8 h0.01 M8 2 h0.01'],
-    re: /^(?:\+(?<n>\d+)% Faster Cast Rate|Vitesse de sort très rapide\s*:\s*\+(?<n2>\d+)%)$/i,
-    text: (n) => `${n}%`,
-  },
-  {
-    key: 'life',
-    ...flask('#ff5a5a'),
-    re: /^(?:\+(?<n>\d+) to Life|\+(?<n2>\d+) aux points de vie)$/i,
-    text: (n) => `+${n}`,
-  },
-  {
-    key: 'mana',
-    ...flask('#5a8cff'),
-    re: /^(?:\+(?<n>\d+) to Mana|\+(?<n2>\d+) au Mana)$/i,
-    text: (n) => `+${n}`,
-  },
-  {
-    key: 'manakill',
-    color: '#5a8cff',
-    // crâne (la victime)
-    paths: ['M3.5 8 a4.5 4.5 0 1 1 9 0 V10.5 H10.5 V13 H5.5 V10.5 H3.5 Z', 'M6.2 7.5 h0.01 M9.8 7.5 h0.01', 'M7 13 V11 M9 13 V11'],
-    re: /^(?:\+(?<n>\d+) to Mana after each Kill|\+(?<n2>\d+) de mana après chaque victime)$/i,
-    text: (n) => `+${n}`,
-  },
-  { key: 'lifeleech', ...leech('#ff5a5a'), re: /^(?:(?<n>\d+)% Life stolen per hit|(?<n2>\d+)% de vie volée à chaque coup)$/i, text: (n) => `${n}%` },
-  { key: 'manaleech', ...leech('#5a8cff'), re: /^(?:(?<n>\d+)% Mana stolen per hit|(?<n2>\d+)% de mana volé à chaque coup)$/i, text: (n) => `${n}%` },
-  {
-    key: 'frw',
-    color: '#c8e6a0',
-    // botte et traits de vitesse
-    paths: ['M7.5 2.5 V9 L12 10.5 c1.2 0.4 1.8 1.2 1.8 2.5 V13.5 H7.5 Z', 'M1.5 6 H5 M1 9 H5 M2 12 H5.5'],
-    re: /^(?:\+(?<n>\d+)% Faster Run\/Walk|\+(?<n2>\d+)% à la Marche\/Course)$/i,
-    text: (n) => `${n}%`,
-  },
-  {
-    key: 'poison',
-    color: '#7ed957',
-    // lame d'où tombe une goutte de poison
-    paths: [
-      'M13.5 2.5 L7 9 M13.5 2.5 H11 M13.5 2.5 V5',
-      'M4.5 7.5 L8.5 11.5',
-      'M6.5 9.5 L2.5 13.5',
-      'M12 9.2 c0 0 -1.9 2.3 -1.9 3.5 a1.9 1.9 0 0 0 3.8 0 c0 -1.2 -1.9 -3.5 -1.9 -3.5 Z',
-    ],
-    fills: ['', '', '', '#7ed957'],
-    // dégâts totaux sur la durée ; une plage (min-max) est affichée telle quelle
-    re: /^(?:\+(?<n>\d+) poison damage over \d+ seconds|Adds (?<a>\d+)-(?<b>\d+) poison damage over \d+ seconds|\+(?<n2>\d+) pts de dégâts de Poison en \d+ s|Ajoute (?<c>\d+) à (?<d>\d+) pts de dégâts de Poison en \d+ s)$/i,
-    text: (n) => (n.includes('-') ? n : `+${n}`),
-  },
-  {
-    key: 'fhr',
-    color: '#ffb070',
-    // flèche circulaire (récupération) autour d'un éclair (le coup reçu)
-    paths: ['M13 8 a5 5 0 1 1 -1.5 -3.6', 'M11.8 1.6 V4.6 H14.8', 'M8.6 4.8 L6.8 8.2 H9.2 L7.4 11.4'],
-    re: /^(?:\+(?<n>\d+)% Faster Hit Recovery|Récupération très rapide après un coup\s*:\s*\+(?<n2>\d+)%)$/i,
-    text: (n) => `${n}%`,
-  },
-  {
-    key: 'gold',
-    color: '#e8c050',
-    // pile de pièces
-    paths: [
-      'M3 5 a5 2 0 1 0 10 0 a5 2 0 1 0 -10 0 Z',
-      'M3 5 V8 a5 2 0 0 0 10 0 V5',
-      'M3 8 V11 a5 2 0 0 0 10 0 V8',
-    ],
-    fills: ['#e8c050'],
-    re: /^(?:(?<n>\d+)% Extra Gold from Monsters|(?<n2>\d+)% d['’]or suppl\. sur les monstres)$/i,
-    text: (n) => `${n}%`,
-  },
-  {
-    key: 'mf',
-    color: '#8c8cff',
-    // étoile scintillante (objets magiques) et petite étincelle
-    paths: [
-      'M7 1.5 L8.4 5.6 L12.5 7 L8.4 8.4 L7 12.5 L5.6 8.4 L1.5 7 L5.6 5.6 Z',
-      'M12.5 10.5 V14.5 M10.5 12.5 H14.5',
-    ],
-    fills: ['#8c8cff'],
-    re: /^(?:(?<n>\d+)% Better Chance of Getting Magic Items|(?<n2>\d+)% de chances suppl\. d['’]obtenir des objets magiques)$/i,
-    text: (n) => `${n}%`,
-  },
-]
-
-/**
- * charme, joyau, anneau ou amulette : dégâts min et max, dégâts améliorés, vitesse d'attaque, vitesse de sort, vie, mana,
- * mana par victime, vol de vie et de mana, vitesse de course, poison, récupération après un coup, or, objets magiques, chacun avec son icône et sa valeur */
-const charmStats: Rule = (item) => {
-  if (!STAT_CODES.has(item.code)) return null
-  const badges: ItemBadge[] = []
-  for (const stat of CHARM_STATS) {
-    for (const prop of item.properties) {
-      const m = stat.re.exec(prop)
-      if (!m) continue
-      // chaque motif a des groupes nommés, et chacune de ses alternatives capture n, n2, a-b ou c-d
-      const g = m.groups!
-      const n = g.n ?? g.n2 ?? (g.a ? `${g.a}-${g.b}` : `${g.c}-${g.d}`)
-      badges.push({ key: stat.key, paths: stat.paths, fills: stat.fills, color: stat.color, text: stat.text(n), title: prop })
-      break
-    }
-  }
-  return badges
+/** dessin d'une icône de statistique : teinte, tracés, remplissages */
+interface Look {
+  color: string
+  paths: string[]
+  fills?: string[]
 }
 
-const RULES: Rule[] = [grandCharmSkill, charmStats, charmResists, ethereal, sockets]
+/** une statistique envoyée par le backend devient un badge ; `title` : sa ligne dans les propriétés */
+type Draw = (badge: ItemStatBadge, title: string) => ItemBadge
+
+/** badge d'une statistique : clé, dessin et format du nombre */
+const icon =
+  (key: string, look: Look, text: (badge: ItemStatBadge) => string): Draw =>
+  (badge, title) => ({ key, paths: look.paths, fills: look.fills, color: look.color, text: text(badge), title })
+
+/** formats du nombre : « +N » ou « N% » */
+const plus = (b: ItemStatBadge) => `+${b.value}`
+const percent = (b: ItemStatBadge) => `${b.value}%`
+
+/**
+ * Arbre de compétences d'un grand charme (« +1 to Fire Skills (Sorceress Only) ») : la classe entre parenthèses est
+ * remplacée par son icône, placée devant le texte ; sans image connue, la ligne entière reste.
+ */
+const skillTab: Draw = (badge, title) => {
+  const image = CLASS_IMAGE[badge.classId!]
+  return {
+    key: 'skilltab',
+    paths: [],
+    image,
+    color: CLASS_COLOR[badge.classId!],
+    text: image ? badge.text : title,
+    title,
+  }
+}
+
+/** le dessin de chaque statistique (une par valeur de BadgeStat : vue-tsc refuse un oubli) */
+const STAT_BADGES: Record<BadgeStat, Draw> = {
+  fireResist: icon('res-fire', ELEMENTS.fire, percent),
+  coldResist: icon('res-cold', ELEMENTS.cold, percent),
+  lightningResist: icon('res-lightning', ELEMENTS.lightning, percent),
+  poisonResist: icon('res-poison', ELEMENTS.poison, percent),
+  allResist: icon('res-all', ALL_RESIST, percent),
+  minDamage: icon(
+    'mindmg',
+    // épée et flèche vers le bas (minimum)
+    { color: '#c8d2dc', paths: [...SWORD, 'M3 1.5 V6.5 M1.2 4.7 L3 6.5 L4.8 4.7'] },
+    plus,
+  ),
+  maxDamage: icon(
+    'maxdmg',
+    // épée et flèche vers le haut (maximum)
+    { color: '#e6dcc8', paths: [...SWORD, 'M3 6.5 V1.5 M1.2 3.3 L3 1.5 L4.8 3.3'] },
+    plus,
+  ),
+  enhancedDamage: icon(
+    'ed',
+    {
+      color: '#ff8a5a',
+      // deux épées croisées
+      paths: [...SWORD, 'M2.5 2.5 L9 9 M2.5 2.5 H5 M2.5 2.5 V5', 'M11.5 7.5 L7.5 11.5', 'M9.5 9.5 L13.5 13.5'],
+    },
+    percent,
+  ),
+  attackSpeed: icon(
+    'ias',
+    // épée et traits de vitesse
+    { color: '#ffd080', paths: [...SWORD, 'M1 2.5 H5 M1 5 H3.5 M1 7.5 H2.5'] },
+    percent,
+  ),
+  castRate: icon(
+    'fcr',
+    // baguette et étincelles
+    { color: '#c58cff', paths: ['M2.5 13.5 L10 6', 'M12 1.5 V5.5 M10 3.5 H14', 'M13.5 8 h0.01 M8 2 h0.01'] },
+    percent,
+  ),
+  life: icon('life', flask('#ff5a5a'), plus),
+  mana: icon('mana', flask('#5a8cff'), plus),
+  manaPerKill: icon(
+    'manakill',
+    {
+      color: '#5a8cff',
+      // crâne (la victime)
+      paths: [
+        'M3.5 8 a4.5 4.5 0 1 1 9 0 V10.5 H10.5 V13 H5.5 V10.5 H3.5 Z',
+        'M6.2 7.5 h0.01 M9.8 7.5 h0.01',
+        'M7 13 V11 M9 13 V11',
+      ],
+    },
+    plus,
+  ),
+  lifeLeech: icon('lifeleech', leech('#ff5a5a'), percent),
+  manaLeech: icon('manaleech', leech('#5a8cff'), percent),
+  runSpeed: icon(
+    'frw',
+    {
+      color: '#c8e6a0',
+      // botte et traits de vitesse
+      paths: ['M7.5 2.5 V9 L12 10.5 c1.2 0.4 1.8 1.2 1.8 2.5 V13.5 H7.5 Z', 'M1.5 6 H5 M1 9 H5 M2 12 H5.5'],
+    },
+    percent,
+  ),
+  poisonDamage: icon(
+    'poison',
+    {
+      color: '#7ed957',
+      // lame d'où tombe une goutte de poison
+      paths: [
+        ...SWORD,
+        'M12 9.2 c0 0 -1.9 2.3 -1.9 3.5 a1.9 1.9 0 0 0 3.8 0 c0 -1.2 -1.9 -3.5 -1.9 -3.5 Z',
+      ],
+      fills: ['', '', '', '#7ed957'],
+    },
+    // dégâts totaux sur la durée ; une plage (min-max) est affichée telle quelle
+    (b) => (b.max === undefined ? plus(b) : `${b.value}-${b.max}`),
+  ),
+  hitRecovery: icon(
+    'fhr',
+    {
+      color: '#ffb070',
+      // flèche circulaire (récupération) autour d'un éclair (le coup reçu)
+      paths: ['M13 8 a5 5 0 1 1 -1.5 -3.6', 'M11.8 1.6 V4.6 H14.8', 'M8.6 4.8 L6.8 8.2 H9.2 L7.4 11.4'],
+    },
+    percent,
+  ),
+  goldFind: icon(
+    'gold',
+    {
+      color: '#e8c050',
+      // pile de pièces
+      paths: [
+        'M3 5 a5 2 0 1 0 10 0 a5 2 0 1 0 -10 0 Z',
+        'M3 5 V8 a5 2 0 0 0 10 0 V5',
+        'M3 8 V11 a5 2 0 0 0 10 0 V8',
+      ],
+      fills: ['#e8c050'],
+    },
+    percent,
+  ),
+  magicFind: icon(
+    'mf',
+    {
+      color: '#8c8cff',
+      // étoile scintillante (objets magiques) et petite étincelle
+      paths: [
+        'M7 1.5 L8.4 5.6 L12.5 7 L8.4 8.4 L7 12.5 L5.6 8.4 L1.5 7 L5.6 5.6 Z',
+        'M12.5 10.5 V14.5 M10.5 12.5 H14.5',
+      ],
+      fills: ['#8c8cff'],
+    },
+    percent,
+  ),
+  skillTab,
+}
+
+/** statistiques choisies par le backend, dans son ordre */
+const stats: Rule = (item) =>
+  (item.badges ?? []).map((badge) => STAT_BADGES[badge.stat](badge, item.properties[badge.property]))
+
+const RULES: Rule[] = [stats, ethereal, sockets]
 
 export function itemBadges(item: DescribedItem): ItemBadge[] {
   return RULES.flatMap((rule) => rule(item) ?? [])
