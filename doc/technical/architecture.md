@@ -170,7 +170,8 @@ backend/
 
 frontend/src/
   api.ts            TypeScript types of the DTOs + REST client
-  store.ts          global state: status, revision, toasts, navigate/openOwner, muleRegex()/isMule()
+  store.ts          global state: status, revision, toasts, navigate/openOwner, openFavourites (Transfer › Favourites,
+                    on the lists of an item), muleRegex()/isMule()
   i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tItem(), formatNumber, formatDate…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
                     examples, size units
@@ -188,7 +189,7 @@ frontend/src/
   collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search; shared by CharacterDetail and StashDetail
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by BackupView and ScansView
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupView and ScansView
-  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect and ExportMenu
+  dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect, ExportMenu, FavouriteButtons and MoveSelectionBar
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion)
   components/       CharactersView, CharacterCard, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
@@ -196,6 +197,13 @@ frontend/src/
                     ItemTypeIcon, ItemSize, MercenaryCard, MoveMenu, SettingsDialog, AboutDialog, BackupView, ScansView, HistoryPager, DialogHost,
                     MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark,
                     ItemTile (content of an item tile, shared by BufferPanel and ItemMoveDialog) (item move),
+                    TransferView (Transfer tab: sub-tabs Move (MoveView) and Favourites (FavouritesView)),
+                    FavouritesView (Favourites sub-tab: lists, items of a list, search to add, card column),
+                    FavouritesPanel (collapsible favourites panel under the buffer of Transfer › Move),
+                    FavouriteButtons (★ and + of an item row, pure), FavouriteListMenu (menu of the lists under
+                    + of a row or "Add to a list…" of the pick bar, pure), ItemFavourites (FavouriteButtons
+                    wired to favourites.ts, on the rows of the sheets and of the Items tab), ItemSearchPicker
+                    (search of items to add to a list, engine of the Items tab) (favourite lists, TASK-26),
                     ExperienceBar (level and experience bar, shared by MercenaryCard and the Character tab),
                     QuestsPanel (quests and waypoints grids of the Quests tab),
                     UpdateBanner (turquoise new version banner, under the red and yellow banners of App)
@@ -203,7 +211,12 @@ frontend/src/
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail and classIcons.ts
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPanel and BufferPanel
-  moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages)
+  moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
+                    buffer view (routes of the buffer, or a favourite list put in the buffer)
+  favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
+                    the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
+                    actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
+                    thrown), favouritesToBuffer() and its summary toast
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
