@@ -1,21 +1,27 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type Status } from './api'
-import { store } from './store'
+import { openFavourites, store } from './store'
 import { formatDate } from './i18n'
 import App from './App.vue'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
 import BackupView from './components/BackupView.vue'
 import ScansView from './components/ScansView.vue'
-import MoveView from './components/MoveView.vue'
+import TransferView from './components/TransferView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import UpdateBanner from './components/UpdateBanner.vue'
 // même résolution que le src du template : '/favicon.svg' au build, son contenu en ligne sous Vitest
 import favicon from '/favicon.svg'
 
-const VIEWS = { characters: CharactersView, items: ItemsView, transfer: MoveView, backup: BackupView, scans: ScansView }
+const VIEWS = {
+  characters: CharactersView,
+  items: ItemsView,
+  transfer: TransferView,
+  backup: BackupView,
+  scans: ScansView,
+}
 
 function status(over: Partial<Status> = {}): Status {
   return {
@@ -45,7 +51,7 @@ async function open() {
       stubs: {
         CharactersView: true,
         ItemsView: true,
-        MoveView: true,
+        TransferView: true,
         BackupView: true,
         ScansView: true,
         SettingsDialog: true,
@@ -81,6 +87,7 @@ beforeEach(() => {
   store.revision = 0
   store.toasts.splice(0)
   store.navigate = null
+  store.openFavourites = null
   vi.spyOn(api, 'status').mockResolvedValue(status())
 })
 afterEach(() => {
@@ -238,6 +245,24 @@ describe('onglets', () => {
     await flushPromises()
     expect(shownView(w)).toEqual(['characters'])
     expect(localStorage.getItem('tab')).toBe('characters')
+  })
+
+  it("passe à l'onglet Transfer pour ouvrir les favoris demandés ailleurs", async () => {
+    const w = await open()
+    await tabButton(w, 'Items').trigger('click')
+    openFavourites('1a2b3c4d')
+    await flushPromises()
+    expect(shownView(w)).toEqual(['transfer'])
+    expect(localStorage.getItem('tab')).toBe('transfer')
+  })
+
+  it("reste sur l'onglet courant quand la demande d'ouverture des favoris est effacée", async () => {
+    openFavourites()
+    const w = await open()
+    await tabButton(w, 'Scans').trigger('click')
+    store.openFavourites = null
+    await flushPromises()
+    expect(shownView(w)).toEqual(['scans'])
   })
 
   it("reste sur l'onglet courant quand la demande de navigation est effacée", async () => {

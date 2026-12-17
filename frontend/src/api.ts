@@ -826,6 +826,49 @@ export interface BufferView {
   unverified: UnverifiedBufferItem[]
 }
 
+/**
+ * objet d'une liste de favoris : l'image de l'objet prise à son ajout (dans la langue des objets de ce moment), pour
+ * le montrer même quand il n'est plus dans les sauvegardes, et les objets du dernier scan qui portent son identifiant
+ */
+export interface FavouriteItem {
+  /** identifiant du jeu, 8 chiffres hexadécimaux en minuscules */
+  id: string
+  name: string
+  baseName: string
+  quality: string
+  code: string
+  category: string
+  graphic: number | null
+  uniqueId: number | null
+  setItemId: number | null
+  invWidth: number | null
+  invHeight: number | null
+  /** objets listés qui portent cet identifiant : aucun = introuvable, plusieurs = identifiant en double */
+  copies: ItemRecord[]
+}
+
+/** liste de favoris nommée, ses objets dans l'ordre de leur ajout */
+export interface FavouriteList {
+  name: string
+  entries: FavouriteItem[]
+}
+
+/** listes de favoris, triées par nom sans tenir compte de la casse : la réponse de toutes les routes des favoris */
+export interface FavouritesView {
+  lists: FavouriteList[]
+}
+
+/** réponse de « mettre une liste dans le tampon » : les deux vues, puis les noms des objets selon leur sort */
+export interface FavouritesBufferResult {
+  favourites: FavouritesView
+  buffer: BufferView
+  added: string[]
+  alreadyInBuffer: string[]
+  notFound: string[]
+  /** identifiant en double : seul le premier exemplaire est entré dans le tampon */
+  firstCopyOnly: string[]
+}
+
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
 export interface BackupCopy {
   /** nom du dossier de la copie, `AAAAMMJJ` (`20261216`) : la clé des autres routes de la copie */
@@ -875,6 +918,9 @@ export type ApiErrorCode =
   | 'ITEM_CHANGED'
   | 'MOVE_FAILED'
   | 'ALREADY_IN_BUFFER'
+  | 'FAVOURITE_LIST_EXISTS'
+  | 'COMPACT_ITEM_NOT_FAVOURITE'
+  | 'HIDDEN_ITEM_NOT_FAVOURITE'
 
 /** corps de toute réponse d'erreur du backend, application comme couche HTTP */
 export interface ApiErrorBody {
@@ -993,6 +1039,22 @@ export const api = {
     request<BufferView>('POST', '/api/buffer/remove', { reference }),
   /** vide le tampon ; les objets restent dans leurs sauvegardes */
   clearBuffer: () => request<BufferView>('DELETE', '/api/buffer'),
+
+  /** listes de favoris, chaque objet recherché dans le dernier scan */
+  favourites: () => request<FavouritesView>('GET', '/api/favourites'),
+  createFavouriteList: (name: string) => request<FavouritesView>('POST', '/api/favourites', { name }),
+  renameFavouriteList: (name: string, newName: string) =>
+    request<FavouritesView>('PATCH', `/api/favourites/${enc(name)}`, { newName }),
+  deleteFavouriteList: (name: string) => request<FavouritesView>('DELETE', `/api/favourites/${enc(name)}`),
+  /** ajoute un objet (`ItemRecord.id`) à une liste ; un objet déjà dans la liste n'y change rien */
+  addFavourite: (list: string, itemId: string) =>
+    request<FavouritesView>('POST', `/api/favourites/${enc(list)}/items`, { itemId }),
+  /** retire un objet d'une liste par son identifiant du jeu (`FavouriteItem.id`) */
+  removeFavourite: (list: string, id: string) =>
+    request<FavouritesView>('DELETE', `/api/favourites/${enc(list)}/items/${enc(id)}`),
+  /** ajoute les objets trouvés d'une liste au tampon, sans toucher à la liste */
+  favouritesToBuffer: (list: string) =>
+    request<FavouritesBufferResult>('POST', `/api/favourites/${enc(list)}/buffer`),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)
