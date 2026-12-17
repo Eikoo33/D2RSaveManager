@@ -81,6 +81,10 @@ const messages = {
   // sous-onglets de l'onglet Sauvegardes
   'backup.tab.restore': 'Restore',
   'backup.tab.settings': 'Settings',
+  'transfer.tab.move': 'Move',
+  'transfer.tab.favourites': 'Favourites',
+  'favourites.title': 'Favourite lists',
+  'favourites.empty': 'No favourite list yet.',
   'restore.characters': '{n} characters',
   'restore.charactersOne': '1 character',
   'restore.noFolder': 'Choose the backup folder in the Settings sub-tab.',
