@@ -108,6 +108,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 - **EF-COF-02** The content of a stash is displayed:
   - by tab, numbered as in the game, empty ones included, with a filter per tab and a search;
   - with a collapsible "Layout" block: 10 × 10 grids of the normal tabs, all side by side or the chosen tab larger;
+  - with the card of the selected item in a column on the right, from the top of the "Layout" block down the whole sheet, beside the layout and the list, whether all tabs or one tab is shown (none on the Runes, Gems and Materials tabs);
   - with, in the header, the stash's total gold (sum of the tabs).
 - **EF-COF-03** The materials tab is presented as three tabs:
   - **Runes**, from El to Zod;

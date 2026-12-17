@@ -138,8 +138,6 @@ function toggleLayout() {
   layoutOpen.value = !layoutOpen.value
   localStorage.setItem('stashLayout', layoutOpen.value ? 'open' : 'closed')
 }
-/** un seul onglet normal affiché : le layout est dans la colonne de gauche, la fiche de l'objet à droite dès le haut */
-const singleTabLayout = computed(() => layoutTabs.value.length === 1)
 const layoutTabs = computed(() =>
   tabs.value
     .filter((g) => !isSpecial(g.key) && (!tab.value || g.key === tab.value))
@@ -295,7 +293,7 @@ const groups = computed(() => {
 
     <!-- deux colonnes de haut en bas : à gauche le layout puis la liste, à droite la fiche de l'objet ;
          avec tous les onglets, le layout occupe toute la largeur au-dessus des deux colonnes -->
-    <div class="body" :class="{ full: specialOnly, 'single-tab': singleTabLayout }">
+    <div class="body" :class="{ full: specialOnly }">
       <div v-if="layoutTabs.length" class="layout">
         <button type="button" class="layout-title" :class="{ folded: !layoutOpen }" :aria-expanded="layoutOpen" @click="toggleLayout">
           <span class="chevron">▾</span>
@@ -507,13 +505,10 @@ h2 {
 .layout-grids.single {
   grid-template-columns: minmax(0, 340px);
 }
-/* tous les onglets : le layout au-dessus des deux colonnes ; un onglet : dans la colonne de gauche */
+/* le layout puis la liste dans la colonne de gauche ; la fiche de l'objet à droite, sur toute la hauteur, dès le haut */
 .body > .layout {
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
-.body.single-tab > .layout {
   grid-column: 1;
+  grid-row: 1;
 }
 .body > .list {
   grid-column: 1;
@@ -521,9 +516,6 @@ h2 {
 }
 .body > .preview-column {
   grid-column: 2;
-  grid-row: 2;
-}
-.body.single-tab > .preview-column {
   grid-row: 1 / -1;
 }
 .layout-tab-title {
