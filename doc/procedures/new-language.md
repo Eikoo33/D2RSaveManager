@@ -172,7 +172,7 @@ Then:
 1. Copy `frontend/src/locales/fr.ts` to `frontend/src/locales/de.ts` (the French file already has the shape of a non-reference language: `messages: Record<Key, string>`, so `vue-tsc` refuses a missing or extra key) and fill in:
    - `name`: the name of the language **in that language** (`'Deutsch'`), shown in both lists of the settings;
    - `locale`: the BCP 47 locale of numbers and dates (`'de-DE'`), used by `formatNumber`, `formatDate`, `formatBytes`, `formatDuration`, `BackupRestore.vue` and the name sort of `CharactersView.vue`;
-   - `messages`: every key of `en.ts`, translated, same `{param}` placeholders, no empty text. Keys with a singular variant (`…One`, chosen by the caller when the number is 1) exist because `t()` has no plural rule: a language with more plural forms (Polish, Czech) cannot be expressed with these keys alone; that would be a change of `t()` to agree on with the user. The `userGuide` key says the PDF is in English (keep saying so);
+   - `messages`: every key of `en.ts`, translated, same `{param}` placeholders, no empty text. Keys with a singular variant (`…One`, chosen by the caller when the number is 1) exist because `t()` has no plural rule: one singular and one plural are enough for the Romance and Germanic languages, the only ones offered (`RG-LANG-02`). The `userGuide` key says the PDF is in English (keep saying so);
    - `searchExamples`: the clickable examples of the Items tab, in the **item** language. The test expects the first one to find the unique Harlequin Crest by its game name in that language (take it from `item-names.json`, key `Harlequin Crest`, column `deDE`), and the list mirrors the English one: a word, an alternative (`ber|jah`), a quoted phrase taken from a real property text, several words, two attributes, an exclusion (`-normal rune`); check each one finds items on the reference saves;
    - `byteUnits`: four size units (byte, kilo, mega, giga) of the language.
 2. **Tests first** (`frontend/src/i18n.test.ts`):
@@ -189,7 +189,7 @@ The front end reads no game text: the class comes with its identifier and its na
 
 ### F3. Search text
 
-Nothing is language-specific in the search: the backend normalises (`d2r_core::search::normalize`, `backend/crates/d2r-core/src/search.rs`: NFD, every combining mark removed, Unicode lower case, `’` → `'`, no-break space → space) and matches each term against the **start of a word** (`matches`); the front-end filters do the same (`frontend/src/searchText.ts`). This suits the languages written in the Latin alphabet, the only ones the application will offer (user decision, 2026-12-17: `RG-LANG-02`).
+Nothing is language-specific in the search: the backend normalises (`d2r_core::search::normalize`, `backend/crates/d2r-core/src/search.rs`: NFD, every combining mark removed, Unicode lower case, `’` → `'`, no-break space → space) and matches each term against the **start of a word** (`matches`); the front-end filters do the same (`frontend/src/searchText.ts`). This suits the Romance and Germanic languages, the only ones the application will offer (user decision, 2026-12-17: `RG-LANG-02`).
 
 ### I1. Installer (`installer/windows/D2RSaveManager.iss`)
 
