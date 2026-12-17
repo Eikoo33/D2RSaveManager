@@ -109,7 +109,6 @@ function applyFocus() {
 watch(() => props.focus, applyFocus)
 watch(items, applyFocus)
 
-// onglets spéciaux de l'onglet matériaux (Reign of the Warlock), après les onglets classiques
 /** vrai si un objet de ce coffre est choisi : toutes les cases de la liste restent alors visibles */
 const checking = computed(() => items.value.some((r) => isPicked(r.id)))
 
@@ -119,18 +118,26 @@ function clickItem(e: MouseEvent, r: ItemRecord) {
   else selected.value = r
 }
 
+// onglets spéciaux de l'onglet matériaux (Reign of the Warlock), après les onglets classiques
 const SPECIAL_TABS = ['stash-runes', 'stash-gems', 'stash-materials']
 const SPECIAL_KEYS = ['stash.runes', 'stash.gems', 'stash.materials'] as const
 const isSpecial = (location: string) => SPECIAL_TABS.includes(location)
-const tabOrder = (location: string) =>
-  isSpecial(location) ? 1000 + SPECIAL_TABS.indexOf(location) : Number(location.replace(/\D+/g, ''))
+const NORMAL_TAB = /^stash-tab-(\d+)$/
+const isNormal = (location: string) => NORMAL_TAB.test(location)
+/** ordre des onglets : normaux par numéro, puis Runes / Gems / Materials, puis les emplacements inconnus */
+const tabOrder = (location: string) => {
+  if (isSpecial(location)) return 1000 + SPECIAL_TABS.indexOf(location)
+  const normal = NORMAL_TAB.exec(location)
+  return normal ? Number(normal[1]) : 2000
+}
 
 const stackIcon = itemIcon
 
 /** onglet Runes / Gems / Materials seul : pas d'aperçu, la liste prend toute la largeur */
 const specialOnly = computed(() => isSpecial(tab.value))
 
-/** disposition des onglets normaux (grilles de 10 × 10) : l'onglet choisi, ou tous ; rien pour Runes / Gems / Materials */
+/** disposition des onglets normaux (grilles de 10 × 10) : l'onglet choisi, ou tous ; rien pour Runes / Gems / Materials
+ *  ni pour un emplacement inconnu */
 const STASH_COLS = 10
 const STASH_ROWS = 10
 const layoutOpen = ref(localStorage.getItem('stashLayout') !== 'closed')
@@ -140,7 +147,7 @@ function toggleLayout() {
 }
 const layoutTabs = computed(() =>
   tabs.value
-    .filter((g) => !isSpecial(g.key) && (!tab.value || g.key === tab.value))
+    .filter((g) => isNormal(g.key) && (!tab.value || g.key === tab.value))
     .map((g) => {
       const inTab = (r: { location: string }) => r.location === g.key
       return {
@@ -219,7 +226,8 @@ function subgroups(list: Stack[]): Subgroup[] {
     }))
 }
 
-/** onglets dans l'ordre, avec leur nombre d'objets ; les onglets normaux vides sont gardés pour suivre la numérotation du jeu */
+/** onglets dans l'ordre, avec leur nombre d'objets ; les onglets normaux vides sont gardés pour suivre la numérotation du
+ *  jeu ; un objet d'un emplacement non prévu (onglet au-delà de normalTabs, emplacement inconnu) a son propre onglet */
 const tabs = computed(() => {
   const map = new Map<string, { key: string; label: string; count: number }>()
   for (let n = 1; n <= props.stash.normalTabs; n++) {
@@ -229,7 +237,8 @@ const tabs = computed(() => {
     SPECIAL_TABS.forEach((key, i) => map.set(key, { key, label: t(SPECIAL_KEYS[i]), count: 0 }))
   }
   for (const r of items.value) {
-    const e = map.get(r.location)!
+    const e = map.get(r.location) ?? { key: r.location, label: '', count: 0 }
+    map.set(r.location, e)
     e.label = r.locationLabel
     e.count++
   }

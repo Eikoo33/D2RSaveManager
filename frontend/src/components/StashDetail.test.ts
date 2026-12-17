@@ -265,6 +265,57 @@ describe('fiche du coffre partagé', () => {
       expect(chips(w)).toEqual(['All tabs 3', 'Tab 1 3'])
     })
 
+    /** objet d'un emplacement que la fiche ne connaît pas d'avance, avec son libellé servi par l'API */
+    const elsewhere = (id: string, location: string, locationLabel: string) => ({ ...rec(id, location), locationLabel })
+
+    it("garde dans un onglet à lui, après les onglets connus, l'objet d'un emplacement inconnu", async () => {
+      // sans chiffre (rangé en tête si l'ordre en déduisait 0) et avec un chiffre (rangé avant Runes s'il comptait)
+      const odd = elsewhere('Mystère', 'stash-odd', 'Odd')
+      const other = elsewhere('Énigme', 'stash-x7', 'Other 7')
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf([odd, ...ITEMS, other]))
+      const w = await sheet()
+      expect(chips(w)).toEqual([
+        'All tabs 16',
+        'Tab 1 3',
+        'Tab 2 0',
+        'Runes 2',
+        'Gems 4',
+        'Materials 5',
+        'Odd 1',
+        'Other 7 1',
+      ])
+      expect(groupTitles(w).slice(-2)).toEqual(['Odd (1)', 'Other 7 (1)'])
+      expect(listed(w).slice(-2)).toEqual(['Mystère', 'Énigme'])
+      // pas de grille d'aperçu pour un emplacement inconnu : seulement la liste
+      expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)'])
+    })
+
+    it("montre seul l'onglet inconnu choisi : sa liste, sans grille, et la fiche de son objet", async () => {
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf([...ITEMS, elsewhere('Mystère', 'stash-odd', 'Odd')]))
+      const w = await sheet()
+      await chip(w, 'Odd').trigger('click')
+      expect(groupTitles(w)).toEqual(['Odd (1)'])
+      expect(w.find('.layout').exists()).toBe(false)
+      expect(w.get('.body').classes()).not.toContain('full')
+      await w.get('.list .item').trigger('click')
+      expect(tooltip(w).props('item')).toMatchObject({ name: 'Mystère' })
+    })
+
+    it('range un onglet normal au-delà de ceux annoncés à sa place numérique, avec sa grille', async () => {
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf([...ITEMS, elsewhere('Bâton', 'stash-tab-9', 'Tab 9')]))
+      const w = await sheet()
+      expect(chips(w)).toEqual([
+        'All tabs 15',
+        'Tab 1 3',
+        'Tab 2 0',
+        'Tab 9 1',
+        'Runes 2',
+        'Gems 4',
+        'Materials 5',
+      ])
+      expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)', 'Tab 9 (1)'])
+    })
+
     it("n'affiche que l'onglet choisi, et désélectionne l'objet en changeant d'onglet", async () => {
       const w = await sheet()
       await w.findAll('.list .item')[0].trigger('click')
