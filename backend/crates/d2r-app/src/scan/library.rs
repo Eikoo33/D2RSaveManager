@@ -8,6 +8,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use serde::{Deserialize, Serialize};
 
 use crate::save_store::SaveStore;
+use crate::scan::homonyms::mark_homonyms;
 use crate::scan::parse_cache::{CacheStats, SaveCache};
 use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
 use crate::scan::{Languages, MiscItems};
@@ -219,7 +220,7 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
         trigger: ScanTrigger,
     ) -> ScanRun {
         let start = self.clock.now();
-        let snapshot = Arc::new(scan_saves(
+        let mut snapshot = scan_saves(
             &self.store,
             &self.describer,
             &self.clock,
@@ -227,7 +228,9 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
             settings.languages,
             settings.misc_items,
             cache,
-        ));
+        );
+        mark_homonyms(&mut snapshot.characters);
+        let snapshot = Arc::new(snapshot);
         let stats = cache.take_stats();
         tracing::info!(
             "Scan ({}): {} characters, {} items in {} ms ({} files read again, {} taken from the cache)",
@@ -344,6 +347,28 @@ mod tests {
         );
         assert!(Arc::ptr_eq(&first, &library.current(&settings())));
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Startup));
+    }
+
+    #[test]
+    fn each_character_of_the_scan_names_the_other_folders_holding_its_name() {
+        let library = library(FakeStore::new(
+            &["Eikar.d2s", "Azula.d2s", "Mules/eikar.d2s"],
+            &["Mules"],
+        ));
+        let snapshot = library.current(&settings());
+        let homonyms: Vec<(&str, &[String])> = snapshot
+            .characters
+            .iter()
+            .map(|c| (c.id.as_str(), c.homonym_folders.as_slice()))
+            .collect();
+        assert_eq!(
+            homonyms,
+            [
+                ("/Azula", &[][..]),
+                ("/Eikar", &["Mules".to_owned()][..]),
+                ("Mules/eikar", &[String::new()][..]),
+            ]
+        );
     }
 
     #[test]

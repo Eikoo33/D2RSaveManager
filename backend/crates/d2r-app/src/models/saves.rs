@@ -62,6 +62,11 @@ pub struct CharacterInfo {
     pub has_cube: bool,
     /// The character has a mercenary (hired, alive or dead).
     pub has_mercenary: bool,
+    /// The other folders of the saves that hold a save (`.d2s`) of a character of the same
+    /// name, compared regardless of case: the active characters are the folder `""`, then the
+    /// archive folders in the order of the scan (by lower case name). Empty when the name is
+    /// unique, and for the characters of a dated backup.
+    pub homonym_folders: Vec<String>,
 }
 
 /// A shared stash, as listed.
@@ -368,10 +373,11 @@ mod tests {
             error,
             has_cube: true,
             has_mercenary: true,
+            homonym_folders: vec![String::new()],
         }
     }
 
-    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true}"#;
+    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true,"homonymFolders":[""]}"#;
 
     #[test]
     fn character_information_is_written_with_the_names_of_the_api() {

@@ -117,6 +117,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
             error: Some(error),
             has_cube: false,
             has_mercenary: false,
+            homonym_folders: Vec::new(),
         },
         items: Vec::new(),
         hidden_cells: Vec::new(),
@@ -227,6 +228,7 @@ fn readable(
         error: character.item_error.clone().map(SaveError::Format),
         has_cube: has_cube(character),
         has_mercenary: character.has_mercenary,
+        homonym_folders: Vec::new(),
     };
     CharacterDetail {
         character: info,
@@ -517,6 +519,7 @@ mod tests {
                     })),
                     has_cube: false,
                     has_mercenary: false,
+                    homonym_folders: Vec::new(),
                 },
                 items: Vec::new(),
                 hidden_cells: Vec::new(),
@@ -936,6 +939,7 @@ mod tests {
                 error: None,
                 has_cube: true,
                 has_mercenary: true,
+                homonym_folders: Vec::new(),
             }
         );
     }

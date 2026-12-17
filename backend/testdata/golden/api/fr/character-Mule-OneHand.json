@@ -35,7 +35,8 @@
         ],
         "error": null,
         "hasCube": false,
-        "hasMercenary": false
+        "hasMercenary": false,
+        "homonymFolders": []
       },
       "items": [
         {

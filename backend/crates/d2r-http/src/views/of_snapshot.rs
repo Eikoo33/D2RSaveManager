@@ -173,6 +173,7 @@ mod tests {
             error: Some(SaveError::Format(ReadError::UnknownStat { id: 9 })),
             has_cube: false,
             has_mercenary: false,
+            homonym_folders: Vec::new(),
         }
     }
 

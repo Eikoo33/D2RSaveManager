@@ -33,7 +33,8 @@
         ],
         "error": null,
         "hasCube": true,
-        "hasMercenary": true
+        "hasMercenary": true,
+        "homonymFolders": []
       },
       {
         "id": "/Lydia",
@@ -59,7 +60,8 @@
         ],
         "error": null,
         "hasCube": true,
-        "hasMercenary": true
+        "hasMercenary": true,
+        "homonymFolders": []
       },
       {
         "id": "Archive/Lydia",
@@ -85,7 +87,8 @@
         ],
         "error": null,
         "hasCube": true,
-        "hasMercenary": true
+        "hasMercenary": true,
+        "homonymFolders": []
       }
     ]
   }
