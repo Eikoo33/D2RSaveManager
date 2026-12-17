@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T14:29:38Z'
+updated_date: '2026-12-17T15:40:11Z'
 labels:
   - backend
   - frontend
@@ -115,7 +115,11 @@ To decide with the user before any development:
 | 9 | F12 | frontend-developer | Move content back to full width (sub-tab bar and Favourites stay centred at 1180 px); Favourite lists box after the size line; card column of Move and Favourites ends with its content and sticks at the top | 13a1474, 2126074, b580341 / b00a69c | 1449 tests, 100%, build OK | done |
 | 9 | D2e | orchestrator | item-search.png and transfer.png retaken, card column checked on screen (ends with its content, stays at the top while scrolling), PDF | bc99f5d / 7aa7b89 | — | done |
 | 9 | V4 | runners | final check after F12 (front; backend unchanged since V3) | 7aa7b89 | front 82 files, 1449 tests, 100%, build OK | done |
-| 10 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
+| 10 | F13 | frontend-developer | a click on a search result of the Favourites sub-tab adds it directly to the shown list (no menu); a result already in it marked "✓ Already in the list", not greyed | 25fb673 / 659b8e4 | 1447 tests, 100%, build OK | done |
+| 10 | F14 | frontend-developer | Favourites panel tiles laid out like the buffer tiles (`ItemTile`, shared `.tile-grid`: size, image, font, owner and place on their own lines), no ✕ | f5b4e20, c823cfb / d469712 | 1448 tests (with F13), 100%, build OK | done |
+| 10 | D2f | orchestrator | favourites.png and transfer.png retaken, favourites caption rewritten, PDF | 197c07f / 6890aed | — | done |
+| 10 | V5 | runners | final front check after F13 / F14 (backend unchanged since V3) | — | — | in progress |
+| 11 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -165,4 +169,7 @@ To decide with the user before any development:
 | 2026-12-17 | Move goes back to its full width; the sub-tab bar stays centred at 1180 px on both sub-tabs, Favourites too | user (replaces the 1600 px of Move) |
 | 2026-12-17 | The Favourite lists box comes after the "Size in the inventory" line | user |
 | 2026-12-17 | The card column of Move ends with its content instead of reaching the bottom of the page; it sticks at the top while the page scrolls | user |
+| 2026-12-17 | A click on a search result adds it directly to the list shown (replaces the menu of F10); a result already in that list is marked ✓, not greyed, and its click does nothing | user |
+| 2026-12-17 | The Favourites panel tiles look exactly like the buffer tiles (same size, image, font, information in the same place) | user |
+| 2026-12-17 | Panel tiles: no ✕ (removal in the sub-tab), the panel grows with its list, a missing entry shows "Not found — last seen: <owner>" then its place on line 3 | developer, reported to the user |
 <!-- SECTION:NOTES:END -->
