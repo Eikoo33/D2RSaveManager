@@ -1,10 +1,10 @@
 ---
 id: TASK-70
 title: 'Docs: make the documentation much more readable and airy'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-17T23:46:03Z'
+updated_date: '2026-12-17T23:46:14Z'
 labels:
   - docs
 milestone: m-9
