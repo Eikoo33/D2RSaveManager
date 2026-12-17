@@ -98,7 +98,8 @@ function openCharacter(c: CharacterInfo) {
 
 /**
  * restaure le personnage ouvert, après confirmation : la version de la copie remplace celui du même nom, mis de côté
- * dans le dossier `backup` des sauvegardes ; les vues des sauvegardes se rechargent ensuite
+ * dans le dossier `backup` des sauvegardes ; les vues des sauvegardes se rechargent ensuite. Seul le résultat de la
+ * dernière restauration confirmée reste affiché.
  */
 async function restore(c: CharacterInfo, day: BackupCopy) {
   const ok = await confirmDialog(
@@ -107,6 +108,8 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
     t('restore.restore'),
   )
   if (!ok) return
+  restored.value = null
+  restoreError.value = ''
   restoring.value = true
   try {
     const r = await api.restoreCharacter(day.day, c.folder, c.name)

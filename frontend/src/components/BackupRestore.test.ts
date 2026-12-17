@@ -425,6 +425,47 @@ describe('restauration', () => {
     expect(restoreButton(w).attributes('disabled')).toBeUndefined()
   })
 
+  it('un refus puis un succès sur la même fiche : seul le succès reste affiché', async () => {
+    vi.spyOn(api, 'restoreCharacter')
+      .mockRejectedValueOnce(new ApiError(409, 'GAME_RUNNING', 'Game running'))
+      .mockResolvedValueOnce(RESULT)
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const w = await sheetOpen()
+    await restoreConfirmed(w)
+    expect(w.find('.backup-banner ~ .error-text').text()).toBe('Game running')
+    await restoreConfirmed(w)
+    expect(w.find('.restored').exists()).toBe(true)
+    expect(w.find('.error-text').exists()).toBe(false)
+  })
+
+  it('un succès puis un refus sur la même fiche : seul le refus reste affiché', async () => {
+    vi.spyOn(api, 'restoreCharacter')
+      .mockResolvedValueOnce(RESULT)
+      .mockRejectedValueOnce(new ApiError(409, 'GAME_RUNNING', 'Game running'))
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const w = await sheetOpen()
+    await restoreConfirmed(w)
+    expect(w.find('.restored').exists()).toBe(true)
+    await restoreConfirmed(w)
+    expect(w.find('.backup-banner ~ .error-text').text()).toBe('Game running')
+    expect(w.find('.restored').exists()).toBe(false)
+  })
+
+  it('une nouvelle confirmation refusée garde le résultat de la restauration précédente', async () => {
+    const restore = vi.spyOn(api, 'restoreCharacter').mockResolvedValue(RESULT)
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const w = await sheetOpen()
+    await restoreConfirmed(w)
+    await restoreButton(w).trigger('click')
+    dialog.current!.resolve(null)
+    await flushPromises()
+    expect(restore).toHaveBeenCalledTimes(1)
+    expect(w.findAll('.restored p').map((p) => text(p.text()))).toEqual([
+      'Lydia restored to Active characters.',
+      'The character it replaced was set aside in backup/20261216/Lydia-143012, in the saves folder.',
+    ])
+  })
+
   it('le message d’une restauration s’efface en ouvrant un autre personnage', async () => {
     vi.spyOn(api, 'restoreCharacter').mockRejectedValue(new ApiError(409, 'GAME_RUNNING', 'Game running'))
     const w = await sheetOpen()
