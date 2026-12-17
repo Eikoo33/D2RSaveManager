@@ -39,7 +39,9 @@ export function pickCount(): number {
 
 /**
  * Après un rechargement des objets d'un propriétaire : si un objet choisi de ce propriétaire a disparu, toute la
- * sélection est vidée (les ids sont des numéros d'ordre : après une écriture, ils peuvent désigner un autre objet).
+ * sélection est vidée (l'id d'un objet vient de son identifiant dans la sauvegarde, mais celui d'un objet compact ou
+ * d'un identifiant présent deux fois dans la même sauvegarde est un numéro d'ordre : après une écriture, il peut
+ * désigner un autre objet).
  */
 export function prunePicks(ownerId: string, items: ItemRecord[]): void {
   const present = new Set(items.map((r) => r.id))
