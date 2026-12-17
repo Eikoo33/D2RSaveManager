@@ -48,6 +48,12 @@ Windows delivery (the Linux delivery has been removed).
 Manual procedures, one file each, followed by hand (user decision, 2026-12-15).
 
 - [Updating the game data after a D2R patch](doc/procedures/game-data-update.md): sources of the embedded game tables and how to refresh them, what a new item, stat, image or save format does today (read error, base name, missing line, generic image), what a patch does not change (item ids, favourites, move buffer), how an item is stored in a save (what is independent of the format, what needs the codec tables), steps of the update.
+- [Adding a new item type or category](doc/procedures/new-item-type.md): a new row of `itemtypes.txt` or a new category (Type facet chip, pictogram, export sheet), impact by layer, what an unknown type does today (Misc, not equippable, listed), steps with the tests to write first, checklist.
+- [New item quality or per-item field](doc/procedures/new-item-quality-or-field.md): reading order and widths of the fields of an item, what an unknown quality does today, steps for a new quality and for a new saved field (read, describe, expose, show), contract, golden files, checklist.
+- [New item location](doc/procedures/new-item-location.md): more or new stash tabs, bigger grids, a new equipment slot, storage page or section; where locations live in each layer (grid sizes repeated in the front end), what an unknown location does today, steps per case, checklist.
+- [Adding a character class, skills or skill trees](doc/procedures/new-class-or-skills.md): where class and skill data live (same index everywhere), what an unknown class, skill or mercenary does today, steps (tables, class codes and tree keys, modifiers, skill count, class-only items, mercenaries, front-end arrays and images), checklist.
+- [Supporting a new save format version](doc/procedures/new-save-format.md): versions read today with their code branches, section offsets, `.d2i` tab header, what a version above 105 does today, steps (codec tables, header, items, stash, errors, graft, reference saves and golden files), checklist.
+- [Adding a language](doc/procedures/new-language.md): what each of the two languages covers, decisions to ask first, steps for the backend (enum, translations, game string column), contract, golden files, front end (locales, class names, status icon patterns) and installer, what an unknown language code does today, checklist.
 
 ### Versions ([doc/versions/](doc/versions/))
 
