@@ -126,6 +126,7 @@ pub(super) fn character(folder: &str, name: &str) -> CharacterInfo {
         error: None,
         has_cube: false,
         has_mercenary: false,
+        homonym_folders: Vec::new(),
     }
 }
 
@@ -355,7 +356,10 @@ async fn the_characters_are_filtered_by_folder_their_errors_written_as_text() {
     assert_eq!(all.body[1]["error"], Value::Null);
     // the fields stay in their order
     let keys: Vec<&String> = all.body[0].as_object().unwrap().keys().collect();
-    assert_eq!(keys[keys.len() - 3..], ["error", "hasCube", "hasMercenary"]);
+    assert_eq!(
+        keys[keys.len() - 4..],
+        ["error", "hasCube", "hasMercenary", "homonymFolders"]
+    );
     let active = get(&app, "/api/characters?folder=").await.body;
     assert_eq!(ids(&active), ["/Bad", "/Lydia"]);
     let archive = get(&app, "/api/characters?folder=Archive").await.body;

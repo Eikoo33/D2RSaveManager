@@ -35,7 +35,8 @@
         ],
         "error": null,
         "hasCube": true,
-        "hasMercenary": true
+        "hasMercenary": true,
+        "homonymFolders": []
       },
       {
         "id": "/Ilda",
@@ -61,7 +62,8 @@
         ],
         "error": null,
         "hasCube": true,
-        "hasMercenary": true
+        "hasMercenary": true,
+        "homonymFolders": []
       },
       {
         "id": "/Lydia",
@@ -87,7 +89,10 @@
         ],
         "error": null,
         "hasCube": true,
-        "hasMercenary": true
+        "hasMercenary": true,
+        "homonymFolders": [
+          "Archive"
+        ]
       },
       {
         "id": "/Mule-OneHand",
@@ -113,7 +118,8 @@
         ],
         "error": null,
         "hasCube": false,
-        "hasMercenary": false
+        "hasMercenary": false,
+        "homonymFolders": []
       },
       {
         "id": "/MuleItemIII",
@@ -139,7 +145,8 @@
         ],
         "error": null,
         "hasCube": false,
-        "hasMercenary": false
+        "hasMercenary": false,
+        "homonymFolders": []
       },
       {
         "id": "/MuleItemV",
@@ -165,7 +172,8 @@
         ],
         "error": null,
         "hasCube": false,
-        "hasMercenary": false
+        "hasMercenary": false,
+        "homonymFolders": []
       },
       {
         "id": "/MuleItemVI",
@@ -191,7 +199,8 @@
         ],
         "error": null,
         "hasCube": false,
-        "hasMercenary": false
+        "hasMercenary": false,
+        "homonymFolders": []
       },
       {
         "id": "/TotoI",
@@ -217,7 +226,8 @@
         ],
         "error": null,
         "hasCube": false,
-        "hasMercenary": false
+        "hasMercenary": false,
+        "homonymFolders": []
       },
       {
         "id": "/Valhara",
@@ -243,7 +253,8 @@
         ],
         "error": null,
         "hasCube": true,
-        "hasMercenary": true
+        "hasMercenary": true,
+        "homonymFolders": []
       }
     ]
   }
