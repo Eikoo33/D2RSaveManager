@@ -24,6 +24,7 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
   durability?: number, maxDurability?: number, quantity?: number,
   sockets: number,
   properties: string[],        // lines as displayed in the game: the item's, its runeword's and its socketed items' (gems, runes, jewels) stats merged
+  badges?: Badge[],            // statistics shown as icons in the item lists; absent when there is none
   setBonuses: string[],
   socketed: DescribedItem[],   // socketed items, sorted in socket order
   setKey?: string, setItemId?: number,   // set item
@@ -33,6 +34,17 @@ The matching TypeScript types are in `frontend/src/api.ts`. The contract of each
   graphic?: number                       // image variant read from the save (0 to 7; charms, rings, amulets, jewels)
 }
 ```
+
+### Badge
+```ts
+{ stat,                        // "fireResist" | "life" | "skillTab"…: the 21 values of BadgeStat (openapi.yaml)
+  property: number,            // index of its line in DescribedItem.properties (shown on hover)
+  value: number,               // number of that line; the minimum of a range
+  max?: number,                // maximum of a range (poison damage a-b)
+  classId?: number,            // skillTab: class of the tab, as CharacterInfo.classId
+  text?: string }              // skillTab: the line without its class, in the item language
+```
+The backend chooses the statistics and their order, the front end draws them (`itemBadges.ts`): no text of a property is read back, so the icons are the same in every language (user decision, 2026-12-17). Rules in [business-rules.md](../functional/business-rules.md).
 
 ## ItemRecord
 ```ts

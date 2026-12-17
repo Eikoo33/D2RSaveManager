@@ -136,7 +136,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   - for uniques and set pieces that do not have the image of their base, their own image.
 
   Otherwise the item has a pictogram of its type, tinted according to quality.
-- **EF-OBJ-04** Status icons in the lists: ethereal, sockets (hovering shows the number of filled sockets), skills of a grand charm, resistances, damage, speeds, life and mana leech, life, mana, gold found, magic find… for charms, jewels, rings and amulets.
+- **EF-OBJ-04** Status icons in the lists: ethereal, sockets (hovering shows the number of filled sockets), skills of a grand charm, resistances, damage, speeds, life and mana leech, life, mana, gold found, magic find… for charms, jewels, rings and amulets, the same in every item language.
 - **RG-OBJ-01** Miscellaneous items (user decisions, 2026-12-14, feature "hidden consumables"): potions, tomes, scrolls, keys, arrows and bolts (magic quivers included), throwing potions, ears and the real quest items (Scroll of Inifuss, Key to the Cairn Stones, Potion of Life, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Malah's Potion, Scroll of Resistance) are, by default, not listed, searched nor counted, anywhere: no row in the lists of a sheet or of a shared stash nor in the Items tab, not in the item counts. The other quest items stay listed (Horadric Cube, keys of Terror, Hate and Destruction, organs, essences, Token of Absolution, Standard of Heroes, Worldstone shards, materials of the Ancients). Their cells remain occupied (RG-MULE-01). Those of the inventory, the personal stash, the cube and the equipment of a character, and of the normal tabs of a shared stash, are served for the layouts only; those of the belt, of the cursor, stored elsewhere, of a corpse and of the materials tab are not served. The setting "Show miscellaneous items in the item lists" (`showMiscItems`, off by default) lists them all like any item, potions included; changing it scans the saves again.
 - **EF-OBJ-05** Requirements on the item card (user decision 2026-12-12): the card of an item shows every requirement to equip it, in the game's order: the required class (for a class item), then the required dexterity, the required strength (`RG-OBJ-04`) and the required level (`RG-OBJ-02`); a requirement the item does not have is not shown.
 - **RG-OBJ-05** Unmet requirements in red (identifier given on 2026-12-13: it was a second `RG-OBJ-03`) (user decision 2026-12-12): on a character's sheet only, a requirement that the wearer does not meet is shown in red, as in the game:
@@ -213,7 +213,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 ### 4.11 Languages
 
 - **EF-LANG-01** Two independent settings, English or French:
-  - the **interface language** (French by default): texts, locations, tabs, classes, errors;
+  - the **interface language** (English by default, user decision of 2026-12-17): texts, locations, tabs, classes, errors;
   - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet and searched text.
 - **RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access: the items are described again, and that scan counts every save as rewritten in the history (likewise after a new version of the application or without a history file).
 
