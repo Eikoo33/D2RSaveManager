@@ -1,0 +1,40 @@
+---
+id: TASK-64
+title: 'Bug: reading the favourite lists during a rename can duplicate the list'
+status: To Do
+assignee: []
+created_date: '2026-12-17T18:23:37Z'
+labels:
+  - backend
+milestone: m-4
+dependencies: []
+references:
+  - backend/crates/d2r-app/src/favourites/favourites_service.rs
+  - backend/crates/d2r-infra/src/json_favourites_store.rs
+priority: medium
+type: bug
+ordinal: 72000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Found by the code review of 1.4..main on 2026-12-17 (read in the code, not reproduced in the application). `FavouritesService::lists()` (`favourites_service.rs`, around line 70) loads the lists without the `writing` lock, but `load()` is not read-only: `take_back` (`json_favourites_store.rs`) renames a `.json.renamed` file back to `.json`. A read that falls in the middle of a rename restores the old file: the rename then answers 500 and the old and new lists both exist. The window is very short, but the interface reads the lists after each scan.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A deterministic Rust test (no sleep) with a read during a rename fails before the fix
+- [ ] #2 A read during a rename leaves one list, under its new name, and the rename succeeds
+- [ ] #3 A list left aside by an interrupted rename is still taken back
+- [ ] #4 cargo xtask verify --without-mutants is green
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
