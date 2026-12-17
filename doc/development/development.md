@@ -115,6 +115,21 @@ cd frontend && npm run user-guide:pdf
 
 Manual procedure: [doc/procedures/game-data-update.md](../procedures/game-data-update.md) (sources of the game tables, what a new item, stat or save format does today, steps).
 
+## Groma findings
+
+`groma lint` reports functions of similar shape and has no way to ignore a finding. `tools/groma_lint.py` runs it and shows only what is new (user decision, 2026-12-17):
+
+```bash
+export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"   # groma needs Node.js
+python3 tools/groma_lint.py               # exit code 0: nothing new, nothing stale; 1: see the output; 2: groma or the list could not be read
+python3 -m unittest discover tools        # the tests of the script
+```
+
+- `tools/groma-accepted.txt` holds the accepted findings, one per line: `<file> <function> + <file> <function> | <reason>`, without line number, so that moving code inside a file changes nothing.
+- A new function that joins an accepted group shows the whole finding again. A function that Groma no longer reports (renamed, moved to another file, removed) makes its line stale: remove or trim it.
+- For a new finding, read both functions: share the code when it plays the same role, otherwise propose a line to the user. **A new line requires the user's approval.**
+- A scanner that fails (a worktree without `frontend/node_modules`, for example) stops the script: its result would be incomplete.
+
 ## CI and release (GitHub Actions)
 
 - `.github/workflows/ci.yml`: on each push to `main` and on each pull request that targets `main` (never on another branch: user rule, 2026-12-10; work branches are checked locally), one Ubuntu job and one Windows job; when it is called with the input `mutations: true`, five more Windows jobs (`release.yml` passes `mutations: false` for now: the full mutation run is disabled for releases, user decision of 2026-12-10): the four mutation shares and their check. The front end runs `npm ci`, `npm run test:coverage` then `npm run build` (Node 22). The Rust code (`windows-latest`) is split into three jobs:

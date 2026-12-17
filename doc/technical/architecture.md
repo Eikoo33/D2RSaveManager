@@ -242,6 +242,7 @@ frontend/scripts/user-guide-pdf.mjs  npm run user-guide:pdf: user guide → fron
 frontend/public/user-guide.pdf   the user guide as a PDF, generated and committed, served at /user-guide.pdf
 
 installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, make_icon.py; see windows-installer.md)
+tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
 ```
 
 ## Scan cycle
