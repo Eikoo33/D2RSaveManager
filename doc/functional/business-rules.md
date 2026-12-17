@@ -398,19 +398,335 @@ Rules about items that the application takes from the game: from its data tables
 - **Hands** (D2R behaviour, with the columns above; `check_hands`): a two-handed weapon (`2handed`) needs the other hand of its weapon set free, except for its quiver, but a barbarian holds a `1or2handed` sword in one hand; two weapons (both `weap`) only for a barbarian, two claws (both `h2h`) only for an assassin, a claw and another weapon never; arrows (`bowq`) only with a bow (`bow`), bolts (`xboq`) only with a crossbow (`xbow`): these two pairs are written in the code (`placement::equipment` `EquipmentTypes.quivers`, the descendants of each type in `itemtypes.txt`), the same pairs as the `Shoots` / `Quiver` columns of `itemtypes.txt`, which are not read. An item of the other hand whose base is unknown does not block (a choice of the application) (`RG-DEP-06`).
 - **Class items** (`itemtypes.txt` `Class`, compared through `CLASS_CODES`, the class codes in the order of the class identifiers of the saves): an item of a class type equipped on another class is a warning for a character, a refusal for a mercenary unless it is its equivalent class (`RG-DEP-07`, `RG-DEP-08`).
 - **Requirements** (`RG-DEP-08`): the required level is the game's complete rule (`RG-OBJ-02`, see "Required level" above); the strength and dexterity requirements of the warnings are the complete requirements of the item, the values of its description (`DescribedItem.strengthReq` / `dexterityReq`: requirement percent, then 10 less when ethereal, the highest with its socketed items; see "Required strength and dexterity" above; user decision, 2026-12-12; `check_equip` computes them from the item by `describe::required_attributes`, the single place of the rule), and the `required` field of the warnings carries that value. They are compared, as the game does (D2R behaviour), with the **effective** strength and dexterity of the wearer (user requests, 2026-12-12; `d2r-core` `placement::attributes`, read by `check_equip`; `EquipWarning::Strength` / `Dexterity` and `MoveWarning` give `actual`, the effective value, and `base`): its base values (character: stats 0 and 2 of the `.d2s`, the points given; mercenary: see "Mercenaries" below) plus the stats of its active items that it can use (see "Active items" below: an item whose requirements it does not meet, its own included, does not count), never below 0. The moved item is out of the save checked (it left its place, or comes from another file), so it never counts for itself; in a series each item is checked on the save left by the previous ones. The class, level, strength and dexterity do not refuse a move in the API, they are warnings (user decision, 2026-12-11); the interface does not move an item with warnings.
-- **Active items** (save format and `itemstatcost.txt`; D2R behaviour; `d2r-core` `placement::attributes`): the items whose stats a wearer receives. Character: the items worn on slots 1 to 10 and the charms (category `char`) stored in its inventory (page 0); not the other weapon set (slots 11 and 12), not the charms of its personal stash or its cube, not the items of its mercenary (choices of the orchestrator, 2026-12-12, following the game). **Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5, the game exchanging the two sets when they are switched; the active-set field of the `.d2s` header (offset 16) is not read, as it would only tell which tab, I or II, is shown. Mercenary: the items it wears. The stats counted on an active item: its own (`stats`), its runeword's (`runeword_stats`) and those of the complete items in its sockets (jewels); strength (stat 0) and dexterity (2), "+all attributes" being saved as these stats; and `item_strength_perlevel` / `item_dexterity_perlevel` (220, 221, `op param` 3): the values of the active items added, × the level of the wearer / 8, rounded down. The own set bonuses of a set item (`setitems.txt` `aprop1a` to `aprop5b`, saved with the item as one list per bit of a 5-bit mask, `Item.set_bonus_mask` / `set_bonus_stats`; save format) count when the active pieces unlock them, by `setitems.txt` `add func` (D2R behaviour, as the game data guide describes the column): 2, the list `n` with `n + 1` pieces of its set worn (95 rows); 1, the list `n` with the `n`-th other piece of its set worn, in the order of their `*ID` (Civerb's Ward only: the Icon, then the Cudgel; this mapping of a list to a piece is a **hypothesis**, consistent with the item's description in the game); 0 or empty, never (45 rows). The pieces worn are the set items (`*ID` of `setitems.txt`, set by `set`) among the active items, each piece once: a piece in the other weapon set, in a grid or worn twice counts once or not at all. The runes and gems in sockets (compact items without stats) give the properties of their row of `gems.txt` (`code`), in the columns of the kind of the item whose socket they fill (D2R behaviour): `weaponMod1Code` to `weaponMod3Code` for a weapon (category `weap`), `shieldMod1Code` to `shieldMod3Code` for a shield (`shld`), `helmMod1Code` to `helmMod3Code` otherwise (helms and body armours), each with its `…Param`, `…Min` and `…Max` (Fal `r19` +10 strength, Ko `r18` +10 dexterity in every kind; no gem gives strength or dexterity). The bonuses of the whole set (`sets.txt`, row `index` = `set` of the pieces) come with the number of distinct pieces of that set among the active items: `PCode2a` to `PCode5b` (with `PParam…`, `PMin…`, `PMax…`) with 2 to 5 pieces, `FCode1` to `FCode8` (`FParam…`, `FMin…`, `FMax…`) when every piece of the set (`setitems.txt` rows of the same `set`) is worn; the mercenary counts only its own pieces. A property code becomes stats through `properties.txt` (`code`; `func1` to `func7`, `stat1` to `stat7`, the stat found by its name, `Stat` of `itemstatcost.txt`): each stat takes the value of the property (its minimum: the tables read give a fixed value, but for a range of damage), its maximum for the function 16 (a maximum damage: `dmg-fire` of Ral, 5 to 30, gives `firemindam` 5 and `firemaxdam` 30), or its parameter for the function 17 (a value per character level: `str/lvl`, `dex/lvl`; the length of `dmg-pois`, `dmg-cold`); its **parameter** (the layer of the stat) is the `val1` to `val7` of the row for the function 21 (`item_addclassskills` of `ama` 0 … `sor` 1 … `war` 7, `item_elemskill` of `fireskill` 1), the parameter of the property for the functions 10 (`skilltab`, `item_addskill_tab`) and 22 (`oskill` `item_nonclassskill`, `aura`), 0 otherwise (bug fixed on 2026-12-15: every stat had the parameter 0, so the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings, `FCode2` `sor`, counted as Amazon skills, and the `oskill` of Trang-Oul's Avatar as skill 0); a parameter of `sets.txt` that is not a number names a skill by its `skill` in `skills.txt` (`PParam2b` `Fire Ball` of Trang-Oul's Avatar: 47), otherwise it is 0 (`state` `fullsetgeneric`); the functions 5, 6 and 7, whose rows name no stat, give the stats the game saves for them in an item (D2R behaviour, as the saved items show them): 5 (`dmg-min`, Sol) `mindamage`, `secondary_mindamage` and `item_throw_mindamage`, 6 (`dmg-max`, Ith) the three maximum damages, 7 (`dmg%`, Ohm) `item_maxdamage_percent` and `item_mindamage_percent`; `str` gives strength, `dex` dexterity, `all-stats` strength, energy, dexterity and vitality. **Source of `gems.txt` and `properties.txt`** (user decision, 2026-12-12: the tables taken from the internet; the source chosen by the orchestrator): converted from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), `json/gems.json` and `json/properties.json` at commit `85b25c06` (2026-11-14, "Updated for new patch"), keeping only the columns read, not from the game archives of 3.4.95032 like the other tables. Compared with our tables extracted from the game: `hireling` identical; `uniqueitems`, `setitems` and `sets` identical on the identifiers, codes, `carry1`, `add func` and `set`, and different only on the rows that d2data marks for the ladder seasons 15 and 16 (27 uniques, 8 set items, 2 sets: other properties or values, none of strength or dexterity), so d2data holds a later state or the ladder variant. **Known limit**: `gems.txt` and `properties.txt` could not be compared with the game version 3.4.95032 (no copy extracted from it). **An item counts only if its wearer can use it** (D2R behaviour, user decision of 2026-12-14, checked in the game on Eikar: his Ondal's Wisdom and Sandstorm Trek, beyond him, give nothing, and his statistics with weapon set I then match the game's exactly; `d2r-core` `placement::attributes`, the single place that decides the items counted, so every statistic, the detail by source, the defense, damage and skill level of the mercenary and the effective strength and dexterity of the move warnings follow it): its **complete required level** (`RG-OBJ-02`, `DescribedItem.level_req`, `describe` `item_required_level`) at most the level of the wearer; its **class** (`itemtypes.txt` `Class`) that of the character, and for a mercenary its equivalent class (`hireling.txt`: the rogue the amazon, the barbarian the barbarian, none for the others), the class rule of the move, which refuses a mercenary any other class item (a decision of the application: the game does not let a mercenary wear such an item, so one found on it does not count); its **complete required strength and dexterity** (`describe::required_attributes`, the values of its card) at most the base strength and dexterity of the wearer raised by the stats of the **other** items counted, never by the item's own bonus. Every active item counts at first; the items whose level or class is not met are dropped, then, in rounds, every item whose strength or dexterity is not met with the other items still counted is dropped together with the others of the round, and the remaining items are checked again, until a round drops none (a fixed point, deterministic; dropping an item can make another one drop: an item whose strength came from a dropped one). A dropped item gives nothing: neither its stats, its runeword, its sockets, its own set bonuses, nor is it a worn piece of its set (the set bonuses count the pieces counted only); a mercenary's dropped weapon gives no base damage. The charms follow the same rule (a grand charm above the level of the character does not count). An item of an unknown base (which the reading refuses) never counts.
-- **Statistics of a wearer** (character statistics, delivered on 2026-12-13, Backlog task TASK-4; `d2r-core` `placement::attributes`, `character_totals` / `mercenary_totals`): the same active items give the totals of **every** stat (`StatTotals`, stat identifier → sum of the active items). For the statistics, the character has two **weapon sets** (user decision, 2026-12-12: the set displayed is the active one): set I counts slots 1 to 10 (hands 4 and 5), set II the same slots with the hands of slots 11 and 12 instead of 4 and 5; the charms of the inventory count in both; the set pieces are counted on the active items of the set chosen (a set weapon of the other set is no piece, for the own and the whole-set bonuses). The equipment warnings keep set I. The mercenary has no second set. The per character level stats (`itemstatcost.txt` `op` 2, read in the codec tables) are resolved into the stat named by `op stat1`: the values of the active items added, × the level of the wearer / 2^`op param`, rounded down, each per level stat on its own (`op param` 3, eighths, for life 216, mana 217, strength 220, dexterity 221, energy 222, vitality 223, resistances 230 to 233, gold find 239, magic find 240; 1, halves, for attack rating 224, 225, 245, 246); the per level stat itself then gives 0. Except **`item_stamina_perlevel` (242)**, `op` 2 towards `maxstamina` in `itemstatcost.txt`, which is **not resolved**: it does not raise the maximum stamina, so it gives no part to its detail either (deduced from the game, Ilda's Sandstorm Trek: its card shows "+91 Maximum Stamina (Based on Character Level)" at level 91, and the game shows a maximum stamina of 515, the 483 of the save + 32 for the 32 points of vitality of her items, not 606; one observation, to confirm with another item; seen again in the game on 2026-12-14, still 515). Not resolved in the totals: `op` 4 and 5 (defence and damage per level, 214, 215, 218, 219; the defense and the damage of the mercenary resolve 214 and 218 themselves, see "Defense of the mercenary" and "damage of the mercenary" below), the stats by time (`op` 6, 7) and `op` 8, 9 (vitality and energy turned into life, mana and stamina by class, done by the statistics themselves). Values are the item values as saved (life +X, not the ×256 of the character's `maxhp`). The statistics themselves (`d2r-core` `statistics`, `character_statistics` / `mercenary_statistics`; served as `CharacterDetail.stats` / `mercenaryStats`, `EF-PERS-08`, `EF-PERS-09`) are computed from the base values and these totals:
-  - **attributes**: strength, dexterity, vitality and energy are the base values (the save for the character, see "Mercenaries" below for its mercenary) plus the stats 0, 2, 3 and 1 of the active items;
-  - **life, mana and stamina** (`RG-PERS-04`): the maximum is the base value (the save: `max_life`, `max_mana`, `max_stamina`; the mercenary: see "Mercenaries") + the flat bonus of the items (`maxhp`, `maxmana`, `maxstamina`; the stamina per level `item_stamina_perlevel` not counted, see above) + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters (`charstats.txt` `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`) + the percent of the items (`item_maxhp_percent`, `item_maxmana_percent`; none for the stamina) of the **base value only**; the parts are summed with their fractions, then rounded down once. The percent on the base value only comes from `itemstatcost.txt` `op` 11 (a percentage of the base stat of the wearer), checked in the game on 2026-12-14 (Eikar's Arachnid Mesh, 5 %: mana 325, as the game shows). The vitality and the energy of its items give the mercenary no life nor mana (choice of the orchestrator, 2026-12-12; its mana, stamina, vitality and energy are not shown);
-  - **resistances** (`RG-PERS-02`): base (0 for the character, the values of its type for the mercenary) + **Anya's scrolls** (character only: +10 to fire, cold, lightning and poison per scroll of resistance of the quest "Prison of Ice" (act 5) read, counted **by difficulty**: the column of a difficulty counts the scrolls read in that difficulty and in the ones before it (Normal: Normal's scroll; Nightmare: Normal's and Nightmare's; Hell: all three), so up to +10 / +20 / +30; source: the quest flags of the save, `Character.anya_scrolls` (save format, `d2r-save` `read_quests`: after the `Woo!` marker of the `.d2s`, a version (4 bytes) and a size (2 bytes), then 96 bytes of quest data per difficulty; the 16-bit word of "Prison of Ice" (act 5, quest 3) at offset 74 of each (`Character.quests[difficulty][23]`), the scroll read being its bit 7 (`0x0080`, a flag of this quest, not bit 0 "completed"); same layout in versions 97 to 105; established on Ilda, whose game shows the three scrolls; on Eikar, whose bits 7 to 10 are all set, confirmed in the game on 2026-12-14 (his Hell resistances match); Lydia's, set the same way, not checked), and the game's rule, user decisions of 2026-12-13 ("Anya's scrolls", then "Anya's scrolls by difficulty") checked on Ilda (three scrolls: base Normal 10, Nightmare −20, Hell −70; with weapon set I, Hell fire 64, cold, lightning and poison 75, as the game shows); counted in the base values, not in the maximum resistances; never for the mercenary) + the resistances of the items (`fireresist`, `coldresist`, `lightresist`, `poisonresist`), minus the penalty of the difficulty (0 in Normal, 40 in Nightmare, 100 in Hell; also for the mercenary), capped at the maximum resistance min(75 + the maximum resistance of the items (`maxfireresist`…), 95), and never below −100;
-  - **speeds, find and reductions**: the totals of the items as they are: `item_fasterattackrate`, `item_fastercastrate`, `item_fastergethitrate`, `item_fastermovevelocity`, `item_fasterblockrate`, `item_magicbonus`, `item_goldbonus`, `normal_damage_reduction`, `damageresist` (percent), `magic_damage_reduction`;
-  - **detail by source** (`RG-PERS-05`; `d2r-core` `statistics::character_breakdown` / `mercenary_breakdown`, `Breakdown`; decisions of 2026-12-13 "Detail by source" and "Detail of a derived value" of Backlog task TASK-4): each statistic with items (each weapon set of the character, and the mercenary) is split into parts (`Contribution { source, value }`) that add up exactly to its value, in this order: the base value (`Base`); each active item (`Item`, by its index in `Character.items` or `merc_items`: its own stats, those of its runeword and of the items in its sockets, the properties of the runes and gems there), the worn items by their slot, then the charms of the inventory in the order of the save, a set item that has active own set bonuses followed by them (`OwnSetBonus`, a part of their own); then each whole set, by its first active piece (`SetBonus`: its key in `sets.txt` and its number of active pieces, the partial and full bonuses together). The per level stats are resolved on the values of each source alone (rounded down). Life, mana and stamina: each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down; then `Percent`: the percent of the items summed × the base value / 100, rounded down. Resistances, for each difficulty: the base value, Anya's scrolls (`Quest`, +10 per scroll read in that difficulty or a previous one, right after the base, left out at 0; character only) and the sources, then `Penalty` (0, −40, −100), then `Cap` (down to the maximum resistance, or up to −100). Maximum resistances: the base 75 and the sources, then `Cap` (down to 95). A `Rounding` part closes the sources (before the penalty of a resistance): the difference between the value and the sum of the parts, when the parts rounded down on their own do not add up to it (per level stats, quarters, percent). A part of 0 is left out (a base of 0 too); a statistic that is `None` (vitality, energy, mana and stamina of the mercenary) has no detail. The totals and the values themselves are unchanged: the raw stats of every source are summed, then the per level stats resolved once (choices of the S8 developer and of the orchestrator: the order of the parts as above, the own set bonuses of an item right after it; the whole sets in the order of their first piece; the maximum resistances detailed too). Served as `equippedSources` of `CharacterStats` / `MercenaryStats` (one line per part, the item named as the describer names it and the set by its name, in the item language; the maximum resistances not served);
-  - **damage of the mercenary** (defense and damage of the mercenary, M15, 2026-12-14; `d2r-core` `statistics::damage::mercenary_damage`; served as `MercenaryStats.damage`): its damages with the items it wears, one per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic, each with its parts (`DamagePart { source, min, max }`, adding up to its minimum and to its maximum, a part at 0 on both left out); the auras and the skills are not counted (`RG-PERS-03`). Every rule below is **deduced from the game** (D2 mechanics as the community documents them: Arreat Summit, Amazon Basin) unless a table is named, and is to be checked against the mercenary panel of the game:
-    - **physical**: the sum of the damage of its type (`Base`: `hireling.txt` `Dmg-Min`, `Dmg-Max` raised by `Dmg/Lvl` eighths per level, see "Mercenaries"; **hypothesis**: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`), then of each source (the order of the detail by source): its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down; the weapon adds to its line its base damage raised by its own enhanced damage (`item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum, those of its source: its stats, its runeword, its socketed items and runes), rounded down. The base damage of the weapon: `weapons.txt` `2handmindam` / `2handmaxdam` for a weapon of both hands (`2handed`), `mindam` / `maxdam` otherwise and for a sword a barbarian holds in one hand (`1or2handed`: the mercenary of act 5 holds a two-handed sword in one hand); half more for an ethereal weapon, rounded down, before its enhanced damage. The weapon is the weapon (category `weap`) the mercenary wears on a hand (slot 4 or 5), if it can use it (see "Active items"; otherwise no weapon); none, no attribute bonus. Then the sum is raised by a percent: the strength bonus (`Strength`: `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down; 100 for the polearms and spears, 1 % per point), the dexterity bonus (`Dexterity`: `DexBonus` × the dexterity / 100; 75 for the daggers and javelins, 100 for the bows) and the enhanced damage of the sources other than the weapon (`Percent`: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum, as the runeword Fortitude in an armour); each of these lines is its percent of the sum, rounded down; the damage is the sum × (100 + the three percents) / 100, rounded down once, a `Rounding` line closing the difference. Not counted: `item_maxdamage_percent_perlevel` (219), the damage by time, the minimum raised to the maximum + 1 when it exceeds it, the `secondary_*` damages (the same values as the primary ones in the saved items);
-    - **fire, cold, lightning and magic**: the sum of `firemindam` / `firemaxdam`, `coldmindam` / `coldmaxdam`, `lightmindam` / `lightmaxdam`, `magicmindam` / `magicmaxdam` of the sources (their per level maximums, `op` 2, resolved as for the other stats), one line per source; no percent;
-    - **poison**: per source, its damage per frame in 256ths (`poisonmindam`, `poisonmaxdam`) over its length (`poisonlength`, in frames), as its item card shows it: `value × length / 256`, rounded half up (Tal in a weapon: 75 over 5 seconds); the damage is the sum of the sources, and its length (`seconds`) the average of the lengths of the sources that have one, in seconds of 25 frames, rounded down (**hypothesis**: "the damages add up, the lengths are averaged");
-    - reference values (to check in the game): Ilda's mercenary (desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge): physical 511–2943 (base 63–70, Insight 92–822, strength +356–2051; without the damage of its type, 303–2712), fire 5–30, poison 75 over 5 seconds; Eikar's (level 94, no item): 67–74;
-  - **not done** (limits of the application): no floor at 0 for the attributes, life, mana and stamina; the damage reduced in percent is not capped at 50; the skills and auras are not counted (`RG-PERS-03`).
+
+### Active items
+
+The active items are the items whose stats a wearer receives.
+
+Sources: save format and `itemstatcost.txt`; D2R behaviour. Code: `d2r-core` `placement::attributes`.
+
+```mermaid
+flowchart TD
+    A[Items of the wearer] --> B[Active items:<br/>worn items, and inventory charms for a character]
+    B --> C{Can the wearer use it?<br/>level, class, strength, dexterity}
+    C -- no --> D[Dropped: gives nothing]
+    C -- yes --> E[Counted item]
+    E --> F[Its own stats, its runeword,<br/>the jewels, runes and gems in its sockets]
+    E --> G[Its own set bonuses,<br/>by the pieces counted]
+    E --> H[Bonuses of the whole set,<br/>by the pieces counted]
+    F --> T[Totals of the wearer]
+    G --> T
+    H --> T
+```
+
+#### Which items are active
+
+| Wearer | Active | Not active |
+| --- | --- | --- |
+| Character | the items worn on slots 1 to 10, and the charms (category `char`) stored in its inventory (page 0) | the other weapon set (slots 11 and 12), the charms of its personal stash or its cube, the items of its mercenary |
+| Mercenary | the items it wears | |
+
+These are choices of the orchestrator, 2026-12-12, following the game.
+
+**Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5, the game exchanging the two sets when they are switched. The active-set field of the `.d2s` header (offset 16) is not read, as it would only tell which tab, I or II, is shown.
+
+#### The stats counted on an active item
+
+- its own (`stats`), its runeword's (`runeword_stats`) and those of the complete items in its sockets (jewels);
+- strength (stat 0) and dexterity (2), "+all attributes" being saved as these stats;
+- `item_strength_perlevel` / `item_dexterity_perlevel` (220, 221, `op param` 3): the values of the active items added, × the level of the wearer / 8, rounded down.
+
+#### Own set bonuses of a set item
+
+Source: `setitems.txt` `aprop1a` to `aprop5b`, saved with the item as one list per bit of a 5-bit mask, `Item.set_bonus_mask` / `set_bonus_stats` (save format).
+
+They count when the active pieces unlock them, by `setitems.txt` `add func` (D2R behaviour, as the game data guide describes the column):
+
+| `add func` | The list `n` counts | Rows |
+| --- | --- | --- |
+| 2 | with `n + 1` pieces of its set worn | 95 |
+| 1 | with the `n`-th other piece of its set worn, in the order of their `*ID` | Civerb's Ward only: the Icon, then the Cudgel |
+| 0 or empty | never | 45 |
+
+For `add func` 1, this mapping of a list to a piece is a **hypothesis**, consistent with the item's description in the game.
+
+The pieces worn are the set items (`*ID` of `setitems.txt`, set by `set`) among the active items, each piece once: a piece in the other weapon set, in a grid or worn twice counts once or not at all.
+
+#### Runes and gems in sockets
+
+The runes and gems in sockets (compact items without stats) give the properties of their row of `gems.txt` (`code`), in the columns of the kind of the item whose socket they fill (D2R behaviour):
+
+| Item whose socket they fill | Columns of `gems.txt` |
+| --- | --- |
+| a weapon (category `weap`) | `weaponMod1Code` to `weaponMod3Code` |
+| a shield (`shld`) | `shieldMod1Code` to `shieldMod3Code` |
+| otherwise (helms and body armours) | `helmMod1Code` to `helmMod3Code` |
+
+Each comes with its `…Param`, `…Min` and `…Max`.
+
+Examples: Fal `r19` +10 strength, Ko `r18` +10 dexterity in every kind; no gem gives strength or dexterity.
+
+#### Bonuses of the whole set
+
+Source: `sets.txt`, row `index` = `set` of the pieces.
+
+They come with the number of distinct pieces of that set among the active items:
+
+| Pieces | Columns of `sets.txt` |
+| --- | --- |
+| 2 to 5 pieces | `PCode2a` to `PCode5b` (with `PParam…`, `PMin…`, `PMax…`) |
+| every piece of the set (`setitems.txt` rows of the same `set`) is worn | `FCode1` to `FCode8` (`FParam…`, `FMin…`, `FMax…`) |
+
+The mercenary counts only its own pieces.
+
+#### From a property code to stats
+
+A property code becomes stats through `properties.txt` (`code`; `func1` to `func7`, `stat1` to `stat7`, the stat found by its name, `Stat` of `itemstatcost.txt`).
+
+**Value of each stat.**
+
+| Function | The stat takes | Example |
+| --- | --- | --- |
+| in general | the value of the property (its minimum: the tables read give a fixed value, but for a range of damage) | |
+| 16 | its maximum (a maximum damage) | `dmg-fire` of Ral, 5 to 30, gives `firemindam` 5 and `firemaxdam` 30 |
+| 17 | its parameter (a value per character level) | `str/lvl`, `dex/lvl`; the length of `dmg-pois`, `dmg-cold` |
+
+**Parameter of each stat** (the layer of the stat).
+
+| Function | Parameter | Example |
+| --- | --- | --- |
+| 21 | the `val1` to `val7` of the row | `item_addclassskills` of `ama` 0 … `sor` 1 … `war` 7, `item_elemskill` of `fireskill` 1 |
+| 10 | the parameter of the property | `skilltab`, `item_addskill_tab` |
+| 22 | the parameter of the property | `oskill` `item_nonclassskill`, `aura` |
+| otherwise | 0 | |
+
+- Bug fixed on 2026-12-15: every stat had the parameter 0, so the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings, `FCode2` `sor`, counted as Amazon skills, and the `oskill` of Trang-Oul's Avatar as skill 0.
+- A parameter of `sets.txt` that is not a number names a skill by its `skill` in `skills.txt` (`PParam2b` `Fire Ball` of Trang-Oul's Avatar: 47), otherwise it is 0 (`state` `fullsetgeneric`).
+
+**Functions whose rows name no stat.** The functions 5, 6 and 7 give the stats the game saves for them in an item (D2R behaviour, as the saved items show them):
+
+| Function | Property, rune | Stats |
+| --- | --- | --- |
+| 5 | `dmg-min`, Sol | `mindamage`, `secondary_mindamage` and `item_throw_mindamage` |
+| 6 | `dmg-max`, Ith | the three maximum damages |
+| 7 | `dmg%`, Ohm | `item_maxdamage_percent` and `item_mindamage_percent` |
+
+**Attribute properties.** `str` gives strength, `dex` dexterity, `all-stats` strength, energy, dexterity and vitality.
+
+#### Source of `gems.txt` and `properties.txt`
+
+User decision, 2026-12-12: the tables taken from the internet; the source chosen by the orchestrator.
+
+- **Where they come from**: converted from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), `json/gems.json` and `json/properties.json` at commit `85b25c06` (2026-11-14, "Updated for new patch"), keeping only the columns read, not from the game archives of 3.4.95032 like the other tables.
+- **Compared with our tables extracted from the game**:
+  - `hireling`: identical;
+  - `uniqueitems`, `setitems` and `sets`: identical on the identifiers, codes, `carry1`, `add func` and `set`, and different only on the rows that d2data marks for the ladder seasons 15 and 16 (27 uniques, 8 set items, 2 sets: other properties or values, none of strength or dexterity);
+  - so d2data holds a later state or the ladder variant.
+- **Known limit**: `gems.txt` and `properties.txt` could not be compared with the game version 3.4.95032 (no copy extracted from it).
+
+#### An item counts only if its wearer can use it
+
+D2R behaviour, user decision of 2026-12-14, checked in the game on Eikar: his Ondal's Wisdom and Sandstorm Trek, beyond him, give nothing, and his statistics with weapon set I then match the game's exactly.
+
+`d2r-core` `placement::attributes` is the single place that decides the items counted, so every statistic, the detail by source, the defense, damage and skill level of the mercenary and the effective strength and dexterity of the move warnings follow it.
+
+**The three conditions.**
+
+| Requirement of the item | Condition | Source |
+| --- | --- | --- |
+| its **complete required level** | at most the level of the wearer | `RG-OBJ-02`, `DescribedItem.level_req`, `describe` `item_required_level` |
+| its **class** | that of the character, and for a mercenary its equivalent class | `itemtypes.txt` `Class`; `hireling.txt`: the rogue the amazon, the barbarian the barbarian, none for the others |
+| its **complete required strength and dexterity** | at most the base strength and dexterity of the wearer raised by the stats of the **other** items counted, never by the item's own bonus | `describe::required_attributes`, the values of its card |
+
+The class condition is the class rule of the move, which refuses a mercenary any other class item (a decision of the application: the game does not let a mercenary wear such an item, so one found on it does not count).
+
+**How the items are dropped.**
+
+1. Every active item counts at first.
+2. The items whose level or class is not met are dropped.
+3. Then, in rounds, every item whose strength or dexterity is not met with the other items still counted is dropped together with the others of the round.
+4. The remaining items are checked again, until a round drops none.
+
+This is a fixed point, deterministic. Dropping an item can make another one drop: an item whose strength came from a dropped one.
+
+**A dropped item gives nothing.**
+
+- neither its stats, its runeword, its sockets, its own set bonuses;
+- nor is it a worn piece of its set (the set bonuses count the pieces counted only);
+- a mercenary's dropped weapon gives no base damage.
+
+**Other cases.**
+
+- The charms follow the same rule (a grand charm above the level of the character does not count).
+- An item of an unknown base (which the reading refuses) never counts.
+
+### Statistics of a wearer
+
+Character statistics, delivered on 2026-12-13, Backlog task TASK-4. Code: `d2r-core` `placement::attributes`, `character_totals` / `mercenary_totals`.
+
+The same active items give the totals of **every** stat (`StatTotals`, stat identifier → sum of the active items).
+
+#### Weapon sets
+
+For the statistics, the character has two **weapon sets** (user decision, 2026-12-12: the set displayed is the active one).
+
+| Weapon set | Slots counted |
+| --- | --- |
+| I | slots 1 to 10 (hands 4 and 5) |
+| II | the same slots with the hands of slots 11 and 12 instead of 4 and 5 |
+
+- The charms of the inventory count in both.
+- The set pieces are counted on the active items of the set chosen (a set weapon of the other set is no piece, for the own and the whole-set bonuses).
+- The equipment warnings keep set I.
+- The mercenary has no second set.
+
+#### Per character level stats
+
+The per character level stats (`itemstatcost.txt` `op` 2, read in the codec tables) are resolved into the stat named by `op stat1`: the values of the active items added, × the level of the wearer / 2^`op param`, rounded down, each per level stat on its own. The per level stat itself then gives 0.
+
+| `op param` | Unit | Stats |
+| --- | --- | --- |
+| 3 | eighths | life 216, mana 217, strength 220, dexterity 221, energy 222, vitality 223, resistances 230 to 233, gold find 239, magic find 240 |
+| 1 | halves | attack rating 224, 225, 245, 246 |
+
+**Exception: `item_stamina_perlevel` (242)**, `op` 2 towards `maxstamina` in `itemstatcost.txt`, is **not resolved**: it does not raise the maximum stamina, so it gives no part to its detail either.
+
+- Deduced from the game, Ilda's Sandstorm Trek: its card shows "+91 Maximum Stamina (Based on Character Level)" at level 91, and the game shows a maximum stamina of 515, the 483 of the save + 32 for the 32 points of vitality of her items, not 606.
+- One observation, to confirm with another item; seen again in the game on 2026-12-14, still 515.
+
+**Not resolved in the totals.**
+
+| `op` | Stats | Why |
+| --- | --- | --- |
+| 4 and 5 | defence and damage per level, 214, 215, 218, 219 | the defense and the damage of the mercenary resolve 214 and 218 themselves, see "Defense of the mercenary" and "damage of the mercenary" below |
+| 6, 7 | the stats by time | |
+| 8, 9 | vitality and energy turned into life, mana and stamina by class | done by the statistics themselves |
+
+Values are the item values as saved (life +X, not the ×256 of the character's `maxhp`).
+
+#### The statistics themselves
+
+Code: `d2r-core` `statistics`, `character_statistics` / `mercenary_statistics`; served as `CharacterDetail.stats` / `mercenaryStats` (`EF-PERS-08`, `EF-PERS-09`).
+
+They are computed from the base values and these totals.
+
+#### Attributes
+
+Strength, dexterity, vitality and energy are the base values (the save for the character, see "Mercenaries" below for its mercenary) plus the stats 0, 2, 3 and 1 of the active items.
+
+#### Life, mana and stamina
+
+(`RG-PERS-04`)
+
+The maximum is the sum of four parts, summed with their fractions, then rounded down once:
+
+| Part | Source |
+| --- | --- |
+| the base value | the save: `max_life`, `max_mana`, `max_stamina`; the mercenary: see "Mercenaries" |
+| + the flat bonus of the items | `maxhp`, `maxmana`, `maxstamina`; the stamina per level `item_stamina_perlevel` not counted, see above |
+| + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt` `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
+| + the percent of the items, of the **base value only** | `item_maxhp_percent`, `item_maxmana_percent`; none for the stamina |
+
+- The percent on the base value only comes from `itemstatcost.txt` `op` 11 (a percentage of the base stat of the wearer), checked in the game on 2026-12-14 (Eikar's Arachnid Mesh, 5 %: mana 325, as the game shows).
+- The vitality and the energy of its items give the mercenary no life nor mana (choice of the orchestrator, 2026-12-12; its mana, stamina, vitality and energy are not shown).
+
+#### Resistances
+
+(`RG-PERS-02`)
+
+A resistance is computed in this order:
+
+1. the base: 0 for the character, the values of its type for the mercenary;
+2. + **Anya's scrolls** (character only, see below);
+3. + the resistances of the items (`fireresist`, `coldresist`, `lightresist`, `poisonresist`);
+4. minus the penalty of the difficulty: 0 in Normal, 40 in Nightmare, 100 in Hell; also for the mercenary;
+5. capped at the maximum resistance min(75 + the maximum resistance of the items (`maxfireresist`…), 95);
+6. and never below −100.
+
+**Anya's scrolls.** Character only: +10 to fire, cold, lightning and poison per scroll of resistance of the quest "Prison of Ice" (act 5) read, counted **by difficulty**. The column of a difficulty counts the scrolls read in that difficulty and in the ones before it, so up to +10 / +20 / +30:
+
+| Column | Scrolls counted |
+| --- | --- |
+| Normal | Normal's scroll |
+| Nightmare | Normal's and Nightmare's |
+| Hell | all three |
+
+They are counted in the base values, not in the maximum resistances; never for the mercenary.
+
+**Where the scrolls are read.** Source: the quest flags of the save, `Character.anya_scrolls` (save format, `d2r-save` `read_quests`):
+
+- after the `Woo!` marker of the `.d2s`, a version (4 bytes) and a size (2 bytes), then 96 bytes of quest data per difficulty;
+- the 16-bit word of "Prison of Ice" (act 5, quest 3) is at offset 74 of each (`Character.quests[difficulty][23]`);
+- the scroll read is its bit 7 (`0x0080`, a flag of this quest, not bit 0 "completed");
+- same layout in versions 97 to 105.
+
+**How it was checked.**
+
+- Established on Ilda, whose game shows the three scrolls.
+- On Eikar, whose bits 7 to 10 are all set, confirmed in the game on 2026-12-14 (his Hell resistances match).
+- Lydia's, set the same way, not checked.
+- The game's rule, user decisions of 2026-12-13 ("Anya's scrolls", then "Anya's scrolls by difficulty"), checked on Ilda: three scrolls: base Normal 10, Nightmare −20, Hell −70; with weapon set I, Hell fire 64, cold, lightning and poison 75, as the game shows.
+
+#### Speeds, find and reductions
+
+The totals of the items as they are:
+
+- `item_fasterattackrate`, `item_fastercastrate`, `item_fastergethitrate`, `item_fastermovevelocity`, `item_fasterblockrate`;
+- `item_magicbonus`, `item_goldbonus`;
+- `normal_damage_reduction`, `damageresist` (percent), `magic_damage_reduction`.
+
+#### Detail by source
+
+(`RG-PERS-05`; `d2r-core` `statistics::character_breakdown` / `mercenary_breakdown`, `Breakdown`; decisions of 2026-12-13 "Detail by source" and "Detail of a derived value" of Backlog task TASK-4)
+
+Each statistic with items (each weapon set of the character, and the mercenary) is split into parts (`Contribution { source, value }`) that add up exactly to its value.
+
+**Order of the parts.**
+
+1. the base value (`Base`);
+2. each active item (`Item`, by its index in `Character.items` or `merc_items`: its own stats, those of its runeword and of the items in its sockets, the properties of the runes and gems there):
+   - the worn items by their slot;
+   - then the charms of the inventory in the order of the save;
+   - a set item that has active own set bonuses is followed by them (`OwnSetBonus`, a part of their own);
+3. then each whole set, by its first active piece (`SetBonus`: its key in `sets.txt` and its number of active pieces, the partial and full bonuses together).
+
+The per level stats are resolved on the values of each source alone (rounded down).
+
+**Parts by kind of statistic.**
+
+| Statistic | Parts |
+| --- | --- |
+| Life, mana and stamina | each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down; then `Percent`: the percent of the items summed × the base value / 100, rounded down |
+| Resistances, for each difficulty | the base value, Anya's scrolls (`Quest`, +10 per scroll read in that difficulty or a previous one, right after the base, left out at 0; character only) and the sources, then `Penalty` (0, −40, −100), then `Cap` (down to the maximum resistance, or up to −100) |
+| Maximum resistances | the base 75 and the sources, then `Cap` (down to 95) |
+
+**Rounding and empty parts.**
+
+- A `Rounding` part closes the sources (before the penalty of a resistance): the difference between the value and the sum of the parts, when the parts rounded down on their own do not add up to it (per level stats, quarters, percent).
+- A part of 0 is left out (a base of 0 too).
+- A statistic that is `None` (vitality, energy, mana and stamina of the mercenary) has no detail.
+
+**The totals and the values themselves are unchanged**: the raw stats of every source are summed, then the per level stats resolved once.
+
+Choices of the S8 developer and of the orchestrator:
+
+- the order of the parts as above, the own set bonuses of an item right after it;
+- the whole sets in the order of their first piece;
+- the maximum resistances detailed too.
+
+**Served as** `equippedSources` of `CharacterStats` / `MercenaryStats`: one line per part, the item named as the describer names it and the set by its name, in the item language; the maximum resistances not served.
+
+#### Other statistics
+
+- **damage of the mercenary** (defense and damage of the mercenary, M15, 2026-12-14; `d2r-core` `statistics::damage::mercenary_damage`; served as `MercenaryStats.damage`): its damages with the items it wears, one per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic, each with its parts (`DamagePart { source, min, max }`, adding up to its minimum and to its maximum, a part at 0 on both left out); the auras and the skills are not counted (`RG-PERS-03`). Every rule below is **deduced from the game** (D2 mechanics as the community documents them: Arreat Summit, Amazon Basin) unless a table is named, and is to be checked against the mercenary panel of the game:
+  - **physical**: the sum of the damage of its type (`Base`: `hireling.txt` `Dmg-Min`, `Dmg-Max` raised by `Dmg/Lvl` eighths per level, see "Mercenaries"; **hypothesis**: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`), then of each source (the order of the detail by source): its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down; the weapon adds to its line its base damage raised by its own enhanced damage (`item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum, those of its source: its stats, its runeword, its socketed items and runes), rounded down. The base damage of the weapon: `weapons.txt` `2handmindam` / `2handmaxdam` for a weapon of both hands (`2handed`), `mindam` / `maxdam` otherwise and for a sword a barbarian holds in one hand (`1or2handed`: the mercenary of act 5 holds a two-handed sword in one hand); half more for an ethereal weapon, rounded down, before its enhanced damage. The weapon is the weapon (category `weap`) the mercenary wears on a hand (slot 4 or 5), if it can use it (see "Active items"; otherwise no weapon); none, no attribute bonus. Then the sum is raised by a percent: the strength bonus (`Strength`: `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down; 100 for the polearms and spears, 1 % per point), the dexterity bonus (`Dexterity`: `DexBonus` × the dexterity / 100; 75 for the daggers and javelins, 100 for the bows) and the enhanced damage of the sources other than the weapon (`Percent`: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum, as the runeword Fortitude in an armour); each of these lines is its percent of the sum, rounded down; the damage is the sum × (100 + the three percents) / 100, rounded down once, a `Rounding` line closing the difference. Not counted: `item_maxdamage_percent_perlevel` (219), the damage by time, the minimum raised to the maximum + 1 when it exceeds it, the `secondary_*` damages (the same values as the primary ones in the saved items);
+  - **fire, cold, lightning and magic**: the sum of `firemindam` / `firemaxdam`, `coldmindam` / `coldmaxdam`, `lightmindam` / `lightmaxdam`, `magicmindam` / `magicmaxdam` of the sources (their per level maximums, `op` 2, resolved as for the other stats), one line per source; no percent;
+  - **poison**: per source, its damage per frame in 256ths (`poisonmindam`, `poisonmaxdam`) over its length (`poisonlength`, in frames), as its item card shows it: `value × length / 256`, rounded half up (Tal in a weapon: 75 over 5 seconds); the damage is the sum of the sources, and its length (`seconds`) the average of the lengths of the sources that have one, in seconds of 25 frames, rounded down (**hypothesis**: "the damages add up, the lengths are averaged");
+  - reference values (to check in the game): Ilda's mercenary (desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge): physical 511–2943 (base 63–70, Insight 92–822, strength +356–2051; without the damage of its type, 303–2712), fire 5–30, poison 75 over 5 seconds; Eikar's (level 94, no item): 67–74;
+- **not done** (limits of the application): no floor at 0 for the attributes, life, mana and stamina; the damage reduced in percent is not capped at 50; the skills and auras are not counted (`RG-PERS-03`).
+
+### Other game rules
+
 - **Experience of a character** (`experience.txt`, `d2r-core` `experience`; character sheet in tabs, 2026-12-14): the row `Level` N of the table gives the experience that reaches level N + 1, so the experience that reaches level L is the value of the row L − 1 (0 for level 1, 500 for level 2, 3,520,485,254 for level 99), and the row `MaxLvl` gives the highest level, 99, which has no next level. Every class has the same values (checked by a test on the embedded table): the `Amazon` column is read. The level is the one saved in the `.d2s` (`CharacterInfo.level`), not recomputed from the experience; a level outside 1 to 99, which the game does not write, gives no experience bounds (`CharacterDetail.experience` null). Source: [blizzhackers/d2data](https://github.com/blizzhackers/d2data) `json/experience.json`, commit `85b25c06`, converted with every column (`LICENSE-d2data.txt`).
 - **Mercenaries** (`hireling.txt`, `d2r-core` `mercenaries`): the type of the mercenary saved in the `.d2s` is the `Id` column; only the rows of `Version` 100 (expansion) count; `Class` gives its kind (271 Rogue, Act 1; 338 Desert mercenary, Act 2; 359 Iron Wolf, Act 3; 560 and 561 Barbarian, Act 5) and `equivalentcharclass` the class whose items it may use (`ama` for the Rogue, `bar` for the Barbarian). Its level comes from its experience: the experience needed for level L is `Exp/Lvl × L² × (L + 1)`, with the `Exp/Lvl` of the last row of its type whose `Level` is at most its current level (the first row otherwise), going up one level at a time from level 1, at most 98 (rule of the game as reconstructed by D2MOO, checked in the game on two mercenaries of level 94). What each kind wears is not in the game data: **outside sources** (Maxroll, Amazon Basin, DiabloBytes; validated by the user on 2026-12-11): any helm and body armour; Rogue: a bow in the right hand; Desert mercenary: a spear, polearm or javelin; Iron Wolf: a one-handed sword and a shield; Barbarian: a sword (one- or two-handed), or two one-handed swords; no neck, rings, belt, boots, gloves nor second weapon set; the left hand only for the Iron Wolf (shield) and the Barbarian (sword) (`RG-DEP-07`). Its base strength and dexterity (`RG-DEP-08`): `Str` + `Str/Lvl` × (L − `Level`) / 8 and `Dex` + `Dex/Lvl` × (L − `Level`) / 8, from the row of its level L chosen as for the experience (below its first row, the values of that row); `Str/Lvl` and `Dex/Lvl` counted in eighths and the result **rounded down: a hypothesis of the application**, not checked in the game nor in D2MOO (the table rows are consistent with it for the dexterity, one point above for the strength of some rows: the Rogue gives 76 at level 36 by the formula, 77 in its row); the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity. Its strength and dexterity are not read in the save; without a known experience, no strength nor dexterity warning. Its base life (statistics, `EF-PERS-09`): `HP` + `HP/Lvl` × (L − `Level`), whole points; its base damage (`MercenaryAttributes.damage`, `Base` line of its physical damage, see "Damage of the mercenary" above): `Dmg-Min` and `Dmg-Max`, each + `Dmg/Lvl` × (L − `Level`) / 8, `Dmg/Lvl` counted in eighths and the result rounded down (the rows of the table follow from each other so: the desert mercenary has 24–31 at level 43, 7–14 + 4 × 34 / 8; 67–74 at level 94 in Hell); its base resistances: `ResistFire` + `ResistFire/Lvl` × (L − `Level`) / 4 (the same for `ResistCold`, `ResistLightning`, `ResistPoison`), `…/Lvl` counted in quarters and the result rounded down (the rounding is a **hypothesis**; the rows of the table follow from each other so: the desert mercenary has 86 at level 43, 18 + 8 × 34 / 4); `d2r-core` `Mercenaries::attributes`. Its level is served with its statistics (`MercenaryStats.level`), for the requirements of its items.
 - **Mercenary identity** (mercenary information, 2026-12-13; `d2r-save` `character`, `d2r-core` `mercenaries`; `EF-PERS-10`):
