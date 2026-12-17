@@ -32,8 +32,11 @@ export const moveBuffer = reactive({
   loadError: null as string | null,
 })
 
-/** applique une vue du backend ; un message encore ouvert (même clé) n'est pas répété */
-function show(view: BufferView): void {
+/**
+ * applique une vue du backend (routes du tampon, ou liste de favoris mise dans le tampon) ; un message encore ouvert
+ * (même clé) n'est pas répété
+ */
+export function showBuffer(view: BufferView): void {
   moveBuffer.entries = view.entries
   moveBuffer.unverified = view.unverified
   const notices: BufferNotice[] = [
@@ -57,7 +60,7 @@ function show(view: BufferView): void {
 /** lit le tampon ; un échec est gardé jusqu'à la lecture suivante réussie */
 export async function readBuffer(): Promise<void> {
   try {
-    show(await api.buffer())
+    showBuffer(await api.buffer())
     moveBuffer.loadError = null
   } catch (e) {
     moveBuffer.loadError = (e as Error).message
@@ -67,7 +70,7 @@ export async function readBuffer(): Promise<void> {
 /** met l'objet dans le tampon (dépôt sur le panneau du tampon) ; renvoie le refus, qui nomme l'objet, ou null */
 export async function putInBuffer(item: { id: string; name: string }): Promise<string | null> {
   try {
-    show(await api.addToBuffer(item.id))
+    showBuffer(await api.addToBuffer(item.id))
     return null
   } catch (e) {
     return t('itemMove.refused', { name: item.name, message: (e as Error).message })
@@ -81,13 +84,13 @@ export function closeNotice(key: string): void {
 
 /** retire une référence du tampon (l'objet reste dans sa sauvegarde) et ferme son message s'il en a un */
 export async function takeOutOfBuffer(reference: BufferReference): Promise<void> {
-  show(await api.removeFromBuffer(reference))
+  showBuffer(await api.removeFromBuffer(reference))
   closeNotice(`unverified|${reference}`)
 }
 
 /** vide le tampon ; les messages des références non vérifiées n'ont plus d'objet, ceux des objets retirés restent */
 export async function emptyBuffer(): Promise<void> {
-  show(await api.clearBuffer())
+  showBuffer(await api.clearBuffer())
   moveBuffer.notices = moveBuffer.notices.filter((n) => n.kind !== 'unverified')
 }
 
@@ -106,7 +109,7 @@ export async function toggleBuffer(item: ItemRecord): Promise<void> {
   try {
     if (entry) await takeOutOfBuffer(entry.reference)
     else {
-      show(await api.addToBuffer(item.id))
+      showBuffer(await api.addToBuffer(item.id))
       toast(t('buffer.putOne', { name }))
     }
   } catch (e) {
