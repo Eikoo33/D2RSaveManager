@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T14:05:19Z'
+updated_date: '2026-12-17T14:27:22Z'
 labels:
   - backend
   - frontend
@@ -112,7 +112,10 @@ To decide with the user before any development:
 | 8 | F11 | frontend-developer | Transfer tab centred like Backups: sub-tab bar and Favourites at 1180 px, Move at 1600 px (`.centred-page`) | 12d5525 / b6738f8 | 1449 tests, 100%, build OK | done |
 | 8 | D2d | orchestrator | Transfer screenshots (favourites.png, transfer.png) after F10, B8, F11; PDF | 9437345 / c00a123 | — | done |
 | 8 | V3 | runners | final check of the branch | c00a123 | GATES OK, 2410 passed, 1 ignored, golden unchanged, cmp identical; front 82 files, 1449 tests, 100%, build OK | done |
-| 9 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
+| 9 | F12 | frontend-developer | Move content back to full width (sub-tab bar and Favourites stay centred at 1180 px); Favourite lists box after the size line; card column of Move and Favourites ends with its content and sticks at the top | 13a1474, 2126074, b580341 / b00a69c | 1449 tests, 100%, build OK | done |
+| 9 | D2e | orchestrator | item-search.png and transfer.png retaken, card column checked on screen (ends with its content, stays at the top while scrolling), PDF | bc99f5d / 7aa7b89 | — | done |
+| 9 | V4 | runners | final check after F12 (front; backend unchanged since V3) | — | — | in progress |
+| 10 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -159,4 +162,7 @@ To decide with the user before any development:
 | 2026-12-17 | The lists of an item leave the card: a separate box under it lists every list the item is in | user |
 | 2026-12-17 | The lists box: card frame, more compact; its title in the interface language; the search results scroll with the page | developer, reported to the user |
 | 2026-12-17 | The Transfer tab gets the ergonomics of Backups: centred, Favourites and the bar at 1180 px, Move wider (1600 px) to keep its two layouts side by side | user (widths), developer (1600 px) |
+| 2026-12-17 | Move goes back to its full width; the sub-tab bar stays centred at 1180 px on both sub-tabs, Favourites too | user (replaces the 1600 px of Move) |
+| 2026-12-17 | The Favourite lists box comes after the "Size in the inventory" line | user |
+| 2026-12-17 | The card column of Move ends with its content instead of reaching the bottom of the page; it sticks at the top while the page scrolls | user |
 <!-- SECTION:NOTES:END -->
