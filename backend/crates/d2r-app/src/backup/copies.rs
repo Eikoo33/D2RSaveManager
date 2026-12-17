@@ -267,6 +267,19 @@ mod tests {
     }
 
     #[test]
+    fn the_characters_of_a_backup_have_no_homonym_folder() {
+        let disk = disk().with_file("copies/20261216/Mules/lydia.d2s", LYDIA);
+        let snapshot = snapshots(&disk).snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        assert_eq!(snapshot.characters.len(), 3);
+        assert!(
+            snapshot
+                .characters
+                .iter()
+                .all(|character| character.homonym_folders.is_empty())
+        );
+    }
+
+    #[test]
     fn reading_a_backup_leaves_the_library_of_the_saves_untouched() {
         let disk = disk();
         let library = SaveLibrary::new(

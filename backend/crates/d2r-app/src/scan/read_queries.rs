@@ -276,6 +276,7 @@ mod tests {
             error: None,
             has_cube: false,
             has_mercenary: false,
+            homonym_folders: Vec::new(),
         }
     }
 

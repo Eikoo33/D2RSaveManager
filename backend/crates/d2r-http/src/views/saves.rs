@@ -63,6 +63,9 @@ pub(super) struct CharacterView<'a> {
     pub has_cube: bool,
     /// The character has a mercenary (hired, alive or dead).
     pub has_mercenary: bool,
+    /// The other folders of the saves holding a character of the same name, regardless of
+    /// case (`""` for the active characters).
+    pub homonym_folders: &'a [String],
 }
 
 impl<'a> CharacterView<'a> {
@@ -91,6 +94,7 @@ impl<'a> CharacterView<'a> {
             error: error_text(character.error.as_ref(), language),
             has_cube: character.has_cube,
             has_mercenary: character.has_mercenary,
+            homonym_folders: &character.homonym_folders,
         }
     }
 }
@@ -268,6 +272,7 @@ mod tests {
             error,
             has_cube: true,
             has_mercenary: true,
+            homonym_folders: vec![String::new(), "Mules".to_owned()],
         }
     }
 
@@ -276,7 +281,7 @@ mod tests {
         let info = character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 })));
         assert_eq!(
             serde_json::to_string(&CharacterView::of(&info, Language::Fr)).expect("serializable"),
-            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true}"#
+            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true,"homonymFolders":["","Mules"]}"#
         );
     }
 

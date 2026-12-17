@@ -77,7 +77,11 @@ Meaning of `x` / `y`:
 ```ts
 CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, className, level, hardcore, dead, ladder,
                   expansion, gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold,
-                  itemCount, files: string[], error?, hasCube, hasMercenary }   // unreadable file: classId -1, className "?", level 0, error set
+                  itemCount, files: string[], error?, hasCube, hasMercenary,
+                  homonymFolders: string[] }   // unreadable file: classId -1, className "?", level 0, error set
+                  // homonymFolders (Backlog task TASK-50, RG-ARC-06): the OTHER folders of the saves holding a save of the
+                  // same name, regardless of case; "" the active characters, first, then the archive folders in the order of
+                  // the scan; [] when the name is unique, and always for the characters of a dated backup
                   // hasCube: a Horadric Cube (code box) in the inventory or the personal stash, the rule of the
                   // NO_CUBE refusal of the item move (d2r-core placement::occupancy::has_cube); false for an unreadable file
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[],

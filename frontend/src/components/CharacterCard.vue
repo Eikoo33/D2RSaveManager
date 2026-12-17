@@ -8,6 +8,7 @@ import type { CharacterInfo } from '../api'
 import { isMule } from '../store'
 import { formatDate, lang, t } from '../i18n'
 import { CLASS_ABBR, CLASS_COLOR, CLASS_IMAGE, classColor } from '../classIcons'
+import HomonymBadge from './HomonymBadge.vue'
 
 defineProps<{
   character: CharacterInfo
@@ -63,6 +64,7 @@ defineEmits<{
         <span v-if="character.ladder" class="badge">{{ t('ladder') }}</span>
         <span v-if="character.gameVersion === 3" class="badge" :title="t('rotwTitle')">{{ t('rotw') }}</span>
         <span v-if="character.error" class="badge warn" :title="character.error">{{ t('partial') }}</span>
+        <HomonymBadge v-if="character.homonymFolders.length" :folders="character.homonymFolders" />
         <span class="badge">{{ t('chars.items', { n: character.itemCount }) }}</span>
       </div>
       <div class="date faint">{{ formatDate(character.lastModified) }}</div>

@@ -65,19 +65,24 @@ pub enum ArchiveError {
         /// Name of the character.
         name: String,
     },
-    /// The target folder already holds a file of the character.
-    #[error("the target folder already holds {file}, a file of {name}")]
+    /// The target folder already holds a save of a character of the same name, regardless of
+    /// case: the move would make a second copy of it.
+    #[error("{name} is already in the folder '{folder}'")]
+    AlreadyInFolder {
+        /// Name of the character.
+        name: String,
+        /// Target folder, empty for the active characters.
+        folder: String,
+    },
+    /// The target folder already holds a file of the character, other than its save.
+    #[error("the folder '{folder}' already holds {file}, a file of {name}")]
     FileExists {
-        /// Name of the file.
+        /// Name of the file, as found in the target folder.
         file: String,
         /// Name of the character.
         name: String,
-    },
-    /// An active character has the same name.
-    #[error("an active character is already named {name}")]
-    ActiveHomonym {
-        /// Name of the character.
-        name: String,
+        /// Target folder, empty for the active characters.
+        folder: String,
     },
     /// A move failed: the files already moved were put back.
     #[error("move interrupted, the files already moved were put back")]
@@ -305,31 +310,48 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         if !files.iter().any(|file| is_save(&file_name(file))) {
             return Err(ArchiveError::CharacterNotFound { name: name.clone() });
         }
-        if let Some(file) = files
-            .iter()
-            .map(|file| file_name(file))
-            .find(|file| exists(&self.store, &target_dir.join(file)))
-        {
-            return Err(ArchiveError::FileExists {
-                file,
-                name: name.clone(),
-            });
-        }
-        if target_dir == root {
-            self.check_no_active_homonym(root, name)?;
-        }
+        self.check_target(root, target_dir, name, &files)?;
         Ok(files)
     }
 
-    /// Refused if a save of the active characters is named `name`, regardless of case.
-    fn check_no_active_homonym(&self, root: &Path, name: &str) -> Result<(), ArchiveError> {
-        let homonym = self.store.list(root)?.iter().any(|path| {
-            let file = file_name(path);
-            eq_ignore_case(base_name(&file), name) && is_save(&file)
-        });
-        if homonym {
-            return Err(ArchiveError::ActiveHomonym {
+    /// Refused if `target_dir` already holds a save named `name` (a second copy of the
+    /// character), or another of the files `files`, regardless of case as on Windows.
+    fn check_target(
+        &self,
+        root: &Path,
+        target_dir: &Path,
+        name: &str,
+        files: &[PathBuf],
+    ) -> Result<(), ArchiveError> {
+        let folder = if target_dir == root {
+            String::new()
+        } else {
+            file_name(target_dir)
+        };
+        let present: Vec<String> = self
+            .store
+            .list(target_dir)?
+            .iter()
+            .map(|path| file_name(path))
+            .collect();
+        if present
+            .iter()
+            .any(|file| is_save(file) && eq_ignore_case(base_name(file), name))
+        {
+            return Err(ArchiveError::AlreadyInFolder {
                 name: name.to_owned(),
+                folder,
+            });
+        }
+        let moved: Vec<String> = files.iter().map(|file| file_name(file)).collect();
+        if let Some(file) = present
+            .into_iter()
+            .find(|file| moved.iter().any(|moved| eq_ignore_case(moved, file)))
+        {
+            return Err(ArchiveError::FileExists {
+                file,
+                name: name.to_owned(),
+                folder,
             });
         }
         Ok(())
@@ -707,7 +729,8 @@ mod tests {
             ),
             Err(ArchiveError::FileExists {
                 file: "Ella.key".to_owned(),
-                name: "Ella".to_owned()
+                name: "Ella".to_owned(),
+                folder: "Mules".to_owned()
             })
         );
         assert_eq!(fixture.disk.names("saves/Mules"), ["Ella.key"]);
@@ -724,11 +747,86 @@ mod tests {
         let fixture = Fixture::new(disk);
         assert_eq!(
             fixture.move_characters(&[(Some("Mules"), "ella")], "", false, false),
-            Err(ArchiveError::ActiveHomonym {
-                name: "ella".to_owned()
+            Err(ArchiveError::AlreadyInFolder {
+                name: "ella".to_owned(),
+                folder: String::new()
             })
         );
         assert_eq!(fixture.disk.names("saves/Mules"), ["ella.d2s"]);
+    }
+
+    #[test]
+    fn a_save_of_the_name_in_another_case_in_an_archive_folder_is_refused() {
+        // Windows sees `eikar.d2s` as the file of Eikar: the move would make a second copy
+        let disk = character(saves(), SAVES, "Eikar")
+            .with_folder("saves/Mules")
+            .with_file("saves/Mules/eikar.d2s", "copy");
+        let fixture = Fixture::new(disk);
+        assert_eq!(
+            fixture.move_characters(&[(Some(""), "Eikar")], "Mules", false, false),
+            Err(ArchiveError::AlreadyInFolder {
+                name: "Eikar".to_owned(),
+                folder: "Mules".to_owned()
+            })
+        );
+        assert_eq!(fixture.disk.names("saves/Mules"), ["eikar.d2s"]);
+        assert_eq!(fixture.disk.content("saves/Mules/eikar.d2s"), "copy");
+        assert_eq!(fixture.disk.names(SAVES).len(), 7);
+        assert_eq!(fixture.invalidations(), 0);
+    }
+
+    #[test]
+    fn another_file_of_the_name_in_another_case_is_refused_with_its_name() {
+        let disk = character(saves(), SAVES, "Azula")
+            .with_folder("saves/Mules")
+            .with_file("saves/Mules/azula.KEY", "old");
+        let fixture = Fixture::new(disk);
+        assert_eq!(
+            fixture.move_characters(&[(Some(""), "Azula")], "Mules", false, false),
+            Err(ArchiveError::FileExists {
+                file: "azula.KEY".to_owned(),
+                name: "Azula".to_owned(),
+                folder: "Mules".to_owned()
+            })
+        );
+        assert_eq!(fixture.disk.names("saves/Mules"), ["azula.KEY"]);
+        assert_eq!(fixture.invalidations(), 0);
+    }
+
+    #[test]
+    fn no_move_changes_the_number_of_saves_of_a_name_nor_puts_two_in_a_folder() {
+        // Eikar active, a copy `eikar` in Mules: every move between the three folders, in turn
+        let folders = [SAVES, "saves/Mules", "saves/Archive"];
+        let disk = character(saves(), SAVES, "Eikar")
+            .with_folder("saves/Mules")
+            .with_file("saves/Mules/eikar.d2s", "copy")
+            .with_folder("saves/Archive");
+        let fixture = Fixture::new(disk);
+        let saves_in = |folder: &str| {
+            fixture
+                .disk
+                .names(folder)
+                .iter()
+                .filter(|file| file.to_lowercase() == "eikar.d2s")
+                .count()
+        };
+        let mut moved = 0;
+        for _ in 0..2 {
+            for from in ["", "Mules", "Archive"] {
+                for to in ["", "Mules", "Archive"] {
+                    moved += usize::from(
+                        fixture
+                            .move_characters(&[(Some(from), "Eikar")], to, false, false)
+                            .is_ok(),
+                    );
+                    let counts: Vec<usize> = folders.iter().map(|f| saves_in(f)).collect();
+                    assert_eq!(counts.iter().sum::<usize>(), 2, "{from:?} -> {to:?}");
+                    assert!(counts.iter().all(|&count| count <= 1), "{from:?} -> {to:?}");
+                }
+            }
+        }
+        // some moves went through: the loop did not only see refusals
+        assert!(moved > 0);
     }
 
     #[test]
@@ -1284,15 +1382,19 @@ mod tests {
                 "no save of Azula in the folder",
             ),
             (
+                ArchiveError::AlreadyInFolder {
+                    name: name(),
+                    folder: "Mules".to_owned(),
+                },
+                "Azula is already in the folder 'Mules'",
+            ),
+            (
                 ArchiveError::FileExists {
                     file: "Azula.key".to_owned(),
                     name: name(),
+                    folder: "Mules".to_owned(),
                 },
-                "the target folder already holds Azula.key, a file of Azula",
-            ),
-            (
-                ArchiveError::ActiveHomonym { name: name() },
-                "an active character is already named Azula",
+                "the folder 'Mules' already holds Azula.key, a file of Azula",
             ),
             (
                 ArchiveError::MoveInterrupted(unwritable()),

@@ -51,7 +51,7 @@ When a newer version of the application is published on GitHub, a turquoise bann
 The full, numbered list of requirements is in the [functional specification](functional-specification.md); the rules behind them are in [business-rules.md](business-rules.md).
 
 **Characters**
-- **Cards:** class portrait and colour, level, Hardcore (and dead), Ladder, Reign of the Warlock, number of items, date last played, gold carried and gold in the personal stash.
+- **Cards:** class portrait and colour, level, Hardcore (and dead), Ladder, Reign of the Warlock, number of items, date last played, gold carried and gold in the personal stash. A character whose name is also in another folder carries an orange **⧉ 2 copies** badge, on its card and its sheet; hover it to see the other folders.
 - **Filters and sorting:** filter by class and by name, sort by name, level or date.
 - **Character sheet in tabs:** **Overview** (the equipment dolls of the character and of its mercenary, the inventory, the cube and the personal stash, every item at once; the sheet opens on it), **Character** (its equipment and statistics), **Mercenary** (its card, equipment and statistics; no tab without a mercenary), **Skills** (see below; not for mules), **Quests and Waypoints** (see below; not for mules) and **Items** (the "Archive to…" bar, the filter and the items grouped by location: equipment, mercenary, inventory, belt, cube, stash, corpse, golem). The item card stays on the right in the other tabs; the **Skills** and **Quests and Waypoints** tabs show their own summary there.
 - **Equipment and statistics, by wearer:** the **Character** tab shows its equipment doll with both weapon sets, then its statistics; the **Mercenary** tab, laid out the same way, its identity card, its equipment and its statistics, its resistances and others, then the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it: a click on an item shows its card, a click on the icon of an aura shows its detail (type, level and its composition) on the right; the levels of a same aura from several items add up.
@@ -228,7 +228,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 
 ### Archiving a character
 
-Drag one or more cards (tick them: the box of a card appears when you hover it, **Ctrl+click** ticks a card, Shift+click a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted.
+Drag one or more cards (tick them: the box of a card appears when you hover it, **Ctrl+click** ticks a card, Shift+click a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted. A character exists in one folder only: a move to a folder that already holds a character of that name (case ignored) is refused, and the message names that folder.
 
 ![An archive folder](images/user-guide/archive.png)
 
@@ -322,6 +322,7 @@ Full list and details: [configuration.md](../technical/configuration.md). Storag
 
 - **A move or an archiving is refused: "the game is running".** Quit Diablo II: Resurrected first. The game keeps the saves open and would overwrite a change. Archiving can be forced; an item move cannot.
 - **"The item cannot be moved out of its character."** Runes, gems, potions, scrolls, quest items and ears move only inside their own save (its grids, or the tabs of its shared stash). To give one to another character, do it in the game, through its shared stash.
+- **A character carries an orange "⧉ 2 copies" badge.** A character of the same name is in another folder (the tooltip names it): it was copied outside the application, and its items are probably duplicated. Keep one copy: move the other out of the saves folder by hand, or delete it once you are sure it is not needed.
 - **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
 - **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the facets left on.
