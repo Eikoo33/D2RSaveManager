@@ -2,7 +2,15 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { api, ApiError, type FavouriteItem, type FavouritesView, type ItemRecord, type Status } from './api'
-import { createFavouriteList, favourites, followFavourites, listNames, listsOf, toggleFavourite } from './favourites'
+import {
+  addToFavouriteList,
+  createFavouriteList,
+  favourites,
+  followFavourites,
+  listNames,
+  listsOf,
+  toggleFavourite,
+} from './favourites'
 import { store } from './store'
 
 const toasts = () => store.toasts.map((t) => [t.kind, t.text])
@@ -131,5 +139,62 @@ describe("création d'une liste", () => {
     await createFavouriteList('runes', record)
     expect(toasts()).toEqual([['error', 'Liste existante']])
     expect(add).not.toHaveBeenCalled()
+  })
+})
+
+describe('ajout des objets sélectionnés à une liste', () => {
+  const record = (id: string, name: string, compact = false) => ({ id, item: { name }, compact }) as ItemRecord
+  const SHAKO = record('/Bob.d2s#0000beef', 'Shako')
+  const RING_MULE = record('/Mule.d2s#1a2b3c4d', 'Anneau')
+  const RING_SHAEL = record('/Shael.d2s#1a2b3c4d', 'Anneau')
+  const BER = record('/Bob.d2s#2', 'Rune Ber', true)
+
+  it("ajoute un à un les objets qui n'y sont pas, puis résume : ajoutés, déjà dans la liste, pas favoris", async () => {
+    favourites.lists = [{ name: 'Runes', entries: [] }]
+    const add = vi
+      .spyOn(api, 'addFavourite')
+      .mockResolvedValueOnce({ lists: [{ name: 'Runes', entries: [RING] }] })
+      .mockResolvedValueOnce({ lists: [{ name: 'Runes', entries: [RING, entry('0000beef', '/Bob.d2s#0000beef')] }] })
+    await addToFavouriteList('Runes', [RING_MULE, BER, RING_SHAEL, SHAKO])
+    expect(add.mock.calls).toEqual([
+      ['Runes', '/Mule.d2s#1a2b3c4d'],
+      ['Runes', '/Bob.d2s#0000beef'],
+    ])
+    expect(listsOf('/Bob.d2s#0000beef')).toEqual(['Runes'])
+    expect(toasts()).toEqual([
+      ['ok', 'Added to Runes: Anneau, Shako. Already in the list: Anneau. Cannot be a favourite: Rune Ber.'],
+    ])
+  })
+  it("n'ajoute rien quand chaque objet y est déjà ou n'est pas un favori possible : le toast informe", async () => {
+    store.status = { language: 'fr' } as Status
+    favourites.lists = VIEW.lists
+    const add = vi.spyOn(api, 'addFavourite')
+    await addToFavouriteList('Runes', [RING_MULE, BER])
+    expect(add).not.toHaveBeenCalled()
+    expect(toasts()).toEqual([['info', 'Déjà dans la liste : Anneau. Ne peut pas être un favori : Rune Ber.']])
+  })
+  it("crée d'abord la liste quand on le demande, puis y ajoute les objets", async () => {
+    const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: [{ name: 'Neuve', entries: [] }] })
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: [{ name: 'Neuve', entries: [RING] }] })
+    await addToFavouriteList('Neuve', [RING_MULE], true)
+    expect(create).toHaveBeenCalledWith('Neuve')
+    expect(add).toHaveBeenCalledWith('Neuve', '/Mule.d2s#1a2b3c4d')
+    expect(create.mock.invocationCallOrder[0]).toBeLessThan(add.mock.invocationCallOrder[0])
+    expect(toasts()).toEqual([['ok', 'Added to Neuve: Anneau.']])
+  })
+  it("s'arrête au premier refus du backend : un toast d'erreur, sans résumé", async () => {
+    favourites.lists = [{ name: 'Runes', entries: [] }]
+    const add = vi.spyOn(api, 'addFavourite').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'Objet introuvable'))
+    await addToFavouriteList('Runes', [SHAKO, RING_MULE])
+    expect(add).toHaveBeenCalledOnce()
+    expect(toasts()).toEqual([['error', 'Objet introuvable']])
+  })
+  it("n'ajoute rien à une liste dont la création est refusée", async () => {
+    const taken = new ApiError(409, 'FAVOURITE_LIST_EXISTS', 'Liste existante')
+    vi.spyOn(api, 'createFavouriteList').mockRejectedValue(taken)
+    const add = vi.spyOn(api, 'addFavourite')
+    await addToFavouriteList('runes', [SHAKO], true)
+    expect(add).not.toHaveBeenCalled()
+    expect(toasts()).toEqual([['error', 'Liste existante']])
   })
 })

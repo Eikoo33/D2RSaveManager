@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type ItemRecord, type Status } from '../api'
+import { api, ApiError, type ItemRecord, type Status } from '../api'
+import { favourites } from '../favourites'
 import { store } from '../store'
 import { clearPicks, pickCount, togglePick } from '../selection'
 import ItemMoveDialog from './ItemMoveDialog.vue'
@@ -11,6 +12,9 @@ const rec = (id: string, ownerId = '/Azula') =>
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status
+  store.toasts.splice(0)
+  favourites.lists = []
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
   clearPicks()
 })
 
@@ -112,16 +116,18 @@ describe('« Move to… » de la barre de sélection', () => {
 })
 
 describe('boutons de la barre de sélection', () => {
-  it('« Unselect all » et « Move to… » seulement : le tampon se remplit depuis la ligne de chaque objet', () => {
+  it("« Unselect all », « Move to… », « Add to a list… » : le tampon se remplit depuis la ligne de l'objet", () => {
     togglePick(rec('/Azula#1'))
     expect(mount(MoveSelectionBar).findAll('.move-selection button').map((b) => b.text())).toEqual([
       'Unselect all',
       'Move to…',
+      'Add to a list…',
     ])
     store.status = { language: 'fr' } as Status
     expect(mount(MoveSelectionBar).findAll('.move-selection button').map((b) => b.text())).toEqual([
       'Tout décocher',
       'Déplacer vers…',
+      'Ajouter à une liste…',
     ])
   })
 })
@@ -130,8 +136,122 @@ describe('infobulles des boutons de la barre de sélection', () => {
   it('disent ce que fait chaque bouton, en anglais puis en français', () => {
     togglePick(rec('/Azula#1'))
     const titles = () => mount(MoveSelectionBar).findAll('.move-selection button').map((b) => b.attributes('title'))
-    expect(titles()).toEqual(['Untick every selected item', 'Choose where to move the selected items'])
+    expect(titles()).toEqual([
+      'Untick every selected item',
+      'Choose where to move the selected items',
+      'Add the selected items to a favourite list',
+    ])
     store.status = { language: 'fr' } as Status
-    expect(titles()).toEqual(['Décoche tous les objets sélectionnés', 'Choisir où déplacer les objets sélectionnés'])
+    expect(titles()).toEqual([
+      'Décoche tous les objets sélectionnés',
+      'Choisir où déplacer les objets sélectionnés',
+      'Ajouter les objets sélectionnés à une liste de favoris',
+    ])
+  })
+})
+
+describe('« Add to a list… » de la barre de sélection', () => {
+  const SHAKO = { ...rec('/Bob#2', '/Bob'), item: { name: 'Shako' }, compact: false } as ItemRecord
+  const BER = { ...rec('/Azula#1'), item: { name: 'Rune Ber' }, compact: true } as ItemRecord
+  const RING = { ...rec('/Azula#3'), item: { name: 'Anneau' }, compact: false } as ItemRecord
+  const LISTS = [
+    { name: 'Build', entries: [] },
+    { name: 'Runes', entries: [] },
+  ]
+
+  /** barre montée avec le Shako, la Ber (compacte) et l'anneau choisis, et les listes lues */
+  async function mountBar() {
+    vi.spyOn(api, 'favourites').mockResolvedValue({ lists: LISTS })
+    togglePick(SHAKO)
+    togglePick(BER)
+    togglePick(RING)
+    const w = mount(MoveSelectionBar, { attachTo: document.body })
+    await flushPromises()
+    return w
+  }
+  const trigger = (w: ReturnType<typeof mount>) => w.get('button.add-to-list')
+
+  it('est un bouton encadré qui ouvre le menu des listes lues : un bouton par liste, puis « New list… »', async () => {
+    const w = await mountBar()
+    const b = trigger(w)
+    expect(b.text()).toBe('Add to a list…')
+    expect(b.classes()).toContain('small')
+    expect(b.classes()).not.toContain('ghost')
+    expect(b.attributes('aria-haspopup')).toBe('menu')
+    expect(b.attributes('aria-expanded')).toBe('false')
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+
+    await b.trigger('click')
+
+    expect(b.attributes('aria-expanded')).toBe('true')
+    const items = w.findAll('[role="menu"] [role="menuitem"]')
+    expect(items.map((i) => i.text())).toEqual(['Build', 'Runes', 'New list…'])
+    expect(w.findAll('[role="menu"] input[type="checkbox"]')).toHaveLength(0)
+    expect(document.activeElement).toBe(items[0]!.element)
+    w.unmount()
+  })
+
+  it('une liste y ajoute les objets choisis, dans leur ordre, résume dans un toast et ferme le menu', async () => {
+    const w = await mountBar()
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: LISTS })
+    await trigger(w).trigger('click')
+    await w.findAll('[role="menu"] [role="menuitem"]')[1]!.trigger('click')
+    await flushPromises()
+
+    expect(add.mock.calls).toEqual([
+      ['Runes', '/Bob#2'],
+      ['Runes', '/Azula#3'],
+    ])
+    expect(store.toasts.map((t) => t.text)).toEqual([
+      'Added to Runes: Shako, Anneau. Cannot be a favourite: Rune Ber.',
+    ])
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+    expect(pickCount()).toBe(3)
+    w.unmount()
+  })
+
+  it('« New list… » crée la liste au nom rogné, puis y ajoute les objets choisis', async () => {
+    const w = await mountBar()
+    const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue({ lists: LISTS })
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue({ lists: LISTS })
+    await trigger(w).trigger('click')
+    await w.get('[role="menu"] button.new').trigger('click')
+    await w.get('[role="menu"] input[type="text"]').setValue('  Sorc ')
+    await w.get('[role="menu"] form').trigger('submit')
+    await flushPromises()
+
+    expect(create).toHaveBeenCalledWith('Sorc')
+    expect(add.mock.calls).toEqual([
+      ['Sorc', '/Bob#2'],
+      ['Sorc', '/Azula#3'],
+    ])
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it('se ferme par Échap (le clavier revient au bouton), un clic ailleurs ou un second clic', async () => {
+    const w = await mountBar()
+    await trigger(w).trigger('click')
+    await w.get('[role="menu"]').trigger('keydown', { key: 'Escape' })
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+    expect(document.activeElement).toBe(trigger(w).element)
+    await trigger(w).trigger('click')
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await w.vm.$nextTick()
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+    await trigger(w).trigger('click')
+    await trigger(w).trigger('click')
+    expect(w.find('[role="menu"]').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it("montre un refus du backend dans un toast d'erreur", async () => {
+    const w = await mountBar()
+    vi.spyOn(api, 'addFavourite').mockRejectedValue(new ApiError(404, 'NOT_FOUND', 'Objet introuvable'))
+    await trigger(w).trigger('click')
+    await w.findAll('[role="menu"] [role="menuitem"]')[0]!.trigger('click')
+    await flushPromises()
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Objet introuvable']])
+    w.unmount()
   })
 })

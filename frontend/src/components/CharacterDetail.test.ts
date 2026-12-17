@@ -2065,7 +2065,8 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
 
     it("montre ★ et + au bout de chaque ligne, après le tampon : ★ dorée si l'objet est dans une liste", async () => {
       const w = await sheet()
-      expect(api.favourites).toHaveBeenCalledOnce()
+      // lues par la fiche (et par sa barre de sélection, qui les suit aussi)
+      expect(api.favourites).toHaveBeenCalled()
       const last = row(w, 'Épée')!.element.lastElementChild!
       expect(last.classList.contains('favourite-buttons')).toBe(true)
       expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
