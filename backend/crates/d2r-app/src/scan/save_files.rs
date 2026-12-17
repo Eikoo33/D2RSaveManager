@@ -63,12 +63,48 @@ fn holds_a_character_save(store: &dyn SaveStore, dir: &Path) -> bool {
 /// Resolves a folder: none or blank is the root (active characters), otherwise a direct
 /// sub-folder whose name is validated and trimmed.
 pub fn resolve_folder(root: &Path, folder: Option<&str>) -> Result<PathBuf, FolderNameError> {
-    match folder {
-        Some(folder) if !folder.trim().is_empty() => {
-            validate_folder_name(Some(folder)).map(|name| root.join(name))
-        }
-        _ => Ok(root.to_path_buf()),
+    match named(folder) {
+        Some(name) => validate_folder_name(Some(name)).map(|name| root.join(name)),
+        None => Ok(root.to_path_buf()),
     }
+}
+
+/// Resolves an existing folder as [`resolve_folder`] does, the name resolved by
+/// [`existing_folder`].
+pub(crate) fn resolve_existing_folder(
+    store: &dyn SaveStore,
+    root: &Path,
+    folder: Option<&str>,
+) -> Result<PathBuf, FolderNameError> {
+    match named(folder) {
+        Some(name) => existing_folder(store, root, name),
+        None => Ok(root.to_path_buf()),
+    }
+}
+
+/// The existing sub-folder `name` of `root`, its name validated and trimmed as a new one,
+/// except that the name of the folder of the set-aside versions (`backup`, any case) is
+/// accepted for an archive folder of the user ([`is_archive_folder`]: a character save at
+/// its top, `RG-ARC-05`). The folder of the set-aside versions stays refused.
+pub(crate) fn existing_folder(
+    store: &dyn SaveStore,
+    root: &Path,
+    name: &str,
+) -> Result<PathBuf, FolderNameError> {
+    match validate_folder_name(Some(name)) {
+        Err(reserved @ FolderNameError::ReservedForBackup { .. }) => {
+            // the name passed the Windows rules: trimmed, it is the folder's
+            Some(root.join(name.trim()))
+                .filter(|dir| is_archive_folder(store, dir))
+                .ok_or(reserved)
+        }
+        validated => validated.map(|name| root.join(name)),
+    }
+}
+
+/// The name of a folder, none when it is missing or blank (the root).
+fn named(folder: Option<&str>) -> Option<&str> {
+    folder.filter(|folder| !folder.trim().is_empty())
 }
 
 /// Last component of a path, empty without one (`..`); invalid Unicode is replaced.
@@ -109,7 +145,8 @@ mod tests {
     use d2r_core::save_files::FolderNameError;
 
     use super::{
-        character_files, exists, is_archive_folder, is_set_aside_versions_folder, resolve_folder,
+        character_files, existing_folder, exists, is_archive_folder, is_set_aside_versions_folder,
+        resolve_existing_folder, resolve_folder,
     };
     use crate::save_store::SaveStoreError;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
@@ -386,6 +423,91 @@ mod tests {
             Err(FolderNameError::Reserved {
                 name: " con ".to_string()
             })
+        );
+    }
+
+    /// The refusal of the name `name`, reserved for the folder of the set-aside versions.
+    fn reserved_for_backup(name: &str) -> Result<PathBuf, FolderNameError> {
+        Err(FolderNameError::ReservedForBackup {
+            name: name.to_string(),
+        })
+    }
+
+    /// An archive folder `Backup` of the user (a save at its top), the folder of the
+    /// set-aside versions `backup` of another saves folder `other` (its save deeper), and
+    /// `Mules`.
+    fn backup_folders() -> FakeStore {
+        FakeStore::new(
+            &[
+                "Backup/Lydia.d2s",
+                "other/backup/20261216/Lydia-143012/Lydia.d2s",
+            ],
+            &[
+                "Backup",
+                "Mules",
+                "other",
+                "other/backup",
+                "other/backup/20261216",
+                "other/backup/20261216/Lydia-143012",
+            ],
+        )
+    }
+
+    #[test]
+    fn an_existing_folder_is_validated_and_trimmed_without_asking_the_store() {
+        let store = backup_folders();
+        let root = Path::new(SAVES);
+        assert_eq!(existing_folder(&store, root, " Mules "), Ok(saves("Mules")));
+        assert_eq!(
+            existing_folder(&store, root, "a|b"),
+            Err(FolderNameError::Invalid {
+                name: "a|b".to_string()
+            })
+        );
+        assert_eq!(
+            existing_folder(&store, root, ""),
+            Err(FolderNameError::Empty)
+        );
+        assert_eq!(store.queries(), Vec::<PathBuf>::new());
+    }
+
+    #[test]
+    fn an_existing_backup_folder_is_resolved_only_when_it_is_an_archive_folder() {
+        let store = backup_folders();
+        assert_eq!(
+            existing_folder(&store, Path::new(SAVES), " Backup "),
+            Ok(saves("Backup"))
+        );
+        // the folder of the set-aside versions, or none of that name
+        assert_eq!(
+            existing_folder(&store, &saves("other"), "backup"),
+            reserved_for_backup("backup")
+        );
+        assert_eq!(
+            existing_folder(&store, &saves("Mules"), "BACKUP"),
+            reserved_for_backup("BACKUP")
+        );
+    }
+
+    #[test]
+    fn an_existing_folder_none_or_blank_is_the_root() {
+        let store = backup_folders();
+        let root = Path::new(SAVES);
+        for folder in [None, Some(""), Some(" \u{A0}")] {
+            assert_eq!(
+                resolve_existing_folder(&store, root, folder),
+                Ok(root.to_path_buf()),
+                "{folder:?}"
+            );
+        }
+        assert_eq!(store.queries(), Vec::<PathBuf>::new());
+        assert_eq!(
+            resolve_existing_folder(&store, root, Some(" Backup ")),
+            Ok(saves("Backup"))
+        );
+        assert_eq!(
+            resolve_existing_folder(&store, &saves("other"), Some("backup")),
+            reserved_for_backup("backup")
         );
     }
 }

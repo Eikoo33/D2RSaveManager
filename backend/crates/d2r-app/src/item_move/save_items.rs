@@ -18,7 +18,9 @@ use crate::item_move::item_id::OwnerId;
 use crate::item_move::move_service::RefusedSource;
 use crate::save_store::{SaveStore, SaveStoreError};
 use crate::scan::position;
-use crate::scan::save_files::{character_files, eq_ignore_case, file_name, resolve_folder};
+use crate::scan::save_files::{
+    character_files, eq_ignore_case, file_name, resolve_existing_folder,
+};
 
 /// Extension of a shared stash.
 const STASH_EXTENSION: &str = "d2i";
@@ -55,7 +57,8 @@ pub(crate) fn owner_file(
             OwnerFileError::CharacterNotFound(owner.clone())
         }
     };
-    let folder = resolve_folder(saves_dir, Some(&owner.folder)).map_err(|_| not_found())?;
+    let folder =
+        resolve_existing_folder(store, saves_dir, Some(&owner.folder)).map_err(|_| not_found())?;
     if !store.is_directory(&folder) {
         return Err(not_found());
     }
@@ -212,13 +215,17 @@ fn numbered<'a>(lists: impl Iterator<Item = (Origin, &'a [Item])>) -> Vec<Number
 
 #[cfg(test)]
 mod tests {
+    use std::path::{Path, PathBuf};
+
     use d2r_core::move_buffer::ItemList;
     use d2r_core::scan_labels::Location;
     use d2r_save::character::read_d2s;
     use d2r_save::stash::read_d2i;
 
-    use super::{Origin, character_items, stash_items};
+    use super::{Origin, OwnerFileError, character_items, owner_file, stash_items};
+    use crate::item_move::item_id::OwnerId;
     use crate::item_move::move_service::RefusedSource;
+    use crate::testing::disk::FakeDisk;
 
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
     const STASH: &[u8] =
@@ -331,6 +338,42 @@ mod tests {
                 index: 4,
                 number: 5
             }
+        );
+    }
+
+    /// The owner `name` of the archive folder `folder`.
+    fn owner(folder: &str, name: &str) -> OwnerId {
+        OwnerId {
+            folder: folder.to_owned(),
+            name: name.to_owned(),
+        }
+    }
+
+    #[test]
+    fn a_character_of_a_backup_folder_holding_a_save_has_its_save_found() {
+        let disk = FakeDisk::default()
+            .with_folder("saves")
+            .with_folder("saves/Backup")
+            .with_file("saves/Backup/Ella.d2s", "save");
+        assert_eq!(
+            owner_file(&disk, Path::new("saves"), &owner("Backup", "Ella")),
+            Ok(PathBuf::from("saves/Backup/Ella.d2s"))
+        );
+    }
+
+    #[test]
+    fn nothing_is_found_in_the_folder_of_the_set_aside_versions() {
+        // a shared stash at its top, a save only deeper: no archive folder
+        let disk = FakeDisk::default()
+            .with_folder("saves")
+            .with_folder("saves/backup")
+            .with_file("saves/backup/SharedStashSoftCoreV2.d2i", "stash")
+            .with_folder("saves/backup/20261216")
+            .with_file("saves/backup/20261216/Ella.d2s", "save");
+        let stash = owner("backup", "SharedStashSoftCoreV2.d2i");
+        assert_eq!(
+            owner_file(&disk, Path::new("saves"), &stash),
+            Err(OwnerFileError::StashNotFound(stash))
         );
     }
 }
