@@ -523,6 +523,34 @@ mod tests {
     }
 
     #[test]
+    fn an_item_may_be_in_several_lists_and_is_removed_from_one_of_them_only() {
+        let store = FakeFavouritesStore::default().with_lists(vec![
+            list("Magic find", vec![entry("0000000a", "Ber Rune")]),
+            list("Trade", Vec::new()),
+        ]);
+        assert_eq!(
+            service(&store).add("Trade", &|| Ok(entry("0000000a", "Ber Rune"))),
+            Ok(())
+        );
+        assert_eq!(
+            store.lists(),
+            [
+                list("Magic find", vec![entry("0000000a", "Ber Rune")]),
+                list("Trade", vec![entry("0000000a", "Ber Rune")]),
+            ]
+        );
+
+        assert_eq!(service(&store).remove("Magic find", "0000000a"), Ok(()));
+        assert_eq!(
+            store.lists(),
+            [
+                list("Magic find", Vec::new()),
+                list("Trade", vec![entry("0000000a", "Ber Rune")]),
+            ]
+        );
+    }
+
+    #[test]
     fn an_item_is_removed_from_its_list() {
         let store = FakeFavouritesStore::default().with_lists(vec![list(
             "Runes",
