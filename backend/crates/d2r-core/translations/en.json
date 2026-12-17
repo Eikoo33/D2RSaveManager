@@ -142,6 +142,8 @@
   "error.restore.fileExists": "The target folder already contains {file}: restore of {name} cancelled.",
   "error.restore.gameRunning": "Diablo II: Resurrected is running. Quit the game before restoring a character (otherwise it may overwrite the files).",
   "error.restore.interrupted": "Restore interrupted ({reason}), files put back",
+  "error.restore.interruptedSetAsideKept": "Restore interrupted: {reason}. Some files could not be put back; the previous version of the character is kept in {path}.",
+  "error.restore.setAsideCopyDiffers": "The safety copy {file} differs from its original: restore cancelled, nothing was changed.",
   "error.restore.setAsideExists": "The safety copy folder {path} already exists: restore cancelled.",
   "error.restore.setAsideFolderInUse": "The archive folder “{name}” holds characters, but its name is reserved for the restore safety copies: rename it before restoring.",
   "error.restore.severalCharacters": "Several characters are named {name} ({folders}): keep only one before restoring.",

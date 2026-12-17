@@ -217,6 +217,7 @@ async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
 
     // 3. the restore puts the backup version back and sets the changed one aside
     let copies_before = files(&copies);
+    let changed_at = fs::metadata(&live).unwrap().modified().unwrap();
     let revision = get(&app, "/api/status").await["revision"].clone();
     let before = today();
     let (status, result) = restore(&app, &day, "", REPLACED).await;
@@ -226,10 +227,12 @@ async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
     assert_eq!(result["folder"], "");
     assert_eq!(result["replaced"], true);
     assert_eq!(result["files"], json!([format!("{REPLACED}.d2s")]));
+    // the full path of the set-aside folder, in the data folder (that of the settings)
     let set_aside = result["setAside"].as_str().unwrap();
+    let set_aside_root = dir.path().join("data").join("set-aside");
     let (set_aside_day, time) = set_aside
-        .strip_prefix("backup/")
-        .and_then(|rest| rest.split_once(&format!("/{REPLACED}-")))
+        .strip_prefix(&format!("{}\\", set_aside_root.display()))
+        .and_then(|rest| rest.split_once(&format!("\\{REPLACED}-")))
         .unwrap_or_else(|| panic!("{set_aside}"));
     assert!(days.iter().any(|day| day == set_aside_day), "{set_aside}");
     assert!(
@@ -244,12 +247,17 @@ async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
             .modified()
             .unwrap()
     );
-    let set_aside_dir = saves.join(set_aside);
+    let set_aside_dir = Path::new(set_aside);
+    let set_aside_save = set_aside_dir.join(format!("{REPLACED}.d2s"));
+    assert_eq!(fs::read(&set_aside_save).unwrap(), changed);
+    // the copy keeps the date of its original
     assert_eq!(
-        fs::read(set_aside_dir.join(format!("{REPLACED}.d2s"))).unwrap(),
-        changed
+        fs::metadata(&set_aside_save).unwrap().modified().unwrap(),
+        changed_at
     );
-    assert_eq!(fs::read_dir(&set_aside_dir).unwrap().count(), 1);
+    assert_eq!(fs::read_dir(set_aside_dir).unwrap().count(), 1);
+    // nothing is set aside in the saves folder any more
+    assert!(!saves.join("backup").exists());
     assert_eq!(files(&copies), copies_before);
 
     // 4. the restore drops the scanned saves: the next read scans again and sees the restored

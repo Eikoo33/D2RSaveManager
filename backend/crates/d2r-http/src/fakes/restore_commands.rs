@@ -121,7 +121,10 @@ impl RestoreCommands for FakeApp {
                 name: request.name.to_owned(),
                 folder: request.folder.unwrap_or_default().to_owned(),
                 replaced: true,
-                set_aside: Some(format!("backup/20260101/{}-000000", request.name)),
+                set_aside: Some(format!(
+                    r"C:\data\set-aside\20260101\{}-000000",
+                    request.name
+                )),
                 files: vec![format!("{}.d2s", request.name)],
             })
         })

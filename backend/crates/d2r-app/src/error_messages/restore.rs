@@ -57,6 +57,10 @@ impl ToErrorReport for RestoreError {
                 ErrorCode::FileExists,
                 with("error.restore.setAsideExists", &[("path", path)]),
             ),
+            RestoreError::SetAsideCopyDiffers { file } => io_error(with(
+                "error.restore.setAsideCopyDiffers",
+                &[("file", &file.display())],
+            )),
             RestoreError::FileExists { file, name } => error(
                 ErrorCode::FileExists,
                 with(
@@ -67,6 +71,10 @@ impl ToErrorReport for RestoreError {
             RestoreError::Interrupted(failure) => io_error(with(
                 "error.restore.interrupted",
                 &[("reason", &store_message(failure))],
+            )),
+            RestoreError::InterruptedSetAsideKept { failure, path } => io_error(with(
+                "error.restore.interruptedSetAsideKept",
+                &[("reason", &store_message(failure)), ("path", path)],
             )),
             RestoreError::Store(failure) => io_error(store_message(failure)),
         }
@@ -193,12 +201,10 @@ mod tests {
             ),
             (
                 RestoreError::SetAsideExists {
-                    path: named("backup/20261216/Lydia-143012"),
+                    path: named(r"C:\data\set-aside\20261216\Lydia-143012"),
                 },
-                "The safety copy folder backup/20261216/Lydia-143012 already exists: restore \
-                 cancelled.",
-                "Le dossier de copie de sécurité backup/20261216/Lydia-143012 existe déjà : \
-                 restauration annulée.",
+                r"The safety copy folder C:\data\set-aside\20261216\Lydia-143012 already exists: restore cancelled.",
+                r"Le dossier de copie de sécurité C:\data\set-aside\20261216\Lydia-143012 existe déjà : restauration annulée.",
             ),
             (
                 RestoreError::FileExists {
@@ -218,6 +224,20 @@ mod tests {
     }
 
     #[test]
+    fn a_set_aside_copy_that_differs_from_its_original_is_an_input_output_error() {
+        assert_eq!(
+            both(&RestoreError::SetAsideCopyDiffers {
+                file: PathBuf::from(r"C:\data\set-aside\20261216\Lydia-143012\Lydia.d2s"),
+            }),
+            expected(
+                ErrorCode::IoError,
+                r"The safety copy C:\data\set-aside\20261216\Lydia-143012\Lydia.d2s differs from its original: restore cancelled, nothing was changed.",
+                r"La copie de sécurité C:\data\set-aside\20261216\Lydia-143012\Lydia.d2s est différente de l'original : restauration annulée, rien n'a été modifié.",
+            )
+        );
+    }
+
+    #[test]
     fn a_failed_write_is_an_input_output_error_with_its_path_and_reason() {
         let failure = SaveStoreError::Unwritable {
             path: PathBuf::from(r"C:\saves\Lydia.key"),
@@ -229,6 +249,17 @@ mod tests {
                 ErrorCode::IoError,
                 r"Restore interrupted (C:\saves\Lydia.key: disk full), files put back",
                 r"Restauration interrompue (C:\saves\Lydia.key: disk full), fichiers remis en place",
+            )
+        );
+        assert_eq!(
+            both(&RestoreError::InterruptedSetAsideKept {
+                failure: failure.clone(),
+                path: named(r"C:\data\set-aside\20261216\Lydia-143012"),
+            }),
+            expected(
+                ErrorCode::IoError,
+                r"Restore interrupted: C:\saves\Lydia.key: disk full. Some files could not be put back; the previous version of the character is kept in C:\data\set-aside\20261216\Lydia-143012.",
+                r"Restauration interrompue : C:\saves\Lydia.key: disk full. Certains fichiers n'ont pas pu être remis en place ; la version précédente du personnage est conservée dans C:\data\set-aside\20261216\Lydia-143012.",
             )
         );
         let message = r"C:\saves\Lydia.key: disk full";

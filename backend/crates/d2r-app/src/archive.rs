@@ -1266,7 +1266,7 @@ mod tests {
         let disk = character(character(saves(), SAVES, "Azula"), SAVES, "Ella")
             .with_folder("saves/A")
             .with_folder("saves/Empty")
-            .with_before_first_move(move || {
+            .with_before_first_write(move || {
                 started.send(()).expect("test waiting");
                 let _ = release_rx.recv_timeout(Duration::from_secs(10));
             });

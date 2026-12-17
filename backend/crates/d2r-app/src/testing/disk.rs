@@ -12,24 +12,29 @@ use crate::time::timestamp::Timestamp;
 /// Files (their content) and folders (no content), by path.
 type Entries = BTreeMap<PathBuf, Option<Vec<u8>>>;
 
-/// What runs once, just before the first move.
-type MoveHook = Box<dyn FnOnce() + Send>;
+/// What runs once, just before the first write (move or copy to a new file).
+type WriteHook = Box<dyn FnOnce() + Send>;
 
 /// What runs at each copy or write of a file of the rewriter.
 type RewriteHook = Arc<dyn Fn() + Send + Sync>;
 
 /// Disk whose entries change with the writes. Folders may be unlistable, entries refuse to
-/// be written, the moves and the copies to a new file may all fail after a number of them,
-/// and the first move may run a hook (one that blocks, for instance). Its clones share its
+/// be written or deleted (some only once copied), the moves and the copies to a new file may
+/// all fail after a number of them, a copy may come out different from its original, and the first write (move or
+/// copy to a new file) may run a hook (one that blocks, for instance). Its clones share its
 /// entries.
 #[derive(Clone, Default)]
 pub struct FakeDisk {
     entries: Arc<Mutex<Entries>>,
     unlistable: Vec<PathBuf>,
     refused: Vec<PathBuf>,
+    undeletable: Vec<PathBuf>,
+    altered_copies: Vec<PathBuf>,
     moves_left: Arc<Mutex<Option<usize>>>,
     copies_left: Arc<Mutex<Option<usize>>>,
-    before_first_move: Arc<Mutex<Option<MoveHook>>>,
+    undeletable_copies: Vec<PathBuf>,
+    held: Arc<Mutex<Vec<PathBuf>>>,
+    before_first_write: Arc<Mutex<Option<WriteHook>>>,
     on_rewrite: Option<RewriteHook>,
 }
 
@@ -59,6 +64,19 @@ impl FakeDisk {
         self
     }
 
+    /// Refuses to delete the file `file`.
+    pub fn with_undeletable(mut self, file: &str) -> Self {
+        self.undeletable.push(PathBuf::from(file));
+        self
+    }
+
+    /// Writes other bytes than those of the original when a file is copied to the new file
+    /// `file` (a copy that went wrong).
+    pub fn with_altered_copy(mut self, file: &str) -> Self {
+        self.altered_copies.push(PathBuf::from(file));
+        self
+    }
+
     /// Accepts `moves` moves, then refuses all the next ones (a full disk).
     pub fn with_moves_left(self, moves: usize) -> Self {
         *self.moves_left.lock().expect("moves") = Some(moves);
@@ -71,9 +89,17 @@ impl FakeDisk {
         self
     }
 
-    /// Runs `hook` once, just before the first move, outside of the locks of the disk.
-    pub fn with_before_first_move(self, hook: impl FnOnce() + Send + 'static) -> Self {
-        *self.before_first_move.lock().expect("hook") = Some(Box::new(hook));
+    /// Refuses to delete the file `file` once a file was copied to it (a copy that another
+    /// program holds open).
+    pub fn with_undeletable_copy(mut self, file: &str) -> Self {
+        self.undeletable_copies.push(PathBuf::from(file));
+        self
+    }
+
+    /// Runs `hook` once, just before the first write (move or copy to a new file), outside of
+    /// the locks of the disk.
+    pub fn with_before_first_write(self, hook: impl FnOnce() + Send + 'static) -> Self {
+        *self.before_first_write.lock().expect("hook") = Some(Box::new(hook));
         self
     }
 
@@ -110,6 +136,14 @@ impl FakeDisk {
     /// Runs the hook of the rewrites, if any.
     fn rewriting(&self) {
         if let Some(hook) = &self.on_rewrite {
+            hook();
+        }
+    }
+
+    /// Runs the hook of the first write, if it did not run yet.
+    fn writing(&self) {
+        let hook = self.before_first_write.lock().expect("hook").take();
+        if let Some(hook) = hook {
             hook();
         }
     }
@@ -156,7 +190,13 @@ impl SaveStore for FakeDisk {
     }
 
     fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError> {
-        Ok(self.entries()[path].clone().expect("a file"))
+        match self.entries().get(path) {
+            Some(Some(content)) => Ok(content.clone()),
+            _ => Err(SaveStoreError::Unreadable {
+                file: path.to_path_buf(),
+                reason: "absent".to_owned(),
+            }),
+        }
     }
 }
 
@@ -164,10 +204,7 @@ impl SaveWriter for FakeDisk {
     /// Moves the entry and, for a folder, everything under it. Like a Windows disk, a name
     /// that differs only by case is the entry itself, and already exists.
     fn move_entry(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
-        let hook = self.before_first_move.lock().expect("hook").take();
-        if let Some(hook) = hook {
-            hook();
-        }
+        self.writing();
         let mut moves_left = self.moves_left.lock().expect("moves");
         if *moves_left == Some(0) {
             return Err(Self::refuse(from, "disk full"));
@@ -215,8 +252,10 @@ impl SaveWriter for FakeDisk {
         Ok(())
     }
 
-    /// Copies the content; the date is not kept, every entry of this disk having date 0.
+    /// Copies the content (other bytes for an altered copy); the date is not kept, every entry
+    /// of this disk having date 0.
     fn copy_new_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
+        self.writing();
         let mut copies_left = self.copies_left.lock().expect("copies");
         if *copies_left == Some(0) {
             return Err(Self::refuse(to, "disk full"));
@@ -229,13 +268,21 @@ impl SaveWriter for FakeDisk {
             return Err(Self::refuse(to, "refused"));
         }
         *copies_left = copies_left.map(|left| left - 1);
-        let content = entries[from].clone();
+        if self.undeletable_copies.iter().any(|u| u == to) {
+            self.held.lock().expect("held").push(to.to_path_buf());
+        }
+        let content = if self.altered_copies.iter().any(|a| a == to) {
+            Some(b"altered".to_vec())
+        } else {
+            entries[from].clone()
+        };
         entries.insert(to.to_path_buf(), content);
         Ok(())
     }
 }
 
-/// The files of the disk, rewritten in memory; never refused.
+/// The files of the disk, rewritten in memory; only the deletion of an undeletable file, or of
+/// an undeletable copy once copied, is refused.
 impl SaveRewriter for FakeDisk {
     fn copy_file(&self, from: &Path, to: &Path) -> Result<(), SaveStoreError> {
         self.rewriting();
@@ -260,6 +307,10 @@ impl SaveRewriter for FakeDisk {
     }
 
     fn delete_file(&self, file: &Path) -> Result<(), SaveStoreError> {
+        let held = self.held.lock().expect("held").iter().any(|h| h == file);
+        if held || self.undeletable.iter().any(|u| u == file) {
+            return Err(Self::refuse(file, "refused"));
+        }
         self.entries().remove(file);
         Ok(())
     }
