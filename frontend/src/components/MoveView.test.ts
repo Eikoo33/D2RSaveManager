@@ -793,6 +793,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
               invWidth: 2,
               invHeight: 2,
               copies,
+              lastSeen: null,
             },
           ],
         },

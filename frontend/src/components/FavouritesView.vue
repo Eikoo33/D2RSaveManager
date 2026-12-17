@@ -13,7 +13,7 @@ import {
   renameList,
 } from '../favourites'
 import { t } from '../i18n'
-import { recordPlace } from '../ownerLabel'
+import { notFoundText, recordPlace } from '../ownerLabel'
 import { qualityClass, store } from '../store'
 import DuplicateMark from './DuplicateMark.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
@@ -23,10 +23,10 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 /**
  * Sous-onglet Favoris de l'onglet Transfert, en trois colonnes : les listes (dans l'ordre de l'API, avec leur nombre
  * d'objets), les objets de la liste choisie (image et nom de leur instantané, exemplaires trouvés au dernier scan,
- * « introuvable » grisé), et la fiche du premier exemplaire de l'objet survolé. La liste choisie est gardée tant que
- * l'onglet reste monté. Les listes sont celles du module `favourites`, relues à chaque changement des sauvegardes (un
- * échec de leur lecture n'est que le toast du module) ; un refus d'une action est affiché dans la colonne de l'action
- * (les listes, ou les objets), jusqu'à l'action suivante.
+ * « introuvable » grisé, avec le dernier endroit où il a été vu), et la fiche du premier exemplaire de l'objet survolé.
+ * La liste choisie est gardée tant que l'onglet reste monté. Les listes sont celles du module `favourites`, relues à
+ * chaque changement des sauvegardes (un échec de leur lecture n'est que le toast du module) ; un refus d'une action est
+ * affiché dans la colonne de l'action (les listes, ou les objets), jusqu'à l'action suivante.
  */
 followFavourites()
 
@@ -227,7 +227,7 @@ function hover(e: FavouriteItem) {
               <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
             </span>
             <span v-for="c in e.copies" :key="c.id" class="copy muted">{{ recordPlace(c) }}</span>
-            <span v-if="e.copies.length === 0" class="not-found">{{ t('favourites.notFound') }}</span>
+            <span v-if="e.copies.length === 0" class="not-found">{{ notFoundText(e) }}</span>
           </span>
           <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(current, e)">
             ✕

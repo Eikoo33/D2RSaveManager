@@ -31,7 +31,8 @@ const rec = (id: string, over: Partial<ItemRecord> = {}, item: Partial<Described
     ownerType: 'character',
     ownerId: '/Azula',
     ownerName: 'Azula',
-    locationLabel: 'Inventory',
+    location: 'inventory',
+    x: 0,
     compact: false,
     ...over,
   }) as ItemRecord
@@ -94,7 +95,7 @@ describe('recherche d’objets à ajouter à une liste', () => {
     vi.spyOn(api, 'items').mockResolvedValue(
       page({
         entries: [
-          { key: 'unique:1', items: [rec('a1'), rec('a2', { ownerName: 'MuleA', locationLabel: 'Personal stash' })] },
+          { key: 'unique:1', items: [rec('a1'), rec('a2', { ownerName: 'MuleA', location: 'stash' })] },
           { key: 'runeword:Spirit', items: [rec('b1', {}, { name: 'Spirit', quality: 'normal', runeword: true })] },
         ],
       }),
