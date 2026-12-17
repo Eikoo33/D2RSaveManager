@@ -2220,6 +2220,22 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     expect(pickCount()).toBe(0)
   })
 
+  it("ne montre pas l'encadré des listes de favoris de l'objet lu, que montre la fiche du personnage", async () => {
+    const lists = [{ name: 'Build', entries: [{ id: '0000aaaa', copies: [{ id: '/Azula#4' }] }] }] as never
+    vi.mocked(api.favourites).mockResolvedValue({ lists })
+    vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items: BACKUP_ITEMS } as never)
+    favourites.lists = lists
+    const live = mount(CharacterDetail, { props: { character: CHARACTER, folders: [] }, global: { stubs: STUBS } })
+    await flushPromises()
+    await openTab(live, 'Items')
+    await live.findAll('.list .item')[1].trigger('click')
+    expect(live.find('.item-favourite-lists').text()).toContain('Build')
+    const w = await backupSheet()
+    await w.findAll('.list .item')[1].trigger('click')
+    expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Épée' })
+    expect(w.find('.item-favourite-lists').exists()).toBe(false)
+  })
+
   it("montre l'ensemble et les exemplaires de l'unique sans lien vers les personnages des sauvegardes", async () => {
     const w = await backupSheet()
     await w.findAll('.list .item')[0].trigger('click')
