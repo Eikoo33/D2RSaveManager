@@ -1,11 +1,11 @@
 ---
 id: TASK-51
 title: 'Stash sheet: item card column from the top, beside the layout'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T13:55:18Z'
-updated_date: '2026-12-17T16:28:40Z'
+updated_date: '2026-12-17T17:11:42Z'
 labels:
   - frontend
 milestone: m-4
@@ -30,11 +30,11 @@ User report (2026-12-17, screenshot of the shared stash sheet SC, 'Tous les ongl
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -49,7 +49,7 @@ User report (2026-12-17, screenshot of the shared stash sheet SC, 'Tous les ongl
 | 2 | F2 | frontend-developer | adaptive: container query `stash-sheet` on `.detail`, from 766 px of sheet width (2 × 190 + 12 + 14 + 360) the card column from the top, below it the layout full width above the list and the card (pre-F1); same rule for one tab | f79efc9 / 8a6b07d | 1448 tests, 100%, build OK | done |
 | 2 | D1b | orchestrator | on-screen check at 1440, 1731 / 1732 (switch between 765 and 766 px), 1920, 2560, one tab, Runes / Gems / Materials: no overlap, sticky card; stash-sheet.png (1440, narrow layout) unchanged, guide unchanged | — | — | done |
 | 3 | V1 | runners | final check of the branch (front; backend unchanged) | 33a8b5c | front 82 files, 1448 tests, 100%, build OK | done |
-| 4 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
+| 4 | M1 | orchestrator | merge into `main`, runners on the merged result, groma scan and lint, push of `main`, branch deleted | 1e75835 | GATES OK, 2410 passed, 1 ignored, cmp identical; front 82 files, 1448 tests, 100%, build OK; groma: no change, 31 lint findings as before | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -73,3 +73,14 @@ User report (2026-12-17, screenshot of the shared stash sheet SC, 'Tous les ongl
 | In the narrow layout the item list of the stash sheet is about 100 px wide (names truncated) and the card shows in a 200 px high row | 1440 window |
 | The stash sheet drawer is too narrow to be usable (about 170 px) | 1100 window |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Shared stash sheet: the item card column starts at the top, beside the layout, merged into main by 1e75835 (feature/stash-card-column), shipped in release 1.5 (milestone m-4).
+
+- StashDetail: the all-tabs and one-tab views share one placement; a CSS container query (stash-sheet, 766 px = room for two layout grids beside the 360 px card) puts the card column from the top beside the layout on a wide sheet, and keeps the previous layout (layout full width above the list and the card) on a narrow one, so nothing overlaps at a 1440 px window.
+- Checked on screen at 1440, 1731 / 1732 (switch), 1920 and 2560 px, one tab and Runes / Gems / Materials; the user-guide screenshot (1440, narrow layout) and the guide are unchanged.
+- Checks on the merged result: cargo xtask verify --without-mutants GATES OK (2410 passed, 1 ignored), npm run test:coverage 1448 tests 100% and build OK; groma unchanged.
+- Known issues left, older than this task: at 1440 the item list of the stash sheet is about 100 px wide; at 1100 the drawer is unusable.
+<!-- SECTION:FINAL_SUMMARY:END -->
