@@ -1071,13 +1071,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (267, Vec::<String>::new()));
+        assert_eq!((count, gaps), (266, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[87].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[174].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[175].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[179].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 270);
+        assert!(requests[173].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[174].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[178].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 269);
     }
 
     /// `cargo xtask <args>` in `workspace`, whose golden files are `GET /api/<name>`: exit code

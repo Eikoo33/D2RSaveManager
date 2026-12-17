@@ -8,10 +8,8 @@ use d2r_app::backup::{
     BackupTarget, CopyFailure, CopyReport, TEMPORARY_SUFFIX, is_left_out, is_unchanged,
 };
 use d2r_app::save_store::FileMetadata;
-use d2r_app::scan::save_files::is_set_aside_versions_folder;
 use d2r_app::time::timestamp::Timestamp;
 
-use crate::fs_save_store::FsSaveStore;
 use crate::system_clock::timestamp_of;
 
 /// Copy of the saves with `std::fs`.
@@ -45,9 +43,7 @@ struct Walk<'a> {
 
 impl Walk<'_> {
     /// Copies the folder `folder` (relative path), then its files and folders but the hidden
-    /// folders, the folder of the set-aside versions at the top of the saves
-    /// ([`is_set_aside_versions_folder`]) and the files left out ([`is_left_out`]); an error
-    /// stops the copy.
+    /// folders and the files left out ([`is_left_out`]); an error stops the copy.
     fn folder(&self, folder: &Path, report: &mut CopyReport) -> io::Result<()> {
         let entries = match fs::read_dir(self.source.join(folder)) {
             Ok(entries) => entries,
@@ -65,7 +61,7 @@ impl Walk<'_> {
             let path = folder.join(&name);
             if metadata.is_dir() {
                 // hidden folders (.git…): skipped, like by the scan
-                if !name.to_string_lossy().starts_with('.') && !self.is_set_aside(&path) {
+                if !name.to_string_lossy().starts_with('.') {
                     self.folder(&path, report)?;
                 }
             } else if metadata.is_file() && !is_left_out(&path) {
@@ -73,13 +69,6 @@ impl Walk<'_> {
             }
         }
         Ok(())
-    }
-
-    /// Whether the folder `folder` (relative path) is the folder of the set-aside versions,
-    /// at the top of the saves.
-    fn is_set_aside(&self, folder: &Path) -> bool {
-        folder.parent() == Some(Path::new(""))
-            && is_set_aside_versions_folder(&FsSaveStore, &self.source.join(folder))
     }
 
     /// Copies the file `file` (relative path), of metadata `metadata`, if its copy is missing
@@ -263,31 +252,18 @@ mod tests {
     }
 
     #[test]
-    fn the_folder_of_the_set_aside_versions_is_not_copied() {
+    fn a_folder_named_backup_is_copied_like_any_other() {
         let copy = Copy::new();
         copy.save("Azula.d2s", "v1");
         copy.save("Backup\\20261216\\Azula-143012\\Azula.d2s", "v0");
         copy.save("Backup\\Notes.txt", "notes");
-        // below the top of the saves, a folder of that name is copied like any other
-        copy.save("Archive\\backup\\Notes.txt", "deep");
         let report = copy.run();
-        assert_eq!((report.copied, report.failed), (2, 0));
-        assert!(!copy.day.join("Backup").exists());
-        assert_eq!(copy.copied("Archive\\backup\\Notes.txt"), "deep");
-    }
-
-    #[test]
-    fn a_user_archive_folder_named_backup_is_copied() {
-        let copy = Copy::new();
-        copy.save("backup\\Mule.d2s", "mule");
-        copy.save("backup\\20261216\\Azula-143012\\Azula.d2s", "v0");
-        let report = copy.run();
-        assert_eq!((report.copied, report.failed), (2, 0));
-        assert_eq!(copy.copied("backup\\Mule.d2s"), "mule");
+        assert_eq!((report.copied, report.failed), (3, 0));
         assert_eq!(
-            copy.copied("backup\\20261216\\Azula-143012\\Azula.d2s"),
+            copy.copied("Backup\\20261216\\Azula-143012\\Azula.d2s"),
             "v0"
         );
+        assert_eq!(copy.copied("Backup\\Notes.txt"), "notes");
     }
 
     #[test]

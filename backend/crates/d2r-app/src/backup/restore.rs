@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use d2r_core::save_files::{extension, is_set_aside_folder};
+use d2r_core::save_files::extension;
 
 use crate::archive::Invalidate;
 use crate::backup::copies::day_dir;
@@ -186,8 +186,7 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
     }
 
     /// The characters named `name` in the saves folder `saves_dir`: the folder of each (the
-    /// saves folder first, then its archive folders by name) and its files. Refused when an
-    /// archive folder has the name of the folder of the set-aside versions.
+    /// saves folder first, then its archive folders by name) and its files.
     fn current(
         &self,
         saves_dir: &Path,
@@ -199,14 +198,6 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
             .into_iter()
             .filter(|entry| is_archive_folder(&self.store, entry))
             .collect();
-        if let Some(folder) = archive_folders
-            .iter()
-            .find(|folder| is_set_aside_folder(&file_name(folder)))
-        {
-            return Err(RestoreError::SetAsideFolderInUse {
-                name: file_name(folder),
-            });
-        }
         archive_folders.sort();
         let mut found = Vec::new();
         for folder in std::iter::once(saves_dir.to_path_buf()).chain(archive_folders) {
@@ -781,17 +772,40 @@ mod tests {
     }
 
     #[test]
-    fn a_user_archive_folder_with_the_reserved_name_must_be_renamed_first() {
-        let disk = character(disk(), "saves/Backup", "Ilda", EIKAR, "archived")
-            .with_folder("saves/bAcKuP.d2s");
+    fn a_folder_named_backup_holding_characters_does_not_stop_a_restore() {
+        let disk = character(disk(), "saves/Backup", "Ilda", EIKAR, "archived");
         let fixture = Fixture::new(disk);
-        assert_refused(
-            &fixture,
-            |f| f.restore(None, "Lydia"),
-            RestoreError::SetAsideFolderInUse {
-                name: "Backup".to_owned(),
-            },
+        assert_eq!(
+            fixture.restore(None, "Lydia").map(|r| r.folder),
+            Ok(String::new())
         );
+        assert_eq!(fixture.disk.names("saves/Backup"), ["Ilda.d2s", "Ilda.key"]);
+    }
+
+    #[test]
+    fn a_character_archived_in_a_folder_named_backup_is_restored_like_any_other() {
+        // absent from the saves: into its folder of the backup, created
+        let backup = || character(disk(), "copies/20261210/backup", "Ilda", EIKAR, "backup");
+        let fixture = Fixture::new(backup());
+        assert_eq!(
+            fixture.restore(Some("backup"), "Ilda").map(|r| r.folder),
+            Ok("backup".to_owned())
+        );
+        assert_eq!(fixture.disk.names("saves/backup"), ["Ilda.d2s", "Ilda.key"]);
+        // archived there now: replaced in its place
+        let fixture = Fixture::new(character(
+            backup(),
+            "saves/Backup",
+            "Ilda",
+            LYDIA,
+            "current",
+        ));
+        let restored = fixture.restore(Some("backup"), "Ilda").expect("restored");
+        assert_eq!(
+            (restored.folder.as_str(), restored.replaced),
+            ("Backup", true)
+        );
+        assert_eq!(fixture.disk.content("saves/Backup/Ilda.key"), "Ilda backup");
     }
 
     #[test]

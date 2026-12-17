@@ -1,6 +1,5 @@
 //! Rules on the names of the save files and folders, without input-output: base name and extension, extensions of a character's files, names
-//! that cannot be an archive folder, validation of a name under the Windows rules, and of an archive folder name (the Windows rules, plus
-//! the name of the set-aside folder reserved).
+//! that cannot be an archive folder, validation of a name under the Windows rules, and of an archive folder name (the Windows rules).
 
 use thiserror::Error;
 
@@ -50,12 +49,6 @@ pub enum FolderNameError {
         /// Name as it was given, not trimmed.
         name: String,
     },
-    /// Name of the folder of the set-aside versions ([`SET_ASIDE_FOLDER`], case ignored).
-    #[error("folder name '{name}' reserved for the restore safety copies")]
-    ReservedForBackup {
-        /// Name as it was given, not trimmed.
-        name: String,
-    },
 }
 
 impl From<WindowsNameError> for FolderNameError {
@@ -67,11 +60,6 @@ impl From<WindowsNameError> for FolderNameError {
         }
     }
 }
-
-/// Folder of the saves folder holding the versions set aside by the restores from a backup;
-/// its name (case ignored) is reserved, and it is an archive folder only when it holds a
-/// character save at its top (an archive folder of the user named so before).
-pub const SET_ASIDE_FOLDER: &str = "backup";
 
 /// Longest folder name, in UTF-16 units.
 const MAX_FOLDER_NAME_LENGTH: usize = 80;
@@ -112,19 +100,11 @@ pub fn may_be_archive_folder(name: &str) -> bool {
         || extension == "fltr")
 }
 
-/// Validates an archive folder name (a single level, Windows compatible, not the name of the
-/// set-aside folder) and returns it trimmed of its Unicode whitespace. This is the rule of a
-/// new name: an existing archive folder of the user may bear the set-aside name when it holds
-/// a character save at its top (`RG-ARC-05`), which only the saves folder can tell.
+/// Validates an archive folder name (a single level, Windows compatible) and returns it
+/// trimmed of its Unicode whitespace.
 pub fn validate_folder_name(name: Option<&str>) -> Result<String, FolderNameError> {
     let name = name.ok_or(FolderNameError::Missing)?;
-    let trimmed = validate_windows_name(name)?;
-    if is_set_aside_folder(&trimmed) {
-        return Err(FolderNameError::ReservedForBackup {
-            name: name.to_string(),
-        });
-    }
-    Ok(trimmed)
+    Ok(validate_windows_name(name)?)
 }
 
 /// Validates a single-level name under the Windows rules (length, characters, leading or
@@ -153,11 +133,6 @@ pub fn validate_windows_name(name: &str) -> Result<String, WindowsNameError> {
     Ok(trimmed.to_string())
 }
 
-/// Whether a name is the one of the folder of the set-aside versions, ASCII case ignored.
-pub fn is_set_aside_folder(name: &str) -> bool {
-    name.eq_ignore_ascii_case(SET_ASIDE_FOLDER)
-}
-
 /// Characters that Windows forbids in a file name.
 fn is_forbidden_in_folder_name(c: char) -> bool {
     matches!(
@@ -183,9 +158,8 @@ fn is_ascii_number(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{
-        FolderNameError, SET_ASIDE_FOLDER, WindowsNameError, base_name, extension,
-        is_character_extension, is_set_aside_folder, may_be_archive_folder, validate_folder_name,
-        validate_windows_name,
+        FolderNameError, WindowsNameError, base_name, extension, is_character_extension,
+        may_be_archive_folder, validate_folder_name, validate_windows_name,
     };
 
     #[test]
@@ -208,17 +182,6 @@ mod tests {
         for (error, text) in texts {
             assert_eq!(error.to_string(), text);
             assert!(std::error::Error::source(&error).is_none());
-        }
-    }
-
-    #[test]
-    fn the_windows_rules_accept_the_name_of_the_set_aside_folder() {
-        for name in ["backup", "Backup", " BACKUP "] {
-            assert_eq!(
-                validate_windows_name(name),
-                Ok(name.trim().to_string()),
-                "{name:?}"
-            );
         }
     }
 
@@ -255,12 +218,6 @@ mod tests {
                     name: "NUL".to_owned(),
                 },
                 "folder name 'NUL' reserved by Windows",
-            ),
-            (
-                FolderNameError::ReservedForBackup {
-                    name: "Backup".to_owned(),
-                },
-                "folder name 'Backup' reserved for the restore safety copies",
             ),
         ];
         for (error, text) in texts {
@@ -355,23 +312,6 @@ mod tests {
             "Filtre.FLTR",
         ] {
             assert!(!may_be_archive_folder(name), "{name}");
-        }
-    }
-
-    #[test]
-    fn the_set_aside_folder_is_named_backup_whatever_its_ascii_case() {
-        for name in [SET_ASIDE_FOLDER, "backup", "Backup", "BACKUP", "bAcKuP"] {
-            assert!(is_set_aside_folder(name), "{name}");
-        }
-        // only the exact name, ASCII case ignored: the Kelvin sign is not a `k`
-        for name in [
-            "backups",
-            "my backup",
-            "backup.old",
-            " backup",
-            "bac\u{212A}up",
-        ] {
-            assert!(!is_set_aside_folder(name), "{name}");
         }
     }
 
@@ -494,13 +434,11 @@ mod tests {
     }
 
     #[test]
-    fn the_name_of_the_set_aside_folder_is_reserved_whatever_its_case() {
+    fn a_folder_may_be_named_backup_whatever_its_case() {
         for name in ["backup", "Backup", "BACKUP", " backup ", "\tBaCkUp\n"] {
             assert_eq!(
                 validate_folder_name(Some(name)),
-                Err(FolderNameError::ReservedForBackup {
-                    name: name.to_string()
-                }),
+                Ok(name.trim().to_string()),
                 "{name:?}"
             );
         }

@@ -253,13 +253,6 @@ async fn a_refused_creation_answers_the_golden_errors() {
                 }),
             ),
             (
-                "error-folder-create-backup-name",
-                Some("Backup"),
-                ArchiveError::FolderName(FolderNameError::ReservedForBackup {
-                    name: "Backup".to_owned(),
-                }),
-            ),
-            (
                 "error-folder-create-exists",
                 Some("Archive"),
                 ArchiveError::FolderExists {
