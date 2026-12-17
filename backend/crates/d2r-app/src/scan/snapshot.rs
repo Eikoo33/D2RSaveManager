@@ -757,8 +757,8 @@ mod tests {
     }
 
     #[test]
-    fn the_folder_of_the_set_aside_versions_is_neither_scanned_nor_fingerprinted() {
-        let with_set_aside = |name: &str| {
+    fn a_folder_named_backup_without_a_save_at_its_top_is_an_archive_folder_like_any_other() {
+        let with_backup = |name: &str| {
             let day = format!("{name}/20261216");
             let character = format!("{day}/Lydia-143012");
             FakeStore::new(
@@ -766,25 +766,24 @@ mod tests {
                 &["Mules", name, &day, &character],
             )
         };
-        let without = FakeStore::new(&["Azula.d2s"], &["Mules"]);
         let root = Path::new(SAVES);
-        let expected = scan(&without, root, ENGLISH);
         for name in ["backup", "Backup", "BACKUP"] {
-            let store = with_set_aside(name);
+            let store = with_backup(name);
             let snapshot = scan(&store, root, ENGLISH);
+            // its save two levels down is not one of its characters
             assert_eq!(owners(&snapshot), (vec!["/Azula"], vec![]), "{name}");
             assert_eq!(
                 snapshot.folders,
                 [
                     folder("", "Active characters", 1),
+                    folder(name, name, 0),
                     folder("Mules", "Mules", 0)
                 ],
                 "{name}"
             );
-            assert_eq!(snapshot.fingerprint, expected.fingerprint, "{name}");
             assert_eq!(
                 quick_fingerprint(&store, root, ENGLISH, MiscItems::Hidden),
-                expected.fingerprint,
+                snapshot.fingerprint,
                 "{name}"
             );
         }

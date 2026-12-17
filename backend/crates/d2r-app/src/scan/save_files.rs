@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 
 use d2r_core::save_files::{
-    FolderNameError, base_name, extension, is_character_extension, is_set_aside_folder,
-    may_be_archive_folder, validate_folder_name,
+    FolderNameError, base_name, extension, is_character_extension, may_be_archive_folder,
+    validate_folder_name,
 };
 
 use crate::save_store::{SaveStore, SaveStoreError};
@@ -32,32 +32,10 @@ pub fn character_files(
     Ok(files)
 }
 
-/// Whether `dir` is an archive folder: a name that may be one, then a folder; the folder of
-/// the set-aside versions only if it holds a character save at its top. The store is not
+/// Whether `dir` is an archive folder: a name that may be one, then a folder. The store is not
 /// asked when the name already rules it out.
 pub fn is_archive_folder(store: &dyn SaveStore, dir: &Path) -> bool {
-    let name = file_name(dir);
-    may_be_archive_folder(&name)
-        && store.is_directory(dir)
-        && (!is_set_aside_folder(&name) || holds_a_character_save(store, dir))
-}
-
-/// Whether `dir` is the folder of the versions set aside by a restore (`backup`, any case):
-/// a folder without a character save at its top, otherwise it is an archive folder.
-pub fn is_set_aside_versions_folder(store: &dyn SaveStore, dir: &Path) -> bool {
-    is_set_aside_folder(&file_name(dir))
-        && store.is_directory(dir)
-        && !holds_a_character_save(store, dir)
-}
-
-/// Whether `dir` lists a regular file with the extension `d2s` (any ASCII case); an
-/// unlistable folder holds none.
-fn holds_a_character_save(store: &dyn SaveStore, dir: &Path) -> bool {
-    store.list(dir).is_ok_and(|entries| {
-        entries.iter().any(|path| {
-            extension(&file_name(path)).eq_ignore_ascii_case("d2s") && store.is_regular_file(path)
-        })
-    })
+    may_be_archive_folder(&file_name(dir)) && store.is_directory(dir)
 }
 
 /// Resolves a folder: none or blank is the root (active characters), otherwise a direct
@@ -66,39 +44,6 @@ pub fn resolve_folder(root: &Path, folder: Option<&str>) -> Result<PathBuf, Fold
     match named(folder) {
         Some(name) => validate_folder_name(Some(name)).map(|name| root.join(name)),
         None => Ok(root.to_path_buf()),
-    }
-}
-
-/// Resolves an existing folder as [`resolve_folder`] does, the name resolved by
-/// [`existing_folder`].
-pub(crate) fn resolve_existing_folder(
-    store: &dyn SaveStore,
-    root: &Path,
-    folder: Option<&str>,
-) -> Result<PathBuf, FolderNameError> {
-    match named(folder) {
-        Some(name) => existing_folder(store, root, name),
-        None => Ok(root.to_path_buf()),
-    }
-}
-
-/// The existing sub-folder `name` of `root`, its name validated and trimmed as a new one,
-/// except that the name of the folder of the set-aside versions (`backup`, any case) is
-/// accepted for an archive folder of the user ([`is_archive_folder`]: a character save at
-/// its top, `RG-ARC-05`). The folder of the set-aside versions stays refused.
-pub(crate) fn existing_folder(
-    store: &dyn SaveStore,
-    root: &Path,
-    name: &str,
-) -> Result<PathBuf, FolderNameError> {
-    match validate_folder_name(Some(name)) {
-        Err(reserved @ FolderNameError::ReservedForBackup { .. }) => {
-            // the name passed the Windows rules: trimmed, it is the folder's
-            Some(root.join(name.trim()))
-                .filter(|dir| is_archive_folder(store, dir))
-                .ok_or(reserved)
-        }
-        validated => validated.map(|name| root.join(name)),
     }
 }
 
@@ -144,10 +89,7 @@ mod tests {
 
     use d2r_core::save_files::FolderNameError;
 
-    use super::{
-        character_files, existing_folder, exists, is_archive_folder, is_set_aside_versions_folder,
-        resolve_existing_folder, resolve_folder,
-    };
+    use super::{character_files, exists, is_archive_folder, resolve_folder};
     use crate::save_store::SaveStoreError;
     use crate::testing::save_store::{FakeStore, SAVES, saves};
 
@@ -285,70 +227,14 @@ mod tests {
     }
 
     #[test]
-    fn a_backup_folder_holding_a_character_save_at_its_top_is_an_archive_folder() {
-        for name in ["backup", "Backup", "BACKUP"] {
-            let store = FakeStore::new(&[&format!("{name}/Lydia.D2S")], &[name]);
-            assert!(is_archive_folder(&store, &saves(name)), "{name}");
-        }
-    }
-
-    #[test]
-    fn a_backup_folder_without_a_character_save_at_its_top_is_not_an_archive_folder() {
-        // the folder a restore creates: its saves are two levels down
-        let set_aside = FakeStore::new(
-            &[
-                "Backup/20261216/Lydia-143012/Lydia.d2s",
-                "Backup/Notes.txt",
-                "Backup/Shared.d2i",
-            ],
-            &[
-                "Backup",
-                "Backup/20261216",
-                "Backup/20261216/Lydia-143012",
-                "Backup/Old.d2s",
-            ],
-        )
-        .with_broken("Backup/Gone.d2s");
-        assert!(!is_archive_folder(&set_aside, &saves("Backup")));
-        let unlistable =
-            FakeStore::new(&["backup/Lydia.d2s"], &["backup"]).with_unlistable("backup");
-        assert!(!is_archive_folder(&unlistable, &saves("backup")));
-        // only the name of the set-aside folder is looked into
-        let other = FakeStore::new(&[], &["Backups"]);
-        assert!(is_archive_folder(&other, &saves("Backups")));
-        assert_eq!(other.queries(), all_saves(&["Backups"]));
-    }
-
-    #[test]
-    fn the_set_aside_versions_folder_is_a_backup_folder_without_a_character_save_at_its_top() {
+    fn a_backup_folder_is_an_archive_folder_with_or_without_a_save_at_its_top() {
         let store = FakeStore::new(
-            &[
-                "Backup/20261216/Lydia-143012/Lydia.d2s",
-                "BACKUP/Lydia.d2s",
-                "Mules/Azula.d2s",
-            ],
-            &[
-                "Backup",
-                "Backup/20261216",
-                "Backup/20261216/Lydia-143012",
-                "BACKUP",
-                "Mules",
-                "Backups",
-            ],
-        )
-        .with_file("backup", Ok(Vec::new()), 0);
-        assert!(is_set_aside_versions_folder(&store, &saves("Backup")));
-        // a user archive folder of that name, a file of that name, another folder
-        for name in ["BACKUP", "backup", "Mules", "Backups", "Absent"] {
-            assert!(
-                !is_set_aside_versions_folder(&store, &saves(name)),
-                "{name}"
-            );
-        }
-        // the store is not asked when the name already rules it out
-        let other = FakeStore::new(&[], &["Mules"]);
-        assert!(!is_set_aside_versions_folder(&other, &saves("Mules")));
-        assert_eq!(other.queries(), Vec::<PathBuf>::new());
+            &["Backup/20261216/Lydia-143012/Lydia.d2s", "Backup/Notes.txt"],
+            &["Backup", "Backup/20261216", "Backup/20261216/Lydia-143012"],
+        );
+        assert!(is_archive_folder(&store, &saves("Backup")));
+        // like any other folder, only the folder itself is looked at
+        assert_eq!(store.queries(), all_saves(&["Backup"]));
     }
 
     #[test]
@@ -426,88 +312,15 @@ mod tests {
         );
     }
 
-    /// The refusal of the name `name`, reserved for the folder of the set-aside versions.
-    fn reserved_for_backup(name: &str) -> Result<PathBuf, FolderNameError> {
-        Err(FolderNameError::ReservedForBackup {
-            name: name.to_string(),
-        })
-    }
-
-    /// An archive folder `Backup` of the user (a save at its top), the folder of the
-    /// set-aside versions `backup` of another saves folder `other` (its save deeper), and
-    /// `Mules`.
-    fn backup_folders() -> FakeStore {
-        FakeStore::new(
-            &[
-                "Backup/Lydia.d2s",
-                "other/backup/20261216/Lydia-143012/Lydia.d2s",
-            ],
-            &[
-                "Backup",
-                "Mules",
-                "other",
-                "other/backup",
-                "other/backup/20261216",
-                "other/backup/20261216/Lydia-143012",
-            ],
-        )
-    }
-
     #[test]
-    fn an_existing_folder_is_validated_and_trimmed_without_asking_the_store() {
-        let store = backup_folders();
-        let root = Path::new(SAVES);
-        assert_eq!(existing_folder(&store, root, " Mules "), Ok(saves("Mules")));
+    fn a_folder_named_backup_is_resolved_like_any_other() {
         assert_eq!(
-            existing_folder(&store, root, "a|b"),
-            Err(FolderNameError::Invalid {
-                name: "a|b".to_string()
-            })
-        );
-        assert_eq!(
-            existing_folder(&store, root, ""),
-            Err(FolderNameError::Empty)
-        );
-        assert_eq!(store.queries(), Vec::<PathBuf>::new());
-    }
-
-    #[test]
-    fn an_existing_backup_folder_is_resolved_only_when_it_is_an_archive_folder() {
-        let store = backup_folders();
-        assert_eq!(
-            existing_folder(&store, Path::new(SAVES), " Backup "),
-            Ok(saves("Backup"))
-        );
-        // the folder of the set-aside versions, or none of that name
-        assert_eq!(
-            existing_folder(&store, &saves("other"), "backup"),
-            reserved_for_backup("backup")
-        );
-        assert_eq!(
-            existing_folder(&store, &saves("Mules"), "BACKUP"),
-            reserved_for_backup("BACKUP")
-        );
-    }
-
-    #[test]
-    fn an_existing_folder_none_or_blank_is_the_root() {
-        let store = backup_folders();
-        let root = Path::new(SAVES);
-        for folder in [None, Some(""), Some(" \u{A0}")] {
-            assert_eq!(
-                resolve_existing_folder(&store, root, folder),
-                Ok(root.to_path_buf()),
-                "{folder:?}"
-            );
-        }
-        assert_eq!(store.queries(), Vec::<PathBuf>::new());
-        assert_eq!(
-            resolve_existing_folder(&store, root, Some(" Backup ")),
+            resolve_folder(Path::new(SAVES), Some(" Backup ")),
             Ok(saves("Backup"))
         );
         assert_eq!(
-            resolve_existing_folder(&store, &saves("other"), Some("backup")),
-            reserved_for_backup("backup")
+            resolve_folder(&saves("other"), Some("backup")),
+            Ok(saves("other").join("backup"))
         );
     }
 }

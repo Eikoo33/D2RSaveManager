@@ -24,8 +24,8 @@ pub struct RestoreResult {
     pub folder: String,
     /// Whether a current character of that name was set aside.
     pub replaced: bool,
-    /// Folder the current character was moved to, relative to the saves folder
-    /// (`backup/YYYYMMDD/<Name>-HHMMSS`), none when there was none.
+    /// Folder the current character was set aside in, its full path as Windows writes it
+    /// (`<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS`), none when there was none.
     pub set_aside: Option<String>,
     /// Names of the restored files.
     pub files: Vec<String>,
@@ -54,12 +54,12 @@ mod tests {
             name: "Lydia".to_owned(),
             folder: String::new(),
             replaced: true,
-            set_aside: Some("backup/20261216/Lydia-143012".to_owned()),
+            set_aside: Some(r"C:\data\set-aside\20261216\Lydia-143012".to_owned()),
             files: vec!["Lydia.d2s".to_owned(), "Lydia.key".to_owned()],
         };
         assert_eq!(
             serde_json::to_string(&restored).expect("serializable"),
-            r#"{"name":"Lydia","folder":"","replaced":true,"setAside":"backup/20261216/Lydia-143012","files":["Lydia.d2s","Lydia.key"]}"#
+            r#"{"name":"Lydia","folder":"","replaced":true,"setAside":"C:\\data\\set-aside\\20261216\\Lydia-143012","files":["Lydia.d2s","Lydia.key"]}"#
         );
         let new = RestoreResult {
             replaced: false,

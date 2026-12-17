@@ -15,10 +15,7 @@ use crate::models::archive::MoveResult;
 use crate::save_store::{SaveStore, SaveStoreError, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::SaveLibrary;
-use crate::scan::save_files::{
-    character_files, eq_ignore_case, existing_folder, exists, file_name, resolve_existing_folder,
-    resolve_folder,
-};
+use crate::scan::save_files::{character_files, eq_ignore_case, exists, file_name, resolve_folder};
 use crate::time::clock::Clock;
 
 /// A character to move: its folder (none or blank for the active characters) and its name.
@@ -221,7 +218,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         let _writes = self.writes.hold();
         self.ensure_game_stopped(force)?;
         let root = self.root(saves_dir)?;
-        let dir = existing_folder(&self.store, root, name)?;
+        let dir = root.join(validate_folder_name(Some(name))?);
         let new = validate_folder_name(new_name)?;
         let target = root.join(&new);
         if !self.store.is_directory(&dir) {
@@ -304,7 +301,7 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         target_dir: &Path,
     ) -> Result<Vec<PathBuf>, ArchiveError> {
         let name = &character.name;
-        let source_dir = resolve_existing_folder(&self.store, root, character.folder.as_deref())?;
+        let source_dir = resolve_folder(root, character.folder.as_deref())?;
         // folder names ignore case on Windows
         if eq_ignore_case(&source_dir.to_string_lossy(), &target_dir.to_string_lossy()) {
             return Err(ArchiveError::SameFolder { name: name.clone() });
@@ -1097,100 +1094,74 @@ mod tests {
         assert_eq!(fixture.invalidations(), 1);
     }
 
-    /// The refusal of the name `name`, reserved for the folder of the set-aside versions.
-    fn reserved_for_backup<T>(name: &str) -> Result<T, ArchiveError> {
-        Err(ArchiveError::FolderName(
-            FolderNameError::ReservedForBackup {
-                name: name.to_owned(),
-            },
-        ))
-    }
-
-    /// The saves folder with an archive folder `Backup` of the user: Ella's save at its top.
+    /// The saves folder with an archive folder `Backup`: Ella's save at its top.
     fn backup_archive_folder() -> FakeDisk {
         character(saves(), "saves/Backup", "Ella")
     }
 
-    /// The saves folder with the folder of the set-aside versions: no save at its top.
-    fn set_aside_versions_folder() -> FakeDisk {
-        saves()
-            .with_folder("saves/backup")
-            .with_folder("saves/backup/20261216")
-            .with_folder("saves/backup/20261216/Ella-143012")
-            .with_file("saves/backup/20261216/Ella-143012/Ella.d2s", "Ellad2s")
+    #[test]
+    fn a_folder_named_backup_is_created_and_deleted_like_any_other() {
+        let fixture = Fixture::new(saves());
+        for name in ["backup", "Backup", "BACKUP"] {
+            assert_eq!(fixture.create_folder(Some(name)), Ok(()), "{name}");
+            assert_eq!(fixture.disk.names(SAVES), [name]);
+            assert_eq!(fixture.delete_folder(name), Ok(()), "{name}");
+            assert_eq!(fixture.disk.names(SAVES), Vec::<String>::new());
+        }
     }
 
     #[test]
-    fn a_backup_folder_holding_a_save_is_an_archive_folder_that_can_be_renamed() {
+    fn a_folder_is_renamed_to_and_from_backup_like_any_other() {
         let fixture = Fixture::new(backup_archive_folder());
-        // but its name cannot be given again, not even in another case
-        assert_eq!(
-            fixture.rename_folder("Backup", "BACKUP", false),
-            reserved_for_backup("BACKUP")
-        );
         assert_eq!(fixture.rename_folder("Backup", "Old", false), Ok(()));
         assert_eq!(fixture.disk.names(SAVES), ["Old"]);
-        assert_eq!(fixture.disk.content("saves/Old/Ella.d2s"), "Ellad2s");
+        assert_eq!(fixture.rename_folder("Old", "bAcKuP", false), Ok(()));
+        assert_eq!(fixture.disk.names(SAVES), ["bAcKuP"]);
+        assert_eq!(fixture.rename_folder("bAcKuP", "Backup", false), Ok(()));
+        assert_eq!(fixture.disk.names(SAVES), ["Backup"]);
+        assert_eq!(fixture.disk.content("saves/Backup/Ella.d2s"), "Ellad2s");
+        // a folder named backup without a save at its top, its content moved with it
+        let fixture = Fixture::new(
+            saves()
+                .with_folder("saves/backup")
+                .with_folder("saves/backup/20261216")
+                .with_file("saves/backup/20261216/Ella.d2s", "Ellad2s"),
+        );
+        assert_eq!(fixture.rename_folder("backup", "Old", false), Ok(()));
+        assert_eq!(
+            fixture.disk.content("saves/Old/20261216/Ella.d2s"),
+            "Ellad2s"
+        );
     }
 
     #[test]
-    fn a_character_moves_out_of_a_backup_folder_holding_a_save() {
-        let fixture = Fixture::new(backup_archive_folder());
+    fn a_character_moves_into_and_out_of_a_backup_folder_like_any_other() {
+        let fixture = Fixture::new(character(saves(), SAVES, "Azula").with_folder("saves/backup"));
         let moved = fixture
-            .move_characters(&[(Some("Backup"), "Ella")], "", false, false)
-            .expect("moved");
+            .move_characters(&[(Some(""), "Azula")], "backup", false, false)
+            .expect("moved in");
         assert_eq!(
             (moved[0].from.as_str(), moved[0].to.as_str()),
-            ("Backup", "")
+            ("", "backup")
         );
-        assert_eq!(fixture.disk.content("saves/Ella.d2s"), "Ellad2s");
-        assert_eq!(fixture.disk.names("saves/Backup"), Vec::<String>::new());
-    }
-
-    #[test]
-    fn the_folder_of_the_set_aside_versions_is_neither_renamed_nor_emptied() {
-        let fixture = Fixture::new(set_aside_versions_folder());
+        assert_eq!(fixture.disk.content("saves/backup/Azula.d2s"), "Azulad2s");
+        let moved = fixture
+            .move_characters(&[(Some("backup"), "Azula")], "", false, false)
+            .expect("moved out");
         assert_eq!(
-            fixture.rename_folder("backup", "Old", false),
-            reserved_for_backup("backup")
+            (moved[0].from.as_str(), moved[0].to.as_str()),
+            ("backup", "")
         );
-        // its save is not at its top: the folder is no archive folder
-        assert_eq!(
-            fixture.move_characters(&[(Some("backup"), "Ella")], "", false, false),
-            reserved_for_backup("backup")
-        );
-        assert_eq!(
-            fixture.disk.names("saves/backup/20261216/Ella-143012"),
-            ["Ella.d2s"]
-        );
-        assert_eq!(fixture.disk.names(SAVES), ["backup"]);
-        assert_eq!(fixture.invalidations(), 0);
-    }
-
-    #[test]
-    fn no_folder_becomes_a_backup_folder_even_beside_one_holding_a_save() {
-        let fixture = Fixture::new(
-            character(backup_archive_folder(), SAVES, "Azula").with_folder("saves/Mules"),
-        );
-        assert_eq!(
-            fixture.create_folder(Some("backup")),
-            reserved_for_backup("backup")
-        );
-        assert_eq!(
-            fixture.rename_folder("Mules", "bAcKuP", false),
-            reserved_for_backup("bAcKuP")
-        );
-        assert_eq!(
-            fixture.move_characters(&[(Some(""), "Azula")], "Backup", false, false),
-            reserved_for_backup("Backup")
-        );
-        assert_eq!(
-            fixture.delete_folder("Backup"),
-            reserved_for_backup("Backup")
-        );
-        assert_eq!(fixture.disk.content("saves/Backup/Ella.d2s"), "Ellad2s");
         assert_eq!(fixture.disk.content("saves/Azula.d2s"), "Azulad2s");
-        assert_eq!(fixture.invalidations(), 0);
+        assert_eq!(fixture.disk.names("saves/backup"), Vec::<String>::new());
+        // a folder named backup created by the move
+        let fixture = Fixture::new(character(saves(), SAVES, "Azula"));
+        assert!(
+            fixture
+                .move_characters(&[(None, "Azula")], "Backup", true, false)
+                .is_ok()
+        );
+        assert_eq!(fixture.disk.content("saves/Backup/Azula.d2s"), "Azulad2s");
     }
 
     #[test]
@@ -1266,7 +1237,7 @@ mod tests {
         let disk = character(character(saves(), SAVES, "Azula"), SAVES, "Ella")
             .with_folder("saves/A")
             .with_folder("saves/Empty")
-            .with_before_first_move(move || {
+            .with_before_first_write(move || {
                 started.send(()).expect("test waiting");
                 let _ = release_rx.recv_timeout(Duration::from_secs(10));
             });

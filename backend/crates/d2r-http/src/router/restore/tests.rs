@@ -241,7 +241,7 @@ async fn a_character_is_restored_as_the_body_asks_its_result_answered() {
                 "name": "Lydia",
                 "folder": "Archive",
                 "replaced": true,
-                "setAside": "backup/20260101/Lydia-000000",
+                "setAside": r"C:\data\set-aside\20260101\Lydia-000000",
                 "files": ["Lydia.d2s"]
             })
         )

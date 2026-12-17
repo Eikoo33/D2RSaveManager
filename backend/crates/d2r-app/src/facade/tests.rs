@@ -1436,7 +1436,7 @@ fn a_move_waits_for_the_end_of_a_write_of_the_saves() {
         .disk
         .clone()
         .with_file("C:\\D2R\\saves\\Hero.d2s", "save")
-        .with_before_first_move(move || {
+        .with_before_first_write(move || {
             archiving.send(()).expect("test waiting");
             let _ = end_archiving_rx.recv();
         });
@@ -1778,12 +1778,12 @@ fn lydia_of_the_15th() -> RestoreRequest<'static> {
 
 #[test]
 fn a_restore_sets_the_current_character_aside_under_the_lock_of_the_writes() {
-    // the state of the lock, seen when the current Lydia is moved aside
+    // the state of the lock, seen when the current Lydia is copied aside
     let lock: Arc<OnceLock<SavesWriteLock>> = Arc::default();
     let seen: Arc<Mutex<Vec<bool>>> = Arc::default();
     let mut fixture = with_backups();
     let (shared, held) = (Arc::clone(&lock), Arc::clone(&seen));
-    fixture.disk = fixture.disk.clone().with_before_first_move(move || {
+    fixture.disk = fixture.disk.clone().with_before_first_write(move || {
         let is_held = shared.get().expect("lock of the facade").is_held();
         held.lock().expect("seen").push(is_held);
     });
@@ -1799,7 +1799,7 @@ fn a_restore_sets_the_current_character_aside_under_the_lock_of_the_writes() {
             name: "Lydia".to_owned(),
             folder: String::new(),
             replaced: true,
-            set_aside: Some("backup/20260615/Lydia-100115".to_owned()),
+            set_aside: Some("C:\\data\\set-aside\\20260615\\Lydia-100115".to_owned()),
             files: vec!["Lydia.d2s".to_owned()],
         })
     );
@@ -1808,7 +1808,7 @@ fn a_restore_sets_the_current_character_aside_under_the_lock_of_the_writes() {
     assert_eq!(
         fixture
             .disk
-            .names("C:\\D2R\\saves\\backup\\20260615\\Lydia-100115"),
+            .names("C:\\data\\set-aside\\20260615\\Lydia-100115"),
         ["Lydia.d2s"]
     );
 }

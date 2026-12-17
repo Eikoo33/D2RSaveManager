@@ -55,7 +55,7 @@ Read from the code (2026-12-17):
 
 - *Decision* **Code of the language**: the key written in `settings.json`, in the API and in the `LANGUAGES` list. Today `en` / `fr`, two lower-case letters. The game distinguishes variants (`esES` / `esMX`, `zhTW` / `zhCN`, `ptBR`): choose one key per variant (`es`, `mx`…), **without `-` nor `_`**: `Language::parse` takes what precedes them as the key (step B1).
 - *Decision* **Interface, items or both**: the front end offers every language of `LANGUAGES` in **both** lists of the settings (`SettingsDialog.vue:79` and `:85` loop over the same `LANGUAGES`). Offering a language for one list only means splitting this list (a new field of `LanguageDef`, for example `interface: boolean`), which is a front-end change of its own.
-- *Decision* **Golden files of the new language** (`api/<code>/`, `describe/<code>/`, `describe/stats/<code>.json`): about 173 API files and 410 KB of stats per language. Recommended, because they are the only check of every text of the language; they need the user's approval like any new test data.
+- *Decision* **Golden files of the new language** (`api/<code>/`, `describe/<code>/`, `describe/stats/<code>.json`): about 172 API files and 410 KB of stats per language. Recommended, because they are the only check of every text of the language; they need the user's approval like any new test data.
 - *Decision* **Installer wizard**: whether the setup itself is also offered in that language (an Inno Setup `.isl` file and the `CustomMessages` of the language), or only the combo boxes get the new entry.
 - *Decision* **Who translates** the ~650 interface keys and the ~200 backend keys, and who reviews them: the procedure assumes the translation is supplied or approved by the user.
 
@@ -162,7 +162,7 @@ The golden tests loop over `Language::ALL` (`golden_describe`, `golden_describe_
 
 Then:
 
-1. Create `backend/testdata/golden/describe/de/` (empty) and `backend/testdata/golden/api/de/` holding, for each of the 173 names of `API_REQUESTS` (`d2r-replay`), a file with only its `request` (copy the `request` part of the `en/` file): the update mode writes the `response` (see `backend/testdata/golden/README.md`).
+1. Create `backend/testdata/golden/describe/de/` (empty) and `backend/testdata/golden/api/de/` holding, for each of the 172 names of `API_REQUESTS` (`d2r-replay`), a file with only its `request` (copy the `request` part of the `en/` file): the update mode writes the `response` (see `backend/testdata/golden/README.md`).
 2. Regenerate: `cd backend && D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast`, a second time if a read-only test failed before its writer (through the runner).
 3. Review: `git diff --stat backend/testdata/golden` must show **only new files** under `de/` (and `describe/stats/de.json`); any change under `en/` or `fr/` is a bug (most likely a `Language` variant inserted before `Fr`, or a table rebuilt from another game version). Read the new files: names, properties, set bonuses, quest titles, error messages; look for English left over (missing `deDE` values fall back to English) and for raw markup (`[xx]`, `%d`).
 4. Update `backend/testdata/golden/README.md` (the folders and the "started once in `en` and once in `fr`" sentence).

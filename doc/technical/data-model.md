@@ -345,8 +345,9 @@ BackupCopy      { day: "20261216", date: "2026-12-16", characterCount }
                   // (a dated or archive folder that cannot be listed counts 0, the day still listed)
 RestoreResult   { name, folder, replaced: boolean, setAside: string | null, files: string[] }
                   // folder: where the character was restored, "" for the active characters; replaced: a current
-                  // character of that name was set aside, into setAside ("backup/20261216/Lydia-143012", relative
-                  // to the saves folder; null when there was none); files: names of the restored files
+                  // character of that name was set aside, into setAside (full path, in the data folder:
+                  // "C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012"; null when there was none);
+                  // files: names of the restored files
 MoveResult      { name, from, to, files: string[] }   // a character moved by POST /api/characters/move, answered as
                   // { moved: MoveResult[] } in the order asked; from / to: folders, "" for the active characters;
                   // files: names of the files moved

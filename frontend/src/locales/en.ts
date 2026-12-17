@@ -121,9 +121,9 @@ const messages = {
   'restore.restore': 'Restore',
   'restore.confirmTitle': 'Restore {name}?',
   'restore.confirmText':
-    'The version of {name} from the backup of {date} replaces the current character of that name in the saves. The current character is not deleted: its files are moved into the backup folder of the saves folder, from where you can put it back by hand.',
+    'The version of {name} from the backup of {date} replaces the current character of that name in the saves. The current character is not deleted: its files are moved into the set-aside folder of the application data folder, from where you can put it back by hand.',
   'restore.done': '{name} restored to {folder}.',
-  'restore.setAside': 'The character it replaced was set aside in {path}, in the saves folder.',
+  'restore.setAside': 'The character it replaced was set aside in {path}.',
   'restore.notReplaced': 'No current character was replaced.',
   'backup.title': 'Backup of the saves',
   'backup.intro': 'Copies every file of the saves folder (archive folders included) into a folder named after the day (YYYYMMDD). If that folder already exists, only new or modified files are copied. Nothing is ever deleted.',

@@ -1,9 +1,10 @@
 ---
 id: TASK-67
 title: 'Restore: keep the set-aside versions in the data folder, not in the saves'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T19:01:19Z'
+updated_date: '2026-12-17T19:10:45Z'
 labels:
   - backend
   - frontend
@@ -38,3 +39,25 @@ User decision (2026-12-17). A restore from a backup sets the current character a
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | R5 | rust-developer | The restore copies, checks, then removes the current character into <data folder>/set-aside; full path in the API | | | In progress |
+| 2 | R6 | rust-developer | backup is an ordinary folder name again: reservation, hiding and exclusions removed | | | To do |
+| 2 | F6 | frontend-developer | Texts and display of the full path | | | To do |
+| 3 | D1 | orchestrator | Rules, contract, user guide and its PDF | | | To do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-17 | The set-aside versions leave the saves for the data of the application in the Windows profile | user |
+| 2026-12-17 | They go to the existing data folder (%USERPROFILE%\.d2r-save-manager by default), not to a new folder under AppData\Local: one place for the data of the application | orchestrator, told to the user |
+| 2026-12-17 | Copy, check, then delete the originals, never a rename: the two folders can be on different drives | orchestrator |
+| 2026-12-17 | No migration: the restore is not in 1.4 | orchestrator |
+<!-- SECTION:NOTES:END -->
