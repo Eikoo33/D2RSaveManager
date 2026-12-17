@@ -1,10 +1,11 @@
 ---
 id: TASK-26
 title: Favourite item lists, loadable into the buffer
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-16T23:17:47Z'
+updated_date: '2026-12-17T09:25:03Z'
 labels:
   - backend
   - frontend
@@ -26,6 +27,73 @@ To decide with the user before any development:
 - "put in the buffer": add to the current buffer or replace it, and what to do with the items already there or missing.
 <!-- SECTION:DESCRIPTION:END -->
 
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Named lists are created, renamed and deleted in Transfer › Favourites; names follow the archive folder rules, unique regardless of case, sorted by name
+- [ ] #2 Each list is its own file favourites/<name>.json of the data folder, and survives a restart of the application
+- [ ] #3 An item is added to a list from + at the end of its row, from its card, from the pick bar, or from the search field of the Favourites sub-tab; a compact or hidden item cannot be added
+- [ ] #4 ★ is full and gold when the item is in a list, its tooltip names the lists, and a click opens Transfer › Favourites on those lists
+- [ ] #5 An item no longer in the saves stays in its list, greyed with Not found, with its name and image; ✕ removes it
+- [ ] #6 A duplicated identifier shows every copy (×N); Put in the buffer takes the first copy and says so
+- [ ] #7 Put in the buffer adds the found items to the current buffer, skips those already there, reports the others, and leaves the list unchanged
+- [ ] #8 The collapsible Favourites panel under the buffer of Transfer › Move shows a list and puts it in the buffer
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+### Contract (orchestrator, 2026-12-17)
+
+**Storage** (data folder, next to `move-buffer.json`): `favourites/<list name>.json`, one file per list, written like the other files of the data folder (temporary file then rename). Content: `{ "name": "<list name as typed>", "entries": [FavouriteEntry, …] }`, entries in the order they were added. An unreadable file is logged and skipped (never deleted).
+
+**Stored entry** `FavouriteEntry` (snapshot taken when the item is added, in the item language of that moment): `id` (game identifier, 8 lower-case hexadecimal digits), `name`, `baseName`, `quality`, `code`, `category`, `graphic`, `uniqueId`, `setItemId`, `invWidth`, `invHeight`.
+
+**List names**: the rules of the archive folder names (`d2r_core::save_files::validate_folder_name`: trimmed, 1 to 80 UTF-16 units, Windows-valid, not reserved), unique regardless of case; lists sorted by name, regardless of case.
+
+**DTO** `FavouritesView { lists: FavouriteList[] }`, `FavouriteList { name, entries: FavouriteItem[] }`, `FavouriteItem` = the stored entry + `copies: ItemRecord[]` (the listed items of the last scan holding that game identifier: 0 = not found, 1, or several = duplicated identifier; hidden items are not listed so not counted).
+
+**Routes** (every write answers the whole `FavouritesView`, like the buffer):
+
+| Method | Path | Body / query | Errors |
+|---|---|---|---|
+| GET | `/api/favourites` | — | — |
+| POST | `/api/favourites` | `{ name }` → **201** | 400 `BAD_REQUEST` invalid name; 409 `FAVOURITE_LIST_EXISTS` |
+| PATCH | `/api/favourites/{name}` | `{ newName }` | 404 `NOT_FOUND`; 400; 409 `FAVOURITE_LIST_EXISTS` (a case-only rename is allowed) |
+| DELETE | `/api/favourites/{name}` | — | 404 |
+| POST | `/api/favourites/{name}/items` | `{ itemId }` (any API item id: `1a2b3c4d`, `<file>#<hex>` of a duplicated identifier) | 404 list or item; 409 `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`; an item already in the list changes nothing |
+| DELETE | `/api/favourites/{name}/items/{id}` | `id` = game identifier | 404 |
+| POST | `/api/favourites/{name}/buffer` | — → `{ favourites: FavouritesView, buffer: BufferView, added: string[], alreadyInBuffer: string[], notFound: string[], firstCopyOnly: string[] }` (names) | 404; `GAME_RUNNING` never (the buffer writes no save) |
+
+### Increments
+
+| Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
+|---|---|---|---|---|---|---|
+| 1 | B1 | rust-developer | `d2r-app` `favourites/`: model (lists, stored entries), name rules, port `FavouritesStore` (list, save, rename, delete), use cases create / rename / delete / add / remove, fake store, translations of the errors | — | — | to do |
+| 1 | F1 | frontend-developer | `api.ts` types and client of the contract; Transfer tab in two sub-tabs **Move** (today's screen, default) and **Favourites** (empty view for now), keys `transfer.*` | — | — | to do |
+| 2 | B2 | rust-developer | `d2r-infra` `JsonFavouritesStore`: `favourites/` folder of the data folder, one file per list, unreadable file logged and skipped | — | — | to do |
+| 2 | B3 | rust-developer | resolution through the snapshot: `FavouritesView` with the copies of each entry; add refused for a compact or hidden item; snapshot of the entry taken from the described item | — | — | to do |
+| 2 | F2 | frontend-developer | Favourites sub-tab: lists on the left (new, ✎ rename, 🗑 delete), entries of the chosen list (tiles or rows, not found greyed "Not found", ×N copies, ✕ remove), card of the hovered item, "Put in the buffer" | — | — | to do |
+| 2 | F3 | frontend-developer | at the end of an item row (sheets, Items tab): ★ (gold and full when the item is in a list, tooltip naming its lists) opens Transfer › Favourites on the lists of the item; **+** opens the menu of the lists to tick and "New list…" | — | — | to do |
+| 3 | B4 | rust-developer | "Put in the buffer": found items added to the buffer, already there skipped, not found reported, first copy of a duplicated identifier taken and reported; list unchanged | — | — | to do |
+| 3 | B5 | rust-developer | routes `/api/favourites…`, error codes, contract `openapi.yaml`, golden files | — | — | to do |
+| 3 | F4 | frontend-developer | collapsible Favourites panel under the buffer in Move (list ▾, tiles, put in the buffer), collapsed by default | — | — | to do |
+| 3 | F5 | frontend-developer | search field of the Favourites sub-tab (engine of the Items tab), "+" on each result adds it to the list shown | — | — | to do |
+| 3 | F6 | frontend-developer | the same ★ / + on the item card; "Add to a list…" in the pick bar | — | — | to do |
+| 4 | D1 | orchestrator | documentation: functional-specification, business-rules, api, openapi, data-model, storage, architecture, frontend, ui-design, testing | — | — | to do |
+| 4 | D2 | orchestrator | user guide, screenshots (Transfer › Favourites), PDF | — | — | to do |
+| 4 | V1 | runners | final check of the branch | — | — | to do |
+| 5 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -41,20 +109,12 @@ To decide with the user before any development:
 | 2026-12-16 | The lists are managed in a collapsible Favourites panel of the Transfer tab, under the buffer, collapsed by default | user |
 | 2026-12-16 | An item is added to a list with a ★ button at the end of its row (sheets, Items results), the same menu on the item card, and "Add to a list…" in the pick bar | user |
 | 2026-12-16 | Depends on TASK-49 (the game identifier as the item id), done first on its own branch | user |
-
-### Increments (proposal, to be revised after TASK-49)
-
-| # | Agent | Content | State |
-|---|---|---|---|
-| B1 | rust-developer | model of the named lists (create, rename, delete, add, remove), entries by game identifier | to do |
-| B2 | rust-developer | port and JSON store: one file per list in `favourites/` of the data folder | to do |
-| B3 | rust-developer | use cases and DTO: lists with their entries resolved through the snapshot (found, copies, not found kept) | to do |
-| B5 | rust-developer | "Put in the buffer": adds the found items, skips those already there, reports the others | to do |
-| B6 | rust-developer | routes `/api/favourites`, contract, golden files | to do |
-| F1 | frontend-developer | `api.ts` types and client | to do |
-| F2 | frontend-developer | collapsible Favourites panel under the buffer (list ▾, new, ✎, 🗑, tiles, not found greyed, ✕, put in the buffer) | to do |
-| F3 | frontend-developer | ★ button at the end of a row, menu of the lists to tick, "New list…" | to do |
-| F4 | frontend-developer | the same ★ menu on the item card | to do |
-| F5 | frontend-developer | "Add to a list…" in the pick bar | to do |
-| D1 | orchestrator | documentation, user guide, screenshots, PDF | to do |
+| 2026-12-17 | A stored entry keeps a snapshot for the "Not found" display: name, base, quality, image (code, category, graphic, unique, set item) and size | user |
+| 2026-12-17 | List names follow the rules of the archive folder names, unique regardless of case, lists sorted by name | user |
+| 2026-12-17 | ★ full and gold when the item is in at least one list, its tooltip naming the lists | user |
+| 2026-12-17 | Hidden items cannot be favourites, like the buffer; compact items neither | user |
+| 2026-12-17 | The Transfer tab gets two sub-tabs, **Move** (default) and **Favourites**: consult the lists, delete them, remove items, add items; the Favourites panel under the buffer stays in Move | user (replaces the panel as the only place, decision of 2026-12-16) |
+| 2026-12-17 | Two buttons at the end of a row: ★ opens Transfer › Favourites on the lists of the item; **+** opens the menu of the lists to tick | user (replaces the ★ menu of 2026-12-16) |
+| 2026-12-17 | Items are added in the Favourites sub-tab through a search field (engine of the Items tab), "+" on each result | user |
+| 2026-12-17 | The API contract (routes, DTO, storage, error codes) is fixed first so that the backend and the front end advance in parallel | orchestrator |
 <!-- SECTION:NOTES:END -->
