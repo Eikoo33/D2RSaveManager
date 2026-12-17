@@ -33,7 +33,7 @@ const toasts = () => store.toasts.map((t) => [t.kind, t.text])
 
 /** objet d'une liste, avec les objets du dernier scan qui portent son identifiant */
 const entry = (id: string, ...copies: string[]): FavouriteItem =>
-  ({ id, name: `Objet ${id}`, copies: copies.map((c) => ({ id: c }) as ItemRecord) }) as FavouriteItem
+  ({ id, name: `Objet ${id}`, copies: copies.map((c) => ({ id: c }) as ItemRecord), lastSeen: null }) as FavouriteItem
 /** l'anneau de Shael, dont l'identifiant est porté par deux objets (copie faite hors de l'application) */
 const RING = entry('1a2b3c4d', '/Shael.d2s#1a2b3c4d', '/Mule.d2s#1a2b3c4d')
 const VIEW: FavouritesView = {

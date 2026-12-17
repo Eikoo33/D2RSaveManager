@@ -5,6 +5,7 @@ import {
   type BufferedItem,
   type DescribedItem,
   type FavouriteItem,
+  type FavouriteLastSeen,
   type FavouriteList,
   type FavouritesView,
   type ItemRecord,
@@ -25,7 +26,8 @@ const copy = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
     ownerName: 'Eikar',
     folder: '',
     archived: false,
-    locationLabel: 'Inventory',
+    location: 'inventory',
+    x: 0,
     ...over,
   }) as ItemRecord
 
@@ -43,6 +45,7 @@ const entry = (id: string, name: string, quality: string, ...copies: ItemRecord[
   invWidth: 2,
   invHeight: 2,
   copies,
+  lastSeen: null,
 })
 
 const GRIP = entry('1a2b3c4d', 'Venom Grip', 'unique', copy('/Eikar#1a2b3c4d', 'Venom Grip'))
@@ -54,6 +57,17 @@ const SHAKO = entry(
   copy('/Lydia#0badc0de', 'Harlequin Crest', { ownerName: 'Lydia', folder: 'Archive', archived: true }),
 )
 const RING = entry('deadbeef', 'Bul-Kathos Wedding Band', 'set')
+/** dernier endroit où un scan a vu un favori */
+const SEEN: FavouriteLastSeen = {
+  ownerType: 'character',
+  ownerId: 'Season 1/Lydia',
+  ownerName: 'Lydia',
+  folder: 'Season 1',
+  archived: true,
+  location: 'equipped',
+  x: 6,
+  y: 0,
+}
 const list = (name: string, ...entries: FavouriteItem[]): FavouriteList => ({ name, entries })
 const VIEW: FavouritesView = { lists: [list('Build', GRIP, SHAKO, RING), list('Lost', RING), list('runes')] }
 
@@ -143,6 +157,14 @@ describe('FavouritesPanel, liste choisie', () => {
     expect(shako.get('.place').text()).toBe('Eikar · Inventory')
     expect(ring.find('.place').exists()).toBe(false)
     expect(ring.get('.not-found').text()).toBe('Not found')
+  })
+
+  it('donne le dernier endroit où un introuvable a été vu', async () => {
+    const shared = { ...SEEN, ownerType: 'stash', ownerName: 'Shared stash', archived: false, location: 'stash-tab-3' }
+    const seen = { ...RING, lastSeen: shared }
+    read.mockResolvedValue({ lists: [list('Build', seen as FavouriteItem)] })
+    const w = await opened()
+    expect(entries(w)[0].get('.not-found').text()).toBe('Not found — last seen: Shared stash · Tab 3')
   })
 
   it('écrit le nom dans la police des noms d’objets de l’onglet Objets', async () => {

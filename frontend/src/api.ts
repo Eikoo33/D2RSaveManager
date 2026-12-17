@@ -845,6 +845,23 @@ export interface FavouriteItem {
   invHeight: number | null
   /** objets listés qui portent cet identifiant : aucun = introuvable, plusieurs = identifiant en double */
   copies: ItemRecord[]
+  /** dernier endroit où un scan l'a trouvé (gardé quand il est introuvable), null tant qu'aucun scan ne l'a trouvé */
+  lastSeen: FavouriteLastSeen | null
+}
+
+/** dernier endroit où un scan a trouvé un favori : les champs de même nom d'`ItemRecord` */
+export interface FavouriteLastSeen {
+  ownerType: 'character' | 'stash'
+  ownerId: string
+  /** nom du propriétaire ; pour un coffre partagé, dans la langue du scan qui l'a vu */
+  ownerName: string
+  folder: string
+  archived: boolean
+  /** clé de l'emplacement (`inventory`, `equipped`, `stash-tab-2`…) */
+  location: string
+  /** case (colonne, ligne), ou numéro de l'emplacement d'équipement dans `x` */
+  x: number
+  y: number
 }
 
 /** liste de favoris nommée, ses objets dans l'ordre de leur ajout */

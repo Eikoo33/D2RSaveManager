@@ -85,6 +85,7 @@ const messages: Record<Key, string> = {
   'favourites.alreadyInList': 'Déjà dans la liste',
   'favourites.listEmpty': 'Cette liste est vide.',
   'favourites.notFound': 'Introuvable',
+  'favourites.notFoundLastSeen': 'Introuvable — vu en dernier : {place}',
   'favourites.newPlaceholder': 'Nom de la nouvelle liste',
   'favourites.create': 'Nouvelle liste',
   'favourites.rename': 'Renommer',

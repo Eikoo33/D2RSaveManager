@@ -6,6 +6,7 @@ import {
   type BufferView,
   type DescribedItem,
   type FavouriteItem,
+  type FavouriteLastSeen,
   type FavouriteList,
   type FavouritesView as View,
   type ItemPage,
@@ -53,7 +54,6 @@ const record = (over: Partial<ItemRecord>): ItemRecord =>
     folder: '',
     archived: false,
     location: 'stash',
-    locationLabel: 'Personal stash',
     x: 0,
     y: 4,
     contentHash: '84aa7b8472e06373',
@@ -76,6 +76,7 @@ const entry = (over: Partial<FavouriteItem>): FavouriteItem => ({
   invWidth: 2,
   invHeight: 2,
   copies: [],
+  lastSeen: null,
   ...over,
 })
 
@@ -89,7 +90,7 @@ const SHAKO = entry({
   category: 'helm',
   uniqueId: 254,
   copies: [
-    record({ id: '/Eikar#0badc0de', item: CREST, ownerName: 'Eikar', locationLabel: 'Inventory', duplicateId: true }),
+    record({ id: '/Eikar#0badc0de', item: CREST, ownerName: 'Eikar', location: 'inventory', duplicateId: true }),
     record({
       id: 'Archive/Lydia#0badc0de',
       item: CREST,
@@ -97,7 +98,8 @@ const SHAKO = entry({
       ownerName: 'Lydia',
       folder: 'Archive',
       archived: true,
-      locationLabel: 'Equipped',
+      location: 'equipped',
+      x: 1,
       duplicateId: true,
     }),
   ],
@@ -158,11 +160,32 @@ describe('FavouritesView, listes et objets', () => {
 
     expect(shako.get('.times').text()).toBe('×2')
     expect(shako.find('.duplicate-mark').exists()).toBe(true)
-    expect(shako.findAll('.copy').map((c) => c.text())).toEqual(['Eikar · Inventory', 'Lydia (Archive) · Equipped'])
+    expect(shako.findAll('.copy').map((c) => c.text())).toEqual([
+      'Eikar · Inventory',
+      'Lydia (Archive) · Equipment — Head',
+    ])
 
     expect(ring.classes()).toContain('missing')
     expect(ring.get('.not-found').text()).toBe('Not found')
     expect(ring.findAll('.copy')).toHaveLength(0)
+  })
+
+  it('donne le dernier endroit où un introuvable a été vu', async () => {
+    const lastSeen: FavouriteLastSeen = {
+      ownerType: 'character',
+      ownerId: 'Season 1/Lydia',
+      ownerName: 'Lydia',
+      folder: 'Season 1',
+      archived: true,
+      location: 'equipped',
+      x: 6,
+      y: 0,
+    }
+    favourites.mockResolvedValue({ lists: [list('Build', [{ ...RING, lastSeen }])] })
+    const w = await view()
+    expect(entries(w)[0].get('.not-found').text()).toBe(
+      'Not found — last seen: Lydia (Season 1) · Equipment — Right ring',
+    )
   })
 
   it('écrit les noms dans la police des noms d’objets de l’onglet Objets', async () => {

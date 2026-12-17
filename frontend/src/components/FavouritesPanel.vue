@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { FavouriteItem } from '../api'
 import { favourites, favouritesToBuffer, followFavourites } from '../favourites'
 import { t } from '../i18n'
-import { recordPlace } from '../ownerLabel'
+import { notFoundText, recordPlace } from '../ownerLabel'
 import { qualityClass } from '../store'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
@@ -11,9 +11,9 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  * Panneau des favoris, sous le tampon de Transfert › Déplacer : replié par défaut, ouvert ou replié par ▸ / ▾ (état
  * mémorisé). Ouvert : le choix d'une liste (la dernière choisie est mémorisée ; la première quand elle n'existe pas ou
  * plus), ses objets en tuiles (image, nom dans la couleur de sa qualité, ×N quand il a plusieurs exemplaires, puis la
- * place de son premier exemplaire, ou « Introuvable » grisé sans exemplaire), et « Mettre dans le tampon ». Le survol
- * d'un objet trouvé est signalé, pour montrer la fiche de son premier exemplaire. Un refus de la mise dans le tampon
- * reste affiché jusqu'au choix d'une autre liste ou à la mise suivante.
+ * place de son premier exemplaire, ou « Introuvable » grisé sans exemplaire, suivi du dernier endroit où il a été vu),
+ * et « Mettre dans le tampon ». Le survol d'un objet trouvé est signalé, pour montrer la fiche de son premier
+ * exemplaire. Un refus de la mise dans le tampon reste affiché jusqu'au choix d'une autre liste ou à la mise suivante.
  */
 const emit = defineEmits<{
   /** objet trouvé survolé */
@@ -104,7 +104,7 @@ async function toBuffer() {
                 <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
               </span>
               <span v-if="e.copies.length > 0" class="place muted">{{ recordPlace(e.copies[0]) }}</span>
-              <span v-else class="not-found">{{ t('favourites.notFound') }}</span>
+              <span v-else class="not-found">{{ notFoundText(e) }}</span>
             </span>
           </li>
         </ul>
