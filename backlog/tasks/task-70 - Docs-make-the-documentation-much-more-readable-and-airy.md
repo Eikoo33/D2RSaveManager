@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: To Do
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-17T23:45:53Z'
+updated_date: '2026-12-17T23:46:03Z'
 labels:
   - docs
 milestone: m-9
@@ -46,6 +46,6 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-18 | The user guide (doc/functional/user-guide.md, its screenshots and its PDF) is out of the scope for now | user |
-
 | 2026-12-18 | The criterion is a relevant division that eases reading (a list, a table, several sub-paragraphs…), not a length of paragraph | user |
+| 2026-12-18 | No loss of data: every fact, value, identifier, date and source of the documents is kept; only the layout changes | user |
 <!-- SECTION:NOTES:END -->
