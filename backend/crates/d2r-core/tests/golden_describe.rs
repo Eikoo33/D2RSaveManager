@@ -36,10 +36,11 @@ fn tier_name(tier: Tier) -> &'static str {
 }
 
 /// JSON of a described item: one key per field of `DescribedItem`, `null` for an
-/// absent value, the socketed items described the same way.
+/// absent value, the badges left out when there are none (as in the API), the socketed items
+/// described the same way.
 fn described_value(item: &DescribedItem) -> Value {
     let socketed: Vec<Value> = item.socketed.iter().map(described_value).collect();
-    json!({
+    let mut value = json!({
         "baseName": item.base_name,
         "category": item.category.code(),
         "categoryLabel": item.category_label,
@@ -71,7 +72,29 @@ fn described_value(item: &DescribedItem) -> Value {
         "strengthReq": item.strength_req,
         "tier": item.tier.map(tier_name),
         "uniqueId": item.unique_id,
-    })
+    });
+    if !item.badges.is_empty() {
+        value["badges"] = json!(item.badges);
+    }
+    sorted(value)
+}
+
+/// `value` with the keys of its objects in alphabetical order, with or without the
+/// `preserve_order` feature of serde_json (on with `cargo test --workspace`, off for a crate
+/// alone).
+fn sorted(value: Value) -> Value {
+    match value {
+        Value::Object(object) => {
+            let mut fields: Vec<(String, Value)> = object.into_iter().collect();
+            fields.sort_by(|(a, _), (b, _)| a.cmp(b));
+            fields
+                .into_iter()
+                .map(|(key, value)| (key, sorted(value)))
+                .collect()
+        }
+        Value::Array(values) => values.into_iter().map(sorted).collect(),
+        other => other,
+    }
 }
 
 fn describe_all(items: &[Item], language: Language, character_level: i32) -> Value {
@@ -144,116 +167,66 @@ fn assert_matches_golden(folder: &str, name: &str, produced: &str) {
     );
 }
 
-fn check(name: &str, language: Language) {
+/// Compares the description of the save `name` in every language with its golden file of
+/// that language (`golden/describe/<key>/<name>.json`).
+fn check(name: &str) {
     let bytes = std::fs::read(testdata().join("saves").join(name)).unwrap();
-    let document = if name.ends_with(".d2i") {
-        stash_document(&bytes, language)
-    } else {
-        character_document(&bytes, language)
-    };
-    let folder = match language {
-        Language::En => "en",
-        Language::Fr => "fr",
-    };
-    assert_matches_golden(folder, name, &golden_text(&document));
+    for language in Language::ALL {
+        let document = if name.ends_with(".d2i") {
+            stash_document(&bytes, language)
+        } else {
+            character_document(&bytes, language)
+        };
+        assert_matches_golden(language.key(), name, &golden_text(&document));
+    }
 }
 
 #[test]
-fn eikar_matches_its_english_golden_file() {
-    check("Eikar.d2s", Language::En);
+fn eikar_matches_its_golden_file_in_every_language() {
+    check("Eikar.d2s");
 }
 
 #[test]
-fn eikar_matches_its_french_golden_file() {
-    check("Eikar.d2s", Language::Fr);
+fn ilda_matches_its_golden_file_in_every_language() {
+    check("Ilda.d2s");
 }
 
 #[test]
-fn ilda_matches_its_english_golden_file() {
-    check("Ilda.d2s", Language::En);
+fn lydia_matches_its_golden_file_in_every_language() {
+    check("Lydia.d2s");
 }
 
 #[test]
-fn ilda_matches_its_french_golden_file() {
-    check("Ilda.d2s", Language::Fr);
+fn mule_one_hand_matches_its_golden_file_in_every_language() {
+    check("Mule-OneHand.d2s");
 }
 
 #[test]
-fn lydia_matches_its_english_golden_file() {
-    check("Lydia.d2s", Language::En);
+fn mule_item_iii_matches_its_golden_file_in_every_language() {
+    check("MuleItemIII.d2s");
 }
 
 #[test]
-fn lydia_matches_its_french_golden_file() {
-    check("Lydia.d2s", Language::Fr);
+fn mule_item_v_matches_its_golden_file_in_every_language() {
+    check("MuleItemV.d2s");
 }
 
 #[test]
-fn mule_one_hand_matches_its_english_golden_file() {
-    check("Mule-OneHand.d2s", Language::En);
+fn mule_item_vi_matches_its_golden_file_in_every_language() {
+    check("MuleItemVI.d2s");
 }
 
 #[test]
-fn mule_one_hand_matches_its_french_golden_file() {
-    check("Mule-OneHand.d2s", Language::Fr);
+fn toto_i_matches_its_golden_file_in_every_language() {
+    check("TotoI.d2s");
 }
 
 #[test]
-fn mule_item_iii_matches_its_english_golden_file() {
-    check("MuleItemIII.d2s", Language::En);
+fn valhara_matches_its_golden_file_in_every_language() {
+    check("Valhara.d2s");
 }
 
 #[test]
-fn mule_item_iii_matches_its_french_golden_file() {
-    check("MuleItemIII.d2s", Language::Fr);
-}
-
-#[test]
-fn mule_item_v_matches_its_english_golden_file() {
-    check("MuleItemV.d2s", Language::En);
-}
-
-#[test]
-fn mule_item_v_matches_its_french_golden_file() {
-    check("MuleItemV.d2s", Language::Fr);
-}
-
-#[test]
-fn mule_item_vi_matches_its_english_golden_file() {
-    check("MuleItemVI.d2s", Language::En);
-}
-
-#[test]
-fn mule_item_vi_matches_its_french_golden_file() {
-    check("MuleItemVI.d2s", Language::Fr);
-}
-
-#[test]
-fn toto_i_matches_its_english_golden_file() {
-    check("TotoI.d2s", Language::En);
-}
-
-#[test]
-fn toto_i_matches_its_french_golden_file() {
-    check("TotoI.d2s", Language::Fr);
-}
-
-#[test]
-fn valhara_matches_its_english_golden_file() {
-    check("Valhara.d2s", Language::En);
-}
-
-#[test]
-fn valhara_matches_its_french_golden_file() {
-    check("Valhara.d2s", Language::Fr);
-}
-
-#[test]
-fn shared_stash_matches_its_english_golden_file() {
-    check("ModernSharedStashSoftCoreV2.d2i", Language::En);
-}
-
-#[test]
-fn shared_stash_matches_its_french_golden_file() {
-    check("ModernSharedStashSoftCoreV2.d2i", Language::Fr);
+fn shared_stash_matches_its_golden_file_in_every_language() {
+    check("ModernSharedStashSoftCoreV2.d2i");
 }

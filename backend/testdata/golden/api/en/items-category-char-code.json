@@ -213,6 +213,15 @@
                 "properties": [
                   "+1 to Bow and Crossbow Skills (Amazon Only)"
                 ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 to Bow and Crossbow Skills"
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -268,6 +277,15 @@
                 "sockets": 0,
                 "properties": [
                   "+1 to Bow and Crossbow Skills (Amazon Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 to Bow and Crossbow Skills"
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -325,6 +343,15 @@
                 "properties": [
                   "+1 to Bow and Crossbow Skills (Amazon Only)"
                 ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 to Bow and Crossbow Skills"
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -380,6 +407,15 @@
                 "sockets": 0,
                 "properties": [
                   "+1 to Bow and Crossbow Skills (Amazon Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 to Bow and Crossbow Skills"
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -437,6 +473,15 @@
                 "properties": [
                   "+1 to Bow and Crossbow Skills (Amazon Only)"
                 ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 to Bow and Crossbow Skills"
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -492,6 +537,15 @@
                 "sockets": 0,
                 "properties": [
                   "+1 to Bow and Crossbow Skills (Amazon Only)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 to Bow and Crossbow Skills"
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -550,6 +604,20 @@
                   "+1 to Bow and Crossbow Skills (Amazon Only)",
                   "+3 to Maximum Damage"
                 ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 to Bow and Crossbow Skills"
+                  },
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 3
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -606,6 +674,20 @@
                 "properties": [
                   "+1 to Bow and Crossbow Skills (Amazon Only)",
                   "+3 to Maximum Damage"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 to Bow and Crossbow Skills"
+                  },
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 3
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -665,6 +747,18 @@
                   "26% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 156
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 26
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -717,6 +811,18 @@
                   "92% Extra Gold from Monsters",
                   "36% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 92
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 36
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -771,6 +877,18 @@
                   "24% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 144
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 24
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -824,6 +942,18 @@
                   "33% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 10%"
                 ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 104
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 33
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -876,6 +1006,18 @@
                   "92% Extra Gold from Monsters",
                   "36% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 92
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 36
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1116,6 +1258,18 @@
                   "+52 to Attack Rating",
                   "23% Extra Gold from Monsters"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 8
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 2,
+                    "value": 23
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1172,6 +1326,13 @@
                 "properties": [
                   "+12 to Maximum Damage",
                   "+69 to Attack Rating"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 12
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1231,6 +1392,13 @@
                   "+72 to Attack Rating",
                   "+5 to Strength"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 9
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1288,6 +1456,18 @@
                   "+9 to Maximum Damage",
                   "+76 to Attack Rating",
                   "+25 to Life"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 9
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 25
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1347,6 +1527,18 @@
                   "+53 to Attack Rating",
                   "+29 to Life"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 29
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1405,6 +1597,13 @@
                   "+57 to Attack Rating",
                   "Adds 3-7 cold damage"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1460,6 +1659,13 @@
                 "sockets": 0,
                 "properties": [
                   "All Resistances +14"
+                ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 0,
+                    "value": 14
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1517,6 +1723,13 @@
                 "properties": [
                   "Adds 1-27 lightning damage",
                   "All Resistances +13"
+                ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 1,
+                    "value": 13
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

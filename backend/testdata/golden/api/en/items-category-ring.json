@@ -50,6 +50,23 @@
                   "Fire Resist +10%",
                   "Magic Damage Reduced by 2"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 3,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -113,6 +130,23 @@
                   "Fire Resist +10%",
                   "Magic Damage Reduced by 2"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 3,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -175,6 +209,18 @@
                   "Lightning Resist +8%",
                   "Magic Damage Reduced by 2",
                   "Level 4 Sigil: Lethargy (24/30 Charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 1,
+                    "value": 22
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 2,
+                    "value": 8
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -241,6 +287,18 @@
                   "+10% Damage Taken Goes To Mana",
                   "Level 21 Poison Creeper (13/15 Charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "lifeLeech",
+                    "property": 2,
+                    "value": 7
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 4,
+                    "value": 55
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -304,6 +362,23 @@
                   "+5 Maximum Stamina",
                   "Lightning Resist +27%"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 2,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 27
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -366,6 +441,23 @@
                   "6% Mana stolen per hit",
                   "+5 Maximum Stamina",
                   "Lightning Resist +27%"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 2,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 27
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -431,6 +523,33 @@
                   "Lightning Resist +10%",
                   "6% Better Chance of Getting Magic Items"
                 ],
+                "badges": [
+                  {
+                    "stat": "minDamage",
+                    "property": 0,
+                    "value": 6
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 34
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 2,
+                    "value": 6
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 5,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -495,6 +614,23 @@
                   "Lightning Resist +24%",
                   "Poison Resist +8%"
                 ],
+                "badges": [
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 4
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 24
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 5,
+                    "value": 8
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -557,6 +693,23 @@
                   "+76 to Attack Rating",
                   "Cold Resist +25%",
                   "Magic Damage Reduced by 2"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 1
+                  },
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 25
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -622,6 +775,23 @@
                   "Poison Resist +11%",
                   "+5 to Light Radius"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 1
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 3,
+                    "value": 5
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 4,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -684,6 +854,18 @@
                   "Replenish Life +6",
                   "Regenerate Mana 20%"
                 ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 20
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 6
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -740,6 +922,18 @@
                   "+20 to Life",
                   "Replenish Life +6",
                   "Regenerate Mana 20%"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 20
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 6
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -798,6 +992,18 @@
                   "Replenish Life +5",
                   "Regenerate Mana 20%"
                 ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 20
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 4
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -854,6 +1060,18 @@
                   "+20 to Life",
                   "Replenish Life +5",
                   "Regenerate Mana 20%"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 1,
+                    "value": 20
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 4
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -912,6 +1130,23 @@
                   "+20 to Life",
                   "Replenish Life +8",
                   "Regenerate Mana 20%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 20
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 6
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -975,6 +1210,13 @@
                   "Attacker Takes Damage of 3",
                   "30% Better Chance of Getting Magic Items"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 30
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1032,6 +1274,13 @@
                   "Attacker Takes Damage of 3",
                   "30% Better Chance of Getting Magic Items"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 30
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1088,6 +1337,13 @@
                   "Magic Damage Reduced by 3",
                   "Attacker Takes Damage of 3",
                   "30% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 3,
+                    "value": 30
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1152,6 +1408,13 @@
                   "Damage Reduced by 9",
                   "Level 5 Oak Sage (15/27 Charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "poisonResist",
+                    "property": 2,
+                    "value": 21
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1209,6 +1472,13 @@
                   "Poison Resist +29%",
                   "Damage Reduced by 10",
                   "Level 5 Oak Sage (21/27 Charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "poisonResist",
+                    "property": 2,
+                    "value": 29
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1274,6 +1544,13 @@
                   "Cold Absorb +20%",
                   "Cannot Be Frozen"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1332,6 +1609,13 @@
                   "+40 to Mana",
                   "Cold Absorb +20%",
                   "Cannot Be Frozen"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1392,6 +1676,13 @@
                   "Cold Absorb +20%",
                   "Cannot Be Frozen"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1450,6 +1741,13 @@
                   "+40 to Mana",
                   "Cold Absorb +20%",
                   "Cannot Be Frozen"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1510,6 +1808,13 @@
                   "Cold Absorb +20%",
                   "Cannot Be Frozen"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1569,6 +1874,13 @@
                   "Cold Absorb +20%",
                   "Cannot Be Frozen"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1627,6 +1939,13 @@
                   "+40 to Mana",
                   "Cold Absorb +20%",
                   "Cannot Be Frozen"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 40
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1690,6 +2009,18 @@
                   "+11 to Strength",
                   "+25 to Life"
                 ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 3,
+                    "value": 25
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 5
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1751,6 +2082,18 @@
                   "5% Mana stolen per hit",
                   "+11 to Strength",
                   "+25 to Life"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 3,
+                    "value": 25
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 5
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1816,6 +2159,18 @@
                   "+15 to Energy",
                   "20% Better Chance of Getting Magic Items"
                 ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 5,
+                    "value": 20
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1874,6 +2229,18 @@
                   "Slows Target by 15%",
                   "+13 to Energy",
                   "11% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 5,
+                    "value": 11
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1939,6 +2306,33 @@
                   "Fire Resist +16%",
                   "8% Better Chance of Getting Magic Items"
                 ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 5,
+                    "value": 8
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 26
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 16
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2002,6 +2396,28 @@
                   "Fire Resist +10%",
                   "Poison Length Reduced by 25%",
                   "+1 to Mana after each Kill"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "manaPerKill",
+                    "property": 5,
+                    "value": 1
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 2,
+                    "value": 7
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 3,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -2067,6 +2483,13 @@
                   "Level 5 Heart of Wolverine (10/13 Charges)",
                   "Level 7 Spirit of Barbs (6/11 Charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 2,
+                    "value": 19
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2126,6 +2549,13 @@
                   "Level 5 Heart of Wolverine (4/13 Charges)",
                   "Level 7 Spirit of Barbs (9/11 Charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 2,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -2184,6 +2614,13 @@
                   "Level 2 Oak Sage (15/15 Charges)",
                   "Level 5 Heart of Wolverine (10/13 Charges)",
                   "Level 7 Spirit of Barbs (11/11 Charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 2,
+                    "value": 17
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

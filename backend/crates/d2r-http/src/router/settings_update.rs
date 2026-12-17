@@ -32,10 +32,18 @@ pub(super) fn update_settings(
     body: &RequestBody,
 ) -> Result<SettingsView, Failure> {
     let body: SettingsBody = json_body(body)?;
+    // a refused language changes nothing
+    let language = |value: Option<&str>| {
+        value
+            .map(language_update)
+            .transpose()
+            .map(Option::flatten)
+            .map_err(|error| app_error(&error, &state.app.settings()))
+    };
     let update = SettingsUpdate {
         saves_dir: body.saves_dir,
-        language: body.language.as_deref().and_then(language_update),
-        item_language: body.item_language.as_deref().and_then(language_update),
+        language: language(body.language.as_deref())?,
+        item_language: language(body.item_language.as_deref())?,
         scan_interval_minutes: body.scan_interval_minutes,
         mule_regex: body.mule_regex,
         live_scan_seconds: body.live_scan_seconds,
@@ -158,7 +166,7 @@ mod tests {
     #[tokio::test]
     async fn the_languages_of_the_body_are_parsed_and_a_blank_one_is_unchanged() {
         let app = Arc::new(FakeApp::new());
-        let answer = put_settings(&app, r#"{"language":" ","itemLanguage":"FR-ca"}"#).await;
+        let answer = put_settings(&app, r#"{"language":" ","itemLanguage":"fr"}"#).await;
         assert_eq!(answer.status, 200);
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -168,6 +176,38 @@ mod tests {
                 ..SettingsUpdate::default()
             })]
         );
+    }
+
+    #[tokio::test]
+    async fn an_unknown_language_is_refused_with_the_accepted_codes_without_any_change() {
+        // in the language of the interface; only the exact keys are accepted
+        let mut french = FakeApp::new();
+        french.settings.language = Language::Fr;
+        for (app, body, message) in [
+            (
+                FakeApp::new(),
+                r#"{"language":"de","scanIntervalMinutes":5}"#,
+                "Unknown language: de (accepted codes: en, fr)",
+            ),
+            (
+                FakeApp::new(),
+                r#"{"language":"en","itemLanguage":"fr-CA"}"#,
+                "Unknown language: fr-CA (accepted codes: en, fr)",
+            ),
+            (
+                french,
+                r#"{"itemLanguage":"FR"}"#,
+                "Langue inconnue : FR (codes acceptés : en, fr)",
+            ),
+        ] {
+            let app = Arc::new(app);
+            let answer = put_settings(&app, body).await;
+            assert_eq!(answer.status, 400, "{body}");
+            assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+            let expected = error_now("BAD_REQUEST", message).to_string();
+            assert_eq!(answer.body, expected);
+            assert!(app.settings_commands.received.lock().unwrap().is_empty());
+        }
     }
 
     #[tokio::test]
@@ -370,6 +410,7 @@ mod tests {
                     json,
                     Some(r#"{"language":"fr","scanIntervalMinutes":5}"#),
                 ),
+                ("PUT", "/api/settings", json, Some(r#"{"language":"de"}"#)),
                 ("PUT", "/api/settings", json, Some("{")),
                 ("PUT", "/api/settings", None, Some("{}")),
                 ("PUT", "/api/settings", json, Some(too_large.as_str())),

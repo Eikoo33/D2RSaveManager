@@ -66,6 +66,13 @@
             "properties": [
               "6% Better Chance of Getting Magic Items"
             ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 0,
+                "value": 6
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -116,6 +123,13 @@
             "sockets": 0,
             "properties": [
               "+5% Faster Hit Recovery"
+            ],
+            "badges": [
+              {
+                "stat": "hitRecovery",
+                "property": 0,
+                "value": 5
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -168,6 +182,18 @@
             "properties": [
               "Lightning Resist +9%",
               "4% Better Chance of Getting Magic Items"
+            ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 4
+              },
+              {
+                "stat": "lightningResist",
+                "property": 0,
+                "value": 9
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -282,6 +308,23 @@
               "+42 to Mana",
               "Lightning Resist +33%"
             ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 2,
+                "value": 50
+              },
+              {
+                "stat": "mana",
+                "property": 3,
+                "value": 42
+              },
+              {
+                "stat": "lightningResist",
+                "property": 4,
+                "value": 33
+              }
+            ],
             "setBonuses": [
               "+10% Faster Cast Rate"
             ],
@@ -339,6 +382,18 @@
               "+20 to Life",
               "Replenish Life +6",
               "Regenerate Mana 20%"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 1,
+                "value": 20
+              },
+              {
+                "stat": "manaLeech",
+                "property": 0,
+                "value": 6
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -456,6 +511,33 @@
               "Cold Resist +26%",
               "Fire Resist +16%",
               "8% Better Chance of Getting Magic Items"
+            ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 0,
+                "value": 10
+              },
+              {
+                "stat": "mana",
+                "property": 2,
+                "value": 5
+              },
+              {
+                "stat": "magicFind",
+                "property": 5,
+                "value": 8
+              },
+              {
+                "stat": "coldResist",
+                "property": 3,
+                "value": 26
+              },
+              {
+                "stat": "fireResist",
+                "property": 4,
+                "value": 16
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -633,6 +715,13 @@
               "Adds 1-27 lightning damage",
               "All Resistances +13"
             ],
+            "badges": [
+              {
+                "stat": "allResist",
+                "property": 1,
+                "value": 13
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -685,6 +774,13 @@
               "Adds 1-8 lightning damage",
               "6% Better Chance of Getting Magic Items"
             ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 6
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -736,6 +832,18 @@
             "properties": [
               "Lightning Resist +4%",
               "4% Better Chance of Getting Magic Items"
+            ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 4
+              },
+              {
+                "stat": "lightningResist",
+                "property": 0,
+                "value": 4
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -849,6 +957,18 @@
               "Replenish Life +6",
               "Regenerate Mana 20%"
             ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 1,
+                "value": 20
+              },
+              {
+                "stat": "manaLeech",
+                "property": 0,
+                "value": 6
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -907,6 +1027,23 @@
               "+20 to Mana",
               "All Resistances +6",
               "Level 1 Bone Spirit (22/22 Charges)"
+            ],
+            "badges": [
+              {
+                "stat": "minDamage",
+                "property": 1,
+                "value": 7
+              },
+              {
+                "stat": "mana",
+                "property": 3,
+                "value": 20
+              },
+              {
+                "stat": "allResist",
+                "property": 4,
+                "value": 6
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1019,6 +1156,28 @@
               "Fire Resist +23%",
               "7% Better Chance of Getting Magic Items"
             ],
+            "badges": [
+              {
+                "stat": "maxDamage",
+                "property": 1,
+                "value": 1
+              },
+              {
+                "stat": "lifeLeech",
+                "property": 2,
+                "value": 5
+              },
+              {
+                "stat": "magicFind",
+                "property": 5,
+                "value": 7
+              },
+              {
+                "stat": "fireResist",
+                "property": 4,
+                "value": 23
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1078,6 +1237,23 @@
               "+11 to Mana",
               "Regenerate Mana 4%"
             ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 2,
+                "value": 8
+              },
+              {
+                "stat": "mana",
+                "property": 5,
+                "value": 11
+              },
+              {
+                "stat": "lifeLeech",
+                "property": 4,
+                "value": 5
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1130,6 +1306,13 @@
             "sockets": 0,
             "properties": [
               "38% Better Chance of Getting Magic Items"
+            ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 0,
+                "value": 38
+              }
             ],
             "setBonuses": [],
             "socketed": [],

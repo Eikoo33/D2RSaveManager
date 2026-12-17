@@ -350,7 +350,7 @@ describe('onglet Characters', () => {
         character('Azula', { classId: 0, className: 'Amazon', level: 90, hardcore: true, dead: true, lastModified: 1 }),
         character('Brutus', { classId: 4, className: 'Barbarian', ladder: true, gameVersion: 3, itemCount: 1 }),
         character('Cyra', { dead: true, error: 'fin de fichier' }),
-        character('Zed', { classId: 9, className: 'Unknown' }),
+        character('Zed', { classId: 9, className: '?' }),
       ])
       const w = await page()
       const img = card(w, 'Azula').get('img.avatar')

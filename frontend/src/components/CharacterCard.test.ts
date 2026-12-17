@@ -68,8 +68,17 @@ describe('carte de personnage', () => {
     expect(w.get('.homonym').attributes('title')).toBe('Also in: Active characters, Mules')
   })
 
-  it("sans image de classe, l'abréviation (ou « ? ») ; lecture partielle signalée", () => {
-    const w = mount(CharacterCard, { props: { character: character({ classId: 9, error: 'fin de fichier' }) } })
+  it('sans image de classe, les deux premières lettres du nom de la classe envoyé par le backend', () => {
+    // classe ajoutée au jeu, que le front ne connaît pas encore
+    const w = mount(CharacterCard, { props: { character: character({ classId: 8, className: 'Bard' }) } })
+    expect(w.find('img').exists()).toBe(false)
+    expect(w.get('div.avatar').text()).toBe('Ba')
+  })
+
+  it('« ? » pour une classe inconnue (nommée « ? » par le backend) ; lecture partielle signalée', () => {
+    const w = mount(CharacterCard, {
+      props: { character: character({ classId: 9, className: '?', error: 'fin de fichier' }) },
+    })
     expect(w.find('img').exists()).toBe(false)
     expect(w.get('div.avatar').text()).toBe('?')
     expect(w.get('.badge.warn').attributes('title')).toBe('fin de fichier')

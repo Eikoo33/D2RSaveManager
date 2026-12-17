@@ -53,6 +53,23 @@
                   "+11 au Mana",
                   "Rend 4% de mana"
                 ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 2,
+                    "value": 8
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 5,
+                    "value": 11
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 4,
+                    "value": 5
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -115,6 +132,28 @@
                   "+4 à l’Énergie",
                   "Résistance au Feu : +23%",
                   "7% de chances suppl. d’obtenir des objets magiques"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 1
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 5,
+                    "value": 7
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 4,
+                    "value": 23
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

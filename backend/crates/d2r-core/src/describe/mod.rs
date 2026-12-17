@@ -1,5 +1,6 @@
 //! Description of the items: name, properties, set, unique, inventory size… in a language.
 
+pub mod badges;
 pub mod described_item;
 pub mod item_describer;
 mod name;

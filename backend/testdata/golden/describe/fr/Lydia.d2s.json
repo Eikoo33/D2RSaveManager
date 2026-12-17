@@ -185,6 +185,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 2,
+          "stat": "lifeLeech",
+          "value": 6
+        }
+      ],
       "baseName": "Amulette",
       "category": "amul",
       "categoryLabel": "Amulettes",
@@ -421,6 +428,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "life",
+          "value": 17
+        },
+        {
+          "property": 1,
+          "stat": "coldResist",
+          "value": 10
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -457,6 +476,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "poisonResist",
+          "value": 10
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -493,6 +519,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "life",
+          "value": 18
+        },
+        {
+          "property": 1,
+          "stat": "fireResist",
+          "value": 11
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -649,6 +687,15 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "classId": 0,
+          "property": 0,
+          "stat": "skillTab",
+          "text": "+1 à l’arc et à l’arbalète",
+          "value": 1
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -684,6 +731,20 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "classId": 0,
+          "property": 0,
+          "stat": "skillTab",
+          "text": "+1 à l’arc et à l’arbalète",
+          "value": 1
+        },
+        {
+          "property": 1,
+          "stat": "maxDamage",
+          "value": 3
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -720,6 +781,15 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "classId": 0,
+          "property": 0,
+          "stat": "skillTab",
+          "text": "+1 à l’arc et à l’arbalète",
+          "value": 1
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -755,6 +825,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "fireResist",
+          "value": 10
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -791,6 +868,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "goldFind",
+          "value": 92
+        },
+        {
+          "property": 1,
+          "stat": "magicFind",
+          "value": 36
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -828,6 +917,15 @@
       "uniqueId": 359
     },
     {
+      "badges": [
+        {
+          "classId": 0,
+          "property": 0,
+          "stat": "skillTab",
+          "text": "+1 à l’arc et à l’arbalète",
+          "value": 1
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -863,6 +961,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "coldResist",
+          "value": 9
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -932,6 +1037,23 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "maxDamage",
+          "value": 4
+        },
+        {
+          "property": 2,
+          "stat": "manaLeech",
+          "value": 6
+        },
+        {
+          "property": 4,
+          "stat": "lightningResist",
+          "value": 27
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",
@@ -974,6 +1096,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 3,
+          "stat": "mana",
+          "value": 40
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",
@@ -1238,6 +1367,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 3,
+          "stat": "life",
+          "value": 25
+        },
+        {
+          "property": 1,
+          "stat": "manaLeech",
+          "value": 5
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",
@@ -1762,6 +1903,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "attackSpeed",
+          "value": 20
+        },
+        {
+          "property": 4,
+          "stat": "lightningResist",
+          "value": 35
+        }
+      ],
       "baseName": "Amulette",
       "category": "amul",
       "categoryLabel": "Amulettes",
@@ -1804,6 +1957,13 @@
       "uniqueId": 276
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "coldResist",
+          "value": 11
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -1839,6 +1999,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "coldResist",
+          "value": 11
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -1966,6 +2133,23 @@
       "uniqueId": 262
     },
     {
+      "badges": [
+        {
+          "property": 2,
+          "stat": "mana",
+          "value": 5
+        },
+        {
+          "property": 0,
+          "stat": "manaLeech",
+          "value": 4
+        },
+        {
+          "property": 3,
+          "stat": "fireResist",
+          "value": 10
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",

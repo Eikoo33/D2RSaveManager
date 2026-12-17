@@ -155,6 +155,7 @@
   "error.settings.missingBackupDir": "Choose a backup folder",
   "error.settings.relativeBackupDir": "The backup folder must be an absolute path",
   "error.settings.scanIntervalOutOfRange": "Scan interval must be between 0 and {max} minutes",
+  "error.settings.unknownLanguage": "Unknown language: {value} (accepted codes: {codes})",
   "export.column.archived": "Archived",
   "export.column.baseType": "Base type",
   "export.column.category": "Category",

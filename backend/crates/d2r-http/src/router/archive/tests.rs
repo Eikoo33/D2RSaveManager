@@ -238,7 +238,7 @@ async fn creating_a_folder_answers_the_folders_read_after_the_creation() {
 #[tokio::test]
 async fn a_refused_creation_answers_the_golden_errors() {
     // the request of each golden file commanded as read, its refusal answered as recorded
-    for language in ["en", "fr"] {
+    for language in Language::ALL {
         let cases = [
             (
                 "error-folder-create-missing-name",
@@ -268,9 +268,9 @@ async fn a_refused_creation_answers_the_golden_errors() {
             ),
         ];
         for (name, folder, refusal) in cases {
-            let exchange = golden(language, name);
+            let exchange = golden(language.key(), name);
             let mut app = app_with_folders();
-            app.settings.language = Language::parse(language);
+            app.settings.language = language;
             *app.archive.refusal.lock().unwrap() = Some(refusal);
             let app = Arc::new(app);
             assert_eq!(
@@ -290,11 +290,11 @@ async fn a_refused_creation_answers_the_golden_errors() {
 #[tokio::test]
 async fn a_move_without_any_character_is_refused_before_any_command() {
     // golden `error-move-no-character`, and a body without `characters` (read as none)
-    for language in ["en", "fr"] {
-        let exchange = golden(language, "error-move-no-character");
+    for language in Language::ALL {
+        let exchange = golden(language.key(), "error-move-no-character");
         for body in [body_text(&exchange), "{}"] {
             let mut app = app_with_folders();
-            app.settings.language = Language::parse(language);
+            app.settings.language = language;
             let app = Arc::new(app);
             let answer = send_json(&app, "POST", "/api/characters/move", body).await;
             assert_eq!(answer, response_of(&exchange));
@@ -311,7 +311,7 @@ async fn a_refused_move_answers_the_golden_errors() {
         folder: Some(folder.to_owned()),
         name: name.to_owned(),
     };
-    for language in ["en", "fr"] {
+    for language in Language::ALL {
         let cases = [
             (
                 "error-move-file-exists",
@@ -356,9 +356,9 @@ async fn a_refused_move_answers_the_golden_errors() {
             ),
         ];
         for (name, character, target, refusal) in cases {
-            let exchange = golden(language, name);
+            let exchange = golden(language.key(), name);
             let mut app = app_with_folders();
-            app.settings.language = Language::parse(language);
+            app.settings.language = language;
             *app.archive.refusal.lock().unwrap() = Some(refusal);
             let app = Arc::new(app);
             assert_eq!(

@@ -111,6 +111,18 @@
                   "+52 au score d’attaque",
                   "23% d’or suppl. sur les monstres"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 8
+                  },
+                  {
+                    "stat": "goldFind",
+                    "property": 2,
+                    "value": 23
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -169,6 +181,13 @@
                   "+72 au score d’attaque",
                   "+5 à la Force"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 9
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -225,6 +244,13 @@
                 "properties": [
                   "+12 aux dégâts max.",
                   "+69 au score d’attaque"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 12
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -284,6 +310,18 @@
                   "+76 au score d’attaque",
                   "+25 aux points de vie"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 9
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 25
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -341,6 +379,18 @@
                   "+10 aux dégâts max.",
                   "+53 au score d’attaque",
                   "+29 aux points de vie"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "life",
+                    "property": 2,
+                    "value": 29
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -400,6 +450,13 @@
                   "+57 au score d’attaque",
                   "Ajoute 3 à 7 pts de dégâts de Froid"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -455,6 +512,15 @@
                 "sockets": 0,
                 "properties": [
                   "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 à l’arc et à l’arbalète"
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -512,6 +578,15 @@
                 "properties": [
                   "+1 à l’arc et à l’arbalète (Amazone uniquement)"
                 ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 à l’arc et à l’arbalète"
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -567,6 +642,15 @@
                 "sockets": 0,
                 "properties": [
                   "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 à l’arc et à l’arbalète"
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -624,6 +708,15 @@
                 "properties": [
                   "+1 à l’arc et à l’arbalète (Amazone uniquement)"
                 ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 à l’arc et à l’arbalète"
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -680,6 +773,15 @@
                 "properties": [
                   "+1 à l’arc et à l’arbalète (Amazone uniquement)"
                 ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 à l’arc et à l’arbalète"
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -735,6 +837,15 @@
                 "sockets": 0,
                 "properties": [
                   "+1 à l’arc et à l’arbalète (Amazone uniquement)"
+                ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 à l’arc et à l’arbalète"
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -793,6 +904,20 @@
                   "+1 à l’arc et à l’arbalète (Amazone uniquement)",
                   "+3 aux dégâts max."
                 ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 à l’arc et à l’arbalète"
+                  },
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 3
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -850,6 +975,20 @@
                   "+1 à l’arc et à l’arbalète (Amazone uniquement)",
                   "+3 aux dégâts max."
                 ],
+                "badges": [
+                  {
+                    "stat": "skillTab",
+                    "property": 0,
+                    "value": 1,
+                    "classId": 0,
+                    "text": "+1 à l’arc et à l’arbalète"
+                  },
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 3
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -905,6 +1044,13 @@
                 "sockets": 0,
                 "properties": [
                   "+14 à toutes les résistances"
+                ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 0,
+                    "value": 14
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -962,6 +1108,13 @@
                 "properties": [
                   "Ajoute 1 à 27 pts de dégâts de Foudre",
                   "+13 à toutes les résistances"
+                ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 1,
+                    "value": 13
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1140,6 +1293,18 @@
                   "33% de chances suppl. d’obtenir des objets magiques",
                   "Réduit les prix des marchands de 10%"
                 ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 104
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 33
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1192,6 +1357,18 @@
                   "156% d’or suppl. sur les monstres",
                   "26% de chances suppl. d’obtenir des objets magiques",
                   "Réduit les prix des marchands de 11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 156
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 26
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1246,6 +1423,18 @@
                   "36% de chances suppl. d’obtenir des objets magiques",
                   "Réduit les prix des marchands de 11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 92
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 36
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1299,6 +1488,18 @@
                   "24% de chances suppl. d’obtenir des objets magiques",
                   "Réduit les prix des marchands de 11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 144
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 24
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1351,6 +1552,18 @@
                   "92% d’or suppl. sur les monstres",
                   "36% de chances suppl. d’obtenir des objets magiques",
                   "Réduit les prix des marchands de 11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 92
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 36
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

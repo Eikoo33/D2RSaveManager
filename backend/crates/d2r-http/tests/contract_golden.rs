@@ -1,12 +1,13 @@
 //! The API contract (`openapi.yaml`, copied byte for byte from `doc/technical/` into
 //! `backend/testdata/`) is validated by the API golden files
-//! (`backend/testdata/golden/api/en|fr/`): each exchange (request, HTTP status, Content-Type,
+//! (`backend/testdata/golden/api/<language>/`): each exchange (request, HTTP status, Content-Type,
 //! body) complies with the operation of its method and path, and each operation of the
 //! contract is exercised by at least one golden file.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
+use d2r_core::language::Language;
 use d2r_http::contract::Contract;
 use serde_json::Value;
 
@@ -23,7 +24,7 @@ fn contract() -> Contract {
 /// The golden exchanges, with their path relative to `testdata/golden/api/`.
 fn golden_exchanges() -> Vec<(String, Value)> {
     let mut exchanges = Vec::new();
-    for language in ["en", "fr"] {
+    for language in Language::ALL.map(Language::key) {
         let folder = testdata().join("golden/api").join(language);
         for entry in std::fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
@@ -40,7 +41,8 @@ fn golden_exchanges() -> Vec<(String, Value)> {
 fn golden_exchanges_respect_the_contract() {
     let contract = contract();
     let exchanges = golden_exchanges();
-    assert_eq!(exchanges.len(), 346);
+    // 173 exchanges in each language
+    assert_eq!(exchanges.len(), 173 * Language::ALL.len());
     let failures: Vec<String> = exchanges
         .iter()
         .filter_map(|(name, exchange)| {

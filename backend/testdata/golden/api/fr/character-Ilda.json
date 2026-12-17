@@ -66,6 +66,13 @@
             "properties": [
               "6% de chances suppl. d’obtenir des objets magiques"
             ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 0,
+                "value": 6
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -116,6 +123,13 @@
             "sockets": 0,
             "properties": [
               "Récupération très rapide après un coup : +5%"
+            ],
+            "badges": [
+              {
+                "stat": "hitRecovery",
+                "property": 0,
+                "value": 5
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -168,6 +182,18 @@
             "properties": [
               "Résistance à la Foudre : +9%",
               "4% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 4
+              },
+              {
+                "stat": "lightningResist",
+                "property": 0,
+                "value": 9
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -282,6 +308,23 @@
               "+42 au Mana",
               "Résistance à la Foudre : +33%"
             ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 2,
+                "value": 50
+              },
+              {
+                "stat": "mana",
+                "property": 3,
+                "value": 42
+              },
+              {
+                "stat": "lightningResist",
+                "property": 4,
+                "value": 33
+              }
+            ],
             "setBonuses": [
               "Vitesse de sort très rapide : +10%"
             ],
@@ -339,6 +382,18 @@
               "+20 aux points de vie",
               "Rend +6 PV",
               "Rend 20% de mana"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 1,
+                "value": 20
+              },
+              {
+                "stat": "manaLeech",
+                "property": 0,
+                "value": 6
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -456,6 +511,33 @@
               "Résistance au Froid : +26%",
               "Résistance au Feu : +16%",
               "8% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 0,
+                "value": 10
+              },
+              {
+                "stat": "mana",
+                "property": 2,
+                "value": 5
+              },
+              {
+                "stat": "magicFind",
+                "property": 5,
+                "value": 8
+              },
+              {
+                "stat": "coldResist",
+                "property": 3,
+                "value": 26
+              },
+              {
+                "stat": "fireResist",
+                "property": 4,
+                "value": 16
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -633,6 +715,13 @@
               "Ajoute 1 à 27 pts de dégâts de Foudre",
               "+13 à toutes les résistances"
             ],
+            "badges": [
+              {
+                "stat": "allResist",
+                "property": 1,
+                "value": 13
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -685,6 +774,13 @@
               "Ajoute 1 à 8 pts de dégâts de Foudre",
               "6% de chances suppl. d’obtenir des objets magiques"
             ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 6
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -736,6 +832,18 @@
             "properties": [
               "Résistance à la Foudre : +4%",
               "4% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 4
+              },
+              {
+                "stat": "lightningResist",
+                "property": 0,
+                "value": 4
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -849,6 +957,18 @@
               "Rend +6 PV",
               "Rend 20% de mana"
             ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 1,
+                "value": 20
+              },
+              {
+                "stat": "manaLeech",
+                "property": 0,
+                "value": 6
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -907,6 +1027,23 @@
               "+20 au Mana",
               "+6 à toutes les résistances",
               "Niveau 1 Esprit d’os (22/22 charges)"
+            ],
+            "badges": [
+              {
+                "stat": "minDamage",
+                "property": 1,
+                "value": 7
+              },
+              {
+                "stat": "mana",
+                "property": 3,
+                "value": 20
+              },
+              {
+                "stat": "allResist",
+                "property": 4,
+                "value": 6
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1019,6 +1156,28 @@
               "Résistance au Feu : +23%",
               "7% de chances suppl. d’obtenir des objets magiques"
             ],
+            "badges": [
+              {
+                "stat": "maxDamage",
+                "property": 1,
+                "value": 1
+              },
+              {
+                "stat": "lifeLeech",
+                "property": 2,
+                "value": 5
+              },
+              {
+                "stat": "magicFind",
+                "property": 5,
+                "value": 7
+              },
+              {
+                "stat": "fireResist",
+                "property": 4,
+                "value": 23
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1078,6 +1237,23 @@
               "+11 au Mana",
               "Rend 4% de mana"
             ],
+            "badges": [
+              {
+                "stat": "castRate",
+                "property": 2,
+                "value": 8
+              },
+              {
+                "stat": "mana",
+                "property": 5,
+                "value": 11
+              },
+              {
+                "stat": "lifeLeech",
+                "property": 4,
+                "value": 5
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1130,6 +1306,13 @@
             "sockets": 0,
             "properties": [
               "38% de chances suppl. d’obtenir des objets magiques"
+            ],
+            "badges": [
+              {
+                "stat": "magicFind",
+                "property": 0,
+                "value": 38
+              }
             ],
             "setBonuses": [],
             "socketed": [],

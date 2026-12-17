@@ -15,7 +15,7 @@ import {
   type SkillTrees,
 } from '../api'
 import { isMule, qualityClass, toastError } from '../store'
-import { formatDate, formatNumber, lang, t } from '../i18n'
+import { formatDate, formatNumber, t } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import { moveCharacters } from '../dialogs'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
@@ -50,7 +50,7 @@ import SkillsSummary from './SkillsSummary.vue'
 import FolderBadge from './FolderBadge.vue'
 import HomonymBadge from './HomonymBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
-import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
+import { CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { provideSourceTones } from '../charmTones'
 import { skillKey } from '../skillKeys'
@@ -352,7 +352,7 @@ async function restore() {
         draggable="false"
       />
       <div v-else class="portrait abbr" aria-hidden="true" :style="{ color: classColor(character.classId) }">
-        {{ CLASS_ABBR[lang][character.classId] ?? '?' }}
+        {{ character.className.slice(0, 2) }}
       </div>
       <div class="title">
         <h2 :style="{ color: classColor(character.classId) }">{{ character.name }}</h2>

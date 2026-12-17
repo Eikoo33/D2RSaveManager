@@ -62,7 +62,7 @@ Most patches are case A: refresh the tables, check that every hard-coded list st
 | [`frontend/src/components/ItemTypeIcon.vue`](../../frontend/src/components/ItemTypeIcon.vue) | falls back to `misc` without a category (line 35) | never |
 | [`frontend/src/components/ItemsView.vue`](../../frontend/src/components/ItemsView.vue) | category chips from `result.categories` (labels come from the backend); `SUB_TYPE_CATEGORIES = new Set(['char'])` (line 110) enables the base-type chips; their icon takes the selected category | C, if the new category should have sub-type chips |
 | [`frontend/src/charmTones.ts`](../../frontend/src/charmTones.ts) | `category !== 'char'` → no tone (line 17) | only if a new charm-like category should be toned |
-| [`frontend/src/itemBadges.ts`](../../frontend/src/itemBadges.ts) | `STAT_CODES` (line 136: `cm1`, `cm2`, `cm3`, `jew`, `cjw`, `rin`, `amu`) shows stat icons; the grand charm rule checks `cm3` | only if the new type should get status icons (by code) |
+| [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs) | `STAT_CODES` (`cm1`, `cm2`, `cm3`, `jew`, `cjw`, `rin`, `amu`): the bases whose statistics are shown as icons; `SKILL_TAB_CODE` (`cm3`): the base whose skill tab is | only if the new type should get status icons (by code) |
 | [`frontend/src/components/StashDetail.vue`](../../frontend/src/components/StashDetail.vue) | `MATERIALS` (line 160) groups the stacks of the materials tab by code into keys, organs, essences, shards, statues, `other` otherwise | a new material code (see [new-item-location.md](new-item-location.md) for a new tab) |
 | `frontend/src/locales/*.ts` | no category key: the labels come from the backend | never |
 
@@ -185,7 +185,7 @@ Only when a response changes (case C, or a reference item changes category, size
 ### 8. Front end: filters and badges
 
 1. **Sub-type chips** (case C, when users must tell the bases of the category apart, like charm sizes): add the code to `SUB_TYPE_CATEGORIES` in [`ItemsView.vue`](../../frontend/src/components/ItemsView.vue) (line 110); the chip icons take the selected category. The backend already returns `codes` for any category asked. Tests in `components/ItemsView.test.ts` (the `.sub-types` tests around line 337: the chips appear for the category, not for another; the click sets `code`).
-2. **Status icons** by code: `STAT_CODES` and the rules of [`itemBadges.ts`](../../frontend/src/itemBadges.ts), tests in `itemBadges.test.ts` (one rule per icon, see `CLAUDE.md` "Icons").
+2. **Status icons** by code: they are chosen by the backend, `STAT_CODES` of [`describe/badges.rs`](../../backend/crates/d2r-core/src/describe/badges.rs), with its tests; nothing to do on the front end unless a new statistic needs a drawing (`STAT_BADGES` of `itemBadges.ts`).
 3. **Charm tone**: [`charmTones.ts`](../../frontend/src/charmTones.ts) only if the new category is a kind of charm.
 4. **Materials tab** grouping: `MATERIALS` of `StashDetail.vue`, with its i18n labels (`locales/en.ts` defines the key, every `locales/<code>.ts` gets it, `i18n.test.ts` checks parity).
 5. **i18n**: nothing for the category itself (the label comes from the backend in the item language). Any new front text goes into every `locales/<code>.ts`.

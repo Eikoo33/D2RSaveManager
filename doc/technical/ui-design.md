@@ -333,7 +333,7 @@ The whole tab scrolls (`.move-view`, `height: 100%`, `overflow: auto`, padding 1
 ## 8. Images and icons
 
 - **Item images**: real images when the game has one (`assets/items/` runes, gems, materials; `assets/bases/` weapons, armour, misc; `assets/charms/`, `assets/jewelry/` with the variant of the item; `assets/uniques/` for the own image of uniques and set items), chosen by `itemTypeIcon(code, category, hints)`; otherwise a line **pictogram** per category (SVG, stroke 1.5, round caps, in the quality colour). Charm pictograms follow the charm's height (1, 2 or 3 cells).
-- **Status icons** of an item (ethereal, sockets, skill tab, resistances with their %, the main stats of a charm…): small coloured pictograms with a value, one rule each in `itemBadges.ts`.
+- **Status icons** of an item (ethereal, sockets, skill tab, resistances with their %, the main stats of a charm…): small coloured pictograms with a value; the backend says which statistics (`DescribedItem.badges`), `itemBadges.ts` holds one drawing per statistic.
 - **Class portraits** on the cards and the sheets, with the class abbreviation when there is no image.
 - **Quest icons** *(quests and waypoints, Q5)*: the game's quest-log icons (`assets/quests/<id>.png`, from diablo2.io), 36 px (24 px before Q10) before the name of each quest in the Quests tab; no image for an unknown quest; 64 px in the detail of a chosen quest (right column, Q11).
 - Decorative icons are `aria-hidden`; an icon-only button always has a `title` and an `aria-label`.
