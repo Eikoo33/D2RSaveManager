@@ -312,11 +312,13 @@ describe('fiche d’un personnage de la copie', () => {
 })
 
 describe('restauration', () => {
+  /** dossier de mise de côté, dans le dossier de données de l’application : un chemin Windows complet */
+  const SET_ASIDE = 'C:\\Users\\player\\.d2r-save-manager\\set-aside\\20261216\\Lydia-143012'
   const RESULT: RestoreResult = {
     name: 'Lydia',
     folder: '',
     replaced: true,
-    setAside: 'backup/20261216/Lydia-143012',
+    setAside: SET_ASIDE,
     files: ['Lydia.d2s'],
   }
 
@@ -352,8 +354,8 @@ describe('restauration', () => {
       title: 'Restore Lydia?',
       message:
         'The version of Lydia from the backup of Wednesday, December 16, 2026 replaces the current character of ' +
-        'that name in the saves. The current character is not deleted: its files are moved into the backup ' +
-        'folder of the saves folder, from where you can put it back by hand.',
+        'that name in the saves. The current character is not deleted: its files are moved into the set-aside ' +
+        'folder of the application data folder, from where you can put it back by hand.',
       okLabel: 'Restore',
     })
     expect(restore).not.toHaveBeenCalled()
@@ -379,11 +381,37 @@ describe('restauration', () => {
     expect(restore).toHaveBeenCalledWith('20261216', '', 'Lydia')
     expect(w.findAll('.restored p').map((p) => text(p.text()))).toEqual([
       'Lydia restored to Active characters.',
-      'The character it replaced was set aside in backup/20261216/Lydia-143012, in the saves folder.',
+      `The character it replaced was set aside in ${SET_ASIDE}.`,
     ])
     expect(w.find('.error-text').exists()).toBe(false)
     expect(store.revision).toBe(revision + 1)
     expect(status).toHaveBeenCalled()
+  })
+
+  it('le chemin de la mise de côté est un code à part, copiable tel quel', async () => {
+    vi.spyOn(api, 'restoreCharacter').mockResolvedValue(RESULT)
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const w = await sheetOpen()
+    await restoreConfirmed(w)
+    expect(w.findAll('.restored code.path').map((c) => c.text())).toEqual([SET_ASIDE])
+  })
+
+  it('en français : la confirmation et la mise de côté, avec le chemin complet', async () => {
+    store.status = { language: 'fr', muleRegex: '' } as Status
+    vi.spyOn(api, 'restoreCharacter').mockResolvedValue(RESULT)
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr', muleRegex: '' } as Status)
+    const w = await sheetOpen()
+    await restoreButton(w).trigger('click')
+    expect(dialog.current?.message).toBe(
+      'La version de Lydia de la copie du mercredi 16 décembre 2026 remplace le personnage du même nom dans les ' +
+        "sauvegardes. Le personnage actuel n'est pas supprimé : ses fichiers sont déplacés dans le dossier set-aside " +
+        "du dossier de données de l'application, d'où vous pouvez le remettre en place à la main.",
+    )
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(w.findAll('.restored p').map((p) => text(p.text()))[1]).toBe(
+      `Le personnage remplacé a été mis de côté dans ${SET_ASIDE}.`,
+    )
   })
 
   it('sans personnage remplacé, le dit ; le dossier d’archive est nommé', async () => {
@@ -400,7 +428,7 @@ describe('restauration', () => {
   it.each([
     ['GAME_RUNNING', 409, 'Diablo II: Resurrected is running: quit the game before restoring.'],
     ['FILE_EXISTS', 409, 'Several characters are named Lydia (Active characters, “Mules”): keep only one.'],
-    ['BAD_REQUEST', 400, 'An archive folder is named backup: rename it before restoring.'],
+    ['BAD_REQUEST', 400, 'Invalid folder name: “../Mules”'],
     ['IO_ERROR', 500, 'Restore interrupted (disk full), files put back'],
   ])('refusée (%s) : le message de l’API, sans rafraîchissement', async (code, httpStatus, message) => {
     vi.spyOn(api, 'restoreCharacter').mockRejectedValue(new ApiError(httpStatus, code, message))
@@ -462,7 +490,7 @@ describe('restauration', () => {
     expect(restore).toHaveBeenCalledTimes(1)
     expect(w.findAll('.restored p').map((p) => text(p.text()))).toEqual([
       'Lydia restored to Active characters.',
-      'The character it replaced was set aside in backup/20261216/Lydia-143012, in the saves folder.',
+      `The character it replaced was set aside in ${SET_ASIDE}.`,
     ])
   })
 

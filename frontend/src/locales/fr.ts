@@ -119,9 +119,9 @@ const messages: Record<Key, string> = {
   'restore.restore': 'Restaurer',
   'restore.confirmTitle': 'Restaurer {name} ?',
   'restore.confirmText':
-    "La version de {name} de la copie du {date} remplace le personnage du même nom dans les sauvegardes. Le personnage actuel n'est pas supprimé : ses fichiers sont déplacés dans le dossier backup du dossier des sauvegardes, d'où vous pouvez le remettre en place à la main.",
+    "La version de {name} de la copie du {date} remplace le personnage du même nom dans les sauvegardes. Le personnage actuel n'est pas supprimé : ses fichiers sont déplacés dans le dossier set-aside du dossier de données de l'application, d'où vous pouvez le remettre en place à la main.",
   'restore.done': 'Personnage {name} restauré dans {folder}.',
-  'restore.setAside': 'Le personnage remplacé a été mis de côté dans {path}, dans le dossier des sauvegardes.',
+  'restore.setAside': 'Le personnage remplacé a été mis de côté dans {path}.',
   'restore.notReplaced': "Aucun personnage actuel n'a été remplacé.",
   'backup.title': 'Copie des sauvegardes',
   'backup.intro': "Copie tous les fichiers du dossier des sauvegardes (dossiers d'archive compris) dans un dossier au nom du jour (AAAAMMJJ). Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés sont copiés. Rien n'est jamais supprimé.",
