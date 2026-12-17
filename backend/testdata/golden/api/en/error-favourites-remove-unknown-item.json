@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/favourites/Wanted/items/f4a3bc82",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "This item is not in the list.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

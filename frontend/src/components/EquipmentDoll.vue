@@ -8,6 +8,7 @@ import { isPicked } from '../selection'
 import { endItemDrag, enterDropZone, itemDrag, leaveDropZone, outOfFile, startRecordDrag } from '../itemDrag'
 import BufferMark from './BufferMark.vue'
 import DuplicateMark from './DuplicateMark.vue'
+import FavouriteMark from './FavouriteMark.vue'
 
 /** emplacement de la poupée : position et taille en cases ; numéros du jeu (arme principale, puis secondaire) */
 export interface DollSlot {
@@ -39,6 +40,8 @@ const props = defineProps<{
   arriving?: string[]
   /** ids des objets inutilisables (conditions non remplies) : fond rouge, comme dans le jeu */
   unusable?: string[]
+  /** copie de sauvegarde (lecture seule) : ni marque du tampon ni marque des favoris, comme sur ses lignes */
+  readOnly?: boolean
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -135,7 +138,10 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
         <svg v-else viewBox="0 0 24 24" aria-hidden="true">
           <path v-for="(d, i) in (recordIcon(slotItem(slot)!) as { paths: string[] }).paths" :key="i" :d="d" />
         </svg>
-        <BufferMark class="corner" :item-id="slotItem(slot)!.id" />
+        <template v-if="!readOnly">
+          <BufferMark class="corner" :item-id="slotItem(slot)!.id" />
+          <FavouriteMark class="corner corner-bottom" :item-id="slotItem(slot)!.id" />
+        </template>
         <DuplicateMark v-if="slotItem(slot)!.duplicateId" class="corner corner-left" />
       </button>
     </div>
@@ -214,6 +220,11 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
 .tile .corner-left {
   right: auto;
   left: 1px;
+}
+/* objet d'une liste de favoris : sa marque dans le coin bas droit */
+.tile .corner-bottom {
+  top: auto;
+  bottom: 1px;
 }
 /* objet arrivant (aperçu de « Déplacer vers… ») : entouré de la couleur du tampon */
 .tile.arriving {

@@ -35,6 +35,11 @@ A folder name (creation, new name of a rename, target of `/characters/move`) is 
 | GET / DELETE | `/buffer` | the move buffer: `BufferView` (DELETE empties it); see below |
 | POST | `/buffer` | `{ itemId }` → **201** + `BufferView`: puts an item aside |
 | POST | `/buffer/remove` | `{ reference }` → `BufferView`: removes one reference |
+| GET / POST | `/favourites` | the favourite lists: `FavouritesView`; POST `{ name }` → **201** + `FavouritesView`: creates an empty list (see [Favourite lists](#favourite-lists)) |
+| PATCH / DELETE | `/favourites/{name}` | `{ newName }` → `FavouritesView`: renames the list `name` (regardless of case); DELETE deletes it → `FavouritesView` |
+| POST | `/favourites/{name}/items` | `{ itemId }` → `FavouritesView`: adds an item of the last scan at the end of the list |
+| DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
+| POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
 
 ### Restore from a backup
@@ -78,3 +83,36 @@ Syntax of `q` (normalised without accents or capitals, over name, base, properti
 | `ber\|jah` | either one (OR), no spaces around `\|` |
 | `ring -magic` | excludes "magic" |
 | `"faster run/walk"` | exact phrase |
+
+### Favourite lists
+
+Backlog task TASK-26 (rules: [business-rules.md](../functional/business-rules.md) "Favourite lists"; storage: [storage.md](storage.md#favourite-lists)). Named lists of items, kept in the data folder, each entry keyed by the **game identifier** of its item; every route answers every list (`FavouritesView`, see [data-model.md](data-model.md)), sorted by name regardless of case, each entry with its copies in the snapshot of the last scan (the saves folder, languages and miscellaneous items of the settings), its snapshot and `lastSeen` taken from its first copy (each scan writes them to the list, see [storage.md](storage.md#favourite-lists); an entry not found keeps its last ones). They write no save: they are served while D2R runs. A list in a path (`{name}`) is found regardless of case; the name is percent-encoded in the path.
+
+- `GET /favourites`: every list that can be read (a file that cannot be read is logged and skipped);
+- `POST /favourites` `{ name }`: creates the empty list `name` → **201**. The name is trimmed of its Unicode whitespace and follows the Windows rules of a file name (`d2r-core` `save_files::validate_windows_name`: 80 UTF-16 units at most, no character Windows forbids, no leading or trailing dot, no device name); unlike an archive folder, `backup` is accepted. It must be unique regardless of case, the names of the files that cannot be read included;
+- `PATCH /favourites/{name}` `{ newName }`: renames the list, same rules for `newName`; a change of case only is allowed, and the same name changes nothing;
+- `DELETE /favourites/{name}`: deletes the list (its items stay in their saves);
+- `POST /favourites/{name}/items` `{ itemId }`: adds the item `itemId` (`ItemRecord.id`, read like the `itemId` of the item move) of the last scan at the end of the list, kept as the scan describes it in the item language of the settings (`FavouriteItem`); an item whose game identifier is already in the list changes nothing (answered 200). The item is looked for among the listed items and the hidden items served to the layouts; the list is looked for first (an unknown list answers `NOT_FOUND`, 404, whatever the item), then the item is refused, in this order, when it is unknown, compact (no game identifier) or hidden by the settings;
+- `DELETE /favourites/{name}/items/{id}`: removes the entry `id` (`FavouriteItem.id`, 8 lower-case hexadecimal digits, compared regardless of ASCII case: `F4A3BC82` removes `f4a3bc82`); no entry matching answers `NOT_FOUND`;
+- `POST /favourites/{name}/buffer` (no body): puts the list in the move buffer, after what it holds, in the order of the list: of each entry, the first of its copies in the last scan (`BufferService::add_items`, the buffer written once, the items named in the item language of the settings). The list is unchanged. The answer `FavouritesBufferResult` gives every list, the buffer (`BufferView`, labelled in the interface language) and the names of the entries (`FavouriteItem.name`) by outcome: `added`, `alreadyInBuffer`, `notFound` (an entry without copy, or whose first copy the buffer refuses for any reason: a source the move does not take, a hidden item, a save that cannot be read…; the refusal is not detailed) and `firstCopyOnly` (an entry whose identifier is held by several items, only the first copy taken; the entry also appears in one of the three other lists). Only a failure to write the buffer fails the request (`IO_ERROR`, 500).
+
+Errors (single format; messages in the interface language):
+
+| Status | Code | When | Message (en / fr) |
+|---|---|---|---|
+| 400 | `MISSING_PARAMETER` | `name`, `newName` or `itemId` missing from the body | `Missing parameter: name` / `Paramètre manquant : name` |
+| 400 | `MALFORMED_BODY`, 415 `UNSUPPORTED_MEDIA_TYPE`, 413 `PAYLOAD_TOO_LARGE` | a refused body | as for every route |
+| 400 | `BAD_REQUEST` | name empty once trimmed | `Empty list name` / `Nom de liste vide` |
+| 400 | `BAD_REQUEST` | name too long, with a forbidden character, or a leading or trailing dot | `Invalid list name: “a/b”` / `Nom de liste invalide : « a/b »` (the name as sent) |
+| 400 | `BAD_REQUEST` | name reserved by Windows | `Name reserved by Windows: “CON”` / `Nom réservé par Windows : « CON »` (the text of the archive folders) |
+| 400 | `BAD_REQUEST` | malformed `itemId` | `Invalid item identifier: 'abc' (<folder>/<name>#<number> expected)` / `Identifiant d'objet invalide : 'abc' (<dossier>/<nom>#<numéro> attendu)` |
+| 404 | `NOT_FOUND` | no list of this name (any route with `{name}`) | `List not found: Gone` / `Liste introuvable : Gone` (the name as asked) |
+| 404 | `NOT_FOUND` | the item to add is in none of the saves scanned | `Item not found in the save.` / `Objet introuvable dans la sauvegarde.` |
+| 404 | `NOT_FOUND` | the entry to remove is not in the list | `This item is not in the list.` / `Cet objet n'est pas dans la liste.` |
+| 409 | `FAVOURITE_LIST_EXISTS` | creation or rename to a name taken by another list, regardless of case | `A list named “Runes” already exists.` / `Une liste nommée « Runes » existe déjà.` (the name of the existing list) |
+| 409 | `COMPACT_ITEM_NOT_FAVOURITE` | the item to add is compact | `This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items).` / `Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts).` |
+| 409 | `HIDDEN_ITEM_NOT_FAVOURITE` | the item to add is a miscellaneous item while `showMiscItems` is false | `This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings).` / `Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages).` |
+| 500 | `IO_ERROR` | the folder of the lists cannot be listed / a list cannot be written | `The favourite lists could not be read.` / `Les listes de favoris n'ont pas pu être lues.`; `The favourite list could not be written.` / `La liste de favoris n'a pas pu être écrite.` |
+| 500 | `IO_ERROR` | the buffer cannot be written (put in the buffer) | `The buffer could not be written.` (the message of the buffer) |
+
+A 500 is logged once with its technical detail (`Favourite lists action failed: …`), which the message does not give. The golden files record 18 exchanges of the favourite lists, between `items-buffered-empty` and `item-move` (see `backend/testdata/golden/README.md`).

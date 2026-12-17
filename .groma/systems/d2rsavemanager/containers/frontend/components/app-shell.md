@@ -43,3 +43,4 @@ Mounts the application, shows the header with its tabs, the status and the butto
 | [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/SettingsDialog.vue](../../../../../../frontend/src/components/SettingsDialog.vue) | Opens the settings | Vue |
 | [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/store.ts](../../../../../../frontend/src/store.ts) | Refreshes the status | Vue reactivity |
 | [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/i18n.ts](../../../../../../frontend/src/i18n.ts) | Translates the interface | TypeScript |
+| [frontend/src/App.vue](../../../../../../frontend/src/App.vue) | [frontend/src/components/TransferView.vue](../../../../../../frontend/src/components/TransferView.vue) | Shows the Transfer tab | Vue |

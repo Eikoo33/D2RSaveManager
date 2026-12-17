@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/favourites/Runes/items",
+    "params": {},
+    "body": "{\"itemId\":\"/ModernSharedStashSoftCoreV2.d2i#109\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "COMPACT_ITEM_NOT_FAVOURITE",
+      "message": "This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items).",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

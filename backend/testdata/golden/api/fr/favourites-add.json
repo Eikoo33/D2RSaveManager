@@ -1,0 +1,97 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/favourites/Runes/items",
+    "params": {},
+    "body": "{\"itemId\":\"f4a3bc82\"}"
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "lists": [
+        {
+          "name": "Runes",
+          "entries": [
+            {
+              "id": "f4a3bc82",
+              "name": "Charme mineur rubescent",
+              "baseName": "Charme mineur",
+              "quality": "magic",
+              "code": "cm1",
+              "category": "char",
+              "graphic": 0,
+              "uniqueId": null,
+              "setItemId": null,
+              "invWidth": 1,
+              "invHeight": 1,
+              "lastSeen": {
+                "ownerType": "character",
+                "ownerId": "/Eikar",
+                "ownerName": "Eikar",
+                "folder": "",
+                "archived": false,
+                "location": "inventory",
+                "x": 2,
+                "y": 0
+              },
+              "copies": [
+                {
+                  "id": "f4a3bc82",
+                  "item": {
+                    "name": "Charme mineur rubescent",
+                    "baseName": "Charme mineur",
+                    "code": "cm1",
+                    "category": "char",
+                    "categoryLabel": "Charmes",
+                    "quality": "magic",
+                    "qualityLabel": "Magique",
+                    "tier": null,
+                    "runeword": false,
+                    "ethereal": false,
+                    "identified": true,
+                    "itemLevel": 80,
+                    "levelReq": 32,
+                    "strengthReq": null,
+                    "dexterityReq": null,
+                    "requiredClass": null,
+                    "defense": null,
+                    "durability": null,
+                    "maxDurability": null,
+                    "quantity": null,
+                    "sockets": 0,
+                    "properties": [
+                      "Résistance au Feu : +11%"
+                    ],
+                    "setBonuses": [],
+                    "socketed": [],
+                    "setKey": null,
+                    "setItemId": null,
+                    "uniqueId": null,
+                    "invWidth": 1,
+                    "invHeight": 1,
+                    "equipSlots": [],
+                    "graphic": 0
+                  },
+                  "ownerType": "character",
+                  "ownerId": "/Eikar",
+                  "ownerName": "Eikar",
+                  "ownerClass": "Démoniste",
+                  "folder": "",
+                  "archived": false,
+                  "location": "inventory",
+                  "locationLabel": "Inventaire",
+                  "x": 2,
+                  "y": 0,
+                  "contentHash": "e83120aeac99aa76",
+                  "compact": false,
+                  "duplicateId": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

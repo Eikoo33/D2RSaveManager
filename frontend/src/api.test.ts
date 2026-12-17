@@ -222,6 +222,37 @@ describe('routes', () => {
       { reference: '/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76' },
     ],
     ['clearBuffer', () => api.clearBuffer(), 'DELETE', '/api/buffer', undefined],
+    ['favourites', () => api.favourites(), 'GET', '/api/favourites', undefined],
+    ['createFavouriteList', () => api.createFavouriteList('Runes'), 'POST', '/api/favourites', { name: 'Runes' }],
+    [
+      'renameFavouriteList',
+      () => api.renameFavouriteList('Set & runes', 'Tal Rasha'),
+      'PATCH',
+      '/api/favourites/Set%20%26%20runes',
+      { newName: 'Tal Rasha' },
+    ],
+    ['deleteFavouriteList', () => api.deleteFavouriteList('a/b'), 'DELETE', '/api/favourites/a%2Fb', undefined],
+    [
+      'addFavourite',
+      () => api.addFavourite('Build #1', 'Eikar.d2s#1a2b3c4d'),
+      'POST',
+      '/api/favourites/Build%20%231/items',
+      { itemId: 'Eikar.d2s#1a2b3c4d' },
+    ],
+    [
+      'removeFavourite',
+      () => api.removeFavourite('Build #1', '1a2b3c4d'),
+      'DELETE',
+      '/api/favourites/Build%20%231/items/1a2b3c4d',
+      undefined,
+    ],
+    [
+      'favouritesToBuffer',
+      () => api.favouritesToBuffer('Build #1'),
+      'POST',
+      '/api/favourites/Build%20%231/buffer',
+      undefined,
+    ],
   ] as const)('%s', async (_name, call, method, url, body) => {
     const spy = stubFetch()
     await call()

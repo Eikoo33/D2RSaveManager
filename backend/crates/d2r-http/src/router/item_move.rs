@@ -4,7 +4,6 @@
 //! named by its JSON path (`MISSING_PARAMETER`); a failure of the server is logged with its
 //! technical detail, which its message does not give.
 
-use d2r_app::error_chain::ErrorChain;
 use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_request::{
     DestinationError, InvalidMoveRequest, parse_content_hash, parse_destination,
@@ -272,11 +271,7 @@ fn answer(
 /// The refusal of a move ended with `error`; a failure of the server is logged once, with its
 /// technical detail.
 fn move_refusal(error: &ItemMoveError, settings: &Settings) -> ApiError {
-    let refusal = ApiError::unlogged(error, settings.language);
-    if refusal.status.is_server_error() {
-        tracing::error!("Item move failed: {}", ErrorChain(error));
-    }
-    refusal
+    ApiError::logging_failure(error, settings.language, "Item move failed")
 }
 
 #[cfg(test)]

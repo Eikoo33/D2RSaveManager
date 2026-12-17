@@ -39,7 +39,6 @@ function picture(item: DescribedItem) {
 /** runes serties d'un mot runique, dans l'ordre des sockets */
 const runes = (item: DescribedItem) => (item.runeword ? item.socketed : [])
 
-
 function meta(item: DescribedItem): string {
   const parts = [item.qualityLabel, item.categoryLabel]
   if (item.tier) parts.push(tItem(`tier.${item.tier}`))

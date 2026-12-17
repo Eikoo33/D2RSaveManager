@@ -37,6 +37,8 @@ mod move_commands;
 pub(crate) use move_commands::{FakeMoves, MoveCommand};
 mod buffer_commands;
 pub(crate) use buffer_commands::{BufferCommand, FakeBuffer};
+mod favourites_commands;
+pub(crate) use favourites_commands::{FakeFavourites, FavouritesCommand};
 mod restore_commands;
 pub(crate) use restore_commands::{FakeRestore, RestoreCommand};
 
@@ -92,6 +94,8 @@ pub(crate) struct FakeApp {
     pub moves: FakeMoves,
     /// The move buffer.
     pub buffer: FakeBuffer,
+    /// The favourite lists.
+    pub favourites: FakeFavourites,
     /// The dated backups and the restore.
     pub restore: FakeRestore,
 }
@@ -160,6 +164,7 @@ impl FakeApp {
             ),
             moves: FakeMoves::default(),
             buffer: FakeBuffer::default(),
+            favourites: FakeFavourites::default(),
             restore: FakeRestore::new(empty_snapshot(PathBuf::from("C:/copies/20260101"))),
         }
     }

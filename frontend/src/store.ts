@@ -15,6 +15,11 @@ export const store = reactive({
   toasts: [] as Toast[],
   /** fiche à ouvrir dans l'onglet Characters (clic sur un nom de personnage ou de coffre, n'importe où) */
   navigate: null as { kind: 'character' | 'stash'; id: string; itemId?: string } | null,
+  /**
+   * demande d'ouverture de l'onglet Transfer, sous-onglet Favourites : un nouvel objet à chaque demande ; `itemId`
+   * (`ItemRecord.id`) montre les listes de cet objet
+   */
+  openFavourites: null as { itemId?: string } | null,
 })
 
 /**
@@ -23,6 +28,11 @@ export const store = reactive({
  */
 export function openOwner(ownerType: string, ownerId: string, itemId?: string) {
   store.navigate = { kind: ownerType === 'stash' ? 'stash' : 'character', id: ownerId, itemId }
+}
+
+/** Ouvre Transfer › Favourites, sur les listes de l'objet `itemId` (`ItemRecord.id`) s'il est donné. */
+export function openFavourites(itemId?: string) {
+  store.openFavourites = { itemId }
 }
 
 /** motif des mules (réglage), null si vide ou invalide ; mis en cache tant que le réglage ne change pas */

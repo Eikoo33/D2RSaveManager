@@ -1,6 +1,16 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest'
-import { api, type BufferedItem, type BufferView, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
+import {
+  api,
+  type BufferedItem,
+  type BufferView,
+  type DescribedItem,
+  type FavouriteItem,
+  type ItemPage,
+  type ItemRecord,
+  type Status,
+} from '../api'
+import { favourites } from '../favourites'
 import { LANGUAGES } from '../i18n'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
@@ -28,6 +38,8 @@ beforeEach(() => {
   moveBuffer.entries = []
   vi.spyOn(api, 'items').mockResolvedValue(EMPTY)
   vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
+  favourites.lists = []
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
 })
 
 describe('boutons à texte des filtres', () => {
@@ -488,6 +500,10 @@ describe('recherche', () => {
       await r[0].trigger('click')
       expect(r.map((x) => x.classes('sel'))).toEqual([true, false])
       expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
+      expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('Shako')
+      // l'encadré des listes de favoris vient après les lignes du propriétaire, de l'emplacement et de la taille
+      const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
+      expect(w.get('.where').element.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(w.findComponent({ name: 'SetPanel' }).props()).toMatchObject({ itemId: 'Shako' })
       expect(w.findComponent({ name: 'UniquePanel' }).props()).toMatchObject({ itemId: 'Shako' })
       expect(preview(w)).toEqual(['Owner: Lydia (Sorceress)', 'Location: Inventory'])
@@ -539,10 +555,14 @@ describe('recherche', () => {
       const w = await view()
       const banners = w.findAll('.group-row')
       expect(banners.map(names)).toEqual([
-        '▾Harlequin Crest | Shako · Unique',
-        '▾Spirit | Runeword',
-        '▾Monarch | Runeword',
+        'Harlequin Crest | Shako · Unique',
+        'Spirit | Runeword',
+        'Monarch | Runeword',
       ])
+      // le chevron est dessiné (pas un caractère « ▾ », que la police des noms réduisait à une virgule)
+      const chevrons = banners.map((b) => b.get('.item-name .chevron').element.tagName.toLowerCase())
+      expect(chevrons).toEqual(['svg', 'svg', 'svg'])
+      expect(banners[0].get('.chevron').attributes('aria-hidden')).toBe('true')
       expect(banners.map(owner)).toEqual(['×6 copies | A, B, C +2', '×2 copies | Lydia', '×2 copies | Lydia'])
       expect(banners[1].get('.item-name').classes()).toContain('q-runeword')
       expect(banners.map((b) => b.attributes('aria-expanded'))).toEqual(['false', 'false', 'false'])
@@ -896,6 +916,104 @@ describe('recherche', () => {
       await flushPromises()
       expect(mark(w, 'Shako')!.exists()).toBe(false)
       expect(mark(w, 'Cap')!.exists()).toBe(true)
+    })
+  })
+
+  describe('favoris, depuis chaque résultat', () => {
+    const result = (w: W, name: string) =>
+      w.findAll('.list .result').find((r) => text(r.get('.item-name').text()).startsWith(name))
+    const buttons = (w: W, name: string) => result(w, name)!.find('.favourite-buttons')
+    /** objet d'une liste, porté par ces résultats */
+    const entry = (id: string, ...copies: string[]) =>
+      ({ id, copies: copies.map((c) => ({ id: c })) }) as unknown as FavouriteItem
+    const LISTS = {
+      lists: [
+        { name: 'Build', entries: [entry('0000aaaa', 'Shako')] },
+        { name: 'Runes', entries: [] },
+      ],
+    }
+
+    beforeEach(() => {
+      vi.mocked(api.favourites).mockResolvedValue(LISTS)
+      store.openFavourites = null
+    })
+
+    it("montre ★ et + au bout de chaque résultat, après le tampon, pas sur le bandeau d'exemplaires", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')], [rec('s1', { name: 'Spirit' }), rec('s2')]]))
+      const w = await view()
+      expect(api.favourites).toHaveBeenCalledOnce()
+      const last = result(w, 'Shako')!.element.lastElementChild!
+      expect(last.classList.contains('favourite-buttons')).toBe(true)
+      expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
+      expect(buttons(w, 'Shako').find('.star').attributes('title')).toBe('In: Build')
+      expect(buttons(w, 'Cap').find('.star').attributes('title')).toBe('In no favourite list')
+      expect(w.find('.group-row .favourite-buttons').exists()).toBe(false)
+    })
+
+    it("marque d'une ★ dorée, après la marque du tampon, le nom d'un résultat d'une liste, et lui seul", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('Shako')] }))
+      const w = await view()
+      const mark = result(w, 'Shako')!.get('.item-name .favourite-mark')
+      expect(mark.attributes('title')).toBe('In: Build')
+      expect(mark.element.previousElementSibling!.classList.contains('buffer-mark')).toBe(true)
+      expect(result(w, 'Cap')!.find('.favourite-mark').exists()).toBe(false)
+    })
+
+    it('marque le bandeau des exemplaires regroupés du nombre de ceux qui sont dans une liste', async () => {
+      const spirit = (id: string) => rec(id, { name: 'Spirit' })
+      items.mockResolvedValue(page([[spirit('s1'), spirit('s2')], [spirit('t1'), spirit('t2')]]))
+      vi.mocked(api.favourites).mockResolvedValue({
+        lists: [
+          { name: 'Runes', entries: [entry('0000bbbb', 's2')] },
+          { name: 'Trade', entries: [entry('0000cccc', 's2')] },
+        ],
+      })
+      const w = await view()
+      const banners = w.findAll('.group-row')
+      const mark = banners[0].get('.item-name .favourite-mark')
+      expect(text(mark.text())).toBe('★×1')
+      expect(mark.attributes('title')).toBe('In: Runes, Trade')
+      expect(banners[1].find('.favourite-mark').exists()).toBe(false)
+    })
+
+    it('les désactive sur un objet compact', async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Ist Rune', {}, { compact: true })]]))
+      const w = await view()
+      expect(buttons(w, 'Ist Rune').find('.star').attributes('disabled')).toBeDefined()
+      expect(buttons(w, 'Cap').find('.star').attributes('disabled')).toBeUndefined()
+    })
+
+    it("★ ouvre Transfert › Favoris sur les listes de l'objet, sans le sélectionner", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako')]]))
+      const w = await view()
+      await buttons(w, 'Shako').find('.star').trigger('click')
+      expect(store.openFavourites).toEqual({ itemId: 'Shako' })
+      expect(w.find('.row.sel').exists()).toBe(false)
+    })
+
+    it("+ ajoute l'objet à la liste cochée", async () => {
+      items.mockResolvedValue(page([[rec('Cap')]]))
+      const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
+      const w = await view()
+      await buttons(w, 'Cap').find('.add').trigger('click')
+      await buttons(w, 'Cap').findAll('.menu input[type="checkbox"]')[1].setValue(true)
+      await flushPromises()
+      expect(add).toHaveBeenCalledWith('Runes', 'Cap')
+    })
+
+    it("+ crée une liste et y ajoute l'objet", async () => {
+      items.mockResolvedValue(page([[rec('Cap')]]))
+      const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
+      const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
+      const w = await view()
+      await buttons(w, 'Cap').find('.add').trigger('click')
+      await buttons(w, 'Cap').find('.menu .new').trigger('click')
+      await buttons(w, 'Cap').find('.create-form input').setValue('Neuve')
+      await buttons(w, 'Cap').find('.create-form').trigger('submit')
+      await flushPromises()
+      expect(create).toHaveBeenCalledWith('Neuve')
+      expect(add).toHaveBeenCalledWith('Neuve', 'Cap')
     })
   })
 })

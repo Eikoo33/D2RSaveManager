@@ -60,6 +60,11 @@ describe("icône du type d'objet", () => {
     ])
   })
 
+  it("montre l'image propre d'un unique sans l'objet décrit, d'après ses indices (instantané d'un favori)", () => {
+    const w = mount(ItemTypeIcon, { props: { code: 'hax', category: 'weap', quality: 'unique', hints: { uniqueId: 0 } } })
+    expect(w.get('img').attributes('src')).toMatch(/\/uniques\/thegnasher\.png$/)
+  })
+
   it("montre le parchemin des objets divers, en qualité normale, sans libellé, sans rien savoir de l'objet", () => {
     const w = mount(ItemTypeIcon)
     const box = w.get('.type-icon')

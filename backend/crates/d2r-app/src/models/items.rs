@@ -2,10 +2,10 @@
 
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::scan_labels::Location;
-use serde::{Serialize, Serializer};
+use serde::{Deserialize, Serialize, Serializer};
 
 /// Kind of the owner of an item.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum OwnerKind {
     /// A character (`.d2s` file).

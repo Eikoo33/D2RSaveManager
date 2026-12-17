@@ -1,6 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type Status } from './api'
-import { changed, isMule, muleRegex, openOwner, qualityClass, refreshStatus, store, toast, toastError } from './store'
+import {
+  changed,
+  isMule,
+  muleRegex,
+  openFavourites,
+  openOwner,
+  qualityClass,
+  refreshStatus,
+  store,
+  toast,
+  toastError,
+} from './store'
 
 function status(muleRegex: string): Status {
   return { muleRegex, language: 'fr' } as Status
@@ -12,6 +23,7 @@ beforeEach(() => {
   store.revision = 0
   store.toasts.splice(0)
   store.navigate = null
+  store.openFavourites = null
 })
 
 describe('mules', () => {
@@ -47,6 +59,17 @@ describe('navigation et apparence', () => {
     expect(store.navigate).toEqual({ kind: 'stash', id: 's1', itemId: 'i9' })
     openOwner('character', 'Azula')
     expect(store.navigate).toEqual({ kind: 'character', id: 'Azula', itemId: undefined })
+  })
+
+  it("demande l'ouverture de Transfert › Favoris, sur les listes d'un objet ou sans objet, à chaque appel", () => {
+    openFavourites('1a2b3c4d')
+    const first = store.openFavourites
+    expect(first).toEqual({ itemId: '1a2b3c4d' })
+    openFavourites('1a2b3c4d')
+    expect(store.openFavourites).toEqual({ itemId: '1a2b3c4d' })
+    expect(store.openFavourites).not.toBe(first)
+    openFavourites()
+    expect(store.openFavourites).toEqual({ itemId: undefined })
   })
 
   it('donne la couleur de la qualité, celle des mots runiques en priorité', () => {

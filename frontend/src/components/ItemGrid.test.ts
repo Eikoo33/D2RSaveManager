@@ -1,6 +1,7 @@
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { BufferedItem, DescribedItem, ItemRecord, OccupiedCells, Status } from '../api'
+import type { BufferedItem, DescribedItem, FavouriteList, ItemRecord, OccupiedCells, Status } from '../api'
+import { favourites } from '../favourites'
 import { endItemDrag } from '../itemDrag'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
@@ -193,6 +194,35 @@ describe('objets du tampon, sur la grille', () => {
     const marked = w.findAll('button.tile').filter((t) => t.find('.buffer-mark').exists())
     expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet a'])
     expect(marked[0].get('.buffer-mark').attributes('title')).toBe('In the buffer')
+  })
+})
+
+describe('objets des listes de favoris, sur la grille', () => {
+  afterEach(() => {
+    favourites.lists = []
+    moveBuffer.entries = []
+  })
+  const runes = { name: 'Runes', entries: [{ id: 'ga', copies: [{ id: 'a' }] }] } as FavouriteList
+
+  it("marque d'une ★ dorée, au coin bas droit, la tuile d'un objet d'une liste, et elle seule", async () => {
+    const w = mount(ItemGrid, { props: { items: [AXE, RUNEWORD], cols: 10, rows: 4 } })
+    expect(w.findAll('.tile .favourite-mark')).toHaveLength(0)
+
+    favourites.lists = [runes]
+    await w.vm.$nextTick()
+
+    const marked = w.findAll('button.tile').filter((t) => t.find('.favourite-mark').exists())
+    expect(marked.map((t) => t.attributes('title'))).toEqual(['Objet a'])
+    expect(marked[0].get('.favourite-mark').attributes('title')).toBe('In: Runes')
+    expect(marked[0].get('.favourite-mark').classes()).toContain('corner-bottom')
+  })
+
+  it("en lecture seule (copie de sauvegarde), ne marque ni les favoris ni le tampon", () => {
+    favourites.lists = [runes]
+    moveBuffer.entries = [{ reference: 'ref-a', name: 'Objet a', itemId: 'a' } as BufferedItem]
+    const w = mount(ItemGrid, { props: { items: [AXE], cols: 10, rows: 4, readOnly: true } })
+    expect(w.find('.tile .favourite-mark').exists()).toBe(false)
+    expect(w.find('.tile .buffer-mark').exists()).toBe(false)
   })
 })
 

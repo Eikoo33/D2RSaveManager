@@ -178,6 +178,38 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/buffer",
             without_body(buffer::clear_buffer),
         ),
+        read("/api/favourites", favourites::favourites),
+        route(
+            Method::POST,
+            "/api/favourites",
+            with_body(favourites::create_list),
+        )
+        .answering(StatusCode::CREATED),
+        route(
+            Method::PATCH,
+            "/api/favourites/{name}",
+            with_body(favourites::rename_list),
+        ),
+        route(
+            Method::DELETE,
+            "/api/favourites/{name}",
+            without_body(favourites::delete_list),
+        ),
+        route(
+            Method::POST,
+            "/api/favourites/{name}/items",
+            with_body(favourites::add_item),
+        ),
+        route(
+            Method::DELETE,
+            "/api/favourites/{name}/items/{id}",
+            without_body(favourites::remove_item),
+        ),
+        route(
+            Method::POST,
+            "/api/favourites/{name}/buffer",
+            without_body(favourites::put_in_buffer),
+        ),
     ]
 }
 
@@ -658,6 +690,7 @@ mod backup_writes;
 mod body;
 mod buffer;
 mod export;
+mod favourites;
 mod item_move;
 mod restore;
 mod settings_update;

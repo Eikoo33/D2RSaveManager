@@ -76,6 +76,12 @@ pub enum ErrorCode {
     CompactItemNotBufferable,
     /// The move failed before any save was written.
     MoveFailed,
+    /// A favourite list already has this name, regardless of case.
+    FavouriteListExists,
+    /// The item is compact (without game identifier), and cannot be a favourite.
+    CompactItemNotFavourite,
+    /// The item is hidden by the settings, and cannot be a favourite.
+    HiddenItemNotFavourite,
 }
 
 /// A refusal reported to the user: its code and its message in the interface language.
@@ -361,6 +367,7 @@ fn owned(language: Language, key: &str) -> String {
 }
 
 mod buffer;
+mod favourites;
 mod item_move;
 mod restore;
 

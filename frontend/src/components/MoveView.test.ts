@@ -7,6 +7,7 @@ import {
   type BufferView,
   type CharacterInfo,
   type DescribedItem,
+  type FavouritesView,
   type ItemRecord,
   type MovePreview,
   type Status,
@@ -77,6 +78,7 @@ let moveItem: ReturnType<typeof vi.spyOn>
 let bufferRead: ReturnType<typeof vi.spyOn>
 let bufferAdd: ReturnType<typeof vi.spyOn>
 let bufferRemove: ReturnType<typeof vi.spyOn>
+let favouritesRead: ReturnType<typeof vi.spyOn>
 
 /** objet du tampon : la charme d'Azula, dans son inventaire */
 const CHARM: BufferedItem = {
@@ -128,6 +130,7 @@ beforeEach(() => {
   moveBuffer.loadError = null
   clearPicks()
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
   characters = vi.spyOn(api, 'characters').mockResolvedValue(CHARACTERS)
   stashes = vi.spyOn(api, 'stashes').mockResolvedValue(STASHES)
   characterSheet = vi
@@ -151,6 +154,8 @@ beforeEach(() => {
   bufferRead = vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
   bufferAdd = vi.spyOn(api, 'addToBuffer').mockResolvedValue(bufferView())
   bufferRemove = vi.spyOn(api, 'removeFromBuffer').mockResolvedValue(bufferView())
+  favouritesRead = vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
+  localStorage.removeItem('favouritesPanel')
 })
 
 /** onglet Transfert : Azula à gauche, le coffre partagé à droite */
@@ -189,6 +194,12 @@ describe('onglet Transfert : propriétaires', () => {
         ['Shared stash…', 'Shared stash'],
       ])
     expect(w.find('.load-error').exists()).toBe(false)
+  })
+
+  it('occupe toute la largeur, sans centrage sur la largeur des pages', () => {
+    const classes = mount(MoveView).classes()
+    expect(classes).toContain('move-view')
+    expect(classes).not.toContain('centred-page')
   })
 
   it("explique en haut de l'onglet comment déplacer et choisir un objet", async () => {
@@ -236,6 +247,7 @@ describe('onglet Transfert : sélection', () => {
     expect(w.get('.move-selection').findAll('button').map((b) => b.text())).toEqual([
       'Unselect all',
       'Move to…',
+      'Add to a list…',
     ])
   })
 })
@@ -639,7 +651,8 @@ describe('onglet Transfert : fiche des objets survolés', () => {
   it("invite à survoler un objet tant qu'aucun ne l'a été, dans une seule colonne à droite de l'onglet", async () => {
     const w = await open()
     expect(w.findAll('.move-view > *').map((e) => e.classes()[0])).toEqual(['main', 'item-card'])
-    expect(w.findAll('.main > .buffer-panel, .main > .panels')).toHaveLength(2)
+    expect(w.findAll('.main > .buffer-panel, .main > .favourites-panel, .main > .panels')).toHaveLength(3)
+    expect(w.get('.main > .buffer-panel').element.nextElementSibling).toBe(w.get('.main > .favourites-panel').element)
     expect(itemCard(w).classes()).toContain('panel')
     expect(itemCard(w).get('.hover-hint').text()).toBe('Hover an item to see its card')
     store.status = { language: 'fr' } as Status
@@ -656,10 +669,12 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     const w = await open()
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Ruby Small Charm')
+    expect(w.getComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe(CHARM.itemId)
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseleave')
     expect(cardName(w).text()).toBe('Ruby Small Charm')
     await tile(w, 'Shako').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Shako')
+    expect(w.getComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe(SHAKO.id)
     await bufferEntry(w, 'Ruby Small Charm').trigger('mouseenter')
     expect(cardName(w).text()).toBe('Ruby Small Charm')
     expect(w.findAll('.tooltip')).toHaveLength(1)
@@ -760,6 +775,45 @@ describe('onglet Transfert : fiche des objets survolés', () => {
       hiddenItems: [],
       inventoryCarryConflicts: [],
     })
+    store.revision++
+    await flushPromises()
+    expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
+  })
+
+  it("montre la fiche du premier exemplaire d'un favori survolé, l'efface quand il n'en a plus", async () => {
+    const favourite = (copies: ItemRecord[]): FavouritesView => ({
+      lists: [
+        {
+          name: 'Build',
+          entries: [
+            {
+              id: '0000beef',
+              name: 'Harlequin Crest',
+              baseName: 'Shako',
+              quality: 'unique',
+              code: 'uap',
+              category: 'helm',
+              graphic: null,
+              uniqueId: 254,
+              setItemId: null,
+              invWidth: 2,
+              invHeight: 2,
+              copies,
+              lastSeen: null,
+            },
+          ],
+        },
+      ],
+    })
+    favouritesRead.mockResolvedValue(favourite([rec(8, 'Harlequin Crest', 'stash'), rec(9, 'Other copy', 'stash')]))
+    localStorage.setItem('favouritesPanel', 'open')
+    const w = await open()
+    await w.get('.favourites-panel .entry').trigger('mouseenter')
+    expect(cardName(w).text()).toBe('Harlequin Crest')
+    const lists = itemCard(w).get('.item-favourite-lists')
+    expect(lists.findAll('li').map((li) => li.text())).toEqual(['Build'])
+    expect(itemCard(w).get('.tooltip').element.nextElementSibling).toBe(lists.element)
+    favouritesRead.mockResolvedValue(favourite([]))
     store.revision++
     await flushPromises()
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)

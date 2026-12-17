@@ -4,7 +4,7 @@
 
 JSON DTOs returned by the API, serialised by `serde` in camelCase, fields in the order shown, `null` written explicitly. Where they live in the Rust code:
 - `DescribedItem`: `backend/crates/d2r-core/src/describe/described_item.rs`;
-- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo`), `quests.rs` (`QuestAct`, `QuestLine`, `WaypointLine`; `QuestStatus` is `d2r_core::quest_status::QuestStatus`), `skills.rs` (`SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, made from the skill levels of `d2r_core::statistics::skills` of both weapon sets, their sources as `SourceLine`s), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`), `restore.rs` (`BackupCopy`, `RestoreResult`) and `export.rs` (`ExportSheet`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
+- the DTOs of the saves, the search, the sets and uniques, the folders and the moves (`CharacterInfo`, `ItemRecord`, `ItemPage`…): `backend/crates/d2r-app/src/models.rs`, which declares one module per domain in `models/`: `saves.rs` (`CharacterInfo`, `StashInfo`, `CharacterDetail`, `StashDetail`, `CharacterExperience`, `OccupiedCells`, `FolderInfo`), `quests.rs` (`QuestAct`, `QuestLine`, `WaypointLine`; `QuestStatus` is `d2r_core::quest_status::QuestStatus`), `skills.rs` (`SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, made from the skill levels of `d2r_core::statistics::skills` of both weapon sets, their sources as `SourceLine`s), `statistics.rs` (`CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage`), `items.rs` (`ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash`), `sets_and_uniques.rs` (`SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner`), `archive.rs` (`MoveResult`), `restore.rs` (`BackupCopy`, `RestoreResult`), `export.rs` (`ExportSheet`) and `favourites.rs` (`FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites`; the stored entry, `StoredFavourite`, is in `backend/crates/d2r-app/src/favourites/favourite_list.rs`); A `location` (`ItemRecord`, `OccupiedCells`, `SetOwner`) is the enum `d2r_core::scan_labels::Location`, serialized by its key (`equipped`, `inventory`, `stash-tab-3`…).
 - the DTOs of the state routes and of the histories (`Status`, `Settings` (`SettingsView`), `BackupOverview`, `RunPage`, `ScanRun`, `BackupRun` (`BackupRunRow`)): `backend/crates/d2r-http/src/views.rs`, built from the records of the use cases; `GitRepo`: `backend/crates/d2r-app/src/backup/git_sync.rs`;
 - the error body: `backend/crates/d2r-http/src/api_error.rs`.
 
@@ -363,6 +363,36 @@ BufferedItem    { reference,                      // key of the reference (<fold
                   contentHash }                   // to give to POST /api/items/move
 RemovedBufferItem { name, reason, message }       // reason: missing | modified; message in the interface language, without the name
 UnverifiedBufferItem { reference, name, file }    // file: <folder>/<file> that cannot be read; the reference is kept
+FavouritesView  { lists: FavouriteList[] }        // favourite lists (Backlog task TASK-26), sorted by name regardless of case
+FavouriteList   { name, entries: FavouriteItem[] }  // name as typed (trimmed); entries in the order they were added
+                                                  // (FavouriteListView in the Rust code)
+FavouriteItem   { id, name, baseName, quality, code, category, graphic, uniqueId, setItemId, invWidth, invHeight,
+                                                  // the stored entry (StoredFavourite), its fields at the level of the entry:
+                                                  // id = game identifier of the item, 8 lower-case hexadecimal digits (the key
+                                                  // of the entry, never an ItemRecord.id with an owner); the other fields are a
+                                                  // snapshot of the DescribedItem, taken when it was added and again from its
+                                                  // first copy by each scan that finds it, in the item language of that moment
+                                                  // (name, baseName, quality and category keys, base code, image variant,
+                                                  // unique / set item id, inventory size), so that an item no longer in the
+                                                  // saves is still shown by its name and its image
+                  lastSeen: FavouriteLastSeen | null,  // where its first copy lay the last time a scan found it (kept while
+                                                  // not found); null when no scan found it since the field exists
+                  copies: ItemRecord[] }          // the listed items of the last scan that hold its game identifier, in the order
+                                                  // of the scan: [] = not found (hidden items are not listed), several = duplicated
+                                                  // identifier
+FavouriteLastSeen { ownerType, ownerId, ownerName, folder, archived, location, x, y }
+                                                  // (LastSeen in the Rust code) the fields of ItemRecord of the same names and
+                                                  // types, without the labels of the interface language (no locationLabel,
+                                                  // ownerClass): the front end labels location / x / y itself; ownerName is the
+                                                  // name of a character, or the label of a shared stash in the interface
+                                                  // language of the scan that saw it last
+FavouritesBufferResult { favourites: FavouritesView,  // every list, unchanged by POST /api/favourites/{name}/buffer
+                  buffer: BufferView,             // the buffer once the items were added (labels in the interface language)
+                  added: string[],                // names of the entries (FavouriteItem.name) whose item was added
+                  alreadyInBuffer: string[],      // whose item the buffer already held
+                  notFound: string[],             // without copy, or whose first copy the buffer refused
+                  firstCopyOnly: string[] }       // whose identifier is held by several items: only the first copy was taken
+                                                  // (also counted in one of the three lists above); each list in the order of the list
 Error           { code, message, timestamp }         // message in the interface language; timestamp: when it was answered, RFC 3339 UTC with milliseconds
                   // code: an application code, or ROUTE_NOT_FOUND (404) / METHOD_NOT_ALLOWED (405, Allow header) /
                   // MALFORMED_BODY (400) / UNSUPPORTED_MEDIA_TYPE (415, Accept header) / MISSING_PARAMETER (400) /

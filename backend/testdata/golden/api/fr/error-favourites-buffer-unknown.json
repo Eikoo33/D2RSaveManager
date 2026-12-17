@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/favourites/Gone/buffer",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Liste introuvable : Gone",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/favourites",
+    "params": {},
+    "body": "{\"name\":\"CON\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Nom réservé par Windows : « CON »",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

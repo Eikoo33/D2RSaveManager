@@ -7,7 +7,7 @@ import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
 import BackupView from './components/BackupView.vue'
 import ScansView from './components/ScansView.vue'
-import MoveView from './components/MoveView.vue'
+import TransferView from './components/TransferView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import DialogHost from './components/DialogHost.vue'
@@ -47,6 +47,14 @@ watch(
   () => store.navigate,
   (nav) => {
     if (nav) setTab('characters')
+  },
+)
+
+// demande d'ouverture des favoris (`openFavourites`), n'importe où : l'onglet Transfer s'ouvre, sur Favourites
+watch(
+  () => store.openFavourites,
+  (request) => {
+    if (request) setTab('transfer')
   },
 )
 
@@ -136,7 +144,7 @@ onUnmounted(() => clearTimeout(poll))
       <KeepAlive>
         <CharactersView v-if="tab === 'characters'" />
         <ItemsView v-else-if="tab === 'items'" />
-        <MoveView v-else-if="tab === 'transfer'" />
+        <TransferView v-else-if="tab === 'transfer'" />
         <BackupView v-else-if="tab === 'backup'" />
         <ScansView v-else />
       </KeepAlive>

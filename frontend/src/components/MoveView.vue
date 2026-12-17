@@ -5,17 +5,21 @@ import {
   type ApiError,
   type BufferedItem,
   type CharacterInfo,
+  type DescribedItem,
   type ItemRecord,
   type MoveDestination,
   type StashInfo,
 } from '../api'
 import { alertDialog } from '../dialogs'
+import { favourites } from '../favourites'
 import { t } from '../i18n'
 import { isOwnSpot, itemDrag } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
 import { unpick } from '../selection'
 import { changed, store, toast } from '../store'
 import BufferPanel from './BufferPanel.vue'
+import FavouritesPanel from './FavouritesPanel.vue'
+import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import OwnerPanel from './OwnerPanel.vue'
@@ -25,7 +29,8 @@ import OwnerPanel from './OwnerPanel.vue'
  * l'autre ou dans le même, est d'abord vérifié par l'aperçu ; il n'est déplacé que si l'aperçu l'accepte sans
  * avertissement, sinon la raison est affichée. Le jeu lancé ouvre une alerte, sans moyen de forcer. Le panneau du
  * tampon reçoit les objets glissés dessus ; un objet du tampon déposé sur une case y est déplacé de même, puis retiré
- * du tampon. Une colonne à droite de l'onglet montre la fiche du dernier objet survolé, du tampon ou d'une grille.
+ * du tampon. Le panneau des favoris, sous le tampon, met une liste dans le tampon. Une colonne à droite de l'onglet
+ * montre la fiche du dernier objet survolé : du tampon, d'une grille, ou le premier exemplaire d'un favori.
  */
 const characters = ref<CharacterInfo[]>([])
 const stashes = ref<StashInfo[]>([])
@@ -57,18 +62,24 @@ const refusal = ref<string | null>(null)
 
 /** objets lus de chaque panneau, gauche puis droite */
 const ownerItems = ref<ItemRecord[][]>([[], []])
-/** objet survolé : l'id d'un objet d'un panneau, ou la référence d'un objet du tampon */
-type HoverKey = { id: string } | { reference: string }
+/**
+ * objet survolé : l'id d'un objet d'un panneau, la référence d'un objet du tampon, ou l'identifiant du jeu d'un favori
+ */
+type HoverKey = { id: string } | { reference: string } | { favourite: string }
 /** dernier objet survolé, dont la fiche est montrée */
 const hoveredKey = ref<HoverKey | null>(null)
-const hovered = computed(() => {
+const hovered = computed<{ id: string; item: DescribedItem } | undefined>(() => {
   const k = hoveredKey.value
   if (!k) return undefined
-  if ('id' in k) return ownerItems.value.flat().find((r) => r.id === k.id)?.item
-  return moveBuffer.entries.find((e) => e.reference === k.reference)?.item
+  if ('id' in k) return ownerItems.value.flat().find((r) => r.id === k.id)
+  if ('reference' in k) {
+    const e = moveBuffer.entries.find((e) => e.reference === k.reference)
+    return e && { id: e.itemId, item: e.item }
+  }
+  return favourites.lists.flatMap((l) => l.entries).find((e) => e.id === k.favourite)?.copies[0]
 })
-// l'objet survolé quitte son propriétaire (relecture, autre propriétaire) ou le tampon : sa fiche aussi, même s'il
-// y revient
+// l'objet survolé quitte son propriétaire (relecture, autre propriétaire) ou le tampon, ou le favori n'a plus
+// d'exemplaire : sa fiche aussi, même s'il y revient
 watch(hovered, (item) => {
   if (!item) hoveredKey.value = null
 })
@@ -161,6 +172,7 @@ async function putDragged() {
         @drop="putDragged"
         @hover="hover({ reference: $event.reference })"
       />
+      <FavouritesPanel @hover="hover({ favourite: $event.id })" />
       <div class="panels">
         <OwnerPanel
           v-for="(side, i) in ['left', 'right']"
@@ -175,17 +187,16 @@ async function putDragged() {
       </div>
     </div>
     <aside class="item-card panel">
-      <div class="sticky">
-        <ItemTooltip v-if="hovered" :item="hovered" />
-        <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
-      </div>
+      <ItemTooltip v-if="hovered" :item="hovered.item" />
+      <ItemFavouriteLists v-if="hovered" :item-id="hovered.id" />
+      <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
     </aside>
   </div>
 </template>
 
 <style scoped>
 /* l'onglet défile en entier (c'est le conteneur de défilement) : à gauche tout son contenu, à droite la colonne de
-   la fiche, de toute la hauteur (la rangée unique s'étire au moins à la hauteur de l'onglet) */
+   la fiche */
 .move-view {
   height: 100%;
   overflow: auto;
@@ -208,8 +219,9 @@ p {
   padding-left: 18px;
   color: #ffcc66;
 }
-/* la fiche reste en vue pendant que l'onglet défile, sans sortir de sa colonne */
-.item-card .sticky {
+/* la colonne de la fiche s'arrête sous son contenu et reste en vue, en haut, pendant que l'onglet défile */
+.item-card {
+  align-self: start;
   position: sticky;
   top: 0;
 }

@@ -5,7 +5,7 @@ Local save manager for **Diablo II: Resurrected**, on Windows.
 It reads your characters and your shared stashes, and lets you:
 - find any item in a few keystrokes, described as in the game, with its real image;
 - see each character's sheet: its layout as in the game, its statistics and those of its mercenary, its skill trees and its quests;
-- move items between your characters and shared stashes;
+- move items between your characters and shared stashes, and keep your favourite items in named lists;
 - put away the characters you no longer play, with no risk to your saves;
 - back up your saves automatically, with an optional push to a git repository;
 - restore a character from a dated backup, the current one being set aside, never deleted;
@@ -43,16 +43,19 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/move-to.png"><img src="doc/functional/images/user-guide/move-to.png" alt="The Move to window"></a><br><sub>The Move to window</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/transfer.png"><img src="doc/functional/images/user-guide/transfer.png" alt="The Transfer tab"></a><br><sub>The Transfer tab</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/archive.png"><img src="doc/functional/images/user-guide/archive.png" alt="An archive folder"></a><br><sub>An archive folder</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/favourites.png"><img src="doc/functional/images/user-guide/favourites.png" alt="The favourite lists"></a><br><sub>The favourite lists</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/archive.png"><img src="doc/functional/images/user-guide/archive.png" alt="An archive folder"></a><br><sub>An archive folder</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/backups.png"><img src="doc/functional/images/user-guide/backups.png" alt="The Backups tab"></a><br><sub>The Backups tab</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/scans.png"><img src="doc/functional/images/user-guide/scans.png" alt="The Scans tab"></a><br><sub>The Scans tab</sub></td>
-    <td align="center" width="33%"><a href="doc/functional/images/user-guide/settings.png"><img src="doc/functional/images/user-guide/settings.png" alt="The Settings window"></a><br><sub>The Settings window</sub></td>
   </tr>
   <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/settings.png"><img src="doc/functional/images/user-guide/settings.png" alt="The Settings window"></a><br><sub>The Settings window</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-backup.png"><img src="doc/functional/images/user-guide/restore-backup.png" alt="The characters of a backup"></a><br><sub>The characters of a backup</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-character.png"><img src="doc/functional/images/user-guide/restore-character.png" alt="A character restored from a backup"></a><br><sub>A character restored from a backup</sub></td>
+  </tr>
+  <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/new-version.png"><img src="doc/functional/images/user-guide/new-version.png" alt="The new version banner"></a><br><sub>The new version banner</sub></td>
   </tr>
 </table>

@@ -6,7 +6,7 @@ groma:
   id: backend-saves-and-items
 ---
 
-Scanning the saves into a snapshot, answering reads and searches, moving items and keeping the move buffer, archiving characters and exporting the inventory.
+Scanning the saves into a snapshot, answering reads and searches, moving items and keeping the move buffer, keeping the favourite lists, archiving characters and exporting the inventory.
 
 ## Members
 
@@ -16,3 +16,4 @@ Scanning the saves into a snapshot, answering reads and searches, moving items a
 - [Move buffer](../systems/d2rsavemanager/containers/backend/components/move-buffer.md "move-buffer")
 - [Archiving](../systems/d2rsavemanager/containers/backend/components/archiving.md "archiving")
 - [Inventory export](../systems/d2rsavemanager/containers/backend/components/inventory-export.md "inventory-export")
+- [Favourite lists](../systems/d2rsavemanager/containers/backend/components/favourites.md "favourites")

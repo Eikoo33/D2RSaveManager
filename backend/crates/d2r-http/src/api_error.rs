@@ -1,7 +1,10 @@
 //! The refusals of the application and of the HTTP layer: a `{ code, message, timestamp }` body
 //! and the HTTP status of its code.
 
+use std::error::Error;
+
 use axum::http::StatusCode;
+use d2r_app::error_chain::ErrorChain;
 use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::language::Language;
@@ -85,6 +88,26 @@ impl ApiError {
         }
     }
 
+    /// The answer to `error`, its message in `language`; a failure of the server is logged
+    /// once, `context` followed by the technical detail of `error`, which its message does not
+    /// give.
+    pub(crate) fn logging_failure(
+        error: &(impl ToErrorReport + Error),
+        language: Language,
+        context: &str,
+    ) -> Self {
+        Self::unlogged(error, language).log_failure(context, error)
+    }
+
+    /// The answer, `context` and the technical detail of `error` logged if it is a failure of
+    /// the server; not generic, so that a single function holds both paths.
+    fn log_failure(self, context: &str, error: &dyn Error) -> Self {
+        if self.status.is_server_error() {
+            tracing::error!("{context}: {}", ErrorChain(error));
+        }
+        self
+    }
+
     /// The body of the error answered at `now`.
     pub(crate) fn body(self, now: Timestamp) -> ErrorBody {
         ErrorBody {
@@ -122,7 +145,10 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::ItemChanged
         | ErrorCode::AlreadyInBuffer
         | ErrorCode::HiddenItemNotBufferable
-        | ErrorCode::CompactItemNotBufferable => StatusCode::CONFLICT,
+        | ErrorCode::CompactItemNotBufferable
+        | ErrorCode::FavouriteListExists
+        | ErrorCode::CompactItemNotFavourite
+        | ErrorCode::HiddenItemNotFavourite => StatusCode::CONFLICT,
     }
 }
 
@@ -133,6 +159,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_app::archive::ArchiveError;
+    use d2r_app::error_chain::ErrorChain;
     use d2r_app::error_messages::ErrorCode;
     use d2r_app::save_store::SaveStoreError;
     use d2r_app::testing::log_capture::captured;
@@ -144,7 +171,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 26] = [
+    const STATUSES: [(ErrorCode, u16); 29] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -171,6 +198,9 @@ mod tests {
         (ErrorCode::HiddenItemNotBufferable, 409),
         (ErrorCode::CompactItemNotBufferable, 409),
         (ErrorCode::MoveFailed, 500),
+        (ErrorCode::FavouriteListExists, 409),
+        (ErrorCode::CompactItemNotFavourite, 409),
+        (ErrorCode::HiddenItemNotFavourite, 409),
     ];
 
     #[test]
@@ -263,6 +293,39 @@ mod tests {
                 format!("Input/output error: {}", answer.message)
             )]
         );
+    }
+
+    #[test]
+    fn a_failure_of_the_server_is_logged_once_after_its_context_with_its_cause() {
+        let error = ArchiveError::CannotCreateFolder(SaveStoreError::Unlistable {
+            folder: PathBuf::from(r"C:\saves\New"),
+            reason: "denied".to_owned(),
+        });
+        let (answer, logged) =
+            captured(|| ApiError::logging_failure(&error, Language::En, "Archive failed"));
+
+        assert_eq!(answer, ApiError::unlogged(&error, Language::En));
+        assert_eq!(answer.status.as_u16(), 500);
+        assert_eq!(
+            logged,
+            [(
+                Level::ERROR,
+                format!("Archive failed: {}", ErrorChain(&error))
+            )]
+        );
+    }
+
+    #[test]
+    fn a_refusal_of_the_client_is_answered_without_being_logged() {
+        let (answer, logged) = captured(|| {
+            ApiError::logging_failure(&ArchiveError::GameRunning, Language::En, "Archive failed")
+        });
+
+        assert_eq!(
+            answer,
+            ApiError::unlogged(&ArchiveError::GameRunning, Language::En)
+        );
+        assert!(logged.is_empty(), "{logged:?}");
     }
 
     #[test]

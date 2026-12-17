@@ -10,6 +10,7 @@ use d2r_infra::csv_zip_writer::CsvZipWriter;
 use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::git_process::ProcessGit;
+use d2r_infra::json_favourites_store::JsonFavouritesStore;
 use d2r_infra::json_history_store::JsonHistoryStore;
 use d2r_infra::json_move_buffer_store::JsonMoveBufferStore;
 use d2r_infra::json_settings_store::JsonSettingsStore;
@@ -35,6 +36,7 @@ impl Ports for ServerPorts {
     type Csv = CsvZipWriter;
     type Xlsx = XlsxWriter<SystemClock>;
     type MoveBuffer = JsonMoveBufferStore;
+    type Favourites = JsonFavouritesStore;
 }
 
 /// The services of the application, over the adapters of the server.
@@ -58,6 +60,7 @@ pub fn services(config: &Config, probe: Probe) -> Services {
             csv: CsvZipWriter,
             xlsx: XlsxWriter::new(clock),
             move_buffer: JsonMoveBufferStore::new(&data_dir),
+            favourites: JsonFavouritesStore::new(&data_dir),
         },
         &Setup {
             configured: &config.configured,
@@ -81,7 +84,8 @@ mod tests {
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
     use d2r_app::inbound::{
-        Application, ArchiveCommands, BackupCommands, BufferCommands, TrayFacade,
+        Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands,
+        TrayFacade,
     };
     use d2r_app::item_move::item_key::ItemKey;
     use d2r_app::scan::library::ScanSettings;
@@ -330,5 +334,21 @@ mod tests {
         let listing = fixture.services().list_buffer();
         assert_eq!(listing.entries.len(), 1);
         assert_eq!(listing.entries[0].reference, added);
+    }
+
+    #[test]
+    fn the_favourite_lists_are_kept_in_the_data_folder() {
+        let fixture = Fixture::new();
+        fs::write(fixture.path("saves/Lydia.d2s"), LYDIA).unwrap();
+        // Venom Grip, named by its game identifier
+        let venom_grip = ItemKey::Game(0x9eb4_5d0e);
+        let services = fixture.services();
+        services.create_favourite_list("Gloves").unwrap();
+
+        let added = services.add_favourite("Gloves", &venom_grip).unwrap();
+
+        assert!(fixture.path("data/favourites/Gloves.json").is_file());
+        // read back by the next services
+        assert_eq!(fixture.services().favourites(), Ok(added));
     }
 }

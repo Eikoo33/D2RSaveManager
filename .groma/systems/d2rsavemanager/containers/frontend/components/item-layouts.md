@@ -41,3 +41,9 @@ Draws items at their real size and position in the grids and on the equipment do
 | [frontend/src/components/EquipmentDoll.vue](../../../../../../frontend/src/components/EquipmentDoll.vue) | [frontend/src/components/ItemMoveDialog.vue](../../../../../../frontend/src/components/ItemMoveDialog.vue) | Invokes supplied callback: drag | vue |
 | [frontend/src/components/ItemGrid.vue](../../../../../../frontend/src/components/ItemGrid.vue) | [frontend/src/components/ItemMoveDialog.vue](../../../../../../frontend/src/components/ItemMoveDialog.vue) | Invokes supplied callback: drag | vue |
 | [frontend/src/components/ItemGrid.vue](../../../../../../frontend/src/components/ItemGrid.vue) | [frontend/src/selection.ts](../../../../../../frontend/src/selection.ts) | Invokes supplied callback: select | vue |
+
+## Relationships
+
+| Source | Target | Description | Technology |
+| --- | --- | --- | --- |
+| [frontend/src/components/ItemGrid.vue](../../../../../../frontend/src/components/ItemGrid.vue) | [frontend/src/components/ItemFavourites.vue](../../../../../../frontend/src/components/ItemFavourites.vue) | Marks favourite items | Vue |

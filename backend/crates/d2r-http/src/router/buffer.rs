@@ -3,7 +3,6 @@
 //! while the game runs. A failure of the server is logged with its technical detail, which its
 //! message does not give.
 
-use d2r_app::error_chain::ErrorChain;
 use d2r_app::item_move::buffer::BufferError;
 use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_request::InvalidMoveRequest;
@@ -88,11 +87,11 @@ fn view(state: &ApiState) -> BufferView {
 /// once, with its technical detail.
 fn refused(state: &ApiState, outcome: Result<(), BufferError>) -> Result<(), Failure> {
     outcome.map_err(|error| {
-        let refusal = ApiError::unlogged(&error, state.app.settings().language);
-        if refusal.status.is_server_error() {
-            tracing::error!("Move buffer action failed: {}", ErrorChain(&error));
-        }
-        Failure::App(refusal)
+        Failure::App(ApiError::logging_failure(
+            &error,
+            state.app.settings().language,
+            "Move buffer action failed",
+        ))
     })
 }
 

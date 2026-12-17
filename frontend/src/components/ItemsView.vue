@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
 import { itemLang, LANGUAGES, t } from '../i18n'
+import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
@@ -12,7 +13,10 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import ItemFavourites from './ItemFavourites.vue'
+import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
+import FavouriteMark from './FavouriteMark.vue'
 import FolderBadge from './FolderBadge.vue'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 
@@ -168,6 +172,8 @@ function onKey(e: KeyboardEvent) {
 
 // bouton et marque du tampon sur chaque résultat
 followBuffer()
+// boutons des favoris (★ et +) sur chaque résultat
+followFavourites()
 
 const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 </script>
@@ -293,8 +299,10 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
             <div class="col-name">
               <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword)" class="item-name">
-                <span class="chevron">▾</span>{{ g.items[0].item.name }}
+                <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
+                >{{ g.items[0].item.name }}
                 <BufferMark :item-id="g.items.map((r) => r.id)" />
+                <FavouriteMark :item-id="g.items.map((r) => r.id)" />
                 <DuplicateMark v-if="g.items.some((r) => r.duplicateId)" />
               </div>
               <div class="faint small">
@@ -321,6 +329,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
                   {{ r.item.name }}
                   <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
                   <BufferMark :item-id="r.id" />
+                  <FavouriteMark :item-id="r.id" />
                   <DuplicateMark v-if="r.duplicateId" />
                 </div>
                 <div class="faint small">
@@ -337,6 +346,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
               </div>
             </button>
             <BufferToggle :item="r" />
+            <ItemFavourites :item="r" />
           </div>
         </template>
         <div v-if="result && entries.length < result.entryTotal" class="more">
@@ -370,6 +380,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             <FolderBadge>{{ t('items.archivedIn', { folder: selected.folder }) }}</FolderBadge>
           </div>
         </div>
+        <ItemFavouriteLists :item-id="selected.id" />
         <SetPanel :item="selected.item" :item-id="selected.id" />
         <UniquePanel :item="selected.item" :item-id="selected.id" />
       </template>
@@ -516,6 +527,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .result {
   display: flex;
   align-items: center;
+  gap: 4px;
   padding-right: 16px;
   border-bottom: 1px solid rgba(58, 47, 35, 0.6);
 }
@@ -544,11 +556,18 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
   background: #2a2118;
   box-shadow: inset 3px 0 0 var(--gold);
 }
+/* chevron du bandeau, dessiné : le caractère « ▾ », absent de Georgia, tombait petit sur la ligne de base et se lisait
+   comme une virgule une fois tourné */
 .chevron {
-  display: inline-block;
   width: 14px;
-  font-size: 11px;
-  color: var(--faint);
+  height: 14px;
+  vertical-align: middle;
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 2.5;
+  margin-right: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   transform: rotate(-90deg);
   transition: transform 0.15s;
 }

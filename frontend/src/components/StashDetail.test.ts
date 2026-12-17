@@ -1,15 +1,17 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   ApiError,
   type BufferedItem,
   type BufferView,
+  type FavouriteItem,
   type ItemRecord,
   type StashDetail as StashContent,
   type StashInfo,
   type Status,
 } from '../api'
+import { favourites } from '../favourites'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks, isPicked, togglePick } from '../selection'
@@ -45,12 +47,17 @@ const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [
 /** objet du tampon qui a cet id */
 const buffered = (itemId: string, name: string) => ({ reference: `ref|${itemId}`, name, itemId }) as BufferedItem
 
+// les vues qui suivent les favoris se ferment après chaque test : la suivante les relit à son ouverture
+enableAutoUnmount(afterEach)
+
 beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
   store.toasts.splice(0)
   moveBuffer.entries = []
   vi.spyOn(api, 'stash').mockResolvedValue(stashOf([]))
   vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
+  favourites.lists = []
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
 })
 
 async function detail() {
@@ -216,6 +223,11 @@ describe('fiche du coffre partagé', () => {
       resolve(stashOf([...ITEMS]))
       await flushPromises()
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Épée' })
+      expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('Épée')
+      // l'encadré des listes de favoris vient après la ligne de la taille
+      const size = w.getComponent({ name: 'ItemSize' }).element
+      const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
+      expect(size.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
     it("désélectionne l'objet qui n'est plus dans le coffre", async () => {
@@ -784,6 +796,81 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
       await flushPromises()
       expect(mark(w, 'Shako')!.exists()).toBe(false)
       w.unmount()
+    })
+  })
+
+  describe('favoris, depuis la ligne de chaque objet', () => {
+    /** objet d'une liste, porté par ces objets de la fiche */
+    const entry = (id: string, ...copies: string[]) =>
+      ({ id, copies: copies.map((c) => ({ id: c })) }) as unknown as FavouriteItem
+    const LISTS = {
+      lists: [
+        { name: 'Build', entries: [entry('0000aaaa', '/Shared#1')] },
+        { name: 'Runes', entries: [] },
+      ],
+    }
+    const buttons = (w: W, name: string) => row(w, name)!.find('.favourite-buttons')
+
+    beforeEach(() => {
+      vi.mocked(api.favourites).mockResolvedValue(LISTS)
+      store.openFavourites = null
+    })
+
+    it("montre ★ et + au bout de chaque ligne, après le tampon : ★ dorée si l'objet est dans une liste", async () => {
+      const w = await sheet()
+      // une seule lecture, bien que la fiche et sa barre de sélection les suivent toutes les deux
+      expect(api.favourites).toHaveBeenCalledOnce()
+      const last = row(w, 'Shako')!.element.lastElementChild!
+      expect(last.classList.contains('favourite-buttons')).toBe(true)
+      expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
+      expect(buttons(w, 'Shako').find('.star').attributes('title')).toBe('In: Build')
+      expect(buttons(w, 'Épée').find('.star').attributes('title')).toBe('In no favourite list')
+      expect(w.find('.stacks .favourite-buttons').exists()).toBe(false)
+    })
+
+    it("marque d'une ★ dorée, après la marque du tampon, le nom d'un objet d'une liste, et lui seul", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Shared#1', 'Shako')] }))
+      const w = await sheet()
+      const mark = row(w, 'Shako')!.get('.item-text .favourite-mark')
+      expect(mark.attributes('title')).toBe('In: Build')
+      expect(mark.element.previousElementSibling!.classList.contains('buffer-mark')).toBe(true)
+      expect(row(w, 'Épée')!.find('.favourite-mark').exists()).toBe(false)
+    })
+
+    it('les désactive sur un objet compact', async () => {
+      vi.mocked(api.stash).mockResolvedValue(stashOf(STASH_ITEMS.map((r) => ({ ...r, compact: r.id === '/Shared#3' }))))
+      const w = await sheet()
+      expect(buttons(w, 'Lance').find('.star').attributes('disabled')).toBeDefined()
+      expect(buttons(w, 'Shako').find('.star').attributes('disabled')).toBeUndefined()
+    })
+
+    it("★ ouvre Transfert › Favoris sur les listes de l'objet", async () => {
+      const w = await sheet()
+      await buttons(w, 'Shako').find('.star').trigger('click')
+      expect(store.openFavourites).toEqual({ itemId: '/Shared#1' })
+      expect(w.find('.item.sel').exists()).toBe(false)
+    })
+
+    it("+ ajoute l'objet à la liste cochée", async () => {
+      const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
+      const w = await sheet()
+      await buttons(w, 'Épée').find('.add').trigger('click')
+      await buttons(w, 'Épée').findAll('.menu input[type="checkbox"]')[1].setValue(true)
+      await flushPromises()
+      expect(add).toHaveBeenCalledWith('Runes', '/Shared#2')
+    })
+
+    it("+ crée une liste et y ajoute l'objet", async () => {
+      const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
+      const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
+      const w = await sheet()
+      await buttons(w, 'Épée').find('.add').trigger('click')
+      await buttons(w, 'Épée').find('.menu .new').trigger('click')
+      await buttons(w, 'Épée').find('.create-form input').setValue('Neuve')
+      await buttons(w, 'Épée').find('.create-form').trigger('submit')
+      await flushPromises()
+      expect(create).toHaveBeenCalledWith('Neuve')
+      expect(add).toHaveBeenCalledWith('Neuve', '/Shared#2')
     })
   })
 })

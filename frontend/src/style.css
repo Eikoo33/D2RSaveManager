@@ -3,6 +3,10 @@
   --panel: #16130f;
   --panel-2: #1e1914;
   --panel-3: #272019;
+  /* tuiles d'objets en grille (.tile-grid) : tampon et panneau des favoris de Transfert › Déplacer */
+  --tile-width: 220px;
+  --tile-height: 64px;
+  --tile-gap: 6px;
   --border: #3a2f23;
   --border-strong: #5a4733;
   --text: #ece3d3;
@@ -54,6 +58,8 @@
   /* hauteur minimale de la liste des objets d'une fiche (personnage, coffre partagé) : dans une fenêtre trop basse,
      la liste garde cette hauteur et la fiche entière défile (.detail.scroll) pour l'atteindre */
   --list-min-height: 200px;
+  /* largeur maximale des pages centrées (celle des onglets Sauvegardes et Analyses, reprise par Transfert › Favoris) */
+  --page-width: 1180px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
   font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -244,6 +250,29 @@ input::placeholder {
 
 /* titre d'un panneau encadré (« Équipement (10) », « Statistiques ») : marges et graisse remises à zéro pour un titre
    h4 */
+/* grille de tuiles d'objets (ItemTile dans des li) : les colonnes s'élargissent pour remplir toute la largeur (des
+   pistes fixes laissaient une bande vide à droite) ; chaque tuile encadrée, éclairée au survol */
+.tile-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));
+  grid-auto-rows: var(--tile-height);
+  gap: var(--tile-gap);
+  align-content: start;
+}
+.tile-grid > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.tile-grid > li:hover {
+  background: var(--panel-3);
+}
 .panel-title {
   margin: 0 0 5px;
   font-size: 11.5px;
@@ -335,6 +364,12 @@ input::placeholder {
 .q-inferior {
   color: var(--q-inferior);
 }
+/* nom d'un objet dans une liste (onglet Objets, favoris, recherche d'objets) : serif gras, pour que la couleur de sa
+   qualité se lise (un unique, presque blanc dans un trait fin) */
+.item-name {
+  font-family: Georgia, serif;
+  font-weight: 600;
+}
 
 .scroll {
   overflow: auto;
@@ -355,6 +390,15 @@ kbd {
   border-bottom-width: 2px;
   border-radius: 4px;
   background: var(--panel-2);
+}
+
+/* bande centrée sur la largeur des pages (--page-width), 22 px de marge au moins de chaque côté : la largeur reste
+   celle de l'élément, seules ses marges intérieures gauche et droite grandissent ; un conteneur de défilement garde
+   ainsi sa barre au bord de la fenêtre, et une barre de sous-onglets s'aligne sur le contenu sous elle (les
+   pourcentages des marges intérieures se rapportent à la même largeur) */
+.centred-page {
+  padding-left: max(22px, calc((100% - var(--page-width)) / 2 + 22px));
+  padding-right: max(22px, calc((100% - var(--page-width)) / 2 + 22px));
 }
 
 /* message d'erreur (texte) : même rouge partout */

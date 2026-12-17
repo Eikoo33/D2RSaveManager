@@ -28,3 +28,4 @@ The Items tab: search syntax, filters, grouping of copies, the set and unique pa
 | --- | --- | --- | --- |
 | [frontend/src/components/ItemsView.vue](../../../../../../frontend/src/components/ItemsView.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Searches items | TypeScript |
 | [frontend/src/components/ItemsView.vue](../../../../../../frontend/src/components/ItemsView.vue) | [frontend/src/components/ItemTooltip.vue](../../../../../../frontend/src/components/ItemTooltip.vue) | Shows the item card | Vue |
+| [frontend/src/components/ItemsView.vue](../../../../../../frontend/src/components/ItemsView.vue) | [frontend/src/components/ItemFavourites.vue](../../../../../../frontend/src/components/ItemFavourites.vue) | Shows favourite buttons | Vue |

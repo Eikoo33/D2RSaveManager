@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/favourites/Runes/items",
+    "params": {},
+    "body": "{\"itemId\":\"298fe2c3\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "HIDDEN_ITEM_NOT_FAVOURITE",
+      "message": "Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages).",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

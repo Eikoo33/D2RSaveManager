@@ -1,4 +1,4 @@
-import { DOMWrapper, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { DOMWrapper, enableAutoUnmount, flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
@@ -8,12 +8,14 @@ import {
   type CharacterExperience,
   type CharacterInfo,
   type CharacterStats,
+  type FavouriteItem,
   type ItemRecord,
   type MercenaryInfo,
   type MercenaryStats,
   type Status,
 } from '../api'
 import { breakdown, characterStats, statValues } from '../statValues.fixture'
+import { favourites } from '../favourites'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks, pickCount, togglePick } from '../selection'
@@ -72,12 +74,17 @@ const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [
 /** objet du tampon qui a cet id */
 const buffered = (itemId: string, name: string) => ({ reference: `ref|${itemId}`, name, itemId }) as BufferedItem
 
+// les vues qui suivent les favoris se ferment après chaque test : la suivante les relit à son ouverture
+enableAutoUnmount(afterEach)
+
 beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
   store.toasts.splice(0)
   moveBuffer.entries = []
   vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET } as never)
   vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
+  favourites.lists = []
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
 })
 
 async function detail() {
@@ -227,6 +234,11 @@ describe('navigation au clavier dans la liste des objets', () => {
     await press(w, 'ArrowDown')
     expect(selectedName(w)).toBe('casque')
     expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'casque' })
+    expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('casque')
+    // l'encadré des listes de favoris vient après la ligne de la taille
+    const size = w.getComponent({ name: 'ItemSize' }).element
+    const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
+    expect(size.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await press(w, 'ArrowDown')
     expect(selectedName(w)).toBe('épée')
   })
@@ -2041,6 +2053,81 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       w.unmount()
     })
   })
+
+  describe('favoris, depuis la ligne de chaque objet', () => {
+    /** objet d'une liste, porté par ces objets de la fiche */
+    const entry = (id: string, ...copies: string[]) =>
+      ({ id, copies: copies.map((c) => ({ id: c })) }) as unknown as FavouriteItem
+    const LISTS = {
+      lists: [
+        { name: 'Build', entries: [entry('0000aaaa', '/Azula#4')] },
+        { name: 'Runes', entries: [] },
+      ],
+    }
+    const buttons = (w: W, name: string) => row(w, name)!.find('.favourite-buttons')
+
+    beforeEach(() => {
+      vi.mocked(api.favourites).mockResolvedValue(LISTS)
+      store.openFavourites = null
+    })
+
+    it("montre ★ et + au bout de chaque ligne, après le tampon : ★ dorée si l'objet est dans une liste", async () => {
+      const w = await sheet()
+      // une seule lecture, bien que la fiche et sa barre de sélection les suivent toutes les deux
+      expect(api.favourites).toHaveBeenCalledOnce()
+      const last = row(w, 'Épée')!.element.lastElementChild!
+      expect(last.classList.contains('favourite-buttons')).toBe(true)
+      expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
+      expect(buttons(w, 'Épée').find('.star').attributes('title')).toBe('In: Build')
+      expect(buttons(w, 'Jah').find('.star').attributes('title')).toBe('In no favourite list')
+    })
+
+    it("marque d'une ★ dorée, après la marque du tampon, le nom d'un objet d'une liste, et lui seul", async () => {
+      vi.mocked(api.buffer).mockResolvedValue(bufferView({ entries: [buffered('/Azula#4', 'Épée')] }))
+      const w = await sheet()
+      const mark = row(w, 'Épée')!.get('.item-text .favourite-mark')
+      expect(mark.attributes('title')).toBe('In: Build')
+      expect(mark.element.previousElementSibling!.classList.contains('buffer-mark')).toBe(true)
+      expect(row(w, 'Jah')!.find('.favourite-mark').exists()).toBe(false)
+    })
+
+    it('les désactive sur un objet compact', async () => {
+      const items = AZULA_ITEMS.map((r) => ({ ...r, compact: r.id === '/Azula#6' }))
+      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
+      const w = await sheet()
+      expect(buttons(w, 'Jah').find('.add').attributes('disabled')).toBeDefined()
+      expect(buttons(w, 'Épée').find('.add').attributes('disabled')).toBeUndefined()
+    })
+
+    it("★ ouvre Transfert › Favoris sur les listes de l'objet", async () => {
+      const w = await sheet()
+      await buttons(w, 'Épée').find('.star').trigger('click')
+      expect(store.openFavourites).toEqual({ itemId: '/Azula#4' })
+      expect(w.find('.item.sel').exists()).toBe(false)
+    })
+
+    it("+ retire l'objet de la liste décochée, par l'identifiant du jeu de la liste", async () => {
+      const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue(LISTS)
+      const w = await sheet()
+      await buttons(w, 'Épée').find('.add').trigger('click')
+      await buttons(w, 'Épée').findAll('.menu input[type="checkbox"]')[0].setValue(false)
+      await flushPromises()
+      expect(remove).toHaveBeenCalledWith('Build', '0000aaaa')
+    })
+
+    it("+ crée une liste et y ajoute l'objet", async () => {
+      const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
+      const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
+      const w = await sheet()
+      await buttons(w, 'Jah').find('.add').trigger('click')
+      await buttons(w, 'Jah').find('.menu .new').trigger('click')
+      await buttons(w, 'Jah').find('.create-form input').setValue('Neuve')
+      await buttons(w, 'Jah').find('.create-form').trigger('submit')
+      await flushPromises()
+      expect(create).toHaveBeenCalledWith('Neuve')
+      expect(add).toHaveBeenCalledWith('Neuve', '/Azula#6')
+    })
+  })
 })
 
 describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", () => {
@@ -2076,31 +2163,53 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
   })
 
-  it("n'offre ni restauration, ni déplacement, ni choix pour le déplacement, ni tampon", async () => {
+  it("n'offre ni restauration, ni déplacement, ni choix pour le déplacement, ni tampon, ni favoris", async () => {
     const w = await backupSheet()
     expect(w.find('.actions button').exists()).toBe(false)
     expect(w.findComponent({ name: 'MoveMenu' }).exists()).toBe(false)
     expect(w.find('.list input.pick').exists()).toBe(false)
     expect(w.find('.list .pick').exists()).toBe(false)
     expect(w.find('.list button.buffer-toggle').exists()).toBe(false)
+    expect(w.find('.list .favourite-buttons').exists()).toBe(false)
+    expect(api.favourites).not.toHaveBeenCalled()
     // le filtre reste
     expect(w.find('.actions input.filter').exists()).toBe(true)
   })
 
-  it('ignore la sélection et le tampon des sauvegardes, objets du même id compris, sans les toucher', async () => {
+  it('ignore sélection, tampon et favoris des sauvegardes, objets du même id compris, sans y toucher', async () => {
     // objets choisis et mis dans le tampon sur la fiche du personnage des sauvegardes, qui a le même id
     const live = (id: string) => ({ ...full('Épée', 'inventory'), id, ownerId: '/Azula' }) as ItemRecord
     togglePick(live('/Azula#4'))
     togglePick(live('/Azula#9'))
     moveBuffer.entries = [buffered('/Azula#4', 'Épée')]
+    favourites.lists = [{ name: 'Build', entries: [{ id: '0000aaaa', copies: [live('/Azula#4')] }] }] as never
     const w = await backupSheet()
     expect(w.find('.move-selection').exists()).toBe(false)
     expect(w.find('.list .row.picked').exists()).toBe(false)
     expect(w.find('.list').classes()).not.toContain('checking')
     expect(w.find('.list .buffer-mark').exists()).toBe(false)
+    expect(w.find('.list .favourite-mark').exists()).toBe(false)
     expect(api.buffer).not.toHaveBeenCalled()
     // la sélection des sauvegardes reste entière (/Azula#9 n'est pas dans la copie)
     expect(pickCount()).toBe(2)
+  })
+
+  const WITH_MERC_BACKUP = { ...CHARACTER, folder: 'old', archived: true, hasMercenary: true }
+
+  it('met ses dispositions en lecture seule, celles de la fiche des sauvegardes non', async () => {
+    const w = await backupSheet()
+    await openTab(w, 'Overview')
+    expect(overviewLayout(w).props('readOnly')).toBe(true)
+    await openTab(w, 'Character')
+    expect(layoutPart(w, 'equipment').props('readOnly')).toBe(true)
+    const live = mount(CharacterDetail, { props: { character: CHARACTER, folders: [] }, global: { stubs: STUBS } })
+    await flushPromises()
+    expect(overviewLayout(live).props('readOnly')).toBe(false)
+    await openTab(live, 'Character')
+    expect(layoutPart(live, 'equipment').props('readOnly')).toBe(false)
+    const merc = await backupSheet(WITH_MERC_BACKUP)
+    await openTab(merc, 'Mercenary')
+    expect(layoutPart(merc, 'mercenary').props('readOnly')).toBe(true)
   })
 
   it("Ctrl+clic montre la fiche de l'objet sans le choisir pour le déplacement", async () => {

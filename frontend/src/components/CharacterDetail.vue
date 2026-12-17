@@ -18,6 +18,7 @@ import { isMule, qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, lang, t } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import { moveCharacters } from '../dialogs'
+import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
 import CharacterLayout from './CharacterLayout.vue'
@@ -33,7 +34,10 @@ import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
 import { followBuffer } from '../moveBuffer'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import ItemFavourites from './ItemFavourites.vue'
+import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
+import FavouriteMark from './FavouriteMark.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
 import MercenaryCard from './MercenaryCard.vue'
@@ -103,8 +107,11 @@ const selected = ref<ItemRecord | null>(null)
 const highlight = ref<Spot[]>([])
 const filter = ref('')
 
-// bouton et marque du tampon sur chaque ligne
-if (!readOnly) followBuffer()
+// bouton et marque du tampon, boutons des favoris (★ et +) sur chaque ligne ; aucun sur une copie de sauvegarde
+if (!readOnly) {
+  followBuffer()
+  followFavourites()
+}
 
 /** fiche du personnage : celle de la copie de sauvegarde, ou celle des sauvegardes */
 const read = (folder: string, name: string) =>
@@ -447,7 +454,8 @@ async function restore() {
                   <ItemTypeIcon :item="r.item" small />
                   <span class="item-text">
                     <span :class="qualityClass(r.item.quality, r.item.runeword)"
-                      >{{ r.item.name }}<template v-if="!readOnly">{{ ' ' }}<BufferMark :item-id="r.id" /></template
+                      >{{ r.item.name }}<template v-if="!readOnly"
+                        >{{ ' ' }}<BufferMark :item-id="r.id" />{{ ' ' }}<FavouriteMark :item-id="r.id" /></template
                       ><template v-if="r.duplicateId">{{ ' ' }}<DuplicateMark /></template
                     ></span>
                     <span class="faint small">
@@ -459,7 +467,10 @@ async function restore() {
                   </span>
                   <ItemBadges class="item-badges" :item="r.item" />
                 </button>
-                <BufferToggle v-if="!readOnly" :item="r" />
+                <template v-if="!readOnly">
+                  <BufferToggle :item="r" />
+                  <ItemFavourites :item="r" />
+                </template>
               </div>
             </div>
           </div>
@@ -482,6 +493,7 @@ async function restore() {
             v-model:weapon-set="weaponSet"
             :selected-id="selected?.id"
             :unusable="stats?.unusableItems"
+            :read-only="readOnly"
             :mercenary-unusable="mercenaryStats?.unusableItems"
             @select="selected = $event"
           />
@@ -509,6 +521,7 @@ async function restore() {
                 v-model:weapon-set="weaponSet"
                 :selected-id="selected?.id"
                 :unusable="stats.unusableItems"
+                :read-only="readOnly"
                 @select="selected = $event"
               />
               <div class="stats-columns">
@@ -568,6 +581,7 @@ async function restore() {
                   :has-mercenary="character.hasMercenary"
                   :selected-id="selected?.id"
                   :mercenary-unusable="mercenaryStats?.unusableItems"
+                  :read-only="readOnly"
                   @select="selectMercenaryItem"
                 />
                 <div v-if="mercenaryStats" class="stats-columns">
@@ -643,6 +657,7 @@ async function restore() {
           <template v-else-if="selected">
             <ItemTooltip :item="selected.item" :wearer="wearer" />
             <ItemSize :item="selected.item" />
+            <ItemFavouriteLists :item-id="selected.id" />
             <!-- ensembles et exemplaires des uniques : ceux des sauvegardes, sans lien vers eux pour une copie -->
             <SetPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
             <UniquePanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />

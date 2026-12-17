@@ -5,6 +5,7 @@ import { api, type ItemRecord, type OccupiedCells, type StashInfo } from '../api
 import { qualityClass, toastError } from '../store'
 import { formatDate, formatNumber, t } from '../i18n'
 import { normalizeSearchText } from '../searchText'
+import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import ItemSize from './ItemSize.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
@@ -19,7 +20,10 @@ import { isPicked, prunePicks, togglePick } from '../selection'
 import { followBuffer } from '../moveBuffer'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import ItemFavourites from './ItemFavourites.vue'
+import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
+import FavouriteMark from './FavouriteMark.vue'
 import FolderBadge from './FolderBadge.vue'
 
 const props = defineProps<{
@@ -49,6 +53,8 @@ const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapse
 
 // bouton et marque du tampon sur chaque ligne
 followBuffer()
+// boutons des favoris (★ et +) sur chaque ligne
+followFavourites()
 
 /** change d'onglet (clic de l'utilisateur) : l'objet sélectionné est désélectionné */
 function selectTab(key: string) {
@@ -364,6 +370,7 @@ const groups = computed(() => {
                   {{ r.item.name }}
                   <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
                   <BufferMark :item-id="r.id" />
+                  <FavouriteMark :item-id="r.id" />
                   <DuplicateMark v-if="r.duplicateId" />
                 </span>
                 <span class="faint small">
@@ -373,6 +380,7 @@ const groups = computed(() => {
               <ItemBadges class="item-badges" :item="r.item" />
             </button>
             <BufferToggle :item="r" />
+            <ItemFavourites :item="r" />
           </div>
         </div>
       </div>
@@ -380,6 +388,7 @@ const groups = computed(() => {
         <div class="preview">
           <ItemTooltip v-if="selected" :item="selected.item" />
           <ItemSize v-if="selected" :item="selected.item" />
+          <ItemFavouriteLists v-if="selected" :item-id="selected.id" />
           <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
           <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>
