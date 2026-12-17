@@ -151,7 +151,8 @@ pub struct ConfiguredSettings {
 }
 
 impl Default for ConfiguredSettings {
-    /// The defaults of the configuration: no folder, English, a scan every 15 minutes…
+    /// The defaults of the configuration: no folder, interface in French and items in English,
+    /// a scan every 10 minutes…
     fn default() -> Self {
         ConfiguredSettings {
             saves_dir: String::new(),

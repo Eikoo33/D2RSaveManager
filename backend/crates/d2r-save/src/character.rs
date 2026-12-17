@@ -182,7 +182,8 @@ pub struct Character {
     pub merc_item_list: Option<ItemListSpan>,
     /// Item of the golem.
     pub golem_items: Vec<Item>,
-    /// Error that stopped the reading of the items; the items read before it are kept.
+    /// Error that stopped the reading of the items; the lists read before it are kept, the list
+    /// being read when it occurred is lost whole (none of its items is kept).
     pub item_error: Option<ReadError>,
 }
 
