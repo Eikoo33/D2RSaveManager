@@ -12,6 +12,8 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import ExportMenu from './ExportMenu.vue'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import ItemFavourites from './ItemFavourites.vue'
+import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import FolderBadge from './FolderBadge.vue'
 import { followBuffer, moveBuffer } from '../moveBuffer'
@@ -168,6 +170,8 @@ function onKey(e: KeyboardEvent) {
 
 // bouton et marque du tampon sur chaque résultat
 followBuffer()
+// boutons des favoris (★ et +) sur chaque résultat
+followFavourites()
 
 const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 </script>
@@ -337,6 +341,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
               </div>
             </button>
             <BufferToggle :item="r" />
+            <ItemFavourites :item="r" />
           </div>
         </template>
         <div v-if="result && entries.length < result.entryTotal" class="more">
@@ -516,6 +521,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
 .result {
   display: flex;
   align-items: center;
+  gap: 4px;
   padding-right: 16px;
   border-bottom: 1px solid rgba(58, 47, 35, 0.6);
 }
