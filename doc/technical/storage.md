@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-The application has **no database** (user decision, 2026-12-09). The API serves an in-memory snapshot of the last scan, rebuilt from the saves; the content of the saves is never copied anywhere. What is kept between two launches is in the **data folder**: the settings, the histories of the scans and of the backups, the logs and a few technical files. Each of these files can be deleted with no risk to the saves.
+The application has **no database** (user decision, 2026-12-09). The API serves an in-memory snapshot of the last scan, rebuilt from the saves; the content of the saves is never copied into it, except the characters replaced by a restore (`set-aside/`). What is kept between two launches is in the **data folder**: the settings, the histories of the scans and of the backups, the logs and a few technical files. Each of these files can be deleted with no risk to the saves; deleting `set-aside/` loses the versions replaced by the restores.
 
 ## Data folder
 
@@ -19,6 +19,9 @@ The data folder is the folder of `settings.json` (`JsonSettingsStore::data_dir`)
   history/
     scans.json               history of the scans
     backups.json             history of the backups
+  set-aside/
+    YYYYMMDD/
+      <Name>-HHMMSS/       files of a character replaced by a restore from a backup, at the date and time of the restore
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log)
 ```
@@ -51,6 +54,10 @@ The API serves these histories through `GET /api/scans` and `GET /api/backup/run
 - a missing file is an empty buffer; an unreadable one (not JSON, another version, unknown list, bad hash) is logged as a warning and the buffer starts empty; a duplicate in the file is ignored;
 - when the buffer is listed, each reference is looked for in its file, then in the file of the same name at the root and in the archive folders: a reference whose item is nowhere, or was modified, is removed (and the file rewritten), one whose file cannot be read is kept as unverified;
 - removing a reference compares its file, list, range, identifier and hash, not the name of the item.
+
+## Versions set aside by a restore
+
+`set-aside/YYYYMMDD/<Name>-HHMMSS/` (`d2r-app` `backup::restore`; `RG-RST-04`) holds the files of a character replaced by a restore from a backup, as they were in the saves (same names, dates and content). The folder is created at the first restore that replaces a character. The application never reads it back, shows it nor empties it: the user puts a version back, or deletes it, by hand. The uninstaller deletes it with the rest of the data folder only when the user accepts.
 
 ## Favourite lists
 

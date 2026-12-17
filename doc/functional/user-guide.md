@@ -149,7 +149,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 **Backups and scans**
 - **Dated backups (`YYYYMMDD`):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied, and nothing is ever deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
 - **Scans:** at startup, every 10 minutes (configurable) and continuously while the game is running. A saved game shows up within 2 to 4 seconds, and the interface reloads by itself.
-- **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in a `backup` folder of the saves folder.
+- **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in the data folder of the application.
 - **History:** backups and scans each have their own history, viewable in the interface.
 
 **Languages**
@@ -291,9 +291,9 @@ Click a character to open its sheet as it was in that backup: every tab and ever
 
 *A character restored: the message says where it went, and where the character it replaced was set aside.*
 
-- **Nothing is lost:** the current character of that name is not deleted. Its files are moved into `backup/YYYYMMDD/<Name>-HHMMSS` in the saves folder (the day and time of the restore). This folder is hidden from the application, and from the backups and the git commits; to go back, move its files back by hand.
-- **Refused:** while the game is running (quit it first, there is no option to force); when several characters have that name (for example one active and one archived); when one of your archive folders is named `backup` and holds characters, a name the application keeps for itself.
-- **All or nothing:** if a file cannot be written, everything is put back as it was.
+- **Nothing is lost:** the current character of that name is not deleted. Its files are moved out of the saves, into `set-aside\YYYYMMDD\<Name>-HHMMSS` in the [data folder](#settings-and-data) of the application (the day and time of the restore); the message gives the full path. The application never empties this folder: to go back, quit the game and move the files back into the saves by hand; once you no longer need them, delete them.
+- **Refused:** while the game is running (quit it first, there is no option to force); when several characters have that name (for example one active and one archived).
+- **All or nothing:** if a file cannot be written, everything is put back as it was. If even that fails, the message says where the replaced version is kept.
 
 ### Scans
 
@@ -318,8 +318,9 @@ The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.j
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
 | `move-buffer.json` | the move buffer (references to the items, never their content) |
 | `favourites/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content) |
+| `set-aside/YYYYMMDD/<Name>-HHMMSS/` | the files of each character replaced by a restore from a backup |
 
-There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
+There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch; deleting `set-aside/` loses the replaced versions of your characters). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
 
 The saves folder is chosen in this order:
 1. `D2R_SAVES_DIR`;
