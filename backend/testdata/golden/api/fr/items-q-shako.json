@@ -333,6 +333,23 @@
                       "25% d’or suppl. sur les monstres",
                       "35% de chances suppl. d’obtenir des objets magiques"
                     ],
+                    "badges": [
+                      {
+                        "stat": "enhancedDamage",
+                        "property": 1,
+                        "value": 49
+                      },
+                      {
+                        "stat": "goldFind",
+                        "property": 5,
+                        "value": 25
+                      },
+                      {
+                        "stat": "magicFind",
+                        "property": 6,
+                        "value": 35
+                      }
+                    ],
                     "setBonuses": [],
                     "socketed": [],
                     "setKey": null,

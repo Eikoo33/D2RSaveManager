@@ -4,6 +4,13 @@
   "golemItems": [],
   "items": [
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "magicFind",
+          "value": 6
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -39,6 +46,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "hitRecovery",
+          "value": 5
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -74,6 +88,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "magicFind",
+          "value": 4
+        },
+        {
+          "property": 0,
+          "stat": "lightningResist",
+          "value": 9
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -152,6 +178,23 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 2,
+          "stat": "life",
+          "value": 50
+        },
+        {
+          "property": 3,
+          "stat": "mana",
+          "value": 42
+        },
+        {
+          "property": 4,
+          "stat": "lightningResist",
+          "value": 33
+        }
+      ],
       "baseName": "Amulette",
       "category": "amul",
       "categoryLabel": "Amulettes",
@@ -195,6 +238,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "life",
+          "value": 20
+        },
+        {
+          "property": 0,
+          "stat": "manaLeech",
+          "value": 6
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",
@@ -278,6 +333,33 @@
       "uniqueId": 105
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "castRate",
+          "value": 10
+        },
+        {
+          "property": 2,
+          "stat": "mana",
+          "value": 5
+        },
+        {
+          "property": 5,
+          "stat": "magicFind",
+          "value": 8
+        },
+        {
+          "property": 3,
+          "stat": "coldResist",
+          "value": 26
+        },
+        {
+          "property": 4,
+          "stat": "fireResist",
+          "value": 16
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",
@@ -575,6 +657,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "allResist",
+          "value": 13
+        }
+      ],
       "baseName": "Charme majeur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -611,6 +700,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "magicFind",
+          "value": 6
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -647,6 +743,18 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "magicFind",
+          "value": 4
+        },
+        {
+          "property": 0,
+          "stat": "lightningResist",
+          "value": 4
+        }
+      ],
       "baseName": "Charme mineur",
       "category": "char",
       "categoryLabel": "Charmes",
@@ -824,6 +932,18 @@
       "uniqueId": 104
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "life",
+          "value": 20
+        },
+        {
+          "property": 0,
+          "stat": "manaLeech",
+          "value": 6
+        }
+      ],
       "baseName": "Anneau",
       "category": "ring",
       "categoryLabel": "Anneaux",
@@ -865,6 +985,23 @@
       "uniqueId": 121
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "minDamage",
+          "value": 7
+        },
+        {
+          "property": 3,
+          "stat": "mana",
+          "value": 20
+        },
+        {
+          "property": 4,
+          "stat": "allResist",
+          "value": 6
+        }
+      ],
       "baseName": "Amulette",
       "category": "amul",
       "categoryLabel": "Amulettes",
@@ -944,6 +1081,28 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 1,
+          "stat": "maxDamage",
+          "value": 1
+        },
+        {
+          "property": 2,
+          "stat": "lifeLeech",
+          "value": 5
+        },
+        {
+          "property": 5,
+          "stat": "magicFind",
+          "value": 7
+        },
+        {
+          "property": 4,
+          "stat": "fireResist",
+          "value": 23
+        }
+      ],
       "baseName": "Amulette",
       "category": "amul",
       "categoryLabel": "Amulettes",
@@ -986,6 +1145,23 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 2,
+          "stat": "castRate",
+          "value": 8
+        },
+        {
+          "property": 5,
+          "stat": "mana",
+          "value": 11
+        },
+        {
+          "property": 4,
+          "stat": "lifeLeech",
+          "value": 5
+        }
+      ],
       "baseName": "Amulette",
       "category": "amul",
       "categoryLabel": "Amulettes",
@@ -1029,6 +1205,13 @@
       "uniqueId": null
     },
     {
+      "badges": [
+        {
+          "property": 0,
+          "stat": "magicFind",
+          "value": 38
+        }
+      ],
       "baseName": "Amulette",
       "category": "amul",
       "categoryLabel": "Amulettes",

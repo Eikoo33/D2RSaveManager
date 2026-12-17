@@ -48,6 +48,13 @@
           "uniqueId": 302
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "mana",
+              "value": 40
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -91,6 +98,13 @@
           "uniqueId": 275
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "allResist",
+              "value": 27
+            }
+          ],
           "baseName": "Amulet",
           "category": "amul",
           "categoryLabel": "Amulets",
@@ -132,6 +146,13 @@
           "uniqueId": 375
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "mana",
+              "value": 40
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -175,6 +196,13 @@
           "uniqueId": 275
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "mana",
+              "value": 40
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -218,6 +246,23 @@
           "uniqueId": 275
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "mana",
+              "value": 45
+            },
+            {
+              "property": 1,
+              "stat": "lifeLeech",
+              "value": 5
+            },
+            {
+              "property": 0,
+              "stat": "manaLeech",
+              "value": 12
+            }
+          ],
           "baseName": "Amulet",
           "category": "amul",
           "categoryLabel": "Amulets",
@@ -260,6 +305,18 @@
           "uniqueId": 271
         },
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "coldResist",
+              "value": 18
+            },
+            {
+              "property": 2,
+              "stat": "poisonResist",
+              "value": 49
+            }
+          ],
           "baseName": "Amulet",
           "category": "amul",
           "categoryLabel": "Amulets",
@@ -300,6 +357,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "mana",
+              "value": 40
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -488,6 +552,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "magicFind",
+              "value": 19
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -531,6 +602,28 @@
           "uniqueId": 319
         },
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "castRate",
+              "value": 10
+            },
+            {
+              "property": 3,
+              "stat": "mana",
+              "value": 13
+            },
+            {
+              "property": 2,
+              "stat": "manaLeech",
+              "value": 4
+            },
+            {
+              "property": 5,
+              "stat": "coldResist",
+              "value": 12
+            }
+          ],
           "baseName": "Amulet",
           "category": "amul",
           "categoryLabel": "Amulets",
@@ -574,6 +667,38 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "castRate",
+              "value": 9
+            },
+            {
+              "property": 3,
+              "stat": "mana",
+              "value": 20
+            },
+            {
+              "property": 5,
+              "stat": "coldResist",
+              "value": 12
+            },
+            {
+              "property": 6,
+              "stat": "lightningResist",
+              "value": 12
+            },
+            {
+              "property": 7,
+              "stat": "fireResist",
+              "value": 12
+            },
+            {
+              "property": 8,
+              "stat": "poisonResist",
+              "value": 28
+            }
+          ],
           "baseName": "Amulet",
           "category": "amul",
           "categoryLabel": "Amulets",
@@ -763,6 +888,33 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "maxDamage",
+              "value": 1
+            },
+            {
+              "property": 1,
+              "stat": "castRate",
+              "value": 7
+            },
+            {
+              "property": 4,
+              "stat": "mana",
+              "value": 19
+            },
+            {
+              "property": 3,
+              "stat": "lifeLeech",
+              "value": 3
+            },
+            {
+              "property": 6,
+              "stat": "fireResist",
+              "value": 11
+            }
+          ],
           "baseName": "Amulet",
           "category": "amul",
           "categoryLabel": "Amulets",
@@ -989,6 +1141,23 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "minDamage",
+              "value": 10
+            },
+            {
+              "property": 0,
+              "stat": "hitRecovery",
+              "value": 7
+            },
+            {
+              "property": 2,
+              "stat": "goldFind",
+              "value": 27
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -1026,6 +1195,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "magicFind",
+              "value": 10
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1069,6 +1245,13 @@
           "uniqueId": 319
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "poisonResist",
+              "value": 21
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1111,6 +1294,18 @@
           "uniqueId": 300
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "castRate",
+              "value": 10
+            },
+            {
+              "property": 5,
+              "stat": "magicFind",
+              "value": 20
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1154,6 +1349,18 @@
           "uniqueId": 415
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "castRate",
+              "value": 10
+            },
+            {
+              "property": 5,
+              "stat": "magicFind",
+              "value": 11
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1197,6 +1404,13 @@
           "uniqueId": 415
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "poisonResist",
+              "value": 29
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1239,6 +1453,13 @@
           "uniqueId": 300
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "magicFind",
+              "value": 30
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1280,6 +1501,13 @@
           "uniqueId": 120
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "magicFind",
+              "value": 30
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1398,6 +1626,13 @@
           "uniqueId": 248
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "magicFind",
+              "value": 30
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1439,6 +1674,13 @@
           "uniqueId": 120
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "lifeLeech",
+              "value": 3
+            }
+          ],
           "baseName": "Amulet",
           "category": "amul",
           "categoryLabel": "Amulets",
@@ -1480,6 +1722,18 @@
           "uniqueId": 118
         },
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "attackSpeed",
+              "value": 20
+            },
+            {
+              "property": 0,
+              "stat": "runSpeed",
+              "value": 30
+            }
+          ],
           "baseName": "Amulet",
           "category": "amul",
           "categoryLabel": "Amulets",
@@ -1521,6 +1775,23 @@
           "uniqueId": 269
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "castRate",
+              "value": 10
+            },
+            {
+              "property": 2,
+              "stat": "life",
+              "value": 20
+            },
+            {
+              "property": 1,
+              "stat": "manaLeech",
+              "value": 6
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1563,6 +1834,18 @@
           "uniqueId": 121
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "lifeLeech",
+              "value": 7
+            },
+            {
+              "property": 4,
+              "stat": "poisonResist",
+              "value": 55
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1643,6 +1926,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "mana",
+              "value": 40
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -1960,6 +2250,13 @@
           "uniqueId": 208
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "magicFind",
+              "value": 17
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -2046,6 +2343,18 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 2,
+              "stat": "poisonDamage",
+              "value": 40
+            },
+            {
+              "property": 3,
+              "stat": "poisonResist",
+              "value": 75
+            }
+          ],
           "baseName": "Amulet",
           "category": "amul",
           "categoryLabel": "Amulets",
@@ -2088,6 +2397,23 @@
           "uniqueId": 273
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "maxDamage",
+              "value": 1
+            },
+            {
+              "property": 3,
+              "stat": "manaLeech",
+              "value": 5
+            },
+            {
+              "property": 4,
+              "stat": "poisonResist",
+              "value": 11
+            }
+          ],
           "baseName": "Ring",
           "category": "ring",
           "categoryLabel": "Rings",
@@ -2137,6 +2463,13 @@
       "index": 1,
       "items": [
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "allResist",
+              "value": 10
+            }
+          ],
           "baseName": "Large Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -2177,6 +2510,13 @@
           "uniqueId": 400
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "allResist",
+              "value": 11
+            }
+          ],
           "baseName": "Large Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -2217,6 +2557,13 @@
           "uniqueId": 400
         },
         {
+          "badges": [
+            {
+              "property": 3,
+              "stat": "allResist",
+              "value": 11
+            }
+          ],
           "baseName": "Large Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -2257,6 +2604,13 @@
           "uniqueId": 400
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "magicFind",
+              "value": 6
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -2328,6 +2682,13 @@
           "uniqueId": 430
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "magicFind",
+              "value": 6
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -2363,6 +2724,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "magicFind",
+              "value": 6
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -2398,6 +2766,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "magicFind",
+              "value": 6
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -2434,6 +2809,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "life",
+              "value": 20
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -2510,6 +2892,18 @@
           "uniqueId": 433
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "maxDamage",
+              "value": 1
+            },
+            {
+              "property": 1,
+              "stat": "magicFind",
+              "value": 7
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -3096,6 +3490,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "poisonDamage",
+              "value": 25
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -3131,6 +3532,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "poisonDamage",
+              "value": 50
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -3166,6 +3574,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "fireResist",
+              "value": 11
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -3201,6 +3616,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "lightningResist",
+              "value": 10
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -3237,6 +3659,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "coldResist",
+              "value": 10
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -3272,6 +3701,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "coldResist",
+              "value": 11
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -3307,6 +3743,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "poisonDamage",
+              "value": 25
+            }
+          ],
           "baseName": "Small Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -3664,6 +4107,13 @@
       "index": 4,
       "items": [
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "coldResist",
+              "value": 7
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -3699,6 +4149,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "maxDamage",
+              "value": 2
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -3804,6 +4261,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "fireResist",
+              "value": 27
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -3910,6 +4374,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "goldFind",
+              "value": 25
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -3945,6 +4416,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "maxDamage",
+              "value": 7
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4015,6 +4493,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "poisonResist",
+              "value": 29
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4051,6 +4536,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "fireResist",
+              "value": 8
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4121,6 +4613,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "enhancedDamage",
+              "value": 6
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4157,6 +4656,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "magicFind",
+              "value": 7
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4192,6 +4698,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "enhancedDamage",
+              "value": 5
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4227,6 +4740,18 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "minDamage",
+              "value": 7
+            },
+            {
+              "property": 3,
+              "stat": "coldResist",
+              "value": 21
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4265,6 +4790,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "maxDamage",
+              "value": 14
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4300,6 +4832,18 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "enhancedDamage",
+              "value": 28
+            },
+            {
+              "property": 3,
+              "stat": "mana",
+              "value": 10
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4338,6 +4882,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "fireResist",
+              "value": 11
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4373,6 +4924,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "magicFind",
+              "value": 6
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4552,6 +5110,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 1,
+              "stat": "life",
+              "value": 6
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4624,6 +5189,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "maxDamage",
+              "value": 13
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4914,6 +5486,18 @@
           "uniqueId": 253
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "minDamage",
+              "value": 4
+            },
+            {
+              "property": 1,
+              "stat": "poisonResist",
+              "value": 21
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4950,6 +5534,13 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "maxDamage",
+              "value": 14
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",
@@ -4985,6 +5576,18 @@
           "uniqueId": null
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "goldFind",
+              "value": 104
+            },
+            {
+              "property": 1,
+              "stat": "magicFind",
+              "value": 33
+            }
+          ],
           "baseName": "Grand Charm",
           "category": "char",
           "categoryLabel": "Charms",
@@ -5022,6 +5625,13 @@
           "uniqueId": 359
         },
         {
+          "badges": [
+            {
+              "property": 0,
+              "stat": "life",
+              "value": 3
+            }
+          ],
           "baseName": "Jewel",
           "category": "jewl",
           "categoryLabel": "Jewels",

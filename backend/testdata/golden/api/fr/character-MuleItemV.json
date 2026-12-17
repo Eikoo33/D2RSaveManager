@@ -1654,6 +1654,18 @@
               "24% de chances suppl. d’obtenir des objets magiques",
               "Réduit les prix des marchands de 11%"
             ],
+            "badges": [
+              {
+                "stat": "goldFind",
+                "property": 0,
+                "value": 144
+              },
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 24
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1707,6 +1719,18 @@
               "+20 aux points de vie",
               "Rend +5 PV",
               "Rend 20% de mana"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 1,
+                "value": 20
+              },
+              {
+                "stat": "manaLeech",
+                "property": 0,
+                "value": 4
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1764,6 +1788,18 @@
               "+20 aux points de vie",
               "Rend +5 PV",
               "Rend 20% de mana"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 1,
+                "value": 20
+              },
+              {
+                "stat": "manaLeech",
+                "property": 0,
+                "value": 4
+              }
             ],
             "setBonuses": [],
             "socketed": [],

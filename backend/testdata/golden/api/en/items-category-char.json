@@ -47,6 +47,13 @@
                 "properties": [
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -103,6 +110,13 @@
                 "properties": [
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -158,6 +172,13 @@
                 "sockets": 0,
                 "properties": [
                   "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -216,6 +237,18 @@
                   "+3% Faster Run/Walk",
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 3
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -272,6 +305,13 @@
                 "properties": [
                   "Adds 3-5 cold damage",
                   "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
