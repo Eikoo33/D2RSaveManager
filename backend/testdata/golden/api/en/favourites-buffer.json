@@ -26,6 +26,16 @@
                 "setItemId": null,
                 "invWidth": 1,
                 "invHeight": 1,
+                "lastSeen": {
+                  "ownerType": "character",
+                  "ownerId": "/Eikar",
+                  "ownerName": "Eikar",
+                  "folder": "",
+                  "archived": false,
+                  "location": "inventory",
+                  "x": 2,
+                  "y": 0
+                },
                 "copies": [
                   {
                     "id": "f4a3bc82",
@@ -92,6 +102,16 @@
                 "setItemId": null,
                 "invWidth": 2,
                 "invHeight": 2,
+                "lastSeen": {
+                  "ownerType": "character",
+                  "ownerId": "/Lydia",
+                  "ownerName": "Lydia",
+                  "folder": "",
+                  "archived": false,
+                  "location": "stash",
+                  "x": 0,
+                  "y": 4
+                },
                 "copies": [
                   {
                     "id": "/Lydia#9eb45d0e",

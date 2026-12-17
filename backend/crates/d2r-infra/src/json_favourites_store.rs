@@ -210,6 +210,7 @@ mod tests {
                 set_item_id: Some(81),
                 inv_width: 2,
                 inv_height: 3,
+                last_seen: None,
             }],
         }
     }
@@ -217,8 +218,24 @@ mod tests {
     const WRITTEN: &str = concat!(
         r#"{"version":1,"name":"Tal Rasha","entries":[{"id":"0a1b2c3d","name":"Tal Rasha's Guardianship","#,
         r#""baseName":"Lacquered Plate","quality":"set","code":"uth","category":"tors","#,
-        r#""graphic":null,"uniqueId":null,"setItemId":81,"invWidth":2,"invHeight":3}]}"#
+        r#""graphic":null,"uniqueId":null,"setItemId":81,"invWidth":2,"invHeight":3,"#,
+        r#""lastSeen":null}]}"#
     );
+
+    #[test]
+    fn a_list_written_before_the_last_location_of_its_entries_is_read() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        let before = WRITTEN.replace(r#","lastSeen":null"#, "");
+        fs::write(folder(&dir).join("Tal Rasha.json"), before).expect("written");
+        assert_eq!(
+            JsonFavouritesStore::new(dir.path()).load(),
+            Ok(LoadedLists {
+                lists: vec![list("Tal Rasha")],
+                unreadable: Vec::new(),
+            })
+        );
+    }
 
     fn folder(dir: &TempDir) -> PathBuf {
         dir.path().join("favourites")

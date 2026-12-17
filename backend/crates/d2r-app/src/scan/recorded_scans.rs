@@ -1,23 +1,29 @@
 //! The scans recorded in their history: the use case that takes the snapshot of the library
-//! and, when it scanned, records the scan in the history of the scans before it returns. The
-//! library does not know the history; this use case sequences the two.
+//! and, when it scanned, records the scan in the history of the scans, then runs the step
+//! after the scans (the refresh of the favourite lists), before it returns. The library knows
+//! neither the history nor that step; this use case sequences them.
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::history::history_store::{HistoryStore, RunPage};
 use crate::history::scan_history::{ScanHistory, ScanRecord};
 use crate::save_store::SaveStore;
-use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
+use crate::scan::library::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
 use crate::scan::snapshot::Snapshot;
 use crate::time::clock::Clock;
 
+/// A step run after each scan, given its snapshot.
+type AfterScan = Box<dyn Fn(&Snapshot) + Send + Sync>;
+
 /// The library of the saves and the history of its scans, kept through a history store.
 ///
-/// `recording`, held from the start of a scan to the end of its record, keeps the records in
-/// the order of the scans. It is taken before the lock of the library's scans.
+/// `recording`, held from the start of a scan to the end of its step after the scans, keeps
+/// the records and the steps in the order of the scans. It is taken before the lock of the
+/// library's scans.
 pub struct RecordedScans<S, C, H> {
     library: Arc<SaveLibrary<S, C>>,
     history: ScanHistory<H>,
+    after_scan: AfterScan,
     recording: Mutex<()>,
 }
 
@@ -27,6 +33,7 @@ impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
         RecordedScans {
             library,
             history: ScanHistory::new(store),
+            after_scan: Box::new(|_| {}),
             recording: Mutex::default(),
         }
     }
@@ -41,17 +48,24 @@ impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
         let _recording = self.recording();
         let (snapshot, run) = self.library.current_run(settings);
         if let Some(run) = run {
-            self.history.record(&run);
+            self.recorded(&run);
         }
         snapshot
+    }
+
+    /// These scans, each followed by `step`, given its snapshot once it is recorded.
+    pub fn after_each_scan(self, step: impl Fn(&Snapshot) + Send + Sync + 'static) -> Self {
+        RecordedScans {
+            after_scan: Box::new(step),
+            ..self
+        }
     }
 
     /// Scans now with the trigger `trigger` (see [`SaveLibrary::refresh`]) and records the
     /// scan.
     pub fn refresh(&self, settings: &ScanSettings, trigger: ScanTrigger) {
         let _recording = self.recording();
-        self.history
-            .record(&self.library.refresh(settings, trigger));
+        self.recorded(&self.library.refresh(settings, trigger));
     }
 
     /// Scans with the trigger `trigger` only if the saves changed (see
@@ -60,7 +74,7 @@ impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
         let _recording = self.recording();
         let run = self.library.refresh_if_changed(settings, trigger);
         if let Some(run) = &run {
-            self.history.record(run);
+            self.recorded(run);
         }
         run.is_some()
     }
@@ -68,6 +82,12 @@ impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
     /// The page `page` of `size` scans of the history, the most recent first.
     pub fn page(&self, page: i32, size: i32) -> RunPage<ScanRecord> {
         self.history.page(page, size)
+    }
+
+    /// Records `run` in the history, then runs the step after the scans on its snapshot.
+    fn recorded(&self, run: &ScanRun) {
+        self.history.record(run);
+        (self.after_scan)(&run.snapshot);
     }
 
     /// The lock of the records; a thread that panicked while holding it left nothing half
@@ -82,7 +102,7 @@ impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
 #[cfg(test)]
 mod tests {
     use std::path::Path;
-    use std::sync::{Arc, mpsc};
+    use std::sync::{Arc, Mutex, mpsc};
     use std::thread;
     use std::time::Duration;
 
@@ -185,6 +205,39 @@ mod tests {
             ]
         );
         assert_eq!(written(&store), 4);
+    }
+
+    #[test]
+    fn each_scan_is_followed_by_the_step_after_the_scans_once_recorded() {
+        let library = library();
+        let store = FakeHistoryStore::default();
+        let steps = Arc::new(Mutex::new(Vec::new()));
+        let seen = Arc::clone(&steps);
+        let history = store.clone();
+        let scans = recorded(&library, &store).after_each_scan(move |snapshot| {
+            // the scan is already in the history
+            seen.lock()
+                .expect("steps")
+                .push((snapshot.scanned_at.as_millis(), written(&history)));
+        });
+        let first = scans.snapshot(&settings());
+        scans.snapshot(&settings());
+        scans.refresh(&settings(), ScanTrigger::Manual);
+        let manual = library.current(&settings());
+        assert!(!scans.refresh_if_changed(&settings(), ScanTrigger::Live));
+        library.invalidate();
+        assert!(scans.refresh_if_changed(&settings(), ScanTrigger::Live));
+        let live = library.current(&settings());
+
+        // one step per scan, none for a fresh snapshot nor for unchanged saves
+        assert_eq!(
+            steps.lock().expect("steps").clone(),
+            [
+                (first.scanned_at.as_millis(), 1),
+                (manual.scanned_at.as_millis(), 2),
+                (live.scanned_at.as_millis(), 3),
+            ]
+        );
     }
 
     #[test]

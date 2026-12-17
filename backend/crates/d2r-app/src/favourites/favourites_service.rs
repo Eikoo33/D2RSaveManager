@@ -1,8 +1,10 @@
 //! The use cases of the favourite lists, kept through the `FavouritesStore` port: list them,
-//! create, rename and delete a list, add an item to a list and remove it. List names follow the
+//! create, rename and delete a list, add an item to a list and remove it, and write the lists a
+//! scan refreshed; the changes are made one at a time. List names follow the
 //! Windows rules of a file name (`backup` accepted, unlike an archive folder) and are unique
 //! regardless of case; a file that cannot be read is logged and skipped, and its name stays taken.
 
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::{io, mem};
 
 use d2r_core::save_files::{WindowsNameError, validate_windows_name};
@@ -57,6 +59,9 @@ pub enum FavouritesError {
 pub struct FavouritesService<'a> {
     /// The lists of the data folder.
     pub store: &'a dyn FavouritesStore,
+    /// The lock of the changes of the lists, shared by every service over `store`: a change
+    /// reads then writes a list, and two changes never cross.
+    pub writing: &'a Mutex<()>,
 }
 
 impl FavouritesService<'_> {
@@ -69,6 +74,7 @@ impl FavouritesService<'_> {
 
     /// Creates the empty list `name` (trimmed).
     pub fn create(&self, name: &str) -> Result<(), FavouritesError> {
+        let _writing = self.writing();
         let name = valid_name(name)?;
         let loaded = self.load()?;
         refuse_taken(&loaded, &name, None)?;
@@ -77,6 +83,7 @@ impl FavouritesService<'_> {
 
     /// Renames the list `name` to `new_name` (trimmed); a change of case only is allowed.
     pub fn rename(&self, name: &str, new_name: &str) -> Result<(), FavouritesError> {
+        let _writing = self.writing();
         let new_name = valid_name(new_name)?;
         let loaded = self.load()?;
         let mut list = found(loaded.lists.iter(), name)?;
@@ -90,6 +97,7 @@ impl FavouritesService<'_> {
 
     /// Deletes the list `name`.
     pub fn delete(&self, name: &str) -> Result<(), FavouritesError> {
+        let _writing = self.writing();
         let list = self.list(name)?;
         written(self.store.delete(&list.name))
     }
@@ -101,6 +109,7 @@ impl FavouritesService<'_> {
         name: &str,
         entry: &dyn Fn() -> Result<StoredFavourite, FavouritesError>,
     ) -> Result<(), FavouritesError> {
+        let _writing = self.writing();
         let mut list = self.list(name)?;
         let entry = entry()?;
         if list.entries.iter().any(|kept| kept.id == entry.id) {
@@ -112,6 +121,7 @@ impl FavouritesService<'_> {
 
     /// Removes the item of game identifier `id`, regardless of ASCII case, from the list `name`.
     pub fn remove(&self, name: &str, id: &str) -> Result<(), FavouritesError> {
+        let _writing = self.writing();
         let mut list = self.list(name)?;
         let index = list
             .entries
@@ -120,6 +130,33 @@ impl FavouritesService<'_> {
             .ok_or(FavouritesError::EntryNotFound)?;
         list.entries.remove(index);
         written(self.store.save(&list))
+    }
+
+    /// Writes the lists that `refreshed` gives from every list that can be read (those it
+    /// changed); a list that cannot be written, or lists that cannot be listed, are logged.
+    pub fn refresh(&self, refreshed: &dyn Fn(Vec<FavouriteList>) -> Vec<FavouriteList>) {
+        let _writing = self.writing();
+        let lists = match self.load() {
+            Ok(loaded) => loaded.lists,
+            Err(error) => {
+                tracing::warn!("The favourite lists cannot be refreshed: {error}");
+                return;
+            }
+        };
+        for list in refreshed(lists) {
+            if let Err(error) = self.store.save(&list) {
+                tracing::warn!(
+                    "The favourite list {} cannot be refreshed: {error}",
+                    list.name
+                );
+            }
+        }
+    }
+
+    /// The lock of the changes of the lists; a thread that panicked while holding it left no
+    /// list half written, as each list is written whole.
+    fn writing(&self) -> MutexGuard<'_, ()> {
+        self.writing.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// The list `name`, regardless of case.
@@ -188,6 +225,10 @@ fn written(write: io::Result<()>) -> Result<(), FavouritesError> {
 
 #[cfg(test)]
 mod tests {
+    use std::sync::{Mutex, mpsc};
+    use std::thread;
+    use std::time::Duration;
+
     use d2r_core::save_files::WindowsNameError;
     use tracing::Level;
 
@@ -195,10 +236,17 @@ mod tests {
     use crate::favourites::favourite_list::{FavouriteList, StoredFavourite};
     use crate::testing::favourites_store::FakeFavouritesStore;
     use crate::testing::log_capture::captured;
+    use crate::testing::save_store::WAIT;
+
+    /// The lock of the writes of the services of the tests that do not share theirs.
+    static WRITING: Mutex<()> = Mutex::new(());
 
     /// The service on `store`.
     fn service(store: &FakeFavouritesStore) -> FavouritesService<'_> {
-        FavouritesService { store }
+        FavouritesService {
+            store,
+            writing: &WRITING,
+        }
     }
 
     /// The entry of game identifier `id`, named `name`.
@@ -215,6 +263,7 @@ mod tests {
             set_item_id: None,
             inv_width: 1,
             inv_height: 3,
+            last_seen: None,
         }
     }
 
@@ -515,6 +564,109 @@ mod tests {
             Err(FavouritesError::EntryNotFound)
         );
         assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
+    fn a_refresh_writes_the_lists_it_changes_only() {
+        let store = FakeFavouritesStore::default().with_lists(vec![
+            list("Runes", vec![entry("0000000a", "Ber Rune")]),
+            list("Build", vec![entry("0000000b", "Jah Rune")]),
+        ]);
+        let given = Mutex::new(Vec::new());
+
+        let (_, logs) = captured(|| {
+            service(&store).refresh(&|lists| {
+                given.lock().expect("given").clone_from(&lists);
+                vec![list("Runes", vec![entry("0000000a", "Ber Rune (renamed)")])]
+            });
+        });
+
+        // the refresh is given every list of the store
+        assert_eq!(given.into_inner().expect("given").len(), 2);
+        assert_eq!(
+            store.lists(),
+            [
+                list("Runes", vec![entry("0000000a", "Ber Rune (renamed)")]),
+                list("Build", vec![entry("0000000b", "Jah Rune")]),
+            ]
+        );
+        assert_eq!(store.writes(), 1);
+        assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn a_refresh_that_cannot_read_or_write_the_lists_is_logged() {
+        let store = FakeFavouritesStore::default()
+            .with_lists(vec![list("Runes", Vec::new()), list("Build", Vec::new())])
+            .unwritable();
+        let (_, logs) = captured(|| service(&store).refresh(&|lists| lists));
+        assert_eq!(
+            logs,
+            [
+                (
+                    Level::WARN,
+                    "The favourite list Runes cannot be refreshed: disk full".to_owned()
+                ),
+                (
+                    Level::WARN,
+                    "The favourite list Build cannot be refreshed: disk full".to_owned()
+                ),
+            ]
+        );
+
+        let store = FakeFavouritesStore::default().unlistable("access denied");
+        let (_, logs) = captured(|| service(&store).refresh(&|lists| lists));
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "The favourite lists cannot be refreshed: the favourite lists cannot be read: \
+                 access denied"
+                    .to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn a_change_of_a_list_waits_for_the_refresh_in_progress() {
+        let store = FakeFavouritesStore::default()
+            .with_lists(vec![list("Runes", vec![entry("0000000a", "Ber Rune")])]);
+        let writing = Mutex::new(());
+        let service = || FavouritesService {
+            store: &store,
+            writing: &writing,
+        };
+        let (inside, refreshing) = mpsc::channel();
+        let (release, released) = mpsc::channel::<()>();
+        thread::scope(|scope| {
+            scope.spawn(move || {
+                service().refresh(&|lists| {
+                    inside.send(()).expect("inside");
+                    let _ = released.recv_timeout(WAIT);
+                    let mut lists = lists;
+                    lists[0].entries[0].name = "Ber Rune (renamed)".to_owned();
+                    lists
+                });
+            });
+            refreshing.recv_timeout(WAIT).expect("refreshing");
+            let adding =
+                scope.spawn(|| service().add("Runes", &|| Ok(entry("0000000b", "Jah Rune"))));
+            // the addition cannot read the list while the refresh may still write it
+            thread::sleep(Duration::from_millis(200));
+            assert!(!adding.is_finished());
+            release.send(()).expect("release");
+            assert_eq!(adding.join().expect("added"), Ok(()));
+        });
+        assert_eq!(
+            store.lists(),
+            [list(
+                "Runes",
+                vec![
+                    entry("0000000a", "Ber Rune (renamed)"),
+                    entry("0000000b", "Jah Rune")
+                ]
+            )]
+        );
     }
 
     #[test]

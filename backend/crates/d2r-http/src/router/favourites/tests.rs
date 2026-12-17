@@ -6,7 +6,7 @@ use std::sync::Arc;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
-use d2r_app::favourites::favourite_list::StoredFavourite;
+use d2r_app::favourites::favourite_list::{LastSeen, StoredFavourite};
 use d2r_app::favourites::favourites_service::FavouritesError;
 use d2r_app::item_move::buffer::BufferError;
 use d2r_app::item_move::item_id::{ItemId, OwnerId};
@@ -14,6 +14,7 @@ use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::models::favourites::{
     BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
 };
+use d2r_app::models::items::OwnerKind;
 use d2r_app::testing::log_capture::captured;
 use d2r_core::language::Language;
 use d2r_core::save_files::WindowsNameError;
@@ -48,7 +49,8 @@ async fn send(app: &Arc<FakeApp>, method: &str, path: &str, body: Option<&str>) 
     )
 }
 
-/// The list "Runes" holding a Ber Rune not found in the saves.
+/// The list "Runes" holding a Ber Rune not found in the saves, last seen in an archived shared
+/// stash.
 fn runes() -> FavouritesView {
     FavouritesView {
         lists: vec![FavouriteListView {
@@ -66,6 +68,16 @@ fn runes() -> FavouritesView {
                     set_item_id: None,
                     inv_width: 1,
                     inv_height: 1,
+                    last_seen: Some(LastSeen {
+                        owner_type: OwnerKind::Stash,
+                        owner_id: "Archive/SharedStashSoftCoreV2.d2i".to_owned(),
+                        owner_name: "Shared stash SC".to_owned(),
+                        folder: "Archive".to_owned(),
+                        archived: true,
+                        location: "stash-runes".to_owned(),
+                        x: 0,
+                        y: 0,
+                    }),
                 },
                 copies: Vec::new(),
             }],
@@ -78,6 +90,9 @@ fn runes_view() -> Value {
     json!({"lists": [{"name": "Runes", "entries": [{"id": "0a1b2c3d", "name": "Ber Rune",
         "baseName": "Ber Rune", "quality": "normal", "code": "r30", "category": "rune",
         "graphic": null, "uniqueId": null, "setItemId": null, "invWidth": 1, "invHeight": 1,
+        "lastSeen": {"ownerType": "stash", "ownerId": "Archive/SharedStashSoftCoreV2.d2i",
+            "ownerName": "Shared stash SC", "folder": "Archive", "archived": true,
+            "location": "stash-runes", "x": 0, "y": 0},
         "copies": []}]}]})
 }
 

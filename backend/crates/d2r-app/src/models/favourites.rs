@@ -72,8 +72,9 @@ mod tests {
         BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesBufferResult,
         FavouritesView,
     };
-    use crate::favourites::favourite_list::StoredFavourite;
+    use crate::favourites::favourite_list::{LastSeen, StoredFavourite};
     use crate::models::buffer::BufferView;
+    use crate::models::items::OwnerKind;
 
     #[test]
     fn an_entry_is_written_with_the_fields_of_the_kept_item_and_its_copies() {
@@ -93,6 +94,16 @@ mod tests {
                         set_item_id: None,
                         inv_width: 2,
                         inv_height: 2,
+                        last_seen: Some(LastSeen {
+                            owner_type: OwnerKind::Stash,
+                            owner_id: "/SharedStashSoftCoreV2.d2i".to_owned(),
+                            owner_name: "Shared stash SC".to_owned(),
+                            folder: String::new(),
+                            archived: false,
+                            location: "stash-tab-2".to_owned(),
+                            x: 4,
+                            y: 7,
+                        }),
                     },
                     copies: Vec::new(),
                 }],
@@ -115,6 +126,16 @@ mod tests {
                         "setItemId": null,
                         "invWidth": 2,
                         "invHeight": 2,
+                        "lastSeen": {
+                            "ownerType": "stash",
+                            "ownerId": "/SharedStashSoftCoreV2.d2i",
+                            "ownerName": "Shared stash SC",
+                            "folder": "",
+                            "archived": false,
+                            "location": "stash-tab-2",
+                            "x": 4,
+                            "y": 7,
+                        },
                         "copies": [],
                     }],
                 }],
