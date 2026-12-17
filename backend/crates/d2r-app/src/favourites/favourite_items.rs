@@ -1,0 +1,386 @@
+//! The favourite lists seen through a snapshot of the saves: each entry with the listed items
+//! that hold its game identifier, and the entry kept for an item of the snapshot, named by its
+//! key in the API.
+
+use std::collections::{HashMap, HashSet};
+
+use d2r_core::describe::described_item::DescribedItem;
+
+use crate::favourites::favourite_list::{FavouriteList, StoredFavourite};
+use crate::favourites::favourites_service::FavouritesError;
+use crate::item_move::item_key::ItemKey;
+use crate::models::favourites::{FavouriteItem, FavouriteListView, FavouritesView};
+use crate::models::items::ItemRecord;
+use crate::scan::snapshot::Snapshot;
+
+/// `lists`, each entry with the listed items of `snapshot` that hold its game identifier, in
+/// the order of the snapshot.
+pub fn view(lists: Vec<FavouriteList>, snapshot: &Snapshot) -> FavouritesView {
+    let wanted: HashSet<&str> = lists
+        .iter()
+        .flat_map(|list| &list.entries)
+        .map(|entry| entry.id.as_str())
+        .collect();
+    let mut copies: HashMap<String, Vec<ItemRecord>> = HashMap::new();
+    for record in snapshot.items.iter().map(|indexed| &indexed.record) {
+        if let Some(id) = game_identifier(snapshot, record)
+            && wanted.contains(id.as_str())
+        {
+            copies.entry(id).or_default().push(record.clone());
+        }
+    }
+    let lists = lists
+        .into_iter()
+        .map(|list| FavouriteListView {
+            name: list.name,
+            entries: list
+                .entries
+                .into_iter()
+                .map(|entry| FavouriteItem {
+                    copies: copies.get(&entry.id).cloned().unwrap_or_default(),
+                    entry,
+                })
+                .collect(),
+        })
+        .collect();
+    FavouritesView { lists }
+}
+
+/// The entry kept for the item named `key` in `snapshot`, described as the snapshot describes
+/// it (in the language of its items); refused if the key names no item of the snapshot, if
+/// the item is compact (without game identifier) or hidden by the settings.
+pub fn entry(snapshot: &Snapshot, key: &ItemKey) -> Result<StoredFavourite, FavouritesError> {
+    let id = key.to_string();
+    let listed = snapshot
+        .items
+        .iter()
+        .map(|indexed| (&indexed.record, false));
+    let hidden = snapshot
+        .hidden_items
+        .values()
+        .flatten()
+        .map(|record| (record, true));
+    let (record, hidden) = listed
+        .chain(hidden)
+        .find(|(record, _)| record.id == id)
+        .ok_or(FavouritesError::ItemNotFound)?;
+    let identifier = snapshot
+        .item_keys
+        .identifier(key)
+        .ok_or(FavouritesError::CompactItem)?;
+    if hidden {
+        return Err(FavouritesError::HiddenItem);
+    }
+    Ok(stored(identifier, &record.item))
+}
+
+/// The game identifier of `record`, written as 8 lower-case hexadecimal digits; none for a
+/// compact item.
+fn game_identifier(snapshot: &Snapshot, record: &ItemRecord) -> Option<String> {
+    let key = ItemKey::parse(&record.id)?;
+    let identifier = snapshot.item_keys.identifier(&key)?;
+    Some(ItemKey::Game(identifier).to_string())
+}
+
+/// The entry of the item `item`, of game identifier `identifier`.
+fn stored(identifier: u32, item: &DescribedItem) -> StoredFavourite {
+    StoredFavourite {
+        id: ItemKey::Game(identifier).to_string(),
+        name: item.name.clone(),
+        base_name: item.base_name.clone(),
+        quality: item.quality.to_owned(),
+        code: item.code.clone(),
+        category: item.category.code().to_owned(),
+        graphic: item.graphic,
+        unique_id: item.unique_id,
+        set_item_id: item.set_item_id,
+        inv_width: item.inv_width,
+        inv_height: item.inv_height,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+    use std::path::PathBuf;
+
+    use d2r_core::codec_tables::Category;
+    use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::language::Language::En;
+    use d2r_core::scan_labels::Location;
+    use d2r_save::item::Item;
+
+    use super::{entry, view};
+    use crate::favourites::favourite_list::{FavouriteList, StoredFavourite};
+    use crate::favourites::favourites_service::FavouritesError;
+    use crate::item_move::item_id::{ItemId, OwnerId};
+    use crate::item_move::item_key::ItemKey;
+    use crate::models::favourites::{FavouriteItem, FavouriteListView, FavouritesView};
+    use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::item_keys::ItemKeys;
+    use crate::scan::search_index::IndexedItem;
+    use crate::scan::snapshot::Snapshot;
+    use crate::scan::{Languages, MiscItems};
+    use crate::time::timestamp::Timestamp;
+
+    fn owner(name: &str) -> OwnerId {
+        OwnerId {
+            folder: String::new(),
+            name: name.to_owned(),
+        }
+    }
+
+    /// The keys of the snapshot: Lydia holds the identifiers 0a and 0b, a compact item, the
+    /// identifier 0d (hidden) and a compact hidden item; Eikar holds the identifier 0b, the
+    /// identifier 0c twice, then the identifier 0e.
+    fn keys() -> ItemKeys {
+        ItemKeys::of(&[
+            (
+                owner("Lydia"),
+                vec![Some(0x0a), Some(0x0b), None, Some(0x0d), None],
+            ),
+            (
+                owner("Eikar"),
+                vec![Some(0x0b), Some(0x0c), Some(0x0c), Some(0x0e)],
+            ),
+        ])
+    }
+
+    /// The record of the item `number` of `name`, of game identifier `identifier`, a Hand
+    /// Axe named `item_name`.
+    fn record(name: &str, number: usize, identifier: Option<u32>, item_name: &str) -> ItemRecord {
+        let key = keys().key(
+            &ItemId {
+                owner: owner(name),
+                number,
+            },
+            identifier,
+        );
+        let mut item = ItemDescriber::game().describe_item(
+            &Item {
+                code: "hax".to_owned(),
+                ..Item::new(0)
+            },
+            1,
+            En,
+        );
+        item.name = item_name.to_owned();
+        ItemRecord {
+            id: key.to_string(),
+            item,
+            owner_type: OwnerKind::Character,
+            owner_id: format!("/{name}"),
+            owner_name: name.to_owned(),
+            owner_class: Some("Amazon".to_owned()),
+            folder: String::new(),
+            archived: false,
+            location: Location::Inventory,
+            location_label: "Inventory".to_owned(),
+            x: 0,
+            y: 0,
+            content_hash: ContentHash(0),
+            compact: identifier.is_none(),
+            duplicate_id: keys().is_duplicate(identifier),
+        }
+    }
+
+    /// The listed items of the snapshot, in its order.
+    fn listed() -> [ItemRecord; 7] {
+        [
+            record("Lydia", 0, Some(0x0a), "Axe A"),
+            record("Lydia", 1, Some(0x0b), "Axe B of Lydia"),
+            record("Lydia", 2, None, "Compact axe"),
+            record("Eikar", 0, Some(0x0b), "Axe B of Eikar"),
+            record("Eikar", 1, Some(0x0c), "Axe C 1"),
+            record("Eikar", 2, Some(0x0c), "Axe C 2"),
+            record("Eikar", 3, Some(0x0e), "Axe in no list"),
+        ]
+    }
+
+    /// A snapshot of the [`listed`] items, Lydia's items 3 and 4 hidden.
+    fn snapshot() -> Snapshot {
+        Snapshot {
+            scanned_at: Timestamp::from_millis(0),
+            fingerprint: 0,
+            root: PathBuf::from("saves"),
+            languages: Languages { ui: En, items: En },
+            misc_items: MiscItems::Hidden,
+            root_exists: true,
+            folders: Vec::new(),
+            characters: Vec::new(),
+            stashes: Vec::new(),
+            items: listed().into_iter().map(IndexedItem::new).collect(),
+            hidden_cells: HashMap::new(),
+            hidden_items: HashMap::from([(
+                "/Lydia".to_owned(),
+                vec![
+                    record("Lydia", 3, Some(0x0d), "Hidden axe"),
+                    record("Lydia", 4, None, "Hidden compact axe"),
+                ],
+            )]),
+            inventory_carry_conflicts: HashMap::new(),
+            experiences: HashMap::new(),
+            stats: HashMap::new(),
+            mercenary_stats: HashMap::new(),
+            mercenaries: HashMap::new(),
+            quests: HashMap::new(),
+            skills: HashMap::new(),
+            signatures: Vec::new(),
+            item_keys: keys(),
+        }
+    }
+
+    /// The entry of game identifier `id`, named `name`.
+    fn stored(id: &str, name: &str) -> StoredFavourite {
+        StoredFavourite {
+            id: id.to_owned(),
+            name: name.to_owned(),
+            base_name: "Hand Axe".to_owned(),
+            quality: "normal".to_owned(),
+            code: "hax".to_owned(),
+            category: "weap".to_owned(),
+            graphic: None,
+            unique_id: None,
+            set_item_id: None,
+            inv_width: 1,
+            inv_height: 3,
+        }
+    }
+
+    #[test]
+    fn each_entry_is_seen_with_the_listed_items_that_hold_its_identifier() {
+        let [axe_a, axe_b_lydia, _, axe_b_eikar, axe_c_1, axe_c_2, _] = listed();
+        let entries = [
+            stored("0000000c", "Axe C"),
+            stored("0000000a", "Axe A"),
+            stored("0000000b", "Axe B"),
+            // not found, or hidden: no copy
+            stored("00000099", "Sold axe"),
+            stored("0000000d", "Hidden axe"),
+        ];
+        let lists = vec![
+            FavouriteList {
+                name: "Axes".to_owned(),
+                entries: entries.to_vec(),
+            },
+            FavouriteList::new("Empty".to_owned()),
+        ];
+        let item = |index: usize, copies: Vec<ItemRecord>| FavouriteItem {
+            entry: entries[index].clone(),
+            copies,
+        };
+
+        assert_eq!(
+            view(lists, &snapshot()),
+            FavouritesView {
+                lists: vec![
+                    FavouriteListView {
+                        name: "Axes".to_owned(),
+                        entries: vec![
+                            // the copies of an identifier, in the order of the snapshot
+                            item(0, vec![axe_c_1, axe_c_2]),
+                            item(1, vec![axe_a]),
+                            item(2, vec![axe_b_lydia, axe_b_eikar]),
+                            item(3, Vec::new()),
+                            item(4, Vec::new()),
+                        ],
+                    },
+                    FavouriteListView {
+                        name: "Empty".to_owned(),
+                        entries: Vec::new(),
+                    },
+                ],
+            }
+        );
+    }
+
+    #[test]
+    fn the_entry_of_an_item_is_taken_from_its_description_in_the_snapshot() {
+        let mut snapshot = snapshot();
+        let gloves = &mut snapshot.items[0].record.item;
+        gloves.name = "Venom Grip".to_owned();
+        gloves.base_name = "Demonhide Gloves".to_owned();
+        gloves.quality = "unique";
+        gloves.code = "xlg".to_owned();
+        gloves.category = Category::Gloves;
+        gloves.graphic = Some(3);
+        gloves.unique_id = Some(258);
+        gloves.set_item_id = Some(12);
+        gloves.inv_width = 2;
+        gloves.inv_height = 4;
+
+        assert_eq!(
+            entry(&snapshot, &ItemKey::Game(0x0a)),
+            Ok(StoredFavourite {
+                id: "0000000a".to_owned(),
+                name: "Venom Grip".to_owned(),
+                base_name: "Demonhide Gloves".to_owned(),
+                quality: "unique".to_owned(),
+                code: "xlg".to_owned(),
+                category: "glov".to_owned(),
+                graphic: Some(3),
+                unique_id: Some(258),
+                set_item_id: Some(12),
+                inv_width: 2,
+                inv_height: 4,
+            })
+        );
+    }
+
+    #[test]
+    fn a_copy_of_a_duplicated_identifier_is_kept_by_that_identifier() {
+        let snapshot = snapshot();
+        assert_eq!(
+            entry(
+                &snapshot,
+                &ItemKey::Duplicate {
+                    owner: owner("Eikar"),
+                    identifier: 0x0b,
+                }
+            ),
+            Ok(stored("0000000b", "Axe B of Eikar"))
+        );
+        // its save holds it twice: named by its number
+        assert_eq!(
+            entry(
+                &snapshot,
+                &ItemKey::Compact(ItemId {
+                    owner: owner("Eikar"),
+                    number: 2,
+                })
+            ),
+            Ok(stored("0000000c", "Axe C 2"))
+        );
+    }
+
+    #[test]
+    fn a_compact_a_hidden_or_an_unknown_item_is_refused() {
+        let snapshot = snapshot();
+        let lydia = |number| {
+            ItemKey::Compact(ItemId {
+                owner: owner("Lydia"),
+                number,
+            })
+        };
+        let refusals = [
+            lydia(2),
+            ItemKey::Game(0x0d),
+            // compact and hidden: compact first, like the buffer
+            lydia(4),
+            ItemKey::Game(0x99),
+            // a duplicated identifier, named by itself
+            ItemKey::Game(0x0b),
+        ]
+        .map(|key| entry(&snapshot, &key));
+        assert_eq!(
+            refusals,
+            [
+                Err(FavouritesError::CompactItem),
+                Err(FavouritesError::HiddenItem),
+                Err(FavouritesError::CompactItem),
+                Err(FavouritesError::ItemNotFound),
+                Err(FavouritesError::ItemNotFound),
+            ]
+        );
+    }
+}

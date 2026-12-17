@@ -18,6 +18,9 @@ pub struct ItemKeys {
     held_twice: HashSet<(OwnerId, u32)>,
     /// The item named by each key.
     items: HashMap<ItemKey, ItemId>,
+    /// The game identifier of each item named by its number although it has one (its save
+    /// holds that identifier twice).
+    numbered_identifiers: HashMap<ItemId, u32>,
 }
 
 impl ItemKeys {
@@ -46,6 +49,7 @@ impl ItemKeys {
             duplicates,
             held_twice,
             items: HashMap::new(),
+            numbered_identifiers: HashMap::new(),
         };
         for (owner, identifiers) in saves {
             for (number, identifier) in identifiers.iter().enumerate() {
@@ -53,7 +57,11 @@ impl ItemKeys {
                     owner: owner.clone(),
                     number,
                 };
-                keys.items.insert(keys.key(&item, *identifier), item);
+                let key = keys.key(&item, *identifier);
+                if let (ItemKey::Compact(_), Some(identifier)) = (&key, identifier) {
+                    keys.numbered_identifiers.insert(item.clone(), *identifier);
+                }
+                keys.items.insert(key, item);
             }
         }
         keys
@@ -82,6 +90,14 @@ impl ItemKeys {
     /// The item named by `key`, none if it names no item of the scan.
     pub fn item(&self, key: &ItemKey) -> Option<&ItemId> {
         self.items.get(key)
+    }
+
+    /// The game identifier of the item named by `key`, none for a compact item.
+    pub fn identifier(&self, key: &ItemKey) -> Option<u32> {
+        match key {
+            ItemKey::Game(identifier) | ItemKey::Duplicate { identifier, .. } => Some(*identifier),
+            ItemKey::Compact(item) => self.numbered_identifiers.get(item).copied(),
+        }
     }
 }
 
@@ -183,6 +199,29 @@ mod tests {
                 Some(&item("Toto", number))
             );
         }
+    }
+
+    #[test]
+    fn each_key_of_an_item_with_a_game_identifier_gives_it() {
+        let keys = keys();
+        let identifiers = [
+            ItemKey::Game(1),
+            ItemKey::Duplicate {
+                owner: owner("Eikar"),
+                identifier: 2,
+            },
+            // the same identifier twice in one save, each copy named by its number
+            ItemKey::Compact(item("Toto", 0)),
+            ItemKey::Compact(item("Toto", 1)),
+            // a compact item, an unknown number
+            ItemKey::Compact(item("Lydia", 2)),
+            ItemKey::Compact(item("Toto", 2)),
+        ]
+        .map(|key| keys.identifier(&key));
+        assert_eq!(
+            identifiers,
+            [Some(1), Some(2), Some(3), Some(3), None, None]
+        );
     }
 
     #[test]

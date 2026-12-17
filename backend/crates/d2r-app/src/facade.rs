@@ -23,12 +23,15 @@ use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
 use crate::export::table::{ExportWriteError, TableWriter};
+use crate::favourites::favourite_items::{entry, view};
+use crate::favourites::favourites_service::{FavouritesError, FavouritesService};
+use crate::favourites::favourites_store::FavouritesStore;
 use crate::history::backup_history::BackupRecord;
 use crate::history::history_store::{HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, BufferCommands, Job, Jobs, LastCopy,
-    MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands, Job, Jobs,
+    LastCopy, MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
 };
 use crate::item_move::buffer::{BufferError, BufferListing, BufferService};
 use crate::item_move::buffer_store::MoveBufferStore;
@@ -38,6 +41,7 @@ use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview,
 };
 use crate::models::archive::MoveResult;
+use crate::models::favourites::FavouritesView;
 use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::models::saves::{CharacterDetail, CharacterInfo};
 use crate::save_store::{SaveRewriter, SaveWriter};
@@ -82,6 +86,8 @@ pub trait Ports: 'static {
     type Xlsx: TableWriter + Send + Sync + 'static;
     /// The file of the move buffer.
     type MoveBuffer: MoveBufferStore + Send + Sync + 'static;
+    /// The files of the favourite lists.
+    type Favourites: FavouritesStore + Send + Sync + 'static;
 }
 
 /// The adapters of the outbound ports `P`.
@@ -106,6 +112,8 @@ pub struct Adapters<P: Ports> {
     pub xlsx: P::Xlsx,
     /// The file of the move buffer.
     pub move_buffer: P::MoveBuffer,
+    /// The files of the favourite lists.
+    pub favourites: P::Favourites,
 }
 
 /// What the facade is configured with, besides its adapters.
@@ -166,6 +174,7 @@ pub struct AppFacade<P: Ports> {
     clock: P::Clock,
     saves: P::Saves,
     move_buffer: P::MoveBuffer,
+    favourite_lists: P::Favourites,
     /// The lock of the writes of the saves, shared by every service that writes them.
     writes: SavesWriteLock,
 }
@@ -186,6 +195,7 @@ impl<P: Ports> AppFacade<P> {
             csv,
             xlsx,
             move_buffer,
+            favourites,
         } = adapters;
         let settings = Arc::new(AppSettings::new(setup.configured, settings, || {
             detect_saves_dir(&saves, setup.user_profile, setup.user_home)
@@ -262,6 +272,7 @@ impl<P: Ports> AppFacade<P> {
             clock,
             saves,
             move_buffer,
+            favourite_lists: favourites,
             writes,
         }
     }
@@ -290,6 +301,13 @@ impl<P: Ports> AppFacade<P> {
     /// The snapshot of the saves of `settings`, in whose keys the API names the items.
     fn snapshot_of(&self, settings: &Settings) -> Arc<Snapshot> {
         self.scans.snapshot(&ScanSettings::of(settings))
+    }
+
+    /// The use cases of the favourite lists, over their files.
+    fn favourite_lists(&self) -> FavouritesService<'_> {
+        FavouritesService {
+            store: &self.favourite_lists,
+        }
     }
 
     /// The buffer over the saves folder of `settings`, its miscellaneous items hidden or
@@ -461,6 +479,46 @@ impl<P: Ports> BufferCommands for AppFacade<P> {
 
     fn clear_buffer(&self) -> Result<(), BufferError> {
         self.buffer(&self.settings.current()).clear()
+    }
+}
+
+impl<P: Ports> FavouritesCommands for AppFacade<P> {
+    fn favourites(&self) -> Result<FavouritesView, FavouritesError> {
+        let snapshot = self.snapshot_of(&self.settings.current());
+        Ok(view(self.favourite_lists().lists()?, &snapshot))
+    }
+
+    fn create_favourite_list(&self, name: &str) -> Result<FavouritesView, FavouritesError> {
+        self.favourite_lists().create(name)?;
+        self.favourites()
+    }
+
+    fn rename_favourite_list(
+        &self,
+        name: &str,
+        new_name: &str,
+    ) -> Result<FavouritesView, FavouritesError> {
+        self.favourite_lists().rename(name, new_name)?;
+        self.favourites()
+    }
+
+    fn delete_favourite_list(&self, name: &str) -> Result<FavouritesView, FavouritesError> {
+        self.favourite_lists().delete(name)?;
+        self.favourites()
+    }
+
+    /// The item is kept as the snapshot of the settings describes it, and the lists answered
+    /// are seen through that same snapshot.
+    fn add_favourite(&self, list: &str, item: &ItemKey) -> Result<FavouritesView, FavouritesError> {
+        let snapshot = self.snapshot_of(&self.settings.current());
+        let lists = self.favourite_lists();
+        lists.add(list, entry(&snapshot, item)?)?;
+        Ok(view(lists.lists()?, &snapshot))
+    }
+
+    fn remove_favourite(&self, list: &str, id: &str) -> Result<FavouritesView, FavouritesError> {
+        self.favourite_lists().remove(list, id)?;
+        self.favourites()
     }
 }
 
