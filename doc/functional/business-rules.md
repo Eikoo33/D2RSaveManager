@@ -4,31 +4,345 @@
 
 Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists; then the rules about items taken from the game (its tables, the save format, outside sources), each with its source. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
 
-- **Archiving**:
-  - a character `Name` is the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… They are moved together (`RG-ARC-01`) ;
-  - the `.fltr` files stay in place (`RG-ARC-01`) ;
-  - no overwriting: a name conflict blocks the whole operation (`RG-ARC-02`) ;
-  - all checks take place before the first move, with rollback on error (`RG-ARC-03`) ;
-  - the move is refused if D2R.exe is running (`GameProcess`: the Windows process list, through `sysinfo`), unless `force` is used (`RG-ARC-04`).
-- **Archive folders**: direct subfolders of the saves folder, with Windows-compatible names; only an empty folder can be deleted (`EF-ARC-01`, `RG-ARC-05`). No other name is reserved: `backup`, kept for the versions set aside by the restores on 2026-12-16, is an ordinary name again (user decision, 2026-12-17).
-- **Miscellaneous items** (`RG-OBJ-01`, user decisions, 2026-12-14): an item is a miscellaneous item when its base type is, or derives from (`itemtypes.txt` `Equiv1` / `Equiv2`, any depth), `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play`, or when its base code is one of the 14 real quest items `bks`, `bkd`, `xyz`, `j34`, `g34`, `bbb`, `tr1`, `mss`, `ass`, `qey`, `qhr`, `qbr`, `ice`, `tr2` (`d2r-core` `codec_tables` `ItemBase.misc_item`, from `MISC_ITEM_TYPES` and `REAL_QUEST_ITEMS`; the other items of type `ques` are not: cube, keys of Pandemonium, organs, essences, token, standard, shards, materials of the Ancients). A magic quiver keeps the base code `aqv` / `cqv`. While the setting `showMiscItems` is off (`d2r-app` `scan::MiscItems::Hidden`), the scan hides them (`scan::is_hidden`): out of `items`, of the search index, of the counts and of the export; their cells in the grids are exposed in `hiddenCells` so that the free-space calculation stays correct (`RG-MULE-01`); the hidden items of the grids and of the equipment of a character (`CharacterDetail.hiddenItems`) and of the normal tabs of a shared stash (`StashDetail.hiddenItems` / `hiddenCells`) are served as full records for the layouts only; those of the belt, of the cursor, stored elsewhere, of a corpse and of the materials tab are not served (`d2r-app` `scan::character_scan`: only the grids and the equipment of the character). With the setting on (`MiscItems::Listed`), nothing is hidden. The setting is an input of the scan, like the languages: it enters the fingerprint, so a change scans again.
-- **Inventory export** (`d2r-app` `export`): every indexed item, archived owners included, whatever the search (`RG-EXP-01`). The export reads the items of the snapshot, so the hidden items (`RG-OBJ-01`) are left out while the setting `showMiscItems` hides them; `Sheet::of` gives the sheet of an item, or none for the potions (category `Potion`) and the throwing potions (`ItemBase.throwing_potion`, a type descending from `tpot`), never exported whatever the setting (user decision, 2026-12-15); the other miscellaneous items, the Horadric Cube included, fall into "Runes, gems and materials" by their category (a magic or rare quiver into the sheet of its quality); the quest potions (`xyz`, `ice`, type `ques`) and the Elixir (`elx`) are not potions for the game: they are exported as materials. A runeword is recognised first, then a charm (category), then the quality (`RG-EXP-02`). The rows have 14 columns, in the interface language for the labels and in the item language for the item texts (`RG-EXP-03`, `RG-EXP-04`). An unknown format is refused before any scan.
-- **Item move** (delivered on 2026-12-13, Backlog task TASK-8; `d2r-app` `item_move` (`move_service`, `buffer`, `save_rewrite`), `d2r-core` `placement`, `move_buffer`, `d2r-save` `item_position`, `graft`, `stash_graft`; user-visible rules: `EF-DEP-01` to `EF-DEP-06`, `RG-DEP-01` to `RG-DEP-19`):
-  - **item id** (Backlog task TASK-49, user decisions 2026-12-16): an item is named by the identifier the game gives a complete item when it creates it (the 32 bits read by `d2r-save` `Item::identifier`, never changed), written in 8 hexadecimal digits, so that its id does not change when it moves; when several items of the saves of the scan hold the same identifier (a duplicated item), each copy is `<folder>/<name>#<identifier>`, and, when its own save holds it twice, `<folder>/<name>#<n>` (its order number); a compact item has no identifier and keeps `<folder>/<name>#<n>` (`d2r-app` `item_move::item_key::ItemKey`, `scan::item_keys::ItemKeys`, resolved by the facade through the snapshot);
-  - **compact items** (deduced from the game: the bases with `compactsave` = 1 of `misc.txt`, 109 in version 105: the 33 runes, the 35 gems and skulls, the healing, mana, stamina, antidote, thawing and rejuvenation potions, the elixir, the scrolls of town portal and identify, the 12 quest items of `misc.txt` (scroll of Inifuss, key to the Cairn stones, jade figurine, golden bird, Lam Esen's tome, Horadric scroll, Mephisto's soulstone, book of skill, Khalim's eye, heart and brain, scroll of resistance), gold, the torch and the ear; saved with the compact flag, without identifier): they move only inside their own save (`COMPACT_ITEM_STAYS_IN_FILE`, `move_service::check_compact`) and never go into the buffer (`COMPACT_ITEM_NOT_BUFFERABLE`); user decision 2026-12-16, `RG-DEP-19`;
-  - a **move, never a copy**: the item leaves its source and appears at its destination, in one write; it never exists twice nor disappears (`EF-DEP-01`, `RG-DEP-13`);
-  - **graft of bytes**, not a full writer (user decision, 2026-12-11): the bytes of the item (its socketed items included) are cut out of the source list and inserted as they are at the end of the destination list, or, inside one list, left in place; only bits 35 to 52 of the item change (mode, body slot, column, row, page); then the item counts of the lists, the size and the checksum of a `.d2s`, the 16-bit size of a tab of a `.d2i` are corrected. Nothing re-encodes an item: its unique identifier, its properties and its sockets stay as they are (`RG-DEP-14`). An item on the ground (longer position) is refused by the graft;
-  - **check order** (`MoveService::plan`): game running, source save read, item found, source allowed, destination save read, Horadric Cube rules, compact item rule, hidden item rule, version, then the place (no cube, one unique per `carry1` group, size, cell or first free cell, or the equipment rules and their warnings); the execution then compares the fingerprint (`ITEM_CHANGED`) and only then grafts. A preview writes nothing;
-  - **game running**: every preview, series preview and move is refused (`GAME_RUNNING`, 409), never forced (`RG-DEP-10`); the buffer routes are allowed (they write no save);
-  - **refusals and their API codes** (messages in the interface language, the reason only: the interface names the item, `RG-DEP-17`): `SOURCE_NOT_ALLOWED` (belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab; `RG-DEP-03`), `CUBE_LEAVES_CHARACTER` and `CUBE_INTO_ITSELF` (`RG-DEP-01`), `HIDDEN_ITEM_TO_SHARED_STASH` and, for the buffer, `HIDDEN_ITEM_NOT_BUFFERABLE` (`RG-DEP-18`), `COMPACT_ITEM_STAYS_IN_FILE` and, for the buffer, `COMPACT_ITEM_NOT_BUFFERABLE` (`RG-DEP-19`), `VERSION_MISMATCH` (`RG-DEP-09`), `NO_CUBE` (`RG-DEP-04`), `UNIQUE_CHARM_ALREADY_IN_INVENTORY` (`RG-DEP-02`), `UNKNOWN_SIZE`, `NO_ROOM`, `CELL_REFUSED` (`RG-DEP-05`), `EQUIP_REFUSED` (`RG-DEP-06`, `RG-DEP-07`), `ITEM_CHANGED` (`RG-DEP-11`), `SAVE_UNREADABLE` (`RG-DEP-16`), all 409; `NOT_FOUND` (404: owner, item, stash tab, archive folder); `BAD_REQUEST` (400: a place the save does not have, a slot for a grid, a cell for a slot, an empty series, a malformed identifier); `MOVE_FAILED` (500: graft impossible or read-back check failed, nothing written) and `IO_ERROR` (500: the rewrite failed; the saves are put back) (`RG-DEP-13`). Warnings (class, level, strength, dexterity) never refuse a move in the API; the interface does not move an item that has some (`RG-DEP-08`). Details of the contract: [api.md](../technical/api.md#item-move);
-  - **all or nothing and read-back**: each rewritten save is read again in memory before anything is written and must hold, list by list (every tab of a `.d2i`, materials and chronicle included), exactly the expected bytes, otherwise `MOVE_FAILED`; then `rewrite_saves` copies each save to `<file name>.bak` (overwriting the previous one), writes `<file name>.tmp`, and renames the temporary files only once every copy and temporary file is written; a failed rename puts the saves already rewritten back from their `.bak` (`RG-DEP-13`). A read-only save is refused. The library is invalidated as soon as the rewrite was attempted, even if it failed;
-  - **one write at a time**: `SavesWriteLock`, taken by the move, the archiving, the backup copy (around the copy of the files) and the git commit (from `add` to `rev-parse`): a backup never sees an item twice or not at all between the two renames of a move; a second write waits (`RG-DEP-13`, `RG-COP-05`);
-  - **series**: `POST /api/items/move/preview-series` places each accepted item on a simulated destination for the next ones, in the order received; a refused item takes no room; the interface then moves the movable items one by one in that same order, finding each again by its `contentHash` after the previous move (`RG-DEP-11`, `RG-DEP-12`);
-  - **packing of a series** (user decisions, 2026-12-13; increments 9am / 9an): the interface sends the series in its **placing order**: the rearrangements of the destination first (items already there dragged elsewhere in the preview, in the order of the drops; increment 9ap), then the items with a chosen cell or slot, in the order of the series, then the others by height descending, then area descending, then the order of the series; an item without a size (width or height 0 or unknown) last (`ItemMoveDialog` `inPlacingOrder`, choice of the application). When an item still gets `NO_ROOM` in a grid, the server runs a **bounded search** (`d2r-core` `placement::packing::pack`: depth first over the free cells in the game's order, then "not placed"; deterministic; at most 10 000 placements tried, a few milliseconds) over the items of that grid without a chosen cell that come from **another save** than the destination; the items moved inside the destination save, the chosen cells and the equipment keep their place; the cells an item of the destination save leaves count as free to the search when it comes before every item the search moves (the rearrangements of the destination, sent first by the interface: increment 9ao), otherwise as taken, so that the moves stay valid in the order received, which is the order of execution. The search keeps a placement only if it fits strictly more of these items (ties: the first free cells); the result is checked again by the sequential rules (cube, `carry1`…) in the order received. A choice of the application, not a rule of the game. Known limit: a `carry1` charm left out by the search can let a later charm of its group be accepted, on the first free cell, valid only in the order received (very unlikely);
-  - the **Horadric Cube** (`box`) stays with its character: it moves only between the inventory and the personal stash of its character (or within one of them); a move to another character, archived or not, or to a shared stash is refused (`CUBE_LEAVES_CHARACTER`), and so is a move into the cube (`CUBE_INTO_ITSELF`); the equipment and the mercenary already refuse it (the cube is not worn, `EQUIP_REFUSED`). These refusals come before the checks of the version and of the place, in every path of the move (preview, execution, preview of a series, hence drag and drop and "Move to…"); the cube may still be put in the move buffer, and a move out of the buffer is checked as any move (`RG-DEP-01`);
-  - **one unique per `carry1` group per inventory**: the inventory of a character holds at most one unique per non-empty `carry1` group of the game's `uniqueitems.txt` (groups listed in [Game rules about items](#game-rules-about-items-from-the-game-data)). A move of a limited unique to an inventory that already holds one of its group is refused (`UNIQUE_CHARM_ALREADY_IN_INVENTORY`, the message naming the charm already held), before the cells; a move inside the same inventory is allowed (the item leaves its own place first); the personal stash, the cube and the shared stashes are not limited; in a series, a charm placed in the inventory by an earlier item counts, and one moved out of it by an earlier item no longer does (`RG-DEP-02`). An inventory that already holds several uniques of one group (a state the application does not produce: left by the game or an older tool) is reported, not corrected: `GET /api/character` gives `inventoryCarryConflicts`, one entry per group held more than once with the `ItemRecord.id` of its items in their order in the save, empty when there is none (`d2r-core` `placement::limited_charms::inventory_conflicts`; only the character's own inventory counts, not its stash, its cube or its mercenary); the character sheet and the Transfer tab show a warning from it (`RG-DEP-02`);
-  - **buffer**: references only (`d2r_core::move_buffer::ItemReference`: file, list, byte range, 32-bit identifier, fingerprint, name), kept in `move-buffer.json` of the data folder ([storage.md](../technical/storage.md#move-buffer)); adding reads the file again at the number the last scan gave the item and refuses, before any other check of the item, one that does not have the game identifier that scan saw (`ITEM_CHANGED`: the save changed since the scan; the item is not looked for elsewhere in the file; from a favourite list, it is reported as not found and the others are added); it refuses the sources the move refuses (`SOURCE_NOT_ALLOWED`) and a duplicate (`ALREADY_IN_BUFFER`, 409: the same identifier in a file of the same name, or without identifier the same place of the same file); at each read a reference is resolved in its file, then in the file of the same name of the other folders (root, then archive folders by name): with an identifier, it is looked for in every list of the file, the first candidate file that holds it decides (found if same fingerprint, modified otherwise); without identifier, the same fingerprint in the same list, its recorded place first; missing or modified references are removed with a message, an unreadable candidate file keeps the reference unverified; socketed items are never looked for alone (`RG-DEP-15`);
-  - **fingerprint** (`contentHash`, `d2r_core::move_buffer::content_hash`): FNV-1a 64-bit of the bytes of the item without its position bits (35 to 52), so an item only moved in the game is not seen as modified (`RG-DEP-11`, `RG-DEP-15`).
+## Archiving
+
+| Rule | Requirement |
+| --- | --- |
+| A character `Name` is the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… They are moved together. | `RG-ARC-01` |
+| The `.fltr` files stay in place. | `RG-ARC-01` |
+| No overwriting: a name conflict blocks the whole operation. | `RG-ARC-02` |
+| All checks take place before the first move, with rollback on error. | `RG-ARC-03` |
+| The move is refused if D2R.exe is running (`GameProcess`: the Windows process list, through `sysinfo`), unless `force` is used. | `RG-ARC-04` |
+
+## Archive folders
+
+(`EF-ARC-01`, `RG-ARC-05`)
+
+- They are the direct subfolders of the saves folder, with Windows-compatible names.
+- Only an empty folder can be deleted.
+- No other name is reserved: `backup`, kept for the versions set aside by the restores on 2026-12-16, is an ordinary name again (user decision, 2026-12-17).
+
+## Miscellaneous items
+
+(`RG-OBJ-01`, user decisions, 2026-12-14)
+
+### Which items are miscellaneous
+
+An item is a miscellaneous item in two cases (`d2r-core` `codec_tables` `ItemBase.misc_item`, from `MISC_ITEM_TYPES` and `REAL_QUEST_ITEMS`):
+
+- its base type is, or derives from (`itemtypes.txt` `Equiv1` / `Equiv2`, any depth), `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play`;
+- or its base code is one of the 14 real quest items: `bks`, `bkd`, `xyz`, `j34`, `g34`, `bbb`, `tr1`, `mss`, `ass`, `qey`, `qhr`, `qbr`, `ice`, `tr2`.
+
+The other items of type `ques` are not miscellaneous items: cube, keys of Pandemonium, organs, essences, token, standard, shards, materials of the Ancients.
+
+A magic quiver keeps the base code `aqv` / `cqv`.
+
+### While the setting `showMiscItems` is off
+
+(`d2r-app` `scan::MiscItems::Hidden`)
+
+The scan hides them (`scan::is_hidden`): they are out of `items`, of the search index, of the counts and of the export.
+
+Their cells in the grids are exposed in `hiddenCells`, so that the free-space calculation stays correct (`RG-MULE-01`).
+
+What is served, as full records for the layouts only (`d2r-app` `scan::character_scan`: only the grids and the equipment of the character):
+
+| Hidden items | Served |
+| --- | --- |
+| of the grids and of the equipment of a character | yes: `CharacterDetail.hiddenItems` |
+| of the normal tabs of a shared stash | yes: `StashDetail.hiddenItems` / `hiddenCells` |
+| of the belt, of the cursor, stored elsewhere, of a corpse, of the materials tab | no |
+
+### With the setting on
+
+(`MiscItems::Listed`)
+
+Nothing is hidden.
+
+The setting is an input of the scan, like the languages: it enters the fingerprint, so a change scans again.
+
+## Inventory export
+
+(`d2r-app` `export`)
+
+- **What is exported** (`RG-EXP-01`): every indexed item, archived owners included, whatever the search.
+- **Hidden items**: the export reads the items of the snapshot, so the hidden items (`RG-OBJ-01`) are left out while the setting `showMiscItems` hides them.
+- **Sheet of an item**: `Sheet::of` gives it, or none for the items that are never exported, whatever the setting (user decision, 2026-12-15):
+  - the potions (category `Potion`);
+  - the throwing potions (`ItemBase.throwing_potion`, a type descending from `tpot`).
+- **Other miscellaneous items**:
+  - the Horadric Cube included, they fall into "Runes, gems and materials" by their category;
+  - a magic or rare quiver goes into the sheet of its quality;
+  - the quest potions (`xyz`, `ice`, type `ques`) and the Elixir (`elx`) are not potions for the game: they are exported as materials.
+- **Order of recognition** (`RG-EXP-02`): a runeword is recognised first, then a charm (category), then the quality.
+- **Rows** (`RG-EXP-03`, `RG-EXP-04`): 14 columns, in the interface language for the labels and in the item language for the item texts.
+- **Format**: an unknown format is refused before any scan.
+
+## Item move
+
+Delivered on 2026-12-13, Backlog task TASK-8.
+
+- **Code**: `d2r-app` `item_move` (`move_service`, `buffer`, `save_rewrite`), `d2r-core` `placement`, `move_buffer`, `d2r-save` `item_position`, `graft`, `stash_graft`.
+- **User-visible rules**: `EF-DEP-01` to `EF-DEP-06`, `RG-DEP-01` to `RG-DEP-19`.
+
+The whole path of a move, each step detailed in the sections below:
+
+```mermaid
+flowchart TD
+    A[Move or preview asked] --> B{"Checks, in order<br/>(Check order)"}
+    B -- one fails --> R[Refusal with its API code<br/>nothing written]
+    B -- all pass --> C{Preview or execution?}
+    C -- preview --> P[Destination and warnings returned<br/>nothing written]
+    C -- execution --> D{Same fingerprint<br/>as shown?}
+    D -- no --> R2[ITEM_CHANGED<br/>nothing written]
+    D -- yes --> E[Graft of the bytes, in memory]
+    E --> F{Read-back: every list holds<br/>exactly the expected bytes?}
+    F -- no --> R3[MOVE_FAILED<br/>nothing written]
+    F -- yes --> G[Each save copied to .bak<br/>and written to .tmp]
+    G --> H{Every .tmp renamed?}
+    H -- yes --> OK[Item moved<br/>library invalidated]
+    H -- no --> R4[IO_ERROR: saves put back<br/>from their .bak, library invalidated]
+```
+
+### Item id
+
+(Backlog task TASK-49, user decisions 2026-12-16)
+
+An item is named by the identifier the game gives a complete item when it creates it (the 32 bits read by `d2r-save` `Item::identifier`, never changed), written in 8 hexadecimal digits, so that its id does not change when it moves.
+
+| Case | Id |
+| --- | --- |
+| several items of the saves of the scan hold the same identifier (a duplicated item) | each copy is `<folder>/<name>#<identifier>` |
+| its own save holds it twice | `<folder>/<name>#<n>` (its order number) |
+| a compact item, which has no identifier | it keeps `<folder>/<name>#<n>` |
+
+Code: `d2r-app` `item_move::item_key::ItemKey`, `scan::item_keys::ItemKeys`, resolved by the facade through the snapshot.
+
+### Compact items
+
+(user decision 2026-12-16, `RG-DEP-19`)
+
+Deduced from the game: the bases with `compactsave` = 1 of `misc.txt`, 109 in version 105, saved with the compact flag, without identifier:
+
+- the 33 runes;
+- the 35 gems and skulls;
+- the healing, mana, stamina, antidote, thawing and rejuvenation potions, the elixir;
+- the scrolls of town portal and identify;
+- the 12 quest items of `misc.txt`: scroll of Inifuss, key to the Cairn stones, jade figurine, golden bird, Lam Esen's tome, Horadric scroll, Mephisto's soulstone, book of skill, Khalim's eye, heart and brain, scroll of resistance;
+- gold, the torch and the ear.
+
+Two rules:
+
+- they move only inside their own save (`COMPACT_ITEM_STAYS_IN_FILE`, `move_service::check_compact`);
+- they never go into the buffer (`COMPACT_ITEM_NOT_BUFFERABLE`).
+
+### A move, never a copy
+
+(`EF-DEP-01`, `RG-DEP-13`)
+
+The item leaves its source and appears at its destination, in one write; it never exists twice nor disappears.
+
+### Graft of bytes
+
+Not a full writer (user decision, 2026-12-11).
+
+- The bytes of the item (its socketed items included) are cut out of the source list and inserted as they are at the end of the destination list, or, inside one list, left in place.
+- Only bits 35 to 52 of the item change: mode, body slot, column, row, page.
+- Then these are corrected:
+  - the item counts of the lists;
+  - the size and the checksum of a `.d2s`;
+  - the 16-bit size of a tab of a `.d2i`.
+- Nothing re-encodes an item: its unique identifier, its properties and its sockets stay as they are (`RG-DEP-14`).
+- An item on the ground (longer position) is refused by the graft.
+
+### Check order
+
+(`MoveService::plan`)
+
+1. game running;
+2. source save read;
+3. item found;
+4. source allowed;
+5. destination save read;
+6. Horadric Cube rules;
+7. compact item rule;
+8. hidden item rule;
+9. version;
+10. then the place: no cube, one unique per `carry1` group, size, cell or first free cell, or the equipment rules and their warnings.
+
+The execution then compares the fingerprint (`ITEM_CHANGED`) and only then grafts. A preview writes nothing.
+
+### Game running
+
+(`RG-DEP-10`)
+
+- Every preview, series preview and move is refused (`GAME_RUNNING`, 409), never forced.
+- The buffer routes are allowed: they write no save.
+
+### Refusals and their API codes
+
+The messages are in the interface language and give the reason only: the interface names the item (`RG-DEP-17`). Details of the contract: [api.md](../technical/api.md#item-move).
+
+| Code | Status | Cause | Requirement |
+| --- | --- | --- | --- |
+| `SOURCE_NOT_ALLOWED` | 409 | belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab | `RG-DEP-03` |
+| `CUBE_LEAVES_CHARACTER`, `CUBE_INTO_ITSELF` | 409 | | `RG-DEP-01` |
+| `HIDDEN_ITEM_TO_SHARED_STASH` and, for the buffer, `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | | `RG-DEP-18` |
+| `COMPACT_ITEM_STAYS_IN_FILE` and, for the buffer, `COMPACT_ITEM_NOT_BUFFERABLE` | 409 | | `RG-DEP-19` |
+| `VERSION_MISMATCH` | 409 | | `RG-DEP-09` |
+| `NO_CUBE` | 409 | | `RG-DEP-04` |
+| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | 409 | | `RG-DEP-02` |
+| `UNKNOWN_SIZE`, `NO_ROOM`, `CELL_REFUSED` | 409 | | `RG-DEP-05` |
+| `EQUIP_REFUSED` | 409 | | `RG-DEP-06`, `RG-DEP-07` |
+| `ITEM_CHANGED` | 409 | | `RG-DEP-11` |
+| `SAVE_UNREADABLE` | 409 | | `RG-DEP-16` |
+| `NOT_FOUND` | 404 | owner, item, stash tab, archive folder | |
+| `BAD_REQUEST` | 400 | a place the save does not have, a slot for a grid, a cell for a slot, an empty series, a malformed identifier | |
+| `MOVE_FAILED` | 500 | graft impossible or read-back check failed, nothing written | `RG-DEP-13` |
+| `IO_ERROR` | 500 | the rewrite failed; the saves are put back | `RG-DEP-13` |
+
+The codes from `SOURCE_NOT_ALLOWED` to `SAVE_UNREADABLE` are all 409.
+
+Warnings (class, level, strength, dexterity) never refuse a move in the API; the interface does not move an item that has some (`RG-DEP-08`).
+
+### All or nothing and read-back
+
+(`RG-DEP-13`)
+
+1. Each rewritten save is read again in memory before anything is written. It must hold, list by list (every tab of a `.d2i`, materials and chronicle included), exactly the expected bytes, otherwise `MOVE_FAILED`.
+2. Then `rewrite_saves` copies each save to `<file name>.bak` (overwriting the previous one) and writes `<file name>.tmp`.
+3. It renames the temporary files only once every copy and temporary file is written.
+4. A failed rename puts the saves already rewritten back from their `.bak`.
+
+Also:
+
+- a read-only save is refused;
+- the library is invalidated as soon as the rewrite was attempted, even if it failed.
+
+### One write at a time
+
+(`RG-DEP-13`, `RG-COP-05`)
+
+`SavesWriteLock` is taken by:
+
+- the move;
+- the archiving;
+- the backup copy (around the copy of the files);
+- the git commit (from `add` to `rev-parse`).
+
+A backup never sees an item twice or not at all between the two renames of a move; a second write waits.
+
+### Series
+
+(`RG-DEP-11`, `RG-DEP-12`)
+
+- `POST /api/items/move/preview-series` places each accepted item on a simulated destination for the next ones, in the order received.
+- A refused item takes no room.
+- The interface then moves the movable items one by one in that same order, finding each again by its `contentHash` after the previous move.
+
+### Packing of a series
+
+(user decisions, 2026-12-13; increments 9am / 9an)
+
+A choice of the application, not a rule of the game.
+
+**Placing order.** The interface sends the series in its placing order (`ItemMoveDialog` `inPlacingOrder`, choice of the application):
+
+1. the rearrangements of the destination first: items already there dragged elsewhere in the preview, in the order of the drops (increment 9ap);
+2. then the items with a chosen cell or slot, in the order of the series;
+3. then the others by height descending, then area descending, then the order of the series;
+4. an item without a size (width or height 0 or unknown) last.
+
+**Bounded search.** When an item still gets `NO_ROOM` in a grid, the server runs a bounded search (`d2r-core` `placement::packing::pack`):
+
+- how: depth first over the free cells in the game's order, then "not placed"; deterministic; at most 10 000 placements tried, a few milliseconds;
+- on what: the items of that grid without a chosen cell that come from **another save** than the destination;
+- what keeps its place: the items moved inside the destination save, the chosen cells and the equipment;
+- cells left by an item of the destination save: they count as free to the search when the item comes before every item the search moves (the rearrangements of the destination, sent first by the interface: increment 9ao), otherwise as taken, so that the moves stay valid in the order received, which is the order of execution;
+- result: the search keeps a placement only if it fits strictly more of these items (ties: the first free cells); it is checked again by the sequential rules (cube, `carry1`…) in the order received.
+
+**Known limit.** A `carry1` charm left out by the search can let a later charm of its group be accepted, on the first free cell, valid only in the order received (very unlikely).
+
+### Horadric Cube
+
+(`RG-DEP-01`)
+
+The Horadric Cube (`box`) stays with its character.
+
+| Move of the cube | Result |
+| --- | --- |
+| between the inventory and the personal stash of its character, or within one of them | allowed: it moves only there |
+| to another character, archived or not, or to a shared stash | refused (`CUBE_LEAVES_CHARACTER`) |
+| into the cube | refused (`CUBE_INTO_ITSELF`) |
+| to the equipment or the mercenary | already refused: the cube is not worn (`EQUIP_REFUSED`) |
+| into the move buffer | allowed: the cube may still be put there, and a move out of the buffer is checked as any move |
+
+These refusals come before the checks of the version and of the place, in every path of the move (preview, execution, preview of a series, hence drag and drop and "Move to…").
+
+### One unique per `carry1` group per inventory
+
+(`RG-DEP-02`)
+
+The inventory of a character holds at most one unique per non-empty `carry1` group of the game's `uniqueitems.txt` (groups listed in [Game rules about items](#game-rules-about-items-from-the-game-data)).
+
+- **Refusal**: a move of a limited unique to an inventory that already holds one of its group is refused (`UNIQUE_CHARM_ALREADY_IN_INVENTORY`, the message naming the charm already held), before the cells.
+- **Inside the same inventory**: allowed (the item leaves its own place first).
+- **Not limited**: the personal stash, the cube and the shared stashes.
+- **In a series**: a charm placed in the inventory by an earlier item counts, and one moved out of it by an earlier item no longer does.
+
+An inventory that already holds several uniques of one group (a state the application does not produce: left by the game or an older tool) is reported, not corrected:
+
+- `GET /api/character` gives `inventoryCarryConflicts`: one entry per group held more than once, with the `ItemRecord.id` of its items in their order in the save, empty when there is none (`d2r-core` `placement::limited_charms::inventory_conflicts`);
+- only the character's own inventory counts, not its stash, its cube or its mercenary;
+- the character sheet and the Transfer tab show a warning from it.
+
+### Buffer
+
+(`RG-DEP-15`)
+
+The buffer holds references only (`d2r_core::move_buffer::ItemReference`: file, list, byte range, 32-bit identifier, fingerprint, name), kept in `move-buffer.json` of the data folder ([storage.md](../technical/storage.md#move-buffer)).
+
+**Adding an item.**
+
+- It reads the file again at the number the last scan gave the item.
+- Before any other check of the item, it refuses one that does not have the game identifier that scan saw (`ITEM_CHANGED`): the save changed since the scan. The item is not looked for elsewhere in the file. From a favourite list, it is reported as not found and the others are added.
+- It refuses the sources the move refuses (`SOURCE_NOT_ALLOWED`).
+- It refuses a duplicate (`ALREADY_IN_BUFFER`, 409): the same identifier in a file of the same name, or without identifier the same place of the same file.
+
+**Reading the buffer.** At each read a reference is resolved in its file, then in the file of the same name of the other folders (root, then archive folders by name):
+
+```mermaid
+flowchart TD
+    A[Reference of the buffer] --> B{Does it have<br/>a game identifier?}
+    B -- yes --> C[Look in every list of its file,<br/>then of the file of the same name<br/>in the other folders]
+    C --> D{A candidate file<br/>holds the identifier?}
+    D -- "yes: the first one decides" --> E{Same fingerprint?}
+    E -- yes --> F[Found]
+    E -- no --> G[Modified: removed with a message]
+    D -- no --> H[Missing: removed with a message]
+    B -- no --> I[Look for the same fingerprint in the same list,<br/>its recorded place first]
+    I -- found --> F
+    I -- not found --> H
+    C -. candidate file unreadable .-> U[Reference kept, unverified]
+```
+
+| Reference | How it is looked for |
+| --- | --- |
+| with an identifier | in every list of the file; the first candidate file that holds it decides: found if same fingerprint, modified otherwise |
+| without identifier | the same fingerprint in the same list, its recorded place first |
+
+- Missing or modified references are removed with a message.
+- An unreadable candidate file keeps the reference unverified.
+- Socketed items are never looked for alone.
+
+### Fingerprint
+
+(`contentHash`, `d2r_core::move_buffer::content_hash`; `RG-DEP-11`, `RG-DEP-15`)
+
+FNV-1a 64-bit of the bytes of the item without its position bits (35 to 52), so an item only moved in the game is not seen as modified.
+
+## Other rules
+
 - **Favourite lists** (Backlog task TASK-26, user decisions 2026-12-16 and 2026-12-17; `d2r-app` `favourites` (`favourites_service`, `favourite_items`), `d2r-infra` `json_favourites_store`; user-visible rules: `EF-FAV-01` to `EF-FAV-06`, `RG-FAV-01` to `RG-FAV-07`):
   - **an entry is a game identifier** (user decision, 2026-12-16): a list holds precise items, each entry keyed by the 32-bit identifier the game gives a complete item when it creates it (TASK-49, see "item id" above), in 8 lower-case hexadecimal digits; never by a place, a file or a description to match. An item moved, in the game or by the application, stays the same entry; an item traded away or destroyed is not found any more but stays in its list (`RG-FAV-03`). An entry is only a reference: the same identifier may be in any number of lists (user decision, 2026-12-17), each list seeing the same copies and refreshed alike, and removing it from one list leaves it in the others. Source: deduced from the game (the identifier never changes while the item lives);
   - **compact items cannot be favourites** (`COMPACT_ITEM_NOT_FAVOURITE`, user decision 2026-12-16): without a game identifier (the `compactsave` bases of `misc.txt`, see "compact items" above), a list could not find the item again. Source: deduced from the game;
