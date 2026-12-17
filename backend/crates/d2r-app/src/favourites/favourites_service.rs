@@ -10,6 +10,7 @@ use thiserror::Error;
 
 use crate::favourites::favourite_list::{FavouriteList, StoredFavourite, same_name};
 use crate::favourites::favourites_store::{FavouritesStore, LoadedLists};
+use crate::item_move::buffer::BufferError;
 
 /// Why an action on the favourite lists failed. Its `Display` is an English text for the logs.
 #[derive(Debug, PartialEq, Error)]
@@ -47,6 +48,9 @@ pub enum FavouritesError {
     /// The list cannot be written, for the reason given.
     #[error("the favourite list cannot be written: {0}")]
     Unwritable(String),
+    /// The items of a list could not be put in the buffer.
+    #[error("the items of the list cannot be put in the buffer")]
+    Buffer(#[source] BufferError),
 }
 
 /// The use cases of the favourite lists, kept through `store`.

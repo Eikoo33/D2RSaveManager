@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/favourites",
+    "params": {},
+    "body": "{\"name\":\"runes\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "FAVOURITE_LIST_EXISTS",
+      "message": "Une liste nommée « Runes » existe déjà.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

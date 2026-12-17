@@ -1,10 +1,10 @@
 //! The commands of the favourite lists (`FavouritesService`), seen through the last scan of
 //! the saves folder of the settings: the lists read, a list created, renamed or deleted, an
-//! item added or removed; each one answers every list.
+//! item added or removed, each one answering every list; a list put in the move buffer.
 
 use crate::favourites::favourites_service::FavouritesError;
 use crate::item_move::item_key::ItemKey;
-use crate::models::favourites::FavouritesView;
+use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 
 /// The favourite lists, as their inbound adapters command them.
 pub trait FavouritesCommands {
@@ -34,4 +34,14 @@ pub trait FavouritesCommands {
     /// Removes the item of game identifier `id` from the list `list`, then answers every
     /// list.
     fn remove_favourite(&self, list: &str, id: &str) -> Result<FavouritesView, FavouritesError>;
+
+    /// Puts the items of the list `list` in the move buffer, after those it holds: of each
+    /// entry, the first of its copies in the last scan, named in the language of the items of
+    /// the settings; then answers every list (unchanged), the buffer labelled in the interface
+    /// language, and the names of the entries by outcome. Allowed while the game runs, since
+    /// it writes no save.
+    fn put_favourites_in_buffer(
+        &self,
+        list: &str,
+    ) -> Result<FavouritesBufferResult, FavouritesError>;
 }

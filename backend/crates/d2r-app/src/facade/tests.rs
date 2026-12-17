@@ -30,7 +30,8 @@ use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
-use crate::models::favourites::FavouritesView;
+use crate::models::buffer::BufferView;
+use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::ContentHash;
 use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::save_store::SaveStore;
@@ -992,6 +993,10 @@ fn lists_that_cannot_be_read_are_an_error_of_every_command() {
     assert_eq!(facade.delete_favourite_list("Runes"), unreadable());
     assert_eq!(facade.add_favourite("Runes", &venom_grip()), unreadable());
     assert_eq!(facade.remove_favourite("Runes", "9eb45d0e"), unreadable());
+    assert_eq!(
+        facade.put_favourites_in_buffer("Runes"),
+        Err(FavouritesError::Unreadable("access denied".to_owned()))
+    );
 }
 
 #[test]
@@ -1061,6 +1066,51 @@ fn a_compact_a_hidden_or_an_unknown_item_is_not_added_to_a_list() {
         ]
     );
     assert_eq!(fixture.favourites.lists()[0].entries, []);
+}
+
+#[test]
+fn a_favourite_list_is_put_in_the_buffer_after_the_items_it_already_holds() {
+    let fixture = with_lydia("fr");
+    let facade = fixture.facade();
+    let second = game_key(LYDIA, 1);
+    facade.create_favourite_list("Gloves").unwrap();
+    facade.add_favourite("Gloves", &venom_grip()).unwrap();
+    let favourites = facade.add_favourite("Gloves", &second).unwrap();
+    let names: Vec<String> = favourites.lists[0]
+        .entries
+        .iter()
+        .map(|favourite| favourite.entry.name.clone())
+        .collect();
+    let held = facade.add_to_buffer(&venom_grip()).unwrap();
+    fixture.game.set_running(true);
+
+    let result = facade.put_favourites_in_buffer("GLOVES").unwrap();
+
+    assert_eq!(result.favourites, favourites);
+    assert_eq!(
+        result.names,
+        BufferedFavourites {
+            added: vec![names[1].clone()],
+            already_in_buffer: vec![names[0].clone()],
+            not_found: Vec::new(),
+            first_copy_only: Vec::new(),
+        }
+    );
+    let references = fixture.buffer.references().expect("written");
+    assert_eq!(references[0], held);
+    assert_eq!(references.len(), 2);
+    // the buffer as listed, labelled in the interface language
+    assert_eq!(
+        result.buffer,
+        BufferView::of(&facade.list_buffer(), Language::En)
+    );
+    assert_eq!(result.buffer.entries[0].location_label, "Personal stash");
+    assert_eq!(
+        facade.put_favourites_in_buffer("Runes"),
+        Err(FavouritesError::ListNotFound {
+            name: "Runes".to_owned()
+        })
+    );
 }
 
 /// The first item of Eikar, a charm.

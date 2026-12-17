@@ -31,6 +31,7 @@ tags:
   - name: characters
   - name: stashes
   - name: items
+  - name: favourites
 
 paths:
   # ---------------------------------------------------------------- status and settings
@@ -845,6 +846,183 @@ paths:
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
 
+  # ---------------------------------------------------------------- favourite lists
+  /favourites:
+    get:
+      operationId: listFavourites
+      tags: [favourites]
+      summary: The favourite lists, sorted by name regardless of case, each entry with its copies in the last scan
+      description: |
+        Each list is a file `favourites/<name>.json` of the data folder; a file that cannot be read is logged and
+        skipped. Served while the game runs (no save is written by the favourite routes).
+      responses:
+        '200':
+          description: Every list
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavouritesView' }
+        '500': { $ref: '#/components/responses/IoError' }
+    post:
+      operationId: createFavouriteList
+      tags: [favourites]
+      summary: Creates an empty favourite list (its name trimmed, unique regardless of case)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FavouriteListCreate' }
+      responses:
+        '201':
+          description: Every list after the creation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavouritesView' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '409':
+          description: A list already has this name, regardless of case
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: FAVOURITE_LIST_EXISTS } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /favourites/{name}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        description: name of the list, regardless of case
+        schema: { $ref: '#/components/schemas/FavouriteListName' }
+    patch:
+      operationId: renameFavouriteList
+      tags: [favourites]
+      summary: Renames a favourite list (a change of case only is allowed)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FavouriteListRename' }
+      responses:
+        '200':
+          description: Every list after the rename
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavouritesView' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Another list already has this name, regardless of case
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: FAVOURITE_LIST_EXISTS } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+    delete:
+      operationId: deleteFavouriteList
+      tags: [favourites]
+      summary: Deletes a favourite list (the items stay in their saves)
+      responses:
+        '200':
+          description: Every list after the deletion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavouritesView' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /favourites/{name}/items:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        description: name of the list, regardless of case
+        schema: { $ref: '#/components/schemas/FavouriteListName' }
+    post:
+      operationId: addFavourite
+      tags: [favourites]
+      summary: Adds an item of the last scan at the end of a list, kept as the scan describes it in the language of the items; an item already in the list changes nothing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FavouriteAddRequest' }
+      responses:
+        '200':
+          description: Every list after the addition
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavouritesView' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The item is compact (without game identifier), or hidden by the settings (a miscellaneous item while showMiscItems is false)
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { enum: [COMPACT_ITEM_NOT_FAVOURITE, HIDDEN_ITEM_NOT_FAVOURITE] } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /favourites/{name}/items/{id}:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        description: name of the list, regardless of case
+        schema: { $ref: '#/components/schemas/FavouriteListName' }
+      - name: id
+        in: path
+        required: true
+        description: game identifier of the entry (`FavouriteItem.id`)
+        schema: { type: string }
+    delete:
+      operationId: removeFavourite
+      tags: [favourites]
+      summary: Removes an entry from a list (the item stays in its save)
+      responses:
+        '200':
+          description: Every list after the removal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavouritesView' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /favourites/{name}/buffer:
+    parameters:
+      - name: name
+        in: path
+        required: true
+        description: name of the list, regardless of case
+        schema: { $ref: '#/components/schemas/FavouriteListName' }
+    post:
+      operationId: putFavouritesInBuffer
+      tags: [favourites]
+      summary: Puts the items of a list in the move buffer, after those it holds (served while the game runs, since no save is written)
+      description: |
+        Of each entry, in the order of the list, the first of its copies in the last scan; all are added in one write of
+        the buffer. An entry without copy, or whose item the buffer refuses, is reported in `notFound`; an entry whose
+        game identifier is held by several items, in `firstCopyOnly`. The list is unchanged.
+      responses:
+        '200':
+          description: Every list, the buffer, and the names of the entries by outcome
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavouritesBufferResult' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/IoError' }
+
 components:
   parameters:
     HistoryPage:
@@ -996,6 +1174,9 @@ components:
         - ALREADY_IN_BUFFER  # 409: the item is already in the move buffer
         - COMPACT_ITEM_NOT_BUFFERABLE # 409: a compact item (without game identifier) does not go into the move buffer
         - HIDDEN_ITEM_NOT_BUFFERABLE # 409: a hidden item (a miscellaneous item while showMiscItems is false) does not go into the move buffer
+        - FAVOURITE_LIST_EXISTS # 409: a favourite list already has this name, regardless of case
+        - COMPACT_ITEM_NOT_FAVOURITE # 409: a compact item (without game identifier) cannot be a favourite
+        - HIDDEN_ITEM_NOT_FAVOURITE # 409: a hidden item (a miscellaneous item while showMiscItems is false) cannot be a favourite
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
@@ -2308,3 +2489,71 @@ components:
         reference: { $ref: '#/components/schemas/BufferReference' }
         name: { type: string, description: name of the item }
         file: { type: string, pattern: '^[^/]*/.+$', description: '`<folder>/<file>` that cannot be read' }
+
+    # ---------------------------------------------------------------- favourite lists
+    FavouriteListName:
+      description: name of a favourite list (80 characters at most, no character forbidden by Windows; unlike an archive folder, `backup` is allowed)
+      type: string
+      minLength: 1
+      maxLength: 80
+      pattern: '^[^<>:"/\\|?*\x00-\x1F]+$'
+    FavouriteListCreate:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { $ref: '#/components/schemas/FavouriteListName' }
+    FavouriteListRename:
+      type: object
+      additionalProperties: false
+      required: [newName]
+      properties:
+        newName: { $ref: '#/components/schemas/FavouriteListName' }
+    FavouriteAddRequest:
+      type: object
+      additionalProperties: false
+      required: [itemId]
+      properties:
+        itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: '`ItemRecord.id` of the item to add' }
+    FavouritesView:
+      type: object
+      additionalProperties: false
+      required: [lists]
+      properties:
+        lists: { type: array, items: { $ref: '#/components/schemas/FavouriteList' }, description: 'sorted by name regardless of case' }
+    FavouriteList:
+      type: object
+      additionalProperties: false
+      required: [name, entries]
+      properties:
+        name: { $ref: '#/components/schemas/FavouriteListName' }
+        entries: { type: array, items: { $ref: '#/components/schemas/FavouriteItem' }, description: 'in the order they were added' }
+    FavouriteItem:
+      description: an entry of a list, the item as the list keeps it (taken when it was added, in the language of the items of that moment) and its copies in the last scan
+      type: object
+      additionalProperties: false
+      required: [id, name, baseName, quality, code, category, graphic, uniqueId, setItemId, invWidth, invHeight, copies]
+      properties:
+        id: { type: string, pattern: '^[0-9a-f]{8}$', description: 'game identifier of the item, 8 lower-case hexadecimal digits' }
+        name: { type: string }
+        baseName: { type: string }
+        quality: { $ref: '#/components/schemas/Quality' }
+        code: { type: string, pattern: '^[a-z0-9]+$', description: "code of the base" }
+        category: { $ref: '#/components/schemas/Category' }
+        graphic: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 7, description: "image variant" }
+        uniqueId: { type: [integer, 'null'], format: int32, minimum: 0 }
+        setItemId: { type: [integer, 'null'], format: int32, minimum: 0 }
+        invWidth: { type: integer, format: int32, minimum: 1 }
+        invHeight: { type: integer, format: int32, minimum: 1 }
+        copies: { type: array, items: { $ref: '#/components/schemas/ItemRecord' }, description: 'the listed items of the last scan holding its game identifier, in the order of the scan: none = not found, several = duplicated identifier (hidden items are not listed)' }
+    FavouritesBufferResult:
+      type: object
+      additionalProperties: false
+      required: [favourites, buffer, added, alreadyInBuffer, notFound, firstCopyOnly]
+      properties:
+        favourites: { $ref: '#/components/schemas/FavouritesView' }
+        buffer: { $ref: '#/components/schemas/BufferView' }
+        added: { type: array, items: { type: string }, description: 'names of the entries whose item was added to the buffer' }
+        alreadyInBuffer: { type: array, items: { type: string }, description: 'names of the entries whose item the buffer already held' }
+        notFound: { type: array, items: { type: string }, description: 'names of the entries whose item is in no save scanned, or that the buffer refused' }
+        firstCopyOnly: { type: array, items: { type: string }, description: 'names of the entries whose game identifier is held by several items: only the first copy was taken' }

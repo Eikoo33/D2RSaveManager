@@ -42,6 +42,7 @@ impl ToErrorReport for FavouritesError {
             FavouritesError::Unwritable(_) => {
                 io_error(owned(language, "error.favourites.unwritable"))
             }
+            FavouritesError::Buffer(error) => error.to_error_report(language),
         }
     }
 }
@@ -63,6 +64,7 @@ mod tests {
 
     use super::super::{ErrorCode, ErrorReport, ToErrorReport};
     use crate::favourites::favourites_service::FavouritesError;
+    use crate::item_move::buffer::BufferError;
 
     /// The error in English and in French.
     fn both(error: &FavouritesError) -> [ErrorReport; 2] {
@@ -189,6 +191,20 @@ mod tests {
                 ErrorCode::IoError,
                 "The favourite list could not be written.",
                 "La liste de favoris n'a pas pu être écrite.",
+            )
+        );
+    }
+
+    #[test]
+    fn a_failure_of_the_buffer_is_reported_as_the_buffer_reports_it() {
+        assert_eq!(
+            both(&FavouritesError::Buffer(BufferError::Unwritable(
+                "disk full".to_owned()
+            ))),
+            expected(
+                ErrorCode::IoError,
+                "The buffer could not be written.",
+                "Le tampon n'a pas pu être écrit.",
             )
         );
     }

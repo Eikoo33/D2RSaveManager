@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/favourites/Runes/items",
+    "params": {},
+    "body": "{\"itemId\":\"298fe2c3\"}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "HIDDEN_ITEM_NOT_FAVOURITE",
+      "message": "This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings).",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

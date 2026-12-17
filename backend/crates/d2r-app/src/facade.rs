@@ -23,7 +23,7 @@ use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
 use crate::export::table::{ExportWriteError, TableWriter};
-use crate::favourites::favourite_items::{entry, view};
+use crate::favourites::favourite_items::{entry, put_in_buffer, view};
 use crate::favourites::favourites_service::{FavouritesError, FavouritesService};
 use crate::favourites::favourites_store::FavouritesStore;
 use crate::history::backup_history::BackupRecord;
@@ -41,7 +41,8 @@ use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview,
 };
 use crate::models::archive::MoveResult;
-use crate::models::favourites::FavouritesView;
+use crate::models::buffer::BufferView;
+use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::models::saves::{CharacterDetail, CharacterInfo};
 use crate::save_store::{SaveRewriter, SaveWriter};
@@ -519,6 +520,25 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
     fn remove_favourite(&self, list: &str, id: &str) -> Result<FavouritesView, FavouritesError> {
         self.favourite_lists().remove(list, id)?;
         self.favourites()
+    }
+
+    fn put_favourites_in_buffer(
+        &self,
+        list: &str,
+    ) -> Result<FavouritesBufferResult, FavouritesError> {
+        let settings = self.settings.current();
+        let snapshot = self.snapshot_of(&settings);
+        let favourites = view(self.favourite_lists().lists()?, &snapshot);
+        let buffer = self.buffer(&settings);
+        let names = put_in_buffer(&favourites, list, &snapshot.item_keys, &|items| {
+            buffer.add_items(items, settings.item_language)
+        })?;
+        let listing = buffer.list(settings.item_language, &snapshot.item_keys);
+        Ok(FavouritesBufferResult {
+            favourites,
+            buffer: BufferView::of(&listing, settings.language),
+            names,
+        })
     }
 }
 
