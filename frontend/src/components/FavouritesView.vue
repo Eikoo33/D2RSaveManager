@@ -3,14 +3,11 @@ import { computed, ref, watch } from 'vue'
 import type { FavouriteItem, FavouriteList, ItemRecord } from '../api'
 import { confirmDialog } from '../dialogs'
 import {
-  createFavouriteList,
   createList,
   deleteList,
   favourites,
   favouritesToBuffer,
   followFavourites,
-  listNames,
-  listsOf,
   removeFromList,
   renameList,
   toggleFavourite,
@@ -19,7 +16,6 @@ import { t } from '../i18n'
 import { notFoundText, recordPlace } from '../ownerLabel'
 import { qualityClass, store } from '../store'
 import DuplicateMark from './DuplicateMark.vue'
-import FavouriteListMenu from './FavouriteListMenu.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
 import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
@@ -29,8 +25,9 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
  * Sous-onglet Favoris de l'onglet Transfert, en trois colonnes : les listes (dans l'ordre de l'API, avec leur nombre
  * d'objets), les objets de la liste choisie (image et nom de leur instantané, exemplaires trouvés au dernier scan,
  * « introuvable » grisé, avec le dernier endroit où il a été vu), et la fiche du premier exemplaire de l'objet survolé.
- * Sous les objets, la recherche « Ajouter des objets » : un clic sur un résultat ouvre le menu des listes (celui du +
- * des lignes, dont les refus sont des toasts), le résultat survolé montre sa fiche dans la colonne de droite.
+ * Sous les objets, la recherche « Ajouter des objets » : un clic sur un résultat l'ajoute à la liste montrée (un refus
+ * est un toast), un résultat déjà dans cette liste est marqué ✓ et son clic ne fait rien ; le résultat survolé montre
+ * sa fiche dans la colonne de droite.
  * La liste choisie est gardée tant que l'onglet reste monté. Les listes sont celles du module `favourites`, relues à
  * chaque changement des sauvegardes (un échec de leur lecture n'est que le toast du module) ; un refus d'une autre
  * action est affiché dans la colonne de l'action (les listes, ou les objets), jusqu'à l'action suivante.
@@ -118,19 +115,14 @@ function removeEntry(l: FavouriteList, e: FavouriteItem) {
 }
 
 /**
- * case d'une liste dans le menu d'un résultat de la recherche (comme le + d'une ligne) : ajoute l'objet à la liste ou
- * l'en retire, puis ferme le menu ; un refus est un toast d'erreur du module. Un objet peut être dans autant de listes
- * qu'on veut : un résultat n'est jamais refusé parce qu'il est déjà dans une liste, seul un objet compact l'est (la
- * règle par défaut de la recherche).
+ * marque d'un résultat de la recherche déjà dans la liste montrée (un de ses objets a un exemplaire de cet id) : son
+ * clic ne fait rien. Un objet peut être dans autant de listes qu'on veut : un objet d'une autre liste n'est pas marqué.
  */
-function toggleResult(list: string, r: ItemRecord, on: boolean, close: () => void) {
-  void toggleFavourite(list, r, on)
-  close()
-}
-/** « Nouvelle liste… » du menu d'un résultat : crée la liste avec l'objet, puis ferme le menu */
-function createForResult(name: string, r: ItemRecord, close: () => void) {
-  void createFavouriteList(name, r)
-  close()
+const alreadyIn = (l: FavouriteList, r: ItemRecord) =>
+  l.entries.some((e) => e.copies.some((c) => c.id === r.id)) ? t('favourites.alreadyInList') : null
+/** ajoute le résultat cliqué à la liste montrée ; un refus est un toast d'erreur du module, comme le + des lignes */
+function addResult(l: FavouriteList, r: ItemRecord) {
+  void toggleFavourite(l.name, r, true)
 }
 
 /**
@@ -248,16 +240,11 @@ function hover(e: FavouriteItem) {
       <p v-else class="list-empty muted">{{ t('favourites.listEmpty') }}</p>
       <div class="add-items">
         <h4>{{ t('favourites.addItems') }}</h4>
-        <ItemSearchPicker @hover="(r) => (hoveredResult = r)">
-          <template #menu="{ record, close }">
-            <FavouriteListMenu
-              :lists="listNames()"
-              :checked="listsOf(record.id)"
-              @toggle="(list, on) => toggleResult(list, record, on, close)"
-              @create="(name) => createForResult(name, record, close)"
-            />
-          </template>
-        </ItemSearchPicker>
+        <ItemSearchPicker
+          :marked="(r) => alreadyIn(current!, r)"
+          @pick="(r) => addResult(current!, r)"
+          @hover="(r) => (hoveredResult = r)"
+        />
       </div>
     </section>
     <aside class="item-card panel">

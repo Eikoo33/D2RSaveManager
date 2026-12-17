@@ -86,6 +86,7 @@ const messages = {
   'favourites.title': 'Favourite lists',
   'favourites.empty': 'No favourite list yet.',
   'favourites.addItems': 'Add items',
+  'favourites.alreadyInList': 'Already in the list',
   'favourites.listEmpty': 'This list is empty.',
   'favourites.notFound': 'Not found',
   'favourites.notFoundLastSeen': 'Not found — last seen: {place}',

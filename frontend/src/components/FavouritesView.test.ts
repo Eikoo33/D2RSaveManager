@@ -577,58 +577,49 @@ describe('FavouritesView, ajout par la recherche', () => {
     expect(empty.find('.add-items').exists()).toBe(false)
   })
 
-  it('ne refuse qu’un objet compact, en disant pourquoi ; un objet déjà dans une liste reste proposé', async () => {
+  it('ne refuse qu’un objet compact ; un objet déjà dans la liste montrée est marqué ✓, sans être grisé', async () => {
     const w = await view()
     await searched(w, 'x')
     expect(results(w).map((r) => [r.get('.item-name').text(), r.get('button.pick').attributes('title')])).toEqual([
       ['Arachnid Mesh', 'Add to a favourite list'],
       ['Ber Rune', 'Cannot be a favourite'],
-      ['Harlequin Crest', 'Add to a favourite list'],
+      ['Harlequin Crest', 'Already in the list'],
     ])
     const disabled = results(w).map((r) => r.get('button.pick').attributes('disabled') !== undefined)
     expect(disabled).toEqual([false, true, false])
+    expect(results(w).map((r) => r.find('.mark').exists())).toEqual([false, false, true])
+    expect(results(w)[2].get('.mark').text()).toBe('✓ Already in the list')
   })
 
-  it('un clic sur un résultat ouvre sous lui le menu des listes, cochées quand l’objet y est', async () => {
-    const w = await view()
-    await searched(w, 'x')
-    await results(w)[2].get('button.pick').trigger('click')
-    const rows = results(w)[2].findAll('[role="menu"] label')
-    expect(rows.map((r) => r.text())).toEqual(['Build', 'runes'])
-    expect(rows.map((r) => (r.get('input').element as HTMLInputElement).checked)).toEqual([true, false])
-    expect(results(w)[2].get('[role="menu"] button.new').text()).toBe('New list…')
-  })
-
-  it('cocher une liste y ajoute l’objet, décocher l’en retire, et le menu se ferme', async () => {
-    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
-    const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue(VIEW)
-    const w = await view()
-    await searched(w, 'x')
-    await results(w)[2].get('button.pick').trigger('click')
-    await results(w)[2].findAll('[role="menu"] input')[1].setValue(true)
-    await flushPromises()
-    expect(add).toHaveBeenCalledWith('runes', HELD.id)
-    expect(w.find('[role="menu"]').exists()).toBe(false)
-    await results(w)[2].get('button.pick').trigger('click')
-    await results(w)[2].findAll('[role="menu"] input')[0].setValue(false)
-    await flushPromises()
-    expect(remove).toHaveBeenCalledWith('Build', SHAKO.id)
-    expect(w.find('[role="menu"]').exists()).toBe(false)
-  })
-
-  it('« New list… » crée la liste avec l’objet, et le menu se ferme', async () => {
-    const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(VIEW)
+  it('un clic sur un résultat l’ajoute directement à la liste montrée, sans menu', async () => {
     const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
     const w = await view()
     await searched(w, 'mesh')
     await results(w)[0].get('button.pick').trigger('click')
-    await results(w)[0].get('[role="menu"] button.new').trigger('click')
-    await results(w)[0].get('[role="menu"] input[type="text"]').setValue(' Trade ')
-    await results(w)[0].get('[role="menu"] form').trigger('submit')
     await flushPromises()
-    expect(create).toHaveBeenCalledWith('Trade')
-    expect(add).toHaveBeenCalledWith('Trade', OTHER.id)
+    expect(add).toHaveBeenCalledWith('Build', OTHER.id)
     expect(w.find('[role="menu"]').exists()).toBe(false)
+  })
+
+  it('un objet déjà dans la liste montrée ne s’ajoute pas ; dans une autre liste, il y est ajouté', async () => {
+    const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(VIEW)
+    const w = await view()
+    await searched(w, 'x')
+    await results(w)[2].get('button.pick').trigger('click')
+    await flushPromises()
+    expect(add).not.toHaveBeenCalled()
+    await w.findAll('.lists li')[1].trigger('click')
+    expect(results(w)[2].find('.mark').exists()).toBe(false)
+    await results(w)[2].get('button.pick').trigger('click')
+    await flushPromises()
+    expect(add).toHaveBeenCalledWith('runes', HELD.id)
+  })
+
+  it('en français, la marque dit « Déjà dans la liste »', async () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    const w = await view()
+    await searched(w, 'x')
+    expect(results(w)[2].get('.mark').text()).toBe('✓ Déjà dans la liste')
   })
 
   it("montre le refus de l'ajout dans un toast d'erreur, comme le + des lignes", async () => {
@@ -637,7 +628,6 @@ describe('FavouritesView, ajout par la recherche', () => {
     const w = await view()
     await searched(w, 'mesh')
     await results(w)[0].get('button.pick').trigger('click')
-    await results(w)[0].findAll('[role="menu"] input')[0].setValue(true)
     await flushPromises()
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Unknown item.']])
     expect(w.find('.entries-column .refused').exists()).toBe(false)
