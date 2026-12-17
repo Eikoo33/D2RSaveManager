@@ -49,6 +49,17 @@ describe('TransferView', () => {
     expect(localStorage.getItem('transferTab')).toBe('move')
   })
 
+  it('centre la barre sur la largeur du sous-onglet affiché : large pour Move, celle des pages pour Favourites', async () => {
+    const w = view()
+    const bar = () => w.get('[role="tablist"]').classes()
+    expect(bar()).toEqual(expect.arrayContaining(['centred-page', 'wide']))
+    await tabs(w)[1].trigger('click')
+    expect(bar()).toContain('centred-page')
+    expect(bar()).not.toContain('wide')
+    expect(w.get('.favourites-view').classes()).toContain('centred-page')
+    expect(w.get('.favourites-view').classes()).not.toContain('wide')
+  })
+
   it('rouvre le dernier sous-onglet choisi', () => {
     localStorage.setItem('transferTab', 'favourites')
     expect(selected(view())).toEqual(['Favourites'])

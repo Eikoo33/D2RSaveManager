@@ -154,7 +154,7 @@ function hover(e: FavouriteItem) {
 </script>
 
 <template>
-  <div class="favourites-view">
+  <div class="favourites-view centred-page">
     <aside class="lists-column">
       <h2>{{ t('favourites.title') }}</h2>
       <div v-if="itemFilter !== null" class="item-filter">
@@ -271,11 +271,13 @@ function hover(e: FavouriteItem) {
 </template>
 
 <style scoped>
-/* l'onglet défile en entier : les listes, les objets de la liste choisie, puis la colonne de la fiche */
+/* l'onglet défile en entier : les listes, les objets de la liste choisie, puis la colonne de la fiche ; contenu
+   centré sur la largeur des pages (.centred-page de style.css) */
 .favourites-view {
   height: 100%;
   overflow: auto;
-  padding: 14px 18px;
+  padding-top: 14px;
+  padding-bottom: 14px;
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) calc(360px + var(--panel-frame));
   gap: 16px;
