@@ -261,11 +261,9 @@ function hover(e: FavouriteItem) {
       </div>
     </section>
     <aside class="item-card panel">
-      <div class="sticky">
-        <ItemTooltip v-if="hovered" :item="hovered.item" />
-        <ItemFavouriteLists v-if="hovered" :item-id="hovered.id" />
-        <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
-      </div>
+      <ItemTooltip v-if="hovered" :item="hovered.item" />
+      <ItemFavouriteLists v-if="hovered" :item-id="hovered.id" />
+      <p v-else class="hover-hint muted">{{ t('moveView.hoverHint') }}</p>
     </aside>
   </div>
 </template>
@@ -446,8 +444,9 @@ ul {
   font-size: 12px;
   line-height: 1.3;
 }
-/* la fiche reste en vue pendant que l'onglet défile, sans sortir de sa colonne */
-.item-card .sticky {
+/* la colonne de la fiche s'arrête sous son contenu et reste en vue, en haut, pendant que l'onglet défile */
+.item-card {
+  align-self: start;
   position: sticky;
   top: 0;
 }

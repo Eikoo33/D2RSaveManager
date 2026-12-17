@@ -387,8 +387,8 @@ const groups = computed(() => {
       <div v-if="!specialOnly" class="preview-column">
         <div class="preview">
           <ItemTooltip v-if="selected" :item="selected.item" />
-          <ItemFavouriteLists v-if="selected" :item-id="selected.id" />
           <ItemSize v-if="selected" :item="selected.item" />
+          <ItemFavouriteLists v-if="selected" :item-id="selected.id" />
           <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
           <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>

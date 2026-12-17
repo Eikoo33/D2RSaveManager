@@ -235,6 +235,10 @@ describe('navigation au clavier dans la liste des objets', () => {
     expect(selectedName(w)).toBe('casque')
     expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'casque' })
     expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('casque')
+    // l'encadré des listes de favoris vient après la ligne de la taille
+    const size = w.getComponent({ name: 'ItemSize' }).element
+    const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
+    expect(size.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     await press(w, 'ArrowDown')
     expect(selectedName(w)).toBe('épée')
   })

@@ -135,7 +135,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 **Favourite lists**
 - **Named lists of items:** keep the items you care about in lists of your own ("Magic find", "For Ilda"…), to find them again or to gather them in the move buffer in one click.
 - **A list follows its items:** an entry is a precise item, found again wherever it is moved, and each scan updates where it is; an item no longer in the saves stays in its list, greyed **Not found**, with the last place it was seen in.
-- **Everywhere an item is listed:** a small gold ★ on its image in the layouts and after its name in the rows, ★ and **+** at the end of each item row, **Add to a list…** in the selection bar, the lists named in a box under the item card, and the Favourites panel of the Transfer tab.
+- **Everywhere an item is listed:** a small gold ★ on its image in the layouts and after its name in the rows, ★ and **+** at the end of each item row, **Add to a list…** in the selection bar, the lists named in a box under the item card (after its size), and the Favourites panel of the Transfer tab.
 
 **Archiving**
 - **Archive folders:** these are the subfolders of the saves folder. The game does not see the characters they contain.

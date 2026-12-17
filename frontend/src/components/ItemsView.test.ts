@@ -501,6 +501,9 @@ describe('recherche', () => {
       expect(r.map((x) => x.classes('sel'))).toEqual([true, false])
       expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
       expect(w.findComponent({ name: 'ItemFavouriteLists' }).props('itemId')).toBe('Shako')
+      // l'encadré des listes de favoris vient après les lignes du propriétaire, de l'emplacement et de la taille
+      const lists = w.getComponent({ name: 'ItemFavouriteLists' }).element
+      expect(w.get('.where').element.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(w.findComponent({ name: 'SetPanel' }).props()).toMatchObject({ itemId: 'Shako' })
       expect(w.findComponent({ name: 'UniquePanel' }).props()).toMatchObject({ itemId: 'Shako' })
       expect(preview(w)).toEqual(['Owner: Lydia (Sorceress)', 'Location: Inventory'])
