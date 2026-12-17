@@ -1,10 +1,10 @@
 ---
 id: TASK-58
 title: 'Chore: outdated code comments found by the documentation audit'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-17T17:59:45Z'
-updated_date: '2026-12-17T18:48:12Z'
+updated_date: '2026-12-17T19:10:01Z'
 labels:
   - backend
   - frontend
@@ -22,17 +22,17 @@ Found by the documentation audit (TASK-52). User decision (2026-12-17): fix them
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The three comments match the code
-- [ ] #2 cargo xtask verify --without-mutants, npm run test:coverage and npm run build are green
+- [x] #1 The three comments match the code
+- [x] #2 cargo xtask verify --without-mutants, npm run test:coverage and npm run build are green
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -40,7 +40,7 @@ Found by the documentation audit (TASK-52). User decision (2026-12-17): fix them
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | R4, F3 | rust-developer, frontend-developer | Two rustdoc comments (R4), one front-end comment (F3) | | | In progress |
+| 1 | R4, F3 | rust-developer, frontend-developer | Three outdated comments | 21e8d236, a0758f87 / 3c03ae75 | Comments only; gates green | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -50,4 +50,18 @@ Found by the documentation audit (TASK-52). User decision (2026-12-17): fix them
 |---|---|---|
 | 2026-12-17 | One branch for the latent bugs and chores of the audit, feature/latent-fixes | orchestrator |
 | 2026-12-17 | Comments only, no test | orchestrator |
+
+| Check | Result |
+|---|---|
+| Front end | 1459 tests, 82 files, 100% lines and branches, build OK |
+| Backend | cargo xtask verify --without-mutants: GATES OK, 2428 passed, 1 ignored |
+| Merged code | identical to the code tested (empty diff of backend/ and frontend/) |
+| groma scan, groma lint | 32 findings, unchanged |
+| User guide | nothing to change |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The comments of settings.rs, character.rs and selection.ts match the code. Merge commit 3c03ae75, ships in 1.5.
+<!-- SECTION:FINAL_SUMMARY:END -->
