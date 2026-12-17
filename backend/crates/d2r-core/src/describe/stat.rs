@@ -1,5 +1,6 @@
 //! Text of a stat, with the choice of the key and of the value of a stat described alone.
 
+use super::badges::{Badge, BadgeStat};
 use super::item_describer::ItemDescriber;
 use super::text_format::{Arg, format, plain};
 use crate::language::Language;
@@ -98,14 +99,54 @@ impl ItemDescriber<'_> {
         Some(text)
     }
 
+    /// Badge of stat `id`, known, described alone on its line with its parameter `layer` and
+    /// its `value`: the skill tab of description function 14, else the stat of `id`, if any.
+    pub(super) fn stat_badge(
+        &self,
+        id: i32,
+        layer: i32,
+        value: i32,
+        language: Language,
+    ) -> Option<Badge> {
+        let def = self.codec.stat(id).expect("described stat");
+        if def.desc_func == 14 {
+            self.skill_tab_badge(layer, value, language)
+        } else {
+            BadgeStat::of_stat(id).map(|stat| Badge::new(stat, i64::from(value)))
+        }
+    }
+
     /// Text of function 14: skill levels of a tab (`layer & 7`) of a class (`layer >> 3`),
     /// followed by the class; `None` if the class or the tab is unknown.
     fn skill_tab_text(&self, layer: i32, value: i32, language: Language) -> Option<String> {
+        let (only, levels) = self.skill_tab_levels(layer, value, language)?;
+        Some(format!("{levels} {}", plain(self.text(only, language))))
+    }
+
+    /// Badge of function 14: the class (`layer >> 3`) and the skill levels of its tab, without
+    /// the class; `None` if the class or the tab is unknown.
+    fn skill_tab_badge(&self, layer: i32, value: i32, language: Language) -> Option<Badge> {
+        let (_, levels) = self.skill_tab_levels(layer, value, language)?;
+        let class_id = u8::try_from(layer >> 3).expect("identifier of a known class");
+        Some(Badge {
+            class_id: Some(class_id),
+            text: Some(levels),
+            ..Badge::new(BadgeStat::SkillTab, i64::from(value))
+        })
+    }
+
+    /// Key of the "(class Only)" text of the class (`layer >> 3`) and the skill levels of its
+    /// tab (`layer & 7`); `None` if the class or the tab is unknown.
+    fn skill_tab_levels(
+        &self,
+        layer: i32,
+        value: i32,
+        language: Language,
+    ) -> Option<(&str, String)> {
         let class = self.skills_and_classes.class_def(layer >> 3)?;
         let tab = class.skill_tabs.get((layer & 7) as usize)?;
         let levels = format(self.text(tab, language), &[Arg::Int(i64::from(value))]);
-        let only = plain(self.text(&class.class_only, language));
-        Some(format!("{levels} {only}"))
+        Some((&class.class_only, levels))
     }
 
     /// Text of function 27: a skill followed by its class, if known.

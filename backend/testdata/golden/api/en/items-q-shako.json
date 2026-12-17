@@ -333,6 +333,23 @@
                       "25% Extra Gold from Monsters",
                       "35% Better Chance of Getting Magic Items"
                     ],
+                    "badges": [
+                      {
+                        "stat": "enhancedDamage",
+                        "property": 1,
+                        "value": 49
+                      },
+                      {
+                        "stat": "goldFind",
+                        "property": 5,
+                        "value": 25
+                      },
+                      {
+                        "stat": "magicFind",
+                        "property": 6,
+                        "value": 35
+                      }
+                    ],
                     "setBonuses": [],
                     "socketed": [],
                     "setKey": null,

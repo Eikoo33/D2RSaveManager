@@ -789,6 +789,7 @@ fn the_menu_of_the_tray_cannot_back_up_without_a_folder() {
 #[test]
 fn the_menu_of_the_tray_speaks_the_language_of_the_interface() {
     let mut fixture = Fixture::new();
+    fixture.configured.language = "fr".to_owned();
     assert_eq!(fixture.facade().interface_language(), Language::Fr);
     fixture.configured.language = "en".to_owned();
     assert_eq!(fixture.facade().interface_language(), Language::En);

@@ -25,5 +25,6 @@ serde_json = { version = "1.0.157", default-features = false, features = ["std",
 tower = { version = "0.5.3", default-features = false, features = ["util"] }
 
 [dev-dependencies]
+d2r-core = { path = "../d2r-core" }
 tempfile = "3.27.0"
 tokio = { version = "1.54.1", default-features = false, features = ["rt", "macros"] }

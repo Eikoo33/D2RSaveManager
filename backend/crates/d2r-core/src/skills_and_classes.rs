@@ -356,7 +356,7 @@ mod tests {
         ClassDef, SkillDef, SkillElement, SkillTreeCell, SkillsAndClasses, class_name,
         element_skills_name, tree_name,
     };
-    use crate::language::Language::{En, Fr};
+    use crate::language::Language::{self, En, Fr};
     use crate::string_table::StringTable;
 
     fn skills(skills: &str, skilldesc: &str) -> SkillsAndClasses {
@@ -700,8 +700,11 @@ mod tests {
                     assert!(prerequisite.row <= cell.row, "{cell:?}");
                 }
                 let key = &tables.skill(cell.skill_id).unwrap().name_key;
-                for language in [En, Fr] {
-                    assert!(strings.find(key, language).is_some(), "{cell:?}");
+                for language in Language::ALL {
+                    assert!(
+                        strings.find(key, language).is_some(),
+                        "{cell:?} {language:?}"
+                    );
                 }
             }
         }

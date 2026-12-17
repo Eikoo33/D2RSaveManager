@@ -47,6 +47,13 @@
                 "properties": [
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -103,6 +110,13 @@
                 "properties": [
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -158,6 +172,13 @@
                 "sockets": 0,
                 "properties": [
                   "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -282,6 +303,23 @@
                   "Cold Resist +25%",
                   "Magic Damage Reduced by 2"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 1
+                  },
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 25
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -400,6 +438,18 @@
                   "26% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 156
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 26
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -452,6 +502,18 @@
                   "92% Extra Gold from Monsters",
                   "36% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 92
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 36
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -506,6 +568,18 @@
                   "24% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 144
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 24
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -559,6 +633,18 @@
                   "33% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 10%"
                 ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 104
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 33
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -611,6 +697,18 @@
                   "92% Extra Gold from Monsters",
                   "36% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 92
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 36
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -955,6 +1053,23 @@
                       "25% Extra Gold from Monsters",
                       "35% Better Chance of Getting Magic Items"
                     ],
+                    "badges": [
+                      {
+                        "stat": "enhancedDamage",
+                        "property": 1,
+                        "value": 49
+                      },
+                      {
+                        "stat": "goldFind",
+                        "property": 5,
+                        "value": 25
+                      },
+                      {
+                        "stat": "magicFind",
+                        "property": 6,
+                        "value": 35
+                      }
+                    ],
                     "setBonuses": [],
                     "socketed": [],
                     "setKey": null,
@@ -1075,6 +1190,13 @@
                 "sockets": 0,
                 "properties": [
                   "Poison Resist +8%"
+                ],
+                "badges": [
+                  {
+                    "stat": "poisonResist",
+                    "property": 0,
+                    "value": 8
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

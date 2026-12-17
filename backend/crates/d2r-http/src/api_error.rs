@@ -217,7 +217,7 @@ mod tests {
         // `code`, `message`, then `timestamp`, normalised by the golden files)
         let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/golden/api");
         let mut checked = 0;
-        for language in ["en", "fr"] {
+        for language in Language::ALL.map(Language::key) {
             for entry in std::fs::read_dir(golden.join(language)).expect("golden folder") {
                 let path = entry.expect("golden file").path();
                 let text = std::fs::read_to_string(&path).expect("golden file");

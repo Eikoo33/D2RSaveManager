@@ -316,6 +316,13 @@
               "+20 Defense vs. Missile",
               "+3 to Light Radius"
             ],
+            "badges": [
+              {
+                "stat": "lifeLeech",
+                "property": 2,
+                "value": 6
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -580,6 +587,18 @@
               "+17 to Life",
               "Cold Resist +10%"
             ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 0,
+                "value": 17
+              },
+              {
+                "stat": "coldResist",
+                "property": 1,
+                "value": 10
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -632,6 +651,13 @@
               "Adds 1-21 lightning damage",
               "Poison Resist +10%"
             ],
+            "badges": [
+              {
+                "stat": "poisonResist",
+                "property": 1,
+                "value": 10
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -683,6 +709,18 @@
             "properties": [
               "+18 to Life",
               "Fire Resist +11%"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 0,
+                "value": 18
+              },
+              {
+                "stat": "fireResist",
+                "property": 1,
+                "value": 11
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -887,6 +925,15 @@
             "properties": [
               "+1 to Bow and Crossbow Skills (Amazon Only)"
             ],
+            "badges": [
+              {
+                "stat": "skillTab",
+                "property": 0,
+                "value": 1,
+                "classId": 0,
+                "text": "+1 to Bow and Crossbow Skills"
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -939,6 +986,20 @@
               "+1 to Bow and Crossbow Skills (Amazon Only)",
               "+3 to Maximum Damage"
             ],
+            "badges": [
+              {
+                "stat": "skillTab",
+                "property": 0,
+                "value": 1,
+                "classId": 0,
+                "text": "+1 to Bow and Crossbow Skills"
+              },
+              {
+                "stat": "maxDamage",
+                "property": 1,
+                "value": 3
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -989,6 +1050,15 @@
             "sockets": 0,
             "properties": [
               "+1 to Bow and Crossbow Skills (Amazon Only)"
+            ],
+            "badges": [
+              {
+                "stat": "skillTab",
+                "property": 0,
+                "value": 1,
+                "classId": 0,
+                "text": "+1 to Bow and Crossbow Skills"
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1041,6 +1111,13 @@
             "properties": [
               "+1 to Strength",
               "Fire Resist +10%"
+            ],
+            "badges": [
+              {
+                "stat": "fireResist",
+                "property": 1,
+                "value": 10
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1095,6 +1172,18 @@
               "36% Better Chance of Getting Magic Items",
               "Reduces all Vendor Prices 11%"
             ],
+            "badges": [
+              {
+                "stat": "goldFind",
+                "property": 0,
+                "value": 92
+              },
+              {
+                "stat": "magicFind",
+                "property": 1,
+                "value": 36
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1145,6 +1234,15 @@
             "sockets": 0,
             "properties": [
               "+1 to Bow and Crossbow Skills (Amazon Only)"
+            ],
+            "badges": [
+              {
+                "stat": "skillTab",
+                "property": 0,
+                "value": 1,
+                "classId": 0,
+                "text": "+1 to Bow and Crossbow Skills"
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1197,6 +1295,13 @@
             "properties": [
               "+2 to Dexterity",
               "Cold Resist +9%"
+            ],
+            "badges": [
+              {
+                "stat": "coldResist",
+                "property": 1,
+                "value": 9
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1252,6 +1357,23 @@
               "6% Mana stolen per hit",
               "+5 Maximum Stamina",
               "Lightning Resist +27%"
+            ],
+            "badges": [
+              {
+                "stat": "maxDamage",
+                "property": 0,
+                "value": 4
+              },
+              {
+                "stat": "manaLeech",
+                "property": 2,
+                "value": 6
+              },
+              {
+                "stat": "lightningResist",
+                "property": 4,
+                "value": 27
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1311,6 +1433,13 @@
               "+40 to Mana",
               "Cold Absorb +20%",
               "Cannot Be Frozen"
+            ],
+            "badges": [
+              {
+                "stat": "mana",
+                "property": 3,
+                "value": 40
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1538,6 +1667,18 @@
               "5% Mana stolen per hit",
               "+11 to Strength",
               "+25 to Life"
+            ],
+            "badges": [
+              {
+                "stat": "life",
+                "property": 3,
+                "value": 25
+              },
+              {
+                "stat": "manaLeech",
+                "property": 1,
+                "value": 5
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -1799,6 +1940,18 @@
               "Lightning Resist +35%",
               "Attacker Takes Lightning Damage of 15"
             ],
+            "badges": [
+              {
+                "stat": "attackSpeed",
+                "property": 1,
+                "value": 20
+              },
+              {
+                "stat": "lightningResist",
+                "property": 4,
+                "value": 35
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1852,6 +2005,13 @@
             "properties": [
               "Cold Resist +11%"
             ],
+            "badges": [
+              {
+                "stat": "coldResist",
+                "property": 0,
+                "value": 11
+              }
+            ],
             "setBonuses": [],
             "socketed": [],
             "setKey": null,
@@ -1903,6 +2063,13 @@
             "properties": [
               "+2 to Strength",
               "Cold Resist +11%"
+            ],
+            "badges": [
+              {
+                "stat": "coldResist",
+                "property": 1,
+                "value": 11
+              }
             ],
             "setBonuses": [],
             "socketed": [],
@@ -2081,6 +2248,23 @@
               "+5 to Mana",
               "Fire Resist +10%",
               "Magic Damage Reduced by 2"
+            ],
+            "badges": [
+              {
+                "stat": "mana",
+                "property": 2,
+                "value": 5
+              },
+              {
+                "stat": "manaLeech",
+                "property": 0,
+                "value": 4
+              },
+              {
+                "stat": "fireResist",
+                "property": 3,
+                "value": 10
+              }
             ],
             "setBonuses": [],
             "socketed": [],

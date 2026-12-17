@@ -316,6 +316,13 @@
                 "properties": [
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -372,6 +379,13 @@
                 "properties": [
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -427,6 +441,13 @@
                 "sockets": 0,
                 "properties": [
                   "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -485,6 +506,18 @@
                   "+3% Faster Run/Walk",
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "runSpeed",
+                    "property": 0,
+                    "value": 3
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -541,6 +574,13 @@
                 "properties": [
                   "Adds 3-5 cold damage",
                   "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 1,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1266,6 +1306,18 @@
                   "Attacker Takes Damage of 5",
                   "+3 to Light Radius"
                 ],
+                "badges": [
+                  {
+                    "stat": "poisonDamage",
+                    "property": 2,
+                    "value": 40
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 3,
+                    "value": 75
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1659,6 +1711,23 @@
                   "Fire Resist +10%",
                   "Magic Damage Reduced by 2"
                 ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 3,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1721,6 +1790,23 @@
                   "+5 to Mana",
                   "Fire Resist +10%",
                   "Magic Damage Reduced by 2"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 5
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 3,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1785,6 +1871,23 @@
                   "+20 to Mana",
                   "All Resistances +6",
                   "Level 1 Bone Spirit (22/22 Charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "minDamage",
+                    "property": 1,
+                    "value": 7
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 20
+                  },
+                  {
+                    "stat": "allResist",
+                    "property": 4,
+                    "value": 6
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1905,6 +2008,18 @@
                   "Lightning Resist +8%",
                   "Magic Damage Reduced by 2",
                   "Level 4 Sigil: Lethargy (24/30 Charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 1,
+                    "value": 22
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 2,
+                    "value": 8
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -3706,6 +3821,18 @@
                   "+10% Damage Taken Goes To Mana",
                   "Level 21 Poison Creeper (13/15 Charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "lifeLeech",
+                    "property": 2,
+                    "value": 7
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 4,
+                    "value": 55
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -4387,6 +4514,13 @@
                 "properties": [
                   "+5% Enhanced Damage"
                 ],
+                "badges": [
+                  {
+                    "stat": "enhancedDamage",
+                    "property": 0,
+                    "value": 5
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -4443,6 +4577,13 @@
                 "properties": [
                   "+6% Enhanced Damage",
                   "+2 to Strength"
+                ],
+                "badges": [
+                  {
+                    "stat": "enhancedDamage",
+                    "property": 0,
+                    "value": 6
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -4562,6 +4703,13 @@
                   "+2 to Dexterity",
                   "Cold Resist +9%"
                 ],
+                "badges": [
+                  {
+                    "stat": "coldResist",
+                    "property": 1,
+                    "value": 9
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -4618,6 +4766,13 @@
                 "properties": [
                   "+2 to Dexterity",
                   "Cold Resist +9%"
+                ],
+                "badges": [
+                  {
+                    "stat": "coldResist",
+                    "property": 1,
+                    "value": 9
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -4917,6 +5072,18 @@
                 "properties": [
                   "Lightning Resist +9%",
                   "4% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 4
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 9
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -5268,6 +5435,23 @@
                   "Magic Damage Reduced by 10",
                   "+10% Damage Taken Goes To Mana",
                   "-2 to Light Radius"
+                ],
+                "badges": [
+                  {
+                    "stat": "mana",
+                    "property": 2,
+                    "value": 45
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 1,
+                    "value": 5
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 0,
+                    "value": 12
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -5751,6 +5935,23 @@
                   "+5 Maximum Stamina",
                   "Lightning Resist +27%"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 2,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 27
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -5813,6 +6014,23 @@
                   "6% Mana stolen per hit",
                   "+5 Maximum Stamina",
                   "Lightning Resist +27%"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 0,
+                    "value": 4
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 2,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 27
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -5877,6 +6095,33 @@
                   "+34 to Mana",
                   "Lightning Resist +10%",
                   "6% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "minDamage",
+                    "property": 0,
+                    "value": 6
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 34
+                  },
+                  {
+                    "stat": "manaLeech",
+                    "property": 2,
+                    "value": 6
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 5,
+                    "value": 6
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -6612,6 +6857,23 @@
                   "Lightning Resist +24%",
                   "Poison Resist +8%"
                 ],
+                "badges": [
+                  {
+                    "stat": "manaLeech",
+                    "property": 1,
+                    "value": 4
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 4,
+                    "value": 24
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 5,
+                    "value": 8
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -6674,6 +6936,23 @@
                   "+76 to Attack Rating",
                   "Cold Resist +25%",
                   "Magic Damage Reduced by 2"
+                ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 1
+                  },
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 25
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

@@ -21,13 +21,15 @@ pub struct Entry {
 }
 
 impl Entry {
-    /// Text in the language: the French one if it is asked for and not empty, else the
-    /// English one.
+    /// Text in the language: the one of the language if it is not empty, else the English
+    /// one. The match names every language, so that a new one is not served in English by
+    /// mistake.
     pub fn text(&self, language: Language) -> &str {
-        match language {
-            Language::Fr if !self.fr.is_empty() => &self.fr,
-            _ => &self.en,
-        }
+        let text = match language {
+            Language::En => &self.en,
+            Language::Fr => &self.fr,
+        };
+        if text.is_empty() { &self.en } else { text }
     }
 }
 

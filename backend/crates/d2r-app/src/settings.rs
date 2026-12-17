@@ -27,6 +27,9 @@ use crate::settings::settings_store::{SettingsStore, StoredSettings};
 pub const MAX_SCAN_INTERVAL: i32 = 24 * 60;
 /// Highest interval of the continuous scan, in seconds.
 pub const MAX_LIVE_SECONDS: i32 = 3600;
+/// Language of the interface and of the items when none is configured, or when the
+/// configured one is unknown.
+pub const DEFAULT_LANGUAGE: Language = Language::En;
 /// Names starting with « Mule » or « Toto ».
 pub const DEFAULT_MULE_REGEX: &str = "^(Mule|Toto)";
 /// Longest commit message, in UTF-16 units, like the `maxlength` of the interface.
@@ -124,9 +127,9 @@ impl fmt::Display for TimeOfDay {
 pub struct ConfiguredSettings {
     /// Folder of the saves, blank = the saved one, else detection.
     pub saves_dir: String,
-    /// Language of the interface.
+    /// Language of the interface, blank = [`DEFAULT_LANGUAGE`] (see [`Language::parse`]).
     pub language: String,
-    /// Language of the items, blank = English.
+    /// Language of the items, blank = [`DEFAULT_LANGUAGE`] (see [`Language::parse`]).
     pub item_language: String,
     /// Interval of the automatic scan, in minutes.
     pub scan_interval_minutes: i32,
@@ -151,13 +154,13 @@ pub struct ConfiguredSettings {
 }
 
 impl Default for ConfiguredSettings {
-    /// The defaults of the configuration: no folder, interface in French and items in English,
-    /// a scan every 10 minutes…
+    /// The defaults of the configuration: no folder, interface and items in English
+    /// ([`DEFAULT_LANGUAGE`]), a scan every 10 minutes…
     fn default() -> Self {
         ConfiguredSettings {
             saves_dir: String::new(),
-            language: "fr".to_owned(),
-            item_language: "en".to_owned(),
+            language: DEFAULT_LANGUAGE.key().to_owned(),
+            item_language: DEFAULT_LANGUAGE.key().to_owned(),
             scan_interval_minutes: 10,
             mule_regex: DEFAULT_MULE_REGEX.to_owned(),
             live_scan_seconds: 2,
@@ -190,13 +193,14 @@ impl<S: SettingsStore> AppSettings<S> {
             (!configured.saves_dir.trim().is_empty()).then(|| path_of(&configured.saves_dir));
         let mut settings = Settings {
             saves_dir: PathBuf::new(),
-            language: Language::parse(&configured.language),
-            // by default: interface in French, items in English
-            item_language: if configured.item_language.trim().is_empty() {
-                Language::En
-            } else {
-                Language::parse(&configured.item_language)
-            },
+            language: start_up_language(&configured.language, "language", CONFIGURATION)
+                .unwrap_or(DEFAULT_LANGUAGE),
+            item_language: start_up_language(
+                &configured.item_language,
+                "itemLanguage",
+                CONFIGURATION,
+            )
+            .unwrap_or(DEFAULT_LANGUAGE),
             scan_interval_minutes: clamp_interval(configured.scan_interval_minutes),
             live_scan_seconds: clamp_live(configured.live_scan_seconds),
             mule_regex: if is_valid_regex(&configured.mule_regex) {
@@ -487,6 +491,15 @@ pub enum SettingsError {
     /// The target folder of the copies is in the folder of the saves.
     #[error("the backup folder is inside the saves folder")]
     BackupDirInsideSaves,
+    /// The language is not exactly the key of a language (`Language::ALL`).
+    #[error(
+        "unknown language '{value}' (accepted codes: {})",
+        Language::accepted_keys()
+    )]
+    UnknownLanguage {
+        /// The value as typed.
+        value: String,
+    },
 }
 
 /// Folder of the saves of the game in `Saved Games`.
@@ -517,21 +530,50 @@ pub fn local_path(path: &str) -> PathBuf {
     path_of(path.trim())
 }
 
-/// A language typed for a change of the settings: `None` (unchanged) if blank, otherwise
-/// [`Language::parse`] (French if it starts with `fr` regardless of case, English otherwise).
-pub fn language_update(value: &str) -> Option<Language> {
-    (!value.trim().is_empty()).then(|| Language::parse(value))
+/// A language typed for a change of the settings: `None` (unchanged) if blank, otherwise the
+/// language whose key it is exactly ([`Language::from_key`]); any other value is refused.
+pub fn language_update(value: &str) -> Result<Option<Language>, SettingsError> {
+    if value.trim().is_empty() {
+        return Ok(None);
+    }
+    Language::from_key(value)
+        .map(Some)
+        .ok_or_else(|| SettingsError::UnknownLanguage {
+            value: value.to_owned(),
+        })
+}
+
+/// Source of the configured settings, in the warnings of [`start_up_language`].
+const CONFIGURATION: &str = "the configuration";
+/// Source of the saved settings, in the warnings of [`start_up_language`].
+const SETTINGS_FILE: &str = "the settings file";
+
+/// The language of `setting` read at start-up from `source`: none if `value` is blank,
+/// otherwise [`Language::parse`]; an unknown value is [`DEFAULT_LANGUAGE`], with a warning.
+fn start_up_language(value: &str, setting: &str, source: &str) -> Option<Language> {
+    if value.trim().is_empty() {
+        return None;
+    }
+    Some(Language::parse(value).unwrap_or_else(|| {
+        tracing::warn!(
+            "Unknown language '{value}' for the setting {setting} of {source}, English used"
+        );
+        DEFAULT_LANGUAGE
+    }))
 }
 
 /// Applies the valid values of the file to `settings`, and returns its non-blank folder of
 /// the saves.
 fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
-    if let Some(language) = stored.language {
-        settings.language = Language::parse(&language);
+    // a blank language keeps the configured one, like an absent one
+    let language = |value: Option<String>, setting| {
+        value.and_then(|value| start_up_language(&value, setting, SETTINGS_FILE))
+    };
+    if let Some(language) = language(stored.language, "language") {
+        settings.language = language;
     }
-    // settings without language of the items: the default one is kept
-    if let Some(language) = stored.item_language.filter(|l| !l.trim().is_empty()) {
-        settings.item_language = Language::parse(&language);
+    if let Some(language) = language(stored.item_language, "itemLanguage") {
+        settings.item_language = language;
     }
     if let Some(minutes) = stored.scan_interval_minutes {
         settings.scan_interval_minutes = clamp_interval(minutes);
@@ -674,7 +716,7 @@ mod tests {
     use std::panic::{self, AssertUnwindSafe};
     use std::path::PathBuf;
 
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_core::language::Language::{self, En, Fr};
     use tracing::Level;
 
     use super::{
@@ -741,7 +783,115 @@ mod tests {
 
     #[test]
     fn the_defaults_are_those_of_the_configuration() {
-        assert_eq!(ConfiguredSettings::default(), configured(""));
+        // the interface and the items in English
+        let english = ConfiguredSettings {
+            language: "en".to_owned(),
+            ..configured("")
+        };
+        assert_eq!(ConfiguredSettings::default(), english);
+    }
+
+    #[test]
+    fn by_default_the_interface_and_the_items_are_in_english() {
+        let settings = settings(&ConfiguredSettings::default(), &FakeSettingsStore::empty());
+        assert_eq!((settings.language, settings.item_language), (En, En));
+        assert_eq!(settings.backup.git_message, ENGLISH_MESSAGE);
+    }
+
+    #[test]
+    fn a_configured_language_is_read_regardless_of_case_surrounding_spaces_and_region() {
+        let configured = ConfiguredSettings {
+            language: " FR-ca ".to_owned(),
+            item_language: "fr_FR".to_owned(),
+            ..configured("saves")
+        };
+        let (settings, logged) = captured(|| settings(&configured, &FakeSettingsStore::empty()));
+        assert_eq!((settings.language, settings.item_language), (Fr, Fr));
+        assert_eq!(logged, [(Level::INFO, "Saves folder: saves".to_owned())]);
+    }
+
+    #[test]
+    fn an_unknown_configured_language_is_english_with_a_warning_naming_the_setting() {
+        let configured = ConfiguredSettings {
+            language: "français".to_owned(),
+            item_language: "de".to_owned(),
+            ..configured("saves")
+        };
+        let (settings, logged) = captured(|| settings(&configured, &FakeSettingsStore::empty()));
+        assert_eq!((settings.language, settings.item_language), (En, En));
+        assert_eq!(settings.backup.git_message, ENGLISH_MESSAGE);
+        let warning = |text: &str| (Level::WARN, text.to_owned());
+        assert_eq!(
+            logged,
+            [
+                warning(
+                    "Unknown language 'français' for the setting language of the configuration, English used"
+                ),
+                warning(
+                    "Unknown language 'de' for the setting itemLanguage of the configuration, English used"
+                ),
+                (Level::INFO, "Saves folder: saves".to_owned()),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_blank_configured_language_is_english_without_a_warning() {
+        let configured = ConfiguredSettings {
+            language: " ".to_owned(),
+            item_language: String::new(),
+            ..configured("saves")
+        };
+        let (settings, logged) = captured(|| settings(&configured, &FakeSettingsStore::empty()));
+        assert_eq!((settings.language, settings.item_language), (En, En));
+        assert_eq!(logged, [(Level::INFO, "Saves folder: saves".to_owned())]);
+    }
+
+    #[test]
+    fn an_unknown_language_of_the_file_is_english_with_a_warning_naming_the_setting() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            language: Some("fraise".to_owned()),
+            item_language: Some("DE".to_owned()),
+            ..StoredSettings::default()
+        });
+        // configured in French: an unknown value of the file is still English
+        let configured = ConfiguredSettings {
+            language: "fr".to_owned(),
+            item_language: "fr".to_owned(),
+            ..configured("saves")
+        };
+        let (settings, logged) = captured(|| settings(&configured, &store));
+        assert_eq!((settings.language, settings.item_language), (En, En));
+        let warning = |text: &str| (Level::WARN, text.to_owned());
+        assert_eq!(
+            logged,
+            [
+                warning(
+                    "Unknown language 'fraise' for the setting language of the settings file, English used"
+                ),
+                warning(
+                    "Unknown language 'DE' for the setting itemLanguage of the settings file, English used"
+                ),
+                (Level::INFO, "Saves folder: saves".to_owned()),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_language_of_the_file_is_read_regardless_of_case_surrounding_spaces_and_region() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            language: Some(" FR-ca ".to_owned()),
+            item_language: Some("En_us".to_owned()),
+            ..StoredSettings::default()
+        });
+        let configured = ConfiguredSettings {
+            language: "en".to_owned(),
+            item_language: "fr".to_owned(),
+            ..configured("saves")
+        };
+        let (settings, logged) = captured(|| settings(&configured, &store));
+        assert_eq!((settings.language, settings.item_language), (Fr, En));
+        assert_eq!(logged, [(Level::INFO, "Saves folder: saves".to_owned())]);
     }
 
     #[test]
@@ -1021,8 +1171,8 @@ mod tests {
         };
         let (settings, logged) = captured(|| settings(&configured, &store));
         assert_eq!(settings.saves_dir, detected());
-        // a blank language is English, like any unknown one
-        assert_eq!(settings.language, En);
+        // a blank language keeps the configured one, like an absent one
+        assert_eq!(settings.language, Fr);
         assert_eq!(settings.item_language, Fr);
         assert_eq!(settings.scan_interval_minutes, MAX_SCAN_INTERVAL);
         assert_eq!(settings.live_scan_seconds, 0);
@@ -1120,15 +1270,25 @@ mod tests {
     }
 
     #[test]
-    fn a_typed_language_is_parsed_and_a_blank_one_changes_nothing() {
-        assert_eq!(language_update("fr"), Some(Fr));
-        assert_eq!(language_update("FR-ca"), Some(Fr));
-        assert_eq!(language_update("en"), Some(En));
-        // an unknown value is English, as in the file
-        assert_eq!(language_update("de"), Some(En));
-        assert_eq!(language_update(" fr"), Some(En));
-        assert_eq!(language_update(""), None);
-        assert_eq!(language_update(" \t"), None);
+    fn a_typed_language_is_exactly_a_key_and_a_blank_one_changes_nothing() {
+        for language in Language::ALL {
+            assert_eq!(language_update(language.key()), Ok(Some(language)));
+        }
+        assert_eq!(language_update(""), Ok(None));
+        assert_eq!(language_update(" \t"), Ok(None));
+    }
+
+    #[test]
+    fn a_typed_language_that_is_not_exactly_a_key_is_refused() {
+        for value in ["FR", "fr-CA", "fr_FR", " fr", "en ", "de", "français"] {
+            assert_eq!(
+                language_update(value),
+                Err(SettingsError::UnknownLanguage {
+                    value: value.to_owned()
+                }),
+                "{value:?}"
+            );
+        }
     }
 
     #[test]
@@ -1701,6 +1861,12 @@ mod tests {
             (
                 SettingsError::BackupDirInsideSaves,
                 "the backup folder is inside the saves folder",
+            ),
+            (
+                SettingsError::UnknownLanguage {
+                    value: "de".to_owned(),
+                },
+                "unknown language 'de' (accepted codes: en, fr)",
             ),
         ];
         for (error, text) in texts {

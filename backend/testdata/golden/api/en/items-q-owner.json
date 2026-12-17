@@ -46,6 +46,13 @@
                 "properties": [
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -102,6 +109,13 @@
                 "properties": [
                   "Lightning Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -157,6 +171,13 @@
                 "sockets": 0,
                 "properties": [
                   "Lightning Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "lightningResist",
+                    "property": 0,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -281,6 +302,23 @@
                   "Cold Resist +25%",
                   "Magic Damage Reduced by 2"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 1,
+                    "value": 1
+                  },
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 3,
+                    "value": 25
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -398,6 +436,18 @@
                   "156% Extra Gold from Monsters",
                   "26% Better Chance of Getting Magic Items",
                   "Reduces all Vendor Prices 11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "goldFind",
+                    "property": 0,
+                    "value": 156
+                  },
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 26
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -606,6 +656,13 @@
                 "properties": [
                   "Poison Resist +8%"
                 ],
+                "badges": [
+                  {
+                    "stat": "poisonResist",
+                    "property": 0,
+                    "value": 8
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -726,6 +783,13 @@
                   "+2 to All Skills",
                   "+5 to all Attributes",
                   "All Resistances +21"
+                ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 2,
+                    "value": 21
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -964,6 +1028,23 @@
                   "Regenerate Mana 6%",
                   "Fire Resist +19%"
                 ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 9
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 4,
+                    "value": 16
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 6,
+                    "value": 19
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1022,6 +1103,13 @@
                 "properties": [
                   "Fire Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "fireResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1079,6 +1167,18 @@
                   "Fire Resist +10%",
                   "5% Better Chance of Getting Magic Items"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 5
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 0,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1135,6 +1235,18 @@
                 "properties": [
                   "+18 to Life",
                   "Fire Resist +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 0,
+                    "value": 18
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 1,
+                    "value": 11
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1258,6 +1370,13 @@
                 "properties": [
                   "Cold Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "coldResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1313,6 +1432,13 @@
                 "sockets": 0,
                 "properties": [
                   "Cold Resist +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "coldResist",
+                    "property": 0,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1370,6 +1496,13 @@
                 "properties": [
                   "Cold Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "coldResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1425,6 +1558,13 @@
                 "sockets": 0,
                 "properties": [
                   "All Resistances +14"
+                ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 0,
+                    "value": 14
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1482,6 +1622,13 @@
                 "properties": [
                   "All Resistances +4"
                 ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 0,
+                    "value": 4
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -1537,6 +1684,13 @@
                 "sockets": 0,
                 "properties": [
                   "6% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 0,
+                    "value": 6
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1598,6 +1752,28 @@
                   "Fire Resist +10%",
                   "Poison Length Reduced by 25%",
                   "+1 to Mana after each Kill"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 0,
+                    "value": 10
+                  },
+                  {
+                    "stat": "manaPerKill",
+                    "property": 5,
+                    "value": 1
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 2,
+                    "value": 7
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 3,
+                    "value": 10
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -1726,6 +1902,13 @@
                 "properties": [
                   "+3 to Chaos Skills (Warlock Only)",
                   "19% Better Chance of Getting Magic Items"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 1,
+                    "value": 19
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],

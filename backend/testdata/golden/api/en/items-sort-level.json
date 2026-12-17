@@ -53,6 +53,33 @@
                   "Regenerate Mana 6%",
                   "Fire Resist +11%"
                 ],
+                "badges": [
+                  {
+                    "stat": "maxDamage",
+                    "property": 2,
+                    "value": 1
+                  },
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 7
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 4,
+                    "value": 19
+                  },
+                  {
+                    "stat": "lifeLeech",
+                    "property": 3,
+                    "value": 3
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 6,
+                    "value": 11
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -116,6 +143,23 @@
                   "+16 to Mana",
                   "Regenerate Mana 6%",
                   "Fire Resist +19%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 1,
+                    "value": 9
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 4,
+                    "value": 16
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 6,
+                    "value": 19
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -182,6 +226,38 @@
                   "Lightning Resist +12%",
                   "Fire Resist +12%",
                   "Poison Resist +28%"
+                ],
+                "badges": [
+                  {
+                    "stat": "castRate",
+                    "property": 2,
+                    "value": 9
+                  },
+                  {
+                    "stat": "mana",
+                    "property": 3,
+                    "value": 20
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 5,
+                    "value": 12
+                  },
+                  {
+                    "stat": "lightningResist",
+                    "property": 6,
+                    "value": 12
+                  },
+                  {
+                    "stat": "fireResist",
+                    "property": 7,
+                    "value": 12
+                  },
+                  {
+                    "stat": "poisonResist",
+                    "property": 8,
+                    "value": 28
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
@@ -442,6 +518,13 @@
                   "Level 12 Iron Maiden (6/20 Charges)",
                   "Level 22 Iron Golem (6/11 Charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "allResist",
+                    "property": 2,
+                    "value": 27
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -568,6 +651,13 @@
                   "Level 5 Heart of Wolverine (10/13 Charges)",
                   "Level 7 Spirit of Barbs (6/11 Charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 2,
+                    "value": 19
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -627,6 +717,13 @@
                   "Level 5 Heart of Wolverine (4/13 Charges)",
                   "Level 7 Spirit of Barbs (9/11 Charges)"
                 ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 2,
+                    "value": 10
+                  }
+                ],
                 "setBonuses": [],
                 "socketed": [],
                 "setKey": null,
@@ -685,6 +782,13 @@
                   "Level 2 Oak Sage (15/15 Charges)",
                   "Level 5 Heart of Wolverine (10/13 Charges)",
                   "Level 7 Spirit of Barbs (11/11 Charges)"
+                ],
+                "badges": [
+                  {
+                    "stat": "magicFind",
+                    "property": 2,
+                    "value": 17
+                  }
                 ],
                 "setBonuses": [],
                 "socketed": [],
