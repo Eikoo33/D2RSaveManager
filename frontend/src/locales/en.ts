@@ -283,9 +283,14 @@ const messages = {
   'favourite.inNone': 'In no favourite list',
   'favourite.in': 'In: {lists}',
   'favourite.add': 'Add to a favourite list',
+  'favourite.addSelection': 'Add to a list…',
+  'favourite.addSelectionHint': 'Add the selected items to a favourite list',
   'favourite.newList': 'New list…',
   'favourite.create': 'Create',
   'favourite.cannot': 'Cannot be a favourite',
+  'favourite.addedTo': 'Added to {list}: {names}.',
+  'favourite.alreadyInNames': 'Already in the list: {names}.',
+  'favourite.cannotNames': 'Cannot be a favourite: {names}.',
   'buffer.title': 'Buffer ({n})',
   'buffer.empty': 'Drag an item here to put it in the buffer.',
   'buffer.put': 'Put in the buffer',
@@ -625,7 +630,6 @@ const messages = {
 
   // recherche d'objets à ajouter à une liste de favoris
   'itemPicker.add': 'Add to the list',
-  'itemPicker.compact': 'Cannot be a favourite',
 
   // infobulle
   'tier.normal': 'Normal',

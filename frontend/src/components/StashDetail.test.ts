@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
@@ -46,6 +46,9 @@ const stashOf = (items: ItemRecord[]): StashContent => ({ items, hiddenCells: []
 const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
 /** objet du tampon qui a cet id */
 const buffered = (itemId: string, name: string) => ({ reference: `ref|${itemId}`, name, itemId }) as BufferedItem
+
+// les vues qui suivent les favoris se ferment après chaque test : la suivante les relit à son ouverture
+enableAutoUnmount(afterEach)
 
 beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
@@ -810,6 +813,7 @@ describe('choix des objets à déplacer, sur le coffre partagé', () => {
 
     it("montre ★ et + au bout de chaque ligne, après le tampon : ★ dorée si l'objet est dans une liste", async () => {
       const w = await sheet()
+      // une seule lecture, bien que la fiche et sa barre de sélection les suivent toutes les deux
       expect(api.favourites).toHaveBeenCalledOnce()
       const last = row(w, 'Shako')!.element.lastElementChild!
       expect(last.classList.contains('favourite-buttons')).toBe(true)

@@ -15,7 +15,7 @@ const props = withDefaults(
     placeholder?: string
     exclude?: (record: ItemRecord) => string | null
   }>(),
-  { placeholder: undefined, exclude: (record: ItemRecord) => (record.compact ? t('itemPicker.compact') : null) },
+  { placeholder: undefined, exclude: (record: ItemRecord) => (record.compact ? t('favourite.cannot') : null) },
 )
 const emit = defineEmits<{ pick: [record: ItemRecord] }>()
 

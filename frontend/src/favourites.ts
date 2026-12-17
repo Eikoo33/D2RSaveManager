@@ -7,13 +7,16 @@ import { store, toast, toastError } from './store'
 /**
  * Listes de favoris, partagées par les boutons ★ et + des lignes d'objets (fiches, onglet Objets), le sous-onglet
  * Favoris de Transfert et le panneau des favoris sous le tampon. API :
- * - `followFavourites()`, dans le `setup` d'une vue : lit les listes à son ouverture, puis une fois par changement des
- *   sauvegardes (`store.revision`) tant qu'une vue est ouverte, quel que soit leur nombre ;
+ * - `followFavourites()`, dans le `setup` d'une vue : lit les listes à l'ouverture de la première vue qui les suit,
+ *   puis une fois par changement des sauvegardes (`store.revision`) tant qu'une vue est ouverte, quel que soit leur
+ *   nombre ;
  * - `favourites.lists` (réactif), `favourites.loadError`, `listNames()`, `listsOf(id)` : ce qu'on lit ;
  * - `toggleFavourite(liste, objet, coché)`, `createFavouriteList(nom, objet?)` : ce que changent les lignes ; chaque
  *   échec est un toast d'erreur qui donne le message du backend ;
  * - `createList`, `renameList`, `deleteList`, `addToList`, `removeFromList`, `favouritesToBuffer` : ce que changent
- *   les vues des favoris ; chaque refus est levé, pour que la vue l'affiche à sa place.
+ *   les vues des favoris ; chaque refus est levé, pour que la vue l'affiche à sa place ;
+ * - `addToFavouriteList(liste, objets, créer?)` : ce que change la barre de sélection ; chaque refus est un toast
+ *   d'erreur.
  * Chaque route des favoris renvoie la vue entière : elle remplace les listes.
  */
 export const favourites = reactive({ lists: [] as FavouriteList[], loadError: null as string | null })
@@ -108,6 +111,39 @@ export async function createFavouriteList(name: string, record?: ItemRecord): Pr
   }
 }
 
+/**
+ * Ajoute plusieurs objets à une liste (« Ajouter à une liste… » de la barre de sélection), après l'avoir créée si
+ * `create`. Les objets sont ajoutés un à un ; un objet compact (sans identifiant du jeu) ou déjà dans la liste (même
+ * après un ajout de la même série : deux exemplaires d'un objet) est passé. Un toast résume ensuite le sort de chacun :
+ * un succès si au moins un objet est entré, une information sinon. Un refus du backend est un toast d'erreur, son
+ * message, et arrête la série ; les listes gardent ce qui a déjà été ajouté.
+ */
+export async function addToFavouriteList(list: string, records: ItemRecord[], create = false): Promise<void> {
+  const added: string[] = []
+  const already: string[] = []
+  const cannot: string[] = []
+  try {
+    if (create) await createList(list)
+    for (const r of records) {
+      if (r.compact) cannot.push(r.item.name)
+      else if (listsOf(r.id).includes(list)) already.push(r.item.name)
+      else {
+        await addToList(list, r.id)
+        added.push(r.item.name)
+      }
+    }
+  } catch (e) {
+    toastError(e)
+    return
+  }
+  const parts = [
+    added.length ? t('favourite.addedTo', { list, names: added.join(', ') }) : '',
+    already.length ? t('favourite.alreadyInNames', { names: already.join(', ') }) : '',
+    cannot.length ? t('favourite.cannotNames', { names: cannot.join(', ') }) : '',
+  ]
+  toast(parts.filter((p) => p).join(' '), added.length ? 'ok' : 'info')
+}
+
 /** nombre de vues ouvertes qui montrent les favoris */
 let followers = 0
 // une seule relecture par changement des sauvegardes (les exemplaires des objets ont pu changer), quel que soit le
@@ -119,11 +155,13 @@ watch(
   },
 )
 
-/** vue qui montre les favoris : elle les lit à son ouverture et les suit ensuite */
+/**
+ * vue qui montre les favoris : la première vue ouverte (aucune autre ne les suit) les lit, puis toutes les suivent ;
+ * une vue ouverte à côté d'une autre ne relit rien
+ */
 export function followFavourites(): void {
   onMounted(() => {
-    followers++
-    void readFavourites()
+    if (followers++ === 0) void readFavourites()
   })
   onUnmounted(() => followers--)
 }

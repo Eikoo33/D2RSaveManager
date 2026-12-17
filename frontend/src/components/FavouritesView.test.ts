@@ -529,6 +529,8 @@ describe('FavouritesView, ajout par la recherche', () => {
     const column = w.get('.entries-column')
     expect(column.get('.add-items h4').text()).toBe('Add items')
     expect(column.element.lastElementChild).toBe(w.get('.add-items').element)
+    // les listes sont partagées : la vue sans liste est ouverte seule, pour qu'elle les relise
+    w.unmount()
     favourites.mockResolvedValue({ lists: [] })
     const empty = await view()
     expect(empty.find('.add-items').exists()).toBe(false)

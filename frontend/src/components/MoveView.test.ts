@@ -130,6 +130,7 @@ beforeEach(() => {
   moveBuffer.loadError = null
   clearPicks()
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
   characters = vi.spyOn(api, 'characters').mockResolvedValue(CHARACTERS)
   stashes = vi.spyOn(api, 'stashes').mockResolvedValue(STASHES)
   characterSheet = vi
@@ -240,6 +241,7 @@ describe('onglet Transfert : sélection', () => {
     expect(w.get('.move-selection').findAll('button').map((b) => b.text())).toEqual([
       'Unselect all',
       'Move to…',
+      'Add to a list…',
     ])
   })
 })
