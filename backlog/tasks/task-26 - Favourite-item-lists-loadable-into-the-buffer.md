@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T13:58:11Z'
+updated_date: '2026-12-17T14:05:19Z'
 labels:
   - backend
   - frontend
@@ -110,8 +110,8 @@ To decide with the user before any development:
 | 8 | D2c | orchestrator | item-search.png retaken with the lists box, PDF | e26a615 / 825adbf | — | done |
 | 8 | B8 | rust-developer | an item in several lists is found in each of them (the view consumed the copies of the first list) | 90d70e3 / f11c559 | GATES OK, 2410 tests, golden unchanged | done |
 | 8 | F11 | frontend-developer | Transfer tab centred like Backups: sub-tab bar and Favourites at 1180 px, Move at 1600 px (`.centred-page`) | 12d5525 / b6738f8 | 1449 tests, 100%, build OK | done |
-| 8 | D2d | orchestrator | Transfer screenshots (favourites.png, transfer.png) after F10, B8, F11; PDF | — | — | in progress |
-| 8 | V3 | runners | final check of the branch | — | — | to do |
+| 8 | D2d | orchestrator | Transfer screenshots (favourites.png, transfer.png) after F10, B8, F11; PDF | 9437345 / c00a123 | — | done |
+| 8 | V3 | runners | final check of the branch | c00a123 | GATES OK, 2410 passed, 1 ignored, golden unchanged, cmp identical; front 82 files, 1449 tests, 100%, build OK | done |
 | 9 | M1 | orchestrator | merge into `main` when the user says the task is finished | — | — | to do |
 <!-- SECTION:PLAN:END -->
 
