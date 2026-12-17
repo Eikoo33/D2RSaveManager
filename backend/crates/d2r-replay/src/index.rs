@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 172] = [
+pub const API_REQUESTS: [&str; 173] = [
     "status",
     "settings",
     "backup",
@@ -20,6 +20,7 @@ pub const API_REQUESTS: [&str; 172] = [
     "characters-folder-Archive",
     "characters-folder-unknown",
     "character-Eikar",
+    "character-Ilda",
     "character-Lydia",
     "character-Mule-OneHand",
     "character-MuleItemIII",

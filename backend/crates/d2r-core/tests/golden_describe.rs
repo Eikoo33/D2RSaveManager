@@ -169,6 +169,16 @@ fn eikar_matches_its_french_golden_file() {
 }
 
 #[test]
+fn ilda_matches_its_english_golden_file() {
+    check("Ilda.d2s", Language::En);
+}
+
+#[test]
+fn ilda_matches_its_french_golden_file() {
+    check("Ilda.d2s", Language::Fr);
+}
+
+#[test]
 fn lydia_matches_its_english_golden_file() {
     check("Lydia.d2s", Language::En);
 }
