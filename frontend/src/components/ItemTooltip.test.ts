@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { DescribedItem, Status } from '../api'
+import type { DescribedItem, FavouriteList, ItemRecord, Status } from '../api'
+import { favourites } from '../favourites'
 import { itemTypeIcon } from '../itemTypeIcons'
 import { store } from '../store'
 import ItemTooltip, { type Wearer } from './ItemTooltip.vue'
@@ -46,12 +47,17 @@ const rune = (code: string, name: string) => item({ code, name, baseName: name, 
 
 const tip = (it: DescribedItem, wearer?: Wearer) => mount(ItemTooltip, { props: { item: it, wearer } })
 
+/** liste de favoris dont chaque objet a un exemplaire, d'id donné */
+const list = (name: string, ...ids: string[]): FavouriteList =>
+  ({ name, entries: ids.map((id) => ({ id: `g${id}`, copies: [{ id } as ItemRecord] })) }) as FavouriteList
+
 /** textes des lignes ordinaires de la fiche */
 const lines = (w: ReturnType<typeof tip>) => w.findAll('.line').map((l) => [l.text(), l.classes()])
 
 beforeEach(() => {
   // l'interface en français, les objets en anglais : la fiche suit la langue des objets
   store.status = { language: 'fr', itemLanguage: 'en' } as Status
+  favourites.lists = []
 })
 
 describe("fiche d'un objet", () => {
@@ -227,5 +233,25 @@ describe("fiche d'un objet", () => {
     expect(sockets.map((s) => s.get('span').classes())).toEqual([['q-unique'], ['q-normal']])
     expect(sockets[1].find('.faint').exists()).toBe(false)
     expect(tip(item()).find('.sockets').exists()).toBe(false)
+  })
+
+  it("nomme en dernier, dans la langue des objets, les listes de favoris où est l'objet lu, sous une ★ dorée", () => {
+    favourites.lists = [list('Runes', 'a'), list('Sorc', 'b', 'a'), list('Vide')]
+    const socketed = item({ sockets: 1, socketed: [rune('r07', 'Tal Rune')] })
+    const w = mount(ItemTooltip, { props: { item: socketed, itemId: 'a' } })
+    const line = w.get('.favourite-lists')
+    expect(line.text()).toBe('★ In: Runes, Sorc')
+    expect(line.get('.star').text()).toBe('★')
+    expect(w.get('.tooltip').element.lastElementChild).toBe(line.element)
+    store.status = { language: 'en', itemLanguage: 'fr' } as Status
+    expect(mount(ItemTooltip, { props: { item: item(), itemId: 'b' } }).get('.favourite-lists').text()).toBe(
+      '★ Dans : Sorc',
+    )
+  })
+
+  it("n'a pas de ligne des favoris pour un objet dans aucune liste ou sans id", () => {
+    favourites.lists = [list('Runes', 'a')]
+    expect(mount(ItemTooltip, { props: { item: item(), itemId: 'z' } }).find('.favourite-lists').exists()).toBe(false)
+    expect(tip(item()).find('.favourite-lists').exists()).toBe(false)
   })
 })

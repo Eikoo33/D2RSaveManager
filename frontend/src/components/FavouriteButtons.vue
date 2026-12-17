@@ -10,7 +10,7 @@ import FavouriteListMenu from './FavouriteListMenu.vue'
  * - + ouvre un menu sous le bouton : une case par liste, cochée quand l'objet y est (`toggle`), puis « Nouvelle
  *   liste… », qui montre un champ et « Créer » (`create`, nom sans espaces autour, vide refusé) : `FavouriteListMenu`.
  *   Le menu se ferme par Échap, par un clic ailleurs et après chaque action.
- * Les clics ne sélectionnent pas la ligne. Un objet qui ne peut pas être un favori (compact ou caché, `disabled`) garde
+ * Les clics ne sélectionnent pas la ligne. Un objet qui ne peut pas être un favori (compact, `disabled`) garde
  * ses deux boutons, désactivés, pour qu'on découvre la fonction et sache pourquoi elle lui est fermée.
  */
 const props = defineProps<{ inLists: string[]; lists: string[]; disabled?: boolean }>()

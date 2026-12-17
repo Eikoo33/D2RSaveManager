@@ -10,7 +10,8 @@ import { store, toast, toastError } from './store'
  * - `followFavourites()`, dans le `setup` d'une vue : lit les listes à l'ouverture de la première vue qui les suit,
  *   puis une fois par changement des sauvegardes (`store.revision`) tant qu'une vue est ouverte, quel que soit leur
  *   nombre ;
- * - `favourites.lists` (réactif), `favourites.loadError`, `listNames()`, `listsOf(id)` : ce qu'on lit ;
+ * - `favourites.lists` (réactif), `listNames()`, `listsOf(id)` : ce qu'on lit ; `listsOf` nomme aussi sur la fiche
+ *   d'un objet (`ItemTooltip`) les listes où il est ;
  * - `toggleFavourite(liste, objet, coché)`, `createFavouriteList(nom, objet?)` : ce que changent les lignes ; chaque
  *   échec est un toast d'erreur qui donne le message du backend ;
  * - `createList`, `renameList`, `deleteList`, `addToList`, `removeFromList`, `favouritesToBuffer` : ce que changent
@@ -19,18 +20,13 @@ import { store, toast, toastError } from './store'
  *   d'erreur.
  * Chaque route des favoris renvoie la vue entière : elle remplace les listes.
  */
-export const favourites = reactive({ lists: [] as FavouriteList[], loadError: null as string | null })
+export const favourites = reactive({ lists: [] as FavouriteList[] })
 
-/**
- * lit les listes ; un échec est un toast d'erreur et son message est gardé (`loadError`, effacé par la lecture
- * suivante réussie), les listes restent alors telles quelles
- */
+/** lit les listes ; un échec est un toast d'erreur (le seul signalement), les listes restent alors telles quelles */
 async function readFavourites(): Promise<void> {
   try {
     favourites.lists = (await api.favourites()).lists
-    favourites.loadError = null
   } catch (e) {
-    favourites.loadError = (e as Error).message
     toastError(e)
   }
 }

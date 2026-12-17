@@ -234,6 +234,7 @@ describe('navigation au clavier dans la liste des objets', () => {
     await press(w, 'ArrowDown')
     expect(selectedName(w)).toBe('casque')
     expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'casque' })
+    expect(w.findComponent({ name: 'ItemTooltip' }).props('itemId')).toBe('casque')
     await press(w, 'ArrowDown')
     expect(selectedName(w)).toBe('épée')
   })

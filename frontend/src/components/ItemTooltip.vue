@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { DescribedItem } from '../api'
 import { qualityClass } from '../store'
 import { tItem } from '../i18n'
 import { itemIcon } from '../itemIcons'
 import { itemTypeIcon } from '../itemTypeIcons'
+import { listsOf } from '../favourites'
 
 /**
  * personnage qui porterait l'objet : ses exigences non remplies sont en rouge. Sans classe (mercenaire), l'exigence
@@ -16,7 +18,14 @@ export interface Wearer {
   classId?: number | null
 }
 
-const props = defineProps<{ item: DescribedItem; wearer?: Wearer }>()
+/**
+ * `itemId` : `ItemRecord.id` de l'objet lu, quand la vue en a un ; la fiche nomme alors les listes de favoris où il
+ * est (la vue suit les favoris, `followFavourites()`)
+ */
+const props = defineProps<{ item: DescribedItem; wearer?: Wearer; itemId?: string }>()
+
+/** listes de favoris où est l'objet : aucune sans id */
+const inLists = computed(() => (props.itemId ? listsOf(props.itemId) : []))
 
 /** classe de la ligne d'une exigence : rouge (`unmet`) quand le porteur ne la remplit pas */
 const req = (met: (w: Wearer) => boolean) => ({ unmet: props.wearer && !met(props.wearer) })
@@ -38,7 +47,6 @@ function picture(item: DescribedItem) {
 
 /** runes serties d'un mot runique, dans l'ordre des sockets */
 const runes = (item: DescribedItem) => (item.runeword ? item.socketed : [])
-
 
 function meta(item: DescribedItem): string {
   const parts = [item.qualityLabel, item.categoryLabel]
@@ -106,6 +114,9 @@ function meta(item: DescribedItem): string {
         <span :class="qualityClass(s.quality, s.runeword)">{{ s.name }}</span>
         <span v-if="s.properties.length" class="faint"> — {{ s.properties.join(', ') }}</span>
       </div>
+    </div>
+    <div v-if="inLists.length" class="favourite-lists">
+      <span class="star" aria-hidden="true">★</span>{{ ' ' }}{{ tItem('favourite.in', { lists: inLists.join(', ') }) }}
     </div>
   </div>
 </template>
@@ -197,5 +208,14 @@ function meta(item: DescribedItem): string {
 }
 .socket {
   font-size: 12.5px;
+}
+/* ligne des favoris, en dernier : elle dit où l'utilisateur a rangé l'objet, pas ce qu'il est dans le jeu */
+.favourite-lists {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 8px;
+}
+.favourite-lists .star {
+  color: var(--gold);
 }
 </style>

@@ -383,7 +383,7 @@ const groups = computed(() => {
       </div>
       <div v-if="!specialOnly" class="preview-column">
         <div class="preview">
-          <ItemTooltip v-if="selected" :item="selected.item" />
+          <ItemTooltip v-if="selected" :item="selected.item" :item-id="selected.id" />
           <ItemSize v-if="selected" :item="selected.item" />
           <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
           <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />

@@ -649,7 +649,7 @@ async function restore() {
             @pick="selectItem"
           />
           <template v-else-if="selected">
-            <ItemTooltip :item="selected.item" :wearer="wearer" />
+            <ItemTooltip :item="selected.item" :item-id="selected.id" :wearer="wearer" />
             <ItemSize :item="selected.item" />
             <!-- ensembles et exemplaires des uniques : ceux des sauvegardes, sans lien vers eux pour une copie -->
             <SetPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />

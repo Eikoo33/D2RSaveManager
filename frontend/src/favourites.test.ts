@@ -57,7 +57,6 @@ beforeEach(() => {
   store.revision = 0
   store.toasts.splice(0)
   favourites.lists = []
-  favourites.loadError = null
 })
 
 describe('lecture des favoris par les vues qui les montrent', () => {
@@ -117,17 +116,6 @@ describe('lecture des favoris par les vues qui les montrent', () => {
     await flushPromises()
     expect(toasts()).toEqual([['error', 'Dossier illisible']])
     expect(favourites.lists).toEqual(VIEW.lists)
-    view.unmount()
-  })
-  it("garde le message de l'échec de la lecture, effacé par la lecture suivante réussie", async () => {
-    const read = vi.spyOn(api, 'favourites').mockRejectedValueOnce(new ApiError(500, 'IO', 'Dossier illisible'))
-    const view = mount(Follower)
-    await flushPromises()
-    expect(favourites.loadError).toBe('Dossier illisible')
-    read.mockResolvedValue(VIEW)
-    store.revision++
-    await flushPromises()
-    expect(favourites.loadError).toBeNull()
     view.unmount()
   })
 })
