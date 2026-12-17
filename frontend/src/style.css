@@ -54,6 +54,10 @@
   /* hauteur minimale de la liste des objets d'une fiche (personnage, coffre partagé) : dans une fenêtre trop basse,
      la liste garde cette hauteur et la fiche entière défile (.detail.scroll) pour l'atteindre */
   --list-min-height: 200px;
+  /* largeur maximale des pages centrées (celle des onglets Sauvegardes et Analyses, reprise par Transfert › Favoris),
+     et celle, plus large, de Transfert › Déplacer (deux dispositions côte à côte, le tampon et la fiche) */
+  --page-width: 1180px;
+  --page-width-wide: 1600px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   color-scheme: dark;
   font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -361,6 +365,19 @@ kbd {
   border-bottom-width: 2px;
   border-radius: 4px;
   background: var(--panel-2);
+}
+
+/* bande centrée sur la largeur des pages (--page-width, --page-width-wide avec .wide), 22 px de marge au moins de
+   chaque côté : la largeur reste celle de l'élément, seules ses marges intérieures gauche et droite grandissent ; un
+   conteneur de défilement garde ainsi sa barre au bord de la fenêtre, et une barre de sous-onglets s'aligne sur le
+   contenu sous elle (les pourcentages des marges intérieures se rapportent à la même largeur) */
+.centred-page {
+  --page-max: var(--page-width);
+  padding-left: max(22px, calc((100% - var(--page-max)) / 2 + 22px));
+  padding-right: max(22px, calc((100% - var(--page-max)) / 2 + 22px));
+}
+.centred-page.wide {
+  --page-max: var(--page-width-wide);
 }
 
 /* message d'erreur (texte) : même rouge partout */

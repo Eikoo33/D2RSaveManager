@@ -151,7 +151,7 @@ async function putDragged() {
 </script>
 
 <template>
-  <div class="move-view" :class="{ dragging: dragged !== null }" @dragend="dragged = null">
+  <div class="move-view centred-page wide" :class="{ dragging: dragged !== null }" @dragend="dragged = null">
     <div class="main">
       <p class="help muted">{{ t('moveView.help') }}</p>
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
@@ -198,11 +198,13 @@ async function putDragged() {
 
 <style scoped>
 /* l'onglet défile en entier (c'est le conteneur de défilement) : à gauche tout son contenu, à droite la colonne de
-   la fiche, de toute la hauteur (la rangée unique s'étire au moins à la hauteur de l'onglet) */
+   la fiche, de toute la hauteur (la rangée unique s'étire au moins à la hauteur de l'onglet) ; contenu centré sur la
+   largeur large des pages (.centred-page.wide de style.css) */
 .move-view {
   height: 100%;
   overflow: auto;
-  padding: 14px 18px;
+  padding-top: 14px;
+  padding-bottom: 14px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(360px + var(--panel-frame));
   gap: 16px;
