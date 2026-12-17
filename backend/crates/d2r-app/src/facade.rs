@@ -270,6 +270,7 @@ impl<P: Ports> AppFacade<P> {
             clock.clone(),
             library.clone(),
             writes.clone(),
+            setup.data_dir.clone(),
         );
         let moves = MoveService::new(saves.clone(), game.clone(), saves.clone(), library.clone());
         let export = InventoryExport::new(csv, xlsx, clock.clone());

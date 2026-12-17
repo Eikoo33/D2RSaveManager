@@ -12,7 +12,7 @@
       "name": "Eikar",
       "folder": "",
       "replaced": true,
-      "setAside": "backup/<DAY>/Eikar-<TIME>",
+      "setAside": "<DATA_DIR>\\set-aside\\<DAY>\\Eikar-<TIME>",
       "files": [
         "Eikar.d2s"
       ]

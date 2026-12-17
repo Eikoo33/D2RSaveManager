@@ -58,8 +58,15 @@ pub enum RestoreError {
     /// The folder the current character was to be set aside in already exists.
     #[error("the folder {path} of the set-aside version already exists")]
     SetAsideExists {
-        /// Folder, relative to the saves folder, written with `/`.
+        /// Full path of the folder, as Windows writes it.
         path: String,
+    },
+    /// The copy of a file of the current character in the data folder differs from its
+    /// original: nothing was deleted, the copies made were removed.
+    #[error("the set-aside copy {} differs from its original", file.display())]
+    SetAsideCopyDiffers {
+        /// The copy, in the data folder.
+        file: PathBuf,
     },
     /// The target folder already holds a file of the restored character that is not one of
     /// the current character set aside.
@@ -73,6 +80,16 @@ pub enum RestoreError {
     /// A write failed: what was already written was put back.
     #[error("restore interrupted, the files already written were put back")]
     Interrupted(#[source] SaveStoreError),
+    /// A write failed and what was already written was undone, but a file of the current
+    /// character could not be put back: its set-aside copy is kept.
+    #[error("restore interrupted, the previous version of the character is kept in {path}")]
+    InterruptedSetAsideKept {
+        /// The write that failed.
+        #[source]
+        failure: SaveStoreError,
+        /// Full path of the set-aside folder, as Windows writes it.
+        path: String,
+    },
     /// The save files could not be read or written.
     #[error(transparent)]
     Store(#[from] SaveStoreError),
@@ -137,9 +154,15 @@ mod tests {
             ),
             (
                 RestoreError::SetAsideExists {
-                    path: "backup/20261216/Lydia-143012".to_owned(),
+                    path: r"C:\data\set-aside\20261216\Lydia-143012".to_owned(),
                 },
-                "the folder backup/20261216/Lydia-143012 of the set-aside version already exists",
+                r"the folder C:\data\set-aside\20261216\Lydia-143012 of the set-aside version already exists",
+            ),
+            (
+                RestoreError::SetAsideCopyDiffers {
+                    file: PathBuf::from(r"C:\data\set-aside\20261216\Lydia-143012\Lydia.d2s"),
+                },
+                r"the set-aside copy C:\data\set-aside\20261216\Lydia-143012\Lydia.d2s differs from its original",
             ),
             (
                 RestoreError::FileExists {
@@ -151,6 +174,13 @@ mod tests {
             (
                 RestoreError::Interrupted(unlistable.clone()),
                 "restore interrupted, the files already written were put back",
+            ),
+            (
+                RestoreError::InterruptedSetAsideKept {
+                    failure: unlistable.clone(),
+                    path: r"C:\data\set-aside\20261216\Lydia-143012".to_owned(),
+                },
+                r"restore interrupted, the previous version of the character is kept in C:\data\set-aside\20261216\Lydia-143012",
             ),
             (
                 RestoreError::from(unlistable),

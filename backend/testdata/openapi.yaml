@@ -1445,7 +1445,7 @@ components:
         replaced: { type: boolean, description: 'a character of that name was set aside' }
         setAside:
           type: [string, 'null']
-          description: 'folder the replaced character was moved to, relative to the saves folder (`backup/20261216/Lydia-143012`: date and local time of the restore); null when none was replaced'
+          description: 'folder the replaced character was set aside in, its full path in the data folder, as Windows writes it (`C:\Users\<user>\.d2r-save-manager\set-aside\20261216\Lydia-143012`: date and local time of the restore); null when none was replaced'
         files: { type: array, items: { type: string }, description: 'names of the restored files' }
     GitRepo:
       description: git repository that contains the saves folder (detection cached for 30 s)

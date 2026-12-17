@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use d2r_core::save_files::{SET_ASIDE_FOLDER, extension, is_set_aside_folder};
+use d2r_core::save_files::{extension, is_set_aside_folder};
 
 use crate::archive::Invalidate;
 use crate::backup::copies::day_dir;
@@ -16,6 +16,9 @@ use crate::scan::save_files::{
     character_files, eq_ignore_case, exists, file_name, is_archive_folder, resolve_folder,
 };
 use crate::time::clock::Clock;
+
+/// Folder of the data folder where a restore sets the replaced characters aside.
+const SET_ASIDE_DIR: &str = "set-aside";
 
 /// A character of a dated backup to restore.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -35,19 +38,29 @@ pub struct RestoreService<S, G, C, L> {
     clock: C,
     library: L,
     writes: SavesWriteLock,
+    data_dir: PathBuf,
 }
 
 impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
     RestoreService<S, G, C, L>
 {
-    /// The restore through `store`, its writes under the shared lock `writes`.
-    pub fn new(store: S, game: G, clock: C, library: L, writes: SavesWriteLock) -> Self {
+    /// The restore through `store`, its writes under the shared lock `writes`, the replaced
+    /// characters set aside in the data folder `data_dir`.
+    pub fn new(
+        store: S,
+        game: G,
+        clock: C,
+        library: L,
+        writes: SavesWriteLock,
+        data_dir: PathBuf,
+    ) -> Self {
         RestoreService {
             store,
             game,
             clock,
             library,
             writes,
+            data_dir,
         }
     }
 
@@ -126,7 +139,7 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
         let set_aside = if current.is_empty() {
             None
         } else {
-            Some(self.set_aside(saves_dir, request.name, current)?)
+            Some(self.set_aside(request.name, current)?)
         };
         let replaced = set_aside
             .as_ref()
@@ -206,20 +219,15 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
     }
 
     /// Where the files `files` of the current character `name` go:
-    /// `<saves>/backup/YYYYMMDD/<name>-HHMMSS`, at the local date and time of now. Refused if
-    /// that folder already exists.
-    fn set_aside(
-        &self,
-        saves_dir: &Path,
-        name: &str,
-        files: Vec<PathBuf>,
-    ) -> Result<SetAside, RestoreError> {
+    /// `<data folder>\set-aside\YYYYMMDD\<name>-HHMMSS`, at the local date and time of now.
+    /// Refused if that folder already exists.
+    fn set_aside(&self, name: &str, files: Vec<PathBuf>) -> Result<SetAside, RestoreError> {
         let now = self.clock.local_date_time(self.clock.now());
         let day = format!("{:04}{:02}{:02}", now.year, now.month, now.day);
         let folder = format!("{name}-{:02}{:02}{:02}", now.hour, now.minute, now.second);
-        let root = saves_dir.join(SET_ASIDE_FOLDER);
+        let root = self.data_dir.join(SET_ASIDE_DIR);
         let folders = [root.clone(), root.join(&day), root.join(&day).join(&folder)];
-        let path = format!("{SET_ASIDE_FOLDER}/{day}/{folder}");
+        let path = folders[2].display().to_string();
         if exists(&self.store, &folders[2]) {
             return Err(RestoreError::SetAsideExists { path });
         }
@@ -230,66 +238,140 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
         })
     }
 
-    /// Writes `plan`: the target folder created if missing, the current character moved
-    /// aside, then the files of the backup copied. If a write fails, what was done is undone,
-    /// the last first.
+    /// Writes `plan`: the target folder and the set-aside folders created if missing, the
+    /// files of the current character copied aside, each copy checked, then the originals
+    /// deleted, and the files of the backup copied. Nothing of the saves is moved: the data
+    /// folder may be on another drive. If a write fails, what was done is undone, the last
+    /// first; a set-aside copy whose original cannot be put back is kept.
     fn write(&self, plan: &Plan) -> Result<(), RestoreError> {
-        let mut done = Vec::new();
-        self.write_steps(plan, &mut done).map_err(|error| {
-            for step in done.iter().rev() {
-                if let Err(failure) = self.undo(step) {
-                    tracing::error!("Cannot undo a step of a restore: {}", ErrorChain(&failure));
-                }
+        let mut done = Done::default();
+        let Err(error) = self.write_steps(plan, &mut done) else {
+            return Ok(());
+        };
+        let kept = self.undo(&done);
+        let kept_in = plan
+            .set_aside
+            .as_ref()
+            .filter(|_| kept)
+            .map(|set_aside| set_aside.path.clone());
+        Err(match (error, kept_in) {
+            (RestoreError::Interrupted(failure), Some(path)) => {
+                RestoreError::InterruptedSetAsideKept { failure, path }
             }
-            RestoreError::Interrupted(error)
+            (error, _) => error,
         })
     }
 
     /// The writes of `plan`, each one added to `done` once it succeeded.
-    fn write_steps(&self, plan: &Plan, done: &mut Vec<Done>) -> Result<(), SaveStoreError> {
+    fn write_steps(&self, plan: &Plan, done: &mut Done) -> Result<(), RestoreError> {
+        let io = RestoreError::Interrupted;
         let folders = plan
             .set_aside
             .iter()
             .flat_map(|set_aside| &set_aside.folders);
         for folder in std::iter::once(&plan.target_dir).chain(folders) {
             if !self.store.is_directory(folder) {
-                self.store.create_folder(folder)?;
-                done.push(Done::Created(folder.clone()));
+                self.store.create_folder(folder).map_err(io)?;
+                done.folders.push(folder.clone());
             }
         }
         if let Some(set_aside) = &plan.set_aside {
-            for file in &set_aside.files {
-                let to = set_aside.folders[2].join(file_name(file));
-                self.store.move_entry(file, &to)?;
-                done.push(Done::Moved(file.clone(), to));
+            for original in &set_aside.files {
+                let copy = set_aside.folders[2].join(file_name(original));
+                self.store.copy_new_file(original, &copy).map_err(io)?;
+                done.copies.push(SetAsideCopy {
+                    original: original.clone(),
+                    copy,
+                    deleted: false,
+                });
             }
+        }
+        for copy in &done.copies {
+            if self.store.read(&copy.original).map_err(io)?
+                != self.store.read(&copy.copy).map_err(io)?
+            {
+                return Err(RestoreError::SetAsideCopyDiffers {
+                    file: copy.copy.clone(),
+                });
+            }
+        }
+        for copy in &mut done.copies {
+            self.store.delete_file(&copy.original).map_err(io)?;
+            copy.deleted = true;
         }
         for source in &plan.sources {
             let to = plan.target_dir.join(file_name(source));
-            self.store.copy_new_file(source, &to)?;
-            done.push(Done::Copied(to));
+            self.store.copy_new_file(source, &to).map_err(io)?;
+            done.restored.push(to);
         }
         Ok(())
     }
 
-    /// Undoes the write `step`.
-    fn undo(&self, step: &Done) -> Result<(), SaveStoreError> {
-        match step {
-            Done::Created(folder) => self.store.delete_folder(folder),
-            Done::Moved(from, to) => self.store.move_entry(to, from),
-            Done::Copied(file) => self.store.delete_file(file),
+    /// Undoes `done`, the last write first, logging what cannot be undone; whether a set-aside
+    /// copy was kept.
+    fn undo(&self, done: &Done) -> bool {
+        for file in done.restored.iter().rev() {
+            logged(self.store.delete_file(file));
         }
+        let mut kept = false;
+        for copy in done.copies.iter().rev() {
+            kept |= !self.remove_copy(copy);
+        }
+        for folder in done.folders.iter().rev() {
+            logged(self.store.delete_folder(folder));
+        }
+        kept
+    }
+
+    /// Puts the original of `copy` back if it was deleted, then removes the copy; `false`, the
+    /// copy kept, if the original is not back as it was.
+    fn remove_copy(&self, copy: &SetAsideCopy) -> bool {
+        if copy.deleted {
+            logged(self.store.copy_new_file(&copy.copy, &copy.original));
+            if !self.same_content(&copy.original, &copy.copy) {
+                tracing::error!(
+                    "The set-aside copy {} is kept: its original could not be put back",
+                    copy.copy.display()
+                );
+                return false;
+            }
+        }
+        logged(self.store.delete_file(&copy.copy));
+        true
+    }
+
+    /// Whether the files `a` and `b` can both be read and have the same content.
+    fn same_content(&self, a: &Path, b: &Path) -> bool {
+        matches!((self.store.read(a), self.store.read(b)), (Ok(a), Ok(b)) if a == b)
     }
 }
 
-/// A write of a restore, undone if a later one fails.
-enum Done {
-    /// A folder created.
-    Created(PathBuf),
-    /// A file moved from the first path to the second.
-    Moved(PathBuf, PathBuf),
-    /// A file copied from the backup.
-    Copied(PathBuf),
+/// Logs the failure of a step of the undo of a restore, if any.
+fn logged(undone: Result<(), SaveStoreError>) {
+    if let Err(failure) = undone {
+        tracing::error!("Cannot undo a step of a restore: {}", ErrorChain(&failure));
+    }
+}
+
+/// The writes of a restore that succeeded, undone if a later one fails.
+#[derive(Default)]
+struct Done {
+    /// Folders created.
+    folders: Vec<PathBuf>,
+    /// Files of the current character copied aside.
+    copies: Vec<SetAsideCopy>,
+    /// Files of the backup copied into the saves.
+    restored: Vec<PathBuf>,
+}
+
+/// A file of the current character copied aside.
+struct SetAsideCopy {
+    /// The file, in the saves.
+    original: PathBuf,
+    /// Its copy, in the set-aside folder.
+    copy: PathBuf,
+    /// Whether the original was deleted.
+    deleted: bool,
 }
 
 /// What a restore writes.
@@ -304,14 +386,14 @@ struct Plan {
     set_aside: Option<SetAside>,
 }
 
-/// The current character, moved aside.
+/// The current character, set aside in the data folder.
 struct SetAside {
     /// Its files.
     files: Vec<PathBuf>,
     /// The folder of the set-aside versions, the one of the day, then the one of the
     /// character, where its files go.
     folders: [PathBuf; 3],
-    /// That last folder, relative to the saves folder, written with `/`.
+    /// That last folder, its full path as Windows writes it.
     path: String,
 }
 
@@ -357,6 +439,8 @@ mod tests {
     const SAVES: &str = "saves";
     /// Folder of the copies.
     const COPIES: &str = "copies";
+    /// Data folder, where the replaced characters are set aside.
+    const DATA: &str = "data";
     /// The backup of the day `DAY`.
     const BACKUP: &str = "copies/20261210";
     /// Day of the backup.
@@ -418,6 +502,7 @@ mod tests {
                 clock,
                 &self.library,
                 self.writes.clone(),
+                PathBuf::from(DATA),
             )
             .restore(
                 Path::new(SAVES),
@@ -444,10 +529,15 @@ mod tests {
             .with_file(&format!("{folder}/{name}.key"), format!("{name} {version}"))
     }
 
-    /// The saves folder, empty, and the backup of `DAY`, holding Lydia at its top and Eikar
-    /// in its archive folder `Mules`.
+    /// The saves folder, empty, the data folder, and the backup of `DAY`, holding Lydia at its
+    /// top and Eikar in its archive folder `Mules`. No move is possible: the data folder may be
+    /// on another drive than the saves.
     fn disk() -> FakeDisk {
-        let disk = FakeDisk::default().with_folder(SAVES).with_folder(COPIES);
+        let disk = FakeDisk::default()
+            .with_folder(SAVES)
+            .with_folder(COPIES)
+            .with_folder(DATA)
+            .with_moves_left(0);
         let disk = character(disk, BACKUP, "Lydia", LYDIA, "backup");
         character(disk, "copies/20261210/Mules", "Eikar", EIKAR, "backup")
     }
@@ -508,11 +598,16 @@ mod tests {
         );
     }
 
-    /// Where the current version of Lydia goes, relative to the saves folder.
-    const SET_ASIDE: &str = "backup/20261216/Lydia-143012";
+    /// Where the current version of Lydia goes: its full path, as Windows writes it.
+    const SET_ASIDE: &str = r"data\set-aside\20261216\Lydia-143012";
+
+    /// `file` of the set-aside folder of Lydia.
+    fn set_aside(file: &str) -> String {
+        format!("{SET_ASIDE}\\{file}")
+    }
 
     #[test]
-    fn the_current_character_is_moved_aside_then_the_backup_takes_its_place() {
+    fn the_current_character_is_copied_to_the_data_folder_then_the_backup_takes_its_place() {
         let fixture = Fixture::new(character(disk(), SAVES, "Lydia", EIKAR, "current"));
         assert_eq!(
             fixture.restore(None, "Lydia"),
@@ -524,23 +619,20 @@ mod tests {
                 files: strings(&["Lydia.d2s", "Lydia.key"]),
             })
         );
-        assert_eq!(
-            fixture.disk.names(SAVES),
-            ["Lydia.d2s", "Lydia.key", "backup"]
-        );
+        // nothing is written to a folder of the saves but the files restored
+        assert_eq!(fixture.disk.names(SAVES), ["Lydia.d2s", "Lydia.key"]);
         assert_eq!(fixture.disk.content("saves/Lydia.key"), "Lydia backup");
         assert_eq!(
             fixture.disk.read(Path::new("saves/Lydia.d2s")),
             Ok(LYDIA.to_vec())
         );
-        let set_aside = format!("{SAVES}/{SET_ASIDE}");
-        assert_eq!(fixture.disk.names(&set_aside), ["Lydia.d2s", "Lydia.key"]);
+        assert_eq!(fixture.disk.names(SET_ASIDE), ["Lydia.d2s", "Lydia.key"]);
         assert_eq!(
-            fixture.disk.content(&format!("{set_aside}/Lydia.key")),
+            fixture.disk.content(&set_aside("Lydia.key")),
             "Lydia current"
         );
         assert_eq!(
-            fixture.disk.read(&Path::new(&set_aside).join("Lydia.d2s")),
+            fixture.disk.read(Path::new(&set_aside("Lydia.d2s"))),
             Ok(EIKAR.to_vec())
         );
     }
@@ -551,20 +643,14 @@ mod tests {
         let fixture = Fixture::new(character(disk(), "saves/Old", "lydia", EIKAR, "current"));
         let restored = fixture.restore(None, "Lydia").expect("restored");
         assert_eq!((restored.folder.as_str(), restored.replaced), ("Old", true));
-        assert_eq!(fixture.disk.names(SAVES), ["Old", "backup"]);
+        assert_eq!(fixture.disk.names(SAVES), ["Old"]);
         assert_eq!(fixture.disk.names("saves/Old"), ["Lydia.d2s", "Lydia.key"]);
-        assert_eq!(
-            fixture.disk.names(&format!("{SAVES}/{SET_ASIDE}")),
-            ["lydia.d2s", "lydia.key"]
-        );
+        assert_eq!(fixture.disk.names(SET_ASIDE), ["lydia.d2s", "lydia.key"]);
         // active now, archived in the backup
         let fixture = Fixture::new(character(disk(), SAVES, "Eikar", LYDIA, "current"));
         let restored = fixture.restore(Some("Mules"), "Eikar").expect("restored");
         assert_eq!((restored.folder.as_str(), restored.replaced), ("", true));
-        assert_eq!(
-            fixture.disk.names(SAVES),
-            ["Eikar.d2s", "Eikar.key", "backup"]
-        );
+        assert_eq!(fixture.disk.names(SAVES), ["Eikar.d2s", "Eikar.key"]);
         assert_eq!(fixture.disk.content("saves/Eikar.key"), "Eikar backup");
     }
 
@@ -673,6 +759,7 @@ mod tests {
                 FakeClock::new(NOW, 0),
                 &f.library,
                 f.writes.clone(),
+                PathBuf::from(DATA),
             )
             .restore(
                 Path::new("saves2"),
@@ -736,9 +823,9 @@ mod tests {
     #[test]
     fn a_set_aside_folder_already_there_is_never_reused() {
         let disk = character(disk(), SAVES, "Lydia", EIKAR, "current")
-            .with_folder("saves/backup")
-            .with_folder("saves/backup/20261216")
-            .with_folder("saves/backup/20261216/Lydia-143012");
+            .with_folder("data/set-aside")
+            .with_folder("data/set-aside/20261216")
+            .with_folder("data/set-aside/20261216/Lydia-143012");
         let fixture = Fixture::new(disk);
         assert_refused(
             &fixture,
@@ -774,6 +861,18 @@ mod tests {
         );
     }
 
+    /// The restore interrupted by the failure to write `path`, the current Lydia kept in its
+    /// set-aside folder.
+    fn kept_aside(path: &str, reason: &str) -> RestoreError {
+        RestoreError::InterruptedSetAsideKept {
+            failure: SaveStoreError::Unwritable {
+                path: PathBuf::from(path),
+                reason: reason.to_owned(),
+            },
+            path: SET_ASIDE.to_owned(),
+        }
+    }
+
     fn interrupted(path: &str, reason: &str) -> RestoreError {
         RestoreError::Interrupted(SaveStoreError::Unwritable {
             path: PathBuf::from(path),
@@ -793,22 +892,28 @@ mod tests {
         assert!(logged.is_empty(), "{logged:?}");
     }
 
-    /// Lydia at the top of the saves, a set-aside version of the day already there.
+    /// Lydia (a save and a key file) at the top of the saves, a set-aside version of the day
+    /// already in the data folder.
     fn replaced() -> FakeDisk {
         character(disk(), SAVES, "Lydia", EIKAR, "current")
-            .with_folder("saves/backup")
-            .with_folder("saves/backup/20261216")
-            .with_folder("saves/backup/20261216/Eikar-101010")
+            .with_folder("data/set-aside")
+            .with_folder("data/set-aside/20261216")
+            .with_folder("data/set-aside/20261216/Eikar-101010")
     }
 
     #[test]
-    fn a_copy_that_fails_puts_back_the_files_copied_and_the_current_character() {
-        let fixture = Fixture::new(replaced().with_copies_left(1));
+    fn a_copy_to_the_data_folder_that_fails_removes_the_copies_made_and_deletes_nothing() {
+        // an original deleted would have to be put back, which is refused
+        let fixture = Fixture::new(
+            replaced()
+                .with_copies_left(1)
+                .with_refused("saves/Lydia.d2s"),
+        );
         assert_put_back(
             &fixture,
             None,
             "Lydia",
-            interrupted("saves/Lydia.key", "disk full"),
+            interrupted(&set_aside("Lydia.key"), "disk full"),
         );
         // the folders of the set-aside versions created by the restore are removed
         let fixture =
@@ -817,13 +922,46 @@ mod tests {
             &fixture,
             None,
             "Lydia",
-            interrupted("saves/Lydia.d2s", "disk full"),
+            interrupted(&set_aside("Lydia.d2s"), "disk full"),
         );
     }
 
     #[test]
-    fn a_move_aside_that_fails_puts_back_the_files_already_moved() {
-        let fixture = Fixture::new(replaced().with_refused("saves/Lydia.key"));
+    fn a_copy_that_differs_from_its_original_is_removed_and_nothing_is_deleted() {
+        // an original deleted would have to be put back, which is refused
+        let fixture = Fixture::new(
+            replaced()
+                .with_altered_copy(&set_aside("Lydia.key"))
+                .with_refused("saves/Lydia.d2s"),
+        );
+        assert_put_back(
+            &fixture,
+            None,
+            "Lydia",
+            RestoreError::SetAsideCopyDiffers {
+                file: PathBuf::from(set_aside("Lydia.key")),
+            },
+        );
+    }
+
+    #[test]
+    fn a_deletion_that_fails_puts_back_the_originals_already_deleted() {
+        let fixture = Fixture::new(replaced().with_undeletable("saves/Lydia.key"));
+        assert_put_back(
+            &fixture,
+            None,
+            "Lydia",
+            interrupted("saves/Lydia.key", "refused"),
+        );
+    }
+
+    #[test]
+    fn a_copy_of_the_backup_that_fails_puts_back_the_current_character() {
+        // the current Lydia has no key file: the one of the backup is refused
+        let disk = disk()
+            .with_file("saves/Lydia.d2s", EIKAR)
+            .with_refused("saves/Lydia.key");
+        let fixture = Fixture::new(disk);
         assert_put_back(
             &fixture,
             None,
@@ -842,13 +980,13 @@ mod tests {
             interrupted("saves/Mules", "refused"),
         );
         let current = character(disk(), SAVES, "Lydia", EIKAR, "current")
-            .with_refused("saves/backup/20261216");
+            .with_refused("data/set-aside/20261216");
         let fixture = Fixture::new(current);
         assert_put_back(
             &fixture,
             None,
             "Lydia",
-            interrupted("saves/backup/20261216", "refused"),
+            interrupted("data/set-aside/20261216", "refused"),
         );
         // the target folder created is removed
         let fixture = Fixture::new(disk().with_copies_left(1));
@@ -861,24 +999,65 @@ mod tests {
     }
 
     #[test]
-    fn what_cannot_be_put_back_is_logged_and_the_rest_still_is() {
-        let disk = replaced().with_moves_left(2).with_copies_left(1);
+    fn an_original_that_cannot_be_put_back_keeps_its_set_aside_copy() {
+        // both originals deleted, then the copy of the key file of the backup is refused, and
+        // so is the key file put back
+        let disk =
+            character(disk(), SAVES, "Lydia", EIKAR, "current").with_refused("saves/Lydia.key");
         let fixture = Fixture::new(disk);
         let (restored, logged) = captured(|| fixture.restore(None, "Lydia"));
-        assert_eq!(restored, Err(interrupted("saves/Lydia.key", "disk full")));
-        // the copy is removed, the current character stays aside
-        assert_eq!(fixture.disk.names(SAVES), ["backup"]);
+        assert_eq!(restored, Err(kept_aside("saves/Lydia.key", "refused")));
+        // the save is put back and its copy removed; the key file stays only in the data folder
+        assert_eq!(fixture.disk.names(SAVES), ["Lydia.d2s"]);
         assert_eq!(
-            fixture.disk.names(&format!("{SAVES}/{SET_ASIDE}")),
-            ["Lydia.d2s", "Lydia.key"]
+            fixture.disk.read(Path::new("saves/Lydia.d2s")),
+            Ok(EIKAR.to_vec())
+        );
+        assert_eq!(fixture.disk.names(SET_ASIDE), ["Lydia.key"]);
+        assert_eq!(
+            fixture.disk.content(&set_aside("Lydia.key")),
+            "Lydia current"
         );
         let errors: Vec<&String> = logged
             .iter()
             .filter(|(level, _)| *level == Level::ERROR)
             .map(|(_, message)| message)
             .collect();
-        // the two files left aside, then their folder, not empty
-        assert_eq!(errors.len(), 3, "{logged:?}");
+        // the key file not put back, its copy kept, then the three folders, not empty
+        assert_eq!(errors.len(), 5, "{logged:?}");
+        assert_eq!(fixture.invalidations(), 1);
+    }
+
+    #[test]
+    fn a_set_aside_copy_is_kept_while_another_file_holds_the_place_of_its_original() {
+        // both originals deleted, the save of the backup copied in place of the current one,
+        // then its key file refused; the save of the backup cannot be deleted, so the current
+        // save cannot be put back
+        let disk = character(disk(), SAVES, "Lydia", EIKAR, "current")
+            .with_undeletable_copy("saves/Lydia.d2s")
+            .with_refused("saves/Lydia.key");
+        let fixture = Fixture::new(disk);
+        let (restored, logged) = captured(|| fixture.restore(None, "Lydia"));
+        assert_eq!(restored, Err(kept_aside("saves/Lydia.key", "refused")));
+        assert_eq!(fixture.disk.names(SAVES), ["Lydia.d2s"]);
+        assert_eq!(
+            fixture.disk.read(Path::new("saves/Lydia.d2s")),
+            Ok(LYDIA.to_vec())
+        );
+        // the current version stays whole in the data folder
+        assert_eq!(fixture.disk.names(SET_ASIDE), ["Lydia.d2s", "Lydia.key"]);
+        assert_eq!(
+            fixture.disk.read(Path::new(&set_aside("Lydia.d2s"))),
+            Ok(EIKAR.to_vec())
+        );
+        assert_eq!(
+            fixture.disk.content(&set_aside("Lydia.key")),
+            "Lydia current"
+        );
+        assert!(
+            logged.iter().any(|(level, _)| *level == Level::ERROR),
+            "{logged:?}"
+        );
         assert_eq!(fixture.invalidations(), 1);
     }
 
@@ -891,7 +1070,7 @@ mod tests {
             Ok(Some(SET_ASIDE.to_owned()))
         );
         assert_eq!(
-            fixture.disk.names("saves/backup/20261216"),
+            fixture.disk.names("data/set-aside/20261216"),
             ["Eikar-101010", "Lydia-143012"]
         );
         assert_eq!(
@@ -899,7 +1078,7 @@ mod tests {
             [(
                 Level::INFO,
                 "Lydia restored from the backup 20261210 into (active), the current one set \
-                 aside in backup/20261216/Lydia-143012"
+                 aside in data\\set-aside\\20261216\\Lydia-143012"
                     .to_owned()
             )]
         );
@@ -921,7 +1100,7 @@ mod tests {
         let held = Arc::new(AtomicBool::new(false));
         let seen = Arc::clone(&held);
         let disk = character(disk(), SAVES, "Lydia", EIKAR, "current")
-            .with_before_first_move(move || seen.store(watched.is_held(), Ordering::SeqCst));
+            .with_before_first_write(move || seen.store(watched.is_held(), Ordering::SeqCst));
         let fixture = Fixture {
             writes,
             ..Fixture::new(disk)

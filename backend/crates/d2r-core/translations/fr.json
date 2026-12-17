@@ -142,6 +142,8 @@
   "error.restore.fileExists": "Le dossier cible contient déjà {file} : restauration de {name} annulée.",
   "error.restore.gameRunning": "Diablo II: Resurrected est lancé. Quittez le jeu avant de restaurer un personnage (sinon il risque de réécrire les fichiers).",
   "error.restore.interrupted": "Restauration interrompue ({reason}), fichiers remis en place",
+  "error.restore.interruptedSetAsideKept": "Restauration interrompue : {reason}. Certains fichiers n'ont pas pu être remis en place ; la version précédente du personnage est conservée dans {path}.",
+  "error.restore.setAsideCopyDiffers": "La copie de sécurité {file} est différente de l'original : restauration annulée, rien n'a été modifié.",
   "error.restore.setAsideExists": "Le dossier de copie de sécurité {path} existe déjà : restauration annulée.",
   "error.restore.setAsideFolderInUse": "Le dossier d'archive « {name} » contient des personnages, mais son nom est réservé aux copies de sécurité des restaurations : renommez-le avant de restaurer.",
   "error.restore.severalCharacters": "Plusieurs personnages s'appellent {name} ({folders}) : n'en gardez qu'un avant de restaurer.",
