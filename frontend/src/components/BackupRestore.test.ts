@@ -37,6 +37,7 @@ function character(over: Partial<CharacterInfo> = {}): CharacterInfo {
     error: null,
     hasMercenary: false,
     hasCube: false,
+    homonymFolders: [],
     ...over,
   }
 }

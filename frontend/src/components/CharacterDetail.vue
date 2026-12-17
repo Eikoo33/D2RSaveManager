@@ -44,6 +44,7 @@ import SkillDetails from './SkillDetails.vue'
 import SkillTreesPanel from './SkillTreesPanel.vue'
 import SkillsSummary from './SkillsSummary.vue'
 import FolderBadge from './FolderBadge.vue'
+import HomonymBadge from './HomonymBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_ABBR, CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
@@ -352,12 +353,16 @@ async function restore() {
           {{ t('detail.levelLine', { cls: character.className, n: character.level }) }}
           <span v-if="character.gameVersionLabel"> · {{ character.gameVersionLabel }}</span>
         </div>
-        <div v-if="mule || character.hardcore || character.ladder || character.archived" class="badges">
+        <div
+          v-if="mule || character.hardcore || character.ladder || character.archived || character.homonymFolders.length"
+          class="badges"
+        >
           <span v-if="mule" class="badge mule">{{ t('mule.badge') }}</span>
           <span v-if="character.hardcore" class="badge hc">{{ t('hardcore') }}</span>
           <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
           <span v-if="character.ladder" class="badge">{{ t('ladder') }}</span>
           <FolderBadge v-if="character.archived">{{ t('detail.archived', { folder: character.folder }) }}</FolderBadge>
+          <HomonymBadge v-if="character.homonymFolders.length" :folders="character.homonymFolders" />
         </div>
         <div class="badges gold">
           <span class="badge">{{ t('detail.goldCharacter', { gold: formatNumber(character.gold) }) }}</span>

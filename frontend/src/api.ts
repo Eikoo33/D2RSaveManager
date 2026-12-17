@@ -183,6 +183,9 @@ export interface CharacterInfo {
   hasMercenary: boolean
   /** le personnage a un Cube Horadrique (dans son inventaire ou son coffre personnel) */
   hasCube: boolean
+  /** les autres dossiers qui ont un personnage du même nom, sans tenir compte de la casse ('' : les personnages
+   *  actifs) ; vide si le nom est unique, et pour les personnages d'une sauvegarde datée */
+  homonymFolders: string[]
 }
 
 export interface DescribedItem {
