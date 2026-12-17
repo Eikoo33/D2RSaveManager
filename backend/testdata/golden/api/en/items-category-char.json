@@ -18,10 +18,10 @@
       "size": 5,
       "entries": [
         {
-          "key": "item:/Eikar#2",
+          "key": "item:9f2e5d7f",
           "items": [
             {
-              "id": "/Eikar#2",
+              "id": "9f2e5d7f",
               "item": {
                 "name": "Amber Small Charm",
                 "baseName": "Small Charm",
@@ -67,15 +67,17 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 0,
-              "contentHash": "a8564732a75fa1c9"
+              "contentHash": "a8564732a75fa1c9",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#6",
+          "key": "item:16799bd4",
           "items": [
             {
-              "id": "/Eikar#6",
+              "id": "16799bd4",
               "item": {
                 "name": "Amber Small Charm",
                 "baseName": "Small Charm",
@@ -121,15 +123,17 @@
               "locationLabel": "Inventory",
               "x": 6,
               "y": 1,
-              "contentHash": "cf1b9c0452bea020"
+              "contentHash": "cf1b9c0452bea020",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#34",
+          "key": "item:7a55cc6b",
           "items": [
             {
-              "id": "/Eikar#34",
+              "id": "7a55cc6b",
               "item": {
                 "name": "Amber Small Charm",
                 "baseName": "Small Charm",
@@ -175,15 +179,17 @@
               "locationLabel": "Personal stash",
               "x": 7,
               "y": 5,
-              "contentHash": "a473d55b20be5258"
+              "contentHash": "a473d55b20be5258",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Valhara#18",
+          "key": "item:d327bad9",
           "items": [
             {
-              "id": "/Valhara#18",
+              "id": "d327bad9",
               "item": {
                 "name": "Amber Small Charm of Inertia",
                 "baseName": "Small Charm",
@@ -230,15 +236,17 @@
               "locationLabel": "Inventory",
               "x": 5,
               "y": 0,
-              "contentHash": "41acfb18cf792458"
+              "contentHash": "41acfb18cf792458",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#57",
+          "key": "item:a3a95457",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#57",
+              "id": "a3a95457",
               "item": {
                 "name": "Amber Small Charm of the Glacier",
                 "baseName": "Small Charm",
@@ -285,7 +293,9 @@
               "locationLabel": "Tab 2",
               "x": 1,
               "y": 8,
-              "contentHash": "6bcf1cac957cadf0"
+              "contentHash": "6bcf1cac957cadf0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

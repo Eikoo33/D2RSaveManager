@@ -71,6 +71,7 @@ const CHARM: BufferedItem = {
   invHeight: 1,
   equipSlots: [],
   contentHash: 'e83120aeac99aa76',
+  duplicateId: false,
   item: described({
     name: 'Ruby Small Charm',
     baseName: 'Small Charm',
@@ -97,6 +98,7 @@ const GRIP: BufferedItem = {
   invHeight: 2,
   equipSlots: [10],
   contentHash: '84aa7b8472e06373',
+  duplicateId: false,
   item: described({
     name: 'Venom Grip',
     baseName: 'Demonhide Gloves',
@@ -126,6 +128,7 @@ const RUNE: BufferedItem = {
   invHeight: 1,
   equipSlots: [],
   contentHash: '0123456789abcdef',
+  duplicateId: false,
   item: described({ name: 'Ber Rune', baseName: 'Ber Rune', code: 'r30', category: 'rune', categoryLabel: 'Rune' }),
 }
 
@@ -362,6 +365,12 @@ describe('panneau du tampon : tuiles', () => {
       [CHARM, GRIP].map((b) => (itemTypeIcon(b.item.code, b.item.category, b.item) as { src: string }).src),
     )
     expect(entries(w).map((e) => e.get('.name').classes())).toEqual([['name', 'q-magic'], ['name', 'q-unique']])
+  })
+
+  it("marque d'un « ⧉ » orange, au coin de son image, l'objet à l'identifiant du jeu en double, et lui seul", async () => {
+    read.mockResolvedValue(view({ entries: [CHARM, { ...GRIP, duplicateId: true }] }))
+    const w = await open()
+    expect(entries(w).map((e) => e.find('.icon-box .duplicate-mark').exists())).toEqual([false, true])
   })
 
   it("nomme l'objet dans la langue des objets d'aujourd'hui, celle de sa description", async () => {
@@ -633,5 +642,17 @@ describe("panneau du tampon : contour au survol d'un glisser", () => {
     await source().get('.tile').trigger('dragstart', { dataTransfer: new DataTransfer() })
     await panel(w).trigger('dragenter')
     expect(outlined(w)).toBe(true)
+  })
+
+  it("ne propose pas le dépôt d'un objet compact (rune, gemme, potion…), qui ne va jamais dans le tampon", async () => {
+    const w = await open()
+    const rune = { id: '/Eikar#9', ownerId: '/Eikar', compact: true, x: 0, y: 0, item: { name: 'Ber Rune' } }
+    const grid = mount(ItemGrid, { props: { items: [rune as ItemRecord], cols: 10, rows: 4, movable: true } })
+    await grid.get('.tile').trigger('dragstart', { dataTransfer: new DataTransfer() })
+    await panel(w).trigger('dragenter')
+    expect(outlined(w)).toBe(false)
+    const over = new Event('dragover', { cancelable: true })
+    panel(w).element.dispatchEvent(over)
+    expect(over.defaultPrevented).toBe(false)
   })
 })

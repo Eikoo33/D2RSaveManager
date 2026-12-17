@@ -565,6 +565,8 @@ const messages: Record<Key, string> = {
   'sort.owner': 'Propriétaire',
   'sort.levelReq': 'Niveau requis',
   'items.none': 'Aucun objet ne correspond à la recherche.',
+  'badge.duplicateId':
+    'Identifiant en double : un autre objet porte le même identifiant du jeu (objet dupliqué).',
   'badge.ethereal': 'Éthéré',
   'items.sizeLabel': "Taille dans l'inventaire :",
   'items.sizeValue': '{w} × {h} cases',

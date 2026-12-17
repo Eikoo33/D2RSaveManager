@@ -18,10 +18,10 @@
       "size": 10,
       "entries": [
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#13",
+          "key": "item:e65eeacd",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#13",
+              "id": "e65eeacd",
               "item": {
                 "name": "Grim Noose",
                 "baseName": "Amulet",
@@ -75,15 +75,17 @@
               "locationLabel": "Tab 1",
               "x": 2,
               "y": 6,
-              "contentHash": "0aab9c5b72ccdb51"
+              "contentHash": "0aab9c5b72ccdb51",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#18",
+          "key": "item:2a7ce81c",
           "items": [
             {
-              "id": "/Eikar#18",
+              "id": "2a7ce81c",
               "item": {
                 "name": "Raven Noose",
                 "baseName": "Amulet",
@@ -137,15 +139,17 @@
               "locationLabel": "Personal stash",
               "x": 5,
               "y": 3,
-              "contentHash": "a838ee02e8590c98"
+              "contentHash": "a838ee02e8590c98",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#11",
+          "key": "item:aa7b2753",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#11",
+              "id": "aa7b2753",
               "item": {
                 "name": "Skull Mark",
                 "baseName": "Amulet",
@@ -201,7 +205,9 @@
               "locationLabel": "Tab 1",
               "x": 1,
               "y": 6,
-              "contentHash": "74ff46dc6ebb160d"
+              "contentHash": "74ff46dc6ebb160d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -209,7 +215,7 @@
           "key": "unique:301",
           "items": [
             {
-              "id": "/Mule-OneHand#6",
+              "id": "5f60a9ad",
               "item": {
                 "name": "Azurewrath",
                 "baseName": "Phase Blade",
@@ -267,7 +273,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 7,
-              "contentHash": "b9fa60667f9afdf6"
+              "contentHash": "b9fa60667f9afdf6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -275,7 +283,7 @@
           "key": "unique:345",
           "items": [
             {
-              "id": "/Ilda#43",
+              "id": "66bc4e0f",
               "item": {
                 "name": "Andariel's Visage",
                 "baseName": "Demonhead",
@@ -332,10 +340,12 @@
               "locationLabel": "Mercenary",
               "x": 1,
               "y": 0,
-              "contentHash": "3888d1d6ce70bf1b"
+              "contentHash": "3888d1d6ce70bf1b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Valhara#12",
+              "id": "6cee78d2",
               "item": {
                 "name": "Andariel's Visage",
                 "baseName": "Demonhead",
@@ -392,7 +402,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 0,
-              "contentHash": "894ba34b539354d3"
+              "contentHash": "894ba34b539354d3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -400,7 +412,7 @@
           "key": "unique:375",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#2",
+              "id": "9559e5f7",
               "item": {
                 "name": "Metalgrid",
                 "baseName": "Amulet",
@@ -452,7 +464,9 @@
               "locationLabel": "Tab 1",
               "x": 3,
               "y": 7,
-              "contentHash": "84d4659df2fb5391"
+              "contentHash": "84d4659df2fb5391",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -460,7 +474,7 @@
           "key": "unique:373",
           "items": [
             {
-              "id": "/Eikar#27",
+              "id": "2d51edbf",
               "item": {
                 "name": "Arachnid Mesh",
                 "baseName": "Spiderweb Sash",
@@ -513,7 +527,9 @@
               "locationLabel": "Equipped — Belt",
               "x": 8,
               "y": 0,
-              "contentHash": "ab2a7c6af4649677"
+              "contentHash": "ab2a7c6af4649677",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -521,7 +537,7 @@
           "key": "unique:319",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#9",
+              "id": "3d837978",
               "item": {
                 "name": "Wisp Projector",
                 "baseName": "Ring",
@@ -575,10 +591,12 @@
               "locationLabel": "Tab 1",
               "x": 0,
               "y": 9,
-              "contentHash": "3cbd8d376b31c9a8"
+              "contentHash": "3cbd8d376b31c9a8",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#16",
+              "id": "98a9f684",
               "item": {
                 "name": "Wisp Projector",
                 "baseName": "Ring",
@@ -632,10 +650,12 @@
               "locationLabel": "Tab 1",
               "x": 2,
               "y": 9,
-              "contentHash": "224e729e25dc21ab"
+              "contentHash": "224e729e25dc21ab",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#34",
+              "id": "f555a585",
               "item": {
                 "name": "Wisp Projector",
                 "baseName": "Ring",
@@ -689,7 +709,9 @@
               "locationLabel": "Tab 1",
               "x": 1,
               "y": 9,
-              "contentHash": "05a5e6995bff1424"
+              "contentHash": "05a5e6995bff1424",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -697,7 +719,7 @@
           "key": "unique:401",
           "items": [
             {
-              "id": "/Lydia#31",
+              "id": "/Lydia#caf0e5f6",
               "item": {
                 "name": "Cold Rupture",
                 "baseName": "Grand Charm",
@@ -744,10 +766,12 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 0,
-              "contentHash": "65f44f28d117f787"
+              "contentHash": "65f44f28d117f787",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "Archive/Lydia#31",
+              "id": "Archive/Lydia#caf0e5f6",
               "item": {
                 "name": "Cold Rupture",
                 "baseName": "Grand Charm",
@@ -794,7 +818,9 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 0,
-              "contentHash": "65f44f28d117f787"
+              "contentHash": "65f44f28d117f787",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -802,7 +828,7 @@
           "key": "unique:402",
           "items": [
             {
-              "id": "/Eikar#0",
+              "id": "f976938d",
               "item": {
                 "name": "Flame Rift",
                 "baseName": "Grand Charm",
@@ -849,7 +875,9 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 1,
-              "contentHash": "c4ba2642a64b0708"
+              "contentHash": "c4ba2642a64b0708",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

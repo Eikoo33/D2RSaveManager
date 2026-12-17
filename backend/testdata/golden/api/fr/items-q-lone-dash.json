@@ -18,10 +18,10 @@
       "size": 5,
       "entries": [
         {
-          "key": "item:/Ilda#26",
+          "key": "item:39b77677",
           "items": [
             {
-              "id": "/Ilda#26",
+              "id": "39b77677",
               "item": {
                 "name": "Aile de pierre",
                 "baseName": "Amulette",
@@ -75,15 +75,17 @@
               "locationLabel": "Coffre personnel",
               "x": 3,
               "y": 4,
-              "contentHash": "a2ce0a9e59e5d646"
+              "contentHash": "a2ce0a9e59e5d646",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Ilda#25",
+          "key": "item:234a10b6",
           "items": [
             {
-              "id": "/Ilda#25",
+              "id": "234a10b6",
               "item": {
                 "name": "Aile Wraithra",
                 "baseName": "Amulette",
@@ -136,7 +138,9 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 4,
-              "contentHash": "2c6fa36813c41bd8"
+              "contentHash": "2c6fa36813c41bd8",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -144,7 +148,7 @@
           "key": "set:65",
           "items": [
             {
-              "id": "/MuleItemV#16",
+              "id": "64efc75c",
               "item": {
                 "name": "Âme de Natalya",
                 "baseName": "Bottes maillées",
@@ -196,7 +200,9 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 8,
-              "contentHash": "319ada2286256b2a"
+              "contentHash": "319ada2286256b2a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -248,7 +254,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "5f54eca13173a950"
+              "contentHash": "5f54eca13173a950",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
@@ -300,7 +308,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "51226c48578cb83f"
+              "contentHash": "51226c48578cb83f",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         }

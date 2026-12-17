@@ -113,6 +113,7 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::CubeLeavesCharacter
         | ErrorCode::CubeIntoItself
         | ErrorCode::HiddenItemToSharedStash
+        | ErrorCode::CompactItemStaysInFile
         | ErrorCode::NoCube
         | ErrorCode::UniqueCharmAlreadyInInventory
         | ErrorCode::NoRoom
@@ -120,7 +121,8 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::EquipRefused
         | ErrorCode::ItemChanged
         | ErrorCode::AlreadyInBuffer
-        | ErrorCode::HiddenItemNotBufferable => StatusCode::CONFLICT,
+        | ErrorCode::HiddenItemNotBufferable
+        | ErrorCode::CompactItemNotBufferable => StatusCode::CONFLICT,
     }
 }
 
@@ -142,7 +144,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 24] = [
+    const STATUSES: [(ErrorCode, u16); 26] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -158,6 +160,7 @@ mod tests {
         (ErrorCode::CubeLeavesCharacter, 409),
         (ErrorCode::CubeIntoItself, 409),
         (ErrorCode::HiddenItemToSharedStash, 409),
+        (ErrorCode::CompactItemStaysInFile, 409),
         (ErrorCode::NoCube, 409),
         (ErrorCode::UniqueCharmAlreadyInInventory, 409),
         (ErrorCode::NoRoom, 409),
@@ -166,6 +169,7 @@ mod tests {
         (ErrorCode::ItemChanged, 409),
         (ErrorCode::AlreadyInBuffer, 409),
         (ErrorCode::HiddenItemNotBufferable, 409),
+        (ErrorCode::CompactItemNotBufferable, 409),
         (ErrorCode::MoveFailed, 500),
     ];
 

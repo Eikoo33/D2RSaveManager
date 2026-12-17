@@ -649,7 +649,8 @@ paths:
         A hidden item (`CharacterDetail.hiddenItems`, `StashDetail.hiddenItems`: a miscellaneous item while
         `showMiscItems` is false) moves like any item to the inventory, the personal stash or the cube of a character;
         a shared stash refuses it, even its own (`HIDDEN_ITEM_TO_SHARED_STASH`). With `showMiscItems` true, every item
-        moves to a shared stash.
+        moves to a shared stash. A compact item (without game identifier: rune, gem, potion…) moves only inside its
+        own save: any other destination is refused (`COMPACT_ITEM_STAYS_IN_FILE`), checked before the hidden items.
       requestBody:
         required: true
         content:
@@ -671,7 +672,8 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
-                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, HIDDEN_ITEM_TO_SHARED_STASH,
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, COMPACT_ITEM_STAYS_IN_FILE,
+                                                 HIDDEN_ITEM_TO_SHARED_STASH,
                                                  UNKNOWN_SIZE, NO_CUBE,
                                                  UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
@@ -750,7 +752,8 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
                   - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
-                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, HIDDEN_ITEM_TO_SHARED_STASH,
+                                                 CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, COMPACT_ITEM_STAYS_IN_FILE,
+                                                 HIDDEN_ITEM_TO_SHARED_STASH,
                                                  UNKNOWN_SIZE, NO_CUBE,
                                                  UNIQUE_CHARM_ALREADY_IN_INVENTORY, NO_ROOM, CELL_REFUSED, EQUIP_REFUSED,
                                                  ITEM_CHANGED] } }
@@ -804,7 +807,7 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, HIDDEN_ITEM_NOT_BUFFERABLE, SAVE_UNREADABLE] } }
+                  - properties: { code: { enum: [ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, COMPACT_ITEM_NOT_BUFFERABLE, HIDDEN_ITEM_NOT_BUFFERABLE, SAVE_UNREADABLE] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
@@ -982,6 +985,7 @@ components:
         - UNKNOWN_SIZE       # 409: size of the item to move unknown
         - CUBE_LEAVES_CHARACTER # 409: the Horadric Cube would leave its character (it moves only between its inventory and its personal stash)
         - CUBE_INTO_ITSELF   # 409: the Horadric Cube would go into the cube
+        - COMPACT_ITEM_STAYS_IN_FILE # 409: a compact item (without game identifier: rune, gem, potion…) would leave its save (it moves only inside its character or its shared stash)
         - HIDDEN_ITEM_TO_SHARED_STASH # 409: a hidden item (a miscellaneous item while showMiscItems is false) would go to a shared stash (it goes only to the inventory, the personal stash, the cube or the equipment of a character)
         - NO_CUBE            # 409: the destination is the cube of a character without a cube
         - UNIQUE_CHARM_ALREADY_IN_INVENTORY # 409: the inventory of the destination already holds a unique of the same carry1 group (Gheed's Fortune, Annihilus, Hellfire Torch, the renewed sunder charms)
@@ -990,6 +994,7 @@ components:
         - EQUIP_REFUSED      # 409: the slot does not take the item
         - ITEM_CHANGED       # 409: the item changed since it was seen
         - ALREADY_IN_BUFFER  # 409: the item is already in the move buffer
+        - COMPACT_ITEM_NOT_BUFFERABLE # 409: a compact item (without game identifier) does not go into the move buffer
         - HIDDEN_ITEM_NOT_BUFFERABLE # 409: a hidden item (a miscellaneous item while showMiscItems is false) does not go into the move buffer
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
@@ -1971,9 +1976,9 @@ components:
       type: object
       additionalProperties: false
       required: [id, item, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel,
-                 x, y, contentHash]
+                 x, y, contentHash, compact, duplicateId]
       properties:
-        id: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '<ownerId>#<n>, stable within a single scan' }
+        id: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: 'key of the item: its game identifier in 8 lower-case hexadecimal digits; `<ownerId>#<game identifier>` when several items of the scan hold that identifier (duplicateId); `<ownerId>#<n>` (number of the item in its file, stable within a single scan) for a compact item, without game identifier, and for each copy of an identifier held several times by its own save (duplicateId, not compact)' }
         item: { $ref: '#/components/schemas/DescribedItem' }
         ownerType: { $ref: '#/components/schemas/OwnerType' }
         ownerId: { $ref: '#/components/schemas/OwnerId' }
@@ -1989,6 +1994,8 @@ components:
           type: string
           pattern: '^[0-9a-f]{16}$'
           description: 'content hash of the bytes of the item (FNV-1a 64 bits, socketed items included, its mode and position left out), as 16 lower-case hexadecimal digits'
+        compact: { type: boolean, description: 'a compact item, without game identifier (rune, gem, potion…): named by its number in its file' }
+        duplicateId: { type: boolean, description: 'its game identifier is held by several items of the scan: named by its owner and its identifier, or by its owner and its number when its own save holds that identifier several times' }
     ItemPage:
       type: object
       additionalProperties: false
@@ -2070,7 +2077,7 @@ components:
       additionalProperties: false
       required: [itemId, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel]
       properties:
-        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$' }
+        itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$' }
         ownerType: { $ref: '#/components/schemas/OwnerType' }
         ownerId: { $ref: '#/components/schemas/OwnerId' }
         ownerName: { type: string }
@@ -2086,14 +2093,14 @@ components:
       additionalProperties: false
       required: [itemId, destination]
       properties:
-        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to move' }
+        itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: '`ItemRecord.id` of the item to move' }
         destination: { $ref: '#/components/schemas/MoveDestination' }
     ItemMoveRequest:
       type: object
       additionalProperties: false
       required: [itemId, contentHash, destination]
       properties:
-        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to move' }
+        itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: '`ItemRecord.id` of the item to move' }
         contentHash:
           type: string
           pattern: '^[0-9a-fA-F]{16}$'
@@ -2161,7 +2168,7 @@ components:
       additionalProperties: false
       required: [itemId]
       properties:
-        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to move' }
+        itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: '`ItemRecord.id` of the item to move' }
         cell:
           description: 'top left cell of the item in a grid or a tab, instead of the first free cell; refused for equipped and mercenary'
           anyOf:
@@ -2237,7 +2244,7 @@ components:
       additionalProperties: false
       required: [itemId]
       properties:
-        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item to put in the buffer' }
+        itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: '`ItemRecord.id` of the item to put in the buffer' }
     BufferRemoveRequest:
       type: object
       additionalProperties: false
@@ -2255,11 +2262,12 @@ components:
     BufferedItem:
       type: object
       additionalProperties: false
-      required: [reference, name, itemId, item, ownerId, folder, location, locationLabel, x, y, invWidth, invHeight, equipSlots, contentHash]
+      required: [reference, name, itemId, duplicateId, item, ownerId, folder, location, locationLabel, x, y, invWidth, invHeight, equipSlots, contentHash]
       properties:
         reference: { $ref: '#/components/schemas/BufferReference' }
         name: { type: string, description: 'name of the item, in the language of the items when it was added' }
-        itemId: { type: string, pattern: '^[^/]*/.+#[0-9]+$', description: '`ItemRecord.id` of the item where it lies now' }
+        itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: '`ItemRecord.id` of the item where it lies now' }
+        duplicateId: { type: boolean, description: 'as `ItemRecord.duplicateId`' }
         item: { $ref: '#/components/schemas/DescribedItem' }
         ownerId: { $ref: '#/components/schemas/OwnerId' }
         folder: { type: string, description: '"" = active' }

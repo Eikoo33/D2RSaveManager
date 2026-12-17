@@ -15,6 +15,9 @@
   --error: #ff6b5e;
   /* objets du tampon de déplacement : bouton et marque, distincts de l'or (choisi) et du bleu (affiché) */
   --buffer: #4fc3d9;
+  /* identifiant du jeu en double (objet dupliqué) : marque orange, distincte de l'or (choisi), du cyan (tampon) et du
+     rouge (refus, inutilisable) */
+  --duplicate: #ff9a3c;
   /* empreinte de l'objet glissé, là où il tiendrait (rouge : --red) */
   --footprint: #f4f1ea;
   /* fond d'un objet inutilisable (conditions non remplies), comme le fond rouge du jeu */

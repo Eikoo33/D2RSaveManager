@@ -33,6 +33,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 | `--gold-dim` | `#8f7340` | border of a hovered button |
 | `--red` | `#d9534a` | borders: a footprint that does not fit; the game's red ("Unidentified" on a card, a requirement of a card that the given wearer does not meet: `.line.unmet` of `ItemTooltip`; a statistic lowered by the items: `.lowered` of `StatsPanel`). Never for error text |
 | `--error` | `#ff6b5e` | text of an error message only (`.error-text`), contrast ≥ 5.7:1 on the panels (`ENF-06`) |
+| `--duplicate` | `#ff9a3c` | *(TASK-49)* the duplicated identifier mark ⧉ (`DuplicateMark`) |
 | `--buffer` | `#4fc3d9` | *(item move)* everything related to the move buffer: buffer button when on, buffer mark, arriving items of the "Move to…" preview |
 | `--dmg-fire`, `--dmg-cold`, `--dmg-lightning`, `--dmg-poison`, `--dmg-magic` | `#ff5a4a`, `#6f8cff`, `#ffef5a`, `#3ee63e`, `#ffa83a` | *(mercenary information, M16)* the value of a damage line of the mercenary in the colour of its type, as in the game (physical damage in `--text`); the element of a skill in its detail ("Type" row of `SkillDetails`, 2026-12-15); never the meaning "raised" of `--blue` |
 | `--footprint` | `#f4f1ea` | *(item move)* footprint of a dragged item where it would fit; frame of the buffer panel under a dragged item |
@@ -72,6 +73,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 | Cells taken by a hidden item that is not served (no record) | hatched cells, dashed border (`.hidden-cell`), tooltip "Miscellaneous item (not listed)" | layouts |
 | Free spots of a size (mule room) | dark green dotted cells (`.spot`), shown while a size is hovered | character sheet of a mule |
 | *(item move)* Item picked for a move | **gold** inset outline (`.picked`); gold border of its row | lists, layouts |
+| *(TASK-49)* Duplicated identifier (`duplicateId`) | **orange** ⧉ mark (`DuplicateMark`, `role="img"`, tooltip and label `badge.duplicateId`) after the name of its row and on the banner of its group of copies, in the top left corner of its image on layout and buffer tiles | lists, layouts, buffer, Items tab |
 | *(item move)* Item in the buffer | **cyan** inbox mark in the top right corner of its image (`BufferMark`), and on its banner (`×N` for a group of copies) | lists, layouts, Items tab |
 | *(item move)* Arriving item in the "Move to…" preview | **cyan** 2 px outline (`.arriving`) | preview of the dialog |
 | *(item move)* Item tile of the "Move to…" series: included / excluded / greyed | included: ticked gold checkbox, 1 px **gold-dim** border; excluded: empty checkbox, 1 px **dashed** `--border` border, whole tile at 45 % opacity; greyed (included but refused or warned): image and text in grey (`grayscale`, 60 % opacity), its reason underneath in its own colour (error text, or warning yellow) | tiles of the dialog |

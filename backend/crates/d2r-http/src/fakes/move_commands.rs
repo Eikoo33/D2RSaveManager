@@ -4,7 +4,8 @@
 use std::sync::Mutex;
 
 use d2r_app::inbound::MoveCommands;
-use d2r_app::item_move::item_id::{ItemId, OwnerId};
+use d2r_app::item_move::item_id::OwnerId;
+use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, SeriesMove, SeriesPreview,
 };
@@ -15,17 +16,17 @@ use super::FakeApp;
 #[derive(Debug, PartialEq)]
 pub(crate) enum MoveCommand {
     Preview {
-        item: ItemId,
+        item: ItemKey,
         destination: Destination,
     },
     Execute {
-        item: ItemId,
+        item: ItemKey,
         item_hash: u64,
         destination: Destination,
     },
     PreviewSeries {
         owner: OwnerId,
-        moves: Vec<SeriesMove>,
+        moves: Vec<SeriesMove<ItemKey>>,
     },
 }
 
@@ -52,7 +53,7 @@ impl FakeMoves {
 impl MoveCommands for FakeApp {
     fn preview_move(
         &self,
-        item: &ItemId,
+        item: &ItemKey,
         destination: &Destination,
     ) -> Result<MovePreview, ItemMoveError> {
         self.moves.command(MoveCommand::Preview {
@@ -64,7 +65,7 @@ impl MoveCommands for FakeApp {
     fn preview_move_series(
         &self,
         owner: &OwnerId,
-        moves: &[SeriesMove],
+        moves: &[SeriesMove<ItemKey>],
     ) -> Result<SeriesPreview, ItemMoveError> {
         self.moves
             .received
@@ -80,7 +81,7 @@ impl MoveCommands for FakeApp {
 
     fn execute_move(
         &self,
-        item: &ItemId,
+        item: &ItemKey,
         item_hash: u64,
         destination: &Destination,
     ) -> Result<MovePreview, ItemMoveError> {

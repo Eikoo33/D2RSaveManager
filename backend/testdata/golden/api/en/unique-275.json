@@ -16,7 +16,7 @@
       "baseName": "Ring",
       "owners": [
         {
-          "itemId": "/Lydia#23",
+          "itemId": "/Lydia#3be56f6e",
           "ownerType": "character",
           "ownerId": "/Lydia",
           "ownerName": "Lydia",
@@ -27,7 +27,7 @@
           "locationLabel": "Equipped — Left ring"
         },
         {
-          "itemId": "/ModernSharedStashSoftCoreV2.d2i#1",
+          "itemId": "3cb77848",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
           "ownerName": "Shared stash SC",
@@ -38,7 +38,7 @@
           "locationLabel": "Tab 1"
         },
         {
-          "itemId": "/ModernSharedStashSoftCoreV2.d2i#3",
+          "itemId": "2df36af2",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
           "ownerName": "Shared stash SC",
@@ -49,7 +49,7 @@
           "locationLabel": "Tab 1"
         },
         {
-          "itemId": "/ModernSharedStashSoftCoreV2.d2i#4",
+          "itemId": "c92a127f",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
           "ownerName": "Shared stash SC",
@@ -60,7 +60,7 @@
           "locationLabel": "Tab 1"
         },
         {
-          "itemId": "/ModernSharedStashSoftCoreV2.d2i#7",
+          "itemId": "059db059",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
           "ownerName": "Shared stash SC",
@@ -71,7 +71,7 @@
           "locationLabel": "Tab 1"
         },
         {
-          "itemId": "/ModernSharedStashSoftCoreV2.d2i#30",
+          "itemId": "e67154f0",
           "ownerType": "stash",
           "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
           "ownerName": "Shared stash SC",
@@ -82,7 +82,7 @@
           "locationLabel": "Tab 1"
         },
         {
-          "itemId": "Archive/Lydia#23",
+          "itemId": "Archive/Lydia#3be56f6e",
           "ownerType": "character",
           "ownerId": "Archive/Lydia",
           "ownerName": "Lydia",

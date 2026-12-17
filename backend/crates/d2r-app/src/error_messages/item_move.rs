@@ -63,7 +63,9 @@ impl ToErrorReport for ItemMoveError {
                     ],
                 ),
             ),
-            ItemMoveError::ItemNotFound(_) => not_found(message("error.itemMove.itemNotFound")),
+            ItemMoveError::ItemNotFound(_) | ItemMoveError::UnknownItem(_) => {
+                not_found(message("error.itemMove.itemNotFound"))
+            }
             ItemMoveError::SourceNotAllowed(source) => {
                 error(ErrorCode::SourceNotAllowed, message(source_key(*source)))
             }
@@ -93,6 +95,10 @@ impl ToErrorReport for ItemMoveError {
             ItemMoveError::HiddenItemToSharedStash => error(
                 ErrorCode::HiddenItemToSharedStash,
                 message("error.itemMove.hiddenItem.toSharedStash"),
+            ),
+            ItemMoveError::CompactItemStaysInFile => error(
+                ErrorCode::CompactItemStaysInFile,
+                message("error.itemMove.compactItem"),
             ),
             ItemMoveError::NoCube => error(ErrorCode::NoCube, message("error.itemMove.noCube")),
             ItemMoveError::UniqueCharmAlreadyInInventory(unique) => error(
@@ -480,6 +486,12 @@ mod tests {
                 ErrorCode::CubeIntoItself,
                 "The Horadric Cube cannot be put into itself.",
                 "Le Cube horadrique ne peut pas être placé dans lui-même.",
+            ),
+            (
+                ItemMoveError::CompactItemStaysInFile,
+                ErrorCode::CompactItemStaysInFile,
+                "The item cannot be moved out of its character.",
+                "L'objet n'est pas déplaçable hors du personnage.",
             ),
             (
                 ItemMoveError::HiddenItemToSharedStash,

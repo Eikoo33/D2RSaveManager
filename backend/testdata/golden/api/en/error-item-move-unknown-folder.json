@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/items/move/preview",
     "params": {},
-    "body": "{\"itemId\":\"Gone/Lydia#0\",\"destination\":{\"owner\":\"/Eikar\",\"place\":\"inventory\"}}"
+    "body": "{\"itemId\":\"f4a3bc82\",\"destination\":{\"owner\":\"Gone/Lydia\",\"place\":\"inventory\"}}"
   },
   "response": {
     "status": 404,

@@ -5,7 +5,7 @@
 //! technical detail, which its message does not give.
 
 use d2r_app::error_chain::ErrorChain;
-use d2r_app::item_move::item_id::ItemId;
+use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_request::{
     DestinationError, InvalidMoveRequest, parse_content_hash, parse_destination,
     parse_series_destination,
@@ -148,7 +148,7 @@ pub(super) fn preview_series(
         .enumerate()
         .map(|(index, item)| series_item(index, item, (owner, place, default_slot), &settings))
         .collect::<Result<Vec<_>, _>>()?;
-    let moves: Vec<SeriesMove> = series
+    let moves: Vec<SeriesMove<ItemKey>> = series
         .iter()
         .map(|(_, item, destination)| SeriesMove {
             item: item.clone(),
@@ -180,7 +180,7 @@ fn series_item<'a>(
     body: &'a SeriesItemBody,
     (owner, place, default_slot): (&str, &str, Option<u8>),
     settings: &Settings,
-) -> Result<(&'a str, ItemId, Destination), Failure> {
+) -> Result<(&'a str, ItemKey, Destination), Failure> {
     let path = |field: &str| format!("items[{index}].{field}");
     let id = required(body.item_id.as_deref(), &path("itemId"))?;
     let cell = cell(body.cell.as_ref(), &path("cell"))?;
@@ -203,14 +203,15 @@ fn required<T>(value: Option<T>, path: &str) -> Result<T, Failure> {
 }
 
 /// The item of `request`.
-fn item_id(request: &MoveBody, settings: &Settings) -> Result<ItemId, Failure> {
+fn item_id(request: &MoveBody, settings: &Settings) -> Result<ItemKey, Failure> {
     let id = required(request.item_id.as_deref(), "itemId")?;
     parse_item_id(id, settings)
 }
 
 /// The item named `id`, refused if `id` names none.
-fn parse_item_id(id: &str, settings: &Settings) -> Result<ItemId, Failure> {
-    ItemId::parse(id).ok_or_else(|| app_error(&InvalidMoveRequest::ItemId(id.to_owned()), settings))
+fn parse_item_id(id: &str, settings: &Settings) -> Result<ItemKey, Failure> {
+    ItemKey::parse(id)
+        .ok_or_else(|| app_error(&InvalidMoveRequest::ItemId(id.to_owned()), settings))
 }
 
 /// The cell of `body`, the field of JSON path `path`, none without one.

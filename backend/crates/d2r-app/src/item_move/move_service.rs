@@ -33,6 +33,7 @@ use thiserror::Error;
 use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
+use crate::item_move::item_key::ItemKey;
 use crate::item_move::save_items::{
     OwnerFileError, character_items, is_stash, owner_file, stash_items,
 };
@@ -97,11 +98,12 @@ pub struct MovePreview {
     pub item_hash: u64,
 }
 
-/// A move of a series to one owner: the item, and where it goes in the save of that owner.
+/// A move of a series to one owner: the item, named by its number (`ItemId`) or by its key
+/// (`ItemKey`), and where it goes in the save of that owner.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SeriesMove {
+pub struct SeriesMove<I = ItemId> {
     /// The item to move.
-    pub item: ItemId,
+    pub item: I,
     /// Where it goes.
     pub target: Target,
 }
@@ -160,6 +162,9 @@ pub enum ItemMoveError {
     /// The character has no item of this number.
     #[error("no item {} for the character", .0.number)]
     ItemNotFound(ItemId),
+    /// The key names no item of the saves scanned.
+    #[error("no item {0} in the saves scanned")]
+    UnknownItem(ItemKey),
     /// The item lies where it cannot be moved from.
     #[error("the item cannot be moved from where it lies: {0:?}")]
     SourceNotAllowed(RefusedSource),
@@ -182,6 +187,10 @@ pub enum ItemMoveError {
     /// destination is a shared stash, where its hidden items are not shown.
     #[error("a hidden item cannot go to a shared stash")]
     HiddenItemToSharedStash,
+    /// The item is compact (without game identifier) and the destination is another save: a
+    /// compact item moves only inside its own file.
+    #[error("a compact item cannot leave its save")]
+    CompactItemStaysInFile,
     /// The item is a Horadric Cube and the destination is the cube.
     #[error("the Horadric Cube cannot go into itself")]
     CubeIntoItself,
@@ -273,6 +282,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let (_, moved, version) = source.item(&series_move.item)?;
         let same_save = source_file == destination_file;
         check_cube(&moved, same_save, series_move.target)?;
+        check_compact(&moved, same_save)?;
         check_hidden(&moved, misc_items, destination_file)?;
         let mut after = receiver.clone();
         if same_save {
@@ -308,6 +318,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let destination_file = self.save_file(saves_dir, &destination.owner)?;
         let same_save = destination_file == source_file;
         check_cube(&moved, same_save, destination.target)?;
+        check_compact(&moved, same_save)?;
         check_hidden(&moved, misc_items, &destination_file)?;
         let (destination_bytes, receiver) = if same_save {
             // inside its file, the item leaves its own cells and slot
@@ -770,6 +781,16 @@ fn check_cube(moved: &Item, same_save: bool, target: Target) -> Result<(), ItemM
     } = target
     {
         Err(ItemMoveError::CubeIntoItself)
+    } else {
+        Ok(())
+    }
+}
+
+/// Refuses to move `moved` out of its save (`same_save` false) if it is a compact item
+/// (without game identifier): it moves only inside its own file.
+fn check_compact(moved: &Item, same_save: bool) -> Result<(), ItemMoveError> {
+    if moved.identifier.is_none() && !same_save {
+        Err(ItemMoveError::CompactItemStaysInFile)
     } else {
         Ok(())
     }

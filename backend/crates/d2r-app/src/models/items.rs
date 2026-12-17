@@ -18,7 +18,9 @@ pub enum OwnerKind {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ItemRecord {
-    /// `<owner id>#<number of the item in its file>`.
+    /// Its key (`ItemKey`): its game identifier in 8 hexadecimal digits, `<owner id>#<game
+    /// identifier>` when several items of the scan hold that identifier, `<owner id>#<number
+    /// of the item in its file>` for a compact item.
     pub id: String,
     /// Description of the item, in the language of the items.
     pub item: DescribedItem,
@@ -44,6 +46,10 @@ pub struct ItemRecord {
     pub y: u16,
     /// Hash of the bytes of the item, without its position.
     pub content_hash: ContentHash,
+    /// A compact item: without a game identifier (runes, gems, potions…).
+    pub compact: bool,
+    /// Its game identifier is held by several items of the scan.
+    pub duplicate_id: bool,
 }
 
 /// Content hash of an item: `d2r_core::move_buffer::content_hash` of its bytes, socketed items
@@ -141,6 +147,8 @@ pub(super) mod tests {
             x: 2,
             y: 3,
             content_hash: ContentHash(0x0123_4567_89ab_cdef),
+            compact: true,
+            duplicate_id: false,
         }
     }
 
@@ -151,7 +159,7 @@ pub(super) mod tests {
         assert_eq!(
             serde_json::to_string(&record).expect("serializable"),
             format!(
-                r#"{{"id":"Mules/Azula#0","item":{item},"ownerType":"character","ownerId":"Mules/Azula","ownerName":"Azula","ownerClass":"Warlock","folder":"Mules","archived":true,"location":"inventory","locationLabel":"Inventory","x":2,"y":3,"contentHash":"0123456789abcdef"}}"#
+                r#"{{"id":"Mules/Azula#0","item":{item},"ownerType":"character","ownerId":"Mules/Azula","ownerName":"Azula","ownerClass":"Warlock","folder":"Mules","archived":true,"location":"inventory","locationLabel":"Inventory","x":2,"y":3,"contentHash":"0123456789abcdef","compact":true,"duplicateId":false}}"#
             )
         );
     }

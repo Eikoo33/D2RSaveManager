@@ -20,7 +20,7 @@
           "key": "runeword:croissant de lune",
           "items": [
             {
-              "id": "/Mule-OneHand#5",
+              "id": "9e2c9ad3",
               "item": {
                 "name": "Croissant de lune",
                 "baseName": "Épée de cristal",
@@ -180,7 +180,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 7,
-              "contentHash": "ccd25c893683eed0"
+              "contentHash": "ccd25c893683eed0",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -188,7 +190,7 @@
           "key": "unique:308",
           "items": [
             {
-              "id": "/MuleItemIII#12",
+              "id": "33ef310e",
               "item": {
                 "name": "Griffes de jade",
                 "baseName": "Épée de poignet",
@@ -247,7 +249,9 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 6,
-              "contentHash": "9912375ab59a22c5"
+              "contentHash": "9912375ab59a22c5",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -255,7 +259,7 @@
           "key": "unique:301",
           "items": [
             {
-              "id": "/Mule-OneHand#6",
+              "id": "5f60a9ad",
               "item": {
                 "name": "Irebleue",
                 "baseName": "Épée de phase",
@@ -313,7 +317,9 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 7,
-              "contentHash": "b9fa60667f9afdf6"
+              "contentHash": "b9fa60667f9afdf6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -321,7 +327,7 @@
           "key": "unique:161",
           "items": [
             {
-              "id": "/MuleItemIII#17",
+              "id": "db6fe31d",
               "item": {
                 "name": "L’Atlante",
                 "baseName": "Épée ancienne",
@@ -378,7 +384,9 @@
               "locationLabel": "Inventaire",
               "x": 2,
               "y": 0,
-              "contentHash": "85c42f1ca5bdd475"
+              "contentHash": "85c42f1ca5bdd475",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -386,7 +394,7 @@
           "key": "unique:164",
           "items": [
             {
-              "id": "/MuleItemVI#30",
+              "id": "92286091",
               "item": {
                 "name": "La gousse de fiel",
                 "baseName": "Épée d’ivoire",
@@ -442,7 +450,9 @@
               "locationLabel": "Inventaire",
               "x": 7,
               "y": 0,
-              "contentHash": "4cc64e8c12cab88a"
+              "contentHash": "4cc64e8c12cab88a",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -450,7 +460,7 @@
           "key": "unique:38",
           "items": [
             {
-              "id": "/MuleItemVI#24",
+              "id": "b7729bda",
               "item": {
                 "name": "Le Patriarche",
                 "baseName": "Grande épée",
@@ -506,7 +516,9 @@
               "locationLabel": "Coffre personnel",
               "x": 0,
               "y": 6,
-              "contentHash": "6001b960e0d63ec5"
+              "contentHash": "6001b960e0d63ec5",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -514,7 +526,7 @@
           "key": "runeword:legislateur",
           "items": [
             {
-              "id": "/Mule-OneHand#4",
+              "id": "210ef597",
               "item": {
                 "name": "Législateur",
                 "baseName": "Épée ancienne",
@@ -674,7 +686,9 @@
               "locationLabel": "Coffre personnel",
               "x": 9,
               "y": 0,
-              "contentHash": "e458c6fab1b96222"
+              "contentHash": "e458c6fab1b96222",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -682,7 +696,7 @@
           "key": "set:112",
           "items": [
             {
-              "id": "/TotoI#14",
+              "id": "62b7a020",
               "item": {
                 "name": "Rédempteur cobalt de Sazabi",
                 "baseName": "Épée mystérieuse",
@@ -739,7 +753,9 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 5,
-              "contentHash": "e534ba77464941d7"
+              "contentHash": "e534ba77464941d7",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -747,7 +763,7 @@
           "key": "set:13",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#100",
+              "id": "013f6cde",
               "item": {
                 "name": "Torche d’Isenhart",
                 "baseName": "Épée large",
@@ -802,10 +818,12 @@
               "locationLabel": "Onglet 5",
               "x": 2,
               "y": 7,
-              "contentHash": "02c9b0cea3f63452"
+              "contentHash": "02c9b0cea3f63452",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/TotoI#18",
+              "id": "a5bc827b",
               "item": {
                 "name": "Torche d’Isenhart",
                 "baseName": "Épée large",
@@ -859,7 +877,9 @@
               "locationLabel": "Inventaire",
               "x": 6,
               "y": 0,
-              "contentHash": "39daea47ecd28281"
+              "contentHash": "39daea47ecd28281",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

@@ -3,14 +3,14 @@
     "method": "POST",
     "path": "/api/buffer",
     "params": {},
-    "body": "{\"itemId\":\"Gone/Lydia#0\"}"
+    "body": "{\"itemId\":\"Gone/Lydia#9eb45d0e\"}"
   },
   "response": {
     "status": 404,
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Personnage introuvable : Lydia",
+      "message": "Objet introuvable dans la sauvegarde.",
       "timestamp": "<TIMESTAMP>"
     }
   }

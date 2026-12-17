@@ -20,7 +20,7 @@
           "key": "unique:248",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#23",
+              "id": "8fb545ff",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -108,10 +108,12 @@
               "locationLabel": "Onglet 1",
               "x": 4,
               "y": 0,
-              "contentHash": "b54a13078736f228"
+              "contentHash": "b54a13078736f228",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#99",
+              "id": "ba22ab4f",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -164,10 +166,12 @@
               "locationLabel": "Onglet 5",
               "x": 0,
               "y": 4,
-              "contentHash": "a177cadc3f849992"
+              "contentHash": "a177cadc3f849992",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Eikar#13",
+              "id": "2f252ade",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -254,10 +258,12 @@
               "locationLabel": "Équipé — Tête",
               "x": 1,
               "y": 0,
-              "contentHash": "b307c91df54e36aa"
+              "contentHash": "b307c91df54e36aa",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Valhara#31",
+              "id": "8ad894b5",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -358,7 +364,9 @@
               "locationLabel": "Équipé — Tête",
               "x": 1,
               "y": 0,
-              "contentHash": "fa2688a0bf5cce52"
+              "contentHash": "fa2688a0bf5cce52",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

@@ -128,6 +128,8 @@ The full, numbered list of requirements is in the [functional specification](fun
 **Moving items**
 - **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
 - **Three ways:** pick items with their checkbox and use **Move to…**, which previews where they will land; drag and drop in the **Transfer** tab, two owners side by side; or the **move buffer**, which keeps items aside to drop them later.
+- **Runes, gems and other compact items stay in their save:** runes, gems and skulls, potions, elixirs, scrolls, quest items and ears, which the game saves without an identifier, move only inside their own character (inventory, personal stash, cube, equipment) or between the tabs of their shared stash, and never go into the buffer. A rune or a gem in a socket moves with its item.
+- **Duplicated items:** every other item keeps the identifier the game gave it, wherever it moves. When several items share one identifier (a duplicated item), each carries an orange **⧉** mark, on its row, its tile, its buffer tile and the banner of its group of copies; it still moves like any item.
 - **Safeguards:** refused while the game is running (cannot be forced); a safety copy (`.bak`) of each rewritten save, all or nothing; warnings (class, level, strength, dexterity) and the game's rules (free room, equipment slots, one Annihilus / Torch / Gheed's per inventory…) checked before anything is written.
 
 **Archiving**
@@ -213,7 +215,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 
 - **Move to…**: tick the items in the list of a character sheet (its **Items** tab) or of a shared stash sheet (the box of a row appears when you hover it; **Ctrl+click** a row to tick it), then **Move to…** in the selection bar. Choose the owner and the place (inventory, personal stash, cube, equipment, mercenary or a stash tab): the window draws the destination with the arriving items outlined in cyan. Drag an arriving item to another cell or slot, or an item already there to make room; click a tile to leave an item out. **Move** moves every item that has no warning; the others stay in place, with their reason.
 - **Transfer tab**: choose an owner in each of the two panels, then drag an item onto a cell or a slot. While dragging, the cells it would take are outlined in white, in red when it does not fit. Hover an item to see its card in the right-hand column.
-- **Buffer**: the buffer button at the end of an item's row (sheets and Items tab) puts it in the buffer, or takes it out; in the Transfer tab, an item can also be dropped on the buffer panel. The item stays in its save until you drag it from the buffer onto a grid. **In the buffer only**, in the options of the Items tab, lists what it holds.
+- **Buffer**: the buffer button at the end of an item's row (sheets and Items tab) puts it in the buffer, or takes it out; in the Transfer tab, an item can also be dropped on the buffer panel. The item stays in its save until you drag it from the buffer onto a grid. Runes, gems, potions and the other compact items have no buffer button: they only move inside their own save. **In the buffer only**, in the options of the Items tab, lists what it holds.
 - **Warnings**: a move refused by the game's rules or with a warning (class, level, strength, dexterity) is not made, and the reason is shown. Quit the game before moving items.
 
 ![The Move to window](images/user-guide/move-to.png)
@@ -319,6 +321,8 @@ Full list and details: [configuration.md](../technical/configuration.md). Storag
 ## Troubleshooting
 
 - **A move or an archiving is refused: "the game is running".** Quit Diablo II: Resurrected first. The game keeps the saves open and would overwrite a change. Archiving can be forced; an item move cannot.
+- **"The item cannot be moved out of its character."** Runes, gems, potions, scrolls, quest items and ears move only inside their own save (its grids, or the tabs of its shared stash). To give one to another character, do it in the game, through its shared stash.
+- **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
 - **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the facets left on.
 - **A save just written by the game does not show up.** While the game runs, the continuous scan picks it up within seconds; otherwise, ⟳ rereads the saves at once (see the **Scans** tab).

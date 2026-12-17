@@ -20,7 +20,7 @@
           "key": "set:51",
           "items": [
             {
-              "id": "/MuleItemIII#9",
+              "id": "db749517",
               "item": {
                 "name": "Angelic Mantle",
                 "baseName": "Ring Mail",
@@ -72,7 +72,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 3,
-              "contentHash": "25e408da34477373"
+              "contentHash": "25e408da34477373",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -80,7 +82,7 @@
           "key": "unique:378",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#28",
+              "id": "e8d8cb2e",
               "item": {
                 "name": "Carrion Wind",
                 "baseName": "Ring",
@@ -135,7 +137,9 @@
               "locationLabel": "Tab 1",
               "x": 4,
               "y": 9,
-              "contentHash": "3782abca151fef93"
+              "contentHash": "3782abca151fef93",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -143,7 +147,7 @@
           "key": "unique:83",
           "items": [
             {
-              "id": "/MuleItemIII#21",
+              "id": "b0012b6d",
               "item": {
                 "name": "Darkglow",
                 "baseName": "Ring Mail",
@@ -199,15 +203,17 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 0,
-              "contentHash": "999f9790fef0283c"
+              "contentHash": "999f9790fef0283c",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Lydia#22",
+          "key": "item:/Lydia#d4ff5090",
           "items": [
             {
-              "id": "/Lydia#22",
+              "id": "/Lydia#d4ff5090",
               "item": {
                 "name": "Death Hold",
                 "baseName": "Ring",
@@ -260,15 +266,17 @@
               "locationLabel": "Equipped — Right ring",
               "x": 6,
               "y": 0,
-              "contentHash": "ce3af267b0271734"
+              "contentHash": "ce3af267b0271734",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#22",
+          "key": "item:Archive/Lydia#d4ff5090",
           "items": [
             {
-              "id": "Archive/Lydia#22",
+              "id": "Archive/Lydia#d4ff5090",
               "item": {
                 "name": "Death Hold",
                 "baseName": "Ring",
@@ -321,15 +329,17 @@
               "locationLabel": "Equipped — Right ring",
               "x": 6,
               "y": 0,
-              "contentHash": "ce3af267b0271734"
+              "contentHash": "ce3af267b0271734",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Valhara#35",
+          "key": "item:584dcc74",
           "items": [
             {
-              "id": "/Valhara#35",
+              "id": "584dcc74",
               "item": {
                 "name": "Doom Circle",
                 "baseName": "Ring",
@@ -383,15 +393,17 @@
               "locationLabel": "Equipped — Left ring",
               "x": 7,
               "y": 0,
-              "contentHash": "45fad8f096619874"
+              "contentHash": "45fad8f096619874",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#37",
+          "key": "item:5367deef",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#37",
+              "id": "5367deef",
               "item": {
                 "name": "Eagle Eye",
                 "baseName": "Ring",
@@ -445,7 +457,9 @@
               "locationLabel": "Tab 1",
               "x": 4,
               "y": 5,
-              "contentHash": "831c538cf41e7971"
+              "contentHash": "831c538cf41e7971",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -453,7 +467,7 @@
           "key": "unique:121",
           "items": [
             {
-              "id": "/Ilda#5",
+              "id": "0a9e3e1a",
               "item": {
                 "name": "Manald Heal",
                 "baseName": "Ring",
@@ -505,10 +519,12 @@
               "locationLabel": "Equipped — Left ring",
               "x": 7,
               "y": 0,
-              "contentHash": "b9bf98388019d96c"
+              "contentHash": "b9bf98388019d96c",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Ilda#22",
+              "id": "41e452fc",
               "item": {
                 "name": "Manald Heal",
                 "baseName": "Ring",
@@ -560,10 +576,12 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 3,
-              "contentHash": "f71a0f6a00bd5f23"
+              "contentHash": "f71a0f6a00bd5f23",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/MuleItemV#32",
+              "id": "43173937",
               "item": {
                 "name": "Manald Heal",
                 "baseName": "Ring",
@@ -615,10 +633,12 @@
               "locationLabel": "Inventory",
               "x": 9,
               "y": 3,
-              "contentHash": "ef4bb45489afac3c"
+              "contentHash": "ef4bb45489afac3c",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/MuleItemV#33",
+              "id": "2e41833e",
               "item": {
                 "name": "Manald Heal",
                 "baseName": "Ring",
@@ -670,10 +690,12 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 4,
-              "contentHash": "f4fe23d3985bffb5"
+              "contentHash": "f4fe23d3985bffb5",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#27",
+              "id": "57a32704",
               "item": {
                 "name": "Manald Heal",
                 "baseName": "Ring",
@@ -726,7 +748,9 @@
               "locationLabel": "Tab 1",
               "x": 8,
               "y": 7,
-              "contentHash": "c2d115e2bf54338b"
+              "contentHash": "c2d115e2bf54338b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -734,7 +758,7 @@
           "key": "unique:411",
           "items": [
             {
-              "id": "/Eikar#37",
+              "id": "54dbb14d",
               "item": {
                 "name": "Measured Wrath",
                 "baseName": "Burnt Text",
@@ -831,7 +855,9 @@
               "locationLabel": "Equipped — Left hand",
               "x": 5,
               "y": 0,
-              "contentHash": "422033ed68ad36f6"
+              "contentHash": "422033ed68ad36f6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -839,7 +865,7 @@
           "key": "unique:300",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#17",
+              "id": "ba9ebe62",
               "item": {
                 "name": "Nature's Peace",
                 "baseName": "Ring",
@@ -892,10 +918,12 @@
               "locationLabel": "Tab 1",
               "x": 3,
               "y": 9,
-              "contentHash": "aa315e93225093dd"
+              "contentHash": "aa315e93225093dd",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#20",
+              "id": "c131944f",
               "item": {
                 "name": "Nature's Peace",
                 "baseName": "Ring",
@@ -948,7 +976,9 @@
               "locationLabel": "Tab 1",
               "x": 7,
               "y": 9,
-              "contentHash": "a0a2fd808eea9e33"
+              "contentHash": "a0a2fd808eea9e33",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -956,7 +986,7 @@
           "key": "unique:275",
           "items": [
             {
-              "id": "/Lydia#23",
+              "id": "/Lydia#3be56f6e",
               "item": {
                 "name": "Raven Frost",
                 "baseName": "Ring",
@@ -1010,10 +1040,12 @@
               "locationLabel": "Equipped — Left ring",
               "x": 7,
               "y": 0,
-              "contentHash": "f4239045101d1c02"
+              "contentHash": "f4239045101d1c02",
+              "compact": false,
+              "duplicateId": true
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#1",
+              "id": "3cb77848",
               "item": {
                 "name": "Raven Frost",
                 "baseName": "Ring",
@@ -1067,10 +1099,12 @@
               "locationLabel": "Tab 1",
               "x": 2,
               "y": 8,
-              "contentHash": "21b3ce5fc7808135"
+              "contentHash": "21b3ce5fc7808135",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#3",
+              "id": "2df36af2",
               "item": {
                 "name": "Raven Frost",
                 "baseName": "Ring",
@@ -1124,10 +1158,12 @@
               "locationLabel": "Tab 1",
               "x": 1,
               "y": 8,
-              "contentHash": "ef43cb0e7df2acc2"
+              "contentHash": "ef43cb0e7df2acc2",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#4",
+              "id": "c92a127f",
               "item": {
                 "name": "Raven Frost",
                 "baseName": "Ring",
@@ -1181,10 +1217,12 @@
               "locationLabel": "Tab 1",
               "x": 0,
               "y": 8,
-              "contentHash": "1c2ab378044a14ef"
+              "contentHash": "1c2ab378044a14ef",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#7",
+              "id": "059db059",
               "item": {
                 "name": "Raven Frost",
                 "baseName": "Ring",
@@ -1238,10 +1276,12 @@
               "locationLabel": "Tab 1",
               "x": 3,
               "y": 8,
-              "contentHash": "75d0fe050110a9f8"
+              "contentHash": "75d0fe050110a9f8",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#30",
+              "id": "e67154f0",
               "item": {
                 "name": "Raven Frost",
                 "baseName": "Ring",
@@ -1295,10 +1335,12 @@
               "locationLabel": "Tab 1",
               "x": 4,
               "y": 8,
-              "contentHash": "6a9d82dbec38f215"
+              "contentHash": "6a9d82dbec38f215",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "Archive/Lydia#23",
+              "id": "Archive/Lydia#3be56f6e",
               "item": {
                 "name": "Raven Frost",
                 "baseName": "Ring",
@@ -1352,15 +1394,17 @@
               "locationLabel": "Equipped — Left ring",
               "x": 7,
               "y": 0,
-              "contentHash": "f4239045101d1c02"
+              "contentHash": "f4239045101d1c02",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Lydia#30",
+          "key": "item:/Lydia#7c9ab144",
           "items": [
             {
-              "id": "/Lydia#30",
+              "id": "/Lydia#7c9ab144",
               "item": {
                 "name": "Skull Whorl",
                 "baseName": "Ring",
@@ -1412,15 +1456,17 @@
               "locationLabel": "Personal stash",
               "x": 9,
               "y": 0,
-              "contentHash": "a6128db6053aca16"
+              "contentHash": "a6128db6053aca16",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#30",
+          "key": "item:Archive/Lydia#7c9ab144",
           "items": [
             {
-              "id": "Archive/Lydia#30",
+              "id": "Archive/Lydia#7c9ab144",
               "item": {
                 "name": "Skull Whorl",
                 "baseName": "Ring",
@@ -1472,15 +1518,17 @@
               "locationLabel": "Personal stash",
               "x": 9,
               "y": 0,
-              "contentHash": "a6128db6053aca16"
+              "contentHash": "a6128db6053aca16",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:/Eikar#20",
+          "key": "item:75cc2269",
           "items": [
             {
-              "id": "/Eikar#20",
+              "id": "75cc2269",
               "item": {
                 "name": "Stone Grip",
                 "baseName": "Ring",
@@ -1534,7 +1582,9 @@
               "locationLabel": "Equipped — Right ring",
               "x": 6,
               "y": 0,
-              "contentHash": "dd10691bc5a6b2ca"
+              "contentHash": "dd10691bc5a6b2ca",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

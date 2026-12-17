@@ -11,6 +11,8 @@ import {
 } from '../api'
 import { clearPicks, isPicked, pickCount, togglePick } from '../selection'
 import { store } from '../store'
+import { endItemDrag } from '../itemDrag'
+import { SLOTS } from '../dollSlots'
 import OwnerPanel from './OwnerPanel.vue'
 
 /** objet `id` de son propriétaire, à l'emplacement `location`, en (x, y) ; `code` : type (`box` : cube horadrique) */
@@ -27,6 +29,8 @@ const rec = (ownerId: string, n: number, location: string, x = 0, y = 0, code = 
       equipSlots: [4, 5, 11, 12],
     },
     contentHash: `hash-${n}`,
+    compact: false,
+    duplicateId: false,
     ownerType: ownerId.endsWith('.d2i') ? 'stash' : 'character',
     ownerId,
     ownerName: 'Azula',
@@ -513,5 +517,42 @@ describe("panneau d'un propriétaire : sélection et glisser-déposer", () => {
     expect(dispatch(cell, 'dragover')).toBe(false)
     dispatch(cell, 'drop')
     expect(w.emitted('drop')).toEqual([[{ owner: '/Shared.d2i', place: 'stash-tab-2', cell: { x: 4, y: 3 } }]])
+  })
+
+  describe("objet compact (rune, gemme, potion…), qui ne quitte pas son fichier", () => {
+    afterEach(endItemDrag)
+    const isBad = (el: { classes: () => string[] }) => el.classes().includes('bad')
+    /** saisit la tuile de l'objet de ce nom */
+    const grab = (w: VueWrapper, title: string) =>
+      w.findAll('.tile').find((b) => b.attributes('title') === title)!.trigger('dragstart', {
+        dataTransfer: new DataTransfer(),
+      })
+
+    it("entoure en rouge les cases d'un autre propriétaire, pas celles ni les emplacements du sien", async () => {
+      const rune = { ...rec('/Azula', 6, 'inventory', 0, 0), compact: true }
+      characterSheet.mockResolvedValue(sheet(CHARACTERS[0], [...AZULA, rune]))
+      const left = open()
+      const right = open()
+      await choose(left, '/Azula')
+      await choose(right, '/Shared.d2i')
+      await grab(left, 'Objet 6')
+      await left.findAll('section.panel')[4].findAll('.drop-cell')[55].trigger('dragenter')
+      expect(isBad(left.get('.footprint'))).toBe(false)
+      const rhand = SLOTS.findIndex((s) => s.key === 'rhand')
+      await left.findAll('section.panel')[0].findAll('.slot')[rhand].trigger('dragenter')
+      expect(isBad(left.get('.slot.footprint'))).toBe(false)
+      await right.findAll('.drop-cell')[55].trigger('dragenter')
+      expect(isBad(right.get('.footprint'))).toBe(true)
+    })
+
+    it("n'entoure pas en rouge les autres onglets de son coffre partagé", async () => {
+      const gem = { ...rec('/Shared.d2i', 3, 'stash-tab-1', 5, 5), compact: true }
+      stashItems.mockResolvedValue(stashDetail([...SHARED, gem]))
+      const w = open()
+      await choose(w, '/Shared.d2i')
+      await grab(w, 'Objet 3')
+      await w.findAll('section.panel')[1].findAll('.drop-cell')[55].trigger('dragenter')
+      expect(isBad(w.get('.footprint'))).toBe(false)
+    })
   })
 })

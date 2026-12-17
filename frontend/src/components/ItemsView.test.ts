@@ -157,6 +157,8 @@ function rec(id: string, item: Partial<DescribedItem> = {}, other: Partial<ItemR
     x: 0,
     y: 0,
     contentHash: '0000000000000000',
+    compact: false,
+    duplicateId: false,
     ...other,
   }
 }
@@ -749,6 +751,34 @@ describe('recherche', () => {
         expect(result(w, name)?.exists(), name).toBe(true)
         expect(toggle(w, name)!.exists(), name).toBe(false)
       }
+    })
+
+    it("n'en met pas sur un objet compact (rune, gemme…), qui ne quitte pas son fichier", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Ist Rune', {}, { compact: true })]]))
+      const w = await view()
+      expect(toggle(w, 'Cap')?.exists()).toBe(true)
+      expect(result(w, 'Ist Rune')?.exists()).toBe(true)
+      expect(toggle(w, 'Ist Rune')!.exists()).toBe(false)
+    })
+
+    it("marque d'un « ⧉ » orange, après son nom, l'objet à l'identifiant du jeu en double, et lui seul", async () => {
+      items.mockResolvedValue(page([[rec('Cap')], [rec('Shako', {}, { duplicateId: true })]]))
+      const w = await view()
+      expect(result(w, 'Shako')!.find('.item-name .duplicate-mark').exists()).toBe(true)
+      expect(result(w, 'Cap')!.find('.duplicate-mark').exists()).toBe(false)
+    })
+
+    it("marque aussi d'un « ⧉ » le bandeau d'exemplaires regroupés dont au moins un a l'identifiant en double", async () => {
+      const spirit = (id: string, duplicateId = false) => rec(id, { name: 'Spirit' }, { duplicateId })
+      const shako = (id: string) => rec(id, { name: 'Shako' })
+      items.mockResolvedValue(page([[spirit('s1'), spirit('s2', true)], [shako('h1'), shako('h2')]]))
+      const w = await view()
+      const banners = w.findAll('.group-row')
+      const mark = banners[0].get('.item-name .duplicate-mark')
+      expect(mark.attributes('title')).toBe(
+        'Duplicated identifier: another item has the same game identifier (duplicated item).',
+      )
+      expect(banners[1].find('.duplicate-mark').exists()).toBe(false)
     })
 
     it("n'en met pas sur le bandeau d'exemplaires regroupés, mais sur chaque exemplaire déplié", async () => {

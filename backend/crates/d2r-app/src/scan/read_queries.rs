@@ -245,6 +245,7 @@ mod tests {
         CharacterStats, MercenaryDefense, MercenaryStats, SourceKind, SourceLine, StatBreakdown,
         StatValues,
     };
+    use crate::scan::item_keys::ItemKeys;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::Snapshot;
     use crate::scan::{Languages, MiscItems};
@@ -302,6 +303,8 @@ mod tests {
             x: 0,
             y: 0,
             content_hash: ContentHash(0),
+            compact: false,
+            duplicate_id: false,
         };
         change(&mut record);
         IndexedItem::new(record)
@@ -428,6 +431,7 @@ mod tests {
             quests: HashMap::from([("/Azula".to_owned(), quests())]),
             skills: HashMap::from([("/Azula".to_owned(), skills())]),
             signatures: Vec::new(),
+            item_keys: ItemKeys::default(),
         }
     }
 

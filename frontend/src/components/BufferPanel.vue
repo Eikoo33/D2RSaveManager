@@ -57,13 +57,20 @@ async function clear() {
 
 /**
  * Le panneau, comme zone de dépôt : entouré de blanc tant qu'un objet glissé le survole (le compteur d'entrées de
- * `itemDrag` ignore le passage d'une tuile à l'autre), sauf une entrée du tampon, qui y est déjà.
+ * `itemDrag` ignore le passage d'une tuile à l'autre), sauf une entrée du tampon, qui y est déjà. Un objet compact
+ * (rune, gemme, potion…) ne va jamais dans le tampon : le dépôt ne lui est pas proposé, ni le contour.
  */
 const zone = Symbol('tampon')
 /** une entrée du tampon est en cours de glisser */
 const ownDrag = ref(false)
+/** l'objet glissé est un objet compact */
+const compactDrag = () => !!itemDrag.item?.stayIn
 function enter() {
-  if (!ownDrag.value) enterDropZone(zone)
+  if (!ownDrag.value && !compactDrag()) enterDropZone(zone)
+}
+/** survol : le dépôt est accepté, sauf pour un objet compact */
+function over(e: DragEvent) {
+  if (!compactDrag()) e.preventDefault()
 }
 function dropHere() {
   endItemDrag()
@@ -87,7 +94,7 @@ function dragEnd() {
     :class="{ 'drop-target': itemDrag.zone === zone }"
     @dragenter="enter"
     @dragleave="leaveDropZone(zone)"
-    @dragover.prevent
+    @dragover="over"
     @drop.prevent="dropHere"
   >
     <div class="head">
@@ -133,7 +140,7 @@ function dragEnd() {
         @dragstart="dragStart($event, e)"
         @dragend="dragEnd"
       >
-        <ItemTile :item="e.item" :owner="entryOwner(e)" :place="e.locationLabel" />
+        <ItemTile :item="e.item" :owner="entryOwner(e)" :place="e.locationLabel" :duplicate-id="e.duplicateId" />
         <button type="button" class="ghost remove" :title="t('buffer.remove')" @click="remove(e.reference, e.name)">
           ✕
         </button>

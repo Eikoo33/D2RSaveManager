@@ -15,8 +15,7 @@ use crate::models::saves::{OccupiedCells, StashInfo};
 use crate::save_store::{FileMetadata, SaveStoreError};
 use crate::scan::save_files::file_name;
 use crate::scan::{
-    Languages, MiscItems, Owner, SaveError, ScanView, is_hidden, item_hash, occupied_cells,
-    position,
+    Languages, Owner, SaveError, ScanView, is_hidden, item_hash, occupied_cells, position,
 };
 use crate::time::timestamp::Timestamp;
 
@@ -42,22 +41,18 @@ pub fn scan_stash(
     file: &Path,
     metadata: FileMetadata,
     folder: &str,
-    view: ScanView,
+    view: ScanView<'_>,
 ) -> ScannedStash {
-    let ScanView {
-        languages,
-        misc_items,
-    } = view;
     let file_name = file_name(file);
     let source = Source {
         id: format!("{folder}/{file_name}"),
-        name: stash_name(&file_name, languages.ui),
+        name: stash_name(&file_name, view.languages.ui),
         folder: folder.to_owned(),
         file: file_name,
         last_modified: metadata.modified,
     };
     match read {
-        Ok((tabs, bytes)) => readable(describer, source, tabs, bytes, languages, misc_items),
+        Ok((tabs, bytes)) => readable(describer, source, tabs, bytes, view),
         Err(error) => unreadable(source, SaveError::Store(error)),
     }
 }
@@ -68,15 +63,22 @@ fn readable(
     source: Source,
     tabs: &[StashTab],
     bytes: &[u8],
-    languages: Languages,
-    misc_items: MiscItems,
+    view: ScanView<'_>,
 ) -> ScannedStash {
+    let ScanView {
+        languages,
+        misc_items,
+        keys,
+    } = view;
     let owner = Owner {
         kind: OwnerKind::Stash,
         id: &source.id,
         name: &source.name,
         class_name: None,
         folder: &source.folder,
+        key_name: &source.file,
+        keys,
+        ui: languages.ui,
     };
     let mut items = Vec::new();
     let mut number = 0;
@@ -105,12 +107,11 @@ fn readable(
                 for item in &tab.items {
                     let described = describer.describe_item(item, STASH_LEVEL, languages.items);
                     items.push(owner.record(
-                        number,
+                        (number, item.identifier),
                         described,
                         location,
                         position(item),
                         item_hash(bytes, item),
-                        languages.ui,
                     ));
                     number += 1;
                 }
@@ -206,12 +207,11 @@ fn stack(
     };
     (
         owner.record(
-            number,
+            (number, item.identifier),
             described,
             location,
             (0, 0),
             item_hash(bytes, item),
-            languages.ui,
         ),
         quantity,
     )
@@ -274,9 +274,11 @@ mod tests {
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
 
     use super::{ScannedStash, Source, readable, scan_stash};
+    use crate::item_move::save_items::stash_items;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::saves::{OccupiedCells, StashInfo};
     use crate::save_store::{SaveStore, SaveStoreError};
+    use crate::scan::item_keys::{ItemKeys, number_of};
     use crate::scan::{Languages, MiscItems, SaveError, ScanView};
     use crate::testing::save_store::{FakeStore, saves};
     use crate::time::timestamp::Timestamp;
@@ -301,6 +303,7 @@ mod tests {
             ScanView {
                 languages,
                 misc_items: MiscItems::Hidden,
+                keys: &ItemKeys::default(),
             },
         )
     }
@@ -373,8 +376,11 @@ mod tests {
             source,
             &tabs,
             &ITEM_BYTES,
-            languages,
-            misc_items,
+            ScanView {
+                languages,
+                misc_items,
+                keys: &ItemKeys::default(),
+            },
         )
     }
 
@@ -769,11 +775,14 @@ mod tests {
         numbers
             .iter()
             .map(|number| {
-                let id = format!("/ModernSharedStashSoftCoreV2.d2i#{number}");
+                let identifiers = stash_items(&read_d2i(MODERN))
+                    .iter()
+                    .map(|numbered| numbered.item.identifier)
+                    .collect::<Vec<_>>();
                 scanned
                     .items
                     .iter()
-                    .find(|r| r.id == id)
+                    .find(|r| number_of(&r.id, &identifiers) == *number)
                     .expect("listed record")
             })
             .collect()
@@ -793,11 +802,8 @@ mod tests {
             .items
             .iter()
             .map(|record| {
-                let number = record
-                    .id
-                    .rsplit_once('#')
-                    .and_then(|(_, number)| number.parse::<usize>().ok())
-                    .expect("numbered record");
+                let identifiers: Vec<_> = items.iter().map(|item| item.identifier).collect();
+                let number = number_of(&record.id, &identifiers);
                 (
                     record.content_hash,
                     ContentHash(content_hash(&MODERN[items[number].byte_range.clone()])),
@@ -843,7 +849,7 @@ mod tests {
             places(numbered(&scanned, &[0, 67, 68, 106, 109, 120, 192])),
             [
                 (
-                    "/ModernSharedStashSoftCoreV2.d2i#0",
+                    "94539caf",
                     Location::StashTab(1),
                     "Tab 1",
                     1,
@@ -852,7 +858,7 @@ mod tests {
                     None
                 ),
                 (
-                    "/ModernSharedStashSoftCoreV2.d2i#67",
+                    "9dd12366",
                     Location::StashTab(3),
                     "Tab 3",
                     6,
@@ -861,7 +867,7 @@ mod tests {
                     None
                 ),
                 (
-                    "/ModernSharedStashSoftCoreV2.d2i#68",
+                    "2e090604",
                     Location::StashTab(5),
                     "Tab 5",
                     9,
@@ -888,7 +894,7 @@ mod tests {
                     Some(1)
                 ),
                 (
-                    "/ModernSharedStashSoftCoreV2.d2i#120",
+                    "304f59ec",
                     Location::StashMaterials,
                     "Materials",
                     0,
@@ -897,7 +903,7 @@ mod tests {
                     Some(3)
                 ),
                 (
-                    "/ModernSharedStashSoftCoreV2.d2i#192",
+                    "c5558ba8",
                     Location::StashMaterials,
                     "Materials",
                     0,
@@ -940,7 +946,7 @@ mod tests {
             places(numbered(&scanned, &[0, 106, 120])),
             [
                 (
-                    "/ModernSharedStashSoftCoreV2.d2i#0",
+                    "94539caf",
                     Location::StashTab(1),
                     "Onglet 1",
                     1,
@@ -958,7 +964,7 @@ mod tests {
                     Some(21)
                 ),
                 (
-                    "/ModernSharedStashSoftCoreV2.d2i#120",
+                    "304f59ec",
                     Location::StashMaterials,
                     "Matériaux",
                     0,

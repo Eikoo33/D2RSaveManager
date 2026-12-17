@@ -3,11 +3,17 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::save_files::{base_name, extension};
 use d2r_core::translations::text;
+use d2r_save::character::Character;
+use d2r_save::error::ReadError;
+use d2r_save::stash::StashTab;
 
+use crate::item_move::item_id::OwnerId;
+use crate::item_move::save_items::{NumberedItem, character_items, stash_items};
 use crate::models::items::ItemRecord;
 use crate::models::quests::QuestAct;
 use crate::models::saves::{
@@ -19,7 +25,8 @@ use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
 use crate::scan::character_scan::scan_character;
-use crate::scan::parse_cache::SaveCache;
+use crate::scan::item_keys::ItemKeys;
+use crate::scan::parse_cache::{ReadFile, SaveCache};
 use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::search_index::IndexedItem;
 use crate::scan::stash_scan::scan_stash;
@@ -76,6 +83,8 @@ pub struct Snapshot {
     pub skills: HashMap<String, SkillTrees>,
     /// Signature of each character and shared stash, in the order of the walk.
     pub signatures: Vec<Signature>,
+    /// The keys of the items of the scan, and the item each one names.
+    pub item_keys: ItemKeys,
 }
 
 /// What changes when the save of an owner (character or shared stash) changes: compared from
@@ -111,10 +120,8 @@ pub fn scan_saves(
         },
         cache,
         describer,
-        view: ScanView {
-            languages,
-            misc_items,
-        },
+        languages,
+        misc_items,
         snapshot: Snapshot {
             scanned_at: start,
             fingerprint: 0,
@@ -136,6 +143,7 @@ pub fn scan_saves(
             quests: HashMap::new(),
             skills: HashMap::new(),
             signatures: Vec::new(),
+            item_keys: ItemKeys::default(),
         },
     };
     if !store.is_directory(root) {
@@ -145,16 +153,28 @@ pub fn scan_saves(
     walk.snapshot.fingerprint = root_fingerprint(root, languages, misc_items);
     let dirs = folders(store, root);
     walk.reader.cold = walk.cache.begin_scan();
-    for dir in dirs {
-        let folder = if dir == root {
-            String::new()
-        } else {
-            file_name(&dir)
-        };
-        walk.folder(&dir, folder);
-    }
+    // every save is read before any is scanned: the key of an item depends on the items of
+    // all the saves
+    let read: Vec<ReadFolder> = dirs
+        .iter()
+        .filter_map(|dir| {
+            let folder = if dir == root {
+                String::new()
+            } else {
+                file_name(dir)
+            };
+            walk.read_folder(dir, folder)
+        })
+        .collect();
     walk.cache.end_scan();
+    let keys = ItemKeys::of(&identifiers(&read));
+    for folder in &read {
+        for save in &folder.saves {
+            walk.scan(save, folder, &keys);
+        }
+    }
     let mut snapshot = walk.snapshot;
+    snapshot.item_keys = keys;
     snapshot.scanned_at = clock.now();
     tracing::debug!(
         "Analysis of {} in {} ms: {} characters, {} items",
@@ -172,23 +192,82 @@ struct Walk<'a> {
     reader: Reader<'a>,
     cache: &'a mut SaveCache,
     describer: &'a ItemDescriber<'a>,
-    view: ScanView,
+    languages: Languages,
+    misc_items: MiscItems,
     snapshot: Snapshot,
 }
 
+/// The saves of a folder, read.
+struct ReadFolder {
+    /// Name of the folder, empty for the root.
+    name: String,
+    /// All the files of the folder, sorted.
+    files: Vec<PathBuf>,
+    /// Its saves, in the order of their files.
+    saves: Vec<ReadSave>,
+}
+
+/// A save file and what was read from it.
+struct ReadSave {
+    file: PathBuf,
+    metadata: FileMetadata,
+    content: SaveContent,
+}
+
+/// What was read from a save file, or why it could not be.
+enum SaveContent {
+    /// A character (`.d2s`).
+    Character(Result<Arc<ReadFile<Result<Character, ReadError>>>, SaveStoreError>),
+    /// A shared stash (`.d2i`).
+    Stash(Result<Arc<ReadFile<Vec<StashTab>>>, SaveStoreError>),
+}
+
+/// The owners of the saves of `folders` whose items could be read, each with the game
+/// identifiers of its items in the order of their numbers.
+fn identifiers(folders: &[ReadFolder]) -> Vec<(OwnerId, Vec<Option<u32>>)> {
+    let owner = |folder: &ReadFolder, name: &str| OwnerId {
+        folder: folder.name.clone(),
+        name: name.to_owned(),
+    };
+    let identifiers =
+        |items: Vec<NumberedItem<'_>>| items.iter().map(|item| item.item.identifier).collect();
+    folders
+        .iter()
+        .flat_map(|folder| folder.saves.iter().map(move |save| (folder, save)))
+        .filter_map(|(folder, save)| {
+            let name = file_name(&save.file);
+            match &save.content {
+                SaveContent::Character(Ok(read)) => {
+                    let character = read.analysis.as_ref().ok()?;
+                    Some((
+                        owner(folder, base_name(&name)),
+                        identifiers(character_items(character)),
+                    ))
+                }
+                SaveContent::Stash(Ok(read)) => Some((
+                    owner(folder, &name),
+                    identifiers(stash_items(&read.analysis)),
+                )),
+                SaveContent::Character(Err(_)) | SaveContent::Stash(Err(_)) => None,
+            }
+        })
+        .collect()
+}
+
 impl Walk<'_> {
-    /// Scans the saves of the folder `dir`, named `folder` (empty for the root), and adds the
+    /// Reads the saves of the folder `dir`, named `folder` (empty for the root), and adds the
     /// folder; an unlistable folder is logged and left out.
-    fn folder(&mut self, dir: &Path, folder: String) {
+    fn read_folder(&mut self, dir: &Path, folder: String) -> Option<ReadFolder> {
         let mut files = match self.store.list(dir) {
             Ok(files) => files,
             Err(error) => {
                 warn_unlistable(&error);
-                return;
+                return None;
             }
         };
         files.sort();
         let mut character_count = 0;
+        let mut saves = Vec::new();
         for file in &files {
             let Some(kind) = save_kind(file) else {
                 continue;
@@ -203,37 +282,75 @@ impl Walk<'_> {
             }
             self.snapshot.fingerprint =
                 add_to_fingerprint(self.snapshot.fingerprint, file, metadata);
-            if kind == SaveKind::Character {
+            let content = if kind == SaveKind::Character {
                 character_count += 1;
-                self.character(file, metadata, &folder, &files);
+                let what = format!(
+                    "Character {}{}",
+                    folder_prefix(&folder),
+                    base_name(&file_name(file))
+                );
+                SaveContent::Character(self.reader.read(
+                    &mut self.cache.characters,
+                    file,
+                    metadata,
+                    &what,
+                ))
             } else {
-                self.stash(file, metadata, &folder);
-            }
+                let what = format!("Shared stash {}{}", folder_prefix(&folder), file_name(file));
+                SaveContent::Stash(
+                    self.reader
+                        .read(&mut self.cache.stashes, file, metadata, &what),
+                )
+            };
+            saves.push(ReadSave {
+                file: file.clone(),
+                metadata,
+                content,
+            });
         }
         let label = if folder.is_empty() {
-            text(self.view.languages.ui, "folder.activeCharacters").to_owned()
+            text(self.languages.ui, "folder.activeCharacters").to_owned()
         } else {
             folder.clone()
         };
         self.snapshot.folders.push(FolderInfo {
             active: folder.is_empty(),
-            name: folder,
+            name: folder.clone(),
             label,
             character_count,
         });
+        Some(ReadFolder {
+            name: folder,
+            files,
+            saves,
+        })
     }
 
-    /// Scans the character saved in `file`, among the `files` of its `folder`.
-    fn character(&mut self, file: &Path, metadata: FileMetadata, folder: &str, files: &[PathBuf]) {
-        let what = format!(
-            "Character {}{}",
-            folder_prefix(folder),
-            base_name(&file_name(file))
-        );
-        let analysis = self
-            .reader
-            .read(&mut self.cache.characters, file, metadata, &what);
-        let read = match &analysis {
+    /// Scans `save` of `folder`, its items named by `keys`.
+    fn scan(&mut self, save: &ReadSave, folder: &ReadFolder, keys: &ItemKeys) {
+        let view = ScanView {
+            languages: self.languages,
+            misc_items: self.misc_items,
+            keys,
+        };
+        match &save.content {
+            SaveContent::Character(analysis) => {
+                self.character(save, analysis, folder, view);
+            }
+            SaveContent::Stash(analysis) => self.stash(save, analysis, &folder.name, view),
+        }
+    }
+
+    /// Scans the character saved in `save`, read as `analysis`, among the files of `folder`.
+    fn character(
+        &mut self,
+        save: &ReadSave,
+        analysis: &Result<Arc<ReadFile<Result<Character, ReadError>>>, SaveStoreError>,
+        folder: &ReadFolder,
+        view: ScanView<'_>,
+    ) {
+        let metadata = save.metadata;
+        let read = match analysis {
             Ok(read) => read
                 .analysis
                 .as_ref()
@@ -244,11 +361,11 @@ impl Walk<'_> {
         let detail = scan_character(
             read,
             self.describer,
-            file,
+            &save.file,
             metadata,
-            folder,
-            files,
-            self.view,
+            &folder.name,
+            &folder.files,
+            view,
         );
         let snapshot = &mut self.snapshot;
         snapshot.signatures.push(Signature {
@@ -300,22 +417,25 @@ impl Walk<'_> {
         snapshot.characters.push(detail.character);
     }
 
-    /// Scans the shared stash saved in `file`, of the folder `folder`.
-    fn stash(&mut self, file: &Path, metadata: FileMetadata, folder: &str) {
-        let what = format!("Shared stash {}{}", folder_prefix(folder), file_name(file));
-        let analysis = self
-            .reader
-            .read(&mut self.cache.stashes, file, metadata, &what);
+    /// Scans the shared stash saved in `save`, read as `analysis`, of the folder `folder`.
+    fn stash(
+        &mut self,
+        save: &ReadSave,
+        analysis: &Result<Arc<ReadFile<Vec<StashTab>>>, SaveStoreError>,
+        folder: &str,
+        view: ScanView<'_>,
+    ) {
+        let metadata = save.metadata;
         let scanned = scan_stash(
             analysis
                 .as_deref()
                 .map(|read| (read.analysis.as_slice(), read.bytes.as_slice()))
                 .map_err(Clone::clone),
             self.describer,
-            file,
+            &save.file,
             metadata,
             folder,
-            self.view,
+            view,
         );
         self.snapshot.signatures.push(Signature {
             owner_id: scanned.stash.id.clone(),
@@ -462,7 +582,11 @@ mod tests {
     use d2r_save::stash::read_d2i;
     use tracing::Level;
 
-    use super::{Snapshot, path_hash, quick_fingerprint, scan_saves};
+    use super::{ItemKeys, Snapshot, path_hash, quick_fingerprint, scan_saves};
+    use crate::item_move::item_id::ItemId;
+    use crate::item_move::item_key::ItemKey;
+    use crate::item_move::save_items::{character_items, stash_items};
+    use crate::models::items::{ItemRecord, OwnerKind};
     use crate::models::saves::FolderInfo;
     use crate::models::skills::SkillTrees;
     use crate::save_store::SaveStore;
@@ -481,11 +605,14 @@ mod tests {
         items: Language::En,
     };
 
-    /// English, the miscellaneous items hidden.
-    const HIDDEN: ScanView = ScanView {
-        languages: ENGLISH,
-        misc_items: MiscItems::Hidden,
-    };
+    /// English, the miscellaneous items hidden, the items named by `keys`.
+    fn hidden(keys: &ItemKeys) -> ScanView<'_> {
+        ScanView {
+            languages: ENGLISH,
+            misc_items: MiscItems::Hidden,
+            keys,
+        }
+    }
 
     /// Scans `root` of `store` with an empty cache, the clock starting at 1000 and advancing
     /// by 25 ms.
@@ -549,6 +676,7 @@ mod tests {
                 quests: HashMap::new(),
                 skills: HashMap::new(),
                 signatures: Vec::new(),
+                item_keys: ItemKeys::default(),
             }
         );
     }
@@ -733,7 +861,7 @@ mod tests {
             store.metadata(&file).expect("metadata"),
             "Archive",
             &files,
-            HIDDEN,
+            hidden(&ItemKeys::default()),
         );
         let file = saves("Shared.d2i");
         let stash = scan_stash(
@@ -742,7 +870,7 @@ mod tests {
             &file,
             store.metadata(&file).expect("metadata"),
             "",
-            HIDDEN,
+            hidden(&ItemKeys::default()),
         );
         assert_ne!(eikar.items, []);
         assert_ne!(stash.items, []);
@@ -1003,6 +1131,88 @@ mod tests {
                     snapshot.items.len()
                 )
             ))
+        );
+    }
+
+    /// The served records of `snapshot`: its listed items, then its hidden ones.
+    fn records(snapshot: &Snapshot) -> Vec<&ItemRecord> {
+        let hidden = snapshot.hidden_items.values().flatten();
+        let listed = snapshot.items.iter().map(|indexed| &indexed.record);
+        listed.chain(hidden).collect()
+    }
+
+    /// The game identifier of the item `item`, read again from `bytes`, its save.
+    fn identifier(item: &ItemId, bytes: &[u8]) -> Option<u32> {
+        let numbered = if item.owner.name.ends_with(".d2i") {
+            stash_items(&read_d2i(bytes))
+                .iter()
+                .map(|numbered| numbered.item.identifier)
+                .collect::<Vec<_>>()
+        } else {
+            character_items(&read_d2s(bytes).expect("readable"))
+                .iter()
+                .map(|numbered| numbered.item.identifier)
+                .collect()
+        };
+        numbered[item.number]
+    }
+
+    #[test]
+    fn an_item_is_named_by_its_game_identifier_unless_duplicated_or_compact_and_found_again_by_it()
+    {
+        // Eikar active and archived: all his complete items are duplicated
+        let store = eikar_and_stash().with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 1);
+        let snapshot = scan(&store, Path::new(SAVES), ENGLISH);
+        let records = records(&snapshot);
+        for record in &records {
+            let key = ItemKey::parse(&record.id).expect("an item key");
+            let item = snapshot.item_keys.item(&key).expect("an item named");
+            assert_eq!(
+                format!("{}/{}", item.owner.folder, item.owner.name),
+                record.owner_id
+            );
+            let bytes = if item.owner.name.ends_with(".d2i") {
+                MODERN
+            } else {
+                EIKAR
+            };
+            let identifier = identifier(item, bytes);
+            let expected = match identifier {
+                None => ItemKey::Compact(item.clone()),
+                Some(identifier) if record.owner_type == OwnerKind::Character => {
+                    ItemKey::Duplicate {
+                        owner: item.owner.clone(),
+                        identifier,
+                    }
+                }
+                Some(identifier) => ItemKey::Game(identifier),
+            };
+            assert_eq!(
+                (key.clone(), record.compact, record.duplicate_id),
+                (
+                    expected,
+                    identifier.is_none(),
+                    matches!(key, ItemKey::Duplicate { .. })
+                ),
+                "{}",
+                record.id
+            );
+        }
+        // complete items of both characters and of the stash, compact ones of the stash
+        let served = |owner: &str, compact: bool| {
+            records
+                .iter()
+                .any(|record| record.owner_id == owner && record.compact == compact)
+        };
+        let kinds = [
+            ("/Eikar", false),
+            ("Archive/Eikar", false),
+            ("/Shared.d2i", false),
+            ("/Shared.d2i", true),
+        ];
+        assert_eq!(
+            kinds.map(|(owner, compact)| served(owner, compact)),
+            [true; 4]
         );
     }
 

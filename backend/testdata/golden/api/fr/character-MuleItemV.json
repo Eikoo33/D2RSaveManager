@@ -39,7 +39,7 @@
       },
       "items": [
         {
-          "id": "/MuleItemV#4",
+          "id": "bba30f6e",
           "item": {
             "name": "Cœur de Griswold",
             "baseName": "Harnois orné",
@@ -90,10 +90,12 @@
           "locationLabel": "Coffre personnel",
           "x": 0,
           "y": 0,
-          "contentHash": "c87e183703f5c823"
+          "contentHash": "c87e183703f5c823",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#5",
+          "id": "e2a5adca",
           "item": {
             "name": "Harnois léger de Naj",
             "baseName": "Harnois des Enfers",
@@ -146,10 +148,12 @@
           "locationLabel": "Coffre personnel",
           "x": 2,
           "y": 0,
-          "contentHash": "9ac921c48996ef92"
+          "contentHash": "9ac921c48996ef92",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#6",
+          "id": "67806b05",
           "item": {
             "name": "Tranchant éthérien",
             "baseName": "Hache d’argent",
@@ -206,10 +210,12 @@
           "locationLabel": "Coffre personnel",
           "x": 4,
           "y": 0,
-          "contentHash": "a610ff062fef0e39"
+          "contentHash": "a610ff062fef0e39",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#7",
+          "id": "09d751d3",
           "item": {
             "name": "Pinces de Cleglaw",
             "baseName": "Gants en anneaux",
@@ -260,10 +266,12 @@
           "locationLabel": "Coffre personnel",
           "x": 8,
           "y": 0,
-          "contentHash": "226fae4fb069da9e"
+          "contentHash": "226fae4fb069da9e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#8",
+          "id": "5a5bfa04",
           "item": {
             "name": "Vigueur d’Aldur",
             "baseName": "Bottes de bataille",
@@ -321,10 +329,12 @@
           "locationLabel": "Coffre personnel",
           "x": 8,
           "y": 2,
-          "contentHash": "f429f29d55033309"
+          "contentHash": "f429f29d55033309",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#9",
+          "id": "7d31e55c",
           "item": {
             "name": "Peau de Magnus",
             "baseName": "Gants en peau de requin",
@@ -376,10 +386,12 @@
           "locationLabel": "Coffre personnel",
           "x": 0,
           "y": 3,
-          "contentHash": "3ec99f66252a08f3"
+          "contentHash": "3ec99f66252a08f3",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#10",
+          "id": "f0835298",
           "item": {
             "name": "Noirceur du couchant",
             "baseName": "Heaume complet",
@@ -432,10 +444,12 @@
           "locationLabel": "Coffre personnel",
           "x": 2,
           "y": 3,
-          "contentHash": "dd5a93b077ff0a0b"
+          "contentHash": "dd5a93b077ff0a0b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#11",
+          "id": "3d0a391f",
           "item": {
             "name": "Règle de Cathan",
             "baseName": "Bâton de bataille",
@@ -490,10 +504,12 @@
           "locationLabel": "Coffre personnel",
           "x": 9,
           "y": 4,
-          "contentHash": "d426b0a34253d164"
+          "contentHash": "d426b0a34253d164",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#12",
+          "id": "9811c4df",
           "item": {
             "name": "Matrice de Sander",
             "baseName": "Bottes lourdes",
@@ -544,10 +560,12 @@
           "locationLabel": "Coffre personnel",
           "x": 8,
           "y": 8,
-          "contentHash": "293fac1661a5370e"
+          "contentHash": "293fac1661a5370e",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#13",
+          "id": "c3241440",
           "item": {
             "name": "Robe de Milabrega",
             "baseName": "Armure ancienne",
@@ -598,10 +616,12 @@
           "locationLabel": "Coffre personnel",
           "x": 0,
           "y": 5,
-          "contentHash": "96b32d89a20e508b"
+          "contentHash": "96b32d89a20e508b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#14",
+          "id": "6da8906c",
           "item": {
             "name": "Mandrin d’acier",
             "baseName": "Merlin à deux mains",
@@ -655,10 +675,12 @@
           "locationLabel": "Coffre personnel",
           "x": 2,
           "y": 5,
-          "contentHash": "d6f466b0def021a9"
+          "contentHash": "d6f466b0def021a9",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#15",
+          "id": "24923ca0",
           "item": {
             "name": "Toute-puissance d’Ondal",
             "baseName": "Morion",
@@ -711,10 +733,12 @@
           "locationLabel": "Coffre personnel",
           "x": 0,
           "y": 8,
-          "contentHash": "99c09616dc3af5a6"
+          "contentHash": "99c09616dc3af5a6",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#16",
+          "id": "64efc75c",
           "item": {
             "name": "Âme de Natalya",
             "baseName": "Bottes maillées",
@@ -766,10 +790,12 @@
           "locationLabel": "Coffre personnel",
           "x": 2,
           "y": 8,
-          "contentHash": "319ada2286256b2a"
+          "contentHash": "319ada2286256b2a",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#17",
+          "id": "80faf956",
           "item": {
             "name": "Orteils de Gobelin",
             "baseName": "Bottes en plaques légères",
@@ -822,10 +848,12 @@
           "locationLabel": "Coffre personnel",
           "x": 4,
           "y": 3,
-          "contentHash": "c386c1daaf95025f"
+          "contentHash": "c386c1daaf95025f",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#18",
+          "id": "e2672dbc",
           "item": {
             "name": "Corde d’Iratha",
             "baseName": "Ceinture lourde",
@@ -876,10 +904,12 @@
           "locationLabel": "Coffre personnel",
           "x": 6,
           "y": 9,
-          "contentHash": "c2a2fddcae76369b"
+          "contentHash": "c2a2fddcae76369b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#19",
+          "id": "590a139c",
           "item": {
             "name": "Étoile de Baranar",
             "baseName": "Étoile démoniaque",
@@ -937,10 +967,12 @@
           "locationLabel": "Coffre personnel",
           "x": 4,
           "y": 5,
-          "contentHash": "c9f89a4c82101a04"
+          "contentHash": "c9f89a4c82101a04",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#20",
+          "id": "8094509f",
           "item": {
             "name": "Arc du rogue",
             "baseName": "Arc composite",
@@ -996,10 +1028,12 @@
           "locationLabel": "Coffre personnel",
           "x": 5,
           "y": 5,
-          "contentHash": "67bf53dbaa7fd0a1"
+          "contentHash": "67bf53dbaa7fd0a1",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#21",
+          "id": "23bb8901",
           "item": {
             "name": "Marche-flots",
             "baseName": "Bottes en peau de requin",
@@ -1054,10 +1088,12 @@
           "locationLabel": "Coffre personnel",
           "x": 4,
           "y": 8,
-          "contentHash": "a78a319220cd63a4"
+          "contentHash": "a78a319220cd63a4",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#22",
+          "id": "17628765",
           "item": {
             "name": "Châle de Sigon",
             "baseName": "Ceinture en plaques",
@@ -1108,10 +1144,12 @@
           "locationLabel": "Coffre personnel",
           "x": 6,
           "y": 8,
-          "contentHash": "b7e3ad454f9aea48"
+          "contentHash": "b7e3ad454f9aea48",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#23",
+          "id": "3c0463a1",
           "item": {
             "name": "Taill’os",
             "baseName": "Hache ogre",
@@ -1166,10 +1204,12 @@
           "locationLabel": "Coffre personnel",
           "x": 7,
           "y": 4,
-          "contentHash": "876c0df4cc5fb3a9"
+          "contentHash": "876c0df4cc5fb3a9",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#24",
+          "id": "83cb38ff",
           "item": {
             "name": "Tranche-tibia",
             "baseName": "Hache gothique",
@@ -1227,10 +1267,12 @@
           "locationLabel": "Coffre personnel",
           "x": 6,
           "y": 0,
-          "contentHash": "a8a8315378978b45"
+          "contentHash": "a8a8315378978b45",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#25",
+          "id": "b7d46df8",
           "item": {
             "name": "Barre de Milabrega",
             "baseName": "Sceptre de guerre",
@@ -1283,10 +1325,12 @@
           "locationLabel": "Inventaire",
           "x": 0,
           "y": 0,
-          "contentHash": "5057a39c0228660b"
+          "contentHash": "5057a39c0228660b",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#26",
+          "id": "7f10ef44",
           "item": {
             "name": "Poings de sang",
             "baseName": "Gants lourds",
@@ -1339,10 +1383,12 @@
           "locationLabel": "Inventaire",
           "x": 2,
           "y": 2,
-          "contentHash": "5a2195cca85e02d6"
+          "contentHash": "5a2195cca85e02d6",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#27",
+          "id": "e370aa09",
           "item": {
             "name": "Splendeur de Hwanin",
             "baseName": "Couronne d’apparat",
@@ -1393,10 +1439,12 @@
           "locationLabel": "Inventaire",
           "x": 2,
           "y": 0,
-          "contentHash": "418e7442d890d7b0"
+          "contentHash": "418e7442d890d7b0",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#28",
+          "id": "e4e73500",
           "item": {
             "name": "Disciple du boucher",
             "baseName": "Couperet",
@@ -1452,10 +1500,12 @@
           "locationLabel": "Inventaire",
           "x": 4,
           "y": 0,
-          "contentHash": "4df4836f60f70e8d"
+          "contentHash": "4df4836f60f70e8d",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#29",
+          "id": "4cc3734f",
           "item": {
             "name": "Chêne noueux",
             "baseName": "Massue",
@@ -1510,10 +1560,12 @@
           "locationLabel": "Inventaire",
           "x": 6,
           "y": 0,
-          "contentHash": "30112177db998550"
+          "contentHash": "30112177db998550",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#30",
+          "id": "89fde547",
           "item": {
             "name": "Le Centurion",
             "baseName": "Armure de cuir bouilli",
@@ -1568,10 +1620,12 @@
           "locationLabel": "Inventaire",
           "x": 7,
           "y": 0,
-          "contentHash": "7932f1ac1f6c26be"
+          "contentHash": "7932f1ac1f6c26be",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#31",
+          "id": "82df6f66",
           "item": {
             "name": "Fortune de Gheed",
             "baseName": "Charme majeur",
@@ -1619,10 +1673,12 @@
           "locationLabel": "Inventaire",
           "x": 9,
           "y": 0,
-          "contentHash": "371ef9dbe29c539d"
+          "contentHash": "371ef9dbe29c539d",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#32",
+          "id": "43173937",
           "item": {
             "name": "Guérison de Manald",
             "baseName": "Anneau",
@@ -1674,10 +1730,12 @@
           "locationLabel": "Inventaire",
           "x": 9,
           "y": 3,
-          "contentHash": "ef4bb45489afac3c"
+          "contentHash": "ef4bb45489afac3c",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#33",
+          "id": "2e41833e",
           "item": {
             "name": "Guérison de Manald",
             "baseName": "Anneau",
@@ -1729,10 +1787,12 @@
           "locationLabel": "Coffre personnel",
           "x": 6,
           "y": 4,
-          "contentHash": "f4fe23d3985bffb5"
+          "contentHash": "f4fe23d3985bffb5",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#34",
+          "id": "8e74b605",
           "item": {
             "name": "Hache de poing",
             "baseName": "Hache de poing",
@@ -1781,10 +1841,12 @@
           "locationLabel": "Équipé — Main droite",
           "x": 4,
           "y": 0,
-          "contentHash": "feccba6244e81035"
+          "contentHash": "feccba6244e81035",
+          "compact": false,
+          "duplicateId": false
         },
         {
-          "id": "/MuleItemV#35",
+          "id": "6cd8d8c1",
           "item": {
             "name": "Écu",
             "baseName": "Écu",
@@ -1833,7 +1895,9 @@
           "locationLabel": "Équipé — Main gauche",
           "x": 5,
           "y": 0,
-          "contentHash": "c024973e59e670e0"
+          "contentHash": "c024973e59e670e0",
+          "compact": false,
+          "duplicateId": false
         }
       ],
       "hiddenCells": [],
@@ -2316,10 +2380,10 @@
         ],
         "unusableItems": [
           [
-            "/MuleItemV#31"
+            "82df6f66"
           ],
           [
-            "/MuleItemV#31"
+            "82df6f66"
           ]
         ]
       },

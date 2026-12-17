@@ -17,10 +17,10 @@
       "size": 100,
       "entries": [
         {
-          "key": "item:Archive/Lydia#26",
+          "key": "item:Archive/Lydia#69edc693",
           "items": [
             {
-              "id": "Archive/Lydia#26",
+              "id": "Archive/Lydia#69edc693",
               "item": {
                 "name": "Archer's War Gauntlets of Alacrity",
                 "baseName": "War Gauntlets",
@@ -69,15 +69,17 @@
               "locationLabel": "Equipped — Gloves",
               "x": 10,
               "y": 0,
-              "contentHash": "8f96a197e48b2027"
+              "contentHash": "8f96a197e48b2027",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#49",
+          "key": "item:Archive/Lydia#2f020e91",
           "items": [
             {
-              "id": "Archive/Lydia#49",
+              "id": "Archive/Lydia#2f020e91",
               "item": {
                 "name": "Beast Master",
                 "baseName": "Ring",
@@ -130,15 +132,17 @@
               "locationLabel": "Personal stash",
               "x": 9,
               "y": 1,
-              "contentHash": "9f9989cc616776e4"
+              "contentHash": "9f9989cc616776e4",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#12",
+          "key": "item:Archive/Lydia#5cd39989",
           "items": [
             {
-              "id": "Archive/Lydia#12",
+              "id": "Archive/Lydia#5cd39989",
               "item": {
                 "name": "Blood Grip",
                 "baseName": "Crusader Gauntlets",
@@ -190,15 +194,17 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 6,
-              "contentHash": "c3f10cb10867e8e2"
+              "contentHash": "c3f10cb10867e8e2",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#20",
+          "key": "item:Archive/Lydia#de502584",
           "items": [
             {
-              "id": "Archive/Lydia#20",
+              "id": "Archive/Lydia#de502584",
               "item": {
                 "name": "Cobalt Small Charm of Dexterity",
                 "baseName": "Small Charm",
@@ -245,7 +251,9 @@
               "locationLabel": "Inventory",
               "x": 7,
               "y": 3,
-              "contentHash": "98b1e2ff8d4d591b"
+              "contentHash": "98b1e2ff8d4d591b",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -253,7 +261,7 @@
           "key": "unique:401",
           "items": [
             {
-              "id": "Archive/Lydia#31",
+              "id": "Archive/Lydia#caf0e5f6",
               "item": {
                 "name": "Cold Rupture",
                 "baseName": "Grand Charm",
@@ -300,15 +308,17 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 0,
-              "contentHash": "65f44f28d117f787"
+              "contentHash": "65f44f28d117f787",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#22",
+          "key": "item:Archive/Lydia#d4ff5090",
           "items": [
             {
-              "id": "Archive/Lydia#22",
+              "id": "Archive/Lydia#d4ff5090",
               "item": {
                 "name": "Death Hold",
                 "baseName": "Ring",
@@ -361,15 +371,17 @@
               "locationLabel": "Equipped — Right ring",
               "x": 6,
               "y": 0,
-              "contentHash": "ce3af267b0271734"
+              "contentHash": "ce3af267b0271734",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#10",
+          "key": "item:Archive/Lydia#173a5bd2",
           "items": [
             {
-              "id": "Archive/Lydia#10",
+              "id": "Archive/Lydia#173a5bd2",
               "item": {
                 "name": "Emerald Small Charm of Storms",
                 "baseName": "Small Charm",
@@ -416,15 +428,17 @@
               "locationLabel": "Inventory",
               "x": 4,
               "y": 3,
-              "contentHash": "5b82d7143f7a0d5a"
+              "contentHash": "5b82d7143f7a0d5a",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#14",
+          "key": "item:Archive/Lydia#4b4de48d",
           "items": [
             {
-              "id": "Archive/Lydia#14",
+              "id": "Archive/Lydia#4b4de48d",
               "item": {
                 "name": "Fletcher's Grand Charm",
                 "baseName": "Grand Charm",
@@ -470,15 +484,17 @@
               "locationLabel": "Inventory",
               "x": 5,
               "y": 0,
-              "contentHash": "8d9a67e5fb515a3f"
+              "contentHash": "8d9a67e5fb515a3f",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#16",
+          "key": "item:Archive/Lydia#aaa74645",
           "items": [
             {
-              "id": "Archive/Lydia#16",
+              "id": "Archive/Lydia#aaa74645",
               "item": {
                 "name": "Fletcher's Grand Charm",
                 "baseName": "Grand Charm",
@@ -524,15 +540,17 @@
               "locationLabel": "Inventory",
               "x": 7,
               "y": 0,
-              "contentHash": "2bcb2f556901fed6"
+              "contentHash": "2bcb2f556901fed6",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#19",
+          "key": "item:Archive/Lydia#08888392",
           "items": [
             {
-              "id": "Archive/Lydia#19",
+              "id": "Archive/Lydia#08888392",
               "item": {
                 "name": "Fletcher's Grand Charm",
                 "baseName": "Grand Charm",
@@ -578,15 +596,17 @@
               "locationLabel": "Inventory",
               "x": 8,
               "y": 0,
-              "contentHash": "a2605ed2f0915309"
+              "contentHash": "a2605ed2f0915309",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#15",
+          "key": "item:Archive/Lydia#a84e3407",
           "items": [
             {
-              "id": "Archive/Lydia#15",
+              "id": "Archive/Lydia#a84e3407",
               "item": {
                 "name": "Fletcher's Grand Charm of Maiming",
                 "baseName": "Grand Charm",
@@ -633,7 +653,9 @@
               "locationLabel": "Inventory",
               "x": 6,
               "y": 0,
-              "contentHash": "1765c4c7ef081423"
+              "contentHash": "1765c4c7ef081423",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -641,7 +663,7 @@
           "key": "unique:359",
           "items": [
             {
-              "id": "Archive/Lydia#18",
+              "id": "Archive/Lydia#418b1273",
               "item": {
                 "name": "Gheed's Fortune",
                 "baseName": "Grand Charm",
@@ -689,7 +711,9 @@
               "locationLabel": "Inventory",
               "x": 4,
               "y": 0,
-              "contentHash": "b323bdb15eacb81d"
+              "contentHash": "b323bdb15eacb81d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -697,7 +721,7 @@
           "key": "unique:110",
           "items": [
             {
-              "id": "Archive/Lydia#1",
+              "id": "Archive/Lydia#55a15f36",
               "item": {
                 "name": "Goblin Toe",
                 "baseName": "Light Plated Boots",
@@ -750,7 +774,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 8,
-              "contentHash": "cbe66ee2a13a724c"
+              "contentHash": "cbe66ee2a13a724c",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -758,7 +784,7 @@
           "key": "unique:276",
           "items": [
             {
-              "id": "Archive/Lydia#44",
+              "id": "Archive/Lydia#5004bf43",
               "item": {
                 "name": "Highlord's Wrath",
                 "baseName": "Amulet",
@@ -811,15 +837,17 @@
               "locationLabel": "Equipped — Neck",
               "x": 2,
               "y": 0,
-              "contentHash": "56dc715e246e4fea"
+              "contentHash": "56dc715e246e4fea",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#43",
+          "key": "item:Archive/Lydia#04b925f5",
           "items": [
             {
-              "id": "Archive/Lydia#43",
+              "id": "Archive/Lydia#04b925f5",
               "item": {
                 "name": "Horadric Cube",
                 "baseName": "Horadric Cube",
@@ -863,7 +891,9 @@
               "locationLabel": "Inventory",
               "x": 0,
               "y": 0,
-              "contentHash": "95308cd6df05bda7"
+              "contentHash": "95308cd6df05bda7",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -871,7 +901,7 @@
           "key": "runeword:ice",
           "items": [
             {
-              "id": "Archive/Lydia#50",
+              "id": "Archive/Lydia#86b96c3e",
               "item": {
                 "name": "Ice",
                 "baseName": "Matriarchal Bow",
@@ -1069,7 +1099,9 @@
               "locationLabel": "Equipped — Right hand",
               "x": 4,
               "y": 0,
-              "contentHash": "cb954c11efd742a7"
+              "contentHash": "cb954c11efd742a7",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1077,7 +1109,7 @@
           "key": "set:96",
           "items": [
             {
-              "id": "Archive/Lydia#7",
+              "id": "Archive/Lydia#ab08eddd",
               "item": {
                 "name": "Laying of Hands",
                 "baseName": "Bramble Mitts",
@@ -1129,7 +1161,9 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 2,
-              "contentHash": "0cfd3e2f45e00551"
+              "contentHash": "0cfd3e2f45e00551",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1137,7 +1171,7 @@
           "key": "unique:230",
           "items": [
             {
-              "id": "Archive/Lydia#47",
+              "id": "Archive/Lydia#6405a9a2",
               "item": {
                 "name": "Lidless Wall",
                 "baseName": "Grim Shield",
@@ -1194,7 +1228,9 @@
               "locationLabel": "Equipped — Left hand (swap)",
               "x": 12,
               "y": 0,
-              "contentHash": "9789a442bf13c87a"
+              "contentHash": "9789a442bf13c87a",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1202,7 +1238,7 @@
           "key": "unique:282",
           "items": [
             {
-              "id": "Archive/Lydia#2",
+              "id": "Archive/Lydia#c8213acf",
               "item": {
                 "name": "Lycander's Aim",
                 "baseName": "Ceremonial Bow",
@@ -1264,7 +1300,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 6,
-              "contentHash": "41e56f4d87d40139"
+              "contentHash": "41e56f4d87d40139",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1272,7 +1310,7 @@
           "key": "set:94",
           "items": [
             {
-              "id": "Archive/Lydia#42",
+              "id": "Archive/Lydia#43d50eb3",
               "item": {
                 "name": "M'avina's Caster",
                 "baseName": "Grand Matron Bow",
@@ -1367,7 +1405,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 0,
-              "contentHash": "01c2fb43705cb637"
+              "contentHash": "01c2fb43705cb637",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1375,7 +1415,7 @@
           "key": "set:91",
           "items": [
             {
-              "id": "Archive/Lydia#13",
+              "id": "Archive/Lydia#9407214c",
               "item": {
                 "name": "M'avina's Embrace",
                 "baseName": "Kraken Shell",
@@ -1465,7 +1505,9 @@
               "locationLabel": "Personal stash",
               "x": 4,
               "y": 0,
-              "contentHash": "0c9bb1e617b9e67d"
+              "contentHash": "0c9bb1e617b9e67d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1473,7 +1515,7 @@
           "key": "set:92",
           "items": [
             {
-              "id": "Archive/Lydia#3",
+              "id": "Archive/Lydia#cafdf7dc",
               "item": {
                 "name": "M'avina's Icy Clutch",
                 "baseName": "Battle Gauntlets",
@@ -1529,7 +1571,9 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 0,
-              "contentHash": "b9bff9bab9428623"
+              "contentHash": "b9bff9bab9428623",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1537,7 +1581,7 @@
           "key": "set:93",
           "items": [
             {
-              "id": "Archive/Lydia#6",
+              "id": "Archive/Lydia#d4c59f8a",
               "item": {
                 "name": "M'avina's Tenet",
                 "baseName": "Sharkskin Belt",
@@ -1590,7 +1634,9 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 0,
-              "contentHash": "84446077ed8b8870"
+              "contentHash": "84446077ed8b8870",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1598,7 +1644,7 @@
           "key": "set:90",
           "items": [
             {
-              "id": "Archive/Lydia#5",
+              "id": "Archive/Lydia#2964c10c",
               "item": {
                 "name": "M'avina's True Sight",
                 "baseName": "Diadem",
@@ -1688,7 +1734,9 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 1,
-              "contentHash": "402aa053a4fcac34"
+              "contentHash": "402aa053a4fcac34",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1696,7 +1744,7 @@
           "key": "unique:275",
           "items": [
             {
-              "id": "Archive/Lydia#23",
+              "id": "Archive/Lydia#3be56f6e",
               "item": {
                 "name": "Raven Frost",
                 "baseName": "Ring",
@@ -1750,15 +1798,17 @@
               "locationLabel": "Equipped — Left ring",
               "x": 7,
               "y": 0,
-              "contentHash": "f4239045101d1c02"
+              "contentHash": "f4239045101d1c02",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#25",
+          "key": "item:Archive/Lydia#853458b4",
           "items": [
             {
-              "id": "Archive/Lydia#25",
+              "id": "Archive/Lydia#853458b4",
               "item": {
                 "name": "Raven Stalker",
                 "baseName": "Chain Boots",
@@ -1811,7 +1861,9 @@
               "locationLabel": "Equipped — Feet",
               "x": 9,
               "y": 0,
-              "contentHash": "1caf739e133d351a"
+              "contentHash": "1caf739e133d351a",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -1819,7 +1871,7 @@
           "key": "unique:243",
           "items": [
             {
-              "id": "Archive/Lydia#24",
+              "id": "Archive/Lydia#7bc0ee5e",
               "item": {
                 "name": "Razortail",
                 "baseName": "Sharkskin Belt",
@@ -1872,15 +1924,17 @@
               "locationLabel": "Equipped — Belt",
               "x": 8,
               "y": 0,
-              "contentHash": "45afcb9139434b01"
+              "contentHash": "45afcb9139434b01",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#17",
+          "key": "item:Archive/Lydia#e4569de5",
           "items": [
             {
-              "id": "Archive/Lydia#17",
+              "id": "Archive/Lydia#e4569de5",
               "item": {
                 "name": "Ruby Small Charm of Strength",
                 "baseName": "Small Charm",
@@ -1927,15 +1981,17 @@
               "locationLabel": "Inventory",
               "x": 8,
               "y": 3,
-              "contentHash": "053f42f755be9203"
+              "contentHash": "053f42f755be9203",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#11",
+          "key": "item:Archive/Lydia#0d561596",
           "items": [
             {
-              "id": "Archive/Lydia#11",
+              "id": "Archive/Lydia#0d561596",
               "item": {
                 "name": "Ruby Small Charm of Vita",
                 "baseName": "Small Charm",
@@ -1982,15 +2038,17 @@
               "locationLabel": "Inventory",
               "x": 5,
               "y": 3,
-              "contentHash": "1146ef2f79bc5e1d"
+              "contentHash": "1146ef2f79bc5e1d",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#45",
+          "key": "item:Archive/Lydia#9b404464",
           "items": [
             {
-              "id": "Archive/Lydia#45",
+              "id": "Archive/Lydia#9b404464",
               "item": {
                 "name": "Sapphire Small Charm",
                 "baseName": "Small Charm",
@@ -2036,15 +2094,17 @@
               "locationLabel": "Inventory",
               "x": 9,
               "y": 3,
-              "contentHash": "6b7dea85e112f2fb"
+              "contentHash": "6b7dea85e112f2fb",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#46",
+          "key": "item:Archive/Lydia#49ebd334",
           "items": [
             {
-              "id": "Archive/Lydia#46",
+              "id": "Archive/Lydia#49ebd334",
               "item": {
                 "name": "Sapphire Small Charm of Strength",
                 "baseName": "Small Charm",
@@ -2091,15 +2151,17 @@
               "locationLabel": "Inventory",
               "x": 6,
               "y": 3,
-              "contentHash": "52ada48df3eeaf95"
+              "contentHash": "52ada48df3eeaf95",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#9",
+          "key": "item:Archive/Lydia#7cd3c2af",
           "items": [
             {
-              "id": "Archive/Lydia#9",
+              "id": "Archive/Lydia#7cd3c2af",
               "item": {
                 "name": "Sapphire Small Charm of Vita",
                 "baseName": "Small Charm",
@@ -2146,15 +2208,17 @@
               "locationLabel": "Inventory",
               "x": 3,
               "y": 3,
-              "contentHash": "2d319c4708e57928"
+              "contentHash": "2d319c4708e57928",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
         {
-          "key": "item:Archive/Lydia#30",
+          "key": "item:Archive/Lydia#7c9ab144",
           "items": [
             {
-              "id": "Archive/Lydia#30",
+              "id": "Archive/Lydia#7c9ab144",
               "item": {
                 "name": "Skull Whorl",
                 "baseName": "Ring",
@@ -2206,7 +2270,9 @@
               "locationLabel": "Personal stash",
               "x": 9,
               "y": 0,
-              "contentHash": "a6128db6053aca16"
+              "contentHash": "a6128db6053aca16",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -2214,7 +2280,7 @@
           "key": "unique:118",
           "items": [
             {
-              "id": "Archive/Lydia#4",
+              "id": "Archive/Lydia#f23cf81e",
               "item": {
                 "name": "The Eye of Etlich",
                 "baseName": "Amulet",
@@ -2266,7 +2332,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 0,
-              "contentHash": "cdf6e7f0b1d51bdc"
+              "contentHash": "cdf6e7f0b1d51bdc",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -2274,7 +2342,7 @@
           "key": "unique:232",
           "items": [
             {
-              "id": "Archive/Lydia#0",
+              "id": "Archive/Lydia#9eb45d0e",
               "item": {
                 "name": "Venom Grip",
                 "baseName": "Demonhide Gloves",
@@ -2328,7 +2396,9 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 4,
-              "contentHash": "84aa7b8472e06373"
+              "contentHash": "84aa7b8472e06373",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         },
@@ -2336,7 +2406,7 @@
           "key": "unique:262",
           "items": [
             {
-              "id": "Archive/Lydia#48",
+              "id": "Archive/Lydia#1f01c66e",
               "item": {
                 "name": "Wizardspike",
                 "baseName": "Bone Knife",
@@ -2392,7 +2462,9 @@
               "locationLabel": "Equipped — Right hand (swap)",
               "x": 11,
               "y": 0,
-              "contentHash": "1f20c31ccc7a593f"
+              "contentHash": "1f20c31ccc7a593f",
+              "compact": false,
+              "duplicateId": true
             }
           ]
         }

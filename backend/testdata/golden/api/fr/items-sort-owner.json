@@ -65,7 +65,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "5f54eca13173a950"
+              "contentHash": "5f54eca13173a950",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
@@ -117,7 +119,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "51226c48578cb83f"
+              "contentHash": "51226c48578cb83f",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
@@ -169,7 +173,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "074f1a5d2b1c7085"
+              "contentHash": "074f1a5d2b1c7085",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
@@ -221,7 +227,9 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "fe658d7ec6db17bc"
+              "contentHash": "fe658d7ec6db17bc",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
@@ -273,15 +281,17 @@
               "locationLabel": "Gemmes",
               "x": 0,
               "y": 0,
-              "contentHash": "29e8ce6312c675be"
+              "contentHash": "29e8ce6312c675be",
+              "compact": true,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#188",
+          "key": "item:85adab8c",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#188",
+              "id": "85adab8c",
               "item": {
                 "name": "Angoisse de Talic",
                 "baseName": "Angoisse de Talic",
@@ -325,7 +335,9 @@
               "locationLabel": "Matériaux",
               "x": 0,
               "y": 0,
-              "contentHash": "e6c516a72b6606fd"
+              "contentHash": "e6c516a72b6606fd",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -333,7 +345,7 @@
           "key": "unique:120",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#21",
+              "id": "a234c43e",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -385,10 +397,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 7,
-              "contentHash": "4cfff62a3a96c93b"
+              "contentHash": "4cfff62a3a96c93b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#22",
+              "id": "ddfc004d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -440,10 +454,12 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 8,
-              "contentHash": "24ebabc34db82ece"
+              "contentHash": "24ebabc34db82ece",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#24",
+              "id": "2bb6117d",
               "item": {
                 "name": "Anneau de Nagel",
                 "baseName": "Anneau",
@@ -495,7 +511,9 @@
               "locationLabel": "Onglet 1",
               "x": 9,
               "y": 9,
-              "contentHash": "c0a1e99f56212c56"
+              "contentHash": "c0a1e99f56212c56",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -503,7 +521,7 @@
           "key": "runeword:arete",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#49",
+              "id": "94900d8b",
               "item": {
                 "name": "Arête",
                 "baseName": "Arc court de bataille",
@@ -663,15 +681,17 @@
               "locationLabel": "Onglet 2",
               "x": 0,
               "y": 0,
-              "contentHash": "367ea58580c94ff5"
+              "contentHash": "367ea58580c94ff5",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#53",
+          "key": "item:3d3fd2b5",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#53",
+              "id": "3d3fd2b5",
               "item": {
                 "name": "Bâton ancestral",
                 "baseName": "Bâton ancestral",
@@ -722,15 +742,17 @@
               "locationLabel": "Onglet 2",
               "x": 9,
               "y": 6,
-              "contentHash": "e008b0d0c2ff6a75"
+              "contentHash": "e008b0d0c2ff6a75",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#35",
+          "key": "item:5d67b158",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#35",
+              "id": "5d67b158",
               "item": {
                 "name": "Bâton de bataille de téléportation",
                 "baseName": "Bâton de bataille",
@@ -784,7 +806,9 @@
               "locationLabel": "Onglet 1",
               "x": 6,
               "y": 2,
-              "contentHash": "c59bdf3896861d75"
+              "contentHash": "c59bdf3896861d75",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

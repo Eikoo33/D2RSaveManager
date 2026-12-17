@@ -18,10 +18,10 @@
       "size": 10,
       "entries": [
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#11",
+          "key": "item:aa7b2753",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#11",
+              "id": "aa7b2753",
               "item": {
                 "name": "Marque du crâne",
                 "baseName": "Amulette",
@@ -77,15 +77,17 @@
               "locationLabel": "Onglet 1",
               "x": 1,
               "y": 6,
-              "contentHash": "74ff46dc6ebb160d"
+              "contentHash": "74ff46dc6ebb160d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/ModernSharedStashSoftCoreV2.d2i#13",
+          "key": "item:e65eeacd",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#13",
+              "id": "e65eeacd",
               "item": {
                 "name": "Nœud des ténèbres",
                 "baseName": "Amulette",
@@ -139,15 +141,17 @@
               "locationLabel": "Onglet 1",
               "x": 2,
               "y": 6,
-              "contentHash": "0aab9c5b72ccdb51"
+              "contentHash": "0aab9c5b72ccdb51",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
         {
-          "key": "item:/Eikar#18",
+          "key": "item:2a7ce81c",
           "items": [
             {
-              "id": "/Eikar#18",
+              "id": "2a7ce81c",
               "item": {
                 "name": "Nœud du Corbeau",
                 "baseName": "Amulette",
@@ -201,7 +205,9 @@
               "locationLabel": "Coffre personnel",
               "x": 5,
               "y": 3,
-              "contentHash": "a838ee02e8590c98"
+              "contentHash": "a838ee02e8590c98",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -209,7 +215,7 @@
           "key": "unique:301",
           "items": [
             {
-              "id": "/Mule-OneHand#6",
+              "id": "5f60a9ad",
               "item": {
                 "name": "Irebleue",
                 "baseName": "Épée de phase",
@@ -267,7 +273,9 @@
               "locationLabel": "Coffre personnel",
               "x": 2,
               "y": 7,
-              "contentHash": "b9fa60667f9afdf6"
+              "contentHash": "b9fa60667f9afdf6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -275,7 +283,7 @@
           "key": "unique:345",
           "items": [
             {
-              "id": "/Ilda#43",
+              "id": "66bc4e0f",
               "item": {
                 "name": "Visage d’Andarielle",
                 "baseName": "Tête de démon",
@@ -332,10 +340,12 @@
               "locationLabel": "Mercenaire",
               "x": 1,
               "y": 0,
-              "contentHash": "3888d1d6ce70bf1b"
+              "contentHash": "3888d1d6ce70bf1b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Valhara#12",
+              "id": "6cee78d2",
               "item": {
                 "name": "Visage d’Andarielle",
                 "baseName": "Tête de démon",
@@ -392,7 +402,9 @@
               "locationLabel": "Coffre personnel",
               "x": 8,
               "y": 0,
-              "contentHash": "894ba34b539354d3"
+              "contentHash": "894ba34b539354d3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -400,7 +412,7 @@
           "key": "unique:375",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#2",
+              "id": "9559e5f7",
               "item": {
                 "name": "Grille",
                 "baseName": "Amulette",
@@ -452,7 +464,9 @@
               "locationLabel": "Onglet 1",
               "x": 3,
               "y": 7,
-              "contentHash": "84d4659df2fb5391"
+              "contentHash": "84d4659df2fb5391",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -460,7 +474,7 @@
           "key": "unique:373",
           "items": [
             {
-              "id": "/Eikar#27",
+              "id": "2d51edbf",
               "item": {
                 "name": "Maillon de l’araignée",
                 "baseName": "Ceinture en toile d’araignée",
@@ -513,7 +527,9 @@
               "locationLabel": "Équipé — Ceinture",
               "x": 8,
               "y": 0,
-              "contentHash": "ab2a7c6af4649677"
+              "contentHash": "ab2a7c6af4649677",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -521,7 +537,7 @@
           "key": "unique:319",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#9",
+              "id": "3d837978",
               "item": {
                 "name": "Feu follet",
                 "baseName": "Anneau",
@@ -575,10 +591,12 @@
               "locationLabel": "Onglet 1",
               "x": 0,
               "y": 9,
-              "contentHash": "3cbd8d376b31c9a8"
+              "contentHash": "3cbd8d376b31c9a8",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#16",
+              "id": "98a9f684",
               "item": {
                 "name": "Feu follet",
                 "baseName": "Anneau",
@@ -632,10 +650,12 @@
               "locationLabel": "Onglet 1",
               "x": 2,
               "y": 9,
-              "contentHash": "224e729e25dc21ab"
+              "contentHash": "224e729e25dc21ab",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#34",
+              "id": "f555a585",
               "item": {
                 "name": "Feu follet",
                 "baseName": "Anneau",
@@ -689,7 +709,9 @@
               "locationLabel": "Onglet 1",
               "x": 1,
               "y": 9,
-              "contentHash": "05a5e6995bff1424"
+              "contentHash": "05a5e6995bff1424",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -697,7 +719,7 @@
           "key": "unique:436",
           "items": [
             {
-              "id": "/Valhara#26",
+              "id": "1a402153",
               "item": {
                 "name": "Briseur d’os renouvelé",
                 "baseName": "Charme majeur",
@@ -749,7 +771,9 @@
               "locationLabel": "Inventaire",
               "x": 3,
               "y": 1,
-              "contentHash": "0c99b1d807992d3b"
+              "contentHash": "0c99b1d807992d3b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -757,7 +781,7 @@
           "key": "unique:248",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#23",
+              "id": "8fb545ff",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -845,10 +869,12 @@
               "locationLabel": "Onglet 1",
               "x": 4,
               "y": 0,
-              "contentHash": "b54a13078736f228"
+              "contentHash": "b54a13078736f228",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#99",
+              "id": "ba22ab4f",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -901,10 +927,12 @@
               "locationLabel": "Onglet 5",
               "x": 0,
               "y": 4,
-              "contentHash": "a177cadc3f849992"
+              "contentHash": "a177cadc3f849992",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Eikar#13",
+              "id": "2f252ade",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -991,10 +1019,12 @@
               "locationLabel": "Équipé — Tête",
               "x": 1,
               "y": 0,
-              "contentHash": "b307c91df54e36aa"
+              "contentHash": "b307c91df54e36aa",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Valhara#31",
+              "id": "8ad894b5",
               "item": {
                 "name": "Cimier arlequin",
                 "baseName": "Shako",
@@ -1095,7 +1125,9 @@
               "locationLabel": "Équipé — Tête",
               "x": 1,
               "y": 0,
-              "contentHash": "fa2688a0bf5cce52"
+              "contentHash": "fa2688a0bf5cce52",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

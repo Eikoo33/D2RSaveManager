@@ -3,7 +3,7 @@
     "method": "POST",
     "path": "/api/buffer",
     "params": {},
-    "body": "{\"itemId\":\"/Eikar#4\"}"
+    "body": "{\"itemId\":\"f4a3bc82\"}"
   },
   "response": {
     "status": 409,

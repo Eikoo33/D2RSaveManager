@@ -294,6 +294,10 @@ export interface ItemRecord {
   y: number
   /** empreinte de l'objet (16 chiffres hexadécimaux, sans les bits de position) : garde du déplacement */
   contentHash: string
+  /** objet compact du jeu (runes, gemmes, potions, parchemins, objets de quête…), sans identifiant du jeu */
+  compact: boolean
+  /** son identifiant du jeu est porté par plusieurs objets (objet dupliqué) */
+  duplicateId: boolean
 }
 
 /** fiche d'un personnage (`GET /api/character`) */
@@ -790,6 +794,8 @@ export interface BufferedItem {
   equipSlots: number[]
   /** empreinte de l'objet, à donner au déplacement */
   contentHash: string
+  /** identifiant du jeu en double, comme `ItemRecord.duplicateId` */
+  duplicateId: boolean
   /** l'objet décrit, comme `ItemRecord.item` */
   item: DescribedItem
 }

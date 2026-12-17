@@ -12,6 +12,7 @@ use d2r_app::item_move::buffer::{
     UnverifiedReference,
 };
 use d2r_app::item_move::item_id::{ItemId, OwnerId};
+use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_service::RefusedSource;
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::testing::log_capture::captured;
@@ -120,6 +121,8 @@ fn listing() -> BufferListing {
             },
             item: ListedItem {
                 id: item("", "Lydia", 4),
+                key: ItemKey::Compact(item("", "Lydia", 4)),
+                duplicate_id: false,
                 location: Location::Inventory,
                 x: 2,
                 y: 1,
@@ -140,7 +143,7 @@ fn listing() -> BufferListing {
 /// [`listing`] as the API answers it, in English.
 fn listing_view() -> Value {
     json!({
-        "entries": [{"reference": SHAKO_KEY, "name": "Shako", "itemId": "/Lydia#4",
+        "entries": [{"reference": SHAKO_KEY, "name": "Shako", "itemId": "/Lydia#4", "duplicateId": false,
             "item": rune(), "ownerId": "/Lydia", "folder": "", "location": "inventory",
             "locationLabel": "Inventory", "x": 2, "y": 1, "invWidth": 2, "invHeight": 3,
             "equipSlots": [1], "contentHash": "00000000000000ab"}],
@@ -208,7 +211,7 @@ async fn an_item_added_answers_201_and_the_whole_buffer_even_while_the_game_runs
         assert_eq!(
             received(&app),
             [
-                BufferCommand::Add(item("Archive", "Lydia", 4)),
+                BufferCommand::Add(ItemKey::Compact(item("Archive", "Lydia", 4))),
                 BufferCommand::List
             ]
         );

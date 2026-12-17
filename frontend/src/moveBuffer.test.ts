@@ -27,6 +27,7 @@ const ENTRY: BufferedItem = {
   invHeight: 1,
   equipSlots: [],
   contentHash: 'e83120aeac99aa76',
+  duplicateId: false,
   item: CHARM.item,
 }
 const view = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })

@@ -21,7 +21,7 @@
           "key": "unique:345",
           "items": [
             {
-              "id": "/Ilda#43",
+              "id": "66bc4e0f",
               "item": {
                 "name": "Andariel's Visage",
                 "baseName": "Demonhead",
@@ -78,10 +78,12 @@
               "locationLabel": "Mercenary",
               "x": 1,
               "y": 0,
-              "contentHash": "3888d1d6ce70bf1b"
+              "contentHash": "3888d1d6ce70bf1b",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/Valhara#12",
+              "id": "6cee78d2",
               "item": {
                 "name": "Andariel's Visage",
                 "baseName": "Demonhead",
@@ -138,7 +140,9 @@
               "locationLabel": "Personal stash",
               "x": 8,
               "y": 0,
-              "contentHash": "894ba34b539354d3"
+              "contentHash": "894ba34b539354d3",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -146,7 +150,7 @@
           "key": "unique:373",
           "items": [
             {
-              "id": "/Eikar#27",
+              "id": "2d51edbf",
               "item": {
                 "name": "Arachnid Mesh",
                 "baseName": "Spiderweb Sash",
@@ -199,7 +203,9 @@
               "locationLabel": "Equipped — Belt",
               "x": 8,
               "y": 0,
-              "contentHash": "ab2a7c6af4649677"
+              "contentHash": "ab2a7c6af4649677",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -207,7 +213,7 @@
           "key": "unique:380",
           "items": [
             {
-              "id": "/Mule-OneHand#16",
+              "id": "694e23b8",
               "item": {
                 "name": "Astreon's Iron Ward",
                 "baseName": "Caduceus",
@@ -266,7 +272,9 @@
               "locationLabel": "Personal stash",
               "x": 7,
               "y": 7,
-              "contentHash": "ad325ab6c9872452"
+              "contentHash": "ad325ab6c9872452",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -274,7 +282,7 @@
           "key": "unique:273",
           "items": [
             {
-              "id": "/ModernSharedStashSoftCoreV2.d2i#36",
+              "id": "7de30d32",
               "item": {
                 "name": "Atma's Scarab",
                 "baseName": "Amulet",
@@ -327,7 +335,9 @@
               "locationLabel": "Tab 1",
               "x": 6,
               "y": 7,
-              "contentHash": "da2f26c478ef6401"
+              "contentHash": "da2f26c478ef6401",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -335,7 +345,7 @@
           "key": "unique:5",
           "items": [
             {
-              "id": "/MuleItemIII#5",
+              "id": "1480f363",
               "item": {
                 "name": "Axe of Fechmar",
                 "baseName": "Large Axe",
@@ -389,7 +399,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 0,
-              "contentHash": "b6f13bab622fca0b"
+              "contentHash": "b6f13bab622fca0b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -397,7 +409,7 @@
           "key": "unique:301",
           "items": [
             {
-              "id": "/Mule-OneHand#6",
+              "id": "5f60a9ad",
               "item": {
                 "name": "Azurewrath",
                 "baseName": "Phase Blade",
@@ -455,7 +467,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 7,
-              "contentHash": "b9fa60667f9afdf6"
+              "contentHash": "b9fa60667f9afdf6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -463,7 +477,7 @@
           "key": "unique:150",
           "items": [
             {
-              "id": "/MuleItemIII#6",
+              "id": "6fc643fd",
               "item": {
                 "name": "Baezil's Vortex",
                 "baseName": "Knout",
@@ -520,7 +534,9 @@
               "locationLabel": "Personal stash",
               "x": 4,
               "y": 0,
-              "contentHash": "6d051c44f2567d94"
+              "contentHash": "6d051c44f2567d94",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -528,7 +544,7 @@
           "key": "unique:256",
           "items": [
             {
-              "id": "/MuleItemV#19",
+              "id": "590a139c",
               "item": {
                 "name": "Baranar's Star",
                 "baseName": "Devil Star",
@@ -586,7 +602,9 @@
               "locationLabel": "Personal stash",
               "x": 4,
               "y": 5,
-              "contentHash": "c9f89a4c82101a04"
+              "contentHash": "c9f89a4c82101a04",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -594,7 +612,7 @@
           "key": "unique:142",
           "items": [
             {
-              "id": "/MuleItemVI#22",
+              "id": "26e353e5",
               "item": {
                 "name": "Blackhand Key",
                 "baseName": "Grave Wand",
@@ -652,7 +670,9 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 3,
-              "contentHash": "82234c192f24d98d"
+              "contentHash": "82234c192f24d98d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -660,7 +680,7 @@
           "key": "unique:207",
           "items": [
             {
-              "id": "/TotoI#16",
+              "id": "6f9eaa28",
               "item": {
                 "name": "Blackhorn's Face",
                 "baseName": "Death Mask",
@@ -713,7 +733,9 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 8,
-              "contentHash": "e7fc92939663814f"
+              "contentHash": "e7fc92939663814f",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -721,7 +743,7 @@
           "key": "unique:116",
           "items": [
             {
-              "id": "/MuleItemIII#22",
+              "id": "f1b5b219",
               "item": {
                 "name": "Bladebuckle",
                 "baseName": "Plated Belt",
@@ -775,7 +797,9 @@
               "locationLabel": "Inventory",
               "x": 0,
               "y": 3,
-              "contentHash": "4541233bf0484c75"
+              "contentHash": "4541233bf0484c75",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -783,7 +807,7 @@
           "key": "unique:26",
           "items": [
             {
-              "id": "/TotoI#22",
+              "id": "f632012f",
               "item": {
                 "name": "Blood Crescent",
                 "baseName": "Scimitar",
@@ -840,7 +864,9 @@
               "locationLabel": "Inventory",
               "x": 8,
               "y": 0,
-              "contentHash": "473fe788c8c14003"
+              "contentHash": "473fe788c8c14003",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -848,7 +874,7 @@
           "key": "unique:103",
           "items": [
             {
-              "id": "/MuleItemIII#28",
+              "id": "a89248cf",
               "item": {
                 "name": "Bloodfist",
                 "baseName": "Heavy Gloves",
@@ -901,10 +927,12 @@
               "locationLabel": "Personal stash",
               "x": 4,
               "y": 3,
-              "contentHash": "9a71d427af7c5a60"
+              "contentHash": "9a71d427af7c5a60",
+              "compact": false,
+              "duplicateId": false
             },
             {
-              "id": "/MuleItemV#26",
+              "id": "7f10ef44",
               "item": {
                 "name": "Bloodfist",
                 "baseName": "Heavy Gloves",
@@ -957,7 +985,9 @@
               "locationLabel": "Inventory",
               "x": 2,
               "y": 2,
-              "contentHash": "5a2195cca85e02d6"
+              "contentHash": "5a2195cca85e02d6",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -965,7 +995,7 @@
           "key": "unique:414",
           "items": [
             {
-              "id": "/Mule-OneHand#13",
+              "id": "5f48eaf4",
               "item": {
                 "name": "Bloodpact Shard",
                 "baseName": "Mithril Point",
@@ -1023,7 +1053,9 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 0,
-              "contentHash": "98ebc433992bcf7b"
+              "contentHash": "98ebc433992bcf7b",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1031,7 +1063,7 @@
           "key": "unique:20",
           "items": [
             {
-              "id": "/MuleItemVI#32",
+              "id": "4318b23d",
               "item": {
                 "name": "Bloodrise",
                 "baseName": "Morning Star",
@@ -1088,7 +1120,9 @@
               "locationLabel": "Personal stash",
               "x": 2,
               "y": 5,
-              "contentHash": "153f18787e38728f"
+              "contentHash": "153f18787e38728f",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1096,7 +1130,7 @@
           "key": "unique:387",
           "items": [
             {
-              "id": "/MuleItemV#23",
+              "id": "3c0463a1",
               "item": {
                 "name": "Bonehew",
                 "baseName": "Ogre Axe",
@@ -1151,7 +1185,9 @@
               "locationLabel": "Personal stash",
               "x": 7,
               "y": 4,
-              "contentHash": "876c0df4cc5fb3a9"
+              "contentHash": "876c0df4cc5fb3a9",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1159,7 +1195,7 @@
           "key": "unique:137",
           "items": [
             {
-              "id": "/MuleItemV#24",
+              "id": "83cb38ff",
               "item": {
                 "name": "Boneslayer Blade",
                 "baseName": "Gothic Axe",
@@ -1217,7 +1253,9 @@
               "locationLabel": "Personal stash",
               "x": 6,
               "y": 0,
-              "contentHash": "a8a8315378978b45"
+              "contentHash": "a8a8315378978b45",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1225,7 +1263,7 @@
           "key": "unique:8",
           "items": [
             {
-              "id": "/MuleItemIII#25",
+              "id": "2a82f6ac",
               "item": {
                 "name": "Brainhew",
                 "baseName": "Great Axe",
@@ -1281,7 +1319,9 @@
               "locationLabel": "Inventory",
               "x": 5,
               "y": 0,
-              "contentHash": "b66e5a4669f5cb89"
+              "contentHash": "b66e5a4669f5cb89",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1289,7 +1329,7 @@
           "key": "unique:198",
           "items": [
             {
-              "id": "/Valhara#0",
+              "id": "0c65f4ff",
               "item": {
                 "name": "Buriza-Do Kyanon",
                 "baseName": "Ballista",
@@ -1347,7 +1387,9 @@
               "locationLabel": "Personal stash",
               "x": 0,
               "y": 6,
-              "contentHash": "7f4609605eacdc71"
+              "contentHash": "7f4609605eacdc71",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         },
@@ -1355,7 +1397,7 @@
           "key": "unique:130",
           "items": [
             {
-              "id": "/MuleItemV#28",
+              "id": "e4e73500",
               "item": {
                 "name": "Butcher's Pupil",
                 "baseName": "Cleaver",
@@ -1411,7 +1453,9 @@
               "locationLabel": "Inventory",
               "x": 4,
               "y": 0,
-              "contentHash": "4df4836f60f70e8d"
+              "contentHash": "4df4836f60f70e8d",
+              "compact": false,
+              "duplicateId": false
             }
           ]
         }

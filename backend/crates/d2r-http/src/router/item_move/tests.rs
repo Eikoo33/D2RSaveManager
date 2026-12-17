@@ -9,6 +9,7 @@ use axum::http::Request;
 use axum::http::header::CONTENT_TYPE;
 use d2r_app::error_messages::ToErrorReport;
 use d2r_app::item_move::item_id::{ItemId, OwnerId};
+use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, RefusedSource, Target,
 };
@@ -80,7 +81,12 @@ fn owner(folder: &str, name: &str) -> OwnerId {
 }
 
 /// The item `number` of the owner `name` of `folder`.
-fn item(folder: &str, name: &str, number: usize) -> ItemId {
+fn item(folder: &str, name: &str, number: usize) -> ItemKey {
+    ItemKey::Compact(numbered(folder, name, number))
+}
+
+/// The item `number` of the owner `name` of `folder`, by its number.
+fn numbered(folder: &str, name: &str, number: usize) -> ItemId {
     ItemId {
         owner: owner(folder, name),
         number,
@@ -101,7 +107,7 @@ async fn a_preview_answers_where_the_item_would_go_in_the_interface_language() {
     };
     let app = app_answering(Ok(preview(placement, Vec::new())), Language::En);
     let body =
-        r#"{"itemId":"/Eikar#3","destination":{"owner":"Archive/Lydia","place":"inventory"}}"#;
+        r#"{"itemId":"1a2b3c4d","destination":{"owner":"Archive/Lydia","place":"inventory"}}"#;
     assert_eq!(
         post(&app, PREVIEW, body).await,
         (
@@ -120,7 +126,8 @@ async fn a_preview_answers_where_the_item_would_go_in_the_interface_language() {
     assert_eq!(
         received(&app),
         [MoveCommand::Preview {
-            item: item("", "Eikar", 3),
+            // the item named by its game identifier
+            item: ItemKey::Game(0x1a2b_3c4d),
             destination,
         }]
     );
@@ -397,10 +404,15 @@ type MakeRefusal = fn() -> ItemMoveError;
 
 #[tokio::test]
 async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal() {
-    let cases: [(MakeRefusal, u16, &str); 18] = [
+    let cases: [(MakeRefusal, u16, &str); 19] = [
         (|| ItemMoveError::GameRunning, 409, "GAME_RUNNING"),
         (
-            || ItemMoveError::ItemNotFound(item("", "Eikar", 99)),
+            || ItemMoveError::ItemNotFound(numbered("", "Eikar", 99)),
+            404,
+            "NOT_FOUND",
+        ),
+        (
+            || ItemMoveError::UnknownItem(ItemKey::Game(0x0bad_cafe)),
             404,
             "NOT_FOUND",
         ),
@@ -466,7 +478,7 @@ async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal(
             "EQUIP_REFUSED",
         ),
         (
-            || ItemMoveError::ItemChanged(item("", "Eikar", 0)),
+            || ItemMoveError::ItemChanged(numbered("", "Eikar", 0)),
             409,
             "ITEM_CHANGED",
         ),
