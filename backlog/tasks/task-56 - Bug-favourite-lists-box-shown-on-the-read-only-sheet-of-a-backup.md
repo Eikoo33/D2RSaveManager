@@ -1,9 +1,10 @@
 ---
 id: TASK-56
 title: 'Bug: favourite lists box shown on the read-only sheet of a backup'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T17:59:36Z'
+updated_date: '2026-12-17T18:24:36Z'
 labels:
   - frontend
 milestone: m-4
@@ -34,3 +35,20 @@ Found by the documentation audit (TASK-52). frontend/src/components/CharacterDet
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | F2 | frontend-developer | CharacterDetail.vue: favourite lists box hidden when the sheet is read-only | | | In progress |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-17 | Fixed with the other defects of the review on one branch, feature/review-fixes | orchestrator |
+| 2026-12-17 | Hidden by a condition on readOnly where the box is placed, the component unchanged | orchestrator |
+<!-- SECTION:NOTES:END -->

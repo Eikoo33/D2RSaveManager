@@ -1,9 +1,10 @@
 ---
 id: TASK-65
 title: 'Bug: release.sh stops without a message when the milestone does not exist'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-17T18:23:40Z'
+updated_date: '2026-12-17T18:24:37Z'
 labels:
   - installer
 milestone: m-4
@@ -38,3 +39,20 @@ Found by the code review of 1.4..main on 2026-12-17 (read in the code, not repro
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | S1 | orchestrator | release.sh: milestone_id returns 0 without a match | | | In progress |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-17 | Fixed with the other defects of the review on one branch, feature/review-fixes | orchestrator |
+| 2026-12-17 | Fixed in milestone_id, not in its callers | orchestrator |
+<!-- SECTION:NOTES:END -->

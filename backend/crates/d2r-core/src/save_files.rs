@@ -113,7 +113,9 @@ pub fn may_be_archive_folder(name: &str) -> bool {
 }
 
 /// Validates an archive folder name (a single level, Windows compatible, not the name of the
-/// set-aside folder) and returns it trimmed of its Unicode whitespace.
+/// set-aside folder) and returns it trimmed of its Unicode whitespace. This is the rule of a
+/// new name: an existing archive folder of the user may bear the set-aside name when it holds
+/// a character save at its top (`RG-ARC-05`), which only the saves folder can tell.
 pub fn validate_folder_name(name: Option<&str>) -> Result<String, FolderNameError> {
     let name = name.ok_or(FolderNameError::Missing)?;
     let trimmed = validate_windows_name(name)?;

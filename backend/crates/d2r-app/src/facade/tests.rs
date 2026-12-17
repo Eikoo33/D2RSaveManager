@@ -10,6 +10,7 @@ use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::{Cell, Refusal};
 use d2r_core::scan_labels::Location;
 use d2r_save::character::read_d2s;
+use d2r_save::graft::{ListKind, remove_item};
 use d2r_save::item_position::{Placement, StoragePage};
 
 use super::{Adapters, AppFacade, Ports, Setup};
@@ -883,6 +884,30 @@ fn an_item_is_added_to_the_buffer_from_the_saves_folder_even_while_the_game_runs
     );
 }
 
+/// Lydia's save without her item `number`: the items after it take the number before.
+fn lydia_without(number: usize) -> Vec<u8> {
+    let item = read_d2s(LYDIA).unwrap().items[number].byte_range.clone();
+    remove_item(LYDIA, ListKind::Character, item).unwrap()
+}
+
+#[test]
+fn an_item_whose_save_changed_since_the_scan_is_not_added_to_the_buffer() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    facade.snapshot(&scan_settings(&facade));
+    // the game saved since the scan: Venom Grip left, her item 1 is now the 0th
+    let _ = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Lydia.d2s", lydia_without(0));
+
+    assert_eq!(
+        facade.add_to_buffer(&venom_grip()),
+        Err(BufferError::ItemChanged)
+    );
+    assert_eq!(fixture.buffer.references(), None);
+}
+
 #[test]
 fn the_buffer_lists_its_references_found_again_in_the_saves_folder() {
     let fixture = with_lydia("fr");
@@ -1197,6 +1222,45 @@ fn a_favourite_list_is_put_in_the_buffer_after_the_items_it_already_holds() {
         Err(FavouritesError::ListNotFound {
             name: "Runes".to_owned()
         })
+    );
+}
+
+#[test]
+fn a_favourite_whose_save_changed_since_the_scan_is_not_found_without_stopping_the_others() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    facade.create_favourite_list("Gloves").unwrap();
+    facade.add_favourite("Gloves", &venom_grip()).unwrap();
+    let favourites = facade.add_favourite("Gloves", &game_key(LYDIA, 1)).unwrap();
+    let names: Vec<String> = favourites.lists[0]
+        .entries
+        .iter()
+        .map(|favourite| favourite.entry.name.clone())
+        .collect();
+    // the game saved since the scan: Lydia's item 1 left, her item 2 is now the 1st
+    let _ = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Lydia.d2s", lydia_without(1));
+
+    let result = facade.put_favourites_in_buffer("Gloves").unwrap();
+
+    assert_eq!(
+        result.names,
+        BufferedFavourites {
+            added: vec![names[0].clone()],
+            already_in_buffer: Vec::new(),
+            not_found: vec![names[1].clone()],
+            first_copy_only: Vec::new(),
+        }
+    );
+    let references = fixture.buffer.references().expect("written");
+    assert_eq!(
+        references
+            .iter()
+            .map(|added| added.identifier)
+            .collect::<Vec<_>>(),
+        [read_d2s(LYDIA).unwrap().items[0].identifier]
     );
 }
 

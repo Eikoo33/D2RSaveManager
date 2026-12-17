@@ -156,6 +156,8 @@ milestone_id() {
   for f in backlog/milestones/m-*" - $1.md"; do
     [ -e "$f" ] && { basename "$f" | sed 's/ - .*//'; return; }
   done
+  # without it, the failed test above is the result, and `set -e` stops the caller silently
+  return 0
 }
 
 # Every task of the milestone of the release is Done; a patch release X.Y.Z may have no milestone.
