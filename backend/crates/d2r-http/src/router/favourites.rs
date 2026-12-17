@@ -4,7 +4,6 @@
 //! server is logged with its technical detail, which its message does not give.
 
 use axum::extract::Path as PathParam;
-use d2r_app::error_chain::ErrorChain;
 use d2r_app::favourites::favourites_service::FavouritesError;
 use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_request::InvalidMoveRequest;
@@ -119,11 +118,11 @@ pub(super) fn put_in_buffer(
 /// a failure of the server is logged once, with its technical detail.
 fn refused<T>(state: &ApiState, outcome: Result<T, FavouritesError>) -> Result<T, Failure> {
     outcome.map_err(|error| {
-        let refusal = ApiError::unlogged(&error, state.app.settings().language);
-        if refusal.status.is_server_error() {
-            tracing::error!("Favourite lists action failed: {}", ErrorChain(&error));
-        }
-        Failure::App(refusal)
+        Failure::App(ApiError::logging_failure(
+            &error,
+            state.app.settings().language,
+            "Favourite lists action failed",
+        ))
     })
 }
 
