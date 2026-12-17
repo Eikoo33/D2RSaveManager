@@ -1,6 +1,6 @@
 //! JSON files of the data folder that start with their version (`"version": 1`): the
 //! histories and the move buffer. A file is read whole and written through a temporary file
-//! of its folder, then renamed.
+//! of its folder, then renamed (`write_through_temporary`, also used by the favourite lists).
 
 use std::fs;
 use std::io;
@@ -44,12 +44,15 @@ pub(crate) fn save<T: Serialize>(file: &Path, content: &T) -> io::Result<()> {
     fs::create_dir_all(file.parent().unwrap_or(Path::new("")))?;
     // the content is a non-empty object: the version goes before its first field
     let json = serde_json::to_string(content)?;
+    write_through_temporary(file, &format!("{{\"version\":{VERSION},{}", &json[1..]))
+}
+
+/// Writes `text` into a temporary file next to `file` (its name followed by `.tmp`), then
+/// renames it over `file`; the temporary file is removed if the rename fails.
+pub(crate) fn write_through_temporary(file: &Path, text: &str) -> io::Result<()> {
     let mut temporary = file.as_os_str().to_owned();
     temporary.push(".tmp");
-    fs::write(
-        &temporary,
-        format!("{{\"version\":{VERSION},{}", &json[1..]),
-    )?;
+    fs::write(&temporary, text)?;
     fs::rename(&temporary, file).inspect_err(|_| {
         let _ = fs::remove_file(&temporary);
     })
