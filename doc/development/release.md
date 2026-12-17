@@ -21,7 +21,7 @@ How a version of D2R Save Manager is published, from the request to the GitHub r
 `release.sh`, at the root of the repository, runs from WSL every mechanical step of the procedure below (user decisions, 2026-12-15: all the mechanical steps, blocking checks, push confirmed interactively). The documentation of the version (step 1: README title and history, version history entry, release note, Backlog tasks of the milestone set to Done) is written beforehand, from the commits: the script checks it, it does not write it. It needs the `backlog` CLI (Backlog.md) on the `PATH`.
 
 ```bash
-./release.sh X.Y [--next-major]                  # the whole release, then the next beta
+./release.sh X.Y [options]                       # the whole release, then the next beta (options of the commands below)
 ./release.sh prepare X.Y [--skip-checks]         # step 1 checked, step 2, PDF of the user guide, step 3
 ./release.sh publish X.Y [--yes] [--no-watch]    # step 4 (commit, tag, confirmation, push), step 5
 ./release.sh beta X.Y [--next-major] [--skip-checks | --no-commit]   # step 7, committed, never pushed
@@ -30,7 +30,7 @@ How a version of D2R Save Manager is published, from the request to the GitHub r
 - **`prepare`** refuses a branch other than `main`, a change outside `README.md`, `CLAUDE.md`, `llm.md`, `doc/` and `backlog/`, a tag that already exists (locally or on the remote), a missing or empty release note, a version history without `## X.Y`, a README whose title is not `# D2R Save Manager — vX.Y`, whose history does not start with `### X.Y` or keeps more than three versions, a missing Backlog milestone `X.Y` (a patch release `X.Y.Z` may have none) or a task of that milestone that is not Done (listed). It then sets the version in every file of step 2 (`cargo.exe update --workspace --offline` for `Cargo.lock`), checks it, and regenerates the PDF of the user guide.
 - **Checks** (step 3): `cargo xtask verify --without-mutants`, `npm run test:coverage`, then `npm run build`, one after the other; the script stops at the first failure. `--skip-checks` leaves them out.
 - **`publish`** checks the version of every file and the milestone again (the milestone is never archived: an archived milestone disappears from `backlog browser`, user decision 2026-12-16), commits `release: D2R Save Manager vX.Y` (version files, `Cargo.lock`, PDF, the documents modified and `backlog/`), tags `X.Y`, shows the number of commits since the previous tag, then asks `Push now? [y/N]` (`--yes`: no question). Declined, it stops with the commit and the tag local, and prints the commands to push or to undo them. Once pushed, it follows `release.yml` with `gh` (`--no-watch`: not followed) and prints the link of the release; a failed workflow ends the script with the code 2.
-- **`beta`** requires the version of the release in the files, sets `X.(Y+1).0-beta` (`--next-major`: `(X+1).0.0-beta`), creates the Backlog milestone `X.(Y+1)` (`(X+1).0` with `--next-major`) when it does not exist, runs the checks and commits `update: version X.(Y+1)-beta` with `backlog/`, which stays local. `--no-commit` stops after the version change.
+- **`beta`** refuses a branch other than `main` and any change in the working tree, requires the version of the release in the files, sets `X.(Y+1).0-beta` (`--next-major`: `(X+1).0.0-beta`), creates the Backlog milestone `X.(Y+1)` (`(X+1).0` with `--next-major`) when it does not exist, runs the checks and commits `update: version X.(Y+1)-beta` with `backlog/`, which stays local. `--no-commit` stops after the version change.
 - **Guard of the version files**: before the bump, every tracked text file that carries the beta version (`X.Y.0-beta`, outside `doc/versions/`, `README.md`, the archived documents `doc/archive/`, which are never updated, and the Backlog board `backlog/`, whose tasks quote versions) must be one the script updates; a beta version quoted as an example in code or documentation is written with a past version (`0.9.0-beta`) so that it never matches; a new one (another manifest, an installer that stops reading `Cargo.toml`) stops the release with its name, until it is added to `VERSION_FILES` and `set_version` of the script and to the table of step 2. After the bump, no version file may still carry the beta. The release version `X.Y.0` is not looked for: it also appears as an example in code and documents, and as the version of dependencies.
 - **Kept in step** (user rule, 2026-12-15): any change of the procedure (a step of this document, `release.yml` or `ci.yml`, a version file, the format of the README, of the version history or of the release notes, the checks) updates `release.sh` in the same task, and any change of the script updates this section.
 - **Variables**: `RELEASE_REMOTE`, the push target (`git@github.com:Eikoo33/D2RSaveManager.git` by default; a local bare repository to try the script on a clone); `RELEASE_TRAILER`, a line appended to the commit messages (a `Co-Authored-By` line).
@@ -112,6 +112,13 @@ gh run watch <id> --exit-status
 gh release view X.Y
 ```
 
+### 6. If the workflow fails
+
+- **Failure before `publish`** (version, CI, setup build): nothing is published.
+  - fix the cause on `main` (commit, runners), then publish the same tag again from the Actions tab: `Release` › `Run workflow`, input `tag` = `X.Y` (`workflow_dispatch`);
+  - run by hand, the workflow file is taken from `main`, but the code it builds (`installer/windows/build.sh` included) is that of the tag. A fix of `release.yml` is therefore enough. A fix of the code or of the build script needs a new tagged commit: either a new version (`X.Y.1`), or, only with the user's agreement, the tag `X.Y` deleted and pushed again on the fixed commit.
+- **Failure in `publish`**: run the workflow again (`gh run rerun <id> --failed`); the existing release is completed rather than duplicated.
+
 ### 7. Next beta version
 
 Once the push of `main` and of the tag is done (user rule, 2026-12-13), `main` moves to the beta of the next version: `X.(Y+1).0-beta` (after `1.2` or `1.2.1`: `1.3.0-beta`), or `(X+1).0.0-beta` if the release request asked to move to the next major version afterwards (after `1.2`: `2.0.0-beta`).
@@ -122,13 +129,6 @@ Once the push of `main` and of the tag is done (user rule, 2026-12-13), `main` m
 4. commit on `main`: `update: version X.(Y+1)-beta`. It is pushed only on an explicit request, like any other commit; the next release request starts from it.
 
 Then report to the user, with the release link, the new beta version and the documents modified.
-
-### 6. If the workflow fails
-
-- **Failure before `publish`** (version, CI, setup build): nothing is published.
-  - fix the cause on `main` (commit, runners), then publish the same tag again from the Actions tab: `Release` › `Run workflow`, input `tag` = `X.Y` (`workflow_dispatch`);
-  - run by hand, the workflow file is taken from `main`, but the code it builds (`installer/windows/build.sh` included) is that of the tag. A fix of `release.yml` is therefore enough. A fix of the code or of the build script needs a new tagged commit: either a new version (`X.Y.1`), or, only with the user's agreement, the tag `X.Y` deleted and pushed again on the fixed commit.
-- **Failure in `publish`**: run the workflow again (`gh run rerun <id> --failed`); the existing release is completed rather than duplicated.
 
 ## After the release
 

@@ -13,7 +13,7 @@ The crate `d2r-server` builds two executables with the same code (`startup::laun
 | Executable | Subsystem | Use |
 |---|---|---|
 | `d2r-server.exe` | console | development, tests, `cargo xtask measure` and `cargo xtask compare`: logs in the console, Ctrl+C stops it |
-| `d2r-save-manager.exe` | `windows` (no console) | launch at logon by the installer: started from a terminal, it gives the prompt back at once, shows its logs only if its output is redirected (they are always in `logs/d2r-save-manager.log` of the data folder) and ignores Ctrl+C; it stops with Quit in the menu of its icon, or `taskkill` |
+| `d2r-save-manager.exe` | `windows` (no console) | launch at logon by the installer: started from a terminal, it gives the prompt back at once, shows its logs only if its output is redirected (they are always in `logs/d2r-save-manager.log` of the data folder) and ignores Ctrl+C; it stops with Quit in the menu of its icon, `--quit` (see below), or `taskkill` |
 
 A test reads the subsystem in the PE header of each executable (`crates/d2r-server/tests/startup.rs`).
 
