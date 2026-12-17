@@ -12,7 +12,7 @@ Rules the code must always respect: lossless archiving, hidden miscellaneous ite
 | The `.fltr` files stay in place. | `RG-ARC-01` |
 | No overwriting: a name conflict blocks the whole operation. | `RG-ARC-02` |
 | All checks take place before the first move, with rollback on error. | `RG-ARC-03` |
-| The move is refused if D2R.exe is running (`GameProcess`: the Windows process list, through `sysinfo`), unless `force` is used. | `RG-ARC-04` |
+| The move is refused if D2R.exe is running, unless the user forces it. | `RG-ARC-04` |
 
 ## Archive folders
 
@@ -20,15 +20,15 @@ Rules the code must always respect: lossless archiving, hidden miscellaneous ite
 
 - They are the direct subfolders of the saves folder, with Windows-compatible names.
 - Only an empty folder can be deleted.
-- No other name is reserved: `backup`, kept for the versions set aside by the restores on 2026-12-16, is an ordinary name again (user decision, 2026-12-17).
+- No other name is reserved: `backup`, once kept for the versions set aside by the restores, is an ordinary name again.
 
 ## Miscellaneous items
 
-(`RG-OBJ-01`, user decisions, 2026-12-14)
+(`RG-OBJ-01`)
 
 ### Which items are miscellaneous
 
-An item is a miscellaneous item in two cases (`d2r-core` `codec_tables` `ItemBase.misc_item`, from `MISC_ITEM_TYPES` and `REAL_QUEST_ITEMS`):
+An item is a miscellaneous item in two cases:
 
 - its base type is, or derives from (`itemtypes.txt` `Equiv1` / `Equiv2`, any depth), `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play`;
 - or its base code is one of the 14 real quest items: `bks`, `bkd`, `xyz`, `j34`, `g34`, `bbb`, `tr1`, `mss`, `ass`, `qey`, `qhr`, `qbr`, `ice`, `tr2`.
@@ -37,39 +37,31 @@ The other items of type `ques` are not miscellaneous items: cube, keys of Pandem
 
 A magic quiver keeps the base code `aqv` / `cqv`.
 
-### While the setting `showMiscItems` is off
+### While the setting that shows them is off
 
-(`d2r-app` `scan::MiscItems::Hidden`)
+The scan hides them: they are out of the item lists, of the search, of the counts and of the export.
 
-The scan hides them (`scan::is_hidden`): they are out of `items`, of the search index, of the counts and of the export.
+Their cells in the grids still count as occupied, so that the free-space calculation stays correct (`RG-MULE-01`).
 
-Their cells in the grids are exposed in `hiddenCells`, so that the free-space calculation stays correct (`RG-MULE-01`).
+The layouts still draw some of them:
 
-What is served, as full records for the layouts only (`d2r-app` `scan::character_scan`: only the grids and the equipment of the character):
-
-| Hidden items | Served |
+| Hidden items | Drawn in the layouts |
 | --- | --- |
-| of the grids and of the equipment of a character | yes: `CharacterDetail.hiddenItems` |
-| of the normal tabs of a shared stash | yes: `StashDetail.hiddenItems` / `hiddenCells` |
+| of the grids and of the equipment of a character | yes |
+| of the normal tabs of a shared stash | yes |
 | of the belt, of the cursor, stored elsewhere, of a corpse, of the materials tab | no |
 
 ### With the setting on
 
-(`MiscItems::Listed`)
-
-Nothing is hidden.
-
-The setting is an input of the scan, like the languages: it enters the fingerprint, so a change scans again.
+Nothing is hidden. A change of the setting scans again.
 
 ## Inventory export
 
-(`d2r-app` `export`)
-
 - **What is exported** (`RG-EXP-01`): every indexed item, archived owners included, whatever the search.
-- **Hidden items**: the export reads the items of the snapshot, so the hidden items (`RG-OBJ-01`) are left out while the setting `showMiscItems` hides them.
-- **Sheet of an item**: `Sheet::of` gives it, or none for the items that are never exported, whatever the setting (user decision, 2026-12-15):
-  - the potions (category `Potion`);
-  - the throwing potions (`ItemBase.throwing_potion`, a type descending from `tpot`).
+- **Hidden items**: the hidden items (`RG-OBJ-01`) are left out while the setting hides them.
+- **Never exported**, whatever the setting:
+  - the potions;
+  - the throwing potions (a type descending from `tpot`).
 - **Other miscellaneous items**:
   - the Horadric Cube included, they fall into "Runes, gems and materials" by their category;
   - a magic or rare quiver goes into the sheet of its quality;
@@ -106,9 +98,7 @@ flowchart TD
 
 ### Item id
 
-(Backlog task TASK-49, user decisions 2026-12-16)
-
-An item is named by the identifier the game gives a complete item when it creates it (the 32 bits read by `d2r-save` `Item::identifier`, never changed), written in 8 hexadecimal digits, so that its id does not change when it moves.
+An item is named by the identifier the game gives a complete item when it creates it (32 bits, never changed), written in 8 hexadecimal digits, so that its id does not change when it moves.
 
 | Case | Id |
 | --- | --- |
@@ -116,11 +106,9 @@ An item is named by the identifier the game gives a complete item when it create
 | its own save holds it twice | `<folder>/<name>#<n>` (its order number) |
 | a compact item, which has no identifier | it keeps `<folder>/<name>#<n>` |
 
-Code: `d2r-app` `item_move::item_key::ItemKey`, `scan::item_keys::ItemKeys`, resolved by the facade through the snapshot.
-
 ### Compact items
 
-(user decision 2026-12-16, `RG-DEP-19`)
+(`RG-DEP-19`)
 
 Deduced from the game: the bases with `compactsave` = 1 of `misc.txt`, 109 in version 105, saved with the compact flag, without identifier:
 
@@ -133,8 +121,8 @@ Deduced from the game: the bases with `compactsave` = 1 of `misc.txt`, 109 in ve
 
 Two rules:
 
-- they move only inside their own save (`COMPACT_ITEM_STAYS_IN_FILE`, `move_service::check_compact`);
-- they never go into the buffer (`COMPACT_ITEM_NOT_BUFFERABLE`).
+- they move only inside their own save;
+- they never go into the buffer.
 
 ### A move, never a copy
 
@@ -181,29 +169,11 @@ The execution then compares the fingerprint (`ITEM_CHANGED`) and only then graft
 
 ### Refusals and their API codes
 
-The messages are in the interface language and give the reason only: the interface names the item (`RG-DEP-17`). Details of the contract: [api.md](../technical/api.md#item-move).
+- A refusal gives its reason only, in the interface language: the interface names the item (`RG-DEP-17`).
+- Warnings (class, level, strength, dexterity) never refuse a move by themselves; the interface does not move an item that has some (`RG-DEP-08`).
+- A failed move writes nothing, or puts the saves back (`RG-DEP-13`).
 
-| Code | Status | Cause | Requirement |
-| --- | --- | --- | --- |
-| `SOURCE_NOT_ALLOWED` | 409 | belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab | `RG-DEP-03` |
-| `CUBE_LEAVES_CHARACTER`, `CUBE_INTO_ITSELF` | 409 | | `RG-DEP-01` |
-| `HIDDEN_ITEM_TO_SHARED_STASH` and, for the buffer, `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | | `RG-DEP-18` |
-| `COMPACT_ITEM_STAYS_IN_FILE` and, for the buffer, `COMPACT_ITEM_NOT_BUFFERABLE` | 409 | | `RG-DEP-19` |
-| `VERSION_MISMATCH` | 409 | | `RG-DEP-09` |
-| `NO_CUBE` | 409 | | `RG-DEP-04` |
-| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | 409 | | `RG-DEP-02` |
-| `UNKNOWN_SIZE`, `NO_ROOM`, `CELL_REFUSED` | 409 | | `RG-DEP-05` |
-| `EQUIP_REFUSED` | 409 | | `RG-DEP-06`, `RG-DEP-07` |
-| `ITEM_CHANGED` | 409 | | `RG-DEP-11` |
-| `SAVE_UNREADABLE` | 409 | | `RG-DEP-16` |
-| `NOT_FOUND` | 404 | owner, item, stash tab, archive folder | |
-| `BAD_REQUEST` | 400 | a place the save does not have, a slot for a grid, a cell for a slot, an empty series, a malformed identifier | |
-| `MOVE_FAILED` | 500 | graft impossible or read-back check failed, nothing written | `RG-DEP-13` |
-| `IO_ERROR` | 500 | the rewrite failed; the saves are put back | `RG-DEP-13` |
-
-The codes from `SOURCE_NOT_ALLOWED` to `SAVE_UNREADABLE` are all 409.
-
-Warnings (class, level, strength, dexterity) never refuse a move in the API; the interface does not move an item that has some (`RG-DEP-08`).
+The codes of the refusals are in [rules-implementation.md](../technical/rules-implementation.md#refusals-and-their-api-codes).
 
 ### All or nothing and read-back
 
@@ -272,9 +242,9 @@ The Horadric Cube (`box`) stays with its character.
 | Move of the cube | Result |
 | --- | --- |
 | between the inventory and the personal stash of its character, or within one of them | allowed: it moves only there |
-| to another character, archived or not, or to a shared stash | refused (`CUBE_LEAVES_CHARACTER`) |
-| into the cube | refused (`CUBE_INTO_ITSELF`) |
-| to the equipment or the mercenary | already refused: the cube is not worn (`EQUIP_REFUSED`) |
+| to another character, archived or not, or to a shared stash | refused |
+| into the cube | refused |
+| to the equipment or the mercenary | refused: the cube is not worn |
 | into the move buffer | allowed: the cube may still be put there, and a move out of the buffer is checked as any move |
 
 These refusals come before the checks of the version and of the place, in every path of the move (preview, execution, preview of a series, hence drag and drop and "Move to…").
@@ -285,14 +255,13 @@ These refusals come before the checks of the version and of the place, in every 
 
 The inventory of a character holds at most one unique per non-empty `carry1` group of the game's `uniqueitems.txt` (groups listed in [Game rules about items](#game-rules-about-items-from-the-game-data)).
 
-- **Refusal**: a move of a limited unique to an inventory that already holds one of its group is refused (`UNIQUE_CHARM_ALREADY_IN_INVENTORY`, the message naming the charm already held), before the cells.
+- **Refusal**: a move of a limited unique to an inventory that already holds one of its group is refused, the message naming the charm already held, before the cells.
 - **Inside the same inventory**: allowed (the item leaves its own place first).
 - **Not limited**: the personal stash, the cube and the shared stashes.
 - **In a series**: a charm placed in the inventory by an earlier item counts, and one moved out of it by an earlier item no longer does.
 
 An inventory that already holds several uniques of one group (a state the application does not produce: left by the game or an older tool) is reported, not corrected:
 
-- `GET /api/character` gives `inventoryCarryConflicts`: one entry per group held more than once, with the `ItemRecord.id` of its items in their order in the save, empty when there is none (`d2r-core` `placement::limited_charms::inventory_conflicts`);
 - only the character's own inventory counts, not its stash, its cube or its mercenary;
 - the character sheet and the Transfer tab show a warning from it.
 
@@ -426,7 +395,7 @@ flowchart TD
 | Character | the items worn on slots 1 to 10, and the charms (category `char`) stored in its inventory (page 0) | the other weapon set (slots 11 and 12), the charms of its personal stash or its cube, the items of its mercenary |
 | Mercenary | the items it wears | |
 
-These are choices of the orchestrator, 2026-12-12, following the game.
+This follows the game.
 
 **Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5, the game exchanging the two sets when they are switched. The active-set field of the `.d2s` header (offset 16) is not read, as it would only tell which tab, I or II, is shown.
 
@@ -526,17 +495,17 @@ User decision, 2026-12-12: the tables taken from the internet; the source chosen
 
 #### An item counts only if its wearer can use it
 
-D2R behaviour, user decision of 2026-12-14, checked in the game on Eikar: his Ondal's Wisdom and Sandstorm Trek, beyond him, give nothing, and his statistics with weapon set I then match the game's exactly.
+D2R behaviour, checked in the game on Eikar: his Ondal's Wisdom and Sandstorm Trek, beyond him, give nothing, and his statistics with weapon set I then match the game's exactly.
 
-`d2r-core` `placement::attributes` is the single place that decides the items counted, so every statistic, the detail by source, the defense, damage and skill level of the mercenary and the effective strength and dexterity of the move warnings follow it.
+Every statistic, the detail by source, the defense, damage and skill level of the mercenary and the effective strength and dexterity of the move warnings follow this rule.
 
 **The three conditions.**
 
-| Requirement of the item | Condition | Source |
+| Requirement of the item | Condition | Source in the game |
 | --- | --- | --- |
-| its **complete required level** | at most the level of the wearer | `RG-OBJ-02`, `DescribedItem.level_req`, `describe` `item_required_level` |
+| its **complete required level** (`RG-OBJ-02`) | at most the level of the wearer | |
 | its **class** | that of the character, and for a mercenary its equivalent class | `itemtypes.txt` `Class`; `hireling.txt`: the rogue the amazon, the barbarian the barbarian, none for the others |
-| its **complete required strength and dexterity** | at most the base strength and dexterity of the wearer raised by the stats of the **other** items counted, never by the item's own bonus | `describe::required_attributes`, the values of its card |
+| its **complete required strength and dexterity** (the values of its card) | at most the base strength and dexterity of the wearer raised by the stats of the **other** items counted, never by the item's own bonus | |
 
 The class condition is the class rule of the move, which refuses a mercenary any other class item (a decision of the application: the game does not let a mercenary wear such an item, so one found on it does not count).
 
@@ -547,7 +516,7 @@ The class condition is the class rule of the move, which refuses a mercenary any
 3. Then, in rounds, every item whose strength or dexterity is not met with the other items still counted is dropped together with the others of the round.
 4. The remaining items are checked again, until a round drops none.
 
-This is a fixed point, deterministic. Dropping an item can make another one drop: an item whose strength came from a dropped one.
+This always ends and always gives the same result. Dropping an item can make another one drop: an item whose strength came from a dropped one.
 
 **A dropped item gives nothing.**
 
@@ -653,19 +622,14 @@ A resistance is computed in this order:
 
 They are counted in the base values, not in the maximum resistances; never for the mercenary.
 
-**Where the scrolls are read.** Source: the quest flags of the save, `Character.anya_scrolls` (save format, `d2r-save` `read_quests`):
+Source: the quest flags of the save (save format).
 
-- after the `Woo!` marker of the `.d2s`, a version (4 bytes) and a size (2 bytes), then 96 bytes of quest data per difficulty;
-- the 16-bit word of "Prison of Ice" (act 5, quest 3) is at offset 74 of each (`Character.quests[difficulty][23]`);
-- the scroll read is its bit 7 (`0x0080`, a flag of this quest, not bit 0 "completed");
-- same layout in versions 97 to 105.
-
-**How it was checked.**
+**How it was checked in the game.**
 
 - Established on Ilda, whose game shows the three scrolls.
-- On Eikar, whose bits 7 to 10 are all set, confirmed in the game on 2026-12-14 (his Hell resistances match).
+- On Eikar, confirmed in the game on 2026-12-14 (his Hell resistances match).
 - Lydia's, set the same way, not checked.
-- The game's rule, user decisions of 2026-12-13 ("Anya's scrolls", then "Anya's scrolls by difficulty"), checked on Ilda: three scrolls: base Normal 10, Nightmare −20, Hell −70; with weapon set I, Hell fire 64, cold, lightning and poison 75, as the game shows.
+- The game's rule, checked on Ilda: three scrolls: base Normal 10, Nightmare −20, Hell −70; with weapon set I, Hell fire 64, cold, lightning and poison 75, as the game shows.
 
 #### Speeds, find and reductions
 
