@@ -138,8 +138,6 @@ function toggleLayout() {
   layoutOpen.value = !layoutOpen.value
   localStorage.setItem('stashLayout', layoutOpen.value ? 'open' : 'closed')
 }
-/** un seul onglet normal affiché : le layout est dans la colonne de gauche, la fiche de l'objet à droite dès le haut */
-const singleTabLayout = computed(() => layoutTabs.value.length === 1)
 const layoutTabs = computed(() =>
   tabs.value
     .filter((g) => !isSpecial(g.key) && (!tab.value || g.key === tab.value))
@@ -293,9 +291,10 @@ const groups = computed(() => {
 
     <div class="files faint">{{ t('stash.modified', { date: formatDate(stash.lastModified) }) }}</div>
 
-    <!-- deux colonnes de haut en bas : à gauche le layout puis la liste, à droite la fiche de l'objet ;
-         avec tous les onglets, le layout occupe toute la largeur au-dessus des deux colonnes -->
-    <div class="body" :class="{ full: specialOnly, 'single-tab': singleTabLayout }">
+    <!-- fiche assez large : deux colonnes de haut en bas, à gauche le layout puis la liste, à droite la fiche de
+         l'objet ; sinon le layout occupe toute la largeur au-dessus, la liste et la fiche de l'objet côte à côte
+         dessous -->
+    <div class="body" :class="{ full: specialOnly }">
       <div v-if="layoutTabs.length" class="layout">
         <button type="button" class="layout-title" :class="{ folded: !layoutOpen }" :aria-expanded="layoutOpen" @click="toggleLayout">
           <span class="chevron">▾</span>
@@ -399,8 +398,9 @@ const groups = computed(() => {
 </template>
 
 <style scoped>
-/* la fiche défile en entier quand elle dépasse la hauteur de la fenêtre ; conteneur de requête (cqh) : la fiche de
-   l'objet, collée en haut, ne dépasse jamais la partie visible */
+/* la fiche défile en entier quand elle dépasse la hauteur de la fenêtre ; conteneur de requête : la fiche de
+   l'objet, collée en haut, ne dépasse jamais la partie visible (cqh), et la largeur de son contenu, celle de .body,
+   choisit la disposition du layout (@container stash-sheet) */
 .detail {
   display: flex;
   flex-direction: column;
@@ -408,7 +408,7 @@ const groups = computed(() => {
   height: 100%;
   min-height: 0;
   padding: 16px 18px;
-  container-type: size;
+  container: stash-sheet / size;
 }
 header {
   display: flex;
@@ -507,13 +507,10 @@ h2 {
 .layout-grids.single {
   grid-template-columns: minmax(0, 340px);
 }
-/* tous les onglets : le layout au-dessus des deux colonnes ; un onglet : dans la colonne de gauche */
+/* fiche étroite : le layout sur toute la largeur au-dessus, la liste et la fiche de l'objet côte à côte dessous */
 .body > .layout {
   grid-column: 1 / -1;
   grid-row: 1;
-}
-.body.single-tab > .layout {
-  grid-column: 1;
 }
 .body > .list {
   grid-column: 1;
@@ -523,8 +520,18 @@ h2 {
   grid-column: 2;
   grid-row: 2;
 }
-.body.single-tab > .preview-column {
-  grid-row: 1 / -1;
+/* fiche assez large pour deux grilles d'onglets à gauche de la fiche de l'objet : 2 × 190 px + 12 px d'écart
+   (.layout-grids) + 14 px (column-gap de .body) + 360 px (--preview-width) = 766 px ; le layout puis la liste dans
+   la colonne de gauche, la fiche de l'objet à droite, sur toute la hauteur, dès le haut. Même seuil avec un seul
+   onglet, pour que la disposition ne change pas en passant d'un onglet à tous ; sous 1200 px de fenêtre (fiche de
+   l'objet de 300 px), le tiroir n'atteint jamais cette largeur */
+@container stash-sheet (width >= 766px) {
+  .body > .layout {
+    grid-column: 1;
+  }
+  .body > .preview-column {
+    grid-row: 1 / -1;
+  }
 }
 .layout-tab-title {
   display: block;

@@ -376,7 +376,8 @@ describe('fiche du coffre partagé', () => {
       expect(layoutTitles(w)).toEqual(['Tab 1 (3)', 'Tab 2 (0)'])
       expect(w.get('.layout-tab-title').attributes('title')).toBe('Tab 1')
       expect(w.get('.layout-grids').classes()).not.toContain('single')
-      expect(w.get('.body').classes()).not.toContain('single-tab')
+      // disposition (fiche de l'objet depuis le haut ou layout au-dessus) selon la largeur (@container) : aucune classe
+      expect(w.get('.body').classes()).toEqual(['body'])
       const grids = w.findAllComponents({ name: 'ItemGrid' })
       expect(grids.map((g) => (g.props('items') as ItemRecord[]).map((r) => r.id))).toEqual([
         ['Shako', 'Épée', 'Clé'],
@@ -411,13 +412,14 @@ describe('fiche du coffre partagé', () => {
       expect(tooltip(w).props('item')).toMatchObject({ name: 'Tome of Town Portal' })
     })
 
-    it("ne montre que la grille de l'onglet choisi, en colonne de gauche", async () => {
+    it("ne montre que la grille de l'onglet choisi, à gauche de la fiche comme avec tous les onglets", async () => {
       const w = await sheet()
       await w.findAll('.layout-tab-title')[1].trigger('click')
       expect(chip(w, 'Tab 2').classes()).toContain('on')
       expect(layoutTitles(w)).toEqual(['Tab 2 (0)'])
       expect(w.get('.layout-grids').classes()).toContain('single')
-      expect(w.get('.body').classes()).toContain('single-tab')
+      // même règle de largeur qu'avec tous les onglets : aucune variante de la fiche
+      expect(w.get('.body').classes()).toEqual(['body'])
       expect(w.get('.list .empty').text()).toBe('No items')
     })
 
