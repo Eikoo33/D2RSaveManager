@@ -94,9 +94,15 @@ impl FavouritesService<'_> {
         written(self.store.delete(&list.name))
     }
 
-    /// Adds `entry` at the end of the list `name`; an item already in it changes nothing.
-    pub fn add(&self, name: &str, entry: StoredFavourite) -> Result<(), FavouritesError> {
+    /// Adds the entry made by `entry` at the end of the list `name`; an item already in it
+    /// changes nothing. The list is looked up first: `entry` is only made when it exists.
+    pub fn add(
+        &self,
+        name: &str,
+        entry: &dyn Fn() -> Result<StoredFavourite, FavouritesError>,
+    ) -> Result<(), FavouritesError> {
         let mut list = self.list(name)?;
+        let entry = entry()?;
         if list.entries.iter().any(|kept| kept.id == entry.id) {
             return Ok(());
         }
@@ -104,13 +110,13 @@ impl FavouritesService<'_> {
         written(self.store.save(&list))
     }
 
-    /// Removes the item of game identifier `id` from the list `name`.
+    /// Removes the item of game identifier `id`, regardless of ASCII case, from the list `name`.
     pub fn remove(&self, name: &str, id: &str) -> Result<(), FavouritesError> {
         let mut list = self.list(name)?;
         let index = list
             .entries
             .iter()
-            .position(|kept| kept.id == id)
+            .position(|kept| kept.id.eq_ignore_ascii_case(id))
             .ok_or(FavouritesError::EntryNotFound)?;
         list.entries.remove(index);
         written(self.store.save(&list))
@@ -210,6 +216,11 @@ mod tests {
             inv_width: 1,
             inv_height: 3,
         }
+    }
+
+    /// The refusal of a compact item, as the entry of an addition.
+    fn compact() -> Result<StoredFavourite, FavouritesError> {
+        Err(FavouritesError::CompactItem)
     }
 
     /// The list `name` holding `entries`.
@@ -410,10 +421,7 @@ mod tests {
         };
         assert_eq!(service(&store).rename("Build", "Gear"), not_found());
         assert_eq!(service(&store).delete("Build"), not_found());
-        assert_eq!(
-            service(&store).add("Build", entry("0000000a", "Ber Rune")),
-            not_found()
-        );
+        assert_eq!(service(&store).add("Build", &compact), not_found());
         assert_eq!(service(&store).remove("Build", "0000000a"), not_found());
         assert_eq!(store.writes(), 0);
     }
@@ -425,7 +433,7 @@ mod tests {
             list("Runes", vec![entry("0000000a", "Ber Rune")]),
         ]);
         assert_eq!(
-            service(&store).add("runes", entry("0000000b", "Jah Rune")),
+            service(&store).add("runes", &|| Ok(entry("0000000b", "Jah Rune"))),
             Ok(())
         );
         assert_eq!(
@@ -441,11 +449,21 @@ mod tests {
     }
 
     #[test]
+    fn an_entry_refused_once_the_list_is_found_is_an_error_and_writes_nothing() {
+        let store = store_with(&["Runes"]);
+        assert_eq!(
+            service(&store).add("runes", &compact),
+            Err(FavouritesError::CompactItem)
+        );
+        assert_eq!(store.writes(), 0);
+    }
+
+    #[test]
     fn an_item_already_in_the_list_changes_nothing() {
         let store = FakeFavouritesStore::default()
             .with_lists(vec![list("Runes", vec![entry("0000000a", "Ber Rune")])]);
         assert_eq!(
-            service(&store).add("Runes", entry("0000000a", "Ber Rune renamed")),
+            service(&store).add("Runes", &|| Ok(entry("0000000a", "Ber Rune renamed"))),
             Ok(())
         );
         assert_eq!(
@@ -476,6 +494,19 @@ mod tests {
     }
 
     #[test]
+    fn an_item_is_removed_by_its_identifier_regardless_of_ascii_case() {
+        let store = FakeFavouritesStore::default().with_lists(vec![list(
+            "Runes",
+            vec![entry("f4a3bc82", "Ber Rune"), entry("0000000b", "Jah Rune")],
+        )]);
+        assert_eq!(service(&store).remove("Runes", "F4A3BC82"), Ok(()));
+        assert_eq!(
+            store.lists(),
+            [list("Runes", vec![entry("0000000b", "Jah Rune")])]
+        );
+    }
+
+    #[test]
     fn an_item_not_in_the_list_is_not_found() {
         let store = FakeFavouritesStore::default()
             .with_lists(vec![list("Runes", vec![entry("0000000a", "Ber Rune")])]);
@@ -495,7 +526,7 @@ mod tests {
         assert_eq!(service(&store).create("Build"), unwritable());
         assert_eq!(service(&store).rename("Runes", "Build"), unwritable());
         assert_eq!(
-            service(&store).add("Runes", entry("0000000b", "Jah Rune")),
+            service(&store).add("Runes", &|| Ok(entry("0000000b", "Jah Rune"))),
             unwritable()
         );
         assert_eq!(service(&store).remove("Runes", "0000000a"), unwritable());
