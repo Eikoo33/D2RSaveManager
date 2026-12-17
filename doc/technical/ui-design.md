@@ -58,6 +58,7 @@ All colours are CSS variables of `:root` in `frontend/src/style.css`; `color-sch
 - Keys: `kbd`, monospace 11.5 px, framed, bottom border 2 px.
 - **Panels** (`.panel`, global rule of `style.css`; user decision, 2026-12-12): `--panel` background, 1 px `--border` border, radius `--radius` (8 px), padding 10 × 12. Every panel is framed: the equipment, mercenary, inventory, cube and personal stash panels of `CharacterLayout` (character sheet and Transfer tab), the statistics panels of the Character and Mercenary tabs of the sheet (T5), the shared stash tabs of `OwnerPanel`, the buffer panel and the card column of the Transfer tab. The frame takes `--panel-frame` (26 px: 2 × 12 padding + 2 × 1 border) of width; a width set from the content (cells of 34 px, card column of 360 px) adds `--panel-frame`, so that the cells keep their size.
 - Radii: 8 px for panels and toasts (`--radius`), 10 px for dialogs, 6 px for buttons and fields, 4 px for grids, 3 px for tiles, 999 px for badges (pills). Shadow `--shadow` (`0 10px 30px rgba(0,0,0,0.5)`) for what floats (toasts, dialogs, menus).
+- **Size variables** of `:root` (`style.css`), besides the colours: `--radius` (8 px), `--panel-frame` (26 px), `--shadow`, `--list-min-height` (200 px, section 7.1), `--page-width` (1180 px, the width of the centred pages, `.centred-page`, section 7.8), `--tile-width` / `--tile-height` / `--tile-gap` (220 / 64 / 6 px, the item tiles of `.tile-grid`).
 - Scrolling areas: class `.scroll` (thin scroll bar in `--border-strong`).
 - An empty list shows a centred muted text (`.empty`).
 
@@ -103,7 +104,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time; 
 
 ## 6. Badges
 
-Pills `.badge` (11.5 px, `--panel-2` background, `--border` border, muted text), with variants: `hc` (light red), `dead` (white on dark red), `archived` (light gold; a badge that names an archive folder starts with the folder pictogram of the folder sidebar, 1em high, in the colour of its text, 4 px before the text: `FolderBadge`), `mule` (light blue), `warn` (yellow). Gold pills for gold amounts (sheets, stash cards). Stash cards carry quality-coloured pills (Runes, Gems, Materials, Uniques, Sets, Runewords, Gold), each only when non-zero. Numbers go through `formatNumber` (separators of the interface language).
+Pills `.badge` (11.5 px, `--panel-2` background, `--border` border, muted text), with variants: `hc` (light red), `dead` (white on dark red), `archived` (light gold; a badge that names an archive folder starts with the folder pictogram of the folder sidebar, 1em high, in the colour of its text, 4 px before the text: `FolderBadge`), `mule` (light blue), `warn` (yellow); these five are global (`style.css`). Variants scoped to their component: `homonym` (`HomonymBadge`, `--duplicate`, section 4), `space` (free-room count of a mule card, `CharactersView`: light green on the dark green of the free spots, with the item shape), `copies` ("N copies" of a group of the Items tab, gold on gold-dim), `trig` (trigger of a history row, `ScansView` and `BackupSettings`: manual gold, scheduled and daily light blue `#9fc7e8`, live and game triggers warning yellow `#ffcc66`), `new` ("new folder" of a backup run, soft green `#9fd49a`) and `git` (git outcome of a backup run: soft green when committed or pushed, `--error` on an error). Gold pills for gold amounts (sheets, stash cards). Stash cards carry quality-coloured pills (Runes, Gems, Materials, Uniques, Sets, Runewords, Gold), each only when non-zero. Numbers go through `formatNumber` (separators of the interface language).
 
 ## 7. Screen layout
 
@@ -258,7 +259,7 @@ All four: a fixed backdrop over the whole window (60 % black), the dialog centre
   7. the error that stopped a move;
   8. Cancel / Move (`primary`, available as soon as one included item can be moved).
 
-### 7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `ScansView`, `HistoryPager`)
+### 7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `BackupRestore`, `ScansView`, `HistoryPager`)
 
 **Sub-tabs of the Backups tab** *(restore from a backup F2, user decision 2026-12-16)*: at the top of the tab, a sub-tab bar **Settings** / « Paramétrage » (first, opened by default, user request 2026-12-16: the copy settings, the next copy, the history and git described below) then **Restore** / « Restauration »; in the style of the tabs of the character sheet and of the header (`.tabs`: buttons padded 6 × 14, muted and unframed, gap 4; the active one gold, framed `--border-strong`, `--panel-3` background); `role="tablist"` / `tab` / `tabpanel`. The bar is aligned on the page below it (1180 px at most, centred, padding 14 22 0) and stays in place: only the panel under it scrolls. The last sub-tab chosen is remembered.
 
