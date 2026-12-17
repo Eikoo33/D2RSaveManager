@@ -21,3 +21,4 @@ The tabs of a shared stash as in the game, with the Runes, Gems and Materials ta
 | [frontend/src/components/StashDetail.vue](../../../../../../frontend/src/components/StashDetail.vue) | [frontend/src/api.ts](../../../../../../frontend/src/api.ts) | Loads a shared stash | TypeScript |
 | [frontend/src/components/StashDetail.vue](../../../../../../frontend/src/components/StashDetail.vue) | [frontend/src/components/ItemGrid.vue](../../../../../../frontend/src/components/ItemGrid.vue) | Draws the tabs | Vue |
 | [frontend/src/components/StashDetail.vue](../../../../../../frontend/src/components/StashDetail.vue) | [frontend/src/collapsedGroups.ts](../../../../../../frontend/src/collapsedGroups.ts) | Collapses item groups | Vue, localStorage |
+| [frontend/src/components/StashDetail.vue](../../../../../../frontend/src/components/StashDetail.vue) | [frontend/src/favourites.ts](../../../../../../frontend/src/favourites.ts) | Follows the lists | Vue reactivity |
