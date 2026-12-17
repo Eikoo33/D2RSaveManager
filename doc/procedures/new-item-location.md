@@ -65,7 +65,7 @@ Three facts shape every case:
 
 ## What happens today with an unknown location
 
-Found by reading the code (no run). Line numbers are those of `main` at commit `a966144`.
+Found by reading the code (no run).
 
 | Unknown value | Backend | Front end |
 |---|---|---|
@@ -217,22 +217,14 @@ This changes the layout of the file: read [new-save-format.md](new-save-format.m
 When a location key, a `StashInfo` field or a move parameter changes:
 
 1. Edit `doc/technical/openapi.yaml` (`ItemLocation`, `OccupiedCells`, `MoveDestination`, the series item, `StashInfo`), then copy it: `cp doc/technical/openapi.yaml backend/testdata/openapi.yaml` and check `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`.
-2. Regenerate the golden files (only after an intended change of the output):
-   ```bash
-   export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-   cd backend
-   D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast
-   ```
-   Run it twice if a read-only test failed before its writer (`backend/testdata/golden/README.md`). Review `git diff backend/testdata/golden` line by line: a `location` or a `locationLabel` that changed for an item that did not move is a bug (often a numbering shift, see the three facts above). A new key written by a test goes in its alphabetical place.
+2. Regenerate the golden files: [Golden files](game-data-update.md#golden-files). In the diff, a `location` or a `locationLabel` that changed for an item that did not move is a bug (often a numbering shift, see the three facts above). A new key written by a test goes in its alphabetical place.
 3. A new route request (e.g. a preview into the new place) is added as a file holding only its `request` and its name in `API_REQUESTS` of `d2r-replay`; the update mode writes its response.
 4. Commit the contract and the golden files with the change that explains them.
 
 ## Checks
 
-1. Through the runners (`rust-test-runner`, `frontend-test-runner`), never by hand in the main session:
-   - `cd backend && cargo.exe xtask verify --without-mutants` (fmt, clippy, tests, coverage, `cargo deny`);
-   - `cd frontend && npm run test:coverage && npm run build` (`vue-tsc` catches a missing `fr` key).
-2. A server on a **copy** of the saves (see [Running without touching the real saves](../development/development.md#running-without-touching-the-real-saves)): temporary `settings.json`, a port other than 8080, `--d2r.tray=false`, a copy of `frontend/dist/`; stop it with `--quit` and the **same** `--d2r.settings-file` (otherwise it stops the user's own instance).
+1. The tests: [Running the tests](game-data-update.md#running-the-tests) (`vue-tsc` catches a missing `fr` key).
+2. The application on a **copy** of the saves: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves).
 3. Compare with the game, on the copy, for the new place:
    - the item appears at the same place (grid cell, doll slot, tab) and with the same label as in the game;
    - the counts of the stash header (`tabCount`, runes, gems, materials) and of the character;
@@ -254,7 +246,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | [frontend.md](../technical/frontend.md) | the views touched (`CharacterLayout`, `StashDetail`, `OwnerPanel`, `ItemMoveDialog`, `dollSlots`), new i18n keys |
 | [ui-design.md](../technical/ui-design.md) | the place of the new slot on the doll, the new tab chip or grid |
 | [user-guide.md](../functional/user-guide.md) | the new place in the character or stash sheet and in the Transfer tab; screenshots retaken (`doc/functional/images/user-guide/`), PDF regenerated (`npm run user-guide:pdf`) |
-| [testing.md](../development/testing.md) | "Current state" once the runner is green |
+| [testing.md](../development/testing.md) | "Current state" once the checks are green |
 | `README.md` | only if a limitation or the supported game version changes |
 | `CLAUDE.md` | "Item positions" (slot numbers 1 to 12, grid sizes 10×4 / 10×10 / 3×4) |
 | this file | any new place where locations are hard-coded |
@@ -286,6 +278,6 @@ When a location key, a `StashInfo` field or a move parameter changes:
 - [ ] `d2r-infra`: buffer list value, if a new list
 - [ ] Contract (`ItemLocation`, `OccupiedCells`, `MoveDestination` ×2, `StashInfo`), both copies identical (`cmp`), golden files regenerated and reviewed
 - [ ] Front end: `api.ts`, `ownerLabel.ts`, `dollSlots.ts`, `CharacterLayout.vue`, `CharacterDetail.vue` `ORDER`, `StashDetail.vue` tabs, `OwnerPanel.vue`, `ItemMoveDialog.vue` (`places`, `GRID_SIZES`), `freeSpace.ts`, `selection.ts`, i18n en + fr, tests first
-- [ ] Runners green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
+- [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game (place, label, counts, a move in and out)
 - [ ] Documents updated (table above), user guide screenshots and PDF if the screen changed

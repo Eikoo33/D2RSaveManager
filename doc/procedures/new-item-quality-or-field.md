@@ -260,31 +260,14 @@ For **B2 and beyond**, keep the value:
 ## Contract and golden files
 
 - `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical: edit one, copy it over the other, `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`. Every object is closed (`additionalProperties: false`): a new `DescribedItem` field must go into `required` and `properties`, otherwise `backend/crates/d2r-http/tests/contract_golden.rs` refuses the golden exchanges. Bump nothing (the version changes only at a release).
-- Regenerate after an **intended** change of the output (procedure B3, or A when a reference save holds the new quality):
-
-  ```bash
-  export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-  cd backend
-  D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast
-  ```
-
-  Run it a second time if a test that only reads golden files ran before its writer; the second run must be green. Review `git diff testdata/golden` line by line (a new `DescribedItem` field touches every item of `describe/` and `api/`: check a few items against the game, and that no other key moved), and commit it with the change and the contract. Details: [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md).
+- Regenerate after an **intended** change of the output (procedure B3, or A when a reference save holds the new quality): [Golden files](game-data-update.md#golden-files). Review the diff line by line (a new `DescribedItem` field touches every item of `describe/` and `api/`: check a few items against the game, and that no other key moved), and commit it with the change and the contract. Details: [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md).
 - A key added to a golden JSON goes in its alphabetical place (`cargo test --workspace` enables serde_json's `preserve_order`, cargo-mutants does not).
 
 ## Checks
 
-1. Rust, through the test runner as for any increment: `cd backend && cargo.exe xtask verify --without-mutants` (fmt, clippy, tests, 100 % coverage, `cargo deny`), and the mutation gate of the changed files (`cargo.exe xtask verify` runs it in full).
-2. Front end: `cd frontend && npm run test:coverage && npm run build` (Node is not on the default WSL PATH: `export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"`).
-3. On a **copy** of the saves holding the new items, never the real saves, with a temporary settings file, another port and no tray icon, serving a copy of `frontend/dist/`:
-
-   ```bash
-   cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
-     --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
-     --d2r.web-dir='C:/path/to/copy-of-dist/'
-   ```
-
-   Stop it with `--quit` and **the same** `--d2r.settings-file` (otherwise `--quit` stops the user's own instance). From WSL, reach it with `/mnt/c/Windows/System32/curl.exe http://127.0.0.1:18192/api/…`.
-4. Compare with the game: the Scans tab has no error for the file; each new item has the game's name, colour, quality label (en and fr), required level, defense, durability, sockets and properties; the item **after** it in the same grid is right too (proof that the width is right); the Items tab facet shows the new quality in its place, and the sort by quality puts it there; the export puts it in the expected sheet; a move of the item on the copy, then a read of the file in the game, keeps it intact.
+1. The tests: [Running the tests](game-data-update.md#running-the-tests), then the mutations of the changed files (`cargo.exe xtask verify` runs them all).
+2. The application on a **copy** of the saves holding the new items: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves).
+3. Compare with the game: the Scans tab has no error for the file; each new item has the game's name, colour, quality label (en and fr), required level, defense, durability, sockets and properties; the item **after** it in the same grid is right too (proof that the width is right); the Items tab facet shows the new quality in its place, and the sort by quality puts it there; the export puts it in the expected sheet; a move of the item on the copy, then a read of the file in the game, keeps it intact.
 
 ## Documents to update
 
@@ -299,7 +282,7 @@ For **B2 and beyond**, keep the value:
 | `doc/technical/architecture.md` | a new module or table of `d2r-core` (for a quality with its own table), the item reading if its structure changes |
 | `doc/technical/ui-design.md` | the colour of the new quality in the "Item qualities" list; a new badge |
 | `doc/technical/frontend.md` | a new filter, badge or tooltip line, new i18n keys |
-| `doc/development/testing.md` | "Current state" once the runner validated the tests |
+| `doc/development/testing.md` | "Current state" once the checks are green |
 | `doc/procedures/game-data-update.md` and this file | the field table above and "How an item is stored in a save", if the item layout changed |
 | `doc/functional/user-guide.md` | the new quality or field when it is visible (screenshots retaken if a shown screen changes, PDF regenerated with `npm run user-guide:pdf`) |
 | `README.md` | the supported game version, if the patch changes it |
@@ -330,6 +313,6 @@ For **B2 and beyond**, keep the value:
 - [ ] `d2r-http`: filter parameter if any
 - [ ] `openapi.yaml` ×2 identical (`cmp`); golden files regenerated twice and reviewed
 - [ ] Front: `.q-<key>` and `--q-<key>` in `style.css`; or `api.ts`, fixtures, component, badge, `en.ts` / `fr.ts`
-- [ ] Runners green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
+- [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game (the item after the new one too), the server stopped with `--quit` and its own settings file
 - [ ] Documents updated (table above), user guide and its PDF if visible

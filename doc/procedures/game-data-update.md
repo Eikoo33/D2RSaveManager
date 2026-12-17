@@ -124,7 +124,7 @@ These steps apply to every case of the [table](#impact-of-a-game-change-by-layer
 4. **Compare** the new tables with the embedded ones ([how](#comparing-a-new-table-with-the-embedded-one)), on the columns the application reads ([Where each table is read](#where-each-table-is-read)). Report every difference to the user before replacing anything (rows added, changed, removed or moved, widths changed).
 5. **Branch and test first**: the work goes on a feature branch `feature/<short-name>` created from `main` (CLAUDE.md, "One branch per feature") and follows strict TDD: for data, first the test that asserts the new value (red with the old table), then the new table (green).
 6. **Replace the files**, keeping their format exactly ([conversion](#converting-the-source-data)): same columns, same order of rows, tab-separated, CRLF for `.txt`, compact JSON for the strings.
-7. **Tests and golden files**: the full checks through the runners (`rust-test-runner`, `frontend-test-runner`); regenerate the golden files when the output changes on purpose and review the diff line by line ([Golden files](#golden-files)).
+7. **Tests and golden files**: run the [full checks](#running-the-tests); regenerate the golden files when the output changes on purpose and review the diff line by line ([Golden files](#golden-files)).
 8. **Run on the copy** and compare with the game ([Checks](#checks)).
 9. **Documents**: [Documents to update](#documents-to-update), then the merge into `main` and, on request, a release.
 
@@ -149,27 +149,70 @@ These steps apply to every case of the [table](#impact-of-a-game-change-by-layer
 
 ### Comparing a new table with the embedded one
 
-Compare row by row on the key of the table (`*ID`, `code`, `index`, or the row position for the affix tables) and column by column on the columns read. A sketch for a tab-separated table:
+Save this script as `compare_table.py` in a temporary folder outside the repository:
 
 ```python
+"""compare_table.py OLD NEW KEY [COLUMNS]: the rows added, removed and changed between two tables.
+
+KEY: the column that identifies a row ("*ID", "code", "index"), or "#" for the row position.
+COLUMNS: the columns to compare, separated by commas; every column when left out.
+Column names are read regardless of case, as the application does."""
 import sys
-def load(path, key):
+
+def load(path):
     lines = open(path, encoding='utf-8-sig').read().replace('\r', '').split('\n')
-    header = lines[0].split('\t')
-    rows = [dict(zip(header, line.split('\t'))) for line in lines[1:] if line.strip()]
-    return {row.get(key) or str(i): row for i, row in enumerate(rows)}
-old, new = load(sys.argv[1], sys.argv[3]), load(sys.argv[2], sys.argv[3])
-columns = sys.argv[4].split(',')            # e.g. "index,code,lvl req,carry1"
-for k in sorted(set(old) | set(new)):
-    if k not in new: print('removed', k)
-    elif k not in old: print('added', k, [new[k].get(c) for c in columns])
-    else:
-        for c in columns:
-            if old[k].get(c, '').strip() != new[k].get(c, '').strip():
-                print('changed', k, c, old[k].get(c), '->', new[k].get(c))
+    header = [name.strip().lower() for name in lines[0].split('\t')]
+    return header, [(position, [cell.strip() for cell in line.split('\t')])
+                    for position, line in enumerate(lines[1:], 1) if line.strip()]
+
+def filled(names, cells):
+    return ', '.join(f'{name}={cell}' for name, cell in zip(names, cells) if cell)
+
+def column(header, name, path):
+    if name.strip().lower() not in header:
+        sys.exit(f'{path} has no column "{name}"; it has: {", ".join(header)}')
+    return header.index(name.strip().lower())
+
+def keyed(path, key, names):
+    """The cells of each row by its key; a key met again, or missing, is numbered."""
+    header, rows = load(path)
+    at = [column(header, name, path) for name in names]
+    key_at = None if key == '#' else column(header, key, path)
+    seen, result = {}, {}
+    for position, row in rows:
+        cell = lambda i: row[i] if i < len(row) else ''
+        name = f'row {position}' if key_at is None else cell(key_at) or f'(no {key}) {cell(0)}'
+        seen[name] = seen.get(name, 0) + 1
+        result[name if seen[name] == 1 else f'{name} #{seen[name]}'] = [cell(i) for i in at]
+    assert len(result) == len(rows), 'a row was lost'
+    return result
+
+old_path, new_path, key = sys.argv[1:4]
+old_header, new_header = load(old_path)[0], load(new_path)[0]
+for name in [n for n in old_header if n not in new_header]: print('column removed', name)
+for name in [n for n in new_header if n not in old_header]: print('column added', name)
+names = sys.argv[4].split(',') if len(sys.argv) > 4 else [n for n in old_header if n and n in new_header]
+old, new = keyed(old_path, key, names), keyed(new_path, key, names)
+for k in old:
+    if k not in new: print('removed', k, '|', filled(names, old[k]))
+for k in new:
+    if k not in old: print('added', k, '|', filled(names, new[k]))
+for k in old:
+    for name, before, after in zip(names, old[k], new.get(k, old[k])):
+        if before != after: print('changed', k, name, before or '(empty)', '->', after or '(empty)')
+print(f'{len(old)} rows before, {len(new)} rows after')
 ```
 
-For a table keyed by row position, also check that every old row is still at the same position (`diff <(cut -f1 old.txt) <(cut -f1 new.txt)`): a row inserted in the middle shifts every saved id after it. The comparison of 2026-12-12 found d2data identical for `hireling`, and different on `uniqueitems` / `setitems` / `sets` only for the rows of ladder seasons 15 and 16, none touching strength or dexterity (see `business-rules.md`, "Active items").
+```bash
+E=backend/crates/d2r-core/donnees/excel
+python3 compare_table.py $E/uniqueitems.txt new/uniqueitems.txt '*ID'                # every column
+python3 compare_table.py $E/uniqueitems.txt new/uniqueitems.txt '*ID' 'index,code,lvl req'
+python3 compare_table.py $E/magicprefix.txt new/magicprefix.txt '#'                  # by row position
+```
+
+The last line it prints gives the number of rows of both files. A row without a key (the `Expansion` separators of `uniqueitems.txt` and `setitems.txt`) is compared too, under `(no *ID)` and its first cell. A column the file does not have stops the script with the list of those it has.
+
+For a table keyed by row position, every old row must still be at the same position: a row inserted in the middle shows as a `changed` line for every row after it, and shifts every saved id. The comparison of 2026-12-12 found d2data identical for `hireling`, and different on `uniqueitems` / `setitems` / `sets` only for the rows of ladder seasons 15 and 16, none touching strength or dexterity (see `business-rules.md`, "Active items").
 
 ## Case 1: content in existing categories
 
@@ -190,7 +233,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    - a new set item or unique on a **new base** needs that base in the codec tables first (Case 2);
    - a new property code used by `sets.txt` or `gems.txt` needs its row in `properties.txt` (converted from d2data);
    - a changed or new **property text** (`descstrpos` key) goes into `item-modifiers.json`.
-3. Run the `d2r-core` tests (runner): the test of step 1 turns green; tests that pin old game values (`reads_the_item_bases_of_the_game_tables`, requirements, set bonuses) may fail when the patch changed those values: check each failure against the patch notes, and change the expected value only when the patch explains it.
+3. Run the `d2r-core` tests (`cargo.exe test -p d2r-core`): the test of step 1 turns green; tests that pin old game values (`reads_the_item_bases_of_the_game_tables`, requirements, set bonuses) may fail when the patch changed those values: check each failure against the patch notes, and change the expected value only when the patch explains it.
 4. **Golden files** ([below](#golden-files)): `describe/en|fr/*.json` change if a reference save holds an item whose row or text changed; `api/en|fr/set-*.json` if a set of the index gained a member or bonuses; `describe/stats/*.json` if a stat text changed.
 
 ### Front end
@@ -309,17 +352,38 @@ A data case (1 or 2) changes no DTO: `doc/technical/openapi.yaml` and `backend/t
 
 ## Checks
 
-1. **Through the runners only** (CLAUDE.md: never run the tests yourself): `cd backend && cargo.exe xtask verify --without-mutants` (fmt, clippy, tests, coverage, `cargo deny`), and for a front-end change `cd frontend && npm run test:coverage && npm run build`.
-2. **On a copy of the saves** (the saves that failed and a save of the new version), with a temporary settings file, a port other than 8080, no tray icon and a copy of the built front end:
+These steps are common to every procedure of this folder; the others link to them.
 
-   ```bash
-   cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
-     --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
-     --d2r.web-dir='C:/path/to/copy-of-dist/'
-   ```
+### Running the tests
 
-   Stop it with `--quit` and the **same** `--d2r.settings-file` (without it, `--quit` stops the user's own instance), and stop only the process you started.
-3. **What to compare with the game**: the Scans tab shows no error for the files that failed; the new items show their own name, their image, every property of their in-game card (in English and in French, through the item language), their required level, strength and dexterity; a set shows its new members and bonuses (set view); a new material lands in its sub-group. A check that needs the game and cannot be done now goes into a Backlog task of type `game-check`.
+```bash
+export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
+export PATH="$(ls -d ~/.local/opt/node-v*/bin | tail -1):$PATH"   # Node.js is not on the default WSL PATH
+(cd backend && cargo.exe xtask verify --without-mutants)         # fmt, clippy, tests, coverage, ledgers, cargo deny: ends with GATES OK
+(cd frontend && npm run test:coverage && npm run build)          # for a front-end change; the build checks the types
+cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml     # the two copies of the contract are identical
+```
+
+While working, one crate or one test is enough: `cargo.exe test -p d2r-core <part of the test name>` (from `backend/`), `npx vitest run src/<module>.test.ts` (from `frontend/`).
+
+### Running on a copy of the saves
+
+Copy the saves that failed and a save of the new version to a temporary folder, never run on the real saves. Use a temporary settings file (its folder becomes the data folder), a port other than 8080, no tray icon and a copy of `frontend/dist/`:
+
+```bash
+cd backend
+cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
+  --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
+  --d2r.web-dir='C:/path/to/copy-of-dist/'
+# stop it, with the SAME settings file: without it, --quit stops the instance you use every day
+cargo.exe run --release -p d2r-server -- --quit --d2r.settings-file='C:\path\to\tmp\settings.json'
+```
+
+Open `http://127.0.0.1:18192` in a Windows browser; from WSL, use `/mnt/c/Windows/System32/curl.exe http://127.0.0.1:18192/api/…`. More: [Running without touching the real saves](../development/development.md#running-without-touching-the-real-saves).
+
+### Comparing with the game
+
+The Scans tab shows no error for the files that failed; the new items show their own name, their image, every property of their in-game card (in English and in French, through the item language), their required level, strength and dexterity; a set shows its new members and bonuses (set view); a new material lands in its sub-group. A check that needs the game and cannot be done now goes into a Backlog task of type `game-check`.
 
 ## Documents to update
 
@@ -330,7 +394,7 @@ A data case (1 or 2) changes no DTO: `doc/technical/openapi.yaml` and `backend/t
 | `doc/functional/business-rules.md` | a table source or commit changed; a rule taken from a table changed or was added (new `descfunc`, new hidden item, new paired stat) | the rule with its source (table and column, or "D2R behaviour") |
 | `doc/functional/functional-specification.md` | a visible behaviour changed (a new kind of hidden item, `RG-OBJ-01`) | the requirement |
 | `doc/technical/architecture.md` | a module or a file added to `d2r-core` / `d2r-save` | the tree and the table |
-| `doc/development/testing.md` | tests added or changed (after the runner's green) | "Current state" |
+| `doc/development/testing.md` | tests added or changed (once the checks are green) | "Current state" |
 | `doc/functional/user-guide.md` (and its PDF) | a supported version or a known limitation changed | "Limitations"; regenerate `frontend/public/user-guide.pdf` |
 | This file | a source, a commit, a table, a function or a step changed | the section concerned |
 | `CLAUDE.md` | a convention or a pitfall changed (supported versions) | the landmark |
@@ -363,6 +427,6 @@ A data case (1 or 2) changes no DTO: `doc/technical/openapi.yaml` and `backend/t
 - [ ] Code for the exceptions: `paired_stats`, a new `descfunc` arm, `REAL_QUEST_ITEMS`, a per-level stat not named `perlevel`, the material lists
 - [ ] Images added (`assets/bases/`, `assets/uniques/`, `assets/charms/`, `assets/jewelry/`, `assets/items/`) with their `index.json` and README
 - [ ] Golden files regenerated (stats cases added by hand when needed), diff reviewed; the two `openapi.yaml` identical
-- [ ] Runners green (`xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`)
+- [ ] Checks green (`xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`)
 - [ ] Run on a copy, compared with the game; `--quit` with the same settings file
 - [ ] Documents updated (README sources, `LICENSE-*.txt`, `business-rules.md`, this file…); the remaining game checks in a `game-check` Backlog task

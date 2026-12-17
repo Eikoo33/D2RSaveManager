@@ -13,7 +13,7 @@ Le Rust se compile sous Windows natif, dans le clone Windows `C:\dev\D2RSaveMana
 
 ```bash
 export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-cd /mnt/c/dev/D2RSaveManager/rust
+cd /mnt/c/dev/D2RSaveManager/backend
 ```
 
 Si `cargo deny` (dans `cargo xtask verify`) ne trouve pas `git` (« failed to spawn git »), WSL n'a pas encore transmis le PATH de Git for Windows : lance la commande avec un PATH fait des seuls dossiers Windows :

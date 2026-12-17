@@ -61,7 +61,7 @@ Read from the code (2026-12-17):
 
 ## Step-by-step procedure
 
-Order: backend core (enum, texts, game column), then the contract and golden files, then the front end, then the installer and the documents. Each step: test first (red, through the runner), then the code (green), then refactor.
+Order: backend core (enum, texts, game column), then the contract and golden files, then the front end, then the installer and the documents. Each step: test first (red), then the code (green), then refactor ([Running the tests](game-data-update.md#running-the-tests)).
 
 ### B1. The `Language` enum (`backend/crates/d2r-core/src/language.rs`)
 
@@ -163,7 +163,7 @@ The golden tests loop over `Language::ALL` (`golden_describe`, `golden_describe_
 Then:
 
 1. Create `backend/testdata/golden/describe/de/` (empty) and `backend/testdata/golden/api/de/` holding, for each of the 172 names of `API_REQUESTS` (`d2r-replay`), a file with only its `request` (copy the `request` part of the `en/` file): the update mode writes the `response` (see `backend/testdata/golden/README.md`).
-2. Regenerate: `cd backend && D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast`, a second time if a read-only test failed before its writer (through the runner).
+2. Regenerate: [Golden files](game-data-update.md#golden-files).
 3. Review: `git diff --stat backend/testdata/golden` must show **only new files** under `de/` (and `describe/stats/de.json`); any change under `en/` or `fr/` is a bug (most likely a `Language` variant inserted before `Fr`, or a table rebuilt from another game version). Read the new files: names, properties, set bonuses, quest titles, error messages; look for English left over (missing `deDE` values fall back to English) and for raw markup (`[xx]`, `%d`).
 4. Update `backend/testdata/golden/README.md` (the folders and the "started once in `en` and once in `fr`" sentence).
 
@@ -204,18 +204,10 @@ Nothing is language-specific in the search: the backend normalises (`d2r_core::s
 
 ## Checks
 
-1. Rust, through `rust-test-runner`: `cd backend && cargo.exe xtask verify --without-mutants` (fmt, clippy with `unreachable_pub`, tests, 100% line and branch coverage, `cargo deny`).
-2. Front end, through `frontend-test-runner`: `cd frontend && npm run test:coverage` and `npm run build` (`vue-tsc` is the check that the dictionary is complete).
-3. `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`.
-4. A run on a **copy** of the saves, never the real ones: temporary `settings.json` (its folder is the data folder), a port other than 8080, no tray icon, a copy of `frontend/dist/`:
-   ```bash
-   cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
-     --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
-     --d2r.web-dir='C:/path/to/copy-of-dist/' --d2r.language=de --d2r.item-language=de
-   ```
-   Stop it with `--quit` and **the same `--d2r.settings-file`** (the instance is found by its data folder). From WSL, use `/mnt/c/Windows/System32/curl.exe` to reach it.
-5. In the browser: both lists offer the new language; switching the item language rescans (`RG-LANG-01`); class names, mercenary, quests and waypoints in the interface language; item names, properties, set bonuses and the Skills tab in the item language; each search example finds items; status icons on charms, rings and resistances; dates, numbers and sizes formatted by the locale; the export (sheet names, headers, file name); an error message (for example `GET /api/character?name=Nobody`, 404 `NOT_FOUND`) in the interface language.
-6. Compare a few items with the game set to that language (names, property wording, gender agreement of magic and rare names).
+1. The tests: [Running the tests](game-data-update.md#running-the-tests) (`vue-tsc`, run by the build, is the check that the dictionary is complete).
+2. The application on a **copy** of the saves: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves), with two more arguments, `--d2r.language=de --d2r.item-language=de`.
+3. In the browser: both lists offer the new language; switching the item language rescans (`RG-LANG-01`); class names, mercenary, quests and waypoints in the interface language; item names, properties, set bonuses and the Skills tab in the item language; each search example finds items; status icons on charms, rings and resistances; dates, numbers and sizes formatted by the locale; the export (sheet names, headers, file name); an error message (for example `GET /api/character?name=Nobody`, 404 `NOT_FOUND`) in the interface language.
+4. Compare a few items with the game set to that language (names, property wording, gender agreement of magic and rare names).
 
 ## Documents to update
 
@@ -260,6 +252,6 @@ Nothing is language-specific in the search: the backend normalises (`d2r_core::s
 - [ ] C2 golden error macro extended, files generated, `git diff` only adds the new folder, files read.
 - [ ] F1 `locales/<code>.ts`, `LANGUAGES`, tests of `i18n.test.ts` and `SettingsDialog.test.ts`.
 - [ ] I1 installer `FillLangs`, header comment (and wizard language if decided).
-- [ ] Runners green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`.
+- [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`.
 - [ ] Run on a copy in the new language, compared with the game; stopped with `--quit` and the same settings file.
 - [ ] Documents updated (table above), user guide PDF regenerated.

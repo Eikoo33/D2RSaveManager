@@ -98,7 +98,7 @@ Found by reading the code (not by a run).
 
 ## Step by step
 
-The project is in strict TDD: each step starts with a failing test, then the minimal code, then a refactor; tests run through the runners (`rust-test-runner`, `frontend-test-runner`), never by hand in the main session. Work on a `feature/<short-name>` branch. Coverage stays at 100% lines and branches.
+The project is in strict TDD: each step starts with a failing test, then the minimal code, then a refactor ([Running the tests](game-data-update.md#running-the-tests)). Work on a `feature/<short-name>` branch. Coverage stays at 100% lines and branches.
 
 ### 1. Get the data and a save
 
@@ -195,29 +195,13 @@ The class name shown in the list and in the sheet comes from the backend (`class
 ## Contract and golden files
 
 - No contract change for a new class or new skills. If you add a field (a fourth tree count, a new mercenary field), change `doc/technical/openapi.yaml` **and** `backend/testdata/openapi.yaml` the same way, then `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`.
-- Regenerate the golden files after an intended change of the output (new tables, new cases of `describe/stats`, a new reference save):
-
-  ```bash
-  export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-  cd backend
-  D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast
-  ```
-
-  Run it twice if a read-only test failed before its writer, then review `git diff backend/testdata/golden` line by line: only the new class texts, the new skills and the new save may appear. A new reference save needs its name in the request index (`API_REQUESTS` of `d2r-replay`, a request file holding only its `request`) for `/api/character`, and its `parse/` and `describe/` files are written by the update mode. Details: [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md).
+- Regenerate the golden files after an intended change of the output (new tables, new cases of `describe/stats`, a new reference save): [Golden files](game-data-update.md#golden-files). In the diff, only the new class texts, the new skills and the new save may appear. A new reference save needs its name in the request index (`API_REQUESTS` of `d2r-replay`, a request file holding only its `request`) for `/api/character`, and its `parse/` and `describe/` files are written by the update mode. Details: [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md).
 - Updating `skills.txt`, `charstats.txt` or the strings may change existing golden files (a renamed skill, a reworded modifier): each such difference is reported to the user before the commit.
 
 ## Checks
 
-1. Through the runners: `cd backend && cargo.exe xtask verify --without-mutants`, then `cd frontend && npm run test:coverage && npm run build`.
-2. A server on a **copy** of the saves, never the real ones (see [Running without touching the real saves](../development/development.md#running-without-touching-the-real-saves)):
-
-   ```bash
-   cd backend && cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
-     --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
-     --d2r.web-dir='C:/path/to/copy-of-dist/'
-   ```
-
-   Stop it with `--quit` and the **same** `--d2r.settings-file` (otherwise `--quit` stops the user's own instance).
+1. The tests: [Running the tests](game-data-update.md#running-the-tests).
+2. The application on a **copy** of the saves: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves).
 3. Compare with the game, for the character of the new class: class name and portrait, level, the three trees (names, every skill at its row and column, the prerequisite arrows), the points invested and the levels with items for weapon sets I and II, the life / mana / stamina with items (rates), the card of an item with "+N to <Class> Skill Levels", "+N to <Tree> Skills (<Class> Only)" and "+N to <Skill> (<Class> Only)", a class-only item on another class (warning in the move preview, red line on the card), and in the item search the owner class name. For a character of another class, check that nothing changed.
 
 ## Documents to update
@@ -256,6 +240,6 @@ The class name shown in the list and in the sheet comes from the backend (`class
 - [ ] Mercenary kind, slots and texts if a new mercenary type
 - [ ] Front: `CLASS_COLOR`, `CLASS_FILES`, `SkillsSummary` `CLASSES`, `skills.class.<name>` (en, fr), portrait, skill icons and both READMEs
 - [ ] Golden files regenerated and reviewed; `openapi.yaml` copies identical if touched
-- [ ] Runners green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
+- [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game
 - [ ] Documents updated: `business-rules.md`, `functional-specification.md`, `architecture.md`, `frontend.md`, `ui-design.md`, user guide if the screens changed

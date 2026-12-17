@@ -13,7 +13,7 @@ Le Rust se compile sous **Windows natif** (cible `x86_64-pc-windows-msvc`), depu
 
 ```bash
 export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-cd /mnt/c/dev/D2RSaveManager/rust
+cd /mnt/c/dev/D2RSaveManager/backend
 cargo.exe test -p <crate> <filtre>        # itération
 cargo.exe test --workspace                # tous les tests
 cargo.exe xtask verify                    # toutes les barrières (lent : couverture et mutations)

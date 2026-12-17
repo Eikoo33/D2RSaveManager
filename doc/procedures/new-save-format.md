@@ -84,7 +84,7 @@ For a version **below** 97: `.d2s` refused with "Unsupported save version: N" (`
 
 ## Procedure
 
-Before starting: a format version is a feature (code, TDD). Ask the user, create a Backlog task (`backlog` CLI, type `feature`, labels `backend`, `game-data`, milestone of the target release, acceptance criteria such as "a v106 reference save reads with the values the game shows"), and work on a branch `feature/save-format-<version>` created from `main` (see `CLAUDE.md`, "One branch per feature"). Every test run goes through the runners (`rust-test-runner`, `frontend-test-runner`).
+Before starting: a format version is a feature (code, TDD). Ask the user, create a Backlog task (`backlog` CLI, type `feature`, labels `backend`, `game-data`, milestone of the target release, acceptance criteria such as "a v106 reference save reads with the values the game shows"), and work on a branch `feature/save-format-<version>` created from `main` (see `CLAUDE.md`, "One branch per feature"). The commands are in [Running the tests](game-data-update.md#running-the-tests).
 
 ### 1. Get saves of the new version (with the user's approval)
 
@@ -174,15 +174,7 @@ Only if step 4 or 5 adds a `ReadError` variant or a `Section`:
 
 1. `backend/crates/d2r-save/tests/reference_saves.rs`: a test after the model of `reads_a_recent_character` for each new save, with the values noted in the game (step 1.2); add the new files to the lists of `keeps_the_type_of_the_mercenary_of_the_reference_characters`, `reads_the_quests_and_waypoints_of_the_reference_characters`, `every_item_of_the_reference_characters_occupies_whole_bytes`, `the_complete_items_of_the_reference_saves_have_an_identifier_and_the_compact_ones_none`, `the_item_lists_of_the_reference_characters_are_located`, `every_reference_item_moves_by_its_position_bits_alone` and the others that loop over the saves.
 2. `backend/crates/d2r-save/tests/golden_parse.rs`: one `#[test]` per new save (`check_character("<file>")`, or the stash function); `backend/crates/d2r-core/tests/golden_describe.rs`: one `check(<file>, Language::En)` and one `Fr` per new save. The other tests that name the reference saves (`grep -rln '"Eikar.d2s"' backend/crates`) may need the new saves only when they test a version-dependent behaviour.
-3. Regenerate the golden files on the feature branch (through the runner):
-
-   ```bash
-   export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-   cd backend
-   D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast
-   ```
-
-   Run it twice if a read-only test failed before its writer. Then review `git diff backend/testdata/golden` line by line: the new `parse/<file>.json` and `describe/en|fr/<file>.json` must hold the values of the game; in `api/en|fr/`, expect changes in the character lists, the folders, the counts, the searches and the scans (a new character is listed), and **no** change in the values of the existing characters. Any other difference is a bug. Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`); its "Content" and "Server conditions" sections count the reference saves ("9 `.d2s` and 1 `.d2i`", "the 10 reference saves"): update these counts.
+3. Regenerate the golden files on the feature branch: [Golden files](game-data-update.md#golden-files). Review the diff line by line: the new `parse/<file>.json` and `describe/en|fr/<file>.json` must hold the values of the game; in `api/en|fr/`, expect changes in the character lists, the folders, the counts, the searches and the scans (a new character is listed), and **no** change in the values of the existing characters. Any other difference is a bug. Golden JSON written by a test keeps its keys sorted (see `backend/testdata/golden/README.md`); its "Content" and "Server conditions" sections count the reference saves ("9 `.d2s` and 1 `.d2i`", "the 10 reference saves"): update these counts.
 4. The contract does not change for a format version alone: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` stay identical (`cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`). If a field was exposed (another procedure), both copies change in the same increment as the golden files.
 
 ### 10. Front end
@@ -191,16 +183,8 @@ Nothing for the format itself. Only if the new version comes with a new `gameVer
 
 ### 11. Checks
 
-1. Through the runners: `cd backend && cargo.exe xtask verify --without-mutants` (fmt, clippy, tests, 100% line and branch coverage, ledgers, cargo deny), and the mutations of the diff (`cargo.exe mutants --in-diff`, see `CLAUDE.md`, "Rust from WSL": patch relative to `backend/`, output to a Windows temporary folder, count checked with `--list`); every `version >= N` boundary must have its mutants caught. Then `cd frontend && npm run test:coverage && npm run build` only if the front end changed.
-2. A server on a **copy** of the saves (never 8080, never the real saves), with the new-version saves in the copy:
-
-   ```bash
-   cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
-     --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
-     --d2r.web-dir='C:/path/to/copy-of-dist/'
-   ```
-
-   Stop it with `--quit` and **the same** `--d2r.settings-file` (otherwise `--quit` stops the user's own instance). Check: the Scans tab lists no error for the new saves; each character shows the name, class, level, gold, statistics, mercenary, quests and waypoints the game shows; a few items per save have the properties and positions of the game; the shared stash shows every tab.
+1. The tests: [Running the tests](game-data-update.md#running-the-tests), and the mutations of the diff (`cargo.exe mutants --in-diff`, see `CLAUDE.md`, "Rust from WSL": patch relative to `backend/`, output to a Windows temporary folder, count checked with `--list`); every `version >= N` boundary must have its mutants caught.
+2. The application on a **copy** of the saves, with the new-version saves in it: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves). Check: the Scans tab lists no error for the new saves; each character shows the name, class, level, gold, statistics, mercenary, quests and waypoints the game shows; a few items per save have the properties and positions of the game; the shared stash shows every tab.
 3. A move on the copy: move an item inside a new-version save and between two new-version saves; then, with the user's agreement, open the copy in the game (copy it back into a **test** profile chosen by the user, never over the real saves) to check that the game accepts the files (size, checksum, item position).
 
 ### 12. Documents to update
@@ -251,6 +235,6 @@ Today a newer version is read with the latest rules, which is right when Blizzar
 - [ ] New errors / sections translated (`en.json`, `fr.json`, `error_messages.rs`)
 - [ ] Reference saves added to `reference_saves.rs`, `golden_parse.rs`, `golden_describe.rs`, `graft.rs`, `stash_graft.rs`
 - [ ] Golden files regenerated, diff reviewed; `openapi.yaml` copies identical
-- [ ] Runners green (`xtask verify --without-mutants`, mutations of the diff; front end if touched)
+- [ ] Checks green (`xtask verify --without-mutants`, mutations of the diff; front end if touched)
 - [ ] Copy of the saves checked against the game, a move opened in the game
 - [ ] Documents updated (README, user guide + PDF, `EF-SCAN-02`, `business-rules.md`, `architecture.md`, `testing.md`, golden README, `CLAUDE.md`, `game-data-update.md`, this file)

@@ -56,7 +56,7 @@ Most patches are case A: refresh the tables, check that every hard-coded list st
 
 | File | What it does with the category or the code | Changes when |
 |---|---|---|
-| [`frontend/src/api.ts`](../../frontend/src/api.ts) | `category: string` : not a union, no type change needed | never |
+| [`frontend/src/api.ts`](../../frontend/src/api.ts) | `category: string`: not a union, no type change needed | never |
 | [`frontend/src/itemTypeIcons.ts`](../../frontend/src/itemTypeIcons.ts) | `CATEGORY_PATHS` (one SVG pictogram per category), `CODE_PATHS` (per code, the three charm sizes) | C: a pictogram for the new category; A: optional per-code pictogram |
 | [`frontend/src/itemIcons.ts`](../../frontend/src/itemIcons.ts) + `assets/` | real images by code: `assets/items/` (runes, gems, materials), `assets/bases/index.json` (bases), `VARIANTS` (codes whose image depends on `graphic`: `cm1`, `cm2`, `cm3`, `cs2`, `rin`, `amu`, `jew`), `assets/uniques/` | A, C: a new image; a new type with several pictures (`VarInvGfx` of `itemtypes.txt`): `VARIANTS` |
 | [`frontend/src/components/ItemTypeIcon.vue`](../../frontend/src/components/ItemTypeIcon.vue) | falls back to `misc` without a category | never |
@@ -91,7 +91,7 @@ Found by reading the code (2026-12-17).
 
 ## Procedure
 
-Strict TDD (see [testing.md](../development/testing.md)): for each step that changes code, the test first (red), then the code (green), then refactor; tests go through the runners; 100% line and branch coverage. Work on a feature branch `feature/<short-name>` created from `main`.
+Strict TDD (see [testing.md](../development/testing.md)): for each step that changes code, the test first (red), then the code (green), then refactor ([Running the tests](game-data-update.md#running-the-tests)); 100% line and branch coverage. Work on a feature branch `feature/<short-name>` created from `main`.
 
 ### 1. Refresh the type and base tables (all cases)
 
@@ -162,17 +162,7 @@ If the game reads the new root with its own bits (defense, durability, an extra 
 Only when a response changes (case C, or a reference item changes category, size, slots…):
 
 1. Both copies of the contract, identical: `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml`, schema `Category`: add the code to `enum` (keep the order of `PRIORITY`). Check with `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`.
-2. Regenerate the golden files (see [`backend/testdata/golden/README.md`](../../backend/testdata/golden/README.md)):
-
-   ```bash
-   export PATH="/mnt/c/Users/Alexandre/.cargo/bin:$PATH"
-   cd backend
-   D2R_GOLDEN_UPDATE=1 WSLENV="D2R_GOLDEN_UPDATE/w:$WSLENV" cargo.exe test --workspace --no-fail-fast
-   # a second time if a read-only test ran before its writer
-   git diff testdata/golden
-   ```
-
-   Review the diff line by line: only the items of the new type may change (`category`, `categoryLabel`, `equipSlots`, the `categories` facets of `api/*/items-*.json`). An unexpected difference is a bug.
+2. Regenerate the golden files: [Golden files](game-data-update.md#golden-files). In the diff, only the items of the new type may change (`category`, `categoryLabel`, `equipSlots`, the `categories` facets of `api/*/items-*.json`). An unexpected difference is a bug.
 3. A new reference save (with the user's approval) adds `parse/`, `describe/en|fr/` files and possibly API exchanges (`API_REQUESTS` of `d2r-replay`).
 
 ### 7. Front end: icon and image
@@ -192,18 +182,8 @@ Only when a response changes (case C, or a reference item changes category, size
 
 ### 9. Checks
 
-1. Through the runners (never run them yourself in the orchestrated workflow): `cd backend && cargo.exe xtask verify --without-mutants`; `cd frontend && npm run test:coverage && npm run build`.
-2. On a **copy** of the saves (never the real ones), with a save of the new version holding the new item, a temporary settings file, a port other than 8080, no tray icon, and a copy of `frontend/dist/`:
-
-   ```bash
-   cargo.exe run --release -p d2r-server -- --d2r.saves-dir='C:\path\to\copy' \
-     --d2r.settings-file='C:\path\to\tmp\settings.json' --d2r.port=18192 --d2r.tray=false \
-     --d2r.web-dir='C:/path/to/copy-of-dist/'
-   # stop it with the same settings file:
-   cargo.exe run --release -p d2r-server -- --quit --d2r.settings-file='C:\path\to\tmp\settings.json'
-   ```
-
-   (see [development.md](../development/development.md#running-without-touching-the-real-saves)).
+1. The tests: [Running the tests](game-data-update.md#running-the-tests).
+2. The application on a **copy** of the saves, with a save of the new version holding the new item: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves).
 3. Compare with the game: the item is read (no line in the Scans tab), its name and size in the grid, its chip in the Type facet (`category` chip, count), its icon, the doll slots where it can be dropped (`equipSlots`), its class restriction, whether it is hidden when "Show miscellaneous items" is off, the sheet it goes to in the export, its properties with a rune in it (weapon / shield / armour column of `gems.txt`).
 
 ## Documents to update
@@ -249,6 +229,6 @@ Only when a response changes (case C, or a reference item changes category, size
 - [ ] Case E: handled as a format change ([new-save-format.md](new-save-format.md))
 - [ ] `openapi.yaml` ×2 identical (`cmp`), golden files regenerated and reviewed
 - [ ] Front: `CATEGORY_PATHS`, images and `index.json`, `VARIANTS`, `SUB_TYPE_CATEGORIES` (and the hard-coded `category="char"`), badges
-- [ ] Runners green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
+- [ ] Checks green: `cargo xtask verify --without-mutants`, `npm run test:coverage`, `npm run build`
 - [ ] Checked on a copy of the saves against the game
 - [ ] Documents updated (table above), user guide and its PDF if a screen changed
