@@ -8,12 +8,14 @@ import {
   type CharacterExperience,
   type CharacterInfo,
   type CharacterStats,
+  type FavouriteItem,
   type ItemRecord,
   type MercenaryInfo,
   type MercenaryStats,
   type Status,
 } from '../api'
 import { breakdown, characterStats, statValues } from '../statValues.fixture'
+import { favourites } from '../favourites'
 import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import { clearPicks, pickCount, togglePick } from '../selection'
@@ -78,6 +80,8 @@ beforeEach(() => {
   moveBuffer.entries = []
   vi.spyOn(api, 'character').mockResolvedValue({ ...EMPTY_SHEET } as never)
   vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
+  favourites.lists = []
+  vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
 })
 
 async function detail() {
@@ -2041,6 +2045,71 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
       w.unmount()
     })
   })
+
+  describe('favoris, depuis la ligne de chaque objet', () => {
+    /** objet d'une liste, porté par ces objets de la fiche */
+    const entry = (id: string, ...copies: string[]) =>
+      ({ id, copies: copies.map((c) => ({ id: c })) }) as unknown as FavouriteItem
+    const LISTS = {
+      lists: [
+        { name: 'Build', entries: [entry('0000aaaa', '/Azula#4')] },
+        { name: 'Runes', entries: [] },
+      ],
+    }
+    const buttons = (w: W, name: string) => row(w, name)!.find('.favourite-buttons')
+
+    beforeEach(() => {
+      vi.mocked(api.favourites).mockResolvedValue(LISTS)
+      store.openFavourites = null
+    })
+
+    it("montre ★ et + au bout de chaque ligne, après le tampon : ★ dorée si l'objet est dans une liste", async () => {
+      const w = await sheet()
+      expect(api.favourites).toHaveBeenCalledOnce()
+      const last = row(w, 'Épée')!.element.lastElementChild!
+      expect(last.classList.contains('favourite-buttons')).toBe(true)
+      expect(last.previousElementSibling!.classList.contains('buffer-toggle')).toBe(true)
+      expect(buttons(w, 'Épée').find('.star').attributes('title')).toBe('In: Build')
+      expect(buttons(w, 'Jah').find('.star').attributes('title')).toBe('In no favourite list')
+    })
+
+    it('les désactive sur un objet compact', async () => {
+      const items = AZULA_ITEMS.map((r) => ({ ...r, compact: r.id === '/Azula#6' }))
+      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET, items } as never)
+      const w = await sheet()
+      expect(buttons(w, 'Jah').find('.add').attributes('disabled')).toBeDefined()
+      expect(buttons(w, 'Épée').find('.add').attributes('disabled')).toBeUndefined()
+    })
+
+    it("★ ouvre Transfert › Favoris sur les listes de l'objet", async () => {
+      const w = await sheet()
+      await buttons(w, 'Épée').find('.star').trigger('click')
+      expect(store.openFavourites).toEqual({ itemId: '/Azula#4' })
+      expect(w.find('.item.sel').exists()).toBe(false)
+    })
+
+    it("+ retire l'objet de la liste décochée, par l'identifiant du jeu de la liste", async () => {
+      const remove = vi.spyOn(api, 'removeFavourite').mockResolvedValue(LISTS)
+      const w = await sheet()
+      await buttons(w, 'Épée').find('.add').trigger('click')
+      await buttons(w, 'Épée').findAll('.menu input[type="checkbox"]')[0].setValue(false)
+      await flushPromises()
+      expect(remove).toHaveBeenCalledWith('Build', '0000aaaa')
+    })
+
+    it("+ crée une liste et y ajoute l'objet", async () => {
+      const create = vi.spyOn(api, 'createFavouriteList').mockResolvedValue(LISTS)
+      const add = vi.spyOn(api, 'addFavourite').mockResolvedValue(LISTS)
+      const w = await sheet()
+      await buttons(w, 'Jah').find('.add').trigger('click')
+      await buttons(w, 'Jah').find('.menu .new').trigger('click')
+      await buttons(w, 'Jah').find('.create-form input').setValue('Neuve')
+      await buttons(w, 'Jah').find('.create-form').trigger('submit')
+      await flushPromises()
+      expect(create).toHaveBeenCalledWith('Neuve')
+      expect(add).toHaveBeenCalledWith('Neuve', '/Azula#6')
+    })
+  })
 })
 
 describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", () => {
@@ -2076,13 +2145,15 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
   })
 
-  it("n'offre ni restauration, ni déplacement, ni choix pour le déplacement, ni tampon", async () => {
+  it("n'offre ni restauration, ni déplacement, ni choix pour le déplacement, ni tampon, ni favoris", async () => {
     const w = await backupSheet()
     expect(w.find('.actions button').exists()).toBe(false)
     expect(w.findComponent({ name: 'MoveMenu' }).exists()).toBe(false)
     expect(w.find('.list input.pick').exists()).toBe(false)
     expect(w.find('.list .pick').exists()).toBe(false)
     expect(w.find('.list button.buffer-toggle').exists()).toBe(false)
+    expect(w.find('.list .favourite-buttons').exists()).toBe(false)
+    expect(api.favourites).not.toHaveBeenCalled()
     // le filtre reste
     expect(w.find('.actions input.filter').exists()).toBe(true)
   })

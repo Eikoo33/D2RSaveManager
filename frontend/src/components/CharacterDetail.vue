@@ -33,6 +33,8 @@ import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
 import { followBuffer } from '../moveBuffer'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import ItemFavourites from './ItemFavourites.vue'
+import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import CarryConflicts from './CarryConflicts.vue'
 import StatsPanel from './StatsPanel.vue'
@@ -103,8 +105,11 @@ const selected = ref<ItemRecord | null>(null)
 const highlight = ref<Spot[]>([])
 const filter = ref('')
 
-// bouton et marque du tampon sur chaque ligne
-if (!readOnly) followBuffer()
+// bouton et marque du tampon, boutons des favoris (★ et +) sur chaque ligne ; aucun sur une copie de sauvegarde
+if (!readOnly) {
+  followBuffer()
+  followFavourites()
+}
 
 /** fiche du personnage : celle de la copie de sauvegarde, ou celle des sauvegardes */
 const read = (folder: string, name: string) =>
@@ -459,7 +464,10 @@ async function restore() {
                   </span>
                   <ItemBadges class="item-badges" :item="r.item" />
                 </button>
-                <BufferToggle v-if="!readOnly" :item="r" />
+                <template v-if="!readOnly">
+                  <BufferToggle :item="r" />
+                  <ItemFavourites :item="r" />
+                </template>
               </div>
             </div>
           </div>

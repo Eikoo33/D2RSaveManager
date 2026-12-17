@@ -19,6 +19,8 @@ import { isPicked, prunePicks, togglePick } from '../selection'
 import { followBuffer } from '../moveBuffer'
 import BufferMark from './BufferMark.vue'
 import BufferToggle from './BufferToggle.vue'
+import ItemFavourites from './ItemFavourites.vue'
+import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import FolderBadge from './FolderBadge.vue'
 
@@ -49,6 +51,8 @@ const { isCollapsed, toggle: toggleGroup, forceOpen, clearForced } = useCollapse
 
 // bouton et marque du tampon sur chaque ligne
 followBuffer()
+// boutons des favoris (★ et +) sur chaque ligne
+followFavourites()
 
 /** change d'onglet (clic de l'utilisateur) : l'objet sélectionné est désélectionné */
 function selectTab(key: string) {
@@ -373,6 +377,7 @@ const groups = computed(() => {
               <ItemBadges class="item-badges" :item="r.item" />
             </button>
             <BufferToggle :item="r" />
+            <ItemFavourites :item="r" />
           </div>
         </div>
       </div>
