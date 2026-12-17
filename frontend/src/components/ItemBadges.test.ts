@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { DescribedItem, Status } from '../api'
+import type { DescribedItem, ItemStatBadge, Status } from '../api'
 import { CLASS_COLOR, CLASS_IMAGE } from '../classIcons'
 import { store } from '../store'
 import ItemBadges from './ItemBadges.vue'
@@ -8,6 +8,10 @@ import ItemBadges from './ItemBadges.vue'
 function item(over: Partial<DescribedItem> = {}): DescribedItem {
   return { code: 'cm1', ethereal: false, sockets: 0, socketed: [], properties: [], ...over } as DescribedItem
 }
+
+/** un badge envoyé par le backend pour la propriété d'indice `property` */
+const stat = (s: ItemStatBadge['stat'], property: number, value: number, more: Partial<ItemStatBadge> = {}) =>
+  ({ stat: s, property, value, ...more }) as ItemStatBadge
 
 const badges = (it: DescribedItem) => mount(ItemBadges, { props: { item: it } }).findAll('.item-badge')
 
@@ -46,7 +50,7 @@ describe("icônes d'état d'un objet", () => {
   })
 
   it('teinte une résistance de la couleur de son élément, icône et bordure', () => {
-    const [b] = badges(item({ properties: ['Fire Resist +11%'] }))
+    const [b] = badges(item({ properties: ['Feuerwiderstand +11%'], badges: [stat('fireResist', 0, 11)] }))
     expect(b.classes()).toContain('badge-res-fire')
     expect(b.attributes('style')).toBe('color: #ff7a45; border-color: #ff7a4566;')
     expect(b.get('.text').text()).toBe('11%')
@@ -54,7 +58,7 @@ describe("icônes d'état d'un objet", () => {
   })
 
   it('remplit les quarts du disque des toutes résistances, mais pas son cercle', () => {
-    const [b] = badges(item({ properties: ['All Resistances +5'] }))
+    const [b] = badges(item({ properties: ['Alle Widerstände +5'], badges: [stat('allResist', 0, 5)] }))
     expect(b.get('.text').text()).toBe('5%')
     expect(b.findAll('svg path').map((p) => p.attributes('style'))).toEqual([
       'fill: #ff7a45; stroke: none;',
@@ -66,7 +70,13 @@ describe("icônes d'état d'un objet", () => {
   })
 
   it("montre l'icône de la classe d'un grand charme de compétences, bordée de sa couleur, à la place du tracé", () => {
-    const [b] = badges(item({ code: 'cm3', properties: ['+1 to Fire Skills (Sorceress Only)'] }))
+    const [b] = badges(
+      item({
+        code: 'cm3',
+        properties: ['+1 to Fire Skills (Sorceress Only)'],
+        badges: [stat('skillTab', 0, 1, { classId: 1, text: '+1 to Fire Skills' })],
+      }),
+    )
     expect(b.classes()).toContain('badge-skilltab')
     // l'image porte la teinte : le badge garde ses couleurs
     expect(b.attributes('style')).toBeUndefined()
@@ -80,7 +90,13 @@ describe("icônes d'état d'un objet", () => {
   })
 
   it("n'affiche que le texte d'un grand charme de compétences dont la classe est inconnue", () => {
-    const [b] = badges(item({ code: 'cm3', properties: ['+1 to Fire Skills (Inconnue Only)'] }))
+    const [b] = badges(
+      item({
+        code: 'cm3',
+        properties: ['+1 to Fire Skills (Inconnue Only)'],
+        badges: [stat('skillTab', 0, 1, { classId: 9, text: '+1 to Fire Skills' })],
+      }),
+    )
     expect(b.find('img').exists()).toBe(false)
     expect(b.find('svg').exists()).toBe(false)
     expect(b.get('.text').text()).toBe('+1 to Fire Skills (Inconnue Only)')
