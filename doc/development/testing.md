@@ -65,7 +65,7 @@ A justification that starts with **`DEBT`** marked code written before this stra
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 1455, in 82 files | 100% | empty |
+| Front end | 1456, in 82 files | 100% | empty |
 | Rust backend | 2451 passed, 1 ignored (`measure_scan`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
 
 This table gives the last figures validated by the runners, and nothing else: whoever adds or removes tests replaces the figures. What each change tested, and why, is in the git history (`git log -- doc/development/testing.md` also gives the dated journal kept here until 2026-12-17) and in the notes of its Backlog task.

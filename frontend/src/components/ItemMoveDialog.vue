@@ -14,7 +14,7 @@ import {
 import { alertDialog } from '../dialogs'
 import { DOLL_COLS, DOLL_ROWS, MERC_COLS, MERC_ROWS, MERC_SLOTS, SLOTS } from '../dollSlots'
 import { t } from '../i18n'
-import { ownerLabel } from '../ownerLabel'
+import { ownerLabel, recordOwner } from '../ownerLabel'
 import { isOwnSpot } from '../itemDrag'
 import { unservedCells } from '../hiddenItems'
 import { unpick } from '../selection'
@@ -97,9 +97,6 @@ const title = computed(() =>
     ? t('itemMove.titleOne', { name: props.items[0].item.name })
     : t('itemMove.title', { n: props.items.length }),
 )
-
-/** propriétaire d'un objet choisi, nommé comme dans la liste des propriétaires */
-const itemOwner = (r: ItemRecord) => ownerLabel({ name: r.ownerName, folder: r.folder, archived: r.archived })
 
 /** personnages de la liste des propriétaires, les actifs puis les mules, chacun dans l'ordre reçu */
 const activeCharacters = computed(() => characters.value.filter((c) => !isMule(c.name)))
@@ -411,7 +408,7 @@ async function move() {
         >
           <label>
             <input type="checkbox" :checked="!excluded.has(r.id)" @change="toggle(r)" />
-            <ItemTile :item="r.item" :owner="itemOwner(r)" :place="r.locationLabel" />
+            <ItemTile :item="r.item" :owner="recordOwner(r)" :place="r.locationLabel" />
           </label>
           <p v-if="refusals.has(r.id)" class="reason refused error-text">{{ refusals.get(r.id) }}</p>
           <ul v-else-if="previews.get(r.id)?.warnings.length" class="reason warnings">
