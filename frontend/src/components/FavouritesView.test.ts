@@ -399,15 +399,15 @@ describe('FavouritesView, objets de la liste', () => {
     expect(w.get('.entries-column .refused.error-text').text()).toBe('Not in the list.')
   })
 
-  it('met la liste dans le tampon, montre le nouveau tampon et résume le sort des objets', async () => {
+  it('met la liste choisie dans le tampon par le module (sort des objets : favourites.test.ts)', async () => {
     const buffered = { reference: 'ref|grip', name: 'Venom Grip', itemId: '1a2b3c4d' } as BufferedItem
     const toBuffer = vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
       favourites: { lists: [list('Build', [GRIP])] },
       buffer: bufferView({ entries: [buffered] }),
-      added: ['Venom Grip', 'Harlequin Crest'],
-      alreadyInBuffer: ['Arachnid Mesh'],
-      notFound: ['Bul-Kathos Wedding Band'],
-      firstCopyOnly: ['Harlequin Crest'],
+      added: ['Venom Grip'],
+      alreadyInBuffer: [],
+      notFound: [],
+      firstCopyOnly: [],
     })
     const w = await view()
     const put = w.get('.entries-head button.to-buffer')
@@ -421,28 +421,7 @@ describe('FavouritesView, objets de la liste', () => {
     expect(toBuffer).toHaveBeenCalledWith('Build')
     expect(moveBuffer.entries).toEqual([buffered])
     expect(entries(w)).toHaveLength(1)
-    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
-      [
-        'ok',
-        'Put in the buffer: Venom Grip, Harlequin Crest. Already in the buffer: Arachnid Mesh. ' +
-          'Not found: Bul-Kathos Wedding Band. First copy only (duplicated identifier): Harlequin Crest.',
-      ],
-    ])
-  })
-
-  it("annonce sans succès une liste dont aucun objet n'est entré dans le tampon", async () => {
-    vi.spyOn(api, 'favouritesToBuffer').mockResolvedValue({
-      favourites: VIEW,
-      buffer: bufferView(),
-      added: [],
-      alreadyInBuffer: [],
-      notFound: ['Bul-Kathos Wedding Band'],
-      firstCopyOnly: [],
-    })
-    const w = await view()
-    await w.get('button.to-buffer').trigger('click')
-    await flushPromises()
-    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['info', 'Not found: Bul-Kathos Wedding Band.']])
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Put in the buffer: Venom Grip.']])
   })
 
   it('affiche le refus de la mise dans le tampon, et ne la propose pas pour une liste vide', async () => {
