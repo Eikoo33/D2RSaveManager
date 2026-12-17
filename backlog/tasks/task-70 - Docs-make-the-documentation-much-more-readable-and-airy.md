@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-17T23:48:26Z'
+updated_date: '2026-12-17T23:59:37Z'
 labels:
   - docs
 milestone: m-9
@@ -51,4 +51,8 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 
 | 2026-12-18 | Explanatory diagrams are welcome wherever they help (Mermaid, rendered by GitHub) | user |
 | 2026-12-18 | A trial on the first part of business-rules.md (branch feature/readable-docs) is shown to the user before the rest is done | user |
+
+| 2026-12-18 | Three levels of documents: business (the rule of the game or of the domain, true without the application, with its source in the game and what was checked in the game) > functional (what the application does with it: EF / RG / ENF requirements, screens, messages, refusals; it links the business rule and the technical section) > technical (code, API codes, DTO fields, byte layouts, decisions and their date) | user |
+| 2026-12-18 | The technical details of the rules go to a new document doc/technical/rules-implementation.md, with the titles of the business rules | user |
+| 2026-12-18 | The API refusal codes are technical only: the functional level names the refusal and its message | user |
 <!-- SECTION:NOTES:END -->
