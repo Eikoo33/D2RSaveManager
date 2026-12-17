@@ -424,7 +424,10 @@ fn first_difference(produced: &str, expected: &str) -> Option<String> {
 /// Rewrites the golden files instead of comparing them when it is `1`.
 const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
 
-fn check(language: Language, folder: &str) {
+/// Compares the answers of the read routes in `language` with its golden files
+/// (`golden/api/<key>/`).
+fn check(language: Language) {
+    let folder = language.key();
     let library = SaveLibrary::new(
         MemoryStore::reference_saves(),
         StoppedClock,
@@ -459,11 +462,8 @@ fn check(language: Language, folder: &str) {
 }
 
 #[test]
-fn the_read_routes_answer_as_the_english_golden_files() {
-    check(Language::En, "en");
-}
-
-#[test]
-fn the_read_routes_answer_as_the_french_golden_files() {
-    check(Language::Fr, "fr");
+fn the_read_routes_answer_as_the_golden_files_of_every_language() {
+    for language in Language::ALL {
+        check(language);
+    }
 }

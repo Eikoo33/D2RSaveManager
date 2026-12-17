@@ -65,6 +65,9 @@ paths:
       description: |
         A change of folder or of either language starts a new scan on the next access; the scan interval
         and the continuous scan are rescheduled live.
+        `language` and `itemLanguage` accept exactly the code of a language (`en`, `fr`); a blank string
+        changes nothing; any other value is refused (400 BAD_REQUEST, naming the value and the accepted
+        codes) before anything is changed.
       requestBody:
         required: true
         content:
@@ -1288,8 +1291,8 @@ components:
       additionalProperties: false
       properties:
         savesDir: { type: [string, 'null'], description: '"" = unchanged' }
-        language: { type: [string, 'null'], enum: [en, fr, null] }
-        itemLanguage: { type: [string, 'null'], enum: [en, fr, null] }
+        language: { type: [string, 'null'], enum: [en, fr, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
+        itemLanguage: { type: [string, 'null'], enum: [en, fr, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         scanIntervalMinutes: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 1440 }
         muleRegex: { type: [string, 'null'], description: "regular expression (Rust `regex` syntax: no lookaround nor back-reference), case-insensitive" }
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }

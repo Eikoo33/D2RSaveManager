@@ -302,9 +302,10 @@ mod tests {
 
     #[test]
     fn the_scan_settings_hide_the_misc_items_unless_the_settings_show_them() {
-        // French interface, English items by default
+        // French interface, English items
         let configured = ConfiguredSettings {
             saves_dir: "C:/saves".to_owned(),
+            language: "fr".to_owned(),
             ..ConfiguredSettings::default()
         };
         let settings =

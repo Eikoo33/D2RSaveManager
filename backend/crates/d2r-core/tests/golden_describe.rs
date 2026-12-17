@@ -144,116 +144,66 @@ fn assert_matches_golden(folder: &str, name: &str, produced: &str) {
     );
 }
 
-fn check(name: &str, language: Language) {
+/// Compares the description of the save `name` in every language with its golden file of
+/// that language (`golden/describe/<key>/<name>.json`).
+fn check(name: &str) {
     let bytes = std::fs::read(testdata().join("saves").join(name)).unwrap();
-    let document = if name.ends_with(".d2i") {
-        stash_document(&bytes, language)
-    } else {
-        character_document(&bytes, language)
-    };
-    let folder = match language {
-        Language::En => "en",
-        Language::Fr => "fr",
-    };
-    assert_matches_golden(folder, name, &golden_text(&document));
+    for language in Language::ALL {
+        let document = if name.ends_with(".d2i") {
+            stash_document(&bytes, language)
+        } else {
+            character_document(&bytes, language)
+        };
+        assert_matches_golden(language.key(), name, &golden_text(&document));
+    }
 }
 
 #[test]
-fn eikar_matches_its_english_golden_file() {
-    check("Eikar.d2s", Language::En);
+fn eikar_matches_its_golden_file_in_every_language() {
+    check("Eikar.d2s");
 }
 
 #[test]
-fn eikar_matches_its_french_golden_file() {
-    check("Eikar.d2s", Language::Fr);
+fn ilda_matches_its_golden_file_in_every_language() {
+    check("Ilda.d2s");
 }
 
 #[test]
-fn ilda_matches_its_english_golden_file() {
-    check("Ilda.d2s", Language::En);
+fn lydia_matches_its_golden_file_in_every_language() {
+    check("Lydia.d2s");
 }
 
 #[test]
-fn ilda_matches_its_french_golden_file() {
-    check("Ilda.d2s", Language::Fr);
+fn mule_one_hand_matches_its_golden_file_in_every_language() {
+    check("Mule-OneHand.d2s");
 }
 
 #[test]
-fn lydia_matches_its_english_golden_file() {
-    check("Lydia.d2s", Language::En);
+fn mule_item_iii_matches_its_golden_file_in_every_language() {
+    check("MuleItemIII.d2s");
 }
 
 #[test]
-fn lydia_matches_its_french_golden_file() {
-    check("Lydia.d2s", Language::Fr);
+fn mule_item_v_matches_its_golden_file_in_every_language() {
+    check("MuleItemV.d2s");
 }
 
 #[test]
-fn mule_one_hand_matches_its_english_golden_file() {
-    check("Mule-OneHand.d2s", Language::En);
+fn mule_item_vi_matches_its_golden_file_in_every_language() {
+    check("MuleItemVI.d2s");
 }
 
 #[test]
-fn mule_one_hand_matches_its_french_golden_file() {
-    check("Mule-OneHand.d2s", Language::Fr);
+fn toto_i_matches_its_golden_file_in_every_language() {
+    check("TotoI.d2s");
 }
 
 #[test]
-fn mule_item_iii_matches_its_english_golden_file() {
-    check("MuleItemIII.d2s", Language::En);
+fn valhara_matches_its_golden_file_in_every_language() {
+    check("Valhara.d2s");
 }
 
 #[test]
-fn mule_item_iii_matches_its_french_golden_file() {
-    check("MuleItemIII.d2s", Language::Fr);
-}
-
-#[test]
-fn mule_item_v_matches_its_english_golden_file() {
-    check("MuleItemV.d2s", Language::En);
-}
-
-#[test]
-fn mule_item_v_matches_its_french_golden_file() {
-    check("MuleItemV.d2s", Language::Fr);
-}
-
-#[test]
-fn mule_item_vi_matches_its_english_golden_file() {
-    check("MuleItemVI.d2s", Language::En);
-}
-
-#[test]
-fn mule_item_vi_matches_its_french_golden_file() {
-    check("MuleItemVI.d2s", Language::Fr);
-}
-
-#[test]
-fn toto_i_matches_its_english_golden_file() {
-    check("TotoI.d2s", Language::En);
-}
-
-#[test]
-fn toto_i_matches_its_french_golden_file() {
-    check("TotoI.d2s", Language::Fr);
-}
-
-#[test]
-fn valhara_matches_its_english_golden_file() {
-    check("Valhara.d2s", Language::En);
-}
-
-#[test]
-fn valhara_matches_its_french_golden_file() {
-    check("Valhara.d2s", Language::Fr);
-}
-
-#[test]
-fn shared_stash_matches_its_english_golden_file() {
-    check("ModernSharedStashSoftCoreV2.d2i", Language::En);
-}
-
-#[test]
-fn shared_stash_matches_its_french_golden_file() {
-    check("ModernSharedStashSoftCoreV2.d2i", Language::Fr);
+fn shared_stash_matches_its_golden_file_in_every_language() {
+    check("ModernSharedStashSoftCoreV2.d2i");
 }

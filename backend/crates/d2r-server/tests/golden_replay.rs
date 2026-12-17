@@ -11,6 +11,7 @@ use std::time::{Duration, SystemTime};
 
 use d2r_app::backup::game_process::GameProbe;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::language::Language;
 use d2r_http::contract::Contract;
 use d2r_http::ports::ApiState;
 use d2r_http::router::router;
@@ -177,11 +178,8 @@ async fn replay_language(language: &str) {
 }
 
 #[tokio::test]
-async fn the_api_answers_like_its_english_golden_files() {
-    replay_language("en").await;
-}
-
-#[tokio::test]
-async fn the_api_answers_like_its_french_golden_files() {
-    replay_language("fr").await;
+async fn the_api_answers_like_its_golden_files_in_every_language() {
+    for language in Language::ALL {
+        replay_language(language.key()).await;
+    }
 }

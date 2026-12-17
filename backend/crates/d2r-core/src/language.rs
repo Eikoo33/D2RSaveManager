@@ -16,18 +16,34 @@ impl Language {
     /// Every language, each with its translation file.
     pub const ALL: [Language; 2] = [Language::En, Language::Fr];
 
-    /// Language of a setting: French if the value starts with
-    /// `fr` regardless of case, English otherwise (blank or unknown value included).
-    pub fn parse(value: &str) -> Language {
-        if value.to_lowercase().starts_with("fr") {
-            Language::Fr
-        } else {
-            Language::En
-        }
+    /// Language of a setting read at start-up: its key regardless of case and surrounding
+    /// spaces, with or without a region suffix (`FR`, ` fr-CA `, `fr_FR` are French); none if
+    /// it is no language (blank or unknown value).
+    pub fn parse(value: &str) -> Option<Language> {
+        let value = value.trim().to_lowercase();
+        let key = match value.split_once(['-', '_']) {
+            Some((key, region)) if !region.is_empty() => key,
+            Some(_) => return None,
+            None => &value,
+        };
+        Language::from_key(key)
+    }
+
+    /// The language whose key is exactly `key` (`en`, `fr`); none for any other value.
+    pub fn from_key(key: &str) -> Option<Language> {
+        Language::ALL
+            .into_iter()
+            .find(|language| language.key() == key)
+    }
+
+    /// The keys of every language, in the order of [`Language::ALL`], separated by commas
+    /// (`en, fr`): the codes a setting accepts.
+    pub fn accepted_keys() -> String {
+        Language::ALL.map(Language::key).join(", ")
     }
 
     /// Key of the language in `settings.json` and in the API: `en` or `fr`.
-    pub fn key(self) -> &'static str {
+    pub const fn key(self) -> &'static str {
         match self {
             Language::En => "en",
             Language::Fr => "fr",
@@ -41,7 +57,7 @@ mod tests {
 
     #[test]
     fn a_language_is_written_in_json_as_its_key_and_read_back() {
-        for language in [En, Fr] {
+        for language in Language::ALL {
             let json = serde_json::to_string(&language).expect("written");
             assert_eq!(json, format!("\"{}\"", language.key()));
             assert_eq!(
@@ -52,14 +68,65 @@ mod tests {
     }
 
     #[test]
-    fn a_value_starting_with_fr_regardless_of_case_is_french_and_any_other_english() {
-        assert_eq!(Language::parse("fr"), Fr);
-        assert_eq!(Language::parse("FR-ca"), Fr);
-        assert_eq!(Language::parse("français"), Fr);
-        assert_eq!(Language::parse("en"), En);
-        assert_eq!(Language::parse("de"), En);
-        assert_eq!(Language::parse(" fr"), En);
-        assert_eq!(Language::parse(""), En);
+    fn a_setting_is_read_regardless_of_case_surrounding_spaces_and_region() {
+        for language in Language::ALL {
+            let key = language.key();
+            for value in [
+                key.to_owned(),
+                key.to_uppercase(),
+                format!(" {key}\t"),
+                format!("{key}-CA"),
+                format!("{key}_FR"),
+                format!(" {}-ca ", key.to_uppercase()),
+            ] {
+                assert_eq!(Language::parse(&value), Some(language), "{value:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_blank_or_unknown_setting_is_no_language() {
+        for value in [
+            "",
+            " ",
+            "de",
+            "français",
+            "fraise",
+            "english",
+            "fr-",
+            "-fr",
+            "f",
+            "fr fr",
+            "frCA",
+        ] {
+            assert_eq!(Language::parse(value), None, "{value:?}");
+        }
+    }
+
+    #[test]
+    fn a_key_is_exactly_the_key_of_a_language() {
+        for language in Language::ALL {
+            assert_eq!(Language::from_key(language.key()), Some(language));
+        }
+        for value in [
+            "",
+            " ",
+            "FR",
+            " fr",
+            "fr ",
+            "fr-CA",
+            "fr_FR",
+            "En",
+            "de",
+            "français",
+        ] {
+            assert_eq!(Language::from_key(value), None, "{value:?}");
+        }
+    }
+
+    #[test]
+    fn the_accepted_keys_are_those_of_every_language_in_order() {
+        assert_eq!(Language::accepted_keys(), "en, fr");
     }
 
     #[test]

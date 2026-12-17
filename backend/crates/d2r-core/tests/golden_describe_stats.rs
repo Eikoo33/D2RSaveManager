@@ -23,13 +23,9 @@ const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
 
 /// Path of the golden file of the stats in `language`.
 fn golden_path(language: Language) -> PathBuf {
-    let name = match language {
-        Language::En => "en",
-        Language::Fr => "fr",
-    };
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../testdata/golden/describe/stats")
-        .join(format!("{name}.json"))
+        .join(format!("{}.json", language.key()))
 }
 
 /// Golden file of the stats in `language`.
@@ -171,11 +167,8 @@ fn check(language: Language) {
 }
 
 #[test]
-fn stats_match_their_english_golden_file() {
-    check(Language::En);
-}
-
-#[test]
-fn stats_match_their_french_golden_file() {
-    check(Language::Fr);
+fn stats_match_their_golden_file_in_every_language() {
+    for language in Language::ALL {
+        check(language);
+    }
 }

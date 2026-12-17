@@ -143,6 +143,11 @@ impl ToErrorReport for SettingsError {
             SettingsError::BackupDirInsideSaves => {
                 owned(language, "error.settings.backupDirInsideSaves")
             }
+            SettingsError::UnknownLanguage { value } => text_with(
+                language,
+                "error.settings.unknownLanguage",
+                &[("value", value), ("codes", &Language::accepted_keys())],
+            ),
         };
         bad_request(message)
     }
@@ -527,6 +532,21 @@ mod tests {
                 ErrorCode::BadRequest,
                 "Invalid mule pattern: regex parse error",
                 "Motif des mules invalide : regex parse error",
+            )
+        );
+    }
+
+    #[test]
+    fn an_unknown_language_is_a_bad_request_naming_it_and_the_accepted_codes() {
+        let error = SettingsError::UnknownLanguage {
+            value: "de".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Unknown language: de (accepted codes: en, fr)",
+                "Langue inconnue : de (codes acceptés : en, fr)",
             )
         );
     }

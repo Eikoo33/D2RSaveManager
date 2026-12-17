@@ -155,6 +155,7 @@
   "error.settings.missingBackupDir": "Choisis un dossier pour les copies",
   "error.settings.relativeBackupDir": "Le dossier des copies doit être un chemin absolu",
   "error.settings.scanIntervalOutOfRange": "L'intervalle de scan doit être compris entre 0 et {max} minutes",
+  "error.settings.unknownLanguage": "Langue inconnue : {value} (codes acceptés : {codes})",
   "export.column.archived": "Archivé",
   "export.column.baseType": "Type de base",
   "export.column.category": "Catégorie",

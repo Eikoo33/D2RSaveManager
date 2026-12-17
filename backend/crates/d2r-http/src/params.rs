@@ -375,7 +375,7 @@ mod tests {
 
     use axum::http::StatusCode;
     use d2r_app::error_messages::{ErrorCode, ErrorReport, ToErrorReport};
-    use d2r_core::language::Language::{En, Fr};
+    use d2r_core::language::Language::{self, En, Fr};
     use serde::Deserialize;
     use serde::de::Visitor;
     use serde_json::Value;
@@ -644,7 +644,8 @@ mod tests {
         ];
         let golden = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/golden/api");
         for (error, name) in cases {
-            for (language, folder) in [(En, "en"), (Fr, "fr")] {
+            for language in Language::ALL {
+                let folder = language.key();
                 let path = golden.join(folder).join(format!("{name}.json"));
                 let text = std::fs::read_to_string(&path).expect("golden file");
                 let golden: Value = serde_json::from_str(&text).expect("golden JSON");
