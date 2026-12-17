@@ -251,7 +251,7 @@ A favourite list is a named list of items: the items you are collecting for a ch
 
 ![The Favourites sub-tab](images/user-guide/favourites.png)
 
-*The **Favourites** sub-tab: three lists, the list "Magic find" chosen, with Goblin Toe found twice (a duplicated item) and The Meat Scraper no longer in the saves, last seen in the inventory of MuleItemVI; under it, a search for "harlequin" to add items: a click on Eikar's Harlequin Crest opened the menu of the lists, where Magic find and Trade are ticked; on the right, the card of the hovered Harlequin Crest, with the box naming its two lists.*
+*The **Favourites** sub-tab: three lists, the list "Magic find" chosen, with Goblin Toe found twice (a duplicated item) and The Meat Scraper no longer in the saves, last seen in the inventory of MuleItemVI; under it, a search for "harlequin" to add items: a click on a result adds it to Magic find, and Eikar's Harlequin Crest, already in it, is marked "✓ Already in the list"; on the right, the card of the hovered Harlequin Crest of shared stash tab 1, with the box naming its list, Trade.*
 
 ### Archiving a character
 
