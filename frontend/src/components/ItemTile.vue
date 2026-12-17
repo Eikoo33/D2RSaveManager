@@ -1,16 +1,23 @@
 <script setup lang="ts">
-import type { DescribedItem } from '../api'
+import type { DescribedItem, FavouriteItem } from '../api'
 import { qualityClass } from '../store'
 import DuplicateMark from './DuplicateMark.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
- * Contenu d'une tuile d'objet (tampon de l'onglet Transfert, objets de « Déplacer vers… ») : image réduite, puis le
- * nom dans la couleur de sa qualité, le propriétaire et le contenant, chacun sur une ligne. Le cadre et les actions
- * de la tuile restent à son conteneur. Un identifiant du jeu en double (`duplicateId`) est marqué dans le coin haut
- * gauche de l'image.
+ * Contenu d'une tuile d'objet (tampon et panneau des favoris de l'onglet Transfert, objets de « Déplacer vers… ») :
+ * image réduite, puis le nom dans la couleur de sa qualité, le propriétaire et le contenant, chacun sur une ligne.
+ * L'objet est un objet décrit ou l'instantané d'un favori. Le cadre et les actions de la tuile restent à son
+ * conteneur (`.tile-grid` de style.css pour une grille de tuiles). Un identifiant du jeu en double (`duplicateId`) est
+ * marqué dans le coin haut gauche de l'image ; un nombre d'exemplaires (`times`) suit le nom (×N).
  */
-defineProps<{ item: DescribedItem; owner: string; place: string; duplicateId?: boolean }>()
+defineProps<{
+  item: DescribedItem | FavouriteItem
+  owner: string
+  place: string
+  duplicateId?: boolean
+  times?: number
+}>()
 </script>
 
 <template>
@@ -20,7 +27,12 @@ defineProps<{ item: DescribedItem; owner: string; place: string; duplicateId?: b
       <DuplicateMark v-if="duplicateId" class="corner" />
     </span>
     <span class="text">
-      <span class="name" :class="qualityClass(item.quality, item.runeword)">{{ item.name }}</span>
+      <span class="title">
+        <span class="name" :class="qualityClass(item.quality, 'runeword' in item && item.runeword)">{{
+          item.name
+        }}</span>
+        <span v-if="times" class="times">×{{ times }}</span>
+      </span>
       <span class="owner muted">{{ owner }}</span>
       <span class="place muted">{{ place }}</span>
     </span>
@@ -55,12 +67,17 @@ defineProps<{ item: DescribedItem; owner: string; place: string; duplicateId?: b
   flex: 1;
   min-width: 0;
 }
-.name,
+.title,
 .owner,
 .place {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* nombre d'exemplaires d'un favori, après son nom */
+.times {
+  margin-left: 6px;
+  color: var(--duplicate);
 }
 /* le propriétaire, puis la place dessous, plus petits : trois lignes tiennent dans une tuile de 64 px */
 .owner,

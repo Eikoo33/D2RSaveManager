@@ -130,7 +130,7 @@ function dragEnd() {
         <button type="button" class="ghost close" :title="t('close')" @click="closeNotice(n.key)">✕</button>
       </li>
     </ul>
-    <ul v-if="moveBuffer.entries.length > 0" class="entries">
+    <ul v-if="moveBuffer.entries.length > 0" class="entries tile-grid">
       <li
         v-for="e in moveBuffer.entries"
         :key="e.reference"
@@ -152,11 +152,8 @@ function dragEnd() {
 
 <style scoped>
 /* chaque bloc sur sa ligne ; la liste et l'invitation du tampon vide ont la même hauteur (trois rangées de tuiles),
-   pour que le panneau garde sa taille avec ou sans objet */
+   pour que le panneau garde sa taille avec ou sans objet (taille des tuiles : .tile-grid de style.css) */
 .buffer-panel {
-  --tile-width: 220px;
-  --tile-height: 64px;
-  --tile-gap: 6px;
   --entries-height: calc(3 * var(--tile-height) + 2 * var(--tile-gap));
   display: flex;
   flex-direction: column;
@@ -189,7 +186,7 @@ function dragEnd() {
 p {
   margin: 0;
 }
-ul {
+.notices {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -206,27 +203,12 @@ ul {
   flex: 1;
   color: #ffcc66;
 }
-/* trois rangées de tuiles de haut ; au-delà, la liste défile ; les colonnes s'élargissent pour remplir toute la
-   largeur du panneau (des pistes fixes laissaient une bande vide à droite) */
+/* trois rangées de tuiles de haut ; au-delà, la liste défile */
 .entries {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--tile-width), 1fr));
-  grid-auto-rows: var(--tile-height);
-  gap: var(--tile-gap);
   height: var(--entries-height);
   overflow-y: auto;
-  align-content: start;
 }
 .entry {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
   cursor: grab;
-}
-.entry:hover {
-  background: var(--panel-3);
 }
 </style>

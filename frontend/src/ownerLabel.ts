@@ -32,9 +32,12 @@ export function locationLabel(location: string, x: number): string {
 /** endroit d'un objet : celui d'un objet lu, ou le dernier où un favori a été vu (`FavouriteLastSeen`) */
 type Place = Pick<ItemRecord, 'ownerName' | 'folder' | 'archived' | 'location' | 'x'>
 
+/** propriétaire d'un objet (archivé, suivi de son dossier) */
+export const recordOwner = (r: Place): string =>
+  ownerLabel({ name: r.ownerName, folder: r.folder, archived: r.archived })
+
 /** où est un objet : son propriétaire (archivé, suivi de son dossier), puis sa place */
-export const recordPlace = (r: Place): string =>
-  `${ownerLabel({ name: r.ownerName, folder: r.folder, archived: r.archived })} · ${locationLabel(r.location, r.x)}`
+export const recordPlace = (r: Place): string => `${recordOwner(r)} · ${locationLabel(r.location, r.x)}`
 
 /** mention d'un favori introuvable : le dernier endroit où un scan l'a vu, s'il y en a un */
 export const notFoundText = (e: Pick<FavouriteItem, 'lastSeen'>): string =>

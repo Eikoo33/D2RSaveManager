@@ -196,7 +196,7 @@ frontend/src/
                     StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
                     ItemTypeIcon, ItemSize, MercenaryCard, MoveMenu, SettingsDialog, AboutDialog, BackupView, ScansView, HistoryPager, DialogHost,
                     MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark,
-                    ItemTile (content of an item tile, shared by BufferPanel and ItemMoveDialog) (item move),
+                    ItemTile (content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel) (item move),
                     TransferView (Transfer tab: sub-tabs Move (MoveView) and Favourites (FavouritesView)),
                     FavouritesView (Favourites sub-tab: lists, items of a list, search to add, card column),
                     FavouritesPanel (collapsible favourites panel under the buffer of Transfer › Move),
@@ -214,7 +214,8 @@ frontend/src/
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail and classIcons.ts
   ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPanel and BufferPanel;
-                    recordPlace(): "owner · place" of a read item, shared by ItemSearchPicker, FavouritesView and FavouritesPanel
+                    recordOwner(): owner of a read item (or last place of a favourite), shared by FavouritesPanel and recordPlace();
+                    recordPlace(): "owner · place" of a read item, shared by ItemSearchPicker and FavouritesView
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
   favourites.ts     favourite lists shared by every view that shows them (TASK-26): followFavourites() (read when
