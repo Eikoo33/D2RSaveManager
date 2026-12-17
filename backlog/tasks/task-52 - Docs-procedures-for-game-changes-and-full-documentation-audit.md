@@ -4,6 +4,7 @@ title: 'Docs: procedures for game changes and full documentation audit'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T17:50:03Z'
+updated_date: '2026-12-17T17:54:14Z'
 labels:
   - docs
 milestone: m-4
@@ -51,11 +52,12 @@ Goal: a human can apply any change of the game (new item type, quality or field,
 | 1 | P7 | general-purpose | `new-language.md` | 4379a78 / 7bdfbab | n/a | Done |
 | 1 | P8 | orchestrator | Maintenance rule of the procedures in CLAUDE.md; index of the six new procedures in llm.md | 791eafc, 630b98e | n/a | Done |
 | 2 | A1 | general-purpose | Audit functional: user-guide.md, functional-specification.md, business-rules.md | wt/audit-functional | | In progress |
-| 2 | A2 | general-purpose | Audit contract and data: api.md, both openapi.yaml, data-model.md, storage.md, configuration.md | wt/audit-contract | rust-test-runner if openapi.yaml changes | In progress |
-| 2 | A3 | general-purpose | Audit architecture and front: architecture.md, frontend.md, ui-design.md | wt/audit-archfront | | In progress |
-| 2 | A4 | general-purpose | Audit dev and installation: development.md, testing.md, release.md, windows-installer.md, versions, golden README | wt/audit-dev | | In progress |
-| 2 | A5 | general-purpose | Audit entry points and procedures: README.md, CLAUDE.md, llm.md, the seven procedures | wt/audit-entry | | In progress |
+| 2 | A2 | general-purpose | Audit contract and data: api.md, both openapi.yaml, data-model.md, storage.md, configuration.md | a5d28f9 / 71ed32e | rust-test-runner: 2410 passed, 0 failed, 1 ignored; openapi copies identical | Done |
+| 2 | A3 | general-purpose | Audit architecture and front: architecture.md, frontend.md, ui-design.md | 58b0749 / b4651a6 | n/a (docs only) | Done |
+| 2 | A4 | general-purpose | Audit dev and installation: development.md, testing.md, release.md, windows-installer.md, versions, golden README | a38ef21 / e67c3c3 | n/a (docs only) | Done |
+| 2 | A5 | general-purpose | Audit entry points and procedures: README.md, CLAUDE.md, llm.md, the seven procedures | c767994 / 7737f4e | n/a (docs only) | Done |
 | 3 | Q | orchestrator | User decisions on the questions raised by the audit, then their fixes | | | To do |
+| 3 | B | orchestrator | Latent front-end bugs found by the audit moved to their own tasks: TASK-53, TASK-54, TASK-55 (milestone 1.5) | backlog | n/a | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -69,4 +71,6 @@ Goal: a human can apply any change of the game (new item type, quality or field,
 | 2026-12-17 | Full audit of the documentation (inconsistencies, omissions), split in five areas, one agent each, code as the reference; decisions go to the user | user |
 | 2026-12-17 | Up to 10 agents in parallel | user |
 | 2026-12-17 | One Backlog task for the procedures and the audit, milestone 1.5 | user |
+| 2026-12-17 | No audit log inside a procedure: the gaps section of new-item-type.md removed, useful facts kept as plain statements in the steps | user |
+| 2026-12-17 | The three latent front-end bugs become tasks TASK-53, TASK-54, TASK-55 in milestone 1.5 | user |
 <!-- SECTION:NOTES:END -->
