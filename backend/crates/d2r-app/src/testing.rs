@@ -4,6 +4,7 @@
 
 pub mod clock;
 pub mod disk;
+pub mod favourites_store;
 pub mod history_store;
 pub mod log_capture;
 pub mod move_buffer_store;
