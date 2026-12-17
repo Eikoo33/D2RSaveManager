@@ -13,7 +13,7 @@ import {
   renameList,
 } from '../favourites'
 import { t } from '../i18n'
-import { ownerLabel } from '../ownerLabel'
+import { recordPlace } from '../ownerLabel'
 import { qualityClass, store } from '../store'
 import DuplicateMark from './DuplicateMark.vue'
 import ItemSearchPicker from './ItemSearchPicker.vue'
@@ -134,10 +134,6 @@ function toBuffer(l: FavouriteList) {
   void run(entryRefusal, () => favouritesToBuffer(l.name))
 }
 
-/** propriétaire et place d'un exemplaire */
-const copyLabel = (r: ItemRecord) =>
-  `${ownerLabel({ name: r.ownerName, folder: r.folder, archived: r.archived })} · ${r.locationLabel}`
-
 /** identifiant du jeu de l'objet survolé, dont la fiche (premier exemplaire) est montrée */
 const hoveredId = ref<string | null>(null)
 const hovered = computed(() => current.value?.entries.find((e) => e.id === hoveredId.value)?.copies[0])
@@ -161,6 +157,7 @@ function hover(e: FavouriteItem) {
           <input
             v-if="editing === l.name"
             v-model="renameText"
+            type="text"
             class="rename-input"
             @click.stop
             @keydown.enter="submitRename(l)"
@@ -174,7 +171,17 @@ function hover(e: FavouriteItem) {
                 ✎
               </button>
               <button type="button" class="ghost small delete" :title="t('favourites.deleteHint')" @click="remove(l)">
-                🗑
+                <svg
+                  class="bin"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.8 9.5h6.4L12 4M6.8 6.5v4.5M9.2 6.5v4.5" />
+                </svg>
               </button>
             </span>
           </template>
@@ -184,7 +191,7 @@ function hover(e: FavouriteItem) {
       <p v-else class="empty muted">{{ t('favourites.empty') }}</p>
       <p v-if="listRefusal" class="refused error-text">{{ listRefusal }}</p>
       <form class="new-list" @submit.prevent="create">
-        <input v-model="draft" :placeholder="t('favourites.newPlaceholder')" />
+        <input v-model="draft" type="text" :placeholder="t('favourites.newPlaceholder')" />
         <button type="submit" class="small" :disabled="!draft.trim()">{{ t('favourites.create') }}</button>
       </form>
     </aside>
@@ -216,10 +223,10 @@ function hover(e: FavouriteItem) {
           </span>
           <span class="text">
             <span class="title">
-              <span class="name" :class="qualityClass(e.quality, false)">{{ e.name }}</span>
+              <span class="name item-name" :class="qualityClass(e.quality, false)">{{ e.name }}</span>
               <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
             </span>
-            <span v-for="c in e.copies" :key="c.id" class="copy muted">{{ copyLabel(c) }}</span>
+            <span v-for="c in e.copies" :key="c.id" class="copy muted">{{ recordPlace(c) }}</span>
             <span v-if="e.copies.length === 0" class="not-found">{{ t('favourites.notFound') }}</span>
           </span>
           <button type="button" class="ghost remove" :title="t('favourites.remove')" @click="removeEntry(current, e)">
@@ -314,11 +321,28 @@ ul {
   display: flex;
   gap: 2px;
 }
-/* nouvelle liste : le champ, puis son bouton */
+/* ✎ et la corbeille à la même taille, lisibles dans la couleur des boutons icônes */
+.tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  padding: 3px 6px;
+}
+.bin {
+  width: 14px;
+  height: 14px;
+}
+/* nouvelle liste : le champ, puis son bouton, à la hauteur du champ */
 .new-list {
   display: flex;
+  align-items: stretch;
   gap: 6px;
   margin-top: 10px;
+}
+.new-list button {
+  white-space: nowrap;
 }
 .new-list input {
   flex: 1;

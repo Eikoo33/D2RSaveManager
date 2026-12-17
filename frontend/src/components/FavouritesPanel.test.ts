@@ -17,9 +17,17 @@ import FavouritesPanel from './FavouritesPanel.vue'
 
 enableAutoUnmount(afterEach)
 
-/** exemplaire d'un favori, avec l'objet décrit de sa fiche */
-const copy = (id: string, name: string) =>
-  ({ id, item: { name, quality: 'unique', properties: [] } as unknown as DescribedItem }) as ItemRecord
+/** exemplaire d'un favori, avec l'objet décrit de sa fiche et sa place */
+const copy = (id: string, name: string, over: Partial<ItemRecord> = {}) =>
+  ({
+    id,
+    item: { name, quality: 'unique', properties: [] } as unknown as DescribedItem,
+    ownerName: 'Eikar',
+    folder: '',
+    archived: false,
+    locationLabel: 'Inventory',
+    ...over,
+  }) as ItemRecord
 
 /** favori : l'instantané de l'objet et ses exemplaires */
 const entry = (id: string, name: string, quality: string, ...copies: ItemRecord[]): FavouriteItem => ({
@@ -43,7 +51,7 @@ const SHAKO = entry(
   'Harlequin Crest',
   'unique',
   copy('/Eikar#0badc0de', 'Harlequin Crest'),
-  copy('/Lydia#0badc0de', 'Harlequin Crest'),
+  copy('/Lydia#0badc0de', 'Harlequin Crest', { ownerName: 'Lydia', folder: 'Archive', archived: true }),
 )
 const RING = entry('deadbeef', 'Bul-Kathos Wedding Band', 'set')
 const list = (name: string, ...entries: FavouriteItem[]): FavouriteList => ({ name, entries })
@@ -85,6 +93,7 @@ describe('FavouritesPanel, repli', () => {
     const fold = w.get('button.fold')
     expect(fold.text()).toBe('▸')
     expect(fold.classes()).toContain('ghost')
+    expect(fold.classes()).not.toContain('small')
     expect(fold.attributes('title')).toBe('Show the favourite lists')
     expect(fold.attributes('aria-expanded')).toBe('false')
     expect(w.find('.body').exists()).toBe(false)
@@ -125,6 +134,24 @@ describe('FavouritesPanel, liste choisie', () => {
     expect(ring.classes()).toContain('missing')
     expect(ring.get('.name').classes()).toContain('q-set')
     expect(ring.get('.not-found').text()).toBe('Not found')
+  })
+
+  it('montre sous le nom la place du premier exemplaire, « Introuvable » sans exemplaire', async () => {
+    const w = await opened()
+    const [grip, shako, ring] = entries(w)
+    expect(grip.get('.place').text()).toBe('Eikar · Inventory')
+    expect(shako.get('.place').text()).toBe('Eikar · Inventory')
+    expect(ring.find('.place').exists()).toBe(false)
+    expect(ring.get('.not-found').text()).toBe('Not found')
+  })
+
+  it('écrit le nom dans la police des noms d’objets de l’onglet Objets', async () => {
+    const w = await opened()
+    expect(entries(w).map((e) => e.get('.name').classes())).toEqual([
+      expect.arrayContaining(['item-name', 'q-unique']),
+      expect.arrayContaining(['item-name', 'q-unique']),
+      expect.arrayContaining(['item-name', 'q-set']),
+    ])
   })
 
   it('choisit une autre liste, et s’en souvient ; une liste disparue laisse la place à la première', async () => {

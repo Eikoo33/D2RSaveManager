@@ -112,6 +112,25 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(rows[2].get('.item-name').classes()).toContain('q-runeword')
   })
 
+  it('nomme le dossier d’archive d’un exemplaire archivé, comme les objets d’une liste', async () => {
+    vi.spyOn(api, 'items').mockResolvedValue(
+      page({
+        entries: [
+          {
+            key: 'unique:1',
+            items: [
+              rec('a1', { ownerName: 'Lydia' }),
+              rec('a2', { ownerName: 'Lydia', folder: 'Archive', archived: true }),
+            ],
+          },
+        ],
+      }),
+    )
+    const w = await typed('shako')
+    const places = w.findAll('li.result .place').map((p) => p.text())
+    expect(places).toEqual(['Lydia · Inventory', 'Lydia (Archive) · Inventory'])
+  })
+
   it('+ émet pick avec l’exemplaire choisi', async () => {
     const second = rec('a2', { ownerName: 'MuleA' })
     vi.spyOn(api, 'items').mockResolvedValue(page({ entries: [{ key: 'unique:1', items: [rec('a1'), second] }] }))
