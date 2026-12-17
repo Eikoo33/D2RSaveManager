@@ -4,13 +4,13 @@
 //! message does not give.
 
 use d2r_app::item_move::buffer::BufferError;
-use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_request::InvalidMoveRequest;
 use d2r_app::item_move::reference_key::parse_reference_key;
 use d2r_app::models::buffer::BufferView;
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};
+use super::item_move::item_id;
 use super::{Failure, app_error};
 use crate::api_error::ApiError;
 use crate::ports::ApiState;
@@ -42,12 +42,7 @@ pub(super) fn add_to_buffer(
     body: &RequestBody,
 ) -> Result<BufferView, Failure> {
     let request: AddBody = json_body(body)?;
-    let id = request
-        .item_id
-        .ok_or(Failure::Missing("itemId".to_owned()))?;
-    let settings = state.app.settings();
-    let item = ItemKey::parse(&id)
-        .ok_or_else(|| app_error(&InvalidMoveRequest::ItemId(id.clone()), &settings))?;
+    let item = item_id(request.item_id.as_deref(), &state.app.settings())?;
     refused(state, state.app.add_to_buffer(&item).map(drop))?;
     Ok(view(state))
 }
