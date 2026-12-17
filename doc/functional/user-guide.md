@@ -4,7 +4,7 @@
 
 What D2R Save Manager does, how to install it, get started and use it, its settings and its limits, for a user of the application. The [README](../../README.md) gives a summary of it.
 
-The screenshots show the application in English, on the reference saves of the project (`backend/testdata/saves/`), version 1.4.
+The screenshots show the application in English, on the reference saves of the project (`backend/testdata/saves/`), versions 1.4 and 1.5 (the Items, Move to… and Transfer screens).
 
 ## Contents
 
@@ -34,7 +34,7 @@ The application opens in your browser, at http://127.0.0.1:8080/.
   - in the middle, the cards, with the filters and the sorting;
   - on the right, the sheet of the character or of the stash you click.
 - **Items tab:** the search, its facets on the left, the results in the middle, the card of the selected item on the right.
-- **Transfer tab:** the move buffer, and two owners side by side, to drag items from one to the other.
+- **Transfer tab:** two sub-tabs, **Move** (the move buffer, the favourite lists, and two owners side by side, to drag items from one to the other) and **Favourites** (your favourite lists of items).
 - **Backups tab:** two sub-tabs, **Settings** (the backup settings and history) and **Restore** (browse a dated backup and restore a character from it).
 - **Scans tab:** its settings and its history.
 
@@ -123,7 +123,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ![The Items tab](images/user-guide/items.png)
 
-*The Items tab: every item of every save, the facets on the left and the status icons in the rows.*
+*The Items tab: every item of every save, the facets on the left and the status icons in the rows. At the end of each row, the buffer button, ★ (gold: Aldur's Advance is in a favourite list) and **+**, whose menu ticks the lists that hold the item.*
 
 **Moving items**
 - **Between characters and shared stashes**, or inside one save (inventory, personal stash, cube, equipment, mercenary, normal stash tabs): the item leaves its place and appears at its destination, unchanged; it is never copied.
@@ -131,6 +131,11 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Runes, gems and other compact items stay in their save:** runes, gems and skulls, potions, elixirs, scrolls, quest items and ears, which the game saves without an identifier, move only inside their own character (inventory, personal stash, cube, equipment) or between the tabs of their shared stash, and never go into the buffer. A rune or a gem in a socket moves with its item.
 - **Duplicated items:** every other item keeps the identifier the game gave it, wherever it moves. When several items share one identifier (a duplicated item), each carries an orange **⧉** mark, on its row, its tile, its buffer tile and the banner of its group of copies; it still moves like any item.
 - **Safeguards:** refused while the game is running (cannot be forced); a safety copy (`.bak`) of each rewritten save, all or nothing; warnings (class, level, strength, dexterity) and the game's rules (free room, equipment slots, one Annihilus / Torch / Gheed's per inventory…) checked before anything is written.
+
+**Favourite lists**
+- **Named lists of items:** keep the items you care about in lists of your own ("Magic find", "For Ilda"…), to find them again or to gather them in the move buffer in one click.
+- **A list follows its items:** an entry is a precise item, found again wherever it is moved; an item no longer in the saves stays in its list, greyed **Not found**.
+- **Everywhere an item is listed:** ★ and **+** at the end of each item row, **Add to a list…** in the selection bar, the lists named at the bottom of the item card, and the Favourites panel of the Transfer tab.
 
 **Archiving**
 - **Archive folders:** these are the subfolders of the saves folder. The game does not see the characters they contain.
@@ -201,7 +206,7 @@ The facets, on the left, narrow the result and give the number of items for each
 
 ![A search](images/user-guide/item-search.png)
 
-*A search for "harlequin": the three copies of the unique are grouped on one row; the card of the selected copy lists where each copy is.*
+*A search for "harlequin": the four copies of the unique are grouped on one row; the card of the selected copy ends with the favourite lists that hold it (★ In: Magic find), and lists where each copy is.*
 
 ### Exporting the inventory
 
@@ -214,7 +219,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 ### Moving items
 
 - **Move to…**: tick the items in the list of a character sheet (its **Items** tab) or of a shared stash sheet (the box of a row appears when you hover it; **Ctrl+click** a row to tick it), then **Move to…** in the selection bar. Choose the owner and the place (inventory, personal stash, cube, equipment, mercenary or a stash tab): the window draws the destination with the arriving items outlined in cyan. Drag an arriving item to another cell or slot, or an item already there to make room; click a tile to leave an item out. **Move** moves every item that has no warning; the others stay in place, with their reason.
-- **Transfer tab**: choose an owner in each of the two panels, then drag an item onto a cell or a slot. While dragging, the cells it would take are outlined in white, in red when it does not fit. Hover an item to see its card in the right-hand column.
+- **Transfer tab** (its **Move** sub-tab): choose an owner in each of the two panels, then drag an item onto a cell or a slot. While dragging, the cells it would take are outlined in white, in red when it does not fit. Hover an item to see its card in the right-hand column.
 - **Buffer**: the buffer button at the end of an item's row (sheets and Items tab) puts it in the buffer, or takes it out; in the Transfer tab, an item can also be dropped on the buffer panel. The item stays in its save until you drag it from the buffer onto a grid. Runes, gems, potions and the other compact items have no buffer button: they only move inside their own save. **In the buffer only**, in the options of the Items tab, lists what it holds.
 - **Warnings**: a move refused by the game's rules or with a warning (class, level, strength, dexterity) is not made, and the reason is shown. Quit the game before moving items.
 
@@ -224,7 +229,27 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 
 ![The Transfer tab](images/user-guide/transfer.png)
 
-*The Transfer tab: three items in the buffer, Eikar on the left, the mule MuleItemV on the right, and the card of the hovered item.*
+*The **Move** sub-tab of the Transfer tab: Magefist picked (the selection bar above the buffer), three items in the buffer, the Favourites panel opened on the list "For Ilda", Eikar on the left, the mule MuleItemV on the right, and the card of the hovered favourite.*
+
+### Favourite lists
+
+A favourite list is a named list of items: the items you are collecting for a character, those you keep for trading… Each entry is a precise item, found again wherever you move it, so a list is a way to find items and to gather them for a move.
+
+- **Favourites sub-tab** (Transfer tab): the lists on the left, with their number of items. **New list** creates one from the name typed above it; ✎ renames a list (Enter to confirm, Escape to cancel) and 🗑 deletes it, after a confirmation (its items stay in their saves). In the middle, the items of the chosen list, in the order they were added, each with where its copies are; ✕ removes an item from the list. Hover an item to see its card on the right.
+- **Adding items:**
+  - from any item row (character and stash sheets, Items tab): **+**, at the end of the row, opens a menu with one box per list, ticked when the item is in it; tick or untick a list, or **New list…** to create one with the item in it;
+  - from the selection bar (sheets and Transfer tab): **Add to a list…** adds every picked item to the list chosen, or to a new one; a message says what was added and what was skipped;
+  - from the Favourites sub-tab: type in **Add items** (same search syntax as the Items tab), then **+** on a result.
+- **★ at the end of a row:** gold when the item is in at least one list (hover it to see which), hollow otherwise. A click opens the Favourites sub-tab showing only the lists of that item, its entries outlined; ✕ next to "Lists of this item" shows every list again. The card of an item in a list also ends with a line **★ In:** naming its lists.
+- **Put in the buffer:** in the Favourites sub-tab, or in the **Favourites** panel of the Move sub-tab (under the buffer, collapsed by default: ▸ opens it), puts every item of the list that is found into the move buffer, after what it already holds; a message names the items put in, those already there, and those not found. Then drag them from the buffer onto a grid as usual. The list itself does not change, and nothing is written to the saves, so it works while the game is running.
+- **Not found:** an item no longer in the saves (traded, destroyed, or a miscellaneous item hidden by the settings) stays in its list, greyed **Not found**, with its name and image; only ✕ removes it. An item moved outside the application is found again at the next scan.
+- **Duplicated items:** when several items share one game identifier, the entry shows all of them (`×2`) and the buffer takes the first one.
+- **Not in a list:** runes, gems, potions and the other compact items (their ★ and + are greyed), and the miscellaneous items while they are hidden from the lists.
+- **List names:** each list is a file of the data folder, so its name follows the rules of a Windows file name: up to 80 characters, none of `< > : " / \ | ? *`, no dot at the start or the end, not a name Windows keeps (`CON`, `NUL`, `COM1`…); two lists cannot have the same name, case ignored.
+
+![The Favourites sub-tab](images/user-guide/favourites.png)
+
+*The **Favourites** sub-tab: three lists, the list "Magic find" chosen, with Goblin Toe found twice (a duplicated item) and The Meat Scraper no longer in the saves; under it, a search to add items, Eikar's Gheed's Fortune being already in the list; on the right, the card of the hovered Harlequin Crest.*
 
 ### Archiving a character
 
@@ -290,6 +315,7 @@ The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.j
 | `d2r-save-manager.lock` | lock of the running instance |
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
 | `move-buffer.json` | the move buffer (references to the items, never their content) |
+| `favourites/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content) |
 
 There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
 
@@ -325,6 +351,9 @@ Full list and details: [configuration.md](../technical/configuration.md). Storag
 - **A character carries an orange "⧉ 2 copies" badge.** A character of the same name is in another folder (the tooltip names it): it was copied outside the application, and its items are probably duplicated. Keep one copy: move the other out of the saves folder by hand, or delete it once you are sure it is not needed.
 - **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
+- **★ and + are greyed on a row.** Runes, gems, potions and the other compact items have no identifier of their own in the game, so they cannot be favourites.
+- **A favourite is greyed "Not found".** The item is no longer in the saves: traded, destroyed, or a miscellaneous item hidden by ⚙ Settings. If it was moved outside the application, ⟳ rereads the saves and finds it again. Otherwise ✕ removes it from the list.
+- **A list does not show.** Its file in `favourites/` (data folder) could not be read: it is left as it is and noted in the log, and its name stays taken. Fix or remove the file by hand.
 - **A search finds nothing.** The search is made in the item language (⚙ Settings): search `"all resistances"` in English, `"toutes les résistances"` in French. **Reset filters** clears the facets left on.
 - **A save just written by the game does not show up.** While the game runs, the continuous scan picks it up within seconds; otherwise, ⟳ rereads the saves at once (see the **Scans** tab).
 - **A card says "partial".** The save could not be read entirely; the items read are still shown. The detail is in the scan history.
