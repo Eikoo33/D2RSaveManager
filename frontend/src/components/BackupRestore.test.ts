@@ -203,6 +203,79 @@ describe('personnages d’une copie', () => {
   })
 })
 
+describe('réponses tardives d’une copie quittée', () => {
+  /** une lecture des personnages dont la réponse (ou le refus) arrive à la main */
+  function pending() {
+    let resolve!: (c: CharacterInfo[]) => void
+    let reject!: (e: Error) => void
+    const promise = new Promise<CharacterInfo[]>((res, rej) => {
+      resolve = res
+      reject = rej
+    })
+    return { promise, resolve, reject }
+  }
+
+  /** ouvre la copie `first`, revient à la liste et ouvre la copie `second` : deux lectures en attente */
+  async function reopened(first: number, second: number) {
+    const a = pending()
+    const b = pending()
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const read = vi.spyOn(api, 'backupCharacters').mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise)
+    const w = await view()
+    await w.findAll('.copy')[first].trigger('click')
+    await w.find('button.back').trigger('click')
+    await w.findAll('.copy')[second].trigger('click')
+    return { w, read, a, b }
+  }
+
+  it('la première réponse, arrivée après la seconde, ne remplace pas les personnages affichés', async () => {
+    vi.spyOn(api, 'restoreCharacter').mockResolvedValue({
+      name: 'Rune',
+      folder: 'Mules',
+      replaced: false,
+      setAside: null,
+      files: [],
+    })
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const { w, a, b } = await reopened(0, 1)
+    b.resolve([MULE])
+    await flushPromises()
+    a.resolve([AZULA, LYDIA])
+    await flushPromises()
+    expect(w.find('h2').text()).toBe('Backup of Tuesday, December 1, 2026')
+    expect(sections(w)).toEqual([['Mules (1)', ['Rune']]])
+    // la restauration prend la version affichée : celle de la copie du 1er décembre
+    const restore = vi.mocked(api.restoreCharacter)
+    await w.findAll('.card')[0].trigger('click')
+    await w.find('.backup-banner button.restore').trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(restore).toHaveBeenCalledWith('20261201', 'Mules', 'Rune')
+  })
+
+  it('le refus tardif de la première lecture n’affiche pas d’erreur sur la copie affichée', async () => {
+    const { w, a, b } = await reopened(0, 1)
+    b.resolve([MULE])
+    await flushPromises()
+    a.reject(new ApiError(404, 'NOT_FOUND', 'Backup not found: 20261216'))
+    await flushPromises()
+    expect(w.find('.error-text').exists()).toBe(false)
+    expect(sections(w)).toEqual([['Mules (1)', ['Rune']]])
+  })
+
+  it('la même copie rouverte : « Loading… » reste tant que la seconde lecture n’a pas répondu', async () => {
+    const { w, read, a, b } = await reopened(0, 0)
+    expect(read).toHaveBeenNthCalledWith(2, '20261216')
+    a.resolve([AZULA, LYDIA])
+    await flushPromises()
+    expect(w.findAll('.empty').map((e) => e.text())).toEqual(['Loading…'])
+    expect(w.find('.section').exists()).toBe(false)
+    b.resolve([MULE])
+    await flushPromises()
+    expect(sections(w)).toEqual([['Mules (1)', ['Rune']]])
+  })
+})
+
 describe('fiche d’un personnage de la copie', () => {
   async function sheetOpen() {
     const opened = await backupOpen()
@@ -350,6 +423,47 @@ describe('restauration', () => {
     finish(RESULT)
     await flushPromises()
     expect(restoreButton(w).attributes('disabled')).toBeUndefined()
+  })
+
+  it('un refus puis un succès sur la même fiche : seul le succès reste affiché', async () => {
+    vi.spyOn(api, 'restoreCharacter')
+      .mockRejectedValueOnce(new ApiError(409, 'GAME_RUNNING', 'Game running'))
+      .mockResolvedValueOnce(RESULT)
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const w = await sheetOpen()
+    await restoreConfirmed(w)
+    expect(w.find('.backup-banner ~ .error-text').text()).toBe('Game running')
+    await restoreConfirmed(w)
+    expect(w.find('.restored').exists()).toBe(true)
+    expect(w.find('.error-text').exists()).toBe(false)
+  })
+
+  it('un succès puis un refus sur la même fiche : seul le refus reste affiché', async () => {
+    vi.spyOn(api, 'restoreCharacter')
+      .mockResolvedValueOnce(RESULT)
+      .mockRejectedValueOnce(new ApiError(409, 'GAME_RUNNING', 'Game running'))
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const w = await sheetOpen()
+    await restoreConfirmed(w)
+    expect(w.find('.restored').exists()).toBe(true)
+    await restoreConfirmed(w)
+    expect(w.find('.backup-banner ~ .error-text').text()).toBe('Game running')
+    expect(w.find('.restored').exists()).toBe(false)
+  })
+
+  it('une nouvelle confirmation refusée garde le résultat de la restauration précédente', async () => {
+    const restore = vi.spyOn(api, 'restoreCharacter').mockResolvedValue(RESULT)
+    vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
+    const w = await sheetOpen()
+    await restoreConfirmed(w)
+    await restoreButton(w).trigger('click')
+    dialog.current!.resolve(null)
+    await flushPromises()
+    expect(restore).toHaveBeenCalledTimes(1)
+    expect(w.findAll('.restored p').map((p) => text(p.text()))).toEqual([
+      'Lydia restored to Active characters.',
+      'The character it replaced was set aside in backup/20261216/Lydia-143012, in the saves folder.',
+    ])
   })
 
   it('le message d’une restauration s’efface en ouvrant un autre personnage', async () => {
