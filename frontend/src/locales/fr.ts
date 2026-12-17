@@ -567,6 +567,8 @@ const messages: Record<Key, string> = {
   'items.none': 'Aucun objet ne correspond à la recherche.',
   'badge.duplicateId':
     'Identifiant en double : un autre objet porte le même identifiant du jeu (objet dupliqué).',
+  'badge.homonymCopies': '{n} exemplaires',
+  'badge.homonymFolders': 'Aussi dans : {folders}',
   'badge.ethereal': 'Éthéré',
   'items.sizeLabel': "Taille dans l'inventaire :",
   'items.sizeValue': '{w} × {h} cases',

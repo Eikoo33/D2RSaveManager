@@ -28,6 +28,7 @@ function character(over: Partial<CharacterInfo> = {}): CharacterInfo {
     error: null,
     hasMercenary: false,
     hasCube: false,
+    homonymFolders: [],
     ...over,
   }
 }
@@ -56,6 +57,15 @@ describe('carte de personnage', () => {
     expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['HC', 'Dead', 'Ladder', 'RotW', '3 items'])
     expect(w.get('.badge[title="Reign of the Warlock"]').text()).toBe('RotW')
     expect(w.get('.date').text()).not.toBe('')
+    expect(w.find('.homonym').exists()).toBe(false)
+  })
+
+  it('signale un personnage présent dans d’autres dossiers, entre le badge partiel et le nombre d’objets', () => {
+    const w = mount(CharacterCard, {
+      props: { character: character({ error: 'boom', homonymFolders: ['', 'Mules'] }) },
+    })
+    expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['⚠ partial read', '⧉ 3 copies', '3 items'])
+    expect(w.get('.homonym').attributes('title')).toBe('Also in: Active characters, Mules')
   })
 
   it("sans image de classe, l'abréviation (ou « ? ») ; lecture partielle signalée", () => {

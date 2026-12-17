@@ -44,6 +44,7 @@ const CHARACTER = {
   error: null,
   hasMercenary: false,
   hasCube: false,
+  homonymFolders: [],
 } as CharacterInfo
 
 /** statistiques de l'API : seules la force et la dextérité de chaque jeu d'armes comptent ici */
@@ -144,6 +145,17 @@ describe("ligne des pastilles d'or", () => {
     const rows = w.findAll('header .badges')
     expect(rows).toHaveLength(1)
     expect(rows[0].classes()).toContain('gold')
+  })
+
+  it("signale, seul dans la ligne d'état, un personnage présent dans d'autres dossiers", async () => {
+    const character = { ...CHARACTER, homonymFolders: ['old'] }
+    const w = mount(CharacterDetail, { props: { character, folders: [] } })
+    await flushPromises()
+    const rows = w.findAll('header .badges')
+    expect(rows).toHaveLength(2)
+    const badge = rows[0].get('.badge.homonym')
+    expect(badge.text()).toBe('⧉ 2 copies')
+    expect(badge.attributes('title')).toBe('Also in: old')
   })
 })
 
