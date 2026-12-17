@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:42Z'
-updated_date: '2026-12-17T09:25:03Z'
+updated_date: '2026-12-17T10:12:17Z'
 labels:
   - backend
   - frontend
@@ -77,16 +77,20 @@ To decide with the user before any development:
 
 | Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
 |---|---|---|---|---|---|---|
-| 1 | B1 | rust-developer | `d2r-app` `favourites/`: model (lists, stored entries), name rules, port `FavouritesStore` (list, save, rename, delete), use cases create / rename / delete / add / remove, fake store, translations of the errors | — | — | to do |
-| 1 | F1 | frontend-developer | `api.ts` types and client of the contract; Transfer tab in two sub-tabs **Move** (today's screen, default) and **Favourites** (empty view for now), keys `transfer.*` | — | — | to do |
-| 2 | B2 | rust-developer | `d2r-infra` `JsonFavouritesStore`: `favourites/` folder of the data folder, one file per list, unreadable file logged and skipped | — | — | to do |
-| 2 | B3 | rust-developer | resolution through the snapshot: `FavouritesView` with the copies of each entry; add refused for a compact or hidden item; snapshot of the entry taken from the described item | — | — | to do |
-| 2 | F2 | frontend-developer | Favourites sub-tab: lists on the left (new, ✎ rename, 🗑 delete), entries of the chosen list (tiles or rows, not found greyed "Not found", ×N copies, ✕ remove), card of the hovered item, "Put in the buffer" | — | — | to do |
-| 2 | F3 | frontend-developer | at the end of an item row (sheets, Items tab): ★ (gold and full when the item is in a list, tooltip naming its lists) opens Transfer › Favourites on the lists of the item; **+** opens the menu of the lists to tick and "New list…" | — | — | to do |
-| 3 | B4 | rust-developer | "Put in the buffer": found items added to the buffer, already there skipped, not found reported, first copy of a duplicated identifier taken and reported; list unchanged | — | — | to do |
+| 1 | B1 | rust-developer | `d2r-app` `favourites/`: model (lists, stored entries), name rules, port `FavouritesStore` (list, save, rename, delete), use cases create / rename / delete / add / remove, fake store, translations of the errors | 7a53e4f / 933a73f | GATES OK, 2346 tests | done |
+| 2 | B1b | rust-developer | the name `backup` accepted for a list (Windows rules only), archive folders unchanged | — | — | in progress |
+| 1 | F1 | frontend-developer | `api.ts` types and client of the contract; Transfer tab in two sub-tabs **Move** (today's screen, default) and **Favourites** (empty view for now), keys `transfer.*` | 3740b08 / 90571e6 | 1301 tests, 100%, build OK | done |
+| 1 | B4a | rust-developer | `BufferService`: several items added in one call, one load and one save, each item with its outcome (added, already in the buffer, refused with its reason); `add_item` shares its path | 5859659 / 74ec9f4 | GATES OK, 2324 tests | done |
+| 1 | F3a | frontend-developer | `FavouriteButtons` component, alone: ★ (full gold when in a list, tooltip naming the lists, emits `open`) and + (menu of the lists to tick, "New list…") | d5cc738 | — | runner |
+| 1 | F5a | frontend-developer | `ItemSearchPicker` component, alone: search field on the engine of the Items tab, copies one by one, + emitting the item, reasons to disable it | 982059e | — | runner |
+| 2 | B2 | rust-developer | `d2r-infra` `JsonFavouritesStore`: `favourites/` folder of the data folder, one file per list, unreadable file logged and skipped | — | — | in progress |
+| 2 | B3 | rust-developer | resolution through the snapshot: `FavouritesView` with the copies of each entry; add refused for a compact or hidden item; snapshot of the entry taken from the described item | — | — | in progress |
+| 2 | F2 | frontend-developer | Favourites sub-tab: lists on the left (new, ✎ rename, 🗑 delete), entries of the chosen list (tiles or rows, not found greyed "Not found", ×N copies, ✕ remove), card of the hovered item, "Put in the buffer" | — | — | in progress |
+| 2 | F3b | frontend-developer | `FavouriteButtons` wired at the end of the item rows (sheets, Items tab): lists from the API, ★ opens Transfer › Favourites on the lists of the item, + adds / removes / creates | — | — | to do |
+| 3 | B4b | rust-developer | "Put in the buffer" of a list through B4a: found items added, already there skipped, not found reported, first copy of a duplicated identifier taken and reported; list unchanged | — | — | to do |
 | 3 | B5 | rust-developer | routes `/api/favourites…`, error codes, contract `openapi.yaml`, golden files | — | — | to do |
 | 3 | F4 | frontend-developer | collapsible Favourites panel under the buffer in Move (list ▾, tiles, put in the buffer), collapsed by default | — | — | to do |
-| 3 | F5 | frontend-developer | search field of the Favourites sub-tab (engine of the Items tab), "+" on each result adds it to the list shown | — | — | to do |
+| 3 | F5b | frontend-developer | `ItemSearchPicker` in the Favourites sub-tab, + adds to the list shown | — | — | to do |
 | 3 | F6 | frontend-developer | the same ★ / + on the item card; "Add to a list…" in the pick bar | — | — | to do |
 | 4 | D1 | orchestrator | documentation: functional-specification, business-rules, api, openapi, data-model, storage, architecture, frontend, ui-design, testing | — | — | to do |
 | 4 | D2 | orchestrator | user guide, screenshots (Transfer › Favourites), PDF | — | — | to do |
