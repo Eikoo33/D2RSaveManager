@@ -206,19 +206,19 @@ pub const USER_PROFILE: &str = "%USERPROFILE%";
 /// [`case_key`]), written [`USER_PROFILE`].
 fn masked(line: &str, profile: &str) -> String {
     let mut masked = String::with_capacity(line.len());
-    let mut rest = line;
-    while let Some(c) = rest.chars().next() {
-        match starting_with(rest, profile) {
-            Some(length) => {
-                masked.push_str(USER_PROFILE);
-                rest = &rest[length..];
-            }
-            None => {
-                masked.push(c);
-                rest = &rest[c.len_utf8()..];
-            }
+    // bytes of `line` already in `masked`
+    let mut copied = 0;
+    for (index, _) in line.char_indices() {
+        if index < copied {
+            continue;
+        }
+        if let Some(length) = starting_with(&line[index..], profile) {
+            masked.push_str(&line[copied..index]);
+            masked.push_str(USER_PROFILE);
+            copied = index + length;
         }
     }
+    masked.push_str(&line[copied..]);
     masked
 }
 
@@ -536,6 +536,9 @@ mod tests {
             r"Copy of %USERPROFILE%\a to %USERPROFILE%\b"
         );
         assert_eq!(masked(r"C:\Users\M", profile), r"C:\Users\M");
+        // one after the other, or overlapping: from the left, each character masked once
+        assert_eq!(masked("aaaa", "aa"), "%USERPROFILE%%USERPROFILE%");
+        assert_eq!(masked("aaab", "aa"), "%USERPROFILE%ab");
         assert_eq!(masked("", profile), "");
         // the case of a letter beyond ASCII, a character of several bytes before it
         assert_eq!(
