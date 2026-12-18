@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T19:52:51Z'
+updated_date: '2026-12-18T20:13:01Z'
 labels:
   - backend
   - frontend
@@ -88,9 +88,17 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 | 3 | 17 | frontend-developer | Classic mode: personal stash drawn from the size served, no shared stash | dbec636f / 32d7bfa4 | same run | Done |
 | 3 | 18 | frontend-developer | Transfer tab: shared stash chosen with a button | 99869ab3 / 32d7bfa4 | same run | Done |
 | 4 | 19 | orchestrator | Documents of the backend and of the interface, procedure new-game-mode.md | eca22389, e3469862, fb7275de | none needed (documents) | Done |
-| 4 | 20 | orchestrator | User guide screenshots and PDF, groma, check on a copy of the user's saves, final runners on the merged result | | | To do |
+| 5 | 20 | rust-developer | Facade: favourite lists and move buffer of the mode shown reached through one function each (two groma findings) | 919b678d / c9eb3215 | integrated run on 935ab257: GATES OK, 2622 passed, 1 ignored | Done |
+| 5 | 21 | rust-developer | Shared stash without the folder and archived fields (dead code approved), contract, golden files | 37f0b02c / 7104c512 | same run | Done |
+| 5 | 22 | frontend-developer | The same fields removed from the types and the screen | 846d7077 / 935ab257 | 86 files, 1535 tests, gate without any gap, build green | Done |
+| 6 | 23 | rust-developer | Classic is not supported: Classic characters ignored by the scan, the move and the buffer, logged; four modes; personal stash back to a fixed 10 x 10 | b8443e41, d07d5caa, 0576734a, 919b5aa3 / 2a0b5f15 | GATES OK, 2621 passed, 1 ignored | Done |
+| 6 | 24 | frontend-developer | Classic removed from the selector, shared stash always shown, personal stash fixed | f981e6a2, 581c2a93, aa5710bc / 31e61d19 | 86 files, 1522 tests, gate without any gap, build green | Done |
+| 7 | 25 | rust-developer | Backup and restore by game mode: one dated folder per mode, files of no supported mode not copied, restore limited to the mode shown, targetDirs list, is_left_out removed | 4b170825, 9159fbc3, a8cbcb10, 4d6496b7, 21bae947 / 146cb988 | first run red (one line of mode_files.rs not covered), second run GATES OK, 2634 passed, 1 ignored | Done |
+| 7 | 26 | frontend-developer | Backups per mode on the front end: folders as a list, copies named by their date, list read again on a change of mode, intro and example | c12520cf, fd5980cd / bb2b7152 | 86 files, 1530 tests, gate without any gap, build green | Done |
+| 7 | 27 | orchestrator | Documents of the Classic choice and of the backups per mode; groma scan and lint clean (28 findings, 28 accepted); check on a copy of the reference saves (four dated folders, Classic not copied, old folder not listed, other-mode copy 404, planted character refused 409) | 148f37a9, 97cff1e0, 80ef5d9f | none needed | Done |
+| 8 | 28 | orchestrator | User guide screenshots retaken and PDF, final runners on the merged result, check on a copy of the user's saves, merge into main | | | To do |
 
-Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardcore'; WARN 'Unknown game kind ignored' at start); 'Game mode locked' / 'Game mode unlocked' (INFO, settings); Move refused (code) for the two new refusals (INFO, move); shared stash ignored in an archive folder (WARN, once).
+Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardcore'; WARN 'Unknown game kind ignored' at start); 'Game mode locked' / 'Game mode unlocked' (INFO, settings); Move refused (code) for the two new refusals (INFO, move); shared stash ignored in an archive folder (WARN, once); Classic character ignored (WARN, once per file); backup naming the dated folders filled (INFO); restore refused because of the mode (INFO).
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
