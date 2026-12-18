@@ -3,10 +3,10 @@ id: TASK-80
 title: >-
   Load the configuration once when the interface starts, then only after it is
   saved
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18T20:55:39Z'
-updated_date: '2026-12-18T22:14:34Z'
+updated_date: '2026-12-18T22:20:52Z'
 labels:
   - backend
   - frontend
@@ -24,24 +24,24 @@ User decision (2026-12-18). Today the front end asks the backend for the configu
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The configuration (GET /settings and the backup settings of GET /backup) is requested once when the interface loads: checked by tests counting the API calls
-- [ ] #2 Opening the Settings window, showing the Scans tab or the Settings sub-tab of the Backups tab sends no request for the configuration; their forms are filled from the configuration kept
-- [ ] #3 After a save of the application settings, of the scan settings, of the backup settings or of the game mode, the configuration kept is the one the backend answered, and every form shows it
-- [ ] #4 Switching the game mode and the periodic refresh do not request the configuration; a form being edited keeps its unsaved values
-- [ ] #5 The histories and the state of the backup (last run, git state, commit message following the interface language) still refresh as before
-- [ ] #6 frontend.md describes when the configuration is loaded; the user guide says that a change made outside the interface shows after the page is reloaded, if that is the case
-- [ ] #7 The status carries a version number of the settings; when it changes, the interface reads the configuration again by itself, unless a form holds unsaved values
-- [ ] #8 A save sent with an outdated version number is refused (409 SETTINGS_CHANGED), nothing is changed, the interface reads the configuration again and shows a message of synchronisation; the refusal is logged
-- [ ] #9 api.md, data-model.md, openapi.yaml, the golden files, configuration.md (log table) and functional-specification.md describe the version number and the refusal
+- [x] #1 The configuration (GET /settings and the backup settings of GET /backup) is requested once when the interface loads: checked by tests counting the API calls
+- [x] #2 Opening the Settings window, showing the Scans tab or the Settings sub-tab of the Backups tab sends no request for the configuration; their forms are filled from the configuration kept
+- [x] #3 After a save of the application settings, of the scan settings, of the backup settings or of the game mode, the configuration kept is the one the backend answered, and every form shows it
+- [x] #4 Switching the game mode and the periodic refresh do not request the configuration; a form being edited keeps its unsaved values
+- [x] #5 The histories and the state of the backup (last run, git state, commit message following the interface language) still refresh as before
+- [x] #6 frontend.md describes when the configuration is loaded; the user guide says that a change made outside the interface shows after the page is reloaded, if that is the case
+- [x] #7 The status carries a version number of the settings; when it changes, the interface reads the configuration again by itself, unless a form holds unsaved values
+- [x] #8 A save sent with an outdated version number is refused (409 SETTINGS_CHANGED), nothing is changed, the interface reads the configuration again and shows a message of synchronisation; the refusal is logged
+- [x] #9 api.md, data-model.md, openapi.yaml, the golden files, configuration.md (log table) and functional-specification.md describe the version number and the refusal
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -68,4 +68,12 @@ User decision (2026-12-18). Today the front end asks the backend for the configu
 | 2026-12-18 | Found in the code: GameModePicker read GET /settings at each change of the saves, hence at each switch of mode | orchestrator |
 
 Check on a copy of the reference saves (2026-12-18, debug log): status version 1 at start-up; a change of a value gives 2; a PUT /settings and a PUT /backup sent with version 1 are refused 409 SETTINGS_CHANGED, nothing changed, one INFO line each; a PUT of the values already set keeps the version. Interface driven headless (Settings window opened twice, Scans tab, Backups tab, switch of mode): one GET /api/settings in all, two GET /api/backup (initial reading and state of the Backups sub-tab). A form saved after a change made elsewhere: 409, error toast with the message, configuration read again, form filled again, window left open. Open question for the user: the Settings window is filled again entirely by an automatic reload, so a value typed and not saved is lost if the settings change elsewhere while it is open.
+
+User answers (2026-12-18): the Settings window keeps following the configuration read again (a value typed and not saved may be lost if the settings change elsewhere while it is open); merge approved.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged into main by 5948110b (feature/settings-loaded-once), shipped in release 1.6. The interface reads the settings once when the page loads (config.ts) and replaces them only with the answer of a save; showing a screen, switching the game mode or the periodic refresh no longer request them. The backend numbers its settings in memory: the status carries the number, so the page reads the settings again by itself when they changed elsewhere, and a save made on an outdated number is refused (409 SETTINGS_CHANGED, logged) with a message of synchronisation. Verification: cargo xtask verify --without-mutants GATES OK (2657 tests), front 1553 tests with the coverage gate without any gap, build green, behaviour checked on a copy of the reference saves (one GET /api/settings for a whole session). Known limit accepted by the user: the Settings window is filled again by an automatic reload while it is open.
+<!-- SECTION:FINAL_SUMMARY:END -->
