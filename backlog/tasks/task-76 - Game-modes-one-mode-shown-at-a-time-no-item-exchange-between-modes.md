@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T18:41:28Z'
+updated_date: '2026-12-18T18:48:22Z'
 labels:
   - backend
   - frontend
@@ -52,6 +52,7 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 - [ ] #20 In the Transfer tab the shared stash of the mode shown is chosen with a button (softcore or hardcore by its name), not a drop-down list; no button in Classic
 - [ ] #21 A shared stash file found in an archive folder is ignored and logged once (WARN), not at every scan
 - [ ] #22 Classic is not supported: a Classic character save is ignored (never listed, searched nor counted, never the origin nor the destination of a move), logged once per file as a warning, and named in the known limitations of the user guide; the kinds of game offered are the Expansion and Reign of the Warlock
+- [ ] #23 A backup copies the saves of each game mode into its own dated folder, YYYYMMDD-ROTW, YYYYMMDD-ROTW-HC, YYYYMMDD-EXPANSION or YYYYMMDD-EXPANSION-HC; every backup fills the folders of all the modes that have saves; a file that belongs to no supported mode is not copied; the Restore sub-tab lists the dated copies of the mode shown, and the older YYYYMMDD folders without a suffix are left alone and not listed
 <!-- AC:END -->
 
 ## Definition of Done
@@ -161,4 +162,11 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-18 | The choice not to support Classic is stated in the documents (README limitations, user guide, functional specification, business rules), with its reason: the game gives Classic no way to pass items between characters (no shared stash), so the application has no purpose there | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | Backup per game mode (the user saw while testing that the backup did not follow the mode): one dated folder per mode, named YYYYMMDD-ROTW, YYYYMMDD-ROTW-HC, YYYYMMDD-EXPANSION, YYYYMMDD-EXPANSION-HC | user |
+| 2026-12-18 | Every backup (startup, daily, while playing, button) fills the folders of all the modes at once | user |
+| 2026-12-18 | A file that belongs to no supported mode (Classic character, unreadable save, any other file) is not copied | user |
+| 2026-12-18 | The existing YYYYMMDD folders without a suffix are not taken into account: neither listed in Restore, nor renamed, nor deleted | user |
 <!-- SECTION:NOTES:END -->
