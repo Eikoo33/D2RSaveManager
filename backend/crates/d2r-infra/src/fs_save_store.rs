@@ -338,11 +338,13 @@ mod tests {
         write(&file, b"", 0);
         let file = fs::metadata(&file).expect("file").file_type();
         let folder = fs::metadata(dir.path()).expect("folder").file_type();
+        // each follow is also asked once, so that no closure of the test stays unrun
+        let (followed_file, followed_folder) = (|| Some(file), || Some(folder));
         let kinds = [
-            entry_kind(Some(file), || Some(folder)),
-            entry_kind(Some(folder), || Some(file)),
-            entry_kind(None, || Some(file)),
-            entry_kind(None, || Some(folder)),
+            entry_kind(Some(file), followed_folder),
+            entry_kind(Some(folder), followed_file),
+            entry_kind(None, followed_file),
+            entry_kind(None, followed_folder),
             entry_kind(None, || None),
         ];
         assert_eq!(
