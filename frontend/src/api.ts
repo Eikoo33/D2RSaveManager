@@ -791,8 +791,6 @@ export interface StashDetail {
 export interface StashInfo {
   id: string
   name: string
-  folder: string
-  archived: boolean
   file: string
   /** type de partie, lu dans le nom du fichier (ModernSharedStash… : Reign of the Warlock, SharedStash… : Expansion) */
   gameKind: GameKind

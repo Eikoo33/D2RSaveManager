@@ -169,8 +169,6 @@ describe('cartes des coffres partagés', () => {
     return {
       id: '/SharedStashSoftCoreV2.d2i',
       name: 'Softcore',
-      folder: '',
-      archived: false,
       file: 'SharedStashSoftCoreV2.d2i',
       gameKind: 'expansion',
       hardcore: false,
@@ -230,8 +228,6 @@ function stashInfo(over: Partial<StashInfo> = {}): StashInfo {
   return {
     id: '/SharedStashSoftCoreV2.d2i',
     name: 'Softcore',
-    folder: '',
-    archived: false,
     file: 'SharedStashSoftCoreV2.d2i',
     gameKind: 'expansion',
     hardcore: false,
@@ -823,22 +819,22 @@ describe('onglet Characters', () => {
       expect(empty(w)).toBe('No shared stash found.')
     })
 
-    it("liste les coffres actifs d'abord, puis par dossier et par nom, avec leurs badges", async () => {
+    it('liste les coffres par nom, avec leurs badges, sans badge de dossier', async () => {
       vi.spyOn(api, 'stashes').mockResolvedValue([
-        stashInfo({ id: '/z', name: 'Zeta', folder: 'b', archived: true }),
+        stashInfo({ id: '/z', name: 'Zeta' }),
         stashInfo({ id: '/h', name: 'Hardcore', error: 'tronqué', lastModified: 1 }),
         stashInfo({ id: '/s', name: 'Softcore' }),
-        stashInfo({ id: '/a', name: 'Alpha', folder: 'a', archived: true }),
-        stashInfo({ id: '/c', name: 'Classic', folder: 'a', archived: true }),
+        stashInfo({ id: '/a', name: 'Alpha' }),
+        stashInfo({ id: '/c', name: 'Classic' }),
       ])
       const w = await page()
       expect(sidebar(w).props('stashCount')).toBe(5)
       await select(w, STASH_VIEW)
-      expect(names(w)).toEqual(['Hardcore', 'Softcore', 'Alpha', 'Classic', 'Zeta'])
+      expect(names(w)).toEqual(['Alpha', 'Classic', 'Hardcore', 'Softcore', 'Zeta'])
       expect(tags(w, 'Hardcore')).toEqual(['⚠ partial read'])
       expect(card(w, 'Hardcore').get('.badge.warn').attributes('title')).toBe('tronqué')
-      expect(tags(w, 'Zeta')).toEqual(['b'])
-      expect(card(w, 'Zeta').getComponent(FolderBadge).text()).toBe('b')
+      expect(tags(w, 'Zeta')).toEqual([])
+      expect(w.get('.grid-wrap').findComponent(FolderBadge).exists()).toBe(false)
       expect(text(card(w, 'Softcore').get('.muted').text())).toBe('3 tabs · 10 items')
       expect(card(w, 'Hardcore').get('.date').text()).not.toBe('')
       expect(w.find('.grid-wrap .empty').exists()).toBe(false)
