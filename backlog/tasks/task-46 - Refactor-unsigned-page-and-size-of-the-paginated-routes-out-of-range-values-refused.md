@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-12-16T19:02:33Z'
-updated_date: '2026-12-18T10:29:37Z'
+updated_date: '2026-12-18T10:30:29Z'
 labels:
   - backend
   - frontend
@@ -85,7 +85,7 @@ The paginated routes no longer bound a page or a size silently: an out-of-range 
 
 Merge commit: cb2c3859 on main. Ships in release 1.6. User guide not concerned.
 
-Checks on the merged result (main b5f2a26f): cargo xtask verify --without-mutants GATES OK (2460 passed, 0 failed, 1 ignored); npm run test:coverage (82 files, 1458 tests, no gap) and npm run build green; groma scan (created 0) and lint (0 new finding).
+Checks on the merged result (main b5f2a26f): cargo xtask verify --without-mutants GATES OK (2460 passed, 0 failed, 1 ignored); npm run test:coverage (82 files, 1458 tests, no gap) and npm run build green; groma scan (1 component created, page-size, for the new module of TASK-46) and lint (0 new finding).
 
 Known limits: the message quotes the number read, not the raw text; a page above i32::MAX is refused as not an integer.
 <!-- SECTION:FINAL_SUMMARY:END -->

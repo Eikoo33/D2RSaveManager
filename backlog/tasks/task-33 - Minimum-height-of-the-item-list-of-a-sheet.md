@@ -4,7 +4,7 @@ title: Minimum height of the item list of a sheet
 status: Done
 assignee: []
 created_date: '2026-12-16T19:02:00Z'
-updated_date: '2026-12-18T10:29:37Z'
+updated_date: '2026-12-18T10:30:30Z'
 labels:
   - frontend
 milestone: m-9
@@ -67,5 +67,5 @@ The item list of a sheet keeps 300 px at least instead of 200 px (--list-min-hei
 
 Merge commit: 1e10d1da on main. Ships in release 1.6.
 
-Checks on the merged result (main b5f2a26f): cargo xtask verify --without-mutants GATES OK (2460 passed, 0 failed, 1 ignored); npm run test:coverage (82 files, 1458 tests, no gap) and npm run build green; groma scan (created 0) and lint (0 new finding).
+Checks on the merged result (main b5f2a26f): cargo xtask verify --without-mutants GATES OK (2460 passed, 0 failed, 1 ignored); npm run test:coverage (82 files, 1458 tests, no gap) and npm run build green; groma scan (1 component created, page-size, for the new module of TASK-46) and lint (0 new finding).
 <!-- SECTION:FINAL_SUMMARY:END -->

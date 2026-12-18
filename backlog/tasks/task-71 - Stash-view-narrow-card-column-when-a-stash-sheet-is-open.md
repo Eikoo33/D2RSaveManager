@@ -4,7 +4,7 @@ title: 'Stash view: narrow card column when a stash sheet is open'
 status: Done
 assignee: []
 created_date: '2026-12-18T10:12:29Z'
-updated_date: '2026-12-18T10:29:37Z'
+updated_date: '2026-12-18T10:30:30Z'
 labels:
   - frontend
 milestone: m-9
@@ -81,7 +81,7 @@ On the Shared stash view, the card column is 300 px wide when a stash sheet is o
 
 Merge commit: b5f2a26f on main. Ships in release 1.6.
 
-Checks on the merged result (main b5f2a26f): cargo xtask verify --without-mutants GATES OK (2460 passed, 0 failed, 1 ignored); npm run test:coverage (82 files, 1458 tests, no gap) and npm run build green; groma scan (created 0) and lint (0 new finding). Visual check on the reference saves at 1440 x 900 and 1440 x 1100.
+Checks on the merged result (main b5f2a26f): cargo xtask verify --without-mutants GATES OK (2460 passed, 0 failed, 1 ignored); npm run test:coverage (82 files, 1458 tests, no gap) and npm run build green; groma scan (1 component created, page-size, for the new module of TASK-46) and lint (0 new finding). Visual check on the reference saves at 1440 x 900 and 1440 x 1100.
 
 Known limit: the wrapping of a long stash name was not checked on a screenshot (no reference save has one).
 <!-- SECTION:FINAL_SUMMARY:END -->
