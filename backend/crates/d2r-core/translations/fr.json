@@ -249,7 +249,6 @@
   "quality.unique": "Unique",
   "quality.unknown": "Inconnu",
   "stash.shared": "Coffre partagé {mode}",
-  "stash.sharedLegacy": "Coffre partagé {mode} (ancien format)",
   "tray.backupNow": "Sauvegarder maintenant",
   "tray.gameNotRunning": "Jeu non lancé",
   "tray.gameRunning": "Jeu lancé",

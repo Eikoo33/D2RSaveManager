@@ -249,7 +249,6 @@
   "quality.unique": "Unique",
   "quality.unknown": "Unknown",
   "stash.shared": "Shared stash {mode}",
-  "stash.sharedLegacy": "Shared stash {mode} (legacy)",
   "tray.backupNow": "Back up now",
   "tray.gameNotRunning": "Game not running",
   "tray.gameRunning": "Game running",

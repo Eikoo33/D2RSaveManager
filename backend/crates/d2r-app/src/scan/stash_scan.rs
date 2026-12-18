@@ -329,7 +329,7 @@ mod tests {
             ScannedStash {
                 stash: StashInfo {
                     id: "Mules/SharedStashHardCoreV2.d2i".to_owned(),
-                    name: "Shared stash HC (legacy)".to_owned(),
+                    name: "Shared stash HC".to_owned(),
                     folder: "Mules".to_owned(),
                     archived: true,
                     file: "SharedStashHardCoreV2.d2i".to_owned(),
@@ -377,7 +377,7 @@ mod tests {
     ) -> ScannedStash {
         let source = Source {
             id: "/SharedStashSoftCoreV2.d2i".to_owned(),
-            name: "Shared stash SC (legacy)".to_owned(),
+            name: "Shared stash SC".to_owned(),
             folder: String::new(),
             file: "SharedStashSoftCoreV2.d2i".to_owned(),
             mode: GameMode::new(GameKind::Expansion, false),

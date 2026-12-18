@@ -7,7 +7,7 @@ use d2r_save::item::{Item, Mode};
 use serde::{Serialize, Serializer};
 
 use crate::codec_tables::Category;
-use crate::game_mode::{GameKind, GameMode};
+use crate::game_mode::GameMode;
 use crate::language::Language;
 use crate::translations::{text, text_with};
 
@@ -160,17 +160,16 @@ pub fn game_version_label(version: u8, language: Language) -> &'static str {
     }
 }
 
-/// Name of a shared stash from its file name: hardcore or softcore, and legacy format for a
-/// stash of the Expansion, its mode ([`GameMode::of_shared_stash`]).
+/// Name of a shared stash from its file name: hardcore or softcore, as its mode tells
+/// ([`GameMode::of_shared_stash`]); the stashes of Reign of the Warlock and of the Expansion
+/// are named alike.
 pub fn stash_name(file_name: &str, language: Language) -> String {
-    let mode = GameMode::of_shared_stash(file_name);
-    let hardcore = if mode.hardcore { "HC" } else { "SC" };
-    let key = if mode.game_kind == GameKind::Warlock {
-        "stash.shared"
+    let hardcore = if GameMode::of_shared_stash(file_name).hardcore {
+        "HC"
     } else {
-        "stash.sharedLegacy"
+        "SC"
     };
-    text_with(language, key, &[("mode", &hardcore)])
+    text_with(language, "stash.shared", &[("mode", &hardcore)])
 }
 
 #[cfg(test)]
@@ -453,7 +452,8 @@ mod tests {
     }
 
     #[test]
-    fn stash_name_by_mode_and_format() {
+    fn a_shared_stash_is_named_by_its_hardcore_flag_whatever_its_kind_of_game() {
+        // Reign of the Warlock, then the Expansion
         let files = [
             "ModernSharedStashHardCoreV2.d2i",
             "ModernSharedStashSoftCoreV2.d2i",
@@ -471,8 +471,8 @@ mod tests {
             [
                 "Shared stash HC",
                 "Shared stash SC",
-                "Shared stash HC (legacy)",
-                "Shared stash SC (legacy)"
+                "Shared stash HC",
+                "Shared stash SC"
             ]
         );
         assert_eq!(
@@ -480,26 +480,19 @@ mod tests {
             [
                 "Coffre partagé HC",
                 "Coffre partagé SC",
-                "Coffre partagé HC (ancien format)",
-                "Coffre partagé SC (ancien format)"
+                "Coffre partagé HC",
+                "Coffre partagé SC"
             ]
         );
     }
 
     #[test]
-    fn stash_name_ignores_case_and_looks_for_modern_only_at_the_start() {
+    fn stash_name_looks_for_hardcore_regardless_of_case_anywhere_in_the_name() {
         assert_eq!(
             stash_name("MODERNSHAREDSTASHHARDCOREV2.D2I", Language::En),
             "Shared stash HC"
         );
-        assert_eq!(
-            stash_name("SharedStashModernHardcore.d2i", Language::En),
-            "Shared stash HC (legacy)"
-        );
-        // hardcore anywhere in the name, even at the start
-        assert_eq!(
-            stash_name("hardcore.d2i", Language::En),
-            "Shared stash HC (legacy)"
-        );
+        assert_eq!(stash_name("hardcore.d2i", Language::En), "Shared stash HC");
+        assert_eq!(stash_name("Shared.d2i", Language::En), "Shared stash SC");
     }
 }
