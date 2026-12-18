@@ -321,7 +321,7 @@ As `SkillCell`, and:
 
 - `levels` 0 and `sources` `[]` for a weapon set that does not give the skill;
 - `icon` empty and `element` null for a skill unknown to `skills.txt`;
-- `aura`: an aura its items give when equipped (`item_aura`). Its level is the value of the stat alone, the highest of the items giving it, with the source of that item only.
+- `aura`: an aura its items give when equipped (`item_aura`). Its level is the value of the stat alone. The levels of a same aura given by several items add up, with one source line per item.
 
 ```ts
 SkillElement    'fire' | 'cold' | 'lightning' | 'poison' | 'magic' | null
