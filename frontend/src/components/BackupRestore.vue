@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // Sous-onglet Restauration de l'onglet Sauvegardes : les copies datées (la plus récente d'abord), les personnages d'une
 // copie, puis la fiche en lecture seule de l'un d'eux.
-import { computed, onActivated, onMounted, ref } from 'vue'
+import { computed, onActivated, onMounted, ref, watch } from 'vue'
 import { api, ApiError, type BackupCopy, type CharacterInfo } from '../api'
 import { confirmDialog, folderLabel } from '../dialogs'
 import { locale, t } from '../i18n'
-import { changed } from '../store'
+import { changed, store } from '../store'
 import CharacterCard from './CharacterCard.vue'
 import CharacterDetail from './CharacterDetail.vue'
 
@@ -92,6 +92,19 @@ async function openCopy(c: BackupCopy) {
   }
   charactersLoading.value = false
 }
+
+/**
+ * Le mode affiché a changé (bascule de l'en-tête) : la copie ouverte est relue, le backend n'en sert que les personnages
+ * du nouveau mode ; la fiche ouverte suit son personnage, ou se ferme s'il n'est pas de ce mode.
+ */
+watch(
+  () => JSON.stringify(store.status?.gameMode),
+  async () => {
+    if (!copy.value) return
+    await openCopy(copy.value)
+    if (opened.value) opened.value = characters.value.find((c) => c.id === opened.value!.id) ?? null
+  },
+)
 
 function openCharacter(c: CharacterInfo) {
   opened.value = c

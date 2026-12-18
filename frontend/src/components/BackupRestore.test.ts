@@ -312,6 +312,49 @@ describe('fiche d’un personnage de la copie', () => {
   })
 })
 
+describe('changement du mode affiché', () => {
+  const CLASSIC = { gameKind: 'classic', hardcore: false } as const
+  const LYDIA_CLASSIC = { ...LYDIA, gameKind: 'classic', level: 12 } as const
+
+  /** le mode affiché passe à Classique (bascule de l'en-tête) ; la copie ne contient plus que `characters` */
+  async function switchToClassic(characters: CharacterInfo[]) {
+    vi.mocked(api.backupCharacters).mockResolvedValue(characters)
+    store.status = { language: 'en', muleRegex: '', gameMode: CLASSIC } as Status
+    await flushPromises()
+  }
+
+  it('relit les personnages de la copie ouverte, ceux du nouveau mode', async () => {
+    const { w, read } = await backupOpen()
+    await switchToClassic([LYDIA_CLASSIC])
+    expect(read.mock.calls).toEqual([['20261216'], ['20261216']])
+    expect(sections(w)).toEqual([['Active characters (1)', ['Lydia']]])
+  })
+
+  it('garde la fiche ouverte du personnage encore là, sur sa nouvelle lecture', async () => {
+    const { w } = await backupOpen()
+    await w.findAll('.card')[1].trigger('click')
+    await switchToClassic([LYDIA_CLASSIC])
+    expect(w.findComponent({ name: 'CharacterDetail' }).props('character')).toEqual(LYDIA_CLASSIC)
+  })
+
+  it('ferme la fiche du personnage absent du nouveau mode et revient aux cartes', async () => {
+    const { w } = await backupOpen()
+    await w.findAll('.card')[0].trigger('click')
+    await switchToClassic([LYDIA_CLASSIC])
+    expect(w.findComponent({ name: 'CharacterDetail' }).exists()).toBe(false)
+    expect(sections(w)).toEqual([['Active characters (1)', ['Lydia']]])
+  })
+
+  it('sans copie ouverte, ne relit rien', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const read = vi.spyOn(api, 'backupCharacters')
+    const w = await view()
+    await switchToClassic([])
+    expect(read).not.toHaveBeenCalled()
+    expect(w.findAll('.copy')).toHaveLength(2)
+  })
+})
+
 describe('restauration', () => {
   /** dossier de mise de côté, dans le dossier de données de l’application : un chemin Windows complet */
   const SET_ASIDE = 'C:\\Users\\player\\.d2r-save-manager\\set-aside\\20261216\\Lydia-143012'
