@@ -365,7 +365,6 @@ const messages: Record<Key, string> = {
   'chars.level': 'niv. {n}',
   'dead': 'Mort',
   'hardcore': 'Extrême',
-  'hardcoreShort': 'Extrême',
   'ladder': 'Tournoi',
   'rotw': 'RotW',
   'rotwTitle': 'Reign of the Warlock',

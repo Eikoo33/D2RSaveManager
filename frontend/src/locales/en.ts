@@ -364,7 +364,6 @@ const messages = {
   'chars.level': 'lvl {n}',
   'dead': 'Dead',
   'hardcore': 'Hardcore',
-  'hardcoreShort': 'HC',
   'ladder': 'Ladder',
   'rotw': 'RotW',
   'rotwTitle': 'Reign of the Warlock',

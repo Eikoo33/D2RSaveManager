@@ -48,6 +48,7 @@ import SkillDetails from './SkillDetails.vue'
 import SkillTreesPanel from './SkillTreesPanel.vue'
 import SkillsSummary from './SkillsSummary.vue'
 import FolderBadge from './FolderBadge.vue'
+import HardcoreBanner from './HardcoreBanner.vue'
 import HomonymBadge from './HomonymBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_IMAGE, classColor } from '../classIcons'
@@ -349,11 +350,16 @@ async function restore() {
           <span v-if="character.gameVersionLabel"> · {{ character.gameVersionLabel }}</span>
         </div>
         <div
-          v-if="mule || character.hardcore || character.ladder || character.archived || character.homonymFolders.length"
+          v-if="
+            mule ||
+            (character.hardcore && character.dead) ||
+            character.ladder ||
+            character.archived ||
+            character.homonymFolders.length
+          "
           class="badges"
         >
           <span v-if="mule" class="badge mule">{{ t('mule.badge') }}</span>
-          <span v-if="character.hardcore" class="badge hc">{{ t('hardcore') }}</span>
           <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
           <span v-if="character.ladder" class="badge">{{ t('ladder') }}</span>
           <FolderBadge v-if="character.archived">{{ t('detail.archived', { folder: character.folder }) }}</FolderBadge>
@@ -364,6 +370,8 @@ async function restore() {
           <span class="badge">{{ t('detail.goldStash', { gold: formatNumber(character.stashGold) }) }}</span>
         </div>
       </div>
+      <!-- hardcore : le bandeau rouge du jeu, suspendu au bord haut de la fiche, à gauche de ✕ -->
+      <HardcoreBanner v-if="character.hardcore" />
       <button class="ghost close" :title="t('close')" @click="emit('close')">✕</button>
     </header>
 
@@ -696,6 +704,13 @@ header {
 .title {
   flex: 1;
   min-width: 0;
+}
+/* collé au bord haut de la fiche (son padding haut est de 16 px) */
+.hc-banner {
+  flex: none;
+  width: 26px;
+  height: 37px;
+  margin-top: -16px;
 }
 h2 {
   font-size: 22px;

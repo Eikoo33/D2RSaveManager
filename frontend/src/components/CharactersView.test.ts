@@ -394,7 +394,7 @@ describe('onglet Characters', () => {
       expect(card(w, 'Azula').get('.date').text()).not.toBe('')
       expect(card(w, 'Brutus').get('.date').text()).toBe('')
 
-      expect(tags(w, 'Azula')).toEqual(['HC', 'Dead', '3 items'])
+      expect(tags(w, 'Azula')).toEqual(['Dead', '3 items'])
       expect(tags(w, 'Brutus')).toEqual(['Ladder', 'RotW', '1 items'])
       expect(tags(w, 'Cyra')).toEqual(['⚠ partial read', '3 items'])
       expect(card(w, 'Cyra').get('.badge.warn').attributes('title')).toBe('fin de fichier')
@@ -936,16 +936,18 @@ describe("pastilles d'état des cartes de personnage", () => {
     vi.mocked(api.characters).mockResolvedValue([character('Azula', { hardcore: true, ladder: true, gameVersion: 3 })])
   })
 
-  it('en anglais, « HC », « Ladder » et « RotW » avec le nom complet en info-bulle', async () => {
+  it('en anglais, le bandeau « Hardcore », « Ladder » et « RotW » avec le nom complet en info-bulle', async () => {
     const w = await view()
-    expect(tags(w).map((b) => b.text())).toEqual(['HC', 'Ladder', 'RotW', '3 items'])
-    expect(tags(w)[2].attributes('title')).toBe('Reign of the Warlock')
+    expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Hardcore')
+    expect(tags(w).map((b) => b.text())).toEqual(['Ladder', 'RotW', '3 items'])
+    expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
   })
 
   it('en français, les termes du jeu « Extrême » et « Tournoi » ; RotW reste un nom propre', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = await view()
-    expect(tags(w).map((b) => b.text())).toEqual(['Extrême', 'Tournoi', 'RotW', '3 objets'])
-    expect(tags(w)[2].attributes('title')).toBe('Reign of the Warlock')
+    expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Extrême')
+    expect(tags(w).map((b) => b.text())).toEqual(['Tournoi', 'RotW', '3 objets'])
+    expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
   })
 })
