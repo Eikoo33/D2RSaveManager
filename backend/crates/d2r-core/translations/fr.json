@@ -255,6 +255,7 @@
   "tray.lastBackupFailed": "Dernière copie : {date} (échec)",
   "tray.noBackup": "Aucune copie",
   "tray.open": "Ouvrir D2R Save Manager",
+  "tray.openLogs": "Ouvrir le dossier des journaux",
   "tray.quit": "Quitter",
   "tray.rescan": "Rescanner"
 }

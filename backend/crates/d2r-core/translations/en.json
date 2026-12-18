@@ -255,6 +255,7 @@
   "tray.lastBackupFailed": "Last backup: {date} (failed)",
   "tray.noBackup": "No backup yet",
   "tray.open": "Open D2R Save Manager",
+  "tray.openLogs": "Open the logs folder",
   "tray.quit": "Quit",
   "tray.rescan": "Rescan"
 }

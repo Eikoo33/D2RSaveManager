@@ -433,7 +433,7 @@ mod tests {
     #[test]
     fn the_folder_of_the_logs_of_the_data_folder_is_opened() {
         let fixture = Fixture::new();
-        fixture.services().open_logs_folder();
+        LogCommands::open_logs_folder(&*fixture.services());
         assert_eq!(fixture.folders.opened(), [fixture.path("data/logs")]);
     }
 }

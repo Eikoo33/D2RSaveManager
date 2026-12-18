@@ -758,6 +758,10 @@ impl<P: Ports> TrayFacade for AppFacade<P> {
         self.run_backup(BackupTrigger::Manual)
     }
 
+    fn open_logs_folder(&self) {
+        LogCommands::open_logs_folder(self);
+    }
+
     fn rescan_now(&self) {
         self.rescan(&ScanSettings::of(&self.settings.current()));
     }

@@ -18,6 +18,8 @@ pub trait TrayFacade: Send + Sync {
     fn backup_now(&self) -> Result<(), BackupError>;
     /// Scans the saves again (`Manual`).
     fn rescan_now(&self);
+    /// Opens the folder of the logs in the file explorer, like `POST /api/logs/open-folder`.
+    fn open_logs_folder(&self);
 }
 
 /// The last copy, as the menu shows it.

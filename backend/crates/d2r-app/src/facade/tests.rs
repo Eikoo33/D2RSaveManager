@@ -316,10 +316,13 @@ fn the_last_entries_of_the_logs_are_read_from_the_log_files() {
 }
 
 #[test]
-fn the_folder_of_the_logs_of_the_data_folder_is_opened() {
+fn the_folder_of_the_logs_of_the_data_folder_is_opened_from_the_routes_and_from_the_icon() {
     let fixture = Fixture::new();
-    fixture.facade().open_logs_folder();
-    assert_eq!(fixture.folders.opened(), [PathBuf::from("C:\\data\\logs")]);
+    let facade = fixture.facade();
+    LogCommands::open_logs_folder(&facade);
+    TrayFacade::open_logs_folder(&facade);
+    let logs = PathBuf::from("C:\\data\\logs");
+    assert_eq!(fixture.folders.opened(), [logs.clone(), logs]);
 }
 
 #[test]
