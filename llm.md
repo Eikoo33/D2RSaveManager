@@ -1,8 +1,20 @@
 # D2R Save Manager
 
-> Local save manager for **Diablo II: Resurrected**, on Windows. It comprises a Rust backend (`backend/`) and a Vue 3 / TypeScript front end (`frontend/`). The backend reads the `.d2s` saves and the `.d2i` shared stashes, describes items as the game does (en or fr), indexes them for search, archives characters in folders invisible to the game and backs up the saves. The Java backend (then in `backend/`): removed on 2026-12-10, after the exhaustive comparison gave identical answers; still available on the `legacy` branch.
+> Local save manager for **Diablo II: Resurrected**, on Windows. It comprises a Rust backend (`backend/`) and a Vue 3 / TypeScript front end (`frontend/`).
+>
+> The backend:
+> - reads the `.d2s` saves and the `.d2i` shared stashes;
+> - describes items as the game does (en or fr);
+> - indexes them for search;
+> - archives characters in folders invisible to the game;
+> - backs up the saves.
+>
+> The Java backend (then in `backend/`) was removed on 2026-12-10, after the exhaustive comparison gave identical answers. It is still available on the `legacy` branch.
 
-This file is the index of the technical documentation, to be read first by an LLM. Each link leads to a document in the [doc/](doc/) folder, devoted to a single subject and filed in a subfolder by nature: functional, technical, development, installation, procedures, versions.
+This file is the index of the technical documentation, to be read first by an LLM.
+
+- Each link leads to a document in the [doc/](doc/) folder, devoted to a single subject.
+- Documents are filed in a subfolder by nature: functional, technical, development, installation, procedures, versions.
 
 ## Documentation
 
@@ -11,9 +23,15 @@ This file is the index of the technical documentation, to be read first by an LL
 What the application does and what it will do.
 
 - [Functional specification](doc/functional/functional-specification.md): what the application does from the user's point of view, as numbered requirements (`EF-…`, `RG-…`, `ENF-…`): scan, characters and their statistics, mules, stashes, items and their requirements, search, archiving, backups and git, settings, languages, scan history, inventory export, item move, limits.
-- [User guide](doc/functional/user-guide.md): with screenshots (`doc/functional/images/user-guide/`): the interface at a glance, what the application does, installation, getting started, usage (search syntax, export, item move, archiving, backups and git, scans), settings, data folder and variables, troubleshooting, known limitations; summarised by the README.
-- [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits, item move (invariants, refusals and their API codes), required level, strength, dexterity and class, statistics of a wearer; game rules about items with their source (game tables and columns, save format, outside sources).
-- **Backlog board** ([backlog/](backlog/), managed with the `backlog` CLI of Backlog.md since 2026-12-16; it replaced `doc/functional/roadmap.md`, its working files `doc/functional/roadmap/<feature>.md` and `doc/technical/refactoring-backlog.md`): one task per idea, feature, game check or refactoring (a type (`feature`, `enhancement`, `bug`, `chore`, `docs`, `spike`, `task`, and the project's `refactor` and `game-check`) and domain labels (`backend`, `frontend`, `installer`, `docs`, `game-data`), set in `backlog/config.yml` (user decision, 2026-12-16), acceptance criteria and a Definition of Done (project defaults in `backlog/config.yml`)), one milestone per release (`1.1` to `1.4` published, kept active so that `backlog browser` shows them, `1.5` next); a delivered feature is a Done task whose description holds its goal, its plan the increments and their state, its notes the decisions, its final summary the release and the merge commit. `backlog task list --plain`, `backlog task view TASK-n --plain`, `backlog board`.
+- [User guide](doc/functional/user-guide.md): with screenshots (`doc/functional/images/user-guide/`): the interface at a glance, what the application does, installation, getting started, usage (search syntax, export, item move, archiving, backups and git, scans), settings, data folder and variables, troubleshooting, known limitations. Summarised by the README.
+- [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits, item move (invariants, refusals and their API codes), required level, strength, dexterity and class, statistics of a wearer. Game rules about items with their source (game tables and columns, save format, outside sources).
+- **Backlog board** ([backlog/](backlog/)): one task per idea, feature, game check or refactoring.
+  - Managed with the `backlog` CLI of Backlog.md since 2026-12-16. It replaced `doc/functional/roadmap.md`, its working files `doc/functional/roadmap/<feature>.md` and `doc/technical/refactoring-backlog.md`.
+  - Each task has a type (`feature`, `enhancement`, `bug`, `chore`, `docs`, `spike`, `task`, and the project's `refactor` and `game-check`) and domain labels (`backend`, `frontend`, `installer`, `docs`, `game-data`), set in `backlog/config.yml`.
+  - Each task has acceptance criteria and a Definition of Done (project defaults in `backlog/config.yml`).
+  - One milestone per release: `1.1` to `1.4` published, kept active so that `backlog browser` shows them, `1.5` next.
+  - A delivered feature is a Done task: its description holds its goal, its plan the increments and their state, its notes the decisions, its final summary the release and the merge commit.
+  - Commands: `backlog task list --plain`, `backlog task view TASK-n --plain`, `backlog board`.
 
 ### Technical ([doc/technical/](doc/technical/))
 
@@ -23,11 +41,11 @@ How the application is built.
 - [Architecture](doc/technical/architecture.md): hexagonal architecture (diagram, table of the crates and their dependencies, architecture rules, translation files of the backend texts), crates and modules of `backend/`, front-end tree, scan cycle (cache, snapshot, revision, triggers), saves backup, HTTP.
 - [Data model](doc/technical/data-model.md): JSON DTOs (`DescribedItem`, `ItemRecord`, `CharacterDetail`, `ItemPage`…), values of `location`, meaning of `x`/`y`, equipment slots.
 - [REST API](doc/technical/api.md): `/api/*` routes (including saves backup `/api/backup`), parameters, error formats, search syntax.
-- [OpenAPI contract](doc/technical/openapi.yaml): OpenAPI 3.1 contract of the API (routes, parameters, DTO schemas, error codes), checked against the API golden files; copied into `backend/testdata/openapi.yaml`, identical.
-- [Implementation of the business rules](doc/technical/rules-implementation.md): where each business rule is realised (crates, functions, types, fields and codes of the API, decisions and their date), under the titles of the business rules; being filled (Backlog task TASK-70).
+- [OpenAPI contract](doc/technical/openapi.yaml): OpenAPI 3.1 contract of the API (routes, parameters, DTO schemas, error codes), checked against the API golden files. Copied into `backend/testdata/openapi.yaml`, identical.
+- [Implementation of the business rules](doc/technical/rules-implementation.md): where each business rule is realised (crates, functions, types, fields and codes of the API, decisions and their date), under the titles of the business rules. Being filled (Backlog task TASK-70).
 - [Front end](doc/technical/frontend.md): Vue views and components, character sheet (layout, free space of mules), navigation, i18n.
 - [Interface design](doc/technical/ui-design.md): visual and interaction design of the web interface: palette and meaning of each colour, typography, outlines and marks of the items, buttons, badges, screen layout, images, dialogs and messages, interaction patterns, accessibility.
-- [Storage](doc/technical/storage.md): no database; data folder, history files `history/scans.json` and `history/backups.json`, logs, what is not stored.
+- [Storage](doc/technical/storage.md): no database. Data folder, history files `history/scans.json` and `history/backups.json`, logs, what is not stored.
 - [Configuration](doc/technical/configuration.md): properties (arguments, environment variables, defaults), `settings.json`, logs, single instance, notification-area icon.
 
 ### Development ([doc/development/](doc/development/))
@@ -46,12 +64,19 @@ Windows delivery (the Linux delivery has been removed).
 
 ### Procedures ([doc/procedures/](doc/procedures/))
 
-Manual procedures, one file each, followed by hand (user decision, 2026-12-15).
+Manual procedures, one file each, followed by hand.
 
-- [Updating the game data after a D2R patch](doc/procedures/game-data-update.md): entry point of every game change: impact of a game change by layer (backend, front / back interface, front end) with the procedure of each case and a symptom table, sources of the embedded game tables, where each table is read (code, columns, key, format kept), how an item is stored in a save, what a patch changes and how it shows today, what it does not change (item ids, favourites, move buffer), general procedure after a patch (converting and comparing the tables), case 1 (content in existing categories) and case 2 (new base or new stat of a known kind, description functions `descfunc`), item images of the front end, golden files, checks, documents to update, pitfalls, checklist.
+- [Updating the game data after a D2R patch](doc/procedures/game-data-update.md): entry point of every game change.
+  - Impact of a game change by layer (backend, front / back interface, front end), with the procedure of each case and a symptom table.
+  - Sources of the embedded game tables, and where each table is read (code, columns, key, format kept).
+  - How an item is stored in a save.
+  - What a patch changes and how it shows today, and what it does not change (item ids, favourites, move buffer).
+  - General procedure after a patch (converting and comparing the tables).
+  - Case 1: content in existing categories. Case 2: new base or new stat of a known kind (a new `descfunc`, the display function of a stat in `itemstatcost.txt`).
+  - Item images of the front end, golden files, checks, documents to update, pitfalls, checklist.
 - [Adding a new item type or category](doc/procedures/new-item-type.md): a new row of `itemtypes.txt` or a new category (Type facet chip, pictogram, export sheet), impact by layer, what an unknown type does today (Misc, not equippable, listed), steps with the tests to write first, checklist.
 - [New item quality or per-item field](doc/procedures/new-item-quality-or-field.md): reading order and widths of the fields of an item, what an unknown quality does today, steps for a new quality and for a new saved field (read, describe, expose, show), contract, golden files, checklist.
-- [New item location](doc/procedures/new-item-location.md): more or new stash tabs, bigger grids, a new equipment slot, storage page or section; where locations live in each layer (grid sizes repeated in the front end), what an unknown location does today, steps per case, checklist.
+- [New item location](doc/procedures/new-item-location.md): more or new stash tabs, bigger grids, a new equipment slot, storage page or section. Where locations live in each layer (grid sizes repeated in the front end), what an unknown location does today, steps per case, checklist.
 - [Adding a character class, skills or skill trees](doc/procedures/new-class-or-skills.md): where class and skill data live (same index everywhere), what an unknown class, skill or mercenary does today, steps (tables, class codes and tree keys, modifiers, skill count, class-only items, mercenaries, front-end arrays and images), checklist.
 - [Supporting a new save format version](doc/procedures/new-save-format.md): versions read today with their code branches, section offsets, `.d2i` tab header, what a version above 105 does today, steps (codec tables, header, items, stash, errors, graft, reference saves and golden files), checklist.
 - [Adding a language](doc/procedures/new-language.md): what each of the two languages covers, decisions to ask first, steps for the backend (enum, translations, game string column), contract, golden files, front end (locales, class names, status icon patterns) and installer, what an unknown language code does today, checklist.

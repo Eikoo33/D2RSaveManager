@@ -11,7 +11,12 @@ It reads your characters and your shared stashes, and lets you:
 - restore a character from a dated backup, the current one being set aside, never deleted;
 - export your whole inventory as CSV, JSON or Excel.
 
-The application runs entirely on your machine, in your browser, and only listens on `127.0.0.1`. **It never modifies the content of a save**, with one exception you trigger yourself, the **item move**: it only changes where an item lies, after a safety copy, never while the game is running.
+The application runs entirely on your machine, in your browser, and only listens on `127.0.0.1`.
+
+**It never modifies the content of a save**, with one exception you trigger yourself, the **item move**:
+- it only changes where an item lies;
+- it makes a safety copy first;
+- it never runs while the game is running.
 
 The full user guide (features, getting started, usage, settings, limitations) is in [doc/functional/user-guide.md](doc/functional/user-guide.md).
 
@@ -62,23 +67,40 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
 
 ## Installation
 
-Download `D2RSaveManager-setup-<version>.exe` from the [GitHub releases](https://github.com/Eikoo33/D2RSaveManager/releases) and run it: it installs the application for the current user, without administrator rights, starts it at logon with a notification-area icon; you choose its folder. The git backup of the saves needs [Git for Windows](https://git-scm.com/download/win), not included. Then open http://127.0.0.1:8080/ (or the Start menu shortcut).
+1. Download `D2RSaveManager-setup-<version>.exe` from the [GitHub releases](https://github.com/Eikoo33/D2RSaveManager/releases) and run it.
+   - It installs the application for the current user, without administrator rights, in the folder you choose.
+   - It starts the application at logon, with a notification-area icon.
+2. Open http://127.0.0.1:8080/ (or the Start menu shortcut).
+
+The git backup of the saves needs [Git for Windows](https://git-scm.com/download/win), not included.
 
 From source: `start.cmd` (or `./start.sh` from WSL) builds and starts the server; see the [user guide](doc/functional/user-guide.md#from-source). Details of the delivery: [windows-installer.md](doc/installation/windows-installer.md).
 
 ## Getting started
 
-The saves folder is found automatically; the languages (interface and items), the mule pattern and the backups are set in ⚙ Settings and in the **Backups** tab. See [Getting started](doc/functional/user-guide.md#getting-started) and [Settings and data](doc/functional/user-guide.md#settings-and-data).
+- The saves folder is found automatically.
+- The languages (interface and items), the mule pattern and the backups are set in ⚙ Settings and in the **Backups** tab.
+
+See [Getting started](doc/functional/user-guide.md#getting-started) and [Settings and data](doc/functional/user-guide.md#settings-and-data).
 
 ## Known limitations
 
-Windows only; `.d2s` saves of versions 97 to 105 and `.d2i` shared stashes; the statistics leave out passive skills and auras. Full list: [user guide](doc/functional/user-guide.md#known-limitations).
+- Windows only.
+- Reads the `.d2s` saves of versions 97 to 105 and the `.d2i` shared stashes.
+- The statistics leave out passive skills and auras.
+
+Full list: [user guide](doc/functional/user-guide.md#known-limitations).
 
 ## Development
 
-A Rust backend (Cargo workspace `backend/`, hexagonal architecture, axum) and a Vue 3 / TypeScript front end (`frontend/`), developed with strict TDD: 100% of lines and branches, no surviving mutant, permissive licences only. The Rust backend replaced the Java one with version 1.0 (still on the `legacy` branch).
+- **Backend**: Rust, Cargo workspace `backend/`, hexagonal architecture, axum (the HTTP server library).
+- **Front end**: Vue 3 / TypeScript, in `frontend/`.
+- **Strict TDD**: 100% of lines and branches, no surviving mutant, permissive licences only.
+- The Rust backend replaced the Java one with version 1.0. The Java one is still on the `legacy` branch.
 
-Start with [llm.md](llm.md), the index of the documentation: [overview](doc/technical/overview.md), [architecture](doc/technical/architecture.md), [REST API](doc/technical/api.md), [development](doc/development/development.md), [testing](doc/development/testing.md). Never run the development application on your real saves: use a copy of them.
+Start with [llm.md](llm.md), the index of the documentation: [overview](doc/technical/overview.md), [architecture](doc/technical/architecture.md), [REST API](doc/technical/api.md), [development](doc/development/development.md), [testing](doc/development/testing.md).
+
+Never run the development application on your real saves: use a copy of them.
 
 ## Version history
 
@@ -152,13 +174,35 @@ D2R Save Manager is distributed under the [Apache-2.0](LICENSE) licence (full te
 
 The game tables (`backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`) come from:
 
-- [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT): Excel tables, copied whole except `lowqualityitems.txt` (its `Name` column only), and RotW strings (mercenary names, quest titles and area names included; each string keeps only its `id`, `Key`, `enUS` and `frFR`);
-- [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions;
-- [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables;
-- `hireling.txt` (the mercenaries) and `automagic.txt` (the automagic affixes, for the required level), in `backend/crates/d2r-core/donnees/excel/`: extracted whole from the game's own archives (D2R 3.4.95032) with [CascLib](https://github.com/ladislav-zezula/CascLib) (MIT).
-- `gems.txt` (the bonuses of runes and gems in sockets) and `properties.txt` (property codes → stats), in `backend/crates/d2r-core/donnees/excel/`: converted from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, "Diablo 2 Resurrected JSON Data"), `json/gems.json` and `json/properties.json` at commit `85b25c06` (2026-11-14), keeping a subset of the columns (`name`, `code` and the 36 mod columns for `gems.txt`, 29 columns for `properties.txt`; `LICENSE-d2data.txt`);
-- `experience.txt` (the experience of each level of a character), in `backend/crates/d2r-core/donnees/excel/`: converted from the same project and commit, `json/experience.json`, every column kept (`LICENSE-d2data.txt`).
+- [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT):
+  - the Excel tables, copied whole except `lowqualityitems.txt` (its `Name` column only);
+  - the RotW strings, mercenary names, quest titles and area names included. Each string keeps only its `id`, `Key`, `enUS` and `frFR`.
+- [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions.
+- [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables.
+- The game's own archives (D2R 3.4.95032), extracted whole with [CascLib](https://github.com/ladislav-zezula/CascLib) (MIT): `hireling.txt` (the mercenaries) and `automagic.txt` (the automagic affixes, for the required level), in `backend/crates/d2r-core/donnees/excel/`.
+- [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, "Diablo 2 Resurrected JSON Data"), at commit `85b25c06` (2026-11-14), converted into `backend/crates/d2r-core/donnees/excel/` (licence: `LICENSE-d2data.txt`):
 
-Rune icons come from [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/) (converted to PNG with a transparent background), gem and material icons from [diablo2.io](https://diablo2.io/misc/) (see `frontend/src/assets/items/README.md`). Images of weapons, armour and misc items come from [diablo2.io](https://diablo2.io/base/) (see `frontend/src/assets/bases/README.md`), as do those of charms, rings, amulets and jewels and the own images of uniques and set items (see `frontend/src/assets/charms/README.md`, `frontend/src/assets/jewelry/README.md` and `frontend/src/assets/uniques/README.md`). The class portraits are the game's own, taken from [Maxroll](https://maxroll.gg/d2) (`frontend/src/assets/classes/`). The skill icons (variant of a mercenary) are the game's own, taken from [diablo2.io](https://diablo2.io/skills/) (`frontend/src/assets/skills/`).
+  | File | Content | Source | Columns kept |
+  |---|---|---|---|
+  | `gems.txt` | the bonuses of runes and gems in sockets | `json/gems.json` | `name`, `code` and the 36 mod columns |
+  | `properties.txt` | property codes → stats | `json/properties.json` | 29 columns |
+  | `experience.txt` | the experience of each level of a character | `json/experience.json` | every column |
 
-Licences are included with the game tables (`LICENSE-*.txt` in each `donnees/` folder). The licences of the Rust crates embedded in the executable are all permissive (MIT, Apache-2.0, Unicode-3.0, Zlib, BSD-3-Clause, checked by `cargo deny`); the installer ships their notice, generated by `cargo about`. Diablo II: Resurrected is a trademark of Blizzard Entertainment. This project is not affiliated with it.
+The images of the interface:
+
+| Images | Source | Details |
+|---|---|---|
+| rune icons | [JudgeHype](https://diablo2.judgehype.com/objets-magiques-runes1/), converted to PNG with a transparent background | `frontend/src/assets/items/README.md` |
+| gem and material icons | [diablo2.io](https://diablo2.io/misc/) | `frontend/src/assets/items/README.md` |
+| weapons, armour and misc items | [diablo2.io](https://diablo2.io/base/) | `frontend/src/assets/bases/README.md` |
+| charms, rings, amulets and jewels | [diablo2.io](https://diablo2.io/base/) | `frontend/src/assets/charms/README.md`, `frontend/src/assets/jewelry/README.md` |
+| own images of uniques and set items | [diablo2.io](https://diablo2.io/base/) | `frontend/src/assets/uniques/README.md` |
+| class portraits | the game's own, taken from [Maxroll](https://maxroll.gg/d2) | `frontend/src/assets/classes/` |
+| skill icons (variant of a mercenary) | the game's own, taken from [diablo2.io](https://diablo2.io/skills/) | `frontend/src/assets/skills/` |
+
+Licences:
+
+- The licences are included with the game tables: `LICENSE-*.txt` in each `donnees/` folder.
+- The licences of the Rust crates embedded in the executable are all permissive (MIT, Apache-2.0, Unicode-3.0, Zlib, BSD-3-Clause), checked by `cargo deny`. The installer ships their notice, generated by `cargo about`.
+
+Diablo II: Resurrected is a trademark of Blizzard Entertainment. This project is not affiliated with it.
