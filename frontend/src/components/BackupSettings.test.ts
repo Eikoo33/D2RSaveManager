@@ -1,6 +1,15 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { api, ApiError, type BackupOverview, type BackupRun, type GitRepo, type RunPage, type Status } from '../api'
+import {
+  api,
+  ApiError,
+  type BackupOverview,
+  type BackupRun,
+  type GitRepo,
+  type RunPage,
+  type Settings,
+  type Status,
+} from '../api'
 import { store } from '../store'
 import { config } from '../config'
 import BackupSettings from './BackupSettings.vue'
@@ -30,6 +39,7 @@ function overview(gitRepo: Partial<GitRepo>): BackupOverview {
     nextGameAt: 0,
     lastRun: null,
     gitRepo: { gitFound: true, repo: null, branch: null, upstream: null, error: null, ...gitRepo },
+    settingsVersion: 1,
   }
 }
 
@@ -73,6 +83,7 @@ beforeEach(() => {
   store.toasts.splice(0)
   runs = vi.spyOn(api, 'backupRuns').mockResolvedValue(pageOf([]))
   config.backup = null
+  config.version = undefined
   vi.spyOn(api, 'settings')
 })
 
@@ -85,6 +96,7 @@ afterEach(() => {
 /** sous-onglet monté : réglages gardés et état servi par l'API, les deux tirés de `o` */
 async function view(o: Partial<BackupOverview> = {}) {
   config.backup = { ...overview({}), ...o }
+  config.version = 1
   vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), ...o })
   const w = mount(BackupSettings)
   await flushPromises()
@@ -467,6 +479,8 @@ describe('enregistrement des réglages', () => {
       git: true,
       gitMessage: 'Copie {date}',
       gitSshKey: '',
+      // version des réglages gardés : refusé si modifiés ailleurs depuis
+      settingsVersion: 1,
     })
     expect(saveButton(w).attributes('disabled')).toBe('')
     resolve({
@@ -495,6 +509,28 @@ describe('enregistrement des réglages', () => {
     await flushPromises()
     expect(toasts()).toEqual([['error', 'Choose a backup folder']])
     expect(saveButton(w).attributes('disabled')).toBeUndefined()
+  })
+})
+
+describe('réglages modifiés ailleurs', () => {
+  it('refus : le message est affiché et le formulaire reprend la configuration relue', async () => {
+    const message = 'Settings were changed elsewhere since this page read them: they were read again.'
+    vi.spyOn(api, 'saveBackup').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
+    const w = await view()
+    // relus : dossier et message changés ailleurs
+    vi.mocked(api.settings).mockResolvedValue({ settingsVersion: 2 } as Settings)
+    const reread = { ...overview({}), dir: '/autres', gitMessage: 'Ailleurs', settingsVersion: 2 }
+    vi.mocked(api.backup).mockResolvedValue(reread)
+    const inputs = w.findAll('form input')
+    await inputs[1].setValue('/mnt/d/copies')
+    await inputs[3].setValue('5')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(toasts()).toEqual([['error', message]])
+    expect(values(w)).toEqual([true, '/autres', true, '30', true, '22', '00', false, 'Ailleurs', ''])
+    expect(config.version).toBe(2)
+    // relus par la configuration gardée, à cause du refus : le seul cas où ce sous-onglet les fait relire
+    vi.mocked(api.settings).mockClear()
   })
 })
 

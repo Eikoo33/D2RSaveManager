@@ -34,6 +34,11 @@ export interface Status {
   gameMode: GameMode
   /** modes qui ont des sauvegardes */
   gameModes: GameMode[]
+  /**
+   * version des réglages (ceux des sauvegardes compris), augmentée à chaque modification ; repart de 1 au redémarrage
+   * du backend
+   */
+  settingsVersion: number
 }
 
 /** types de partie gérés, dans l'ordre de sortie du jeu (le Classique ne l'est pas : ses sauvegardes sont ignorées) */
@@ -64,6 +69,11 @@ export interface Settings {
   hardcore: boolean
   /** mode verrouillé : le backend refuse de changer gameKind / hardcore, l'en-tête n'en montre plus les sélecteurs */
   gameModeLocked: boolean
+  /**
+   * version des réglages renvoyés ; envoyée par un enregistrement, refusé (SETTINGS_CHANGED) si les réglages ont changé
+   * depuis
+   */
+  settingsVersion: number
 }
 
 /** niveaux des journaux, du plus grave au plus détaillé */
@@ -188,6 +198,8 @@ export interface BackupOverview extends BackupSettings {
   lastRun: BackupRun | null
   /** détecté même si l'option git est désactivée */
   gitRepo: GitRepo
+  /** version des réglages renvoyés (voir `Settings.settingsVersion`) */
+  settingsVersion: number
 }
 
 /** page d'un historique (du plus récent au plus ancien) */
@@ -1102,7 +1114,8 @@ export const api = {
   saveSettings: (s: Partial<Settings>) => request<Settings>('PUT', '/api/settings', s),
   scans: (page = 0, size = 20) => request<RunPage<ScanRun>>('GET', `/api/scans?page=${page}&size=${size}`),
   backup: () => request<BackupOverview>('GET', '/api/backup'),
-  saveBackup: (b: Partial<BackupSettings>) => request<BackupOverview>('PUT', '/api/backup', b),
+  saveBackup: (b: Partial<BackupSettings> & { settingsVersion?: number }) =>
+    request<BackupOverview>('PUT', '/api/backup', b),
   runBackup: () => request<BackupOverview>('POST', '/api/backup/run'),
   backupRuns: (page = 0, size = 20) =>
     request<RunPage<BackupRun>>('GET', `/api/backup/runs?page=${page}&size=${size}`),

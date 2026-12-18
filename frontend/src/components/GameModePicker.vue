@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { GAME_KINDS } from '../api'
 import { changed, refreshStatus, store, toastError } from '../store'
-import { config, saveSettings } from '../config'
+import { config, saveSettings, settingsChanged } from '../config'
 import { t } from '../i18n'
 
 // monté par App seulement une fois le statut lu
@@ -43,6 +43,8 @@ async function switchMode() {
     followShown()
     changed()
   } catch (e) {
+    // réglages modifiés ailleurs (relus) : le choix est abandonné, à refaire depuis le mode affiché
+    if (settingsChanged(e)) followShown()
     toastError(e)
   } finally {
     switching.value = false

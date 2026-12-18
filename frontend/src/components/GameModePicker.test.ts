@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type GameMode, type Settings, type Status } from '../api'
+import { api, ApiError, type BackupOverview, type GameMode, type Settings, type Status } from '../api'
 import { store } from '../store'
 import { config } from '../config'
 import GameModePicker from './GameModePicker.vue'
@@ -29,12 +29,13 @@ const options = (w: Wrapper, selector: string) =>
 enableAutoUnmount(afterEach)
 
 /** réglages gardés : la langue reste celle des réglages enregistrés, rien n'est relu */
-const SETTINGS = { language: 'en', gameModeLocked: false } as Settings
+const SETTINGS = { language: 'en', gameModeLocked: false, settingsVersion: 2 } as Settings
 let settings: ReturnType<typeof vi.spyOn>
 beforeEach(() => {
   store.toasts.splice(0)
   store.revision = 0
   config.settings = SETTINGS
+  config.version = 2
   settings = vi.spyOn(api, 'settings')
 })
 afterEach(() => {
@@ -105,7 +106,7 @@ describe('bascule', () => {
     await kindSelect(w).setValue('expansion')
     await hardcoreSelect(w).setValue('true')
     await switchButton(w).trigger('click')
-    expect(save).toHaveBeenCalledWith({ gameKind: 'expansion', hardcore: true })
+    expect(save).toHaveBeenCalledWith({ gameKind: 'expansion', hardcore: true, settingsVersion: 2 })
     // bascule en cours : le bouton reste désactivé
     expect(switchButton(w).attributes('disabled')).toBeDefined()
     const saved = { ...SETTINGS, gameKind: 'expansion', hardcore: true } as Settings
@@ -147,6 +148,26 @@ describe('bascule', () => {
     expect(store.status!.gameMode).toEqual(WARLOCK)
     expect((hardcoreSelect(w).element as HTMLSelectElement).value).toBe('true')
     expect(switchButton(w).attributes('disabled')).toBeUndefined()
+  })
+
+  it('réglages modifiés ailleurs : affiche le message, les sélecteurs repartent du mode affiché', async () => {
+    const message = 'Settings were changed elsewhere since this page read them: they were read again.'
+    vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
+    const w = await open()
+    settings.mockResolvedValue({ ...SETTINGS, settingsVersion: 3 })
+    vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion: 3 } as BackupOverview)
+    await kindSelect(w).setValue('expansion')
+    await hardcoreSelect(w).setValue('true')
+    await switchButton(w).trigger('click')
+    await flushPromises()
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', message]])
+    expect((kindSelect(w).element as HTMLSelectElement).value).toBe('warlock')
+    expect((hardcoreSelect(w).element as HTMLSelectElement).value).toBe('false')
+    expect(switchButton(w).attributes('disabled')).toBeDefined()
+    expect(config.version).toBe(3)
+    expect(store.revision).toBe(0)
+    // relus par la configuration gardée, à cause du refus : le seul cas où le sélecteur les fait relire
+    settings.mockClear()
   })
 
   it('suit le mode affiché quand le statut change (relu par le minuteur)', async () => {
