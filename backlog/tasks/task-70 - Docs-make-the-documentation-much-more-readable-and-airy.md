@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-18T08:13:47Z'
+updated_date: '2026-12-18T08:18:14Z'
 labels:
   - docs
 milestone: m-9
@@ -96,4 +96,6 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 |---|---|---|
 | 2026-12-18 | An inventory with two uniques of one group is left by an older tool only: the game does not produce it (RG-DEP-02 aligned on api.md and the code) | user |
 | 2026-12-18 | frontend.md and ui-design.md get a table of contents, and their big parts their own file: frontend-character-sheet.md, frontend-item-move.md, ui-design-character-sheet.md | user |
+
+| 2026-12-18 | Meaning of `set1…7` of properties.txt checked on the web (community D2R Data Guide) and written in game-data-update.md with its source | user |
 <!-- SECTION:NOTES:END -->
