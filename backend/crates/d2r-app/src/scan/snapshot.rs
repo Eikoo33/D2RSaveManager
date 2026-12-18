@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameMode;
+use d2r_core::game_mode::{GameMode, is_classic};
 use d2r_core::save_files::{base_name, extension};
 use d2r_core::translations::text;
 use d2r_save::character::Character;
@@ -125,8 +125,9 @@ pub struct Signature {
 /// Scans the save folder of `settings` through `store`: the root, then its archive folders
 /// sorted by lower case name; in each folder, its `.d2s` (characters) and `.d2i` (shared
 /// stashes) regular files, sorted by path, in the languages and with the miscellaneous items of
-/// `settings`. Every save is read; only those of the mode shown (and the characters of unknown
-/// mode) are scanned. Only the saves missing from `cache`, or changed since, are read; the
+/// `settings`. Every save is read; the Classic characters and the shared stashes of the
+/// archive folders are ignored (logged once while they lie there), and only the saves of the
+/// mode shown (and the characters of unknown mode) are scanned. Only the saves missing from `cache`, or changed since, are read; the
 /// files not seen are forgotten from it.
 pub fn scan_saves(
     store: &dyn SaveStore,
@@ -433,12 +434,21 @@ impl Walk<'_> {
                     folder_prefix(&folder),
                     base_name(&file_name(file))
                 );
-                SaveContent::Character(self.reader.read(
-                    &mut self.cache.characters,
-                    file,
-                    metadata,
-                    &what,
-                ))
+                let read = self
+                    .reader
+                    .read(&mut self.cache.characters, file, metadata, &what);
+                // the application does not support Classic
+                if is_classic_read(&read) {
+                    if self.cache.newly_ignored(file) {
+                        tracing::warn!(
+                            "Classic character ignored in {}: {} (Classic is not supported)",
+                            folder_name(&folder),
+                            file_name(file)
+                        );
+                    }
+                    continue;
+                }
+                SaveContent::Character(read)
             } else {
                 let what = format!("Shared stash {}{}", folder_prefix(&folder), file_name(file));
                 SaveContent::Stash(
@@ -615,6 +625,27 @@ fn folder_prefix(folder: &str) -> String {
     }
 }
 
+/// The folder `folder` in the logs: `the saves folder` for the root, `the archive folder
+/// <folder>` otherwise.
+fn folder_name(folder: &str) -> String {
+    if folder.is_empty() {
+        "the saves folder".to_owned()
+    } else {
+        format!("the archive folder {folder}")
+    }
+}
+
+/// Whether `read` is a character read without error whose game version is Classic.
+fn is_classic_read(
+    read: &Result<Arc<ReadFile<Result<Character, ReadError>>>, SaveStoreError>,
+) -> bool {
+    read.as_ref().is_ok_and(|read| {
+        read.analysis
+            .as_ref()
+            .is_ok_and(|character| is_classic(character.game_version))
+    })
+}
+
 /// Hash of a path: its UTF-8 bytes, unsigned, multiplied by 31 with the overflows of an
 /// `i32` (the fingerprint only needs to change when a path does).
 pub(crate) fn path_hash(path: &Path) -> i32 {
@@ -710,8 +741,10 @@ mod tests {
     use d2r_save::stash::read_d2i;
     use tracing::Level;
 
-    use super::{ItemKeys, Snapshot, path_hash, quick_fingerprint, scan_saves};
-    use crate::item_move::item_id::ItemId;
+    use super::{
+        ItemKeys, Snapshot, path_hash, quick_fingerprint, scan_saves, scan_saves_and_characters,
+    };
+    use crate::item_move::item_id::{ItemId, OwnerId};
     use crate::item_move::item_key::ItemKey;
     use crate::item_move::save_items::{character_items, stash_items};
     use crate::models::items::{ItemRecord, OwnerKind};
@@ -1721,6 +1754,83 @@ mod tests {
         assert_eq!(scan(&with).1, Vec::<String>::new());
         assert_eq!(scan(&without).1, Vec::<String>::new());
         assert_eq!(scan(&with).1, [warning]);
+    }
+
+    #[test]
+    fn a_classic_character_is_ignored_wherever_it_lies_and_logged_once_while_it_lies_there() {
+        let eikar =
+            || FakeStore::new(&[], &["Mules"]).with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 1);
+        let without = eikar();
+        let with = eikar()
+            .with_file(
+                "TestClassic.d2s",
+                Ok(include_bytes!("../../../../testdata/saves/TestClassic.d2s").to_vec()),
+                2,
+            )
+            .with_file(
+                "Mules/TestClassicHC.d2s",
+                Ok(include_bytes!("../../../../testdata/saves/TestClassicHC.d2s").to_vec()),
+                3,
+            );
+        let mut cache = SaveCache::default();
+        let mut scan = |store: &FakeStore| {
+            let ((snapshot, characters), logged) = captured(|| {
+                scan_saves_and_characters(
+                    store,
+                    &ItemDescriber::game(),
+                    &FakeClock::new(1000, 25),
+                    &settings_of(Path::new(SAVES), ENGLISH, MiscItems::Hidden),
+                    &mut cache,
+                )
+            });
+            let warnings: Vec<String> = logged
+                .into_iter()
+                .filter(|(level, _)| *level == Level::WARN)
+                .map(|(_, message)| message)
+                .collect();
+            (snapshot, characters, warnings)
+        };
+        let warnings = [
+            "Classic character ignored in the saves folder: TestClassic.d2s (Classic is not \
+             supported)",
+            "Classic character ignored in the archive folder Mules: TestClassicHC.d2s (Classic \
+             is not supported)",
+        ];
+        let (snapshot, characters, logged) = scan(&with);
+        assert_eq!(logged, warnings);
+        // neither listed, nor its items, nor a save of another mode, nor a namesake
+        assert_eq!(owners(&snapshot), (vec!["/Eikar"], vec![]));
+        assert!(
+            snapshot
+                .items
+                .iter()
+                .all(|item| item.record.owner_id == "/Eikar")
+        );
+        assert_eq!(snapshot.game_modes, [GameMode::default()]);
+        assert_eq!(
+            snapshot.folders,
+            [
+                folder("", "Active characters", 1),
+                folder("Mules", "Mules", 0)
+            ]
+        );
+        assert!(
+            snapshot
+                .signatures
+                .iter()
+                .all(|signature| signature.owner_id == "/Eikar")
+        );
+        assert_eq!(
+            characters,
+            [OwnerId {
+                folder: String::new(),
+                name: "Eikar".to_owned()
+            }]
+        );
+        // logged once while it lies there, again once it came back
+        assert_eq!(scan(&with).2, Vec::<String>::new());
+        assert_eq!(scan(&without).2, Vec::<String>::new());
+        assert_eq!(scan(&with).2, warnings);
     }
 
     #[test]

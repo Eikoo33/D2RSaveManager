@@ -54,6 +54,12 @@ impl GameKind {
     }
 }
 
+/// Whether a character of game version `game_version` is a Classic one (game version 1): the
+/// game without its expansion, which the application does not support (its saves are ignored).
+pub const fn is_classic(game_version: u8) -> bool {
+    game_version == 1
+}
+
 /// Mode of a save: its kind of game, softcore or hardcore. Written in JSON as
 /// `{"gameKind": …, "hardcore": …}`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -183,6 +189,12 @@ mod tests {
             kinds,
             [None, Some(Classic), Some(Expansion), Some(Warlock), None]
         );
+    }
+
+    #[test]
+    fn a_classic_character_is_one_of_game_version_one_only() {
+        let classic: Vec<_> = (0..=4).map(super::is_classic).collect();
+        assert_eq!(classic, [false, true, false, false, false]);
     }
 
     #[test]
