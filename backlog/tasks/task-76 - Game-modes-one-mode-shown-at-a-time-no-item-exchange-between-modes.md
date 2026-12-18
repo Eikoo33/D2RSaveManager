@@ -1,0 +1,94 @@
+---
+id: TASK-76
+title: 'Game modes: one mode shown at a time, no item exchange between modes'
+status: In Progress
+assignee: []
+created_date: '2026-12-18T15:28:16Z'
+updated_date: '2026-12-18T16:09:06Z'
+labels:
+  - backend
+  - frontend
+  - docs
+milestone: m-9
+dependencies: []
+type: feature
+ordinal: 84000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The game keeps its characters in separate modes: the kind of game (Classic, Expansion, Reign of the Warlock) and, in each, softcore or hardcore. Characters of two different modes never exchange items, and each mode has its own shared stash. The application mixes them all today, and its item move does not check the mode.
+
+1. A mode of the application. Two selectors of the header (kind of game; softcore / hardcore) decide what is shown: characters, shared stashes, search, counts of copies, move buffer, favourite lists. One mode at a time.
+2. No exchange. Every move whose origin and destination are not of the same mode is refused by the backend, through the move buffer included; a dead hardcore character is refused as origin and as destination.
+
+Facts read in the user's saves (version 105): the kind of game is the game version of the character (1 classic, 2 Expansion, 3 Reign of the Warlock), hardcore its flag 0x04. The shared stashes named ModernSharedStash…V2.d2i belong to Reign of the Warlock, those named SharedStash…V2.d2i to the Expansion (the game wrote them when Expansion characters were created); creating Classic characters wrote no shared stash file: Classic is taken as having no shared stash, to confirm in the game.
+
+Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.d2s, TestExpensionHC.d2s, ModernSharedStashHardCoreV2.d2i, SharedStashHardCoreV2.d2i.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A move between a softcore character and a hardcore character is refused, in both directions, and neither save is modified
+- [ ] #2 A move between a character and the shared stash of the other mode is refused, in both directions
+- [ ] #3 A move between the softcore shared stash and the hardcore shared stash is refused, in both directions
+- [ ] #4 An item put into the move buffer from one mode cannot be dropped into the other mode
+- [ ] #5 The preview of a move gives the same refusal as the move itself, with its own error code and a text in English and in French
+- [ ] #6 Moves inside one mode (character, its stash, the shared stash of its mode) work as before
+- [ ] #7 Each refusal writes its line in the log (Move refused, with the code), checked by a test
+- [ ] #8 business-rules.md, rules-implementation.md, functional-specification.md, api.md, openapi.yaml, frontend-item-move.md and the user guide describe the rule; golden files up to date
+- [ ] #9 Two selectors of the header choose the mode: the kind of game (Classic, Expansion, Reign of the Warlock) and softcore / hardcore; characters, shared stashes, search and its counts of copies only hold the saves of the mode chosen
+- [ ] #10 A selector is hidden while the saves hold a single value of it (one kind of game, or one of softcore / hardcore)
+- [ ] #11 Each mode has its own move buffer and its own favourite lists; what existed before belongs to Reign of the Warlock softcore
+- [ ] #12 The mode chosen is a setting of the application, kept from one start to the next; changing it is logged
+- [ ] #13 A dead hardcore character is refused as the origin and as the destination of a move, with its own error code
+- [ ] #14 A move between two kinds of game (Classic, Expansion, Reign of the Warlock) is refused like a move between softcore and hardcore
+- [ ] #15 The mode, its settings and the refusals are described in api.md, openapi.yaml, data-model.md, storage.md and configuration.md, with golden files up to date
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits (work / merge) | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer A | Mode of a save: kind of game and softcore / hardcore of a character (game version, hardcore flag) and of a shared stash (file name); reference saves of the other modes | | | In progress |
+| 1 | 2 | rust-developer A | Settings of the mode chosen (kind of game, hardcore), read, written, validated; change logged | | | To do |
+| 1 | 3 | rust-developer A | The scan keeps the saves of the mode shown and tells which modes exist; status, contract, golden files | | | To do |
+| 2 | 4 | rust-developer B | Moves refused between two modes and with a dead hardcore character: codes, preview, texts, logs | | | To do |
+| 2 | 5 | rust-developer C | One move buffer per mode; what exists goes to Reign of the Warlock softcore | | | To do |
+| 2 | 6 | rust-developer D | Favourite lists per mode; what exists goes to Reign of the Warlock softcore | | | To do |
+| 2 | 7 | frontend-developer | Two selectors of the header, hidden when a single value exists; the mode saved as a setting | | | To do |
+| 3 | 8 | orchestrator | Documents, user guide, screenshots, PDF, groma, check on a copy of the user's saves | | | To do |
+
+Events to log: change of the mode (INFO, settings); Move refused (code) for the two new refusals (INFO, move).
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | A selector of mode at the level of the application replaces the filter of the search first asked for | user, on the orchestrator's advice |
+| 2026-12-18 | A selector is hidden while the saves hold a single value of it | user |
+| 2026-12-18 | One mode at a time: no view mixing the modes | user |
+| 2026-12-18 | One move buffer per mode | user |
+| 2026-12-18 | A dead hardcore character: no move at all, as origin or as destination; to review once checked on a real dead character (a web search gave no official answer on what the game does with its save; the save format has a 'died' flag) | user |
+| 2026-12-18 | The mode chosen is kept in the settings of the application, not in the browser | user |
+| 2026-12-18 | The favourite lists are separate per mode | user |
+| 2026-12-18 | The mode is the kind of game (Classic, Expansion, Reign of the Warlock) and softcore / hardcore: up to six modes | user |
+| 2026-12-18 | Two selectors in the header: kind of game, softcore / hardcore | user |
+| 2026-12-18 | Classic has no shared stash (the user's statement, to verify; the files agree: creating the two Classic characters wrote no shared stash file, creating the Expansion ones wrote SharedStash…V2.d2i at the same second) | user |
+| 2026-12-18 | Reference saves added to the repository: TestHardcore.d2s, Testexpension.d2s, TestExpensionHC.d2s, ModernSharedStashHardCoreV2.d2i, SharedStashHardCoreV2.d2i; not the user's softcore Expansion stash; the Classic characters are not covered by this approval | user |
+| 2026-12-18 | The mode is an input of the scan, like the hidden miscellaneous items: the snapshot only holds the saves of the mode shown, so every list, search and count follows; changing the mode scans again | orchestrator |
+| 2026-12-18 | Mode shown: the one of the settings when it has saves, otherwise the first mode that has some (Reign of the Warlock, Expansion, Classic; softcore before hardcore); what existed in the buffer and the favourite lists before goes to Reign of the Warlock softcore | orchestrator |
+<!-- SECTION:NOTES:END -->
