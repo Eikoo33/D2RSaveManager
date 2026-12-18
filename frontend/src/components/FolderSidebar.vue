@@ -119,8 +119,14 @@ async function remove(f: FolderInfo) {
           <button class="ghost small" :title="t('folder.rename')" @click="rename(f)">✎</button>
           <button
             class="ghost small"
-            :disabled="f.characterCount > 0"
-            :title="f.characterCount > 0 ? t('folder.deleteOnlyEmpty') : t('folder.delete')"
+            :disabled="f.characterCount > 0 || f.holdsOtherModes"
+            :title="
+              f.characterCount > 0
+                ? t('folder.deleteOnlyEmpty')
+                : f.holdsOtherModes
+                  ? t('folder.deleteOtherModes')
+                  : t('folder.delete')
+            "
             @click="remove(f)"
           >
             ✕

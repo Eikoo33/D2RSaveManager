@@ -207,7 +207,10 @@ export interface FolderInfo {
   name: string
   label: string
   active: boolean
+  /** personnages du dossier dans le mode affiché */
   characterCount: number
+  /** le dossier garde des personnages ou des coffres partagés d'autres modes : il ne peut pas être supprimé */
+  holdsOtherModes: boolean
 }
 
 export interface CharacterInfo {

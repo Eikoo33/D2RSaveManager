@@ -53,7 +53,7 @@ function character(name: string, over: Partial<CharacterInfo> = {}): CharacterIn
   } as CharacterInfo
 }
 
-const FOLDERS: FolderInfo[] = [{ name: '', label: 'Saves', active: true, characterCount: 3 }]
+const FOLDERS: FolderInfo[] = [{ name: '', label: 'Saves', active: true, characterCount: 3, holdsOtherModes: false }]
 
 beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
@@ -223,7 +223,7 @@ describe('cartes des coffres partagés', () => {
   })
 })
 
-const ARCHIVE: FolderInfo = { name: 'old', label: 'old', active: false, characterCount: 1 }
+const ARCHIVE: FolderInfo = { name: 'old', label: 'old', active: false, characterCount: 1, holdsOtherModes: false }
 const STUBS = ['CharacterDetail', 'StashDetail', 'MoveMenu', 'SizeSelect']
 
 function stashInfo(over: Partial<StashInfo> = {}): StashInfo {

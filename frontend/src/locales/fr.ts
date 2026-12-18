@@ -67,6 +67,7 @@ const messages: Record<Key, string> = {
   'folder.delete': 'Supprimer',
   'folder.deleted': 'Dossier « {name} » supprimé',
   'folder.deleteOnlyEmpty': 'Seul un dossier vide peut être supprimé',
+  'folder.deleteOtherModes': "Ce dossier contient des sauvegardes d'autres modes de jeu",
 
   'settings.title': 'Réglages',
   'settings.savesDir': 'Dossier des sauvegardes',

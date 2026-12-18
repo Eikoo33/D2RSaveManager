@@ -68,6 +68,7 @@ const messages = {
   'folder.delete': 'Delete',
   'folder.deleted': 'Folder “{name}” deleted',
   'folder.deleteOnlyEmpty': 'Only an empty folder can be deleted',
+  'folder.deleteOtherModes': 'This folder holds saves of other game modes',
 
   // réglages
   'settings.title': 'Settings',
