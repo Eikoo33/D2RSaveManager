@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T17:35:46Z'
+updated_date: '2026-12-18T17:39:43Z'
 labels:
   - backend
   - frontend
@@ -47,6 +47,7 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 - [ ] #15 The mode, its settings and the refusals are described in api.md, openapi.yaml, data-model.md, storage.md and configuration.md, with golden files up to date
 - [ ] #16 A setting of the Settings window locks the mode shown; while locked, the header shows the mode without its selectors nor its button
 - [ ] #17 The header always writes the mode shown in full
+- [ ] #18 A hardcore character shows the red banner with a skull in the top right corner of its card and of its sheet, in place of the pill HC
 <!-- AC:END -->
 
 ## Definition of Done
@@ -110,4 +111,6 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | A setting of the Settings window locks the mode shown: while it is locked, the selectors and their button do not appear in the header | user |
 | 2026-12-18 | Favourite lists: the lists of Reign of the Warlock softcore stay in the folder favourites itself, the other modes get a sub-folder; no file is moved. Move buffer: one file per mode, the old file is read as the Reign of the Warlock softcore buffer and replaced at its first write | developers, accepted by the orchestrator |
 | 2026-12-18 | Refusals: both answer 409; the mode is checked as soon as both saves are read, before the existing rules; a dead hardcore character is refused even for a move inside its own save; a dead softcore character moves its items as before; a character of unknown game version is refused with any save of a known mode | developer, accepted by the orchestrator |
+
+| 2026-12-18 | A hardcore character carries a small red banner with a white skull, as in the game, hanging from the top right corner of its card and of the header of its sheet; it is a vector drawing made for the application (no file of the game); the pill HC of the card is removed, the banner replaces it | user |
 <!-- SECTION:NOTES:END -->
