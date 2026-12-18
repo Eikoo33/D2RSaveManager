@@ -4,6 +4,7 @@ title: 'Installer: choose the data folder during the installation'
 status: To Do
 assignee: []
 created_date: '2026-12-18T22:30:32Z'
+updated_date: '2026-12-18T22:31:19Z'
 labels:
   - installer
   - backend
@@ -25,10 +26,12 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 - [ ] #1 The open questions of the description are answered by the user and recorded in the decisions table before the first increment
 - [ ] #2 A page of the installer proposes the data folder, with the current folder (or %USERPROFILE%\.d2r-save-manager at a first installation) as its default, and refuses the folders decided as forbidden with a message
 - [ ] #3 After the installation, the application launched at logon and by the shortcuts reads and writes its settings, histories and logs in the folder chosen
-- [ ] #4 An update keeps the folder chosen at the previous installation, and an existing data folder is handled as decided, without any loss of its files
-- [ ] #5 The installer and the uninstaller stop the running instance of the folder chosen (--quit with its settings file), and the uninstaller asks about that folder
-- [ ] #6 A silent installation accepts the folder on its command line and keeps the default without it
-- [ ] #7 windows-installer.md, configuration.md, storage.md, the user guide (installation, settings and data) and release.md if the build changes describe the choice; build.sh still builds the setup
+- [ ] #4 The installer and the uninstaller stop the running instance of the folder chosen (--quit with its settings file), and the uninstaller asks about that folder
+- [ ] #5 A silent installation accepts the folder on its command line and keeps the default without it
+- [ ] #6 windows-installer.md, configuration.md, storage.md, the user guide (installation, settings and data) and release.md if the build changes describe the choice; build.sh still builds the setup
+- [ ] #7 The installer looks for an existing data folder (the one of the previous installation, or %USERPROFILE%\.d2r-save-manager) and proposes it as the default of the page
+- [ ] #8 When a later installation chooses another folder than the existing one, the installer proposes to move the data and the settings to the new folder; accepted: every file of the old folder (settings.json, histories, logs, move buffer, favourite lists, set-aside versions) is in the new one and the application uses it; declined: the old folder is left untouched and the application starts in the new one
+- [ ] #9 The move is made with the application stopped, loses no file, replaces nothing already present in the new folder without asking, and leaves the old folder as it was if it fails, with a message
 <!-- AC:END -->
 
 ## Definition of Done
@@ -40,3 +43,11 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 - [ ] #6 The setup is tried only with the user's consent, on their machine or on a test account
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The installer checks what exists; when the folder chosen at a later installation differs from the existing one, it proposes to the user to move the data and the settings to the new folder | user |
+<!-- SECTION:NOTES:END -->
