@@ -1,9 +1,10 @@
 ---
 id: TASK-76
-title: No item exchange between softcore and hardcore
+title: 'Softcore and hardcore: no item exchange, items filtered by mode'
 status: To Do
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
+updated_date: '2026-12-18T15:28:45Z'
 labels:
   - backend
   - frontend
@@ -17,11 +18,15 @@ ordinal: 84000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-The game never lets a softcore character and a hardcore character exchange items: each mode has its own characters and its own shared stash. The item move of the application does not check it today: it can move an item from a softcore character or stash to a hardcore one and back. Refuse every move whose origin and destination are not of the same mode, through the move buffer included.
+Two parts, one task (user request).
 
-Known today: the scan reads the hardcore flag of a character and the mode of a shared stash (from its file name); the move does not use them. No hardcore save among the reference saves: the user offers to create a hardcore character (which also gives the hardcore shared stash file).
+1. No exchange. The game never lets a softcore character and a hardcore character exchange items: each mode has its own characters and its own shared stash. The item move of the application does not check it today: it can move an item from a softcore character or stash to a hardcore one and back. Refuse every move whose origin and destination are not of the same mode, through the move buffer included.
 
-Open points to settle with the user when the task starts: a dead hardcore character (source only, or no move at all), the wording of the refusal, whether the interface hides the destinations of the other mode or shows them disabled with the reason.
+2. Filter by mode. The lists of items (the search and its results) get a filter softcore / hardcore, so that the items of one mode are not mixed with those of the other.
+
+Known today: the scan reads the hardcore flag of a character and the mode of a shared stash (from its file name); neither the move nor the search uses them. No hardcore save among the reference saves: the user offers to create a hardcore character (which also gives the hardcore shared stash file).
+
+Open points to settle with the user when the task starts: a dead hardcore character (source only, or no move at all); the wording of the refusal; whether the interface hides the destinations of the other mode or shows them disabled with the reason; where the filter sits, its default (both modes, or the last one chosen), and whether the copies of an item are counted per mode.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
@@ -35,6 +40,8 @@ Open points to settle with the user when the task starts: a dead hardcore charac
 - [ ] #7 Moves inside one mode (character, its stash, the shared stash of its mode) work as before
 - [ ] #8 Each refusal writes its line in the log (Move refused, with the code), checked by a test
 - [ ] #9 business-rules.md, rules-implementation.md, functional-specification.md, api.md, openapi.yaml, frontend-item-move.md and the user guide describe the rule; golden files up to date
+- [ ] #10 The item search has a filter by mode: softcore, hardcore or both; an item belongs to the mode of its character or of its shared stash
+- [ ] #11 The filter is a parameter of the search route, described in api.md and openapi.yaml, with golden files up to date
 <!-- AC:END -->
 
 ## Definition of Done
