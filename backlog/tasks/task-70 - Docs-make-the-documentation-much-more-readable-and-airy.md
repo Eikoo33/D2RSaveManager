@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-18T07:19:34Z'
+updated_date: '2026-12-18T07:30:41Z'
 labels:
   - docs
 milestone: m-9
@@ -69,4 +69,9 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 | 2026-12-18 | No long sentence chained with semicolons: a list, a table of cases or numbered steps | user |
 | 2026-12-18 | The attributions of decisions (user decision, orchestrator or developer choice, their dates, quoted requests) are removed from the documents: this replaces "every date is kept" and "decisions and their date" of the technical level for these mentions | user |
 | 2026-12-18 | The rest is treated with these rules without waiting; a control pass is made afterwards with the user | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The whole documentation is taken up again with the rules of the review, ten agents in parallel, one lot of files each | user |
+| 2026-12-18 | CLAUDE.md is not restructured and keeps its attributions; it only receives the writing rules of the documentation at the end of the task (increment 6) | user |
 <!-- SECTION:NOTES:END -->
