@@ -606,8 +606,8 @@ mod tests {
             both(&error),
             expected(
                 ErrorCode::BadRequest,
-                "Unknown game kind: lod (accepted values: classic, expansion, warlock)",
-                "Type de partie inconnu : lod (valeurs acceptées : classic, expansion, warlock)",
+                "Unknown game kind: lod (accepted values: expansion, warlock)",
+                "Type de partie inconnu : lod (valeurs acceptées : expansion, warlock)",
             )
         );
     }

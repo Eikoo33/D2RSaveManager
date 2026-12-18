@@ -1,6 +1,6 @@
 //! The files of the move buffer (`MoveBufferStore` port): one file per game mode in the data
 //! folder, `move-buffer-<kind>.json`, `-hardcore` before `.json` for hardcore (`<kind>` being
-//! `classic`, `expansion` or `warlock`), each `{"version":1,"references":[…]}`, each reference
+//! `expansion` or `warlock`), each `{"version":1,"references":[…]}`, each reference
 //! written as its folder, its file, its list (`character`, `mercenary`, or `stashTab` and its
 //! `tab`), the `start` and `end` of its bytes, its identifier (`null` without one), its hash
 //! (16 lower case hexadecimal digits) and the name of its item.
@@ -325,8 +325,6 @@ mod tests {
         assert_eq!(
             names(&dir),
             [
-                "move-buffer-classic-hardcore.json",
-                "move-buffer-classic.json",
                 "move-buffer-expansion-hardcore.json",
                 "move-buffer-expansion.json",
                 "move-buffer-warlock-hardcore.json",

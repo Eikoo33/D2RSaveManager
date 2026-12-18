@@ -1,17 +1,16 @@
-//! Modes of the game: the kind of game (Classic, Expansion, Reign of the Warlock) and
-//! softcore or hardcore. The game keeps the characters of each mode apart, and each mode with a
-//! shared stash has its own.
+//! Modes of the game: the kind of game (Expansion, Reign of the Warlock) and softcore or
+//! hardcore. The game keeps the characters of each mode apart, and each mode has its own shared
+//! stash. Classic, the game without its expansion, is not supported: its characters are
+//! recognised ([`is_classic`]) to be ignored.
 
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-/// Kind of game of a save, written in JSON as its key (`classic`, `expansion`, `warlock`).
+/// Kind of game of a save, written in JSON as its key (`expansion`, `warlock`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum GameKind {
-    /// Classic: the game without its expansion (game version 1).
-    Classic,
     /// Expansion: Lord of Destruction (game version 2).
     Expansion,
     /// Reign of the Warlock (game version 3).
@@ -20,12 +19,11 @@ pub enum GameKind {
 
 impl GameKind {
     /// Every kind of game, in the order the game added them.
-    pub const ALL: [GameKind; 3] = [GameKind::Classic, GameKind::Expansion, GameKind::Warlock];
+    pub const ALL: [GameKind; 2] = [GameKind::Expansion, GameKind::Warlock];
 
-    /// Key of the kind in `settings.json` and in the API: `classic`, `expansion` or `warlock`.
+    /// Key of the kind in `settings.json` and in the API: `expansion` or `warlock`.
     pub const fn key(self) -> &'static str {
         match self {
-            GameKind::Classic => "classic",
             GameKind::Expansion => "expansion",
             GameKind::Warlock => "warlock",
         }
@@ -42,11 +40,11 @@ impl GameKind {
         GameKind::ALL.map(GameKind::key).join(", ")
     }
 
-    /// The kind of a character of game version `version` (1 Classic, 2 Lord of Destruction,
-    /// 3 Reign of the Warlock); none for any other version (a save that could not be read).
+    /// The kind of a character of game version `version` (2 Lord of Destruction, 3 Reign of
+    /// the Warlock); none for any other version (a Classic character, of version 1, or a save
+    /// that could not be read).
     pub fn of_game_version(version: u8) -> Option<GameKind> {
         match version {
-            1 => Some(GameKind::Classic),
             2 => Some(GameKind::Expansion),
             3 => Some(GameKind::Warlock),
             _ => None,
@@ -83,14 +81,12 @@ impl Default for GameMode {
 
 impl GameMode {
     /// Every mode, in the order of preference of the mode shown when the chosen one has no
-    /// save: Reign of the Warlock, Expansion, Classic; softcore before hardcore.
-    pub const ALL: [GameMode; 6] = [
+    /// save: Reign of the Warlock, Expansion; softcore before hardcore.
+    pub const ALL: [GameMode; 4] = [
         GameMode::new(GameKind::Warlock, false),
         GameMode::new(GameKind::Warlock, true),
         GameMode::new(GameKind::Expansion, false),
         GameMode::new(GameKind::Expansion, true),
-        GameMode::new(GameKind::Classic, false),
-        GameMode::new(GameKind::Classic, true),
     ];
 
     /// The mode of kind `game_kind`, hardcore or not.
@@ -129,7 +125,7 @@ impl GameMode {
     }
 
     /// The mode of the shared stash of file name `file_name`: Reign of the Warlock when the
-    /// name starts with `modern`, the Expansion otherwise (Classic has no shared stash);
+    /// name starts with `modern`, the Expansion otherwise;
     /// hardcore when it holds `hardcore`. Case is ignored, independently of the locale.
     pub fn of_shared_stash(file_name: &str) -> GameMode {
         let lower = file_name.to_lowercase();
@@ -147,7 +143,6 @@ impl fmt::Display for GameMode {
     /// softcore`.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let kind = match self.game_kind {
-            GameKind::Classic => "Classic",
             GameKind::Expansion => "Expansion",
             GameKind::Warlock => "Reign of the Warlock",
         };
@@ -162,33 +157,27 @@ impl fmt::Display for GameMode {
 
 #[cfg(test)]
 mod tests {
-    use super::GameKind::{self, Classic, Expansion, Warlock};
+    use super::GameKind::{self, Expansion, Warlock};
     use super::GameMode;
 
     #[test]
     fn the_key_of_a_kind_is_its_lower_case_name_and_reads_back() {
-        assert_eq!(
-            GameKind::ALL.map(GameKind::key),
-            ["classic", "expansion", "warlock"]
-        );
+        assert_eq!(GameKind::ALL.map(GameKind::key), ["expansion", "warlock"]);
         for kind in GameKind::ALL {
             assert_eq!(GameKind::from_key(kind.key()), Some(kind));
             let json = serde_json::to_string(&kind).expect("written");
             assert_eq!(json, format!("\"{}\"", kind.key()));
         }
-        for value in ["", "Classic", " warlock", "lod", "hardcore"] {
+        for value in ["", "classic", " warlock", "lod", "hardcore"] {
             assert_eq!(GameKind::from_key(value), None, "{value:?}");
         }
-        assert_eq!(GameKind::accepted_keys(), "classic, expansion, warlock");
+        assert_eq!(GameKind::accepted_keys(), "expansion, warlock");
     }
 
     #[test]
-    fn the_kind_of_a_character_is_its_game_version() {
+    fn the_kind_of_a_character_is_its_game_version_and_classic_is_none() {
         let kinds: Vec<_> = (0..=4).map(GameKind::of_game_version).collect();
-        assert_eq!(
-            kinds,
-            [None, Some(Classic), Some(Expansion), Some(Warlock), None]
-        );
+        assert_eq!(kinds, [None, None, Some(Expansion), Some(Warlock), None]);
     }
 
     #[test]
@@ -204,8 +193,8 @@ mod tests {
             Some(GameMode::new(Expansion, true))
         );
         assert_eq!(
-            GameMode::of_character(1, false),
-            Some(GameMode::new(Classic, false))
+            GameMode::of_character(3, false),
+            Some(GameMode::new(Warlock, false))
         );
         assert_eq!(GameMode::of_character(0, true), None);
     }
@@ -254,8 +243,6 @@ mod tests {
                 ("warlock", true),
                 ("expansion", false),
                 ("expansion", true),
-                ("classic", false),
-                ("classic", true),
             ]
         );
     }
@@ -270,8 +257,6 @@ mod tests {
                 "Reign of the Warlock, hardcore",
                 "Expansion, softcore",
                 "Expansion, hardcore",
-                "Classic, softcore",
-                "Classic, hardcore",
             ]
         );
     }
@@ -279,17 +264,17 @@ mod tests {
     #[test]
     fn the_modes_found_are_listed_once_in_the_order_of_preference() {
         let found = GameMode::in_order([
-            GameMode::new(Classic, true),
-            GameMode::new(Warlock, false),
-            GameMode::new(Classic, true),
             GameMode::new(Expansion, true),
+            GameMode::new(Warlock, false),
+            GameMode::new(Expansion, true),
+            GameMode::new(Expansion, false),
         ]);
         assert_eq!(
             found,
             [
                 GameMode::new(Warlock, false),
+                GameMode::new(Expansion, false),
                 GameMode::new(Expansion, true),
-                GameMode::new(Classic, true),
             ]
         );
     }
@@ -298,10 +283,10 @@ mod tests {
     fn the_mode_shown_is_the_chosen_one_when_it_has_saves_otherwise_the_first_found() {
         let found = [
             GameMode::new(Expansion, true),
-            GameMode::new(Classic, false),
+            GameMode::new(Expansion, false),
         ];
-        let classic = GameMode::new(Classic, false);
-        assert_eq!(classic.shown_among(&found), classic);
+        let expansion = GameMode::new(Expansion, false);
+        assert_eq!(expansion.shown_among(&found), expansion);
         assert_eq!(GameMode::default().shown_among(&found), found[0]);
         // without any save, the chosen one
         let hardcore = GameMode::new(Warlock, true);

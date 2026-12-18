@@ -245,12 +245,12 @@ mod tests {
             (
                 FakeApp::new(),
                 "lod",
-                "Unknown game kind: lod (accepted values: classic, expansion, warlock)",
+                "Unknown game kind: lod (accepted values: expansion, warlock)",
             ),
             (
                 french,
                 "Warlock",
-                "Type de partie inconnu : Warlock (valeurs acceptées : classic, expansion, warlock)",
+                "Type de partie inconnu : Warlock (valeurs acceptées : expansion, warlock)",
             ),
         ] {
             let app = Arc::new(app);

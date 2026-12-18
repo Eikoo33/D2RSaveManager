@@ -2230,8 +2230,8 @@ mod tests {
             buffer.references_of(hardcore),
             Some(vec![sacred_charge("")])
         );
-        let classic = GameMode::new(GameKind::Classic, false);
-        assert_eq!(buffer.references_of(classic), None);
+        let expansion = GameMode::new(GameKind::Expansion, false);
+        assert_eq!(buffer.references_of(expansion), None);
     }
 
     const EXPANSION_HARDCORE: &[u8] =

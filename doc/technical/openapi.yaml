@@ -1268,9 +1268,9 @@ components:
       type: string
       enum: [en, fr]
     GameKind:
-      description: kind of game (Classic, Expansion = Lord of Destruction, Reign of the Warlock); with softcore / hardcore, the mode of a save
+      description: kind of game (Expansion = Lord of Destruction, Reign of the Warlock; Classic is not supported, its characters are ignored by the scan); with softcore / hardcore, the mode of a save
       type: string
-      enum: [classic, expansion, warlock]
+      enum: [expansion, warlock]
     GameMode:
       description: mode of the game, with the keys of the settings
       type: object
@@ -1354,14 +1354,14 @@ components:
             mode shown: the mode of the settings (gameKind, hardcore) when a save (character or shared stash) of it
             exists, otherwise the first mode found in the order of gameModes; with no save at all, the mode of the
             settings. Characters, shared stashes, items and counts are those of this mode (a character whose file
-            cannot be read is shown in every mode)
+            cannot be read is shown in every mode; a Classic character is never shown)
           allOf: [{ $ref: '#/components/schemas/GameMode' }]
         gameModes:
           type: array
           items: { $ref: '#/components/schemas/GameMode' }
           description: >-
             modes of all the saves found (root and archive folders), each once, in the order warlock, expansion,
-            classic, softcore before hardcore
+            softcore before hardcore; the Classic characters, ignored, give none
         lastScanTrigger: { $ref: '#/components/schemas/ScanTrigger' }
         scanIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
         nextScanAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }
@@ -1429,7 +1429,7 @@ components:
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: [boolean, 'null'] }
         logLevel: { type: [string, 'null'], enum: [error, warn, info, debug, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
-        gameKind: { type: [string, 'null'], enum: [classic, expansion, warlock, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
+        gameKind: { type: [string, 'null'], enum: [expansion, warlock, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum (classic included) is refused (400)' }
         hardcore: { type: [boolean, 'null'] }
         gameModeLocked: { type: [boolean, 'null'], description: 'applied before gameKind and hardcore of the same request' }
     ScanRun:
@@ -1607,7 +1607,7 @@ components:
         label: { type: string }
         active: { type: boolean }
         characterCount: { type: integer, format: int32, minimum: 0, description: 'characters listed in the game mode shown: those of the mode shown and those whose file cannot be read' }
-        holdsOtherModes: { type: boolean, description: 'the folder holds saves of other game modes (characters, or shared stashes of the saves folder; a shared stash of an archive folder is ignored): an archive folder then cannot be deleted, even when characterCount is 0' }
+        holdsOtherModes: { type: boolean, description: 'the folder holds saves of other game modes (characters, or shared stashes of the saves folder; a shared stash of an archive folder and a Classic character are ignored): an archive folder then cannot be deleted, even when characterCount is 0' }
     FolderList:
       type: array
       items: { $ref: '#/components/schemas/FolderInfo' }
@@ -1648,8 +1648,8 @@ components:
         gameVersionLabel: { type: string, description: '"" if the version is unknown' }
         gameKind:
           type: [string, 'null']
-          enum: [classic, expansion, warlock, null]
-          description: kind of game of the game version (1 classic, 2 expansion, 3 warlock), with hardcore the mode of the character; null for an unreadable file
+          enum: [expansion, warlock, null]
+          description: kind of game of the game version (2 expansion, 3 warlock), with hardcore the mode of the character; null for an unreadable file (a Classic character, of game version 1, is never listed)
         saveVersion: { type: integer, format: int32, minimum: 0 }
         lastModified: { type: integer, format: int64, description: "date of the file (ms)" }
         gold: { type: integer, format: int64, minimum: 0 }
@@ -1669,7 +1669,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills, personalStashSize]
+      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -1710,14 +1710,6 @@ components:
         skills:
           description: 'its skill trees and the skills its items give outside its class; trees and itemSkills empty when its save could not be read'
           $ref: '#/components/schemas/SkillTrees'
-        personalStashSize:
-          description: 'size of its personal stash, from its kind of game (inventory.txt): 6 columns by 4 rows for a Classic character, 10 by 10 otherwise (Expansion, Reign of the Warlock, or a kind unknown because the save could not be read); items lying outside it are served as they are'
-          type: object
-          additionalProperties: false
-          required: [width, height]
-          properties:
-            width: { type: integer, minimum: 1, description: 'number of columns' }
-            height: { type: integer, minimum: 1, description: 'number of rows' }
     CharacterExperience:
       description: 'the experience of a character and the experience that reaches its level and its next level (experience.txt, the same for every class)'
       type: object

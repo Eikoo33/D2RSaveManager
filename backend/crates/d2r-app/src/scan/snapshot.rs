@@ -767,8 +767,8 @@ mod tests {
         items: Language::En,
     };
 
-    /// The default mode in a fingerprint: Reign of the Warlock (2) twice, softcore (0).
-    const WARLOCK_SOFTCORE: i64 = 4;
+    /// The default mode in a fingerprint: Reign of the Warlock (1) twice, softcore (0).
+    const WARLOCK_SOFTCORE: i64 = 2;
 
     /// English, the miscellaneous items hidden, the items named by `keys`.
     fn hidden(keys: &ItemKeys) -> ScanView<'_> {
@@ -1257,15 +1257,15 @@ mod tests {
 
     #[test]
     fn a_chosen_mode_without_saves_shows_the_first_mode_found_and_without_saves_the_chosen_one() {
-        let classic = GameMode::new(GameKind::Classic, true);
-        let snapshot = scan_in(&modes(), classic);
+        let expansion = GameMode::new(GameKind::Expansion, false);
+        let snapshot = scan_in(&modes(), expansion);
         assert_eq!(
             (snapshot.chosen_mode, snapshot.game_mode),
-            (classic, GameMode::default())
+            (expansion, GameMode::default())
         );
         assert_eq!(owners(&snapshot).0, ["/Broken", "/Eikar"]);
-        let empty = scan_in(&FakeStore::new(&[], &[]), classic);
-        assert_eq!((empty.game_mode, empty.game_modes), (classic, Vec::new()));
+        let empty = scan_in(&FakeStore::new(&[], &[]), expansion);
+        assert_eq!((empty.game_mode, empty.game_modes), (expansion, Vec::new()));
     }
 
     #[test]
@@ -1433,7 +1433,7 @@ mod tests {
             listed.fingerprint,
             (((109_211_286 * 31) * 31) * 31 + 1) * 31 + WARLOCK_SOFTCORE
         );
-        // the mode: its kind (0 classic, 1 expansion, 2 warlock) twice, plus 1 for hardcore
+        // the mode: its kind (0 expansion, 1 warlock) twice, plus 1 for hardcore
         let expansion_hardcore = scan_saves(
             &store,
             &ItemDescriber::game(),
@@ -1446,14 +1446,14 @@ mod tests {
         );
         assert_eq!(
             expansion_hardcore.fingerprint,
-            (((109_211_286 * 31) * 31) * 31) * 31 + 3
+            (((109_211_286 * 31) * 31) * 31) * 31 + 1
         );
-        let classic = ScanSettings {
-            game_mode: GameMode::new(GameKind::Classic, false),
+        let expansion = ScanSettings {
+            game_mode: GameMode::new(GameKind::Expansion, false),
             ..settings_of(root, ENGLISH, MiscItems::Hidden)
         };
         assert_eq!(
-            quick_fingerprint(&store, &classic),
+            quick_fingerprint(&store, &expansion),
             (((109_211_286 * 31) * 31) * 31) * 31
         );
     }

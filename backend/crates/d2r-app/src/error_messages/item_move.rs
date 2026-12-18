@@ -185,7 +185,6 @@ fn mode_label(mode: Option<GameMode>, language: Language) -> String {
     let kind = text(
         language,
         match mode.game_kind {
-            GameKind::Classic => "gameMode.kind.classic",
             GameKind::Expansion => "gameMode.kind.expansion",
             GameKind::Warlock => "gameMode.kind.warlock",
         },
@@ -286,7 +285,7 @@ impl ToErrorReport for InvalidMoveRequest {
 mod tests {
     use std::path::PathBuf;
 
-    use d2r_core::game_mode::GameKind::{Classic, Expansion, Warlock};
+    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::placement::Refusal;
@@ -529,12 +528,12 @@ mod tests {
             ),
             (
                 (
-                    GameMode::new(Classic, true),
-                    GameMode::new(Expansion, false),
+                    GameMode::new(Expansion, true),
+                    GameMode::new(Warlock, false),
                 ),
                 (
-                    "Classic, hardcore and Expansion, softcore",
-                    "Classique, hardcore et Expansion, softcore",
+                    "Expansion, hardcore and Reign of the Warlock, softcore",
+                    "Expansion, hardcore et Reign of the Warlock, softcore",
                 ),
             ),
         ];
