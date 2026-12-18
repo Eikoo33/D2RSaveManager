@@ -434,40 +434,412 @@ Names and case:
 - A deleted list deletes its file only, never an item of the saves.
 - An entry is removed by its identifier, compared regardless of ASCII case (`F4A3BC82` removes `f4a3bc82`).
 
-## Other rules
+## Mules
 
-- **Mules**: a character whose name matches `muleRegex` (case-insensitive, `^(Mule|Toto)` by default; empty = no mules) (`EF-MULE-01`).
-- **Saves backup** (`d2r-app` `backup`):
-  - the whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD` (today's local date); hidden folders (`.git`…) are ignored (`EF-COP-01`) ;
-  - a file is copied only if it is missing from the backup, or if its size or date differs (one-second tolerance); the original date is kept (`RG-COP-01`) ;
-  - nothing is ever deleted: a file that has disappeared from the saves stays in the day's backup (`RG-COP-02`) ;
-  - the safety copies (`*.bak`) and the temporary files (`*.tmp`) of the item move are left out, whatever the case of their extension (`d2r-app` `backup::is_left_out`, applied by `FsBackupTarget`): neither copied nor committed (`RG-COP-05`) ;
-  - the versions set aside by a restore are in the data folder, outside the saves: neither copied nor committed (`RG-COP-06`, `RG-RST-04`) ;
-  - copy to `<file>.d2rtmp` then rename: no truncated file; if the copy or the rename fails, the `.d2rtmp` is deleted, and if it cannot be, the failure reason says so, in the interface language ("<file>: <reason>; temporary file not deleted: <file>.d2rtmp (<reason>)", in French "<fichier> : <raison> ; fichier temporaire non supprimé : <fichier>.d2rtmp (<raison>)") (`RG-COP-03`) ;
-  - an entered path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included; control characters are kept), and the setting keeps the text as entered (`RG-REG-02`) ;
-  - the backup folder is absolute and never inside the saves folder (the scan would see archive folders there): refused when saving, and checked again at every backup (`RG-COP-04`) ;
-  - backups do not overlap (`BackupService` holds a lock during a backup) (`RG-COP-04`) ;
-  - triggers: startup (`backupOnStartup`), game (`GAME_START` at launch, `GAME` every N minutes, `GAME_STOP` at close; checked every 15 s, only if N > 0), daily (`DAILY`, at `backupDailyTime`, local time, always kept as `HH:mm`: a time typed `7:05`, in the interface, in `settings.json` or in the configuration, becomes `07:05`), `MANUAL` (button, even with backups disabled). Nothing automatic while `backupEnabled` is false or the folder is empty (`EF-COP-02`).
-  - git (`backupGit`, `d2r-app` `git_sync`): only if automatic backup is enabled (`Backup::git_active` = `backupEnabled && backupGit`, `MANUAL` included); after each backup, even if it failed, if the saves folder is in a git repository (`git rev-parse --show-toplevel`, the folder may be a subfolder of the repository): `git add --all -- . ":(exclude,icase)*.bak" ":(exclude,icase)*.tmp"` then, if there are staged changes in that folder (`git diff --cached --quiet` with the same paths), `git commit -m <message> -m "D2R Save Manager (<trigger>)" -- . ":(exclude,icase)*.bak" ":(exclude,icase)*.tmp"` (only that folder is committed, without the safety copies and temporary files of the item move, `RG-COP-05`; the `.gitignore` and the configuration of the repository are never touched, and a `.bak` already tracked keeps its last committed version); then `git push` if the branch tracks a remote branch and has commits ahead (`@{u}..HEAD`), which retries a push that failed. The machine's `git` command, or the one of `D2R_GIT` (Git for Windows, installed by the user: the Windows installer does not include it since 2026-12-13), with its configuration and credentials, without a terminal (`GIT_TERMINAL_PROMPT=0`, closed input, `LC_ALL=C`), detached from the console, stopped with its child processes after 60 s (push: 180 s). Every call receives `-c safe.directory=*` (the saves folder may belong to another account: otherwise "dubious ownership") and `-c core.autocrlf=false` (Git for Windows enables `autocrlf` by default in its system configuration; the save files are never transformed). Fallback identity: if `git config user.email` returns nothing in the repository, the commit is made with `-c user.name=D2R Save Manager -c user.email=d2r-save-manager@localhost`; otherwise the configured identity is kept. SSH key (`backupGitSshKey`, path used as typed): empty = the machine's ssh, and the push then runs with `GIT_SSH_COMMAND=ssh -o BatchMode=yes`, so that a passphrase or an unknown host key makes it fail at once instead of waiting for the time limit, unless the user chose their own ssh (`GIT_SSH_COMMAND` in the backend's environment, or `core.sshCommand` of the repository, asked just before the push); when set, every git process receives `GIT_SSH_COMMAND=ssh -i '<key>' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile='<data folder>/known_hosts'` (paths with `/`, between apostrophes, inner apostrophe written `'\''`); if the key file does not exist, the result is `ERROR` "SSH key not found: <path>" ("clé SSH introuvable : <chemin>" in French) without launching git. Message: template `backupGitMessage` (`{date}` dd/MM/yyyy, `{time}` HH:mm:ss, local time, `{trigger}` label of the trigger in the interface language), by default the message of the interface language (`D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French, `git.defaultMessage` of the translation files); empty = default; when the interface language changes, a message still equal to the default of the former language becomes the default of the new one, and on loading the settings a message equal to the default of another language becomes the default of the current one (in memory: `settings.json` follows at its next write); a custom message is never touched; `GET /api/backup` serves the default of the interface language as `defaultGitMessage`; a single line of at most 200 characters, otherwise refused. Result in the backup record: `NOTHING`, `COMMITTED` (no remote branch), `PUSHED`, `ERROR` (with the commit if it was created); a failed commit or push does not mark the backup itself as failed, it is logged (WARN `Git (<trigger>): <message>`) (`EF-GIT-01`, `EF-GIT-03`, `RG-GIT-01`).
-- **Restore from a backup** (Backlog task TASK-14; `d2r-app` `backup::restore` (`RestoreService`), errors `backup::restore_error::RestoreError`; `EF-RST-01`, `RG-RST-01` to `RG-RST-07`, `RG-RST-05` withdrawn):
-  - one character of a dated backup (`<copies folder>/AAAAMMJJ`), all its files (`RG-ARC-01`: the regular files of its name with a character extension, `.d2s` among them), at the top of the backup or in one of its archive folders; the shared stash is not restored (`EF-RST-01`);
-  - **check order**, nothing written before every check passed: `D2R.exe` running (`GAME_RUNNING`, never forced, `RG-RST-01`); the day (`BackupNotFound`, `NOT_FOUND`: eight ASCII digits forming a valid date, and its folder exists), the folder name (`BAD_REQUEST`, the rules of `RG-ARC-05`), the character at that place of the backup (a `.d2s` of its name, case ignored; `NOT_FOUND`); the saves folder (`NOT_FOUND`); the characters of that name in the saves; the set-aside folder; the stray files;
-  - **characters of that name** in the saves: a `.d2s` regular file whose base name equals the name regardless of case (the comparison of the archiving), at the top of the saves and in each archive folder (`is_archive_folder`). More than one: refused, the message naming their folders, the active characters first, then the archive folders by name (`FILE_EXISTS`, the code of a name conflict, like an active homonym of the archiving; `RG-RST-03`). Exactly one: the target folder is where it is. None: the folder the character had in the backup, created if missing (to confirm by use; `RG-RST-02`);
-  - **the current character set aside**: all its files go into `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`, at the local date and time of the restore (the clock of the machine), the folders created if missing; `<Name>` is the name asked. They are copied, then each copy is read again and compared with its original (`SetAsideCopyDiffers`, `IO_ERROR`, nothing changed), and only then are the originals deleted: never a rename, since the data folder and the saves may be on different drives. That folder already there refuses the restore (`FILE_EXISTS`). The result gives its full path (`setAside`: `C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`). Nothing deletes these versions, except the user (or the uninstaller, when the user accepts the deletion of the data) (`RG-RST-04`);
-  - **no overwriting**: a file of the target folder named like a file of the backup and not one of the current character's (a key file left without its save, a folder of that name) refuses the restore before any write (`FILE_EXISTS`); the copy itself never overwrites (`SaveWriter::copy_new_file`: `<to>.tmp` then a rename, the original date kept). The backup is only read (`RG-RST-06`, `RG-COP-02`);
-  - **writes**, in this order: the target folder (if missing), the set-aside folders (if missing), the copies of the current files into them, their check, the deletion of the originals, then the copies of the files of the backup; **all or nothing**: if a write fails, every write done is undone, the last first (restored files deleted, originals put back, set-aside copies and folders created deleted); what cannot be undone is logged as an error and the rest is still undone; the error is then `IO_ERROR` ("Restore interrupted ({reason}), files put back"). A set-aside copy is deleted by the undo only if its original is back with the same content; otherwise it is kept and the error says where (`InterruptedSetAsideKept`, `IO_ERROR`) (`RG-RST-07`);
-  - one write of the saves at a time: the restore holds the `SavesWriteLock` from its first check to its last write; the library of the saves is invalidated once a write was attempted (success or failure), never after a refusal; one info log line per restore (`<Name> restored from the backup <day> into <folder or (active)>[, the current one set aside in <path>]`).
-- **Settings priority order**: `settings.json` wins over environment variables, which win over defaults. For the saves folder only, `D2R_SAVES_DIR` wins over `settings.json`, which wins over the automatic detection of `Saved Games/Diablo II Resurrected` (`RG-REG-01`).
-- **Monster names** (description functions 22 and 23, stat 155 "Reanimate as"): `monstats.txt` is not bundled; the description (`d2r-core` `describe::stat`) only knows the monsters that game items carry (index 1: "Returned" / "Ranimé", read from the game on 2026-12-08). An unknown index is displayed as `#<index>`. The texts stay those of the game's language files ("Reanimate as", lower case), even if a website displays something else (`EF-OBJ-01`).
-- **Properties of an item with its socketed items** (`EF-OBJ-01`; `d2r-core` `describe::described_item`, D2R behaviour): the properties of an item are those of the item, of its runeword, of the complete items in its sockets (jewels: their saved stats) and of the runes and gems in its sockets (`gems.txt`, by the kind of the item: weapon, shield, other; the same rule as the statistics, see "Active items" below), merged into one list, identical stats summed (a Harlequin Crest at 50 % magic find with a Perfect Topaz shows 74 %; a runeword shows the bonuses of its runes). Each socketed item is still described on its own (a jewel keeps its own properties). The search and the export use these properties.
-- **Status icons of the statistics** (`EF-OBJ-04`; `d2r-core` `describe::badges`, field `DescribedItem.badges`; deduced from the game texts by the front end until 2026-12-17, from the statistics of `itemstatcost.txt` since):
-  - only on charms (`cm1`, `cm2`, `cm3`), jewels (`jew`, `cjw`), rings (`rin`) and amulets (`amu`); the skill tab (stat 188) only on a grand charm (`cm3`);
-  - one icon per statistic, the first line of each; a line with a negative number shows none, nor does a statistic per level;
-  - the value is the one of the property line, so it counts the socketed items like the line; resistances that the game groups into one line ("All Resistances") give one icon, as do equal minimum and maximum enhanced damage (different ones give none); minimum and maximum damage described in one line ("Adds 1-2 damage") give none; poison damage gives the total over its duration, or a range;
-  - order: skill tab, then the statistics in the order of `BadgeStat`, then the resistances in the order of the properties.
-- **Required level** (`d2r-core` `describe::required_level`, rule of `ITEMS_GetRequiredLevel` as reconstructed by D2MOO; tables `magicprefix.txt`, `magicsuffix.txt`, `automagic.txt` (row = saved number − 1), `skills.txt` `reqlevel`): the required level is the game's own: magic, the highest of its prefix, suffix and automagic affix; rare, of its affixes and its automagic affix; crafted, its highest affix + 10 + 3 per affix, at most 98; unique and set, the level of their row; then the highest with the base, each socketed item (same rule) and each skill carried (its level; +6 for a skill of any class; **known limit**: the game adds these 6 levels only when the skill is not of the wearer's class, so an item of the wearer's own class can be counted as unusable by up to 6 levels too many in the statistics, see "Active items"), plus the stat "required level +x", at least 0. An affix counts its general level, never the lower level of its own class (`RG-OBJ-02`).
-- **Required strength and dexterity** (`d2r-core` `describe::required_attributes`, `DescribedItem.strengthReq` / `dexterityReq`; `weapons.txt` / `armor.txt` / `misc.txt` `reqstr`, `reqdex`; `itemstatcost.txt` stat 91 `item_req_percent`; following the game): the requirement of the base, plus `requirement × percent / 100` truncated toward 0 (the C integer division of the game: the Reaper's Toll, a Thresher of 152 / 118 at −25 %, requires 114 strength and 89 dexterity, as the game shows), the percent being the sum of the stat 91 of the item, of its runeword and of the items in its sockets (a socketed jewel "Requirements -15%" lowers its holder: its stats join those of its holder, D2R behaviour); then 10 less for an ethereal item, **after** the percent (deduced from the game: an ethereal Reaper's Toll requires 104 / 79, not 107 / 81; not checked in D2MOO); at least 0; then the highest with the requirements of its socketed items (same rule; no socketable item of the game has one). 0 is shown as no requirement (`RG-OBJ-03`). The strength and dexterity warnings of the move use the same values (`RG-DEP-08`, see "Requirements" below).
-- **Required class** (`itemtypes.txt` `Class` of the type of the base, through `CLASS_CODES`; `d2r-core` `placement::equipment::required_class_id`, `DescribedItem.requiredClass`): the class identifier (as `CharacterInfo.classId`) and its name in the item language, from the strings of the game (`Amazon` … `Warlock` of `ui.json`, `skills_and_classes::class_name`); none for a type without a class (`RG-OBJ-03`).
+A mule is a character whose name matches the mule pattern, a regular expression set in the settings (`EF-MULE-01`):
+
+- the comparison ignores the case;
+- the default pattern is `^(Mule|Toto)`;
+- an empty pattern means no mules.
+
+## Saves backup
+
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#saves-backup).
+
+### What is copied
+
+- The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD`, today's local date (`EF-COP-01`).
+- A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
+- The copy keeps the original date of the file (`RG-COP-01`).
+- Nothing is ever deleted: a file that has disappeared from the saves stays in the day's backup (`RG-COP-02`).
+
+### What is left out
+
+Neither copied by the backup nor committed by git:
+
+| Left out | Requirement |
+|---|---|
+| hidden folders (`.git`…) | `EF-COP-01` |
+| the safety copies (`*.bak`) and the temporary files (`*.tmp`) of the item move, whatever the case of their extension | `RG-COP-05` |
+| the versions set aside by a restore: they are in the data folder, outside the saves | `RG-COP-06`, `RG-RST-04` |
+
+### No truncated file
+
+(`RG-COP-03`)
+
+1. The file is copied to `<file>.d2rtmp`.
+2. The `.d2rtmp` is renamed to the file.
+
+If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be deleted, the failure reason says so, in the interface language:
+
+| Language | Text |
+|---|---|
+| English | "<file>: <reason>; temporary file not deleted: <file>.d2rtmp (<reason>)" |
+| French | "<fichier> : <raison> ; fichier temporaire non supprimé : <fichier>.d2rtmp (<raison>)" |
+
+### Folders and paths
+
+- An entered path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace: no-break spaces are removed, control characters are kept. The setting keeps the text as entered (`RG-REG-02`).
+- The backup folder is absolute and never inside the saves folder, because the scan would see archive folders there. It is refused when the settings are saved, and checked again at every backup (`RG-COP-04`).
+- Backups do not overlap (`RG-COP-04`).
+
+### Triggers
+
+(`EF-COP-02`)
+
+| Trigger | When |
+|---|---|
+| startup | when the application starts, if the setting `backupOnStartup` is on |
+| `GAME_START` | when the game is launched |
+| `GAME` | every N minutes while the game runs, only if N > 0 |
+| `GAME_STOP` | when the game is closed |
+| `DAILY` | every day at the time of the setting `backupDailyTime`, local time |
+| `MANUAL` | the button of the interface, even with the backups disabled |
+
+- Whether the game runs is checked every 15 seconds.
+- The daily time is always kept as `HH:mm`: a time typed `7:05`, in the interface, in `settings.json` or in the configuration, becomes `07:05`.
+- Nothing automatic happens while the setting `backupEnabled` is false or the backup folder is empty.
+
+## Git of the saves
+
+(`EF-GIT-01`, `EF-GIT-03`, `RG-GIT-01`)
+
+After a backup, the application can commit the saves folder into the user's git repository and push it.
+
+The commands, the options and the environment given to git: [Implementation of the business rules](../technical/rules-implementation.md#git-of-the-saves).
+
+### When it runs
+
+All of these must be true:
+
+- the automatic backup is enabled and the git setting is on (`backupEnabled` and `backupGit`). This holds for a `MANUAL` backup too;
+- a backup has just ended, even if it failed;
+- the saves folder is in a git repository. It may be a subfolder of the repository.
+
+### What it does
+
+```mermaid
+flowchart TD
+    A[Backup ended] --> B{Saves folder in<br/>a git repository?}
+    B -- no --> N[Nothing]
+    B -- yes --> C[Stage the saves folder<br/>without *.bak and *.tmp]
+    C --> D{Staged changes<br/>in that folder?}
+    D -- yes --> E[Commit that folder only]
+    D -- no --> F
+    E --> F{Branch tracks a remote branch<br/>and has commits ahead?}
+    F -- yes --> G[Push]
+    F -- no --> H[End]
+```
+
+- Only the saves folder is committed, without the safety copies and the temporary files of the item move (`RG-COP-05`).
+- The `.gitignore` and the configuration of the repository are never touched.
+- A `.bak` already tracked keeps its last committed version.
+- Because the push looks at the commits ahead, a push that failed is tried again after the next backup.
+
+### Which git
+
+- The machine's `git` command, or the one named by the variable `D2R_GIT`.
+- It is Git for Windows, installed by the user: the Windows installer does not include it since 2026-12-13.
+- It runs with the user's configuration and credentials.
+- It runs without a terminal and detached from the console, so it can never wait for an answer.
+- It is stopped, with its child processes, after 60 seconds (180 seconds for a push).
+- The save files are never transformed (no line-ending conversion), and a saves folder that belongs to another Windows account is accepted.
+
+### Author of the commit
+
+| `git config user.email` in the repository | Author |
+|---|---|
+| returns a value | the configured identity |
+| returns nothing | `D2R Save Manager`, `d2r-save-manager@localhost` |
+
+### SSH key
+
+The setting `backupGitSshKey` is a path, used as typed.
+
+| Setting | SSH used | Effect |
+|---|---|---|
+| empty | the machine's ssh, in batch mode | a passphrase or an unknown host key makes the push fail at once, instead of waiting for the time limit |
+| empty, and the user chose their own ssh (`GIT_SSH_COMMAND` in the environment of the application, or `core.sshCommand` of the repository) | the user's ssh, unchanged | the user's choice is checked just before the push |
+| a key file | ssh with that key only, in batch mode; a new host is accepted and remembered in `<data folder>/known_hosts` | every git process uses it |
+| a key file that does not exist | git is not launched | the result is `ERROR` "SSH key not found: <path>" ("clé SSH introuvable : <chemin>" in French) |
+
+### Commit message
+
+The message comes from the template of the setting `backupGitMessage`.
+
+| Placeholder | Replaced by |
+|---|---|
+| `{date}` | the local date, dd/MM/yyyy |
+| `{time}` | the local time, HH:mm:ss |
+| `{trigger}` | the label of the trigger, in the interface language |
+
+The default message is the one of the interface language:
+
+| Language | Default |
+|---|---|
+| English | `D2R backup of {date} at {time} ({trigger})` |
+| French | `Sauvegarde D2R du {date} à {time} ({trigger})` |
+
+Rules of the template:
+
+- an empty template means the default;
+- it is a single line of at most 200 characters, otherwise it is refused;
+- a custom message is never touched;
+- when the interface language changes, a message still equal to the default of the former language becomes the default of the new one;
+- when the settings are loaded, a message equal to the default of another language becomes the default of the current one. This is done in memory: `settings.json` follows at its next write.
+
+The commit carries a second paragraph: `D2R Save Manager (<trigger>)`.
+
+### Result
+
+The result is written in the backup record:
+
+| Result | Meaning |
+|---|---|
+| `NOTHING` | nothing was committed nor pushed |
+| `COMMITTED` | committed, and the branch tracks no remote branch |
+| `PUSHED` | pushed |
+| `ERROR` | a commit or a push failed; the commit is given if it was created |
+
+A failed commit or push does not mark the backup itself as failed. It is logged as a warning: `Git (<trigger>): <message>`.
+
+## Restore from a backup
+
+(Backlog task TASK-14; `EF-RST-01`, `RG-RST-01` to `RG-RST-07`, `RG-RST-05` withdrawn)
+
+Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#restore-from-a-backup).
+
+### What is restored
+
+(`EF-RST-01`)
+
+- One character of a dated backup (`<backup folder>/YYYYMMDD`), with all its files (`RG-ARC-01`): the regular files of its name with a character extension, `.d2s` among them.
+- The character is taken at the top of the backup or in one of its archive folders.
+- The shared stash is not restored.
+- The backup is only read (`RG-RST-06`, `RG-COP-02`).
+
+### Check order
+
+Nothing is written before every check has passed.
+
+| # | Check | Refused when |
+|---|---|---|
+| 1 | the game | `D2R.exe` runs; never forced (`RG-RST-01`) |
+| 2 | the day | it is not eight ASCII digits forming a valid date, or its folder does not exist |
+| 3 | the folder name | it breaks the rules of an archive folder name (`RG-ARC-05`) |
+| 4 | the character in the backup | no `.d2s` of its name, case ignored, at that place of the backup |
+| 5 | the saves folder | it is not found |
+| 6 | the characters of that name in the saves | there is more than one (see below) |
+| 7 | the set-aside folder | it already exists (see below) |
+| 8 | the stray files | a file would be overwritten (see below) |
+
+### Where the character is restored
+
+The application looks for the characters of that name in the saves: a `.d2s` regular file whose base name equals the name regardless of case (the comparison of the archiving), at the top of the saves and in each archive folder.
+
+| Found | What happens | Requirement |
+|---|---|---|
+| more than one | refused as a name conflict, like an active homonym of the archiving. The message names their folders: the active characters first, then the archive folders by name | `RG-RST-03` |
+| exactly one | the target folder is the folder where it is | `RG-RST-02` |
+| none | the target folder is the folder the character had in the backup, created if missing (to confirm by use) | `RG-RST-02` |
+
+### The current character is set aside
+
+(`RG-RST-04`)
+
+All the files of the current character go into `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`:
+
+- the date and the time are the local ones of the restore (the clock of the machine);
+- `<Name>` is the name asked;
+- the folders are created if missing;
+- if that folder is already there, the restore is refused.
+
+The files are moved in three steps, never by a rename, since the data folder and the saves may be on different drives:
+
+1. each file is copied;
+2. each copy is read again and compared with its original. A difference stops the restore, nothing changed;
+3. only then are the originals deleted.
+
+The result gives the full path of the folder, for example `C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`.
+
+Nothing deletes these versions, except the user, or the uninstaller when the user accepts the deletion of the data.
+
+### No overwriting
+
+(`RG-RST-06`)
+
+- The restore is refused, before any write, when a file of the target folder is named like a file of the backup and is not one of the current character's. Examples: a key file left without its save, a folder of that name.
+- The copy itself never overwrites: it writes `<to>.tmp`, then renames it, keeping the original date.
+
+### Writes, all or nothing
+
+(`RG-RST-07`)
+
+The writes are made in this order:
+
+1. the target folder, if missing;
+2. the set-aside folders, if missing;
+3. the copies of the current files into them;
+4. the check of these copies;
+5. the deletion of the originals;
+6. the copies of the files of the backup.
+
+If a write fails, every write already done is undone, the last first:
+
+- the restored files are deleted;
+- the originals are put back;
+- the set-aside copies and the folders created are deleted.
+
+What cannot be undone is logged as an error, and the rest is still undone. The error message is then "Restore interrupted ({reason}), files put back".
+
+A set-aside copy is deleted by the undo only if its original is back with the same content. Otherwise it is kept, and the error says where.
+
+### One write of the saves at a time
+
+- The restore holds the lock of the writes of the saves from its first check to its last write.
+- The library of the saves is invalidated once a write was attempted, success or failure. It is never invalidated after a refusal.
+- One information line is logged per restore: `<Name> restored from the backup <day> into <folder or (active)>[, the current one set aside in <path>]`.
+
+## Settings priority order
+
+(`RG-REG-01`)
+
+| Setting | Priority, the first that has a value wins |
+|---|---|
+| every setting but the saves folder | 1. `settings.json` 2. environment variables 3. defaults |
+| the saves folder | 1. the variable `D2R_SAVES_DIR` 2. `settings.json` 3. the automatic detection of `Saved Games/Diablo II Resurrected` |
+
+## Description of an item
+
+Rules of what the application shows of an item: its properties, its icons and what it requires.
+
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#description-of-an-item).
+
+### Monster names
+
+(`EF-OBJ-01`)
+
+Some properties name a monster: the description functions 22 and 23 of the game, and the statistic 155 "Reanimate as".
+
+- The table of the monsters, `monstats.txt`, is not bundled with the application.
+- The description only knows the monsters that game items carry: index 1, "Returned" ("Ranimé" in French), read from the game on 2026-12-08.
+- An unknown index is displayed as `#<index>`.
+- The texts stay those of the game's language files ("Reanimate as", lower case), even if a website displays something else.
+
+### Properties of an item with its socketed items
+
+(`EF-OBJ-01`; source: D2R behaviour)
+
+The properties of an item are merged into one list, from four origins:
+
+| Origin | What is taken |
+|---|---|
+| the item itself | its own properties |
+| its runeword | the properties of the runeword |
+| the complete items in its sockets (jewels) | their saved statistics |
+| the runes and gems in its sockets | their bonuses in `gems.txt`, chosen by the kind of the item: weapon, shield or other. It is the same rule as the statistics (see [Active items](#active-items)) |
+
+- Identical statistics are summed. Example: a Harlequin Crest at 50 % magic find with a Perfect Topaz shows 74 %.
+- A runeword shows the bonuses of its runes.
+- Each socketed item is still described on its own: a jewel keeps its own properties.
+- The search and the export use these merged properties.
+
+### Status icons of the statistics
+
+(`EF-OBJ-04`)
+
+The icons were deduced from the game texts by the front end until 2026-12-17; since then they come from the statistics of `itemstatcost.txt`.
+
+**Which items.** Only these, named by their base code or type code:
+
+| Items | Codes |
+|---|---|
+| charms: small, large, grand | `cm1`, `cm2`, `cm3` |
+| jewels | `jew`, `cjw` |
+| rings | `rin` |
+| amulets | `amu` |
+
+The icon of a skill tab (statistic 188) is shown only on a grand charm (`cm3`).
+
+**Which statistics.**
+
+- One icon per statistic: the first line of each.
+- A line with a negative number shows no icon.
+- A statistic per level shows no icon.
+
+**Which value.** The value is the one of the property line, so it counts the socketed items like the line does.
+
+| Case | Icon |
+|---|---|
+| resistances that the game groups into one line ("All Resistances") | one icon |
+| minimum and maximum enhanced damage that are equal | one icon |
+| minimum and maximum enhanced damage that differ | none |
+| minimum and maximum damage described in one line ("Adds 1-2 damage") | none |
+| poison damage | the total over its duration, or a range |
+
+**Order.** The skill tab first, then the statistics in a fixed order, then the resistances in the order of the properties.
+
+### Required level
+
+(`RG-OBJ-02`)
+
+The required level is the game's own. Source: the rule of the game function `ITEMS_GetRequiredLevel`, as reconstructed by the project D2MOO.
+
+**Step 1: the level of the item, by its quality.**
+
+| Quality | Level |
+|---|---|
+| magic | the highest of its prefix, its suffix and its automagic affix |
+| rare | the highest of its affixes and its automagic affix |
+| crafted | its highest affix + 10 + 3 per affix, at most 98 |
+| unique, set | the level of its row in the table of the uniques or of the set items |
+
+The affixes are read in `magicprefix.txt`, `magicsuffix.txt` and `automagic.txt` (the row is the saved number − 1). An affix counts its general level, never the lower level of its own class.
+
+**Step 2: the highest of that level and of:**
+
+- the level of the base;
+- the required level of each socketed item, by the same rule;
+- the level of each skill the item carries (`skills.txt`, column `reqlevel`), raised by 6 for a skill of any class.
+
+**Step 3: the statistic "required level +x" is added.** The result is at least 0.
+
+**Known limit.** The game adds the 6 levels of a skill only when the skill is not of the wearer's class. The application always adds them. So an item of the wearer's own class can be counted as unusable by up to 6 levels too many in the statistics (see [Active items](#active-items)).
+
+### Required strength and dexterity
+
+(`RG-OBJ-03`; source: following the game)
+
+The same computation gives the required strength and the required dexterity.
+
+| Step | Computation | Source |
+|---|---|---|
+| 1 | the requirement of the base | `weapons.txt` / `armor.txt` / `misc.txt`, columns `reqstr`, `reqdex` |
+| 2 | plus `requirement × percent / 100`, truncated toward 0 (the C integer division of the game) | `itemstatcost.txt`, statistic 91 `item_req_percent` |
+| 3 | 10 less for an ethereal item, **after** the percent | deduced from the game; not checked in D2MOO |
+| 4 | at least 0 | |
+| 5 | the highest with the requirements of its socketed items, by the same rule | no socketable item of the game has one |
+
+The percent of step 2 is the sum of the statistic 91 of the item, of its runeword and of the items in its sockets. A socketed jewel "Requirements -15%" lowers its holder: its statistics join those of its holder (D2R behaviour).
+
+Examples checked against the game:
+
+| Item | Base | Percent | Ethereal | Required |
+|---|---|---|---|---|
+| The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | no | 114 strength, 89 dexterity, as the game shows |
+| The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | yes | 104 / 79, not 107 / 81 |
+
+- 0 is shown as no requirement.
+- The strength and dexterity warnings of the move use the same values (`RG-DEP-08`, see [Requirements](#requirements)).
+
+### Required class
+
+(`RG-OBJ-03`)
+
+The required class of an item is the class its type is restricted to: the column `Class` of `itemtypes.txt`, on the type of its base.
+
+- The application gives the identifier of the class and its name in the item language, from the strings of the game (`Amazon` … `Warlock`).
+- A type without a class gives no required class.
 
 ## Game rules about items (from the game data)
 

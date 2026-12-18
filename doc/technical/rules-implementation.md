@@ -114,6 +114,101 @@ Requirement: `RG-DEP-02`.
 | A list put in the buffer | one write through `BufferService::add_items`; the answer reports `alreadyInBuffer`, `notFound` and `firstCopyOnly` |
 | List names | `d2r_core::save_files::validate_windows_name` |
 
+## Mules
+
+The mule pattern is the setting `muleRegex`.
+
+## Saves backup
+
+| Crate | Module or type | What it does |
+|---|---|---|
+| `d2r-app` | `backup` | the backup of the saves folder, its triggers and its record |
+| `d2r-app` | `backup::is_left_out` | says whether a file is a `.bak` or a `.tmp` of the item move, left out of the backup; applied by `FsBackupTarget` |
+| `d2r-app` | `BackupService` | runs a backup; it holds a lock during a backup, so backups do not overlap |
+
+## Git of the saves
+
+| Crate | Module or function | What it does |
+|---|---|---|
+| `d2r-app` | `git_sync` | the commit and the push of the saves folder after a backup |
+| `d2r-app` | `Backup::git_active` | whether git runs: `backupEnabled && backupGit` |
+
+### Commands, in order
+
+The paths given to `add`, `diff` and `commit` are always `. ":(exclude,icase)*.bak" ":(exclude,icase)*.tmp"`: the saves folder without the safety copies and temporary files of the item move.
+
+| # | Command or revision range | Purpose |
+|---|---|---|
+| 1 | `git rev-parse --show-toplevel` | is the saves folder in a repository? |
+| 2 | `git add --all -- <paths>` | stage the saves folder |
+| 3 | `git diff --cached --quiet -- <paths>` | are there staged changes in that folder? |
+| 4 | `git commit -m <message> -m "D2R Save Manager (<trigger>)" -- <paths>` | commit that folder only, if step 3 found changes |
+| 5 | `@{u}..HEAD` | does the branch track a remote branch, with commits ahead? |
+| 6 | `git push` | if step 5 says so |
+
+### Options and environment of every call
+
+| Given to git | Why |
+|---|---|
+| `-c safe.directory=*` | the saves folder may belong to another account: otherwise "dubious ownership" |
+| `-c core.autocrlf=false` | Git for Windows enables `autocrlf` by default in its system configuration; the save files are never transformed |
+| `GIT_TERMINAL_PROMPT=0`, closed input, `LC_ALL=C` | no terminal, no question, messages in English |
+| `-c user.name=D2R Save Manager -c user.email=d2r-save-manager@localhost`, on the commit | only when `git config user.email` returns nothing in the repository |
+
+### SSH
+
+| Setting `backupGitSshKey` | `GIT_SSH_COMMAND` |
+|---|---|
+| empty | for the push: `ssh -o BatchMode=yes`, unless the user chose their own ssh (`GIT_SSH_COMMAND` in the backend's environment, or `core.sshCommand` of the repository, asked just before the push) |
+| set | for every git process: `ssh -i '<key>' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile='<data folder>/known_hosts'` |
+
+In that command, paths are written with `/`, between apostrophes, an inner apostrophe written `'\''`.
+
+### Message
+
+- The default messages are the key `git.defaultMessage` of the translation files.
+- `GET /api/backup` serves the default of the interface language as `defaultGitMessage`.
+
+## Restore from a backup
+
+| Crate | Module or type | What it does |
+|---|---|---|
+| `d2r-app` | `backup::restore` (`RestoreService`) | the use case: the checks, the set-aside of the current character, the copies, the undo |
+| `d2r-app` | `backup::restore_error::RestoreError` | the errors of a restore |
+| `d2r-app` | `SaveWriter::copy_new_file` | the copy that never overwrites: `<to>.tmp`, then a rename, the original date kept |
+| `d2r-app` | `SavesWriteLock` | the lock of the writes of the saves, held from the first check to the last write |
+| `d2r-app` | `is_archive_folder` | says whether a folder of the saves is an archive folder |
+
+### Refusals and their API codes
+
+| Refusal | Error | API code |
+|---|---|---|
+| `D2R.exe` runs | | `GAME_RUNNING` |
+| the day is not a valid date, or its folder does not exist | `BackupNotFound` | `NOT_FOUND` |
+| the folder name breaks the rules | | `BAD_REQUEST` |
+| the character is not at that place of the backup | | `NOT_FOUND` |
+| the saves folder is not found | | `NOT_FOUND` |
+| more than one character of that name in the saves | | `FILE_EXISTS` (the code of a name conflict) |
+| the set-aside folder is already there | | `FILE_EXISTS` |
+| a file would be overwritten | | `FILE_EXISTS` |
+| a set-aside copy differs from its original | `SetAsideCopyDiffers` | `IO_ERROR` |
+| a write failed, the writes undone | | `IO_ERROR` |
+| a write failed, a set-aside copy kept | `InterruptedSetAsideKept` | `IO_ERROR` |
+
+The result gives the path of the set-aside folder in the field `setAside`.
+
+## Description of an item
+
+| Rule | Crate | Module, function or field | What it does |
+|---|---|---|---|
+| Monster names | `d2r-core` | `describe::stat` | describes a statistic; it knows the monster names |
+| Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
+| Status icons | `d2r-core` | `describe::badges` | chooses the icons; served in the field `DescribedItem.badges`, in the order of the enumeration `BadgeStat` |
+| Required level | `d2r-core` | `describe::required_level` | computes the required level |
+| Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
+| Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
+| Required class | `d2r-core` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
+
 ## Active items
 
 ### Which items are active
