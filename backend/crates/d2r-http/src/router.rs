@@ -91,6 +91,10 @@ type Write<P, R> = fn(&ApiState, P, &RequestBody) -> Result<R, Failure>;
 /// answered like the others.
 type Download<P> = fn(&ApiState, P) -> Result<Response, Failure>;
 
+/// A route that only runs a command, from the parameters `P` of the request, and answers
+/// without a body.
+type Command<P> = fn(&ApiState, P);
+
 /// The routes of the router.
 pub(crate) fn routes() -> Vec<Route> {
     vec![
@@ -215,6 +219,12 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/favourites/{name}/buffer",
             without_body(favourites::put_in_buffer),
         ),
+        read("/api/logs", logs::recent_logs),
+        route(
+            Method::POST,
+            "/api/logs/open-folder",
+            without_answer(logs::open_folder),
+        ),
     ]
 }
 
@@ -293,6 +303,20 @@ fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
                     Err(rejection) => Err(Failure::Body(rejection.into())),
                 };
                 answer(&state, status, answered)
+            },
+        )
+    })
+}
+
+/// A command that runs from the parameters of the request alone, its body ignored, answered
+/// `204 No Content` (whatever the status of the route).
+fn without_answer<P: Extracted>(handler: Command<P>) -> Handler {
+    Box::new(move |method, _| {
+        on(
+            method,
+            move |State(state): State<ApiState>, params: P| async move {
+                handler(&state, params);
+                StatusCode::NO_CONTENT.into_response()
             },
         )
     })
@@ -722,6 +746,7 @@ mod buffer;
 mod export;
 mod favourites;
 mod item_move;
+mod logs;
 mod request_log;
 mod restore;
 mod settings_update;

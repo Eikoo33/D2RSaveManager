@@ -10,6 +10,7 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use d2r_app::backup::game_process::GameProbe;
+use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_http::contract::Contract;
@@ -145,6 +146,8 @@ async fn replay_language(language: &str) {
         &config(dir.path(), &saves, &copies, language),
         Arc::new(StoppedGame),
         log_levels(),
+        // no window opened by the replay
+        Arc::new(FakeFolderOpener::default()),
     ));
     // the startup scan and the startup copy (none: the copies are disabled)
     services.start_scans();

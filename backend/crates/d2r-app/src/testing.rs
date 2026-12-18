@@ -5,8 +5,10 @@
 pub mod clock;
 pub mod disk;
 pub mod favourites_store;
+pub mod folder_opener;
 pub mod history_store;
 pub mod log_capture;
+pub mod log_files;
 pub mod log_levels;
 pub mod move_buffer_store;
 pub mod save_rewriter;

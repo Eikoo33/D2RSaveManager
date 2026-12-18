@@ -23,7 +23,7 @@ use tokio::task::JoinSet;
 use tracing::Dispatch;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
-use crate::browser::{self, Browser};
+use crate::browser::{self, Browser, InExplorer};
 use crate::config::Config;
 use crate::logging::{self, LogClock, LogFile, install_globally};
 use crate::notification_area;
@@ -140,7 +140,8 @@ fn start(
             return ExitCode::FAILURE;
         }
     };
-    let services = Arc::new(services(&config, probe, log_levels));
+    let folders = Arc::new(InExplorer(browser.clone()));
+    let services = Arc::new(services(&config, probe, log_levels, folders));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()

@@ -11,6 +11,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use d2r_app::backup::game_process::GameProbe;
+use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_app::time::clock::Clock;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_http::ports::ApiState;
@@ -64,7 +65,12 @@ fn application(dir: &Path, language: &str) -> axum::Router {
     .into();
     let config = Config::read(&args, &|_| None, dir.join("home")).unwrap();
     router(ApiState {
-        app: Arc::new(services(&config, Arc::new(StoppedGame), log_levels())),
+        app: Arc::new(services(
+            &config,
+            Arc::new(StoppedGame),
+            log_levels(),
+            Arc::new(FakeFolderOpener::default()),
+        )),
         describer: ItemDescriber::game(),
     })
 }

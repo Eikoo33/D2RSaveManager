@@ -1,8 +1,9 @@
 //! Level of the logs (`logLevel` setting), and the port that applies it to the logs of the
 //! process at once; the adapter lives in the assembly (`d2r-server`).
 
-/// The lowest level of the events written to the logs.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+/// The lowest level of the events written to the logs, a level lower than the more detailed
+/// ones (`Error < Debug`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum LogLevel {
     /// The errors only.
     Error,
@@ -32,6 +33,24 @@ impl LogLevel {
             LogLevel::Info => "info",
             LogLevel::Debug => "debug",
         }
+    }
+
+    /// Label of the level in a line of the logs and in the API: `ERROR`, `WARN`, `INFO` or
+    /// `DEBUG`, as `tracing` writes it.
+    pub const fn label(self) -> &'static str {
+        match self {
+            LogLevel::Error => "ERROR",
+            LogLevel::Warn => "WARN",
+            LogLevel::Info => "INFO",
+            LogLevel::Debug => "DEBUG",
+        }
+    }
+
+    /// The level whose label is exactly `label`, none for any other text.
+    pub fn from_label(label: &str) -> Option<LogLevel> {
+        LogLevel::ALL
+            .into_iter()
+            .find(|level| level.label() == label)
     }
 
     /// The level whose key is exactly `key`, none for any other text.
@@ -73,6 +92,27 @@ mod tests {
         for other in ["INFO", " info", "warning", "trace", ""] {
             assert_eq!(LogLevel::from_key(other), None, "{other:?}");
         }
+    }
+
+    #[test]
+    fn the_label_of_a_level_is_its_upper_case_name_found_back_exactly() {
+        assert_eq!(
+            LogLevel::ALL.map(LogLevel::label),
+            ["ERROR", "WARN", "INFO", "DEBUG"]
+        );
+        for level in LogLevel::ALL {
+            assert_eq!(LogLevel::from_label(level.label()), Some(level));
+        }
+        for other in ["info", "WARN ", "TRACE", ""] {
+            assert_eq!(LogLevel::from_label(other), None, "{other:?}");
+        }
+    }
+
+    #[test]
+    fn a_level_is_lower_than_the_more_detailed_ones() {
+        let mut levels = [Debug, Info, Error, Warn];
+        levels.sort();
+        assert_eq!(levels, [Error, Warn, Info, Debug]);
     }
 
     #[test]

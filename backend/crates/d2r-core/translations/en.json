@@ -121,6 +121,7 @@
   "error.parameter.integerFromExpected": "integer from {min} expected",
   "error.parameter.integerRangeExpected": "integer from {min} to {max} expected",
   "error.parameter.invalid": "Invalid value of {name}: '{value}' ({expected})",
+  "error.parameter.logLevelExpected": "error, warn, info or debug expected",
   "error.parameter.unreadable": "Unreadable parameters: {detail}",
   "error.read.endOfFile": "Unexpected end of file (bit {bit})",
   "error.read.invalidBitCount": "Invalid bit count: {count}",

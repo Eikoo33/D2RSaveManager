@@ -99,6 +99,8 @@ pub(crate) enum ParameterType {
     Boolean,
     /// A format of the export: `csv`, `json` or `xlsx`.
     ExportFormat,
+    /// A level of the logs: `error`, `warn`, `info` or `debug`.
+    LogLevel,
 }
 
 /// The integers allowed for a number parameter: from `min`, up to `max` if bounded.
@@ -135,6 +137,9 @@ impl ToErrorReport for InvalidParameter {
             ParameterType::Boolean => text(language, "error.parameter.booleanExpected").to_owned(),
             ParameterType::ExportFormat => {
                 text(language, "error.parameter.exportFormatExpected").to_owned()
+            }
+            ParameterType::LogLevel => {
+                text(language, "error.parameter.logLevelExpected").to_owned()
             }
         };
         ErrorReport {

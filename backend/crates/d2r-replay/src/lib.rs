@@ -201,7 +201,13 @@ async fn exchange(router: Router, name: String, replay: &Replay<'_>) -> Vec<Fail
         Err(reason) => return vec![Failure::Unreadable { name, reason }],
     };
     let served = send(router, &sent, replay).await;
-    let Ok(body) = serde_json::from_slice::<Value>(&served.body) else {
+    // an answer without body (`204 No Content`) is recorded `null`
+    let body = if served.body.is_empty() {
+        Ok(Value::Null)
+    } else {
+        serde_json::from_slice::<Value>(&served.body)
+    };
+    let Ok(body) = body else {
         let body = String::from_utf8_lossy(&served.body).into_owned();
         let status = served.status;
         return vec![Failure::NotJson { name, status, body }];
