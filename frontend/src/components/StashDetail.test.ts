@@ -24,6 +24,8 @@ const STASH: StashInfo = {
   folder: '',
   archived: false,
   file: 'SharedStashSoftCoreV2.d2i',
+  gameKind: 'expansion',
+  hardcore: false,
   lastModified: 0,
   tabCount: 3,
   itemCount: 0,

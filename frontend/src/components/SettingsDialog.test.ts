@@ -14,6 +14,8 @@ const SETTINGS: Settings = {
   liveScanSeconds: 0,
   showMiscItems: false,
   logLevel: 'warn',
+  gameKind: 'expansion',
+  hardcore: true,
 }
 
 /** dialogue ouvert, réglages lus */

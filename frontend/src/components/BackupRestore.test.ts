@@ -28,6 +28,7 @@ function character(over: Partial<CharacterInfo> = {}): CharacterInfo {
     expansion: true,
     gameVersion: 2,
     gameVersionLabel: 'LoD',
+    gameKind: 'expansion',
     saveVersion: 99,
     lastModified: 0,
     gold: 0,
