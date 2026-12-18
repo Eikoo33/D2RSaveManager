@@ -71,7 +71,7 @@ async function save() {
 
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-    <div class="dialog" :class="{ wide: tab === 'log' }">
+    <div class="dialog">
       <h3>{{ t('settings.title') }}</h3>
       <!-- barre des onglets : le style des sous-onglets de l'onglet Sauvegardes -->
       <div class="tabs" role="tablist">
@@ -162,8 +162,9 @@ async function save() {
   place-items: center;
   z-index: 90;
 }
+/* même largeur sur les deux onglets : le tableau du Journal la demande, la fenêtre ne change pas d'un onglet à l'autre */
 .dialog {
-  width: min(620px, calc(100vw - 32px));
+  width: min(1000px, calc(100vw - 32px));
   background: var(--panel-2);
   border: 1px solid var(--border-strong);
   border-radius: 10px;
@@ -172,10 +173,6 @@ async function save() {
   flex-direction: column;
   gap: 16px;
   box-shadow: var(--shadow);
-}
-/* onglet Journal : le tableau demande plus de largeur */
-.dialog.wide {
-  width: min(1000px, calc(100vw - 32px));
 }
 .pane {
   display: flex;
@@ -206,6 +203,11 @@ label {
 }
 label > span {
   color: var(--muted);
+}
+/* une liste de choix courts ne s'étire pas sur toute la largeur ; les champs texte (chemins, expression) la gardent */
+label > select {
+  align-self: flex-start;
+  min-width: 220px;
 }
 .field {
   display: flex;
