@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T18:26:16Z'
+updated_date: '2026-12-18T18:28:02Z'
 labels:
   - backend
   - frontend
@@ -53,6 +53,8 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 - [ ] #21 doc/procedures/new-game-mode.md gives, step by step, what to change by hand to add a new kind of game after Reign of the Warlock: every file, function, type, table, setting value, translation key and test, checked against the code
 - [ ] #22 In the Transfer tab the shared stash of the mode shown is chosen with a button (softcore or hardcore by its name), not a drop-down list; no button in Classic
 - [ ] #23 A shared stash file found in an archive folder is ignored and logged once (WARN), not at every scan
+- [ ] #24 No item moves in Classic: every move from, to or inside a Classic save is refused with its own code and message, preview, series, buffer drop and addition to the buffer included; logged as a refused move
+- [ ] #25 In the Classic mode the interface offers no move: no Move sub-tab, no Move to button, no selection checkbox, no buffer button, no drag; the favourite lists stay
 <!-- AC:END -->
 
 ## Definition of Done
@@ -145,4 +147,10 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | Dead code removed: folder and archived of a shared stash (StashInfo, StashView, contract, golden files, front end), and the folder parameter of stash_scan | user |
 | 2026-12-18 | Procedure doc/procedures/new-game-mode.md written, kept up to date with the code like the other procedures | user request, orchestrator |
 | 2026-12-18 | Not merged into main yet: the user has feedback to give first | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | No transfer in Classic: every move is refused, inside one character included (Classic saves are read-only for items) | user |
+| 2026-12-18 | In the Classic mode the interface hides what no longer serves instead of refusing at the click | user |
+| 2026-12-18 | In the Classic mode the Transfer tab keeps its Favourites sub-tab only: the favourite lists are not moves | orchestrator, to confirm |
 <!-- SECTION:NOTES:END -->
