@@ -31,6 +31,7 @@ use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 
 mod limited_charms;
+mod logs;
 mod potions;
 mod series;
 mod stash;

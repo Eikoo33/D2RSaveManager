@@ -179,8 +179,8 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         let previewed = "an item the series previewed";
         let file = self.save_file(saves_dir, &item.owner).expect(previewed);
         let (_, save) = self.read(&file).expect(previewed);
-        let (_, found, _) = save.item(item).expect(previewed);
-        let size = item_size(CodecTables::game(), &found).expect(previewed);
+        let found = save.item(item).expect(previewed);
+        let size = item_size(CodecTables::game(), &found.item).expect(previewed);
         (file, size)
     }
 }
