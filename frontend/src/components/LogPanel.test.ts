@@ -113,7 +113,7 @@ describe('journal', () => {
   it('ouvre le dossier des journaux par un bouton à texte encadré', async () => {
     const openFolder = vi.spyOn(api, 'openLogFolder').mockResolvedValue(undefined)
     const w = await open()
-    const button = w.findAll('.filters button').find((b) => b.text() === 'Open the log folder')!
+    const button = w.findAll('.filters button').find((b) => b.text() === 'Open the logs folder')!
     expect(button.classes()).not.toContain('ghost')
     await button.trigger('click')
     await flushPromises()
