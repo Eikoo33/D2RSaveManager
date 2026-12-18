@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type Status } from './api'
+import { api, ApiError, type Settings, type Status } from './api'
 import { openFavourites, store } from './store'
 import { formatDate } from './i18n'
 import App from './App.vue'
@@ -92,6 +92,8 @@ beforeEach(() => {
   store.navigate = null
   store.openFavourites = null
   vi.spyOn(api, 'status').mockResolvedValue(status())
+  // mode non verrouillé : les sélecteurs du mode sont montrés
+  vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false } as Settings)
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -149,6 +151,15 @@ describe('en-tête', () => {
     ])
     expect(block.get('.mode-shown').text()).toBe('Expansion · Hardcore')
     expect(block.get('.mode-shown').attributes('title')).toBe('Game mode shown')
+  })
+
+  it('mode verrouillé : le mode affiché reste écrit, sans sélecteurs ni bouton', async () => {
+    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true } as Settings)
+    const w = await open()
+    expect(w.get('.mode-shown').text()).toBe('Reign of the Warlock · Softcore')
+    expect(w.find('.mode select').exists()).toBe(false)
+    expect(w.find('.mode button').exists()).toBe(false)
+    expect(w.get('.mode .stats').text()).toBe('12 active · 3 archived · 4,567 items')
   })
 
   it('le mode affiché suit le statut, pas un choix non validé des sélecteurs, et se lit en français', async () => {

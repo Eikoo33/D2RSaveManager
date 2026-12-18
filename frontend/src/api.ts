@@ -62,6 +62,8 @@ export interface Settings {
   gameKind: GameKind
   /** mode choisi : hardcore ou non */
   hardcore: boolean
+  /** mode verrouillé : le backend refuse de changer gameKind / hardcore, l'en-tête n'en montre plus les sélecteurs */
+  gameModeLocked: boolean
 }
 
 /** niveaux des journaux, du plus grave au plus détaillé */

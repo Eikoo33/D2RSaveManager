@@ -343,7 +343,9 @@ describe('onglet Characters', () => {
       store.status = { language: 'en', muleRegex: '', gameMode: warlock } as Status
       characters([character('Azula', { gameKind: 'warlock' })])
       const w = await page()
+      vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false } as Settings)
       const picker = mount(GameModePicker)
+      await flushPromises()
       await card(w, 'Azula').trigger('click')
       expect(w.findComponent(CharacterDetail).exists()).toBe(true)
 

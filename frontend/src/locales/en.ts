@@ -86,6 +86,8 @@ const messages = {
   'settings.saved': 'Settings saved',
   'settings.tab.settings': 'Settings',
   'settings.tab.log': 'Log',
+  'settings.gameModeLocked': 'Lock the game mode',
+  'settings.gameModeLockedHint': 'While locked, the mode shown cannot be changed: its selectors are hidden from the header.',
   'settings.logLevel': 'Log level',
   'settings.logLevelHint':
     'Events at this level and more serious ones are written (Error > Warning > Information > Debug); ' +

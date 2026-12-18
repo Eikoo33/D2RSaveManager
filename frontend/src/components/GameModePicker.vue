@@ -12,6 +12,24 @@ const shown = computed(() => store.status!.gameMode)
 const gameKind = ref(shown.value.gameKind)
 const hardcore = ref(shown.value.hardcore)
 const switching = ref(false)
+
+/**
+ * Mode verrouillé (réglage `gameModeLocked`, absent du statut) : les sélecteurs ne sont pas montrés. Lu au montage puis
+ * à chaque `changed()` (la fenêtre Réglages l'appelle après avoir enregistré) ; null tant qu'il n'est pas lu, ou si sa
+ * lecture échoue (backend injoignable : le bandeau de l'application le dit déjà) : rien n'est montré.
+ */
+const locked = ref<boolean | null>(null)
+watch(
+  () => store.revision,
+  async () => {
+    try {
+      locked.value = (await api.settings()).gameModeLocked
+    } catch {
+      locked.value = null
+    }
+  },
+  { immediate: true },
+)
 const unchanged = computed(() => gameKind.value === shown.value.gameKind && hardcore.value === shown.value.hardcore)
 
 /** les sélecteurs repartent du mode affiché */
@@ -43,7 +61,7 @@ async function switchMode() {
 </script>
 
 <template>
-  <div class="game-mode">
+  <div v-if="locked === false" class="game-mode">
     <select v-model="gameKind" class="kind" :aria-label="t('gameMode.kind')">
       <option v-for="k in GAME_KINDS" :key="k" :value="k">{{ t(`gameMode.kind.${k}`) }}</option>
     </select>

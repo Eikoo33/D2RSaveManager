@@ -84,6 +84,9 @@ const messages: Record<Key, string> = {
   'settings.saved': 'Réglages enregistrés',
   'settings.tab.settings': 'Paramètres',
   'settings.tab.log': 'Journal',
+  'settings.gameModeLocked': 'Verrouiller le mode de jeu',
+  'settings.gameModeLockedHint':
+    "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
   'settings.logLevel': 'Niveau des journaux',
   'settings.logLevelHint':
     'Les événements de ce niveau et des niveaux plus graves sont écrits ' +
