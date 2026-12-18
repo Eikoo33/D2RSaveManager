@@ -402,16 +402,8 @@ export interface ItemRecord {
 }
 
 /** fiche d'un personnage (`GET /api/character`) */
-/** taille d'une grille, en cases */
-export interface GridSize {
-  width: number
-  height: number
-}
-
 export interface CharacterDetail {
   character: CharacterInfo
-  /** coffre personnel : 6 × 4 en Classique, 10 × 10 sinon (envoyé par le backend, jamais supposé ici) */
-  personalStashSize: GridSize
   items: ItemRecord[]
   hiddenCells: OccupiedCells[]
   /**

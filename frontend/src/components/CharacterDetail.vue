@@ -7,7 +7,6 @@ import {
   type CharacterInfo,
   type CharacterStats,
   type FolderInfo,
-  type GridSize,
   type ItemRecord,
   type MercenaryInfo,
   type MercenaryStats,
@@ -80,8 +79,6 @@ const readOnly = !!props.backupDay
 const items = ref<ItemRecord[]>([])
 /** sources charmes colorées dans les compositions des onglets (statistiques, compétences), d'après ces objets */
 provideSourceTones(items)
-/** taille du coffre personnel lue avec la fiche (6 × 4 en Classique) ; null tant qu'elle n'est pas lue */
-const personalStashSize = ref<GridSize | null>(null)
 /** cases des grilles prises par des objets cachés (objets divers non listés) */
 const hiddenCells = ref<OccupiedCells[]>([])
 /** objets cachés des grilles et de l'équipement : dans les layouts seulement, jamais dans la liste */
@@ -127,7 +124,6 @@ async function load() {
   try {
     const res = await read(props.character.folder, props.character.name)
     items.value = res.items
-    personalStashSize.value = res.personalStashSize
     hiddenCells.value = res.hiddenCells
     hiddenItems.value = res.hiddenItems
     carryConflicts.value = res.inventoryCarryConflicts
@@ -482,17 +478,10 @@ async function restore() {
              personnage, aucune pour une mule), l'inventaire et le cube, le coffre personnel ; la place libre d'une
              mule au-dessus -->
         <div v-else-if="shownTab === 'overview'" class="tab-panel" role="tabpanel">
-          <FreeSpacePanel
-            v-if="mule && personalStashSize"
-            :items="items"
-            :hidden="hiddenCells"
-            :stash-size="personalStashSize"
-            @highlight="highlight = $event"
-          />
+          <FreeSpacePanel v-if="mule" :items="items" :hidden="hiddenCells" @highlight="highlight = $event" />
           <CharacterLayout
             :name="character.name"
             :items="items"
-            :personal-stash-size="personalStashSize"
             :hidden="hiddenCells"
             :hidden-items="hiddenItems"
             :has-mercenary="character.hasMercenary"

@@ -692,7 +692,6 @@ describe('onglet Characters', () => {
       detail = vi.spyOn(api, 'character').mockImplementation(async (_folder, name) => ({
         character: character(name),
         items: [],
-        personalStashSize: { width: 10, height: 10 },
         hiddenCells: fullBut(HOLES[name]),
         hiddenItems: [],
         inventoryCarryConflicts: [],
@@ -729,23 +728,6 @@ describe('onglet Characters', () => {
       expect(badge.findAll('.shape .cell')).toHaveLength(4)
       expect(badge.get('.shape').attributes('style')).toBe('--w: 2; --h: 2;')
       expect(text(card(w, 'MuleA').get('.badge.space').text())).toBe('1 free spot')
-    })
-
-    it('compte le coffre personnel à la taille de la mule : 6 × 4 en Classique', async () => {
-      const expansion = await api.character('', 'MuleC')
-      detail.mockImplementation(async (_folder, name) =>
-        name === 'MuleC'
-          ? {
-              ...expansion,
-              personalStashSize: { width: 6, height: 4 },
-              hiddenCells: [{ location: 'inventory', x: 0, y: 0, width: 10, height: 4 }],
-            }
-          : { ...expansion, character: character(name), hiddenCells: fullBut(HOLES[name]) },
-      )
-      const w = await page()
-      await size(w, '2x2')
-      // coffre de 6 × 4 vide : 3 × 2 emplacements 2×2
-      expect(text(card(w, 'MuleC').get('.badge.space').text())).toBe('6 free spots')
     })
 
     it('affiche « Loading… » pendant la lecture des fiches', async () => {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { GridSize, ItemRecord, MoveDestination, OccupiedCells } from '../api'
+import type { ItemRecord, MoveDestination, OccupiedCells } from '../api'
 import { t } from '../i18n'
 import { isMule } from '../store'
 import ItemGrid from './ItemGrid.vue'
@@ -11,10 +11,10 @@ import { unservedCells } from '../hiddenItems'
 
 /**
  * Disposition des objets d'un personnage, comme dans le jeu : équipement (poupée), équipement du mercenaire,
- * inventaire (10 × 4), cube horadrique (3 × 4) juste sous l'inventaire, et coffre personnel (`personalStashSize` : 6 × 4
- * en Classique, 10 × 10 sinon). Les panneaux sont rangés en trois colonnes : les poupées (le mercenaire sous
- * l'équipement), l'inventaire et le cube, le coffre personnel ; ainsi dans la Vue globale de la fiche et, en
- * glisser-déposer, dans l'onglet Transfert. Un clic sur un objet le sélectionne. Les objets cachés (objets divers non listés : potions, tomes, carquois…) y sont dessinés
+ * inventaire (10 × 4), cube horadrique (3 × 4) juste sous l'inventaire, et coffre personnel (10 × 10). Les panneaux
+ * sont rangés en trois colonnes : les poupées (le mercenaire sous l'équipement), l'inventaire et le cube, le coffre
+ * personnel ; ainsi dans la Vue globale de la fiche et, en glisser-déposer, dans l'onglet Transfert. Un clic sur un
+ * objet le sélectionne. Les objets cachés (objets divers non listés : potions, tomes, carquois…) y sont dessinés
  * comme des objets, dans leur grille ou sur la poupée, hors du compte de leur panneau.
  * `part` n'en montre qu'une partie : les onglets Personnage et Mercenaire de la fiche y placent la poupée de leur
  * porteur.
@@ -46,11 +46,6 @@ const props = defineProps<{
   mercenaryUnusable?: string[]
   /** copie de sauvegarde (lecture seule) : ni marque du tampon ni marque des favoris sur ses tuiles */
   readOnly?: boolean
-  /**
-   * taille du coffre personnel (`CharacterDetail.personalStashSize` : 6 × 4 en Classique) ; sans elle (fiche pas
-   * encore lue, ou poupée seule), le coffre personnel n'est pas dessiné
-   */
-  personalStashSize?: GridSize | null
 }>()
 const emit = defineEmits<{
   select: [item: ItemRecord]
@@ -149,9 +144,7 @@ const columns = computed(() => {
   const muleDolls = props.movable ? mercenary : []
   const dolls = isMule(props.name) ? muleDolls : [equipment, ...mercenary]
   const cube = showCube.value ? [grid('cube', t('group.cube'), 3, 4)] : []
-  const size = props.personalStashSize
-  const stash = size ? [grid('stash', t('layout.stash'), size.width, size.height)] : []
-  const grids = [[grid('inventory', t('layout.inventory'), 10, 4), ...cube], stash]
+  const grids = [[grid('inventory', t('layout.inventory'), 10, 4), ...cube], [grid('stash', t('layout.stash'), 10, 10)]]
   const parts = { equipment: [[equipment]], mercenary: [mercenary] }
   return (props.part ? parts[props.part] : [dolls, ...grids]).filter((col) => col.length > 0)
 })

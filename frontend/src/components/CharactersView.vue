@@ -52,7 +52,7 @@ async function loadSpaces(list: CharacterInfo[]) {
     const details = await Promise.all(missing.map((c) => api.character(c.folder, c.name)))
     const next = new Map(spaceCounts.value)
     missing.forEach((c, i) => {
-      const fs = freeSpace(details[i].items, details[i].hiddenCells, details[i].personalStashSize)
+      const fs = freeSpace(details[i].items, details[i].hiddenCells)
       next.set(c.id, Object.fromEntries(fs.fits.map((f) => [sizeKey(f.w, f.h), f.n])))
     })
     spaceCounts.value = next
