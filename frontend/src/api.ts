@@ -128,8 +128,8 @@ export interface BackupRun {
   /** STARTUP, GAME_START, GAME, GAME_STOP, DAILY ou MANUAL */
   triggerType: string
   sourceDir: string
-  /** dossier daté (…/AAAAMMJJ) */
-  targetDir: string
+  /** dossiers datés remplis, un par mode de jeu (…/AAAAMMJJ-ROTW) ; vide quand aucun mode n'avait de fichiers */
+  targetDirs: string[]
   createdFolder: boolean
   copiedFiles: number
   unchangedFiles: number
@@ -988,7 +988,7 @@ export interface FavouritesBufferResult {
 
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
 export interface BackupCopy {
-  /** nom du dossier de la copie, `AAAAMMJJ` (`20261216`) : la clé des autres routes de la copie */
+  /** nom du dossier de la copie (`20261216-ROTW`) : la clé des autres routes de la copie, jamais affichée */
   day: string
   /** même jour, au format ISO (`2026-12-16`) */
   date: string

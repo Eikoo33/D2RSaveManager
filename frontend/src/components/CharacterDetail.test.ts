@@ -2164,7 +2164,7 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
   /** fiche de la copie du 16 décembre 2026, ouverte sur l'onglet Objets */
   async function backupSheet(character: CharacterInfo = { ...CHARACTER, folder: 'old', archived: true }) {
     const w = mount(CharacterDetail, {
-      props: { character, folders: [], backupDay: '20261216' },
+      props: { character, folders: [], backupDay: '20261216-ROTW' },
       global: { stubs: STUBS },
     })
     await flushPromises()
@@ -2174,7 +2174,7 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
 
   it('lit la fiche dans la copie de ce jour, jamais celle des sauvegardes', async () => {
     const w = await backupSheet()
-    expect(api.backupCharacter).toHaveBeenCalledWith('20261216', 'old', 'Azula')
+    expect(api.backupCharacter).toHaveBeenCalledWith('20261216-ROTW', 'old', 'Azula')
     expect(api.character).not.toHaveBeenCalled()
     expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
   })
