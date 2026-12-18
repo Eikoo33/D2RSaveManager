@@ -135,6 +135,18 @@ pub fn scan_saves(
     settings: &ScanSettings,
     cache: &mut SaveCache,
 ) -> Snapshot {
+    scan_saves_and_characters(store, describer, clock, settings, cache).0
+}
+
+/// [`scan_saves`], with the folder and the name of every character found, whatever its mode,
+/// in the order of the walk.
+pub(crate) fn scan_saves_and_characters(
+    store: &dyn SaveStore,
+    describer: &ItemDescriber<'_>,
+    clock: &dyn Clock,
+    settings: &ScanSettings,
+    cache: &mut SaveCache,
+) -> (Snapshot, Vec<OwnerId>) {
     let root = settings.saves_dir.as_path();
     let ScanSettings {
         languages,
@@ -182,7 +194,7 @@ pub fn scan_saves(
         },
     };
     if !store.is_directory(root) {
-        return walk.snapshot;
+        return (walk.snapshot, Vec::new());
     }
     walk.snapshot.root_exists = true;
     walk.snapshot.fingerprint = root_fingerprint(settings);
@@ -233,7 +245,16 @@ pub fn scan_saves(
         snapshot.characters.len(),
         snapshot.items.len()
     );
-    snapshot
+    let characters = read
+        .iter()
+        .flat_map(|folder| folder.saves.iter().map(move |save| (folder, save)))
+        .filter(|(_, save)| matches!(save.content, SaveContent::Character(_)))
+        .map(|(folder, save)| OwnerId {
+            folder: folder.name.clone(),
+            name: base_name(&file_name(&save.file)).to_owned(),
+        })
+        .collect();
+    (snapshot, characters)
 }
 
 /// A scan in progress: what it reads with, and the snapshot it fills.
