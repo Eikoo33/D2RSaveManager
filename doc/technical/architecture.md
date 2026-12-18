@@ -6,10 +6,28 @@ How the code is organised, what each crate and module is responsible for, and th
 
 ## Hexagonal architecture
 
-The Rust backend (`backend/`, Cargo workspace) separates three zones; dependencies always point inwards:
-- **the domain** (`d2r-save`, `d2r-core`): computations, no input / output;
-- **the application** (`d2r-app`): the use cases, and the **ports** (traits) through which they reach the outside world;
-- **the adapters**: inbound (`d2r-http`, the timers and the notification-area icon of `d2r-server`) and outbound (`d2r-infra`), assembled in `d2r-server` by constructor injection. The inbound ports they call (`Application` and its command traits for HTTP, `Jobs` for the timers, `TrayFacade` for the icon: one trait per inbound adapter) are defined by the application, in `d2r_app::inbound`, and implemented by its facade, `d2r_app::facade::AppFacade`, which composes the use cases; the assembly only chooses the outbound adapters and builds the facade.
+The Rust backend (`backend/`, Cargo workspace) separates three zones. Dependencies always point inwards.
+
+| Zone | Crates | What it holds |
+|---|---|---|
+| the domain | `d2r-save`, `d2r-core` | computations, no input / output |
+| the application | `d2r-app` | the use cases, and the **ports** (traits) through which they reach the outside world |
+| inbound adapters | `d2r-http`, and in `d2r-server` the timers and the notification-area icon | the requests from outside |
+| outbound adapters | `d2r-infra` | the implementations of the ports |
+
+The adapters are assembled in `d2r-server` by constructor injection.
+
+**Inbound ports.** There is one trait per inbound adapter:
+
+| Inbound adapter | Inbound port it calls |
+|---|---|
+| HTTP | `Application` and its command traits |
+| timers | `Jobs` |
+| notification-area icon | `TrayFacade` |
+
+- These ports are defined by the application, in `d2r_app::inbound`.
+- They are implemented by its facade, `d2r_app::facade::AppFacade`, which composes the use cases.
+- The assembly only chooses the outbound adapters and builds the facade.
 
 The domain knows neither HTTP, nor the files, nor the system.
 
@@ -44,13 +62,32 @@ The domain knows neither HTTP, nor the files, nor the system.
         └──────────────────────────┘     tooling: d2r-replay (golden files), xtask (gates, measure, compare)
 ```
 
+Dependencies between the crates of the workspace (the "Depends on" column of the table below):
+
+```mermaid
+graph TD
+  server["d2r-server"] --> http["d2r-http"]
+  server --> infra["d2r-infra"]
+  server --> app["d2r-app"]
+  server --> core["d2r-core"]
+  http --> app
+  http --> core
+  infra --> app
+  infra --> core
+  app --> core
+  app --> save["d2r-save"]
+  core --> save
+  replay["d2r-replay"] --> http
+  xtask["xtask"] --> replay
+```
+
 ### Crates
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
-| `d2r-save` | domain | save format without input / output (bytes in, model out): `BitReader`, Huffman, coding tables, reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included), each item read keeping the range of bytes it occupies in its file (`Item.byte_range`, its socketed items included) and, for a complete item, its 32-bit identifier (`Item.identifier`), and each item list where it lies (`ItemListSpan`: count and items; `Character.item_list`, `merc_item_list`, and for each `StashTab` its version, its range and its list), the type and the experience of the mercenary (`Character.mercenary_type`, `mercenary_experience`) the base strength and dexterity (`Character.strength`, `dexterity`) for the equipment checks of the item move, and the other base statistics of the character (`energy`, `vitality`, `unused_stat_points`, `unused_skill_points`, `max_life`, `max_mana`, `max_stamina`: whole part of the fixed-point values, `experience`) for its statistics, the 27 quest words of each difficulty (`Character.quests`, `[[u16; QUEST_COUNT]; 3]`: little-endian 16-bit words at fixed offsets of the 96 quest bytes of each difficulty, after the `Woo!` marker, its version and its size; source: dschu012/d2s `src/d2/versions/default_header.ts`), whether Anya's scroll of resistance was read in Normal, Nightmare and Hell (`Character.anya_scrolls`, bit 7 of the "Prison of Ice" quest word, act V quest 3, offset 74, taken from `quests`), the active waypoints of each difficulty (`Character.waypoints`, `[[bool; WAYPOINT_COUNT]; 3]`: after the `WS` marker and 6 bytes, 24 bytes per difficulty, the 39-bit field after their first 2 bytes, least significant bit first, bit 0 Rogue Encampment … bit 38 Worldstone Keep Level 2; `Character` has a hand-written `Default`, the standard library giving none to an array of 39 elements), the points invested in each skill of the class (`Character.skills`, `[u8; CLASS_SKILL_COUNT]`, 30: after the `if` marker that follows the `gf` stats, one byte per skill in the order of the class skills of `skills.txt`, by `*Id`; the header gives the number of bytes, 30 in the game's files, those beyond 30 are skipped), and the graft of the bytes of an item into a `.d2s` (`graft`) or a tab of a `.d2i` (`stash_graft`); writing of a whole file designed, not implemented | — | `serde`, `thiserror` |
-| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
-| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists) and their ports (`SaveStore`, `SaveWriter`, `SaveRewriter`, `SettingsStore`, `HistoryStore`, `Clock`, `GameProbe`, `GitClient`, `BackupTarget`, `CommitSaves`, `TableWriter`, `MoveBufferStore`, `FavouritesStore`); API DTOs (`models`); typed errors and their en / fr texts; `testing` module (hand-written fakes and `log_capture`, `testing` feature) for the tests | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
+| `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
+| `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment). Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
+| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists) and their ports ([Ports of d2r-app](#ports-of-d2r-app)); API DTOs (`models`); typed errors and their en / fr texts; `testing` module for the tests (hand-written fakes and `log_capture`, `testing` feature) | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app`, `d2r-core` | `jiff`, `serde`, `serde_json`, `sysinfo`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
@@ -59,18 +96,65 @@ The domain knows neither HTTP, nor the files, nor the system.
 
 ### Architecture rules
 
-- **No logic in the inbound adapters.** A route, a timer or a menu item of the icon calls a use case of `d2r-app` through its inbound port (`d2r_app::inbound`); any other inbound adapter would call the same use cases. The assembly holds no logic either: sequencing the use cases (a scan, then its history) is the work of the facade of `d2r-app`, tested there with the fakes of the ports.
-- **The API DTOs live in `d2r-app`** (`models`); `d2r-http` only adds the views specific to HTTP (status, whose counts and revision are built by `read_queries::snapshot_status`, settings, backup, histories, and the character and stash views whose error becomes a text in the interface language) and the HTTP status of the errors; every body is a typed `Serialize` struct, no hand-built `serde_json::Value`.
-- **The language is a parameter, not a global state**: each use case receives the languages (`Languages { ui, items }`) as an argument. So does the `showMiscItems` setting, as `MiscItems::Hidden` / `Listed` (`d2r_app::scan`), an input of the scan like the languages (`ScanSettings`, and `ScanView { languages, misc_items }` for the scan of one character or shared stash), and of the item move and of its buffer (`MoveService::preview` / `preview_series` / `execute` take it after the saves folder, `BufferService.misc_items`), the facade reading it from the current settings (`MiscItems::of`).
-- **The texts written for the user live in one file per language** (`d2r-core/translations/<language>.json`, embedded with `include_str!`): a flat JSON object from a dotted camelCase key (`location.stashTab`) to a whole sentence whose named parameters are written `{number}`, keys sorted. The code looks a text up with `d2r_core::translations::text(language, key)` or `text_with(language, key, &[("number", &n)])` (single-pass substitution: a value is never read again for parameters), the key written as a literal. There is no fallback: a missing key or parameter value panics, a bug caught by the tests (every language has the keys and the parameters of English, every key is used by `crates/*/src`) and the 100% coverage. Adding a language: a `Language` variant listed in `Language::ALL` (with its `key`), its file registered in `translations::file`, and a column of the game string tables read by `string_table::Entry` / `Entry::text`; the matches are exhaustive, so the compiler asks for each, and the golden tests loop over `Language::ALL`; the whole procedure, backend and front end: [new-language.md](../procedures/new-language.md). Not in these files: the game's own texts (`string_table` and the tables), the logs and the startup errors of `config.rs` (English, in the code). Every text of the backend is there (increment 12 of step 9): `scan_labels`, the categories, qualities and monster name of `describe`, the notification-area menu (`tray`), the root folder label (`snapshot`), the backup triggers and errors (`backup`), the git messages and the default commit message (`git_sync`, `settings::default_git_message`), the typed errors and the save reading errors (`error_messages`). Composed messages put the English spacing (`{file}: {reason}`) in `en.json` and the French one (`{file} : {reason}`) in `fr.json`; texts without words stay in the code (`{path}: {reason}` of a store failure, `HC` / `SC`, `?`).
-- **The snapshot is immutable** and replaced as a whole (`Arc<Snapshot>` held by `SaveLibrary`): reads never block a scan, and concurrent accesses share a single scan.
-- **Errors are typed** in the domain and the application (`enum`s carrying their data). Their own `Display` is an English text for the logs, which does not repeat the cause given by `source()`: a log writes an error through `d2r_app::error_chain::ErrorChain`, which follows the chain of sources. `d2r-app` gives each one its error code and its text in the interface language (`error_messages`, `ToErrorReport`), so that every inbound adapter reports it the same way; the inbound adapters only choose the transport form: the HTTP status and `{ code, message, timestamp }` for HTTP. The only errors an inbound adapter defines are those of its own transport (for HTTP, a wrongly typed query parameter: `d2r-http` `params`); no error of `d2r-app` or `d2r-core` names an HTTP parameter.
+- **No logic in the inbound adapters.**
+  - A route, a timer or a menu item of the icon calls a use case of `d2r-app` through its inbound port (`d2r_app::inbound`).
+  - Any other inbound adapter would call the same use cases.
+  - The assembly holds no logic either. Sequencing the use cases (a scan, then its history) is the work of the facade of `d2r-app`, tested there with the fakes of the ports.
+- **The API DTOs live in `d2r-app`** (`models`).
+  - `d2r-http` only adds the views specific to HTTP and the HTTP status of the errors.
+  - These views are: status (whose counts and revision are built by `read_queries::snapshot_status`), settings, backup, histories, and the character and stash views whose error becomes a text in the interface language.
+  - Every body is a typed `Serialize` struct, no hand-built `serde_json::Value`.
+- **The language is a parameter, not a global state.** Each use case receives the languages (`Languages { ui, items }`) as an argument.
+- **The `showMiscItems` setting is a parameter too** (the setting that lists or hides the miscellaneous items), as `MiscItems::Hidden` / `Listed` (`d2r_app::scan`).
+  - It is an input of the scan, like the languages: `ScanSettings`, and `ScanView { languages, misc_items }` for the scan of one character or shared stash.
+  - It is an input of the item move: `MoveService::preview` / `preview_series` / `execute` take it after the saves folder.
+  - It is an input of the buffer: `BufferService.misc_items`.
+  - The facade reads it from the current settings (`MiscItems::of`).
+- **The texts written for the user live in one file per language.** See [Texts of the backend](#texts-of-the-backend) below.
+- **The snapshot is immutable** and replaced as a whole (`Arc<Snapshot>` held by `SaveLibrary`). Reads never block a scan, and concurrent accesses share a single scan.
+- **Errors are typed** in the domain and the application (`enum`s carrying their data).
+  - Their own `Display` is an English text for the logs, which does not repeat the cause given by `source()`.
+  - A log writes an error through `d2r_app::error_chain::ErrorChain`, which follows the chain of sources.
+  - `d2r-app` gives each one its error code and its text in the interface language (`error_messages`, `ToErrorReport`), so that every inbound adapter reports it the same way.
+  - The inbound adapters only choose the transport form: for HTTP, the HTTP status and `{ code, message, timestamp }`.
+  - The only errors an inbound adapter defines are those of its own transport. For HTTP, a wrongly typed query parameter (`d2r-http` `params`).
+  - No error of `d2r-app` or `d2r-core` names an HTTP parameter.
 - **Input / output stays behind the ports.** The tests of the domain and of the use cases use only hand-written fakes of the ports (no mocking library).
-- **Asynchronous code (tokio) is only for the adapters** (HTTP, timers, processes); the domain and the use cases stay synchronous, the server runs them on blocking threads.
-- **The save format is a separate library** (`d2r-save`): it knows neither the application, nor the item description, nor the disk; it receives bytes, and reading or moving files stays in `d2r-infra`.
-- **No `unsafe`** (`unsafe_code = forbid` for the whole workspace): system access goes through crates (`sysinfo`, `tray-icon`, `winit`, `tokio`) or the standard library.
+- **Asynchronous code (tokio) is only for the adapters** (HTTP, timers, processes). The domain and the use cases stay synchronous, and the server runs them on blocking threads.
+- **The save format is a separate library** (`d2r-save`). It knows neither the application, nor the item description, nor the disk. It receives bytes, and reading or moving files stays in `d2r-infra`.
+- **No `unsafe`** (`unsafe_code = forbid` for the whole workspace). System access goes through crates (`sysinfo`, `tray-icon`, `winit`, `tokio`) or the standard library.
+
+#### Texts of the backend
+
+- **Files.** One file per language, `d2r-core/translations/<language>.json`, embedded with `include_str!`.
+- **Format.** A flat JSON object from a dotted camelCase key (`location.stashTab`) to a whole sentence. Named parameters are written `{number}`. Keys are sorted.
+- **Lookup.** The code looks a text up with `d2r_core::translations::text(language, key)` or `text_with(language, key, &[("number", &n)])`, the key written as a literal. The substitution is single-pass: a value is never read again for parameters.
+- **No fallback.** A missing key or parameter value panics. This is a bug caught by the tests (every language has the keys and the parameters of English, every key is used by `crates/*/src`) and by the 100% coverage.
+- **Adding a language.** The matches are exhaustive, so the compiler asks for each of these:
+  1. a `Language` variant listed in `Language::ALL` (with its `key`);
+  2. its file registered in `translations::file`;
+  3. a column of the game string tables read by `string_table::Entry` / `Entry::text`.
+
+  The golden tests loop over `Language::ALL`. The whole procedure, backend and front end: [new-language.md](../procedures/new-language.md).
+- **Not in these files**: the game's own texts (`string_table` and the tables), the logs, and the startup errors of `config.rs` (English, in the code).
+- **Every text of the backend is there** (increment 12 of step 9):
+
+  | Module | Texts |
+  |---|---|
+  | `scan_labels` | scan labels |
+  | `describe` | the categories, qualities and monster name |
+  | `tray` | the notification-area menu |
+  | `snapshot` | the root folder label |
+  | `backup` | the backup triggers and errors |
+  | `git_sync`, `settings::default_git_message` | the git messages and the default commit message |
+  | `error_messages` | the typed errors and the save reading errors |
+
+- **Spacing of composed messages.** The English spacing (`{file}: {reason}`) is in `en.json`, the French one (`{file} : {reason}`) in `fr.json`.
+- **Texts without words stay in the code**: `{path}: {reason}` of a store failure, `HC` / `SC`, `?`.
 
 ## Tree
+
+The tree gives the layout of the folders. The modules of each crate, and what each does, are in the tables of the sub-sections that follow it.
 
 ```
 backend/
@@ -82,92 +166,32 @@ backend/
   .cargo/mutants.toml       mutation scope of cargo-mutants
   testdata/                 reference saves, golden files (golden/README.md: format, update mode) and copy of the OpenAPI contract read by the tests
   crates/
-    d2r-save/     save format, without I/O (bytes in, model out): bit_reader, huffman, codec_tables (stat widths,
-                  item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types, `stat_id` and `STAT_COUNT`, also used by `d2r-core`), txt_table, item, character (read_d2s, v97 to v105; quests, waypoints, base stats and the skills section: points invested per class skill),
-                  stash (read_d2i, materials tab included), item_position (place_item: the position of an item rewritten in its bytes, bits 35 to 52, for the item move; read_one_item),
-                  graft (item move: remove_item, insert_item, move_item graft the bytes of an item into an item list of a `.d2s`, then rewrite the count, the size and the checksum, d2s_checksum),
-                  stash_graft (the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten, moves inside a tab or between two tabs),
-                  error (ReadError); donnees/codec/ (embedded tables).
-                  A full writer (re-encoding items) is designed, not implemented: the item move only grafts bytes (item_position, graft, stash_graft); bit_writer only serves the tests
-    d2r-core/     pure domain: codec_tables (description side; families and categories from the `ItemTypes` of `d2r-save`), string_table (en / fr strings), affixes, runewords,
-                  uniques_and_sets, skills_and_classes (`class_name`: the name of a class in a language, read by the describer and by `d2r-app`; `class_skill_ids`: the 30 skills of a class in save order; `class_skill_tree`: the layout of its skill trees, `SkillTreeCell`; `tree_name`, `skill_name`: names of a tree and of a skill in a language; `skill_icon`: the icon key of any skill, empty if unknown; `element_skills_name`: the game's wording of an element skill bonus without its value; `SkillElement::elemtypes_row`: the row of an element in `elemtypes.txt`, the parameter of `item_elemskill`; `skill_element`: its damage element, `SkillElement`, from `EType`), language, describe/ (text_format, name, stat, stats,
-                  described_item: DescribedItem (with `RequiredClass`), item_describer, badges (`Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written), required_level: the complete required level of the game, `RG-OBJ-02`;
-                  required_attributes: the required strength and dexterity of the game, `RG-OBJ-03`, read by the describer and by `placement::equipment`;
-                  `affixes` reads the `levelreq` of the magic affixes and of `automagic.txt`), search (normalisation, query syntax, matching),
-                  scan_labels (locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot), save_files (name rules: `validate_windows_name`, a single-level name under the Windows rules, trimmed (length of 80 UTF-16 units, forbidden characters, leading or trailing dot, device names; `WindowsNameError`), used as is for the favourite lists; `validate_folder_name`, the same rules for the archive folders, a missing name refused),
-                  text (lengths counted in UTF-16, like Windows and the `maxlength` of the front end),
-                  placement (free space of the item move: `Grid` and its sizes, inventory 10×4, personal stash and shared stash tab 10×10, cube 3×4; `check_cell` refuses an item outside the grid before an occupied cell; `first_free_cell` searches column by column, top to bottom; packing: `pack(grid, occupied, sizes)`, the bounded search of a series (start: first free cells in the given order; depth-first search over the cells in the game's order, `STEP_LIMIT` 10 000 placements tried, the placement fitting strictly more items wins), read by `move_service::series`; occupancy: the grid and the taken rectangles of a location of a character (inventory, personal stash, cube: the items that `scan_labels::character_location` puts there, potions and items on the ground included, socketed items excluded) or of a normal tab of a shared stash (numbered among the normal tabs), `item_size` from `inv_width` / `inv_height` of the tables, `is_cube`: the item is a Horadric Cube (`box`); `has_cube`: a Horadric Cube in the inventory or the personal stash, the single rule of the `hasCube` field of the scan and of the `NO_CUBE` refusal of the move; limited_charms: `inventory_already_holds`, the uniques an inventory holds one of per `carry1` group of `uniqueitems.txt` (`UniqueDef.carry_group`: Gheed's Fortune, Annihilus, Hellfire Torch, the six renewed sunder charms as one group), giving the row of the unique already held, the rule of the `UNIQUE_CHARM_ALREADY_IN_INVENTORY` refusal, and `inventory_conflicts`, the groups an inventory already holds more than once (indexes in the items of the character), read by `character_scan` into `CharacterDetail.inventory_carry_conflicts`; equipment: `first_free_slot` finds the first slot, in the order of the numbers, that `check_equip` accepts (otherwise the refusal of the first slot that takes the type of the item); `required_class_id`: the class a type is restricted to, read by `check_equip` and by the describer (`DescribedItem.requiredClass`); `check_equip` checks that a `Slot` accepts the item for a `Wearer` (body locations of the item types, free slot, rules of the hands, expansion-only slots 11 and 12; refusals `EquipRefusal`, class restriction as `EquipWarning::Class`, a character level below the complete required level (given by the caller, `describe_item(...).level_req`) as `EquipWarning::Level` (for the mercenary, against its level from `Mercenaries::level`, none if its experience is unknown), effective strength and dexterity (from `attributes`) below the complete required strength and dexterity of the item (computed by `check_equip` from the item and the tables through `describe::required_attributes`, the values of `DescribedItem.strength_req` / `dexterity_req`) as `EquipWarning::Strength` / `Dexterity` with the effective (`actual`) and `base` values, for the character and for the mercenary; the mercenary checked by the rule of its kind (`mercenaries`), class items refused for it); attributes: `character_totals(tables, character, WeaponSet)` and `mercenary_totals`, the totals of every stat of the active items (`StatTotals`; weapon set I or II; per level stats resolved by `op` 2 of `itemstatcost.txt`, `StatDef.op` / `op_stat1`); taken from `character_detailed_totals` / `mercenary_items_detailed_totals` (crate-internal), which give the same total and the totals of each source (`DetailedTotals`: `total`, the raw stats of every source summed then the per level stats resolved once, and `sources`, a `SourceTotals` per `ItemSource`, its per level stats resolved on its own values: each active item (`Item`, its index in `Character.items` or `merc_items`), the worn items by slot then the charms of the inventory, a set item that has active own set bonuses followed by them (`OwnSetBonus`), then each whole set by its first piece (`SetBonus`: its key, its number of active pieces)), read by `statistics` for the detail by source; `mercenary_skill_bonuses(tables, character, skill_id)`, crate-internal, the levels each of these sources of the mercenary adds to a skill (`item_allskills` and `item_nonclassskill` of that skill, from the raw stats of the sources, `source_stats`, shared with the totals), read by `statistics::mercenary_variant_skill_level`; `mercenary_source_stats(tables, character)`, crate-internal, those raw stats of each source of the mercenary, read by `mercenary_skill_bonuses` and `statistics::defense`; `character_source_stats(tables, character, WeaponSet)`, crate-internal, the same for the character with a weapon set, read by `statistics::skills`), and `character_attributes` and `mercenary_attributes` (set I), the base and effective strength and dexterity of a wearer (`Attributes`), its base values raised by the stats of its active items that it can use (`counted`, the single place that decides them: complete required level through `describe` `ItemDescriber::item_required_level`, class through `equipment::required_class_id`, then strength and dexterity through `describe::required_attributes` with the other items counted, dropped in rounds until none drops; `mercenary_counted` for the mercenary, also read by `statistics::damage` for its weapon; `character_unusable(tables, character, WeaponSet)` and `mercenary_unusable(tables, character)`, the indexes of the active items that `counted` drops, read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items`) (character: worn on slots 1 to 10 and charms of its inventory; mercenary: base values of `Mercenaries::attributes` and the items it wears; own, runeword and socketed item stats, per level variants, the own set bonus lists of a set item unlocked by the active pieces of its set, by `SetItemDef.add_func` and `Item.set_bonus_mask`, the properties of the runes and gems in sockets (`gems`, by the kind of the item) and the bonuses of the whole sets (`UniquesAndSets::set_bonuses`), properties turned into stats by `properties`), read by `check_equip`, with `type_code`, `two_handed`, `one_or_two_handed` of the `ItemBase` of codec_tables, and its `required_strength` / `required_dexterity` through `describe::required_attributes`),
-                  move_buffer (references of the items to move: `ItemReference`, `resolve` in the candidate files: found, modified or missing; `content_hash`, FNV-1a of the bytes without the position bits; `MoveBuffer`),
-                  experience (`experience.txt`: `Experience::level(level)` gives `LevelExperience`, the experience that reaches a level of a character and the one that reaches the next level, none at the highest level (`MaxLvl`, 99), none for a level outside 1 to 99; every class has the same values, the `Amazon` column is read; read by `d2r-app` `character_scan` into `CharacterDetail.experience`, stored by the scan in `Snapshot.experiences`),
-                  gems (`gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield), properties (`properties.txt`: `Properties::stats(tables, property)`, the stats of a `Property` (code, parameter, minimum `value`, `max`), the stat found by `CodecTables::stat_id`; the function 16 takes the maximum, 17 the parameter; the layer of the stat is the `val` of the row for the function 21 (class of `item_addclassskills`, element of `item_elemskill`), the parameter for the functions 10 and 22 (skill tab, skill), 0 otherwise; the functions 5, 6 and 7, which name no stat, give the damage stats the game saves for them, `implied_stats`); `gems.txt` and `properties.txt` converted from blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`), as is `experience.txt`,
-                  mercenaries (the kinds of mercenary, from `hireling.txt`: `Mercenaries::mercenary(mercenary_type)` gives `MercenaryKind` and the equivalent class; `Mercenaries::level(mercenary_type, experience)` the level of a mercenary by the game's rule, `Exp/Lvl` of the row of its level, capped at 98; `Mercenaries::attributes(mercenary_type, level)` its base strength and dexterity, `Str` / `Dex` of the row of its level raised by `Str/Lvl` / `Dex/Lvl` eighths per level, the base level of its variant skill, `Level2` raised by `LvlPerLvl2` thirty-seconds per level, its base defense, `Defense` raised by `Def/Lvl` per level, and its base damage, `Dmg-Min` / `Dmg-Max` raised by `Dmg/Lvl` eighths per level; expansion rows only; `Mercenaries::level_experience(mercenary_type, level)` the experience of a level (`LevelStep::experience_of`, shared with `level`); `Mercenaries::identity(character, strings, skills, language)` the `MercenaryIdentity` (name from `NameFirst` + name number, kind, act, difficulty, variant `Skill2`, dead, level and experience bounds), stored by the scan in `Snapshot.mercenaries` and served as `CharacterDetail.mercenary`; `attributes` also gives its base life and resistances, see `statistics`),
-                  quest_status (the state and the reward not collected yet of a quest from its saved 16-bit word, `RG-QUE-01`: `quest_status(index, word)` gives `QuestStatus { state: QuestState, reward: Option<QuestReward> }`, serialized in camelCase; the bits of the word as constants, `COMPLETED`, `REQUIREMENTS_MET`, `RECEIVED`, `CLOSED`, `DONE_IN_CURRENT_GAME`, `SCROLL_READ`);
-                  statistics (the statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`: `character_statistics(tables, character)` gives `CharacterStatistics` (unused stat and skill points, `base`: the values of the save, `equipped`: with the active items of the weapon set I then II, from `attributes::character_totals`), `mercenary_statistics` gives `MercenaryStatistics` (its `level`, `base`: the values of its type at its level, `equipped`: with the items it wears), none without a mercenary of known type and experience; `StatValues`: attributes, maximum life / mana / stamina (`charstats.txt` rates in quarters, percent of the base only, rounded down once), resistances by difficulty (`Elements<[i32; 3]>`, penalty and cap) and maximum resistances, speeds, find and reductions; `character_breakdown(tables, character)` (`[Breakdown; 2]`, weapon set I then II) and `mercenary_breakdown` (`Option<Breakdown>`): the detail by source of the values with items, `Breakdown` parallel to `StatValues` (a `Detail`, list of `Contribution { source, value }`, per statistic, `None` where the value is `None`, three per resistance), `Source`: `Base`, `Quest` (the +10 per Anya's scroll read, `Character.anya_scrolls`, counted in the base resistances of the character in the difficulty it was read in and the next ones, right after `Base` in their detail), `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Rounding`, `Penalty`, `Cap`, the parts adding up to the value, from `attributes::character_detailed_totals`; `mercenary_variant_skill_level(tables, skills, character)` gives `SkillLevel` (`base`, `with_items`, `detail`: a `Base` line then the item and set bonus lines), none without a mercenary of known type and experience or without a variant skill known to `skills`; submodule `statistics/skills.rs`: `skills::character_skills(tables, skills, character, WeaponSet)` gives `CharacterSkills` (`class`: a `CharacterSkill { skill_id, level: SkillLevel }` per skill of the class in the order of the save, `base` the points invested of `Character.skills`, raised by `item_allskills`, `item_addclassskills` of its class, `item_addskill_tab` of the tree of the skill, `item_elemskill` of its element (`EType`), `item_singleskill` and `item_nonclassskill` of the skill, a skill without points only when one of these two names it; `items`: the skills outside the class an `item_nonclassskill` gives, raised by `item_allskills` and `item_elemskill` of their element too, level above 0, by identifier; `bonuses`: a `SkillBonus { kind: SkillBonusKind, value, source: Source }` per source and kind that counts for the class (`AllSkills`, `ClassSkills`, `Tree { page }`, `ElementSkills { element }`, `Skill { skill_id }`, `OtherSkill { skill_id }`, `Aura { skill_id }`), the stats of a source of a same kind summed, by source then kind; `auras`: the auras its active items give when equipped (`item_aura`), the level of the stat alone, the levels of a same aura added up, one detail line per source, by identifier, served as the `ItemSkillLine`s with `aura` true); `skills::mercenary_item_auras(tables, character)`: the same auras for the items the mercenary wears that count for its statistics (`attributes::mercenary_source_stats`, sources indexes in `Character.merc_items`), empty without a mercenary of known type and experience, the detail by source as for the variant skill, from `attributes::character_source_stats` and the trees of `SkillsAndClasses::class_skill_tree`; submodule `statistics/defense.rs`: `defense::mercenary_defense(tables, character)` gives `MercenaryDefense` (`base`: `hireling.txt` at its level, `with_items`, `detail`: a `Base` line then the item and set bonus lines: each armour with its own enhanced defense, the defense and defense per level of every source, from `attributes::mercenary_source_stats`), none without a mercenary of known type and experience; submodule `statistics/damage.rs`: `damage::mercenary_damage(tables, character)` gives the damages of the mercenary (`Damage { kind, min, max, seconds, detail }`, `DamageKind` physical, fire, cold, lightning, poison, magic, the kinds at 0 left out; `DamagePart { source, min, max }`, `Source::Strength` / `Dexterity` for the attribute bonuses of the weapon), from its base damage (`Mercenaries::attributes`), the sources of `attributes::mercenary_items_detailed_totals` (their per level stats resolved, which the elemental maximums per level need), the weapon on its hands (`ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`) and the poison rule of the describer (`describe::stats::poison`), none without a mercenary of known type and experience; read by `d2r-app` `character_scan` into `CharacterDetail.stats` / `mercenary_stats`, the breakdowns into their `equipped_sources`, the defense into `MercenaryStats.defense` (`d2r-app` `MercenaryDefense::new`), the damages into `MercenaryStats.damage` (`DamageLine::new`), the skill level and the item auras (`skills::mercenary_item_auras`) into `MercenaryInfo` (`MercenaryInfo::new`, `MercenaryAura::new`, named by the `SkillNames` of the item language, their sources named as those of the statistics)),
-                  quest_names (names of the quests and of the waypoints in a language, from `quests.json` and `levels.json`, trimmed: `quest_name(index, language)` for the 27 quests in the order of the save, act I 1–6, II 1–6, III 1–6, IV 1–3, V 1–6, key `qstsa<act>q<n>`; `quest_act_number(index)` their act and number; `waypoint_name(index, language)` for the 39 waypoints in the bit order of the save, looked up by their key in `levels.json` (`WAYPOINT_KEYS`; the key differs from the English name for some areas: `Kurast Docktown`, `Rigid Highlands`…); `waypoint_act(index)` their act, 9 waypoints per act, 3 in act IV; with `quest_status`, read by `d2r-app` `QuestAct::all` into `CharacterDetail.quests`, in the interface language),
-                  translations (texts the backend writes for the user, looked up by key: text, text_with);
-                  donnees/excel/ and donnees/strings/ (embedded tables; `mercenaries.json`: the mercenary names; `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`, compact JSON without BOM like the other string tables); translations/en.json and fr.json
-                  (one embedded file per language, see below)
-    d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs holds the use case
-                  and declares the submodules of its folder):
-                    root: facade.rs + facade/tests.rs (AppFacade: builds the use cases from its outbound adapters (`Ports`, `Adapters`, `Setup`; the move buffer store and the favourites store included) and implements every inbound port; it owns one `BackupSnapshots` (the snapshot of the last backup read, with its own describer, apart from the library) and a `RestoreService` over the save store, the game probe, the clock, the library as `Invalidate` and the shared `SavesWriteLock`; the folder of the copies is the one of the current settings, `absolute(local_path(dir))` as for the copies, refused (`NoBackupFolder`) when blank), inbound.rs + inbound/ (the inbound ports: Application, ArchiveCommands, BackupCommands, SettingsCommands for HTTP, BufferCommands (add, list, remove and clear the move buffer, on the saves folder and in the item language of the settings) and MoveCommands (preview and execute a move, the execution under the write lock; part of Application, served by the routes of the move; BufferCommands too, served by the buffer routes), RestoreCommands (`backup_copies`: the dated backups of the folder of the copies; `backup_characters(day)` and `backup_character(day, folder, name)`: the `CharacterInfo` list and the `CharacterDetail` of a backup, read through `BackupSnapshots` in the languages and with the miscellaneous items of the settings, never through the `SaveLibrary`, an unknown character being `RestoreError::CharacterNotFound`; `restore_character(RestoreRequest)`: `RestoreService::restore` into the saves folder of the settings, the next snapshot of the saves scanning again (`Change`); part of Application, served by the routes `/api/backup/copies/…`), FavouritesCommands (list, create, rename and delete a list, add and remove an item, each answering every list seen through the snapshot of the settings; put a list in the move buffer, through `BufferService::add_items` in the item language of the settings; part of Application, served by the routes `/api/favourites…`), Jobs and its `Job`s for the timers, TrayFacade and its `LastCopy` for the icon), save_store (ports SaveStore, SaveWriter (move an entry, create and delete a folder, `copy_new_file`: copy a file to a new one keeping its date, through `<to>.tmp` then a rename, refused if the target exists, the temporary file removed after a failure; never overwrites), SaveRewriter: copy, write, replace and delete a file, overwriting, for the item move, and the deletion of the files a restore copied when it is undone), archive (ArchiveService), models.rs + models/ (API DTOs: saves, items, sets_and_uniques, statistics (`CharacterStats`, `MercenaryStats`, `StatValues`: the statistics of `CharacterDetail`, made from those of `d2r_core::statistics`; `MercenaryDefense`: the defense of the mercenary, its sources named like the detail; `DamageLine` / `DamageKind` / `DamageSourceLine`: the damages of the mercenary (`MercenaryStats.damage`), made from those of `d2r_core::statistics::damage` by `DamageLine::new`, their sources named like the detail; `StatBreakdown` / `SourceLine` / `SourceKind` (`quest` for `Source::Quest`, without name nor pieces; `strength` / `dexterity` used by the damage only): their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames`, the names and ids (`ItemRecord.id`, `itemId`) of the items and the names of the sets (`SourceNames::name` gives a `NamedSource`), which `character_scan` takes from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language), quests (`QuestAct`, `QuestLine`, `WaypointLine`: the quests and waypoints of `CharacterDetail.quests`, by act, made by `QuestAct::all` from `Character.quests` / `waypoints`, `d2r_core::quest_names` and `quest_status::QuestStatus` (served as is), named in the interface language; stored by the scan in `Snapshot.quests`), skills (`SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind`: the skill trees of `CharacterDetail.skills`, the skill bonuses of the items by weapon set named and sorted by `SkillNames` (tree and skill targets in the item language, the source named by `SourceNames::name` as a `SourceLine`), made by `SkillTrees::new` from the class tree of `SkillsAndClasses::class_skill_tree` and the `CharacterSkills` of `d2r_core::statistics::skills::character_skills` for weapon sets I and II, with `SkillNames`: skill and tree names in the item language, sources named by the same `SourceNames` as the statistics, in the same language; the icon of a skill from items by `SkillsAndClasses::skill_icon`; stored by the scan in `Snapshot.skills`), archive, restore (`BackupCopy`: a dated backup; `RestoreResult`: a restored character), export: `ExportSheet`, a sheet of the JSON export, which borrows its items; item_move: `MovePreview` and its warnings in the interface language; buffer: `BufferView` and its entries; favourites: `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites`),
-                          saves_write_lock (`SavesWriteLock`: one in-memory lock, created by the facade and shared by clones with every service that writes the saves, so that two writes never cross; a second write waits; the copy of the saves (`BackupService`, around `copy_new_files`) and the git commit (`GitSync`, from `git add` to the commit read back, the push and the detection of the repository without it) hold it while they read the saves),
-                          error_messages + error_messages/item_move.rs, error_messages/buffer.rs, error_messages/restore.rs, error_messages/favourites.rs (codes and en / fr texts of the typed errors; those of the item move give the reason only, never the name of the item, which the interface gives), error_chain (`ErrorChain`: an error followed by the chain of its sources, for the logs),
-                          testing.rs + testing/ (tests and `testing` feature only): clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer (hand-written fakes of the ports), log_capture;
-                    scan.rs + scan/: scan (`item_hash`: the `contentHash` of a record; `item_keys` (`ItemKeys`: the game identifiers of the snapshot, duplicates and the item each `ItemKey` names; TASK-49); `homonyms` (`mark_homonyms`: fills `CharacterInfo.homonym_folders` with the other folders holding a save of the same name, regardless of case; called by `SaveLibrary::refresh_locked` after `scan_saves`, so the characters of a dated backup, scanned by `scan_saves` too, keep an empty list; TASK-50); `MiscItems` (`MiscItems::of` the settings; `MiscItems::hides` a code: a miscellaneous item, `ItemBase.misc_item`, while they are hidden, the one rule of the scan, of the move and of the buffer) and `is_hidden`: a record hidden by the scan; `occupied_cells`), character_scan, stash_scan, cached_read, parse_cache (in memory; `ReadFile` keeps the bytes read with their analysis, for the fingerprints),
-                          snapshot (walk, fingerprint, signatures; the hidden items and cells of each character and shared stash, the carry conflicts and statistics of each character, by its identifier, which `read_queries::character` and `read_queries::stash` give back), library (SaveLibrary: shared snapshot, triggers; each scan is returned to its caller), recorded_scans (RecordedScans: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists)", under its own `recording` lock),
-                          scan_scheduler, save_files, read_queries (with `snapshot_status`: the counts and the revision of the status), search_index (`ItemQuery`: its filters, `ids` keeping only the items named), item_search (facets, groups,
-                          sort, pages);
-                    backup.rs + backup/: backup (BackupService; ports BackupTarget, CommitSaves), recorded_backups (RecordedBackups: the use case "back up, then record the history", under its own `recording` lock; it is a `Backups` itself, and a backup stays running until it is recorded),
-                          copies (the dated backups: `list_copies`, the folders `YYYYMMDD` (a valid date) of the folder of the copies, newest first, their `.d2s` counted at the root and in the archive folders without being read (a dated or archive folder that cannot be listed counts none; only an unlistable folder of the copies is an error); `day_dir`, a day checked (eight ASCII digits forming a date, which also rules out any other path) and its folder; `BackupSnapshots`, a one-slot cache of the snapshot of a backup, scanned by `scan::snapshot::scan_saves` with its own `SaveCache` and kept while the folder, the languages, the miscellaneous items and `quick_fingerprint` do not change: the `SaveLibrary`, its cache and the scan history are never touched), restore (`RestoreService`: restores a character of a dated backup into the saves, `RestoreRequest { day, folder, name }`: checks everything first (game, day, folder name, character in the backup, saves folder, characters of that name in the saves, set-aside folder, stray files), then creates the target and set-aside folders, copies the current character into `set-aside/YYYYMMDD/<Name>-HHMMSS` of the data folder, checks the copies, deletes the originals, copies the files of the backup with `copy_new_file`, undoing every write done if one fails (a set-aside copy whose original is not back is kept); under the `SavesWriteLock`, the library invalidated once a write was attempted; ports `SaveWriter` + `SaveRewriter` (deletion of a copied file on rollback), `GameProbe`, `Clock`, `Invalidate`), restore_error (`RestoreError`: `GameRunning`, `SavesDirNotFound`, `NoBackupFolder`, `BackupNotFound`, `FolderName`, `CharacterNotFound`, `SeveralCharacters`, `SetAsideExists`, `FileExists`, `SetAsideCopyDiffers`, `Interrupted`, `InterruptedSetAsideKept`, `Store`),
-                          backup_scheduler, git_sync (GitSync; port GitClient), game_process (GameProcess;
-                          port GameProbe);
-                    history.rs + history/: history_store (port; `RunPage` and `page_of`, the page of a history), guarded (`Guarded<D>`, private to the crate: the content of a history read once from the store, an absent one empty, an unreadable one logged and empty, behind a lock that outlives a thread that panicked while holding it), scan_history, backup_history (each keeps its own records, numbering, retention and store calls over a `Guarded`);
-                    item_move.rs + item_move/ (item move): save_rewrite (`rewrite_saves`: one or more saves rewritten all or nothing; the original copied to `<file>.bak`, the new content written to `<file>.tmp` then renamed over the file, the files already replaced put back from their `.bak` if a rename fails; `RewriteError`), item_id (`ItemId`, `OwnerId`: an owner `<folder>/<name>` and an item by its order number `<folder>/<name>#<n>`, read by `parse` and written by `Display`), item_key (`ItemKey`, the item id of the API: `Game` `1a2b3c4d`, `Duplicate` `<folder>/<name>#1a2b3c4d`, `Compact` `<folder>/<name>#<n>`, read by `parse`, written by `Display`; TASK-49), reference_key (the key of a buffer reference in the API, `<folder>/<file>|<list>|<start>-<end>|<identifier>|<hash>`, and its reading), move_request (a move as the API asks it: destination read from `owner`, `place`, `slot`, `cell` (`parse_destination`; `parse_series_destination` for an item of a series, whose equipment without a slot becomes `Target::FreeSlot`), content hash read from its text, refusals of the request before any save is read), buffer_store (port `MoveBufferStore`: load and save the references of the move buffer), save_items (`owner_file`: the file of an owner, case ignored; `character_items` / `stash_items`: the items numbered as by the scan, with their `Origin`; `NumberedItem::movable`, the check of an allowed source, and `listed`, the place in the format of `ItemRecord`; shared by the move and the buffer), buffer (`BufferService`: add by the API identifier, refusing what the move refuses; `add_items`: several items added in their order, the buffer loaded and written once (only when an item is added), each item with its `BulkOutcome` (`Added`, `AlreadyInBuffer`, `Refused` with its `BufferError`), a refused item not stopping the others, used by the favourite lists; list with the references checked again in their candidate files, each entry with its `itemId`, its place and its item described as the scan describes it (in the language given, at the level of its owner), `BufferListing::item_ids`: the `itemId`s of the entries, the filter `ids` of an `ItemQuery` for `GET /api/items?buffered=true`; remove, clear), move_service + move_service/series.rs, move_service/tests.rs, tests/stash.rs, tests/series.rs, tests/limited_charms.rs, tests/potions.rs (`MoveService::preview_series` in `series`: the sequential pass in the order received, then, for a grid where an item got `NoRoom`, `placement::packing::pack` over the items from another save without a chosen cell, the cells left by the items of the destination moved before them counted as free (the destination taken as it is after the moves preceding the first item searched), and a second sequential pass with the cells found; `MoveService::preview`: the checks of a move between characters and shared stashes (`Save`: a character or the tabs of a stash; `MoveGraft`: the list left, `ItemList`, and the one receiving, `Receiving`, a character list or a tab), the Horadric Cube kept to its own save and out of the cube (`check_cube`, before the checks of the place: `CubeLeavesCharacter`, `CubeIntoItself`), a hidden item kept out of the shared stashes (`check_hidden`, after `check_cube`: `HiddenItemToSharedStash`, while `MiscItems::hides` the item), files read again, cell or equipment (in an inventory, a second unique charm of the same unique refused before the cells: `UniqueCharmAlreadyInInventory`), warnings, fingerprint of the item; `MoveService::execute`: the same checks, the graft, the control reading of the rewritten files, `rewrite_saves`, then the library invalidated; `ItemMoveError`);
-                    export.rs + export/: sheet (`Sheet`: the sheets of the inventory export, in their order,
-                          with a stable key and a label in the interface language; `Sheet::of` sorts a
-                          `DescribedItem` into its sheet, `None` for the potions and the throwing potions, never
-                          exported; the hidden items are already out of the snapshot), table (`ExportTable`: a sheet as text, name, headers and rows; port
-                          `TableWriter`: the sheets become the bytes of a file, in memory, one adapter per format;
-                          `ExportWriteError`), rows (`headers`: the 14 column headers in the interface language;
-                          `row`: the cells of an `ItemRecord`, in the same order, socketed gems and jewels included), grouping (`group`: the indexed
-                          items sorted into the sheets, in their order, exclusions dropped, empty sheets absent;
-                          `json_sheets`: the sheets of the JSON export), format (`ExportFormat`: key, extension,
-                          media type, `parse`, whose refusal `UnknownExportFormat` only carries the value; the
-                          route names the `format` parameter), inventory (`InventoryExport<Z, X, C>`: the two writers and the
-                          clock; `export` gives the `ExportFile` of a format: dated name, media type, bytes of
-                          the writer or sheets of the JSON; `tables`, `file_name`);
-                    favourites.rs + favourites/ (favourite lists, Backlog task TASK-26): favourite_list (`FavouriteList`: a name and its entries in the order they were added; `StoredFavourite`: an entry, the game identifier of its item in 8 lower-case hexadecimal digits, a snapshot of the item (name, base name, quality, code, category, image variant, unique and set item ids, inventory size) and `last_seen` (`LastSeen`: where it was last found, the language-independent fields of `ItemRecord` and the owner name), serialised in camelCase; `same_name`: two list names compared regardless of case), favourites_store (port `FavouritesStore`: `load` gives `LoadedLists`, the lists read and the `UnreadableList`s, files skipped whose name stays taken; `save`, `rename` (a change of case only included), `delete`), favourites_service (`FavouritesService`: the lists sorted by name regardless of case, create, rename, delete, add an entry (an identifier already in the list changes nothing), remove one, `refresh` (writes the lists a scan changed, a failure logged); every change under the `writing` lock shared by the facade and the step after the scans; names checked by `validate_windows_name` and unique regardless of case, unreadable lists included; each unreadable file logged as a warning; `FavouritesError`), favourite_items (`view`: the lists seen through a snapshot, each entry with the listed items of the snapshot that hold its game identifier, in the order of the scan, and refreshed from the first of them; `refreshed`: the lists whose entries a snapshot changes, refreshed; `entry`: the `StoredFavourite` of an item of the snapshot named by its `ItemKey`, refused when unknown, compact or hidden; `put_in_buffer`: the first copy of each entry added through an `AddToBuffer` callback in one call, the names of the entries sorted by outcome);
-                    settings.rs + settings/: settings (AppSettings, detect_saves_dir, `language_update`: a typed language, a blank one changes nothing), settings_store (port);
-                    time.rs + time/: clock (port `Clock`: `now`, `utc_offset_seconds`, `local_date_time`), timestamp (`Timestamp`: an instant in milliseconds since 1970, serialised as such), millis (a `Duration` as milliseconds, serde; a negative value read as 0), local_time; instants and durations are `Timestamp` / `Duration` inside, milliseconds only at the edges (`d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`)
-    d2r-infra/    outbound adapters: fs_save_store (FsSaveStore: read, safe move, folders; `SaveRewriter` of the item move: copy and write overwrite then `sync_all`, so that a file is on the disk before the rename that follows, replace by a single rename, which Windows refuses onto a read-only file), fs_backup_target,
-                  json_settings_store, json_history_store, json_move_buffer_store (JsonMoveBufferStore, `move-buffer.json`),
-                  json_favourites_store (JsonFavouritesStore: the folder `favourites/` of the data folder, one file per list,
-                  the rename through `<name>.json.renamed`, an orphan `.renamed` taken back at load), versioned_json (the
-                  files that start with `"version": 1`, written through a temporary file then renamed; shared by the
-                  histories, the move buffer and the favourite lists), git_process (ProcessGit), game_probe (ProcessProbe,
-                  sysinfo), system_clock (time zone through jiff), rolling_file (log file rolled by size),
-                  csv_zip_writer (CsvZipWriter) and xlsx_writer (XlsxWriter<C: Clock>, which dates the workbook with
-                  the instant of the clock): the two adapters of the port
-                  `TableWriter` of the inventory export, bytes built in memory
-    d2r-http/     inbound HTTP adapter (axum Router): router (route table, 404 / 405 answers `ROUTE_NOT_FOUND` /
-                  `METHOD_NOT_ALLOWED`, refused bodies `MALFORMED_BODY` / `UNSUPPORTED_MEDIA_TYPE` / `PAYLOAD_TOO_LARGE`), router/body.rs (strict JSON bodies:
-                  missing, malformed with the text of serde_json, not JSON, or larger than axum's 2 MiB limit), router/settings_update.rs, router/archive.rs, router/export.rs (`GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON),
-                  router/backup_writes.rs, router/restore.rs + router/restore/tests.rs (`GET /api/backup/copies`, `/api/backup/copies/{day}/characters` and `/character`, `POST /api/backup/copies/{day}/restore`: the dated backups, their characters and the restore through `RestoreCommands`, `name` missing answered `MISSING_PARAMETER`), router/buffer.rs + router/buffer/tests.rs (`GET`, `POST`, `DELETE /api/buffer`, `POST /api/buffer/remove`: the whole buffer view after each command, even while D2R runs; a 500 logged once, `Move buffer action failed: …`), router/favourites.rs + router/favourites/tests.rs (`GET`, `POST /api/favourites`, `PATCH`, `DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer`: every list after each command, even while D2R runs; missing body fields answered `MISSING_PARAMETER`; a 500 logged once, `Favourite lists action failed: …`), router/item_move.rs + router/item_move/tests.rs (`POST /api/items/move/preview` and `/api/items/move`: missing fields of the body answered `MISSING_PARAMETER` with their JSON path, a single log line per 500, `Item move failed: …`), params (typed query extractor `Query<T>`: serde reading of a struct, repeated texts joined by commas, refusal answered before the handler: `MISSING_PARAMETER` naming the parameter, `BAD_REQUEST` for a wrongly typed value, whose error `InvalidParameter` / `ParameterType` and en / fr text are defined here), ports (`ApiState`: the application through `d2r_app::inbound::Application`, and the describer), views.rs + views/ (typed `Serialize` DTOs, fields in the served order: state (status, settings, backup), history (scan and backup runs), saves (character, character detail and stash with the error as text), archive (`moved`), of_snapshot (owning envelopes of the views that borrow the snapshot, and `BackupCharacters`, the characters of a backup with their error as text); every handler returns its typed struct, serialised once by the router),
-                  api_error (HTTP status of each code, error bodies `{ code, message, timestamp }` (the time added when answering, `ApiError::body`), `ApiError::logging_failure` (the single refusal of the routes of the buffer, the favourite lists and the item move: a failure of the server logged once, the context of its route followed by the technical detail of its error, `ErrorChain`), `HttpErrorCode` (codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`)), json_time (`rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z`); contract (OpenAPI validator, test-only feature);
-                  fakes (FakeApp and fakes of the command traits, tests only)
-    d2r-server/   assembly and life cycle: config, services (`ServerPorts`: the real outbound adapters, `JsonMoveBufferStore` and `JsonFavouritesStore` on the data folder included; `services(config, probe)` builds
-                  `Services = AppFacade<ServerPorts>`, no logic), timer (tokio tasks that run the `Job`s of a `Jobs`), server (axum + front-end files),
-                  startup (launch, --open), single_instance, stop_signal, quit (--quit through a named pipe of
-                  the data folder), logging, browser, tray (menu) / tray_loop (winit event loop: TrayLoop,
-                  ApplicationHandler run by run_app) / notification_area (the real icon, tray-icon);
-                  http_client (tests only); src/main.rs (d2r-server.exe) and
-                  src/bin/d2r-save-manager.rs (no console); build.rs + resources.rc (icon embedded in both
-                  executables, embed-resource); icons/ (d2r-save-manager.ico, tray-32.rgba)
-    d2r-replay/   test bench of the API golden files (replay against a Router, normalisations; index: the
-                  golden requests in their order), also used by `cargo xtask compare`
-  xtask/          development tasks: verify (gates: fmt, clippy, tests, coverage, ledgers, mutations, cargo deny),
-                  mutants / mutants-check (CI shards), measure (start-up, scans, memory), compare (two servers,
-                  --writes, --exhaustive)
+    d2r-save/     save format, without I/O (bytes in, model out)                  → d2r-save modules
+      donnees/codec/          embedded tables
+    d2r-core/     pure domain: game tables, item description, search, labels,
+                  name rules, placement, statistics                                → d2r-core modules
+      src/describe/           description of an item
+      src/placement/          free space, equipment and attributes of the item move
+      src/statistics/         statistics of a wearer (skills, defense, damage)
+      donnees/excel/, donnees/strings/   embedded tables
+      translations/           en.json and fr.json, texts of the backend
+    d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
+                  holds the use case and declares the submodules of its folder)   → d2r-app modules
+      src/ (root)             facade, inbound ports, save store ports, archive, models, write lock, errors, testing
+      src/scan/               scan, snapshot, library, reads and search
+      src/backup/             backup, restore, git, game process
+      src/history/            scan and backup histories
+      src/item_move/          item move and move buffer
+      src/export/             inventory export
+      src/favourites/         favourite lists
+      src/settings/           settings
+      src/time/               clock, instants and durations
+    d2r-infra/    outbound adapters                                                → d2r-infra modules
+    d2r-http/     inbound HTTP adapter (axum Router)                               → d2r-http modules
+    d2r-server/   assembly and life cycle                                          → d2r-server modules
+      icons/                  d2r-save-manager.ico, tray-32.rgba
+    d2r-replay/   test bench of the API golden files                               → d2r-replay and xtask
+  xtask/          development tasks                                                → d2r-replay and xtask
 
 frontend/src/
   main.ts           entry point: mounts App.vue (tabs, banners, header) and imports style.css (global styles, see ui-design.md)
@@ -196,34 +220,12 @@ frontend/src/
                     character moves and folder creation that go through these dialogs (moveCharacters, createFolderInteractive)
   updateCheck.ts    new version (EF-ETAT-04): comparison of versions, latest release read from the GitHub API (null on any
                     error, never for a beta), version ignored kept in localStorage (d2r.dismissedVersion)
-  components/       CharactersView, CharacterCard, FolderSidebar, CharacterDetail, CharacterLayout, EquipmentDoll, ItemGrid, FreeSpacePanel, SizeSelect, ExportMenu,
-                    StashDetail, ItemsView, ItemTooltip, SetPanel, UniquePanel, OwnerLink, ItemBadges,
-                    ItemTypeIcon, ItemSize, MercenaryCard, MoveMenu, SettingsDialog, AboutDialog, BackupView, ScansView, HistoryPager, DialogHost,
-                    BackupSettings and BackupRestore (Settings and Restore sub-tabs of BackupView),
-                    FolderBadge and FolderIcon (badge of an archive folder, folder pictogram), HomonymBadge (character in several folders),
-                    DuplicateMark (mark of a duplicated identifier), CarryConflicts (carry-limit warnings, CharacterDetail and OwnerPanel),
-                    StatsPanel, StatSources (detail by source), SkillsSummary, MercenaryAuras (statistics and skills of the wearer tabs),
-                    SkillTreesPanel and SkillDetails (Skills tab), QuestDetails (detail of a quest, Quests tab),
-                    MoveSelectionBar, ItemMoveDialog, MoveView, OwnerPanel, BufferPanel, BufferToggle, BufferMark,
-                    ItemTile (content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel) (item move),
-                    TransferView (Transfer tab: sub-tabs Move (MoveView) and Favourites (FavouritesView)),
-                    FavouritesView (Favourites sub-tab: lists, items of a list, search to add, card column),
-                    FavouritesPanel (collapsible favourites panel under the buffer of Transfer › Move),
-                    FavouriteButtons (★ and + of an item row, pure), FavouriteListMenu (menu of the lists under
-                    + of a row or "Add to a list…" of the pick bar, pure), ItemFavourites (FavouriteButtons
-                    wired to favourites.ts, on the rows of the sheets and of the Items tab), ItemSearchPicker
-                    (search of items to add to lists, engine of the Items tab; each row a button that emits pick,
-                    a row marked by its parent ✓ does nothing), ItemFavouriteLists (box of the lists of an item, under every item
-                    card of a read item), FavouriteMark (gold ★ of an item
-                    in a list, next to BufferMark on rows and tiles) (favourite lists, TASK-26),
-                    ExperienceBar (level and experience bar, shared by MercenaryCard and the Character tab),
-                    QuestsPanel (quests and waypoints grids of the Quests tab),
-                    UpdateBanner (turquoise new version banner, under the red and yellow banners of App)
+  components/       the views, see "Front-end components" below
   selection.ts      items picked for the item move (ordered, kept across sheets)
   itemDrag.ts       start of the drag of an item (its id as text/plain, effect move); startRecordDrag() for a read item, shared by ItemGrid and EquipmentDoll
   searchText.ts     normalizeSearchText(): text as the filters compare it (no accents nor other marks, lower case), shared by CharactersView, CharacterDetail, StashDetail and classIcons.ts
-  ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPanel and BufferPanel;
-                    recordOwner(): owner of a read item (or last place of a favourite), shared by FavouritesPanel and recordPlace();
+  ownerLabel.ts     ownerLabel(): name of an owner in the owner lists (followed by its folder when archived), shared by ItemMoveDialog, OwnerPanel and BufferPanel
+                    recordOwner(): owner of a read item (or last place of a favourite), shared by FavouritesPanel and recordPlace()
                     recordPlace(): "owner · place" of a read item, shared by ItemSearchPicker and FavouritesView
   moveBuffer.ts     state and actions of the move buffer (entries, accumulated messages); showBuffer() applies a
                     buffer view (routes of the buffer, or a favourite list put in the buffer)
@@ -245,25 +247,1061 @@ installer/windows/  Windows installer of the Rust binary (Inno Setup, build.sh, 
 tools/              groma_lint.py: groma lint without the accepted findings (groma-accepted.txt), and its tests (see development.md)
 ```
 
+### d2r-save modules
+
+The save format, without input / output: bytes in, model out.
+
+| Module | What it does |
+|---|---|
+| `bit_reader` | `BitReader`: reads the bits of a save, least significant bit first |
+| `huffman` | Huffman decoding of the item codes |
+| `codec_tables` | stat widths; item families per version 97 / 99 / 105; `ItemTypes`, the tree of item types; `stat_id` and `STAT_COUNT`. Also used by `d2r-core` |
+| `txt_table` | reading of a tab-separated `.txt` game table |
+| `item` | the items of a save and the reading of an item |
+| `character` | `read_d2s`, v97 to v105: the character, its quests, waypoints, base stats and skills section (points invested per class skill) |
+| `stash` | `read_d2i`, materials tab included |
+| `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item` |
+| `graft` | item move: `remove_item`, `insert_item`, `move_item` graft the bytes of an item into an item list of a `.d2s`, then rewrite the count, the size and the checksum; `d2s_checksum` |
+| `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
+| `error` | `ReadError` |
+| `bit_writer` | bit writer that only serves the tests |
+| `donnees/codec/` | embedded tables |
+
+A full writer (re-encoding items) is designed, not implemented. The item move only grafts bytes (`item_position`, `graft`, `stash_graft`).
+
+#### What d2r-save reads
+
+| Field | What it holds | Used for |
+|---|---|---|
+| `Item.byte_range` | the range of bytes the item occupies in its file, its socketed items included | the item move |
+| `Item.identifier` | for a complete item, its 32-bit identifier | |
+| `ItemListSpan` | where an item list lies: count and items | the item move |
+| `Character.item_list`, `merc_item_list` | the item lists of the character and of its mercenary | |
+| `StashTab` | for each tab: its version, its range and its list | |
+| `Character.mercenary_type`, `mercenary_experience` | the type and the experience of the mercenary | |
+| `Character.strength`, `dexterity` | the base strength and dexterity | the equipment checks of the item move |
+| `energy`, `vitality`, `unused_stat_points`, `unused_skill_points`, `experience` | the other base statistics of the character | its statistics |
+| `max_life`, `max_mana`, `max_stamina` | the whole part of the fixed-point values | its statistics |
+| `Character.quests` | the 27 quest words of each difficulty, `[[u16; QUEST_COUNT]; 3]` | quests |
+| `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
+| `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
+| `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
+
+Where the last four lie in the save:
+
+- **Quests.**
+  - Little-endian 16-bit words at fixed offsets of the 96 quest bytes of each difficulty.
+  - These bytes come after the `Woo!` marker (the marker that opens the quest section), its version and its size.
+  - Source: dschu012/d2s `src/d2/versions/default_header.ts`.
+- **Anya's scroll.** Bit 7 of the "Prison of Ice" quest word (act V quest 3, offset 74).
+- **Waypoints.**
+  - After the `WS` marker (the marker that opens the waypoint section) and 6 bytes, 24 bytes per difficulty.
+  - The 39-bit field comes after their first 2 bytes, least significant bit first: bit 0 Rogue Encampment … bit 38 Worldstone Keep Level 2.
+  - `Character` has a hand-written `Default`: the standard library gives none to an array of 39 elements.
+- **Skills.**
+  - After the `if` marker that follows the `gf` stats (the markers of the skills section and of the stats section).
+  - One byte per skill, in the order of the class skills of `skills.txt`, by `*Id` (the identifier column of `skills.txt`).
+  - The header gives the number of bytes, 30 in the game's files. Those beyond 30 are skipped.
+
+### d2r-core modules
+
+The pure domain.
+
+| Module | What it does |
+|---|---|
+| `codec_tables` | the codec tables on the description side; families and categories from the `ItemTypes` of `d2r-save` |
+| `string_table` | en / fr strings of the game, indexed by key |
+| `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
+| `runewords` | the runewords of the game (`runes.txt`) |
+| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`) |
+| `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
+| `language` | the languages of the game texts |
+| `describe/` | description of an item: [submodules below](#describe) |
+| `search` | normalisation, query syntax, matching |
+| `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
+| `save_files` | name rules: [below](#save_files) |
+| `text` | lengths counted in UTF-16, like Windows and the `maxlength` of the front end |
+| `placement` | free space, equipment and attributes of the item move: [below](#placement) |
+| `move_buffer` | references of the items to move: [below](#move_buffer) |
+| `experience` | the experience of the levels (`experience.txt`): [below](#experience) |
+| `gems` | `gems.txt`: `Gems::properties(code, Socketed)`, the properties a rune or a gem gives in a weapon, an armour or a shield |
+| `properties` | `properties.txt`: the stats of a property: [below](#properties) |
+| `mercenaries` | the kinds of mercenary, from `hireling.txt`: [below](#mercenaries) |
+| `quest_status` | the state of a quest and its reward not collected yet, `RG-QUE-01`: [below](#quest_status) |
+| `statistics` | the statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`: [below](#statistics) |
+| `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
+| `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with` |
+| `donnees/excel/`, `donnees/strings/` | embedded tables (below) |
+| `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
+
+Embedded tables of `donnees/`:
+
+- `mercenaries.json`: the mercenary names.
+- `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
+- `gems.txt`, `properties.txt` and `experience.txt`: converted from blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`).
+
+#### skills_and_classes
+
+| Function or type | What it does |
+|---|---|
+| `class_name` | the name of a class in a language, read by the describer and by `d2r-app` |
+| `class_skill_ids` | the 30 skills of a class in save order |
+| `class_skill_tree` | the layout of its skill trees, `SkillTreeCell` |
+| `tree_name`, `skill_name` | names of a tree and of a skill in a language |
+| `skill_icon` | the icon key of any skill, empty if unknown |
+| `element_skills_name` | the game's wording of an element skill bonus, without its value |
+| `SkillElement::elemtypes_row` | the row of an element in `elemtypes.txt`, the parameter of `item_elemskill` |
+| `skill_element` | the damage element of a skill, `SkillElement`, from `EType` (the damage element column of `skills.txt`) |
+
+#### describe
+
+| Submodule | What it does |
+|---|---|
+| `text_format` | formatting of the game texts (printf formats, positional arguments, French agreement rules) |
+| `name` | the name of an item: base, magic, rare, set, unique, runeword and ear names |
+| `stat` | the text of a stat |
+| `stats` | the properties of an item: each stat described, the stats of a group paired into one line |
+| `described_item` | `DescribedItem` (with `RequiredClass`) |
+| `item_describer` | the describer of the items |
+| `badges` | `Badge`, `BadgeStat`: the statistics shown as icons in the item lists, chosen by stat identifier while the property lines are written |
+| `required_level` | the complete required level of the game, `RG-OBJ-02` |
+| `required_attributes` | the required strength and dexterity of the game, `RG-OBJ-03`, read by the describer and by `placement::equipment` |
+
+#### save_files
+
+Name rules:
+
+- `validate_windows_name`: a single-level name under the Windows rules, trimmed. It checks the length of 80 UTF-16 units, the forbidden characters, a leading or trailing dot and the device names (`WindowsNameError`). Used as is for the favourite lists.
+- `validate_folder_name`: the same rules for the archive folders. A missing name is refused.
+
+#### placement
+
+The free space, the equipment and the attributes of the item move.
+
+| Submodule | Function or type | What it does |
+|---|---|---|
+| `placement` | `Grid` and its sizes | inventory 10×4, personal stash and shared stash tab 10×10, cube 3×4 |
+| `placement` | `check_cell` | refuses an item outside the grid before an occupied cell |
+| `placement` | `first_free_cell` | searches column by column, top to bottom |
+| `packing` | `pack(grid, occupied, sizes)` | the bounded search of a series, read by `move_service::series` |
+| `occupancy` | `character_occupancy`, `stash_occupancy` | the grid and the taken rectangles of a location (below) |
+| `occupancy` | `item_size` | the size of an item, from `inv_width` / `inv_height` of the tables |
+| `occupancy` | `is_cube` | the item is a Horadric Cube (`box`, its base code) |
+| `occupancy` | `has_cube` | a Horadric Cube in the inventory or the personal stash: the single rule of the `hasCube` field of the scan and of the `NO_CUBE` refusal of the move |
+| `limited_charms` | `inventory_already_holds` | the unique of the same `carry1` group already held, the rule of the `UNIQUE_CHARM_ALREADY_IN_INVENTORY` refusal (below) |
+| `limited_charms` | `inventory_conflicts` | the `carry1` groups an inventory already holds more than once (below) |
+| `equipment` | `first_free_slot`, `required_class_id`, `check_equip` | the equipment checks (below) |
+| `attributes` | totals, attributes, unusable items | the stats of the active items (below) |
+
+**Packing** (`pack`), the bounded search of a series:
+
+1. Start: the first free cells, in the given order.
+2. Then a depth-first search over the cells, in the game's order.
+3. At most `STEP_LIMIT`, 10 000 placements, are tried.
+4. The placement fitting strictly more items wins.
+
+**Occupancy.** The location is:
+
+- a location of a character: inventory, personal stash, cube. Its items are those that `scan_labels::character_location` puts there, potions and items on the ground included, socketed items excluded;
+- or a normal tab of a shared stash, numbered among the normal tabs.
+
+**Limited charms.** `carry1` is the column of `uniqueitems.txt` that gives the group of uniques an inventory holds at most one of (`UniqueDef.carry_group`).
+
+- The groups: Gheed's Fortune, Annihilus, Hellfire Torch, and the six renewed sunder charms as one group.
+- `inventory_already_holds` gives the row of the unique already held.
+- `inventory_conflicts` gives the groups held more than once as indexes in the items of the character. It is read by `character_scan` into `CharacterDetail.inventory_carry_conflicts`.
+
+**Equipment.**
+
+- `first_free_slot` finds the first slot, in the order of the numbers, that `check_equip` accepts. Otherwise it gives the refusal of the first slot that takes the type of the item.
+- `required_class_id` gives the class a type is restricted to. It is read by `check_equip` and by the describer (`DescribedItem.requiredClass`).
+- `check_equip` checks that a `Slot` accepts the item for a `Wearer`.
+  - It reads the attributes of the wearer (below), the `type_code`, `two_handed`, `one_or_two_handed` of the `ItemBase` of codec_tables, and the `required_strength` / `required_dexterity` of the item through `describe::required_attributes`.
+  - Refusals (`EquipRefusal`): body locations of the item types, free slot, rules of the hands, expansion-only slots 11 and 12.
+  - The mercenary is checked by the rule of its kind (`mercenaries`). Class items are refused for it.
+
+  Warnings of `check_equip`:
+
+  | Warning | When |
+  |---|---|
+  | `EquipWarning::Class` | the type is restricted to another class |
+  | `EquipWarning::Level` | the level of the character is below the complete required level of the item, given by the caller (`describe_item(...).level_req`). For the mercenary, its level from `Mercenaries::level`; none if its experience is unknown |
+  | `EquipWarning::Strength` / `Dexterity` | the effective strength or dexterity (from `attributes`) is below the complete required one of the item, for the character and for the mercenary. Carries the effective (`actual`) and `base` values |
+
+  The required strength and dexterity are computed by `check_equip` from the item and the tables, through `describe::required_attributes`: the values of `DescribedItem.strength_req` / `dexterity_req`.
+
+**Attributes.** The active items of a wearer:
+
+- character: the items worn on slots 1 to 10 and the charms of its inventory;
+- mercenary: the base values of `Mercenaries::attributes` and the items it wears.
+
+What the active items give:
+
+- own, runeword and socketed item stats, and per level variants;
+- the own set bonus lists of a set item, unlocked by the active pieces of its set, by `SetItemDef.add_func` (the `add func` column of `setitems.txt`: 1 by the other items of the set worn, 2 by their number, 0 never) and `Item.set_bonus_mask` (one bit per bonus list of the set item);
+- the properties of the runes and gems in sockets (`gems`, by the kind of the item);
+- the bonuses of the whole sets (`UniquesAndSets::set_bonuses`).
+
+Properties are turned into stats by `properties`.
+
+| Function | Visibility | What it does |
+|---|---|---|
+| `character_totals(tables, character, WeaponSet)`, `mercenary_totals` | public | the totals of every stat of the active items (`StatTotals`), weapon set I or II. Per level stats resolved by `op` 2 of `itemstatcost.txt` (`StatDef.op` / `op_stat1`) |
+| `character_detailed_totals`, `mercenary_items_detailed_totals` | crate-internal | the same total and the totals of each source (`DetailedTotals`). The two functions above are taken from them. Read by `statistics` for the detail by source |
+| `mercenary_skill_bonuses(tables, character, skill_id)` | crate-internal | the levels each source of the mercenary adds to a skill (`item_allskills` and `item_nonclassskill` of that skill), from the raw stats of the sources (`source_stats`, shared with the totals). Read by `statistics::mercenary_variant_skill_level` |
+| `mercenary_source_stats(tables, character)` | crate-internal | those raw stats of each source of the mercenary. Read by `mercenary_skill_bonuses` and `statistics::defense` |
+| `character_source_stats(tables, character, WeaponSet)` | crate-internal | the same for the character with a weapon set. Read by `statistics::skills` |
+| `character_attributes`, `mercenary_attributes` (set I) | public | the base and effective strength and dexterity of a wearer (`Attributes`): its base values raised by the stats of the active items it can use (`counted`). Read by `check_equip` |
+| `counted` | private | the single place that decides which active items a wearer can use (below) |
+| `mercenary_counted` | crate-internal | `counted` for the mercenary; also read by `statistics::damage` for its weapon |
+| `character_unusable(tables, character, WeaponSet)`, `mercenary_unusable(tables, character)` | public | the indexes of the active items that `counted` drops. Read by `d2r-app` `character_scan` into the ids of `CharacterStats.unusable_items` / `MercenaryStats.unusable_items` |
+
+`op` is the column of `itemstatcost.txt` giving the operation by which a stat changes another one: 2 is a value per character level. `op_stat1` (`op stat1`) is the first stat it changes.
+
+`DetailedTotals`:
+
+- `total`: the raw stats of every source summed, then the per level stats resolved once;
+- `sources`: a `SourceTotals` per `ItemSource`, its per level stats resolved on its own values.
+
+The order of the sources (`ItemSource`):
+
+1. each active item (`Item`, its index in `Character.items` or `merc_items`): the worn items by slot, then the charms of the inventory;
+2. a set item that has active own set bonuses is followed by them (`OwnSetBonus`);
+3. then each whole set, by its first piece (`SetBonus`: its key, its number of active pieces).
+
+`counted` checks each active item in this order:
+
+1. the complete required level, through `describe` `ItemDescriber::item_required_level`;
+2. the class, through `equipment::required_class_id`;
+3. then the strength and dexterity, through `describe::required_attributes`, with the other items counted.
+
+Items are dropped in rounds, until none drops.
+
+#### move_buffer
+
+| Item | What it does |
+|---|---|
+| `ItemReference` | a reference of an item to move |
+| `resolve` | finds a reference in the candidate files: found, modified or missing |
+| `content_hash` | FNV-1a of the bytes of the item, without the position bits |
+| `MoveBuffer` | the move buffer |
+
+#### experience
+
+- `Experience::level(level)` gives `LevelExperience`: the experience that reaches a level of a character, and the one that reaches the next level.
+- There is no next level at the highest level (the `MaxLvl` row, 99). There is nothing for a level outside 1 to 99.
+- Every class has the same values: the `Amazon` column is read.
+- Read by `d2r-app` `character_scan` into `CharacterDetail.experience`. Stored by the scan in `Snapshot.experiences`.
+
+#### properties
+
+`Properties::stats(tables, property)` gives the stats of a `Property` (code, parameter, minimum `value`, `max`). The stat is found by `CodecTables::stat_id`.
+
+The function of the property row decides the value and the layer of the stat (`ItemStat.layer`, the parameter the stat carries):
+
+| Function | What it gives |
+|---|---|
+| 16 | the value is the maximum |
+| 17 | the value is the parameter |
+| 21 | the layer is the `val` of the row: the class of `item_addclassskills`, the element of `item_elemskill` |
+| 10, 22 | the layer is the parameter: the skill tab, the skill |
+| other | the layer is 0 |
+| 5, 6, 7 | they name no stat: they give the damage stats the game saves for them (`implied_stats`) |
+
+#### mercenaries
+
+The kinds of mercenary, from `hireling.txt`, expansion rows only. The columns read are named in the table.
+
+| Function | What it gives |
+|---|---|
+| `Mercenaries::mercenary(mercenary_type)` | `MercenaryKind` and the equivalent class |
+| `Mercenaries::level(mercenary_type, experience)` | the level of a mercenary by the game's rule: `Exp/Lvl` (experience per level) of the row of its level, capped at 98 |
+| `Mercenaries::attributes(mercenary_type, level)` | its base values at its level (below); also its base life and resistances, see [statistics](#statistics) |
+| `Mercenaries::level_experience(mercenary_type, level)` | the experience of a level (`LevelStep::experience_of`, shared with `level`) |
+| `Mercenaries::identity(character, strings, skills, language)` | the `MercenaryIdentity` (below), stored by the scan in `Snapshot.mercenaries` and served as `CharacterDetail.mercenary` |
+
+Base values given by `Mercenaries::attributes`:
+
+| Value | Columns of `hireling.txt` |
+|---|---|
+| strength and dexterity | `Str` / `Dex` of the row of its level, raised by `Str/Lvl` / `Dex/Lvl` eighths per level |
+| level of its variant skill | `Level2`, raised by `LvlPerLvl2` thirty-seconds per level |
+| defense | `Defense`, raised by `Def/Lvl` per level |
+| damage | `Dmg-Min` / `Dmg-Max`, raised by `Dmg/Lvl` eighths per level |
+
+`MercenaryIdentity`: the name (from `NameFirst`, the key of the first of its names in the strings of the game, plus the name number), the kind, the act, the difficulty, the variant (`Skill2`, the skill that sets the variant apart), dead, and the level and experience bounds.
+
+#### quest_status
+
+`quest_status(index, word)` gives `QuestStatus { state: QuestState, reward: Option<QuestReward> }`, serialized in camelCase, from the saved 16-bit word of the quest.
+
+The bits of the word, as constants:
+
+| Constant | Bit | Meaning |
+|---|---|---|
+| `COMPLETED` | 0 | the quest is completed, its reward received |
+| `REQUIREMENTS_MET` | 1 | the requirements are met, the reward not collected yet |
+| `RECEIVED` | 2 | the quest was received |
+| `SCROLL_READ` | 7 | of "Prison of Ice": Anya's scroll of resistance was read |
+| `CLOSED` | 12 | the quest is closed |
+| `DONE_IN_CURRENT_GAME` | 13 | the quest was done in the current game |
+
+#### statistics
+
+The statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`.
+
+The skill statistics of the items read here (`itemstatcost.txt`):
+
+| Stat | What it gives |
+|---|---|
+| `item_allskills` | "+N to All Skills" |
+| `item_addclassskills` | "+N to <class> Skill Levels", the class in its parameter |
+| `item_addskill_tab` | "+N to <tab> Skills (<class> Only)": a tree of a class |
+| `item_elemskill` | "+N to Fire Skills": the skills of an element (`EType`), of any class |
+| `item_singleskill` | "+N to <skill> (<class> Only)": a skill of the class |
+| `item_nonclassskill` | "+N to <skill>": a skill of any class |
+| `item_aura` | "Level N <aura> Aura When Equipped" |
+
+Values of a wearer:
+
+| Function or type | What it gives |
+|---|---|
+| `character_statistics(tables, character)` | `CharacterStatistics`: the unused stat and skill points, `base` (the values of the save), `equipped` (with the active items of the weapon set I then II, from `attributes::character_totals`) |
+| `mercenary_statistics` | `MercenaryStatistics`: its `level`, `base` (the values of its type at its level), `equipped` (with the items it wears). None without a mercenary of known type and experience |
+| `StatValues` | the values (below) |
+| `character_breakdown(tables, character)` | `[Breakdown; 2]`, weapon set I then II: the detail by source of the values with items |
+| `mercenary_breakdown` | `Option<Breakdown>`, the same for the mercenary |
+| `mercenary_variant_skill_level(tables, skills, character)` | `SkillLevel` of the variant skill (below) |
+
+`StatValues` holds:
+
+- the attributes;
+- the maximum life / mana / stamina: `charstats.txt` rates in quarters, percent of the base only, rounded down once;
+- the resistances by difficulty (`Elements<[i32; 3]>`, penalty and cap) and the maximum resistances;
+- the speeds, the magic and gold find, the damage reductions.
+
+**Breakdown.**
+
+- `Breakdown` is parallel to `StatValues`: a `Detail` per statistic, `None` where the value is `None`, three per resistance.
+- A `Detail` is a list of `Contribution { source, value }`. The parts add up to the value.
+- It is built from `attributes::character_detailed_totals`.
+- `Source`: `Base`, `Quest`, `Item`, `OwnSetBonus`, `SetBonus`, `Percent`, `Rounding`, `Penalty`, `Cap`.
+- `Quest` is the +10 per Anya's scroll read (`Character.anya_scrolls`). It is counted in the base resistances of the character in the difficulty it was read in and the next ones, right after `Base` in their detail.
+
+**Variant skill of the mercenary.** `mercenary_variant_skill_level` gives `SkillLevel`: `base`, `with_items`, and `detail` (a `Base` line, then the item and set bonus lines). None without a mercenary of known type and experience, or without a variant skill known to `skills`.
+
+**Submodule `statistics/skills.rs`.** It reads `attributes::character_source_stats` and the trees of `SkillsAndClasses::class_skill_tree`.
+
+`skills::character_skills(tables, skills, character, WeaponSet)` gives `CharacterSkills`:
+
+| Field | What it holds |
+|---|---|
+| `class` | a `CharacterSkill { skill_id, level: SkillLevel }` per skill of the class, in the order of the save (below) |
+| `items` | the skills outside the class that an `item_nonclassskill` gives, raised by `item_allskills` and by `item_elemskill` of their element too; level above 0; by identifier |
+| `bonuses` | a `SkillBonus { kind: SkillBonusKind, value, source: Source }` per source and kind that counts for the class (below) |
+| `auras` | the auras its active items give when equipped (`item_aura`), by identifier, served as the `ItemSkillLine`s with `aura` true (below) |
+
+A skill of `class`:
+
+- `base` is the points invested of `Character.skills`.
+- It is raised by `item_allskills`, `item_addclassskills` of its class, `item_addskill_tab` of the tree of the skill, `item_elemskill` of its element (`EType`), `item_singleskill` and `item_nonclassskill` of the skill.
+- A skill without points is raised only when one of these last two names it.
+
+`bonuses`:
+
+- the kinds: `AllSkills`, `ClassSkills`, `Tree { page }`, `ElementSkills { element }`, `Skill { skill_id }`, `OtherSkill { skill_id }`, `Aura { skill_id }`;
+- the stats of a source of a same kind are summed;
+- sorted by source, then kind.
+
+`auras`:
+
+- the level is the level of the stat alone;
+- the levels of a same aura are added up;
+- one detail line per source.
+
+`skills::mercenary_item_auras(tables, character)` gives the same auras for the items the mercenary wears that count for its statistics (`attributes::mercenary_source_stats`, source indexes in `Character.merc_items`). It is empty without a mercenary of known type and experience. The detail by source is built as for the variant skill.
+
+**Submodule `statistics/defense.rs`.** `defense::mercenary_defense(tables, character)` gives `MercenaryDefense`, none without a mercenary of known type and experience:
+
+- `base`: `hireling.txt` at its level;
+- `with_items`;
+- `detail`: a `Base` line, then the item and set bonus lines. Each armour comes with its own enhanced defense, plus the defense and defense per level of every source, from `attributes::mercenary_source_stats`.
+
+**Submodule `statistics/damage.rs`.** `damage::mercenary_damage(tables, character)` gives the damages of the mercenary, none without a mercenary of known type and experience.
+
+- `Damage { kind, min, max, seconds, detail }`.
+- `DamageKind`: physical, fire, cold, lightning, poison, magic. The kinds at 0 are left out.
+- `DamagePart { source, min, max }`. `Source::Strength` / `Dexterity` are the attribute bonuses of the weapon.
+
+It is computed from:
+
+- its base damage (`Mercenaries::attributes`);
+- the sources of `attributes::mercenary_items_detailed_totals`, their per level stats resolved (the elemental maximums per level need them);
+- the weapon on its hands: `ItemBase` `one_hand_damage`, `two_hand_damage`, `strength_bonus`, `dexterity_bonus` of codec_tables, from `weapons.txt`;
+- the poison rule of the describer (`describe::stats::poison`).
+
+**Where `d2r-app` reads them.** `d2r-app` `character_scan` puts:
+
+| Value of `statistics` | Into |
+|---|---|
+| the statistics | `CharacterDetail.stats` / `mercenary_stats` |
+| the breakdowns | their `equipped_sources` |
+| the defense | `MercenaryStats.defense` (`d2r-app` `MercenaryDefense::new`) |
+| the damages | `MercenaryStats.damage` (`DamageLine::new`) |
+| the variant skill level and the item auras (`skills::mercenary_item_auras`) | `MercenaryInfo` (`MercenaryInfo::new`, `MercenaryAura::new`), named by the `SkillNames` of the item language, their sources named as those of the statistics |
+
+#### quest_names
+
+Names of the quests and of the waypoints in a language, from `quests.json` and `levels.json`, trimmed.
+
+| Function | What it gives |
+|---|---|
+| `quest_name(index, language)` | the name of one of the 27 quests, in the order of the save: act I 1–6, II 1–6, III 1–6, IV 1–3, V 1–6; key `qstsa<act>q<n>` |
+| `quest_act_number(index)` | the act and number of a quest |
+| `waypoint_name(index, language)` | the name of one of the 39 waypoints, in the bit order of the save, looked up by its key in `levels.json` (`WAYPOINT_KEYS`) |
+| `waypoint_act(index)` | the act of a waypoint: 9 waypoints per act, 3 in act IV |
+
+- The key differs from the English name for some areas: `Kurast Docktown`, `Rigid Highlands`…
+- With `quest_status`, these are read by `d2r-app` `QuestAct::all` into `CharacterDetail.quests`, in the interface language.
+
+### d2r-app modules
+
+Use cases and ports, one folder per domain. A parent file such as `scan.rs` holds the use case and declares the submodules of its folder.
+
+#### Ports of d2r-app
+
+| Port | Module | What it does | Adapter |
+|---|---|---|---|
+| `SaveStore` | `save_store` | reads the saves: folder listing, kind, date and size of an entry, content of a file | `FsSaveStore` |
+| `SaveWriter` | `save_store` | moves an entry, creates and deletes a folder, `copy_new_file` (below); never overwrites | `FsSaveStore` |
+| `SaveRewriter` | `save_store` | copies, writes, replaces and deletes a file, overwriting: for the item move, and to delete the files a restore copied when it is undone | `FsSaveStore` |
+| `SettingsStore` | `settings::settings_store` | the file of the settings, `settings.json` | `JsonSettingsStore` |
+| `HistoryStore` | `history::history_store` | the files of the scan and backup histories | `JsonHistoryStore` |
+| `Clock` | `time::clock` | `now`, `utc_offset_seconds`, `local_date_time` | `SystemClock` |
+| `GameProbe` | `backup::game_process` | looks for the game process | `ProcessProbe` |
+| `GitClient` | `backup::git_sync` | runs git | `ProcessGit` |
+| `BackupTarget` | `backup` | the files of the copy of the saves | `FsBackupTarget` |
+| `CommitSaves` | `backup` | the commit after a backup | `GitSync` (in `d2r-app`) |
+| `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
+| `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer | `JsonMoveBufferStore` |
+| `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists | `JsonFavouritesStore` |
+
+`copy_new_file` copies a file to a new one keeping its date, through `<to>.tmp` then a rename. It is refused if the target exists, and the temporary file is removed after a failure.
+
+#### Root of d2r-app
+
+| Module | What it does |
+|---|---|
+| `facade.rs` + `facade/tests.rs` | `AppFacade`, the application facade (below) |
+| `inbound.rs` + `inbound/` | the inbound ports (below) |
+| `save_store` | the ports `SaveStore`, `SaveWriter`, `SaveRewriter` (see [Ports of d2r-app](#ports-of-d2r-app)) |
+| `archive` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted |
+| `models.rs` + `models/` | API DTOs (below) |
+| `saves_write_lock` | `SavesWriteLock` (below) |
+| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
+| `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
+| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer (hand-written fakes of the ports), log_capture |
+
+**`AppFacade`.**
+
+- It builds the use cases from its outbound adapters (`Ports`, `Adapters`, `Setup`), the move buffer store and the favourites store included.
+- It implements every inbound port.
+- It owns one `BackupSnapshots`: the snapshot of the last backup read, with its own describer, apart from the library.
+- It owns a `RestoreService` over the save store, the game probe, the clock, the library as `Invalidate` and the shared `SavesWriteLock`.
+- The folder of the copies is the one of the current settings, `absolute(local_path(dir))` as for the copies. It is refused (`NoBackupFolder`) when blank.
+
+**Inbound ports** (`inbound.rs` + `inbound/`):
+
+| Port | Adapter | What it does |
+|---|---|---|
+| `Application` | HTTP | the whole application; the command traits below marked "part of Application" are part of it |
+| `ArchiveCommands`, `BackupCommands`, `SettingsCommands` | HTTP | archiving, backup and settings commands |
+| `BufferCommands` | HTTP, buffer routes | add, list, remove and clear the move buffer, on the saves folder and in the item language of the settings. Part of Application |
+| `MoveCommands` | HTTP, routes of the move | preview and execute a move, the execution under the write lock. Part of Application |
+| `RestoreCommands` | HTTP, routes `/api/backup/copies/…` | the dated backups and the restore (below). Part of Application |
+| `FavouritesCommands` | HTTP, routes `/api/favourites…` | the favourite lists (below). Part of Application |
+| `Jobs` and its `Job`s | timers | the jobs the schedulers run |
+| `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs |
+
+`RestoreCommands`:
+
+- `backup_copies`: the dated backups of the folder of the copies.
+- `backup_characters(day)` and `backup_character(day, folder, name)`: the `CharacterInfo` list and the `CharacterDetail` of a backup.
+  - They are read through `BackupSnapshots`, in the languages and with the miscellaneous items of the settings, never through the `SaveLibrary`.
+  - An unknown character is `RestoreError::CharacterNotFound`.
+- `restore_character(RestoreRequest)`: `RestoreService::restore` into the saves folder of the settings. The next snapshot of the saves scans again (`Change`).
+
+`FavouritesCommands`:
+
+- list, create, rename and delete a list, add and remove an item. Each answers every list, seen through the snapshot of the settings;
+- put a list in the move buffer, through `BufferService::add_items`, in the item language of the settings.
+
+**API DTOs** (`models.rs` + `models/`):
+
+| Module | DTOs |
+|---|---|
+| `saves` | characters, shared stashes, their occupied cells, folders |
+| `items` | the items found by the search |
+| `sets_and_uniques` | sets and unique items, with the copies owned of each one |
+| `statistics` | the statistics (below) |
+| `quests` | `QuestAct`, `QuestLine`, `WaypointLine` (below) |
+| `skills` | `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, `SkillBonus`, `SkillBonusKind` (below) |
+| `archive` | the result of the archiving of a character |
+| `restore` | `BackupCopy`: a dated backup; `RestoreResult`: a restored character |
+| `export` | `ExportSheet`: a sheet of the JSON export, which borrows its items |
+| `item_move` | `MovePreview` and its warnings in the interface language |
+| `buffer` | `BufferView` and its entries |
+| `favourites` | `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
+
+`models/statistics`:
+
+| Type | What it is |
+|---|---|
+| `CharacterStats`, `MercenaryStats`, `StatValues` | the statistics of `CharacterDetail`, made from those of `d2r_core::statistics` |
+| `MercenaryDefense` | the defense of the mercenary, its sources named like the detail |
+| `DamageLine`, `DamageKind`, `DamageSourceLine` | the damages of the mercenary (`MercenaryStats.damage`), made from those of `d2r_core::statistics::damage` by `DamageLine::new`, their sources named like the detail |
+| `StatBreakdown`, `SourceLine`, `SourceKind` | their detail by source, made from a `Breakdown` by `StatBreakdown::new` with `SourceNames` |
+
+- `SourceKind`: `quest` for `Source::Quest`, without name nor pieces. `strength` / `dexterity` are used by the damage only.
+- `SourceNames` holds the names and ids (`ItemRecord.id`, `itemId`) of the items and the names of the sets. `SourceNames::name` gives a `NamedSource`.
+- `character_scan` takes these names from the records it described (those of the mercenary after those of the character) and from `ItemDescriber::set_name`, in the item language.
+
+`models/quests`:
+
+- `QuestAct`, `QuestLine`, `WaypointLine`: the quests and waypoints of `CharacterDetail.quests`, by act.
+- Made by `QuestAct::all` from `Character.quests` / `waypoints`, `d2r_core::quest_names` and `quest_status::QuestStatus` (served as is).
+- Named in the interface language. Stored by the scan in `Snapshot.quests`.
+
+`models/skills`:
+
+- The skill trees of `CharacterDetail.skills`, and the skill bonuses of the items by weapon set, named and sorted by `SkillNames`.
+- `SkillNames`: skill and tree names in the item language. The tree and skill targets are in the item language, and the source is named by `SourceNames::name` as a `SourceLine`, the same `SourceNames` as the statistics, in the same language.
+- Made by `SkillTrees::new` from the class tree of `SkillsAndClasses::class_skill_tree` and the `CharacterSkills` of `d2r_core::statistics::skills::character_skills`, for weapon sets I and II.
+- The icon of a skill from items comes from `SkillsAndClasses::skill_icon`.
+- Stored by the scan in `Snapshot.skills`.
+
+**`SavesWriteLock`.**
+
+- One in-memory lock, created by the facade and shared by clones with every service that writes the saves, so that two writes never cross. A second write waits.
+- The copy of the saves (`BackupService`, around `copy_new_files`) holds it while it reads the saves.
+- The git commit (`GitSync`, from `git add` to the commit read back, the push and the detection of the repository without it) holds it too.
+
+#### scan/
+
+| Module | What it does |
+|---|---|
+| `scan.rs` (parent) | `item_hash`: the `contentHash` of a record; `MiscItems` and `is_hidden` (below); `occupied_cells` |
+| `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
+| `homonyms` | `mark_homonyms` (below, TASK-50) |
+| `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
+| `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located |
+| `cached_read` | reading of a save through the cache of the parsed files |
+| `parse_cache` | the cache, in memory. `ReadFile` keeps the bytes read with their analysis, for the fingerprints |
+| `snapshot` | the walk, the fingerprint, the signatures (below) |
+| `library` | `SaveLibrary`: the shared snapshot, the triggers; each scan is returned to its caller |
+| `recorded_scans` | `RecordedScans`: the use case "scan, record the history, then run the step after the scans (the refresh of the favourite lists)", under its own `recording` lock |
+| `scan_scheduler` | the schedule of the scans |
+| `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
+| `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
+| `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named |
+| `item_search` | the item search: facets, groups, sort, pages |
+
+- **`MiscItems`.** `MiscItems::of` reads the settings. `MiscItems::hides` a code: a miscellaneous item (`ItemBase.misc_item`) while they are hidden. This is the one rule of the scan, of the move and of the buffer. `is_hidden`: a record hidden by the scan.
+- **`mark_homonyms`.**
+  - It fills `CharacterInfo.homonym_folders` with the other folders holding a save of the same name, regardless of case.
+  - It is called by `SaveLibrary::refresh_locked` after `scan_saves`. So the characters of a dated backup, scanned by `scan_saves` too, keep an empty list.
+- **`snapshot`.** It also holds the hidden items and cells of each character and shared stash, and the carry conflicts and statistics of each character, by its identifier. `read_queries::character` and `read_queries::stash` give them back.
+
+#### backup/
+
+| Module | What it does |
+|---|---|
+| `backup.rs` (parent) | `BackupService`; the ports `BackupTarget`, `CommitSaves` |
+| `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded |
+| `copies` | the dated backups (below) |
+| `restore` | `RestoreService` (below) |
+| `restore_error` | `RestoreError` (below) |
+| `backup_scheduler` | the schedule of the backups |
+| `git_sync` | `GitSync`; the port `GitClient` |
+| `game_process` | `GameProcess`; the port `GameProbe` |
+
+**`copies`.**
+
+- `list_copies`: the folders `YYYYMMDD` (a valid date) of the folder of the copies, newest first.
+  - Their `.d2s` are counted at the root and in the archive folders, without being read.
+  - A dated or archive folder that cannot be listed counts none. Only an unlistable folder of the copies is an error.
+- `day_dir`: a day checked (eight ASCII digits forming a date, which also rules out any other path) and its folder.
+- `BackupSnapshots`: a one-slot cache of the snapshot of a backup.
+  - Scanned by `scan::snapshot::scan_saves`, with its own `SaveCache`.
+  - Kept while the folder, the languages, the miscellaneous items and `quick_fingerprint` do not change.
+  - The `SaveLibrary`, its cache and the scan history are never touched.
+
+**`RestoreService`** restores a character of a dated backup into the saves, from a `RestoreRequest { day, folder, name }`:
+
+1. It checks everything first: game, day, folder name, character in the backup, saves folder, characters of that name in the saves, set-aside folder, stray files.
+2. It creates the target and set-aside folders.
+3. It copies the current character into `set-aside/YYYYMMDD/<Name>-HHMMSS` of the data folder.
+4. It checks the copies.
+5. It deletes the originals.
+6. It copies the files of the backup with `copy_new_file`.
+
+- If one write fails, every write done is undone. A set-aside copy whose original is not back is kept.
+- It runs under the `SavesWriteLock`. The library is invalidated once a write was attempted.
+- Ports: `SaveWriter` + `SaveRewriter` (deletion of a copied file on rollback), `GameProbe`, `Clock`, `Invalidate`.
+
+**`RestoreError`**: `GameRunning`, `SavesDirNotFound`, `NoBackupFolder`, `BackupNotFound`, `FolderName`, `CharacterNotFound`, `SeveralCharacters`, `SetAsideExists`, `FileExists`, `SetAsideCopyDiffers`, `Interrupted`, `InterruptedSetAsideKept`, `Store`.
+
+#### history/
+
+| Module | What it does |
+|---|---|
+| `history_store` | the port; `RunPage` and `page_of`, the page of a history |
+| `guarded` | `Guarded<D>`, private to the crate (below) |
+| `scan_history` | the history of the scans |
+| `backup_history` | the history of the backups |
+
+- `Guarded<D>` holds the content of a history, read once from the store. An absent one is empty. An unreadable one is logged and empty. It sits behind a lock that outlives a thread that panicked while holding it.
+- `scan_history` and `backup_history` each keep their own records, numbering, retention and store calls over a `Guarded`.
+
+#### item_move/
+
+The item move.
+
+| Module | What it does |
+|---|---|
+| `save_rewrite` | `rewrite_saves`: one or more saves rewritten all or nothing (below); `RewriteError` |
+| `item_id` | `ItemId`, `OwnerId`: an owner `<folder>/<name>`, and an item by its order number `<folder>/<name>#<n>`; read by `parse`, written by `Display` |
+| `item_key` | `ItemKey`, the item id of the API (TASK-49); read by `parse`, written by `Display` (forms below) |
+| `reference_key` | the key of a buffer reference in the API, `<folder>/<file>\|<list>\|<start>-<end>\|<identifier>\|<hash>`, and its reading |
+| `move_request` | a move as the API asks it (below) |
+| `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer |
+| `save_items` | shared by the move and the buffer (below) |
+| `buffer` | `BufferService` (below) |
+| `move_service` + `move_service/series.rs`, `move_service/tests.rs`, `move_service/tests/stash.rs`, `move_service/tests/series.rs`, `move_service/tests/limited_charms.rs`, `move_service/tests/potions.rs` | `MoveService` (below); `ItemMoveError` |
+
+**`rewrite_saves`**, for each save:
+
+1. the original is copied to `<file>.bak`;
+2. the new content is written to `<file>.tmp`;
+3. it is renamed over the file.
+
+If a rename fails, the files already replaced are put back from their `.bak`.
+
+**`ItemKey` forms:**
+
+| Form | Example |
+|---|---|
+| `Game` | `1a2b3c4d` |
+| `Duplicate` | `<folder>/<name>#1a2b3c4d` |
+| `Compact` | `<folder>/<name>#<n>` |
+
+**`move_request`.**
+
+- The destination is read from `owner`, `place`, `slot`, `cell` (`parse_destination`).
+- `parse_series_destination` reads it for an item of a series. Its equipment without a slot becomes `Target::FreeSlot`.
+- The content hash is read from its text.
+- The request is refused before any save is read.
+
+**`save_items`.**
+
+- `owner_file`: the file of an owner, case ignored.
+- `character_items` / `stash_items`: the items numbered as by the scan, with their `Origin`.
+- `NumberedItem::movable`: the check of an allowed source.
+- `NumberedItem::listed`: the place in the format of `ItemRecord`.
+
+**`BufferService`.**
+
+- Add by the API identifier, refusing what the move refuses.
+- `add_items`: several items added in their order. Used by the favourite lists.
+  - The buffer is loaded and written once, only when an item is added.
+  - Each item gets its `BulkOutcome`: `Added`, `AlreadyInBuffer`, or `Refused` with its `BufferError`.
+  - A refused item does not stop the others.
+- List: the references are checked again in their candidate files. Each entry comes with its `itemId`, its place, and its item described as the scan describes it (in the language given, at the level of its owner).
+- `BufferListing::item_ids`: the `itemId`s of the entries, the filter `ids` of an `ItemQuery` for `GET /api/items?buffered=true`.
+- Remove, clear.
+
+**`MoveService`.**
+
+- `MoveService::preview`: the checks of a move between characters and shared stashes.
+  - `Save`: a character or the tabs of a stash.
+  - `MoveGraft`: the list left (`ItemList`) and the one receiving (`Receiving`, a character list or a tab).
+  - The order of the checks is below.
+- `MoveService::execute`: the same checks, then the graft, the control reading of the rewritten files, `rewrite_saves`, then the library invalidated.
+- `MoveService::preview_series`, in `series` (below).
+
+The checks of `preview`, in order:
+
+1. `check_cube`: the Horadric Cube is kept to its own save and out of the cube (`CubeLeavesCharacter`, `CubeIntoItself`), before the checks of the place.
+2. `check_hidden`, after `check_cube`: a hidden item is kept out of the shared stashes (`HiddenItemToSharedStash`, while `MiscItems::hides` the item).
+3. The files are read again.
+4. The cell or the equipment. In an inventory, a second unique charm of the same unique is refused before the cells (`UniqueCharmAlreadyInInventory`).
+5. The warnings, and the fingerprint of the item.
+
+`preview_series`:
+
+1. A sequential pass, in the order received.
+2. For a grid where an item got `NoRoom`: `placement::packing::pack` over the items from another save without a chosen cell. The cells left by the items of the destination moved before them count as free: the destination is taken as it is after the moves preceding the first item searched.
+3. A second sequential pass, with the cells found.
+
+#### export/
+
+The inventory export.
+
+| Module | What it does |
+|---|---|
+| `sheet` | `Sheet`: the sheets of the inventory export, in their order, with a stable key and a label in the interface language. `Sheet::of` sorts a `DescribedItem` into its sheet: `None` for the potions and the throwing potions, never exported. The hidden items are already out of the snapshot |
+| `table` | `ExportTable`: a sheet as text (name, headers and rows); the port `TableWriter`; `ExportWriteError` |
+| `rows` | `headers`: the 14 column headers in the interface language; `row`: the cells of an `ItemRecord`, in the same order, socketed gems and jewels included |
+| `grouping` | `group`: the indexed items sorted into the sheets, in their order, exclusions dropped, empty sheets absent; `json_sheets`: the sheets of the JSON export |
+| `format` | `ExportFormat`: key, extension, media type, `parse`. Its refusal `UnknownExportFormat` only carries the value; the route names the `format` parameter |
+| `inventory` | `InventoryExport<Z, X, C>`: the two writers and the clock. `export` gives the `ExportFile` of a format: dated name, media type, bytes of the writer or sheets of the JSON; `tables`, `file_name` |
+
+#### favourites/
+
+The favourite lists (Backlog task TASK-26).
+
+| Module | What it does |
+|---|---|
+| `favourite_list` | `FavouriteList`, `StoredFavourite`, `LastSeen`, `same_name` (below) |
+| `favourites_store` | the port `FavouritesStore` (below) |
+| `favourites_service` | `FavouritesService`, `FavouritesError` (below) |
+| `favourite_items` | `view`, `refreshed`, `entry`, `put_in_buffer` (below) |
+
+`favourite_list`:
+
+- `FavouriteList`: a name and its entries, in the order they were added.
+- `StoredFavourite`: an entry, serialised in camelCase. It holds:
+  - the game identifier of its item, in 8 lower-case hexadecimal digits;
+  - a snapshot of the item: name, base name, quality, code, category, image variant, unique and set item ids, inventory size;
+  - `last_seen` (`LastSeen`): where it was last found, the language-independent fields of `ItemRecord` and the owner name.
+- `same_name`: two list names compared regardless of case.
+
+`FavouritesStore`:
+
+- `load` gives `LoadedLists`: the lists read and the `UnreadableList`s, files skipped whose name stays taken;
+- `save`;
+- `rename`, a change of case only included;
+- `delete`.
+
+`FavouritesService`:
+
+- The lists are sorted by name, regardless of case.
+- Create, rename, delete a list.
+- Add an entry. An identifier already in the list changes nothing.
+- Remove an entry.
+- `refresh` writes the lists a scan changed. A failure is logged.
+- Every change runs under the `writing` lock, shared by the facade and the step after the scans.
+- Names are checked by `validate_windows_name`, and unique regardless of case, unreadable lists included.
+- Each unreadable file is logged as a warning.
+
+`favourite_items`:
+
+- `view`: the lists seen through a snapshot. Each entry comes with the listed items of the snapshot that hold its game identifier, in the order of the scan, and is refreshed from the first of them.
+- `refreshed`: the lists whose entries a snapshot changes, refreshed.
+- `entry`: the `StoredFavourite` of an item of the snapshot named by its `ItemKey`. Refused when unknown, compact or hidden.
+- `put_in_buffer`: the first copy of each entry added through an `AddToBuffer` callback, in one call. The names of the entries are sorted by outcome.
+
+#### settings/ and time/
+
+| Module | What it does |
+|---|---|
+| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing |
+| `settings_store` | the port `SettingsStore` |
+| `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
+| `time::timestamp` | `Timestamp`: an instant in milliseconds since 1970, serialised as such |
+| `time::millis` | a `Duration` as milliseconds, serde; a negative value read as 0 |
+| `time::local_time` | civil date and time of an instant |
+
+Instants and durations are `Timestamp` / `Duration` inside. They are milliseconds only at the edges: `d2r-http` `json_time` and views, the history files, `d2r-infra` `system_clock` `timestamp_of`.
+
+### d2r-infra modules
+
+The outbound adapters.
+
+| Module | Adapter | What it does |
+|---|---|---|
+| `fs_save_store` | `FsSaveStore` | read, safe move, folders; the `SaveRewriter` of the item move (below) |
+| `fs_backup_target` | `FsBackupTarget` | the files of the copy of the saves |
+| `json_settings_store` | `JsonSettingsStore` | `settings.json` |
+| `json_history_store` | `JsonHistoryStore` | the history files |
+| `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer.json` |
+| `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one file per list (below) |
+| `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer and the favourite lists |
+| `git_process` | `ProcessGit` | the git processes |
+| `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
+| `system_clock` | `SystemClock` | the clock; the time zone through jiff |
+| `rolling_file` | — | the log file, rolled by size |
+| `csv_zip_writer` | `CsvZipWriter` | an adapter of the port `TableWriter` of the inventory export: a zip of CSV files, bytes built in memory |
+| `xlsx_writer` | `XlsxWriter<C: Clock>` | the other adapter of `TableWriter`: an `.xlsx` built in memory, the workbook dated with the instant of the clock |
+
+- **`SaveRewriter` of `FsSaveStore`.** Copy and write overwrite, then `sync_all`, so that a file is on the disk before the rename that follows. Replace is a single rename, which Windows refuses onto a read-only file.
+- **`JsonFavouritesStore`.** The rename goes through `<name>.json.renamed`. An orphan `.renamed` is taken back at load.
+
+### d2r-http modules
+
+The inbound HTTP adapter (axum `Router`).
+
+| Module | What it does |
+|---|---|
+| `router` | the route table; the 404 / 405 answers; the refused bodies (codes below) |
+| `router/body.rs` | strict JSON bodies: missing, malformed (with the text of serde_json), not JSON, or larger than axum's 2 MiB limit |
+| `router/settings_update.rs` | `PUT /api/settings` and `POST /api/rescan` |
+| `router/archive.rs` | the archiving routes |
+| `router/export.rs` | `GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON |
+| `router/backup_writes.rs` | `PUT /api/backup` and `POST /api/backup/run` |
+| `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters and the restore, through `RestoreCommands` (below) |
+| `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
+| `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
+| `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |
+| `params` | typed query extractor `Query<T>` (below) |
+| `ports` | `ApiState`: the application through `d2r_app::inbound::Application`, and the describer |
+| `views.rs` + `views/` | typed `Serialize` DTOs, fields in the served order (below) |
+| `api_error` | the HTTP status of each code, the error bodies (below) |
+| `json_time` | `rfc3339_millis`: the single date format of the API, `2026-01-01T10:15:30.120Z` |
+| `contract` | the OpenAPI validator, test-only feature |
+| `fakes` | `FakeApp` and fakes of the command traits, tests only |
+
+The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `params`):
+
+| Code | Status | When |
+|---|---|---|
+| `ROUTE_NOT_FOUND` | 404 | unknown route |
+| `METHOD_NOT_ALLOWED` | 405 | method not allowed |
+| `MALFORMED_BODY` | 400 | malformed body |
+| `UNSUPPORTED_MEDIA_TYPE` | 415 | body that is not JSON |
+| `PAYLOAD_TOO_LARGE` | 413 | body over the limit |
+| `MISSING_PARAMETER` | 400 | a missing required parameter, named |
+| `BAD_REQUEST` | 400 | a wrongly typed query parameter |
+
+**Restore routes.**
+
+- `GET /api/backup/copies`, `/api/backup/copies/{day}/characters` and `/character`;
+- `POST /api/backup/copies/{day}/restore`;
+- `name` missing is answered `MISSING_PARAMETER`.
+
+**Buffer routes.**
+
+- `GET`, `POST`, `DELETE /api/buffer`, and `POST /api/buffer/remove`.
+- The whole buffer view is answered after each command, even while D2R runs.
+- A 500 is logged once: `Move buffer action failed: …`.
+
+**Favourite lists routes.**
+
+- `GET`, `POST /api/favourites`;
+- `PATCH`, `DELETE /api/favourites/{name}`;
+- `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`;
+- `POST /api/favourites/{name}/buffer`.
+
+Every list is answered after each command, even while D2R runs. Missing body fields are answered `MISSING_PARAMETER`. A 500 is logged once: `Favourite lists action failed: …`.
+
+**Item move routes.** Missing fields of the body are answered `MISSING_PARAMETER` with their JSON path. A single log line per 500: `Item move failed: …`.
+
+**`params`.**
+
+- `Query<T>` reads a struct with serde. Repeated texts are joined by commas.
+- A refusal is answered before the handler: `MISSING_PARAMETER` naming the parameter, `BAD_REQUEST` for a wrongly typed value.
+- Its error `InvalidParameter` / `ParameterType` and its en / fr text are defined here.
+
+**`views/`.**
+
+| Submodule | Views |
+|---|---|
+| `state` | status, settings, backup |
+| `history` | scan and backup runs |
+| `saves` | character, character detail and stash, with the error as text |
+| `archive` | `moved` |
+| `of_snapshot` | owning envelopes of the views that borrow the snapshot; `BackupCharacters`, the characters of a backup with their error as text |
+
+Every handler returns its typed struct, serialised once by the router.
+
+**`api_error`.**
+
+- The error bodies are `{ code, message, timestamp }`, the time added when answering (`ApiError::body`).
+- `ApiError::logging_failure`: the single refusal of the routes of the buffer, the favourite lists and the item move. A failure of the server is logged once: the context of its route, followed by the technical detail of its error (`ErrorChain`).
+- `HttpErrorCode`: the codes of the HTTP layer's own refusals: `ROUTE_NOT_FOUND`, `METHOD_NOT_ALLOWED`, `MALFORMED_BODY`, `UNSUPPORTED_MEDIA_TYPE`, `MISSING_PARAMETER`, `PAYLOAD_TOO_LARGE`.
+
+### d2r-server modules
+
+Assembly and life cycle.
+
+| Module or file | What it does |
+|---|---|
+| `config` | the configuration of the executable |
+| `services` | `ServerPorts`: the real outbound adapters, `JsonMoveBufferStore` and `JsonFavouritesStore` on the data folder included. `services(config, probe)` builds `Services = AppFacade<ServerPorts>`, no logic |
+| `timer` | tokio tasks that run the `Job`s of a `Jobs` |
+| `server` | axum + front-end files |
+| `startup` | launch, `--open` |
+| `single_instance` | a single backend per data folder |
+| `stop_signal` | the console events that stop the backend cleanly |
+| `quit` | `--quit` through a named pipe of the data folder |
+| `logging` | the logs |
+| `browser` | opens the interface in the default browser |
+| `tray` | the menu of the icon |
+| `tray_loop` | the winit event loop: `TrayLoop`, `ApplicationHandler` run by `run_app` |
+| `notification_area` | the real icon, through tray-icon |
+| `http_client` | a minimal HTTP client, tests only |
+| `src/main.rs` | `d2r-server.exe` |
+| `src/bin/d2r-save-manager.rs` | `d2r-save-manager.exe`, no console |
+| `build.rs` + `resources.rc` | the icon embedded in both executables, through embed-resource |
+| `icons/` | `d2r-save-manager.ico`, `tray-32.rgba` |
+
+### d2r-replay and xtask
+
+| Crate | Module or command | What it does |
+|---|---|---|
+| `d2r-replay` | (crate) | test bench of the API golden files: replay against a `Router`, normalisations; also used by `cargo xtask compare` |
+| `d2r-replay` | `index` | the golden requests, in their order |
+| `xtask` | `verify` | the gates: fmt, clippy, tests, coverage, ledgers, mutations, cargo deny |
+| `xtask` | `mutants` / `mutants-check` | the CI shards of the mutation run |
+| `xtask` | `measure` | start-up, scans, memory |
+| `xtask` | `compare` | two servers compared; `--writes`, `--exhaustive` |
+
+### Front-end components
+
+The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md).
+
+| Area | Components |
+|---|---|
+| Characters tab | `CharactersView` (the tab), `CharacterCard` (a character card, also in the Restore sub-tab), `FolderSidebar` (the folders: active characters and archive folders), `MoveMenu` ("Move to…" list of the character moves), `SizeSelect` ("Room for" selector of the room search on mules) |
+| Sheets | `CharacterDetail` (sheet of a character), `StashDetail` (sheet of a shared stash), `CharacterLayout` (layout of a character: grids, doll, mercenary), `EquipmentDoll` (equipment doll, weapon sets I / II), `ItemGrid` (a grid of items), `FreeSpacePanel` (free-space strip of a mule), `MercenaryCard` (card of the mercenary) |
+| Items | `ItemsView` (Items tab), `ExportMenu` (menu of the inventory export), `ItemTooltip` (card of an item), `SetPanel` and `UniquePanel` (a set, a unique and their owners), `OwnerLink` (name of an owner, link to its sheet), `ItemBadges` (status icons of an item), `ItemTypeIcon` (icon of an item type), `ItemSize` (inventory size of an item) |
+| Badges and marks | `FolderBadge` and `FolderIcon` (badge of an archive folder, folder pictogram), `HomonymBadge` (character in several folders), `DuplicateMark` (mark of a duplicated identifier), `CarryConflicts` (carry-limit warnings, CharacterDetail and OwnerPanel) |
+| Statistics and skills of the wearer tabs | `StatsPanel`, `StatSources` (detail by source), `SkillsSummary`, `MercenaryAuras` |
+| Skills and Quests tabs | `SkillTreesPanel` and `SkillDetails` (Skills tab), `QuestDetails` (detail of a quest, Quests tab), `QuestsPanel` (quests and waypoints grids of the Quests tab), `ExperienceBar` (level and experience bar, shared by MercenaryCard and the Character tab) |
+| Item move | `MoveSelectionBar` (bar of the picked items), `ItemMoveDialog` ("Move to…" window), `MoveView` (Move sub-tab), `OwnerPanel` (panel of an owner), `BufferPanel` (panel of the move buffer), `BufferToggle` (buffer button of a row), `BufferMark` (mark of an item in the buffer), `ItemTile` (content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel) |
+| Transfer tab | `TransferView` (Transfer tab: sub-tabs Move (MoveView) and Favourites (FavouritesView)) |
+| Favourite lists (TASK-26) | `FavouritesView` (Favourites sub-tab: lists, items of a list, search to add, card column), `FavouritesPanel` (collapsible favourites panel under the buffer of Transfer › Move), `FavouriteButtons` (★ and + of an item row, pure), `FavouriteListMenu` (menu of the lists under + of a row or "Add to a list…" of the pick bar, pure), `ItemFavourites` (FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab), `ItemSearchPicker` (search of items to add to lists, engine of the Items tab; each row a button that emits pick; a row marked by its parent ✓ does nothing), `ItemFavouriteLists` (box of the lists of an item, under every item card of a read item), `FavouriteMark` (gold ★ of an item in a list, next to BufferMark on rows and tiles) |
+| Backups and Scans tabs | `BackupView` (Backups tab), `BackupSettings` and `BackupRestore` (Settings and Restore sub-tabs of BackupView), `ScansView` (Scans tab), `HistoryPager` (pagination of a history) |
+| Windows and banners | `SettingsDialog` (⚙ settings), `AboutDialog` (About), `DialogHost` (the confirm / alert / prompt dialogs of dialogs.ts), `UpdateBanner` (turquoise new version banner, under the red and yellow banners of App) |
+
 ## Scan cycle
 
-1. `scan::snapshot::scan_saves` walks the saves folder through the `SaveStore` port: the root, then its direct subfolders that are archive folders (`scan::save_files::is_archive_folder`: not hidden, not named like a save file (`d2r_core::save_files::may_be_archive_folder`), a folder), sorted by lower-case name (code-point order). Only the `.d2s` and `.d2i` are read.
-2. Each save goes through `scan::cached_read`: the in-memory `ParseCache` gives back the parsed file as long as its date and size are unchanged (a file moved between two scans is found again by its name, date and size); otherwise the bytes are read and parsed by `d2r_save::character::read_d2s` or `d2r_save::stash::read_d2i` (`EF-SCAN-06`). Each re-read save gives a log line (INFO, DEBUG during a cold scan, WARN if unreadable), and each scan ends with a summary (files re-read, taken from the cache).
-3. `character_scan` and `stash_scan` describe each item with `d2r_core::describe` in the **item language**; locations, tabs and class names are in the **interface language**. While the `showMiscItems` setting is false (`ScanSettings.misc_items` `MiscItems::Hidden`), the miscellaneous items (`scan::is_hidden`) are removed from the lists, the search index and the counts; those of the inventory, the personal stash, the cube and the equipment of a character, and of the normal tabs of a shared stash, are kept as records in `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` (`Snapshot.hidden_items`, by owner), for the layouts only, with the cells of those of the grids and tabs in `hiddenCells` (`Snapshot.hidden_cells`); with the setting true nothing is hidden. A stack of the materials tab takes its size as quantity.
-   Before describing the items, the walk reads every save (through the cache) and builds `scan::item_keys::ItemKeys` from every top-level item of every readable save: the game identifiers held by several items, those held twice by one save, and the map from each `ItemKey` to its `ItemId`; `ItemKeys::key` names each record (`ItemRecord.id`, `compact`, `duplicateId`) and the facade resolves an `ItemKey` received by the move and the buffer through `ItemKeys::item` (TASK-49).
-   Once every character of the saves is known, `SaveLibrary` marks the homonyms (`scan::homonyms::mark_homonyms`, `RG-ARC-06`) before publishing the snapshot.
-4. The scan produces an immutable `Snapshot` (item keys, folders, characters, stashes, indexed items, signatures of the saves, fingerprint used as `revision`, computed from the folder, the languages, `MiscItems` and each save; by owner, the hidden items and cells; by character, the carry conflicts, the statistics, the quests and the skill trees), shared behind an `Arc` by `SaveLibrary`, which has two locks: `published` (`RwLock`: the snapshot and the last trigger, held only to read or swap the `Arc`) and `scanning` (`Mutex` over the parse cache, held for the whole scan: one scan at a time), always taken in that order (`scanning` first, never `published` held while taking `scanning`). A read whose snapshot is still valid gets it at once, even while a scan runs; a read without a valid snapshot waits for the scan in progress and shares it (concurrent accesses share a single scan); `invalidate` waits for the scan in progress, so a scan started before an archiving cannot publish a stale snapshot over the invalidation.
-5. Triggers (`EF-SCAN-04`, `EF-SCAN-05`, `RG-LANG-01`): `STARTUP`, `SCHEDULED` (every `scanIntervalMinutes`, 10 by default, 0 = disabled; next run one interval after the end of the previous one), `MANUAL` (`POST /api/rescan`, icon menu), `CHANGE` (archiving, change of folder, of language or of `showMiscItems`: the snapshot no longer matches its `ScanSettings` and is scanned again at the next access, with a new revision), `LIVE` (game running: every `liveScanSeconds` s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed). `ScanScheduler` decides when; `d2r-server` `timer` runs each job on a blocking thread. The game is detected by `GameProcess` (port `GameProbe`, adapter `ProcessProbe` on `sysinfo`), its answer reused for 3 s.
-6. `SaveLibrary` returns each scan (`ScanRun`: trigger, start, snapshot, statistics) to its caller. The use case `RecordedScans` (`scan/recorded_scans.rs`) composes the library and `ScanHistory`: it holds its `recording` lock from the start of a scan to the end of its recording (`ScanHistory::record`, which compares the signatures with the previous scan and writes `history/scans.json`, see [storage.md](storage.md)), which keeps the order of the scans, so a scan is in the history when the call that took it returns, hence before the HTTP answer. A fresh snapshot is served without any lock, and the locks are taken in the order `recording`, `scanning`, `published`. A history that cannot be written is logged and does not fail the scan. Every path that scans goes through it: the facade (`snapshot`, `rescan`) and the scheduler (`LibraryScans`). Once a scan is recorded, still under `recording`, `RecordedScans` runs its **step after the scans** (`after_each_scan`, set by `AppFacade::new`): the refresh of the favourite lists (`FavouritesService::refresh` with `favourite_items::refreshed`: the snapshot and `lastSeen` of each entry taken from its first copy, only the changed lists written, a failure logged; TASK-26). The library knows neither the history nor the favourites; the step takes the `writing` lock of the lists, which the favourites commands take only after they got their snapshot, so the two never wait for each other in reverse order.
-7. The front end polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes (`EF-SCAN-07`, `ENF-03`).
+```mermaid
+flowchart LR
+  trigger["trigger: STARTUP, SCHEDULED, MANUAL, CHANGE, LIVE"] --> recorded["RecordedScans"]
+  recorded --> library["SaveLibrary: scan_saves"]
+  library --> read["cached_read: ParseCache or read_d2s / read_d2i"]
+  read --> describe["character_scan / stash_scan: describe"]
+  describe --> snapshot["immutable Snapshot"]
+  snapshot --> history["ScanHistory::record: history/scans.json"]
+  history --> after["step after the scans: refresh of the favourite lists"]
+  snapshot --> front["front end: polls /api/status, reloads on a new revision"]
+```
+
+1. **Walk.** `scan::snapshot::scan_saves` walks the saves folder through the `SaveStore` port.
+   - It reads the root, then its direct subfolders that are archive folders, sorted by lower-case name (code-point order).
+   - An archive folder (`scan::save_files::is_archive_folder`) is a folder, not hidden, not named like a save file (`d2r_core::save_files::may_be_archive_folder`).
+   - Only the `.d2s` and `.d2i` are read.
+2. **Read through the cache** (`EF-SCAN-06`). Each save goes through `scan::cached_read`.
+   - The in-memory `ParseCache` gives back the parsed file as long as its date and size are unchanged. A file moved between two scans is found again by its name, date and size.
+   - Otherwise the bytes are read and parsed by `d2r_save::character::read_d2s` or `d2r_save::stash::read_d2i`.
+   - Each re-read save gives a log line: INFO, DEBUG during a cold scan, WARN if unreadable.
+   - Each scan ends with a summary: files re-read, taken from the cache.
+3. **Describe.** `character_scan` and `stash_scan` describe each item with `d2r_core::describe`, in the **item language**. Locations, tabs and class names are in the **interface language**.
+   - **Hidden items.** While the `showMiscItems` setting is false (`ScanSettings.misc_items` `MiscItems::Hidden`):
+     - the miscellaneous items (`scan::is_hidden`) are removed from the lists, the search index and the counts;
+     - those of the inventory, the personal stash, the cube and the equipment of a character, and of the normal tabs of a shared stash, are kept as records in `CharacterDetail.hiddenItems` / `StashDetail.hiddenItems` (`Snapshot.hidden_items`, by owner), for the layouts only;
+     - the cells of those of the grids and tabs are kept in `hiddenCells` (`Snapshot.hidden_cells`).
+
+     With the setting true, nothing is hidden.
+   - A stack of the materials tab takes its size as quantity.
+   - **Item keys** (TASK-49). Before describing the items, the walk reads every save (through the cache) and builds `scan::item_keys::ItemKeys` from every top-level item of every readable save:
+     - the game identifiers held by several items;
+     - those held twice by one save;
+     - the map from each `ItemKey` to its `ItemId`.
+
+     `ItemKeys::key` names each record (`ItemRecord.id`, `compact`, `duplicateId`). The facade resolves an `ItemKey` received by the move and the buffer through `ItemKeys::item`.
+   - **Homonyms** (`RG-ARC-06`). Once every character of the saves is known, `SaveLibrary` marks the homonyms (`scan::homonyms::mark_homonyms`) before publishing the snapshot.
+4. **Snapshot.** The scan produces an immutable `Snapshot`, shared behind an `Arc` by `SaveLibrary`.
+   - It holds:
+     - the item keys, folders, characters, stashes, indexed items, signatures of the saves;
+     - by owner, the hidden items and cells;
+     - by character, the carry conflicts, the statistics, the quests and the skill trees.
+   - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.
+   - `SaveLibrary` has two locks, always taken in this order (`scanning` first, never `published` held while taking `scanning`):
+
+     | Lock | Kind | Held |
+     |---|---|---|
+     | `scanning` | `Mutex` over the parse cache | for the whole scan: one scan at a time |
+     | `published` | `RwLock` over the snapshot and the last trigger | only to read or swap the `Arc` |
+
+   - A read whose snapshot is still valid gets it at once, even while a scan runs.
+   - A read without a valid snapshot waits for the scan in progress and shares it (concurrent accesses share a single scan).
+   - `invalidate` waits for the scan in progress, so a scan started before an archiving cannot publish a stale snapshot over the invalidation.
+5. **Triggers** (`EF-SCAN-04`, `EF-SCAN-05`, `RG-LANG-01`):
+
+   | Trigger | When |
+   |---|---|
+   | `STARTUP` | at start |
+   | `SCHEDULED` | every `scanIntervalMinutes` (10 by default, 0 = disabled); the next run one interval after the end of the previous one |
+   | `MANUAL` | `POST /api/rescan`, icon menu |
+   | `CHANGE` | archiving, change of folder, of language or of `showMiscItems`: the snapshot no longer matches its `ScanSettings` and is scanned again at the next access, with a new revision |
+   | `LIVE` | game running: every `liveScanSeconds` s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed |
+
+   - `ScanScheduler` decides when. `d2r-server` `timer` runs each job on a blocking thread.
+   - The game is detected by `GameProcess` (port `GameProbe`, adapter `ProcessProbe` on `sysinfo`). Its answer is reused for 3 s.
+6. **Recording.** `SaveLibrary` returns each scan (`ScanRun`: trigger, start, snapshot, statistics) to its caller.
+   - The use case `RecordedScans` (`scan/recorded_scans.rs`) composes the library and `ScanHistory`.
+   - It holds its `recording` lock from the start of a scan to the end of its recording. The recording is `ScanHistory::record`, which compares the signatures with the previous scan and writes `history/scans.json` (see [storage.md](storage.md)).
+   - This keeps the order of the scans. A scan is in the history when the call that took it returns, hence before the HTTP answer.
+   - A fresh snapshot is served without any lock. The locks are taken in the order `recording`, `scanning`, `published`.
+   - A history that cannot be written is logged and does not fail the scan.
+   - Every path that scans goes through it: the facade (`snapshot`, `rescan`) and the scheduler (`LibraryScans`).
+   - **Step after the scans** (`after_each_scan`, set by `AppFacade::new`). Once a scan is recorded, still under `recording`, `RecordedScans` runs the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged.
+   - The library knows neither the history nor the favourites.
+   - The step takes the `writing` lock of the lists. The favourites commands take it only after they got their snapshot, so the two never wait for each other in reverse order.
+7. **Front end** (`EF-SCAN-07`, `ENF-03`). It polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes.
 
 ## Backup of the saves
 
-1. `BackupScheduler` decides: a `STARTUP` backup at start if `backupOnStartup`; while the game interval is > 0, the game is checked every 15 s after the end of the previous check, giving `GAME_START`, `GAME` (every N minutes) and `GAME_STOP`; the daily backup at `backupDailyTime` (local time, next date computed after each run and rescheduled on each `PUT /api/backup`). Nothing automatic while the backup is not active (enabled and a folder set). `MANUAL` (button, icon menu) runs even when disabled, but needs a folder.
-2. `BackupService` (one backup at a time) walks the saves folder through the `BackupTarget` port (`FsBackupTarget`: hidden folders, links and the files left out by `backup::is_left_out`, `*.bak` and `*.tmp`, skipped), compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD` (one-second tolerance), copies what is missing or has changed (`.d2rtmp` then rename, date kept; the temporary file deleted after a failure) and returns a `BackupRun`. The use case `RecordedBackups` (`backup/recorded_backups.rs`) wraps a `Backups` and records each run in `BackupHistory` (500 kept) before its call returns, under its `recording` lock (a refused backup is not recorded, a history that cannot be written is logged and does not fail the backup). The scheduler and the commands both run through it. A backup stays "running" (`RecordedBackups::is_running`) until it is recorded, so a backup seen finished by `GET /api/backup` is already its `lastRun`.
-3. With the git option, `BackupService` then calls `GitSync` (port `CommitSaves`), which runs git through the `GitClient` port (`ProcessGit`: `<git> -c safe.directory=* -c core.autocrlf=false -C <folder> …`, no terminal, input closed, process detached from the console, 8,000 bytes of output kept, timeout then the process and its descendants stopped: git first, so that it starts nothing more, then its descendants, listed again after each round until a list shows none, 10 lists at most; a process started before its supposed parent is never stopped, its parent identifier having been reused; a process whose parent had already ended escapes the stop, Backlog task TASK-44). The repository shown in the tab (`GET /api/backup`) is detected by `GitSync` and cached for 30 s per folder. Rules: [business-rules.md](../functional/business-rules.md).
-4. The settings are in `AppSettings` (`settings.rs`): `Backup::active`, `git_active`, `daily_time` (an `Option<TimeOfDay>` parsed once, when the settings are built, loaded and updated; `daily_time_text` writes it back as `HH:MM`), and `update_backup` with its refusals.
+1. **Scheduling.** `BackupScheduler` decides:
+
+   | Trigger | When |
+   |---|---|
+   | `STARTUP` | at start, if `backupOnStartup` |
+   | `GAME_START`, `GAME` (every N minutes), `GAME_STOP` | while the game interval is > 0: the game is checked every 15 s after the end of the previous check |
+   | daily | at `backupDailyTime` (local time); the next date computed after each run, and rescheduled on each `PUT /api/backup` |
+   | `MANUAL` | button, icon menu: runs even when disabled, but needs a folder |
+
+   Nothing automatic runs while the backup is not active (enabled and a folder set).
+2. **Copy.** `BackupService` runs one backup at a time.
+   1. It walks the saves folder through the `BackupTarget` port (`FsBackupTarget`). Hidden folders, links and the files left out by `backup::is_left_out` (`*.bak` and `*.tmp`) are skipped.
+   2. It compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD` (one-second tolerance).
+   3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
+   4. It returns a `BackupRun`.
+
+   **Recording.** The use case `RecordedBackups` (`backup/recorded_backups.rs`) wraps a `Backups`.
+   - It records each run in `BackupHistory` (500 kept) before its call returns, under its `recording` lock.
+   - A refused backup is not recorded. A history that cannot be written is logged and does not fail the backup.
+   - The scheduler and the commands both run through it.
+   - A backup stays "running" (`RecordedBackups::is_running`) until it is recorded. So a backup seen finished by `GET /api/backup` is already its `lastRun`.
+3. **Git.** With the git option, `BackupService` then calls `GitSync` (port `CommitSaves`). It runs git through the `GitClient` port.
+   - `ProcessGit` runs `<git> -c safe.directory=* -c core.autocrlf=false -C <folder> …`: no terminal, input closed, process detached from the console, 8,000 bytes of output kept.
+   - On a timeout, the process and its descendants are stopped:
+     1. git first, so that it starts nothing more;
+     2. then its descendants, listed again after each round until a list shows none, 10 lists at most.
+   - A process started before its supposed parent is never stopped: its parent identifier has been reused.
+   - A process whose parent had already ended escapes the stop (Backlog task TASK-44).
+   - The repository shown in the tab (`GET /api/backup`) is detected by `GitSync` and cached for 30 s per folder.
+   - Rules: [business-rules.md](../functional/business-rules.md).
+4. **Settings.** They are in `AppSettings` (`settings.rs`):
+   - `Backup::active`, `git_active`;
+   - `daily_time`: an `Option<TimeOfDay>` parsed once, when the settings are built, loaded and updated. `daily_time_text` writes it back as `HH:MM`;
+   - `update_backup`, with its refusals.
 
 ## HTTP
 
-`d2r-server` `server` listens with axum on `d2r.address:d2r.port`; the API router of `d2r-http` runs on blocking threads, and the other paths serve the compiled front end (`tower-http` `ServeDir`) when `d2r.web-dir` is set. A file served (200, or 304 on a revalidation) carries a `Cache-Control`: `public, max-age=31536000, immutable` for the files of `/assets/` (named by Vite after a hash of their content), `no-cache` for all the others (`/`, `index.html`, `favicon.svg`…), so that the browser revalidates the entry page at each opening (with `last-modified`) and never shows a new version with the assets of an old one (blank page after the update to 1.0, until a Ctrl+F5). A missing file (the 404 of the API) and the answers of the API carry no `Cache-Control`. The router only depends on the `Application` facade (plus the command traits), implemented by `d2r_app::facade::AppFacade` (built by `d2r-server` `services` over the real outbound adapters) and by a hand-written fake (`FakeApp`) in the router tests. Routes: [api.md](api.md).
+- **Listening.** `d2r-server` `server` listens with axum on `d2r.address:d2r.port`.
+- **API.** The API router of `d2r-http` runs on blocking threads. Routes: [api.md](api.md).
+- **Front end.** The other paths serve the compiled front end (`tower-http` `ServeDir`) when `d2r.web-dir` is set.
+- **Caching.** A file served (200, or 304 on a revalidation) carries a `Cache-Control`:
+
+  | Files | `Cache-Control` |
+  |---|---|
+  | the files of `/assets/` (named by Vite after a hash of their content) | `public, max-age=31536000, immutable` |
+  | all the others (`/`, `index.html`, `favicon.svg`…) | `no-cache` |
+
+  So the browser revalidates the entry page at each opening (with `last-modified`), and never shows a new version with the assets of an old one (blank page after the update to 1.0, until a Ctrl+F5).
+
+  A missing file (the 404 of the API) and the answers of the API carry no `Cache-Control`.
+- **Facade.** The router only depends on the `Application` facade (plus the command traits). It is implemented by `d2r_app::facade::AppFacade` (built by `d2r-server` `services` over the real outbound adapters) and by a hand-written fake (`FakeApp`) in the router tests.
