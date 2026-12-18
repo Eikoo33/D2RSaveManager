@@ -1402,6 +1402,9 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | Message | the text of the event; when it has more lines (the error text of git), a "Details (n)" button unfolds them under the event |
 
   - A filter "Minimum level" / "Niveau minimal" and a filter "Category" / "Catégorie" apply at once.
+  - The filter by level shows the level chosen and the more serious ones, and each of its entries says so: "Debug and more serious" / "Débogage et plus graves" (everything), "Information and more serious", "Warning and more serious", "Error only" / "Erreur seulement".
+  - Under the filters, the tab gives the hierarchy of the levels, from the most to the least serious (Error > Warning > Information > Debug), then the level written at present ("Level written at present: Information" / "Niveau écrit actuellement : Information").
+  - An entry of the filter below the level written is marked "(not written at present)" / "(non écrit actuellement)". It can still be chosen: the log may hold older lines, written when the level was lower.
   - "Refresh" / "Actualiser" reads the log again. The log is also read each time the tab opens.
   - Without any event, the tab says "No lines" / "Aucune ligne".
 
