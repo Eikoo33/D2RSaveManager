@@ -100,7 +100,7 @@ What the application does with them: `RG-OBJ-01` of the [functional specificatio
 
 Delivered on 2026-12-13, Backlog task TASK-8.
 
-- **Code**: `d2r-app` `item_move` (`move_service`, `buffer`, `save_rewrite`), `d2r-core` `placement`, `move_buffer`, `d2r-save` `item_position`, `graft`, `stash_graft`.
+- **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#item-move), one line per module with what it does.
 - **User-visible rules**: `EF-DEP-01` to `EF-DEP-06`, `RG-DEP-01` to `RG-DEP-19`.
 
 The whole path of a move, each step detailed in the sections below:
@@ -569,7 +569,7 @@ Values are the item values as saved (life +X, not the ×256 of the character's `
 
 #### The statistics themselves
 
-Code: `d2r-core` `statistics`, `character_statistics` / `mercenary_statistics`; served as `CharacterDetail.stats` / `mercenaryStats` (`EF-PERS-08`, `EF-PERS-09`).
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#statistics-of-a-wearer).
 
 They are computed from the base values and these totals.
 

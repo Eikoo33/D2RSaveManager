@@ -27,12 +27,28 @@ Feature "hidden consumables". Requirement: `RG-OBJ-01`.
 - **Scan**: the setting is an input of the scan, like the languages: it enters the fingerprint, so a change scans again.
 
 ## Inventory export
-Code: `d2r-app` `export`.
+
+| Crate | Module | What it does |
+|---|---|---|
+| `d2r-app` | `export` | the export of the inventory: every indexed item, sorted into sheets |
 
 - The export reads the items of the snapshot, so the hidden items are left out while the setting `showMiscItems` hides them.
 - `Sheet::of` gives the sheet of an item, or none for the potions (category `Potion`) and the throwing potions (`ItemBase.throwing_potion`), never exported (user decision, 2026-12-15).
 
 ## Item move
+
+The code of the item move is spread over three crates, from the use case down to the bytes of the save:
+
+| Crate | Module | What it does |
+|---|---|---|
+| `d2r-app` | `item_move::move_service` | the use case: the preview (is the move possible, with which warnings, nothing written) and the execution (graft, read-back, rewrite) |
+| `d2r-app` | `item_move::buffer` | the buffer of the items to move: add an item, list the references, remove one, empty the buffer |
+| `d2r-app` | `item_move::save_rewrite` | the rewrite of one or two save files, all or nothing, after a `.bak` copy of each |
+| `d2r-core` | `placement` | the free space of a grid: whether an item fits on a cell, and the first free place in the game's order; the body slots |
+| `d2r-core` | `move_buffer` | what a reference of the buffer records, and how it finds its item again in the saves |
+| `d2r-save` | `item_position` | the change of the position of an item in its bytes, nothing else |
+| `d2r-save` | `graft` | an item cut out of, or inserted into, a character file (`.d2s`): count of the list, size of the file and checksum corrected |
+| `d2r-save` | `stash_graft` | the same for a tab of a shared stash (`.d2i`): count of the list and size of the tab corrected |
 
 ### Item id
 Backlog task TASK-49, user decisions 2026-12-16.
@@ -98,6 +114,12 @@ User decision of 2026-12-14.
 - The rounds stop at a fixed point, deterministic.
 
 ## Statistics of a wearer
+
+| Crate | Module or function | What it does |
+|---|---|---|
+| `d2r-core` | `statistics` | the statistics of a wearer as the character sheet of the game shows them, and their detail by source |
+| `d2r-core` | `statistics::character_statistics` | the statistics of a character, served as `CharacterDetail.stats` (`EF-PERS-08`) |
+| `d2r-core` | `statistics::mercenary_statistics` | the statistics of a mercenary, served as `CharacterDetail.mercenaryStats` (`EF-PERS-09`) |
 
 ### Resistances
 User decisions of 2026-12-13 ("Anya's scrolls", then "Anya's scrolls by difficulty").
