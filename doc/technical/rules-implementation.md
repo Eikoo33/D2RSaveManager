@@ -290,3 +290,45 @@ The result gives the path of the set-aside folder in the field `setAside`.
 - the scroll read is its bit 7 (`0x0080`, a flag of this quest, not bit 0 "completed");
 - same layout in versions 97 to 105;
 - on Eikar, bits 7 to 10 are all set.
+
+## Quests and waypoints
+
+| Rule | Crate | Module, function or type | What it does |
+|---|---|---|---|
+| Quest word | `d2r-core` | `quest_status` | reads the bits of a quest word |
+| Quest state | `d2r-core` | `quest_status::quest_status`, `QuestState` | gives the state of a quest: `done`, `started` or `notStarted` |
+| Reward not collected yet | `d2r-core` | `QuestReward` | the reward to collect: `imbue`, `socket`, `personalize`, `pending` or `scroll` |
+| What each quest gives | front end | texts `quests.rewardOf.<id>` | one text per quest, in each language |
+| Waypoints | `d2r-core` | `quest_names`, `waypoint_act` | the names of the quests and waypoints; the act of a waypoint |
+| Waypoints | `d2r-app` | `QuestAct::all` | groups the quests and the waypoints by act; served as `CharacterDetail.quests` |
+
+Names of the bits in the code:
+
+| Bit | Constant |
+|---|---|
+| 0 | `COMPLETED` |
+| 1 | `REQUIREMENTS_MET` |
+| 2 | `RECEIVED` |
+| 7 | `SCROLL_READ` |
+| 12 | `CLOSED` |
+| 13 | `DONE_IN_CURRENT_GAME` |
+
+## Skills
+
+| Rule | Crate | Function, type or field | What it does |
+|---|---|---|---|
+| Layout of the skill trees | `d2r-core` | `skills_and_classes::class_skill_tree`, `SkillTreeCell` | the 30 skills of a class with their tree, row, column, prerequisites and required level |
+| Layout of the skill trees | `d2r-core` | `CLASS_CODES` | the 8 class codes, in the order of the column `charclass` |
+| Order of the skills in a save | `d2r-core` | `skills_and_classes::class_skill_ids` | the identifiers of the skills of a class, in the order of the save |
+| Names | `d2r-core` | `skills_and_classes::skill_name`, `tree_name` | the name of a skill; the name of a tree |
+| Icon of a skill | front end | `SkillTreeCell.icon`, files of `frontend/src/assets/skills/` | the name of the icon file, and the files |
+| Damage element of a skill | `d2r-core` | `skills_and_classes::SkillElement`, `skill_element` | the element of a skill; served as `SkillCell.element` and `ItemSkillLine.element` |
+| Level of a skill of the class | `d2r-core` | `statistics::skills::character_skills` | the levels of the skills of a character; served as `CharacterSkills.class`, one `CharacterSkill { skill_id, level: SkillLevel }` per skill in the order of the save |
+| Level of a skill of the class | `d2r-core` | `SkillLevel` | `base` is the points invested (from `Character.skills`), `with_items` the level with the items, `detail` the lines of the detail |
+| Level of a skill of the class | `d2r-core` | `placement::attributes::character_source_stats` | the raw statistics of each source of the active items |
+| Skills from items outside the class | | `CharacterSkills.items` | their lines; a line whose `aura` is true is an item aura |
+| Item auras | | `CharacterSkills.auras`, `ItemSkillLine.aura` | the auras of the items of the character |
+| Item auras of the mercenary | `d2r-core` | `statistics::skills::mercenary_item_auras` | the auras of the items of the mercenary; served as `MercenaryInfo.auras` |
+| Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
+
+Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
