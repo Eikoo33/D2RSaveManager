@@ -464,7 +464,7 @@ The up / down arrows are listened to on this panel only (`@keydown="onKey"`).
 
 | Element | Behaviour |
 |---|---|
-| the list (`.list.scroll`) | scrolls inside itself; takes the rest of the height of the Items tab, 200 px at least (`flex: 1 0 var(--list-min-height)`, `contain: size`) |
+| the list (`.list.scroll`) | scrolls inside itself; takes the rest of the height of the Items tab, 300 px at least (`flex: 1 0 var(--list-min-height)`, `contain: size`) |
 | the whole sheet (`section.detail.scroll`) | scrolls when a tab does not fit in the window |
 | the preview column (`.preview-column`, `contain: size`) | spans the whole height of the body |
 | the preview (`.preview`) | sticks to the top of the visible part (`position: sticky`, `max-height: min(100%, 100cqh)`); scrolls inside itself when the item is longer |

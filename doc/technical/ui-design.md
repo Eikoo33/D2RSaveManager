@@ -282,7 +282,7 @@ Besides the colours, `:root` (`style.css`) holds:
 | `--radius` | 8 px | radius of panels and toasts |
 | `--panel-frame` | 26 px | width taken by the frame of a panel |
 | `--shadow` | `0 10px 30px rgba(0,0,0,0.5)` | shadow of what floats |
-| `--list-min-height` | 200 px | minimum height of an item list on a sheet (section 7.1) |
+| `--list-min-height` | 300 px | minimum height of an item list on a sheet (section 7.1) |
 | `--page-width` | 1180 px | width of the centred pages, `.centred-page` (section 7.8) |
 | `--tile-width` / `--tile-height` / `--tile-gap` | 220 / 64 / 6 px | the item tiles of `.tile-grid` |
 
@@ -548,7 +548,7 @@ Whatever the window height, every region whose content can exceed it is a scroll
 - the Items filters, list and preview;
 - the Transfer, Backups and Scans tabs: each scrolls as a whole (for Backups, the panel under its sub-tab bar).
 
-On a sheet, the item list keeps a minimum height (`--list-min-height`, 200 px, `style.css`) instead of collapsing to 0:
+On a sheet, the item list keeps a minimum height (`--list-min-height`, 300 px, `style.css`) instead of collapsing to 0:
 
 | Window | What happens |
 |---|---|
@@ -739,7 +739,7 @@ A grid of two columns, as on the character sheet, gap 14:
 | 1200 px and more | `minmax(0, 1fr)` | **360 px** |
 | under 1200 px | `minmax(0, 1fr)` | **300 px** |
 
-Its rows are "layout" (natural height), then "rest": the list scrolls, 200 px at least (`--list-min-height`). Below that, the whole sheet scrolls, as on the character sheet.
+Its rows are "layout" (natural height), then "rest": the list scrolls, 300 px at least (`--list-min-height`). Below that, the whole sheet scrolls, as on the character sheet.
 
 What the body shows depends on the tab chosen:
 

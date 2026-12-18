@@ -233,7 +233,7 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 ### Preview and scrolling
 
 - The item preview has the width of that of the character sheet: 360 px (300 px below 1200 px of width). The list takes the rest.
-- As on the character sheet, the list scrolls inside itself (200 px at least).
+- As on the character sheet, the list scrolls inside itself (300 px at least).
 - The whole sheet scrolls when the layout and that minimum do not fit. The preview sticks at the top of the visible part (`.preview-column`).
 
 ### Collapsible groups
