@@ -68,6 +68,9 @@ paths:
         `language` and `itemLanguage` accept exactly the code of a language (`en`, `fr`); a blank string
         changes nothing; any other value is refused (400 BAD_REQUEST, naming the value and the accepted
         codes) before anything is changed.
+        `logLevel` accepts exactly the key of a level (`error`, `warn`, `info`, `debug`) and applies it to
+        the logs at once; a blank string changes nothing; any other value is refused (400 BAD_REQUEST, naming
+        the value and the accepted values) before anything is changed.
       requestBody:
         required: true
         content:
@@ -1277,7 +1280,7 @@ components:
     Settings:
       type: object
       additionalProperties: false
-      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems]
+      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1286,6 +1289,11 @@ components:
         muleRegex: { type: string }
         liveScanSeconds: { type: integer, format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: boolean, description: 'the miscellaneous items (potions, tomes, scrolls…) are listed' }
+        logLevel: { $ref: '#/components/schemas/LogLevel' }
+    LogLevel:
+      description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
+      type: string
+      enum: [error, warn, info, debug]
     SettingsUpdate:
       description: absent or null field = unchanged
       type: object
@@ -1298,6 +1306,7 @@ components:
         muleRegex: { type: [string, 'null'], description: "regular expression (Rust `regex` syntax: no lookaround nor back-reference), case-insensitive" }
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: [boolean, 'null'] }
+        logLevel: { type: [string, 'null'], enum: [error, warn, info, debug, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
     ScanRun:
       type: object
       additionalProperties: false

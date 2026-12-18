@@ -64,6 +64,8 @@ pub(crate) struct SettingsView {
     pub live_scan_seconds: i32,
     /// Whether the miscellaneous items are listed.
     pub show_misc_items: bool,
+    /// Lowest level of the events written to the logs: `error`, `warn`, `info` or `debug`.
+    pub log_level: &'static str,
 }
 
 /// Settings and state of the copy of the saves (`GET /api/backup`).
@@ -148,10 +150,11 @@ mod tests {
             mule_regex: "^Mule".to_owned(),
             live_scan_seconds: 2,
             show_misc_items: true,
+            log_level: "debug",
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug"}"#
         );
     }
 

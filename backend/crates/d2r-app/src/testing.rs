@@ -7,6 +7,7 @@ pub mod disk;
 pub mod favourites_store;
 pub mod history_store;
 pub mod log_capture;
+pub mod log_levels;
 pub mod move_buffer_store;
 pub mod save_rewriter;
 pub mod save_store;

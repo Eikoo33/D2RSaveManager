@@ -16,6 +16,7 @@ use d2r_app::scan::item_keys::ItemKeys;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
+use d2r_app::settings::log_level::LogLevel;
 use d2r_app::settings::{Backup, Settings, TimeOfDay};
 use d2r_app::testing::clock::FakeClock;
 use d2r_app::testing::log_capture::{Logged, captured};
@@ -137,6 +138,7 @@ impl FakeApp {
                 live_scan_seconds: 0,
                 mule_regex: "^(Mule|Toto)".to_owned(),
                 show_misc_items: false,
+                log_level: LogLevel::Info,
                 backup: Backup {
                     enabled: false,
                     dir: String::new(),

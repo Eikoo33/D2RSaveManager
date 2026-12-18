@@ -43,11 +43,13 @@ use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::read_queries;
 use crate::scan::snapshot::Snapshot;
 use crate::scan::{Languages, MiscItems};
+use crate::settings::log_level::LogLevel;
 use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
 use crate::testing::clock::FakeClock;
 use crate::testing::disk::FakeDisk;
 use crate::testing::favourites_store::FakeFavouritesStore;
 use crate::testing::history_store::FakeHistoryStore;
+use crate::testing::log_levels::FakeLogLevels;
 use crate::testing::move_buffer_store::FakeMoveBufferStore;
 use crate::testing::settings_store::FakeSettingsStore;
 use crate::testing::table_writer::FakeTableWriter;
@@ -174,6 +176,7 @@ impl Ports for FakePorts {
     type Xlsx = FakeTableWriter;
     type MoveBuffer = FakeMoveBufferStore;
     type Favourites = FakeFavouritesStore;
+    type LogLevels = FakeLogLevels;
 }
 
 type Facade = AppFacade<FakePorts>;
@@ -191,6 +194,7 @@ struct Fixture {
     buffer: FakeMoveBufferStore,
     favourites: FakeFavouritesStore,
     git: FakeGit,
+    log_levels: FakeLogLevels,
 }
 
 impl Fixture {
@@ -211,6 +215,7 @@ impl Fixture {
             buffer: FakeMoveBufferStore::default(),
             favourites: FakeFavouritesStore::default(),
             git: FakeGit::default(),
+            log_levels: FakeLogLevels::default(),
         }
     }
 
@@ -236,6 +241,7 @@ impl Fixture {
                 xlsx: FakeTableWriter::returning(b"xlsx"),
                 move_buffer: self.buffer.clone(),
                 favourites: self.favourites.clone(),
+                log_levels: self.log_levels.clone(),
             },
             &Setup {
                 configured: &self.configured,
@@ -279,6 +285,27 @@ fn without_a_folder_of_the_saves_it_is_looked_for_in_the_windows_profile() {
     fixture.configured.saves_dir = String::new();
     fixture.user_profile = Some(PathBuf::from("C:\\Users\\Hero"));
     assert_eq!(fixture.facade().settings().saves_dir, PathBuf::from(saves));
+}
+
+#[test]
+fn the_level_of_the_logs_is_applied_once_the_settings_are_read_then_after_each_change() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    assert_eq!(fixture.log_levels.applied(), [LogLevel::Info]);
+
+    let update = SettingsUpdate {
+        log_level: Some(LogLevel::Debug),
+        ..SettingsUpdate::default()
+    };
+    assert_eq!(
+        facade.update_settings(&update).map(|s| s.log_level),
+        Ok(LogLevel::Debug)
+    );
+
+    assert_eq!(
+        fixture.log_levels.applied(),
+        [LogLevel::Info, LogLevel::Debug]
+    );
 }
 
 #[test]

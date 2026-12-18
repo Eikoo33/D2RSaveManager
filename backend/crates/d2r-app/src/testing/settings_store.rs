@@ -86,6 +86,7 @@ fn stored(settings: &Settings) -> StoredSettings {
         live_scan_seconds: Some(settings.live_scan_seconds),
         mule_regex: Some(settings.mule_regex.clone()),
         show_misc_items: Some(settings.show_misc_items),
+        log_level: Some(settings.log_level.key().to_owned()),
         backup_enabled: Some(backup.enabled),
         backup_dir: Some(backup.dir.clone()),
         backup_on_startup: Some(backup.on_startup),

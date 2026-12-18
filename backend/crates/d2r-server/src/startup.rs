@@ -100,11 +100,14 @@ fn start(
     shutdown: Shutdown,
 ) -> ExitCode {
     let home = std::env::home_dir().unwrap_or_default();
+    // masked in the logs
+    let user_profile = env("USERPROFILE");
+    let user_profile = user_profile.as_deref();
     let config = match Config::read(args, env, home) {
         Ok(config) => config,
         Err(error) => {
             // no data folder yet: the console alone
-            install_logs(logging::dispatch(None, console(), clock()));
+            install_logs(logging::dispatch(None, console(), clock(), user_profile).0);
             tracing::error!("{error}");
             return ExitCode::FAILURE;
         }
@@ -112,14 +115,16 @@ fn start(
     let data_dir = JsonSettingsStore::new(config.settings_file.clone()).data_dir();
     if args.iter().any(|arg| arg == "--quit") {
         // the console alone: the log file belongs to the backend being stopped
-        install_logs(logging::dispatch(None, console(), clock()));
+        install_logs(logging::dispatch(None, console(), clock(), user_profile).0);
         return quit::quit(&LockedFolder(data_dir), QUIT_LIMIT, QUIT_PAUSE);
     }
     let file = LogFile {
         data_dir: &data_dir,
         max_bytes: u64::from(config.log_max_size_mb) << 20,
+        kept: config.log_max_files as usize,
     };
-    install_logs(logging::dispatch(Some(file), console(), clock()));
+    let (logs, log_levels) = logging::dispatch(Some(file), console(), clock(), user_profile);
+    install_logs(logs);
     // held until the end, after the work in progress
     let _instance = match single_instance::lock(&data_dir) {
         Ok(Some(instance)) => instance,
@@ -135,7 +140,7 @@ fn start(
             return ExitCode::FAILURE;
         }
     };
-    let services = Arc::new(services(&config, probe));
+    let services = Arc::new(services(&config, probe, log_levels));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
@@ -437,6 +442,99 @@ mod tests {
         // the logs given went to the log file of the data folder
         let logs = fs::read_to_string(dir.path().join("data/logs/d2r-save-manager.log")).unwrap();
         assert!(logs.ends_with("Probe\n"), "{logs}");
+    }
+
+    #[test]
+    fn the_log_file_rolls_beyond_the_size_configured_and_keeps_the_rolled_files_configured() {
+        let dir = TempDir::new().expect("temporary folder");
+        let logs = dir.path().join("data/logs");
+        fs::create_dir_all(&logs).unwrap();
+        let full = "x".repeat(1 << 20);
+        fs::write(logs.join("d2r-save-manager.log"), &full).unwrap();
+        fs::write(logs.join("d2r-save-manager.1.log"), "older").unwrap();
+        let mut variables = variables(&dir, "0");
+        variables.insert("D2R_LOG_MAX_SIZE_MB".to_owned(), "1".to_owned());
+        variables.insert("D2R_LOG_MAX_FILES".to_owned(), "1".to_owned());
+
+        let code = run_with(variables, Some(0), future::ready);
+
+        assert_eq!(code, ExitCode::SUCCESS);
+        // the full file rolled at the first line, the older one replaced
+        let rolled = fs::read_to_string(logs.join("d2r-save-manager.1.log")).unwrap();
+        assert!(rolled == full, "{} bytes", rolled.len());
+        assert!(!logs.join("d2r-save-manager.2.log").exists());
+        let file = fs::read_to_string(logs.join("d2r-save-manager.log")).unwrap();
+        assert!(file.ends_with("Probe\n"), "{file}");
+    }
+
+    #[test]
+    fn the_folder_of_the_user_is_masked_in_the_logs() {
+        let dir = TempDir::new().expect("temporary folder");
+        let mut variables = variables(&dir, "0");
+        let profile = dir.path().display().to_string();
+        variables.insert("USERPROFILE".to_owned(), profile.to_uppercase());
+        let args: Vec<String> = Vec::new();
+        let backend = thread::Builder::new()
+            .stack_size(MAIN_STACK)
+            .spawn(move || {
+                run(
+                    &args,
+                    &|name| variables.get(name).cloned(),
+                    Arc::new(NoGame),
+                    install_on_thread,
+                    Arc::new(Recording(Opened::default())),
+                    icon(TrayAction::Quit, &Arc::default()),
+                    future::ready,
+                )
+            })
+            .unwrap();
+        assert_eq!(backend.join().unwrap(), ExitCode::SUCCESS);
+
+        let logs = fs::read_to_string(dir.path().join("data/logs/d2r-save-manager.log")).unwrap();
+        assert!(
+            logs.contains(r"Saves folder: %USERPROFILE%\saves"),
+            "{logs}"
+        );
+        assert!(!logs.contains(&profile), "{logs}");
+    }
+
+    /// Installs the logs given by the backend on its own thread, for the rest of the thread.
+    fn install_on_thread(logs: Dispatch) {
+        std::mem::forget(tracing::dispatcher::set_default(&logs));
+    }
+
+    #[test]
+    fn the_level_of_the_logs_of_the_settings_file_applies_once_it_is_read() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(dir.path().join("data")).unwrap();
+        fs::write(
+            dir.path().join("data/settings.json"),
+            r#"{ "logLevel" : "warn" }"#,
+        )
+        .unwrap();
+        let variables = variables(&dir, "0");
+        let args: Vec<String> = Vec::new();
+        let backend = thread::Builder::new()
+            .stack_size(MAIN_STACK)
+            .spawn(move || {
+                run(
+                    &args,
+                    &|name| variables.get(name).cloned(),
+                    Arc::new(NoGame),
+                    install_on_thread,
+                    Arc::new(Recording(Opened::default())),
+                    icon(TrayAction::Quit, &Arc::default()),
+                    future::ready,
+                )
+            })
+            .unwrap();
+        assert_eq!(backend.join().unwrap(), ExitCode::SUCCESS);
+
+        let logs = fs::read_to_string(dir.path().join("data/logs/d2r-save-manager.log")).unwrap();
+        // the folder of the saves is logged as the settings are read, before their level applies
+        assert!(logs.contains("Saves folder: "), "{logs}");
+        assert!(!logs.contains("Listening on"), "{logs}");
+        assert!(!logs.contains("Server stopped"), "{logs}");
     }
 
     #[test]

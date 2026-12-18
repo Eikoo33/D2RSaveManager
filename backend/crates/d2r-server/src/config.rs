@@ -30,6 +30,8 @@ pub struct Config {
     pub user_home: PathBuf,
     /// Size beyond which the log file rolls, in MiB, at least 1 (`d2r.log.max-size-mb`).
     pub log_max_size_mb: u32,
+    /// Rolled log files kept, at least 1 (`d2r.log.max-files`).
+    pub log_max_files: u32,
     /// Icon in the notification area of the session (`d2r.tray`).
     pub tray: bool,
 }
@@ -82,15 +84,15 @@ impl Config {
                 })?
             }
         };
-        let log_max_size_mb = match source.value(&LOG_MAX_SIZE) {
-            None => LOG_MAX_SIZE.default.parse().expect("an integer default"),
+        let at_least_one = |property: &Property| match source.value(property) {
+            None => Ok(property.default.parse().expect("an integer default")),
             Some(value) => parse_int(&value)
-                .and_then(|mb| u32::try_from(mb).ok())
-                .filter(|mb| *mb >= 1)
+                .and_then(|number| u32::try_from(number).ok())
+                .filter(|number| *number >= 1)
                 .ok_or(ConfigError {
-                    property: LOG_MAX_SIZE.name,
+                    property: property.name,
                     value,
-                })?,
+                }),
         };
         Ok(Config {
             configured: ConfiguredSettings {
@@ -123,7 +125,8 @@ impl Config {
                 .map(PathBuf::from),
             user_profile: env("USERPROFILE").map(PathBuf::from),
             user_home,
-            log_max_size_mb,
+            log_max_size_mb: at_least_one(&LOG_MAX_SIZE)?,
+            log_max_files: at_least_one(&LOG_MAX_FILES)?,
             tray: boolean(&TRAY)?,
         })
     }
@@ -216,6 +219,12 @@ const LOG_MAX_SIZE: Property = Property {
     name: "d2r.log.max-size-mb",
     env: "D2R_LOG_MAX_SIZE_MB",
     default: "10",
+};
+// added after the former backend: the rolled log files kept, 5 like its Windows service
+const LOG_MAX_FILES: Property = Property {
+    name: "d2r.log.max-files",
+    env: "D2R_LOG_MAX_FILES",
+    default: "5",
 };
 // added after the former backend: the icon of the notification area, off for a session-less
 // run (a service)
@@ -316,6 +325,7 @@ mod tests {
                 user_profile: None,
                 user_home: PathBuf::from(HOME),
                 log_max_size_mb: 10,
+                log_max_files: 5,
                 tray: true,
             })
         );
@@ -359,6 +369,7 @@ mod tests {
                 ("D2R_WEB_DIR", r"C:\app\web"),
                 ("USERPROFILE", r"C:\Users\profile"),
                 ("D2R_LOG_MAX_SIZE_MB", "25"),
+                ("D2R_LOG_MAX_FILES", "8"),
                 ("D2R_TRAY", "false"),
             ],
         )
@@ -390,6 +401,7 @@ mod tests {
                 user_profile: Some(PathBuf::from(r"C:\Users\profile")),
                 user_home: PathBuf::from(HOME),
                 log_max_size_mb: 25,
+                log_max_files: 8,
                 tray: false,
             }
         );
@@ -447,6 +459,18 @@ mod tests {
         assert_eq!(config.log_max_size_mb, 1);
         let config = read(&["-Dd2r.log.max-size-mb=2"], &[]).unwrap();
         assert_eq!(config.log_max_size_mb, 2);
+    }
+
+    #[test]
+    fn the_number_of_rolled_log_files_kept_is_read_like_the_other_properties() {
+        let config = read(
+            &["--d2r.log.max-files=1", "-Dd2r.log.max-files=2"],
+            &[("D2R_LOG_MAX_FILES", "3")],
+        )
+        .unwrap();
+        assert_eq!(config.log_max_files, 1);
+        let config = read(&["-Dd2r.log.max-files=2"], &[]).unwrap();
+        assert_eq!(config.log_max_files, 2);
     }
 
     #[test]
@@ -519,6 +543,9 @@ mod tests {
             ("D2R_PORT", "d2r.port", "-1"),
             ("D2R_LOG_MAX_SIZE_MB", "d2r.log.max-size-mb", "0"),
             ("D2R_LOG_MAX_SIZE_MB", "d2r.log.max-size-mb", "ten"),
+            ("D2R_LOG_MAX_FILES", "d2r.log.max-files", "0"),
+            ("D2R_LOG_MAX_FILES", "d2r.log.max-files", "-2"),
+            ("D2R_LOG_MAX_FILES", "d2r.log.max-files", "five"),
         ] {
             assert_eq!(
                 read(&[], &[(name, value)]),

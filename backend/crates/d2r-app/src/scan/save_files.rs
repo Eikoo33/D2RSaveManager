@@ -74,7 +74,7 @@ pub(crate) fn eq_ignore_case(a: &str, b: &str) -> bool {
 /// The lower case of the simple upper case of `c`. The simple upper case is the full one when
 /// it is a single character, otherwise the character itself (`ß`); the simple lower case is
 /// the first character of the full one (`İ` gives `i`).
-fn case_key(c: char) -> char {
+pub fn case_key(c: char) -> char {
     let mut upper = c.to_uppercase();
     let simple_upper = match (upper.next(), upper.next()) {
         (Some(single), None) => single,

@@ -53,6 +53,7 @@ use crate::scan::read_queries;
 use crate::scan::recorded_scans::RecordedScans;
 use crate::scan::scan_scheduler::{LibraryScans, ScanScheduler, update_settings};
 use crate::scan::snapshot::Snapshot;
+use crate::settings::log_level::LogLevelSwitch;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{
     AppSettings, BackupUpdate, ConfiguredSettings, Settings, SettingsError, SettingsUpdate,
@@ -89,6 +90,8 @@ pub trait Ports: 'static {
     type MoveBuffer: MoveBufferStore + Send + Sync + 'static;
     /// The files of the favourite lists.
     type Favourites: FavouritesStore + Send + Sync + 'static;
+    /// The switch of the level of the logs.
+    type LogLevels: LogLevelSwitch + Send + Sync + 'static;
 }
 
 /// The adapters of the outbound ports `P`.
@@ -115,6 +118,8 @@ pub struct Adapters<P: Ports> {
     pub move_buffer: P::MoveBuffer,
     /// The files of the favourite lists.
     pub favourites: P::Favourites,
+    /// The switch of the level of the logs.
+    pub log_levels: P::LogLevels,
 }
 
 /// What the facade is configured with, besides its adapters.
@@ -199,10 +204,14 @@ impl<P: Ports> AppFacade<P> {
             xlsx,
             move_buffer,
             favourites,
+            log_levels,
         } = adapters;
-        let settings = Arc::new(AppSettings::new(setup.configured, settings, || {
-            detect_saves_dir(&saves, setup.user_profile, setup.user_home)
-        }));
+        let settings = Arc::new(
+            AppSettings::new(setup.configured, settings, || {
+                detect_saves_dir(&saves, setup.user_profile, setup.user_home)
+            })
+            .applying_log_level(log_levels),
+        );
         let library = Arc::new(SaveLibrary::new(
             saves.clone(),
             clock.clone(),
