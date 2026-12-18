@@ -9,7 +9,6 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::language::Language;
 use d2r_core::move_buffer::ItemList as BufferList;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{
@@ -842,14 +841,14 @@ fn check_target(
         }
         (Save::Character(receiver), Target::Equip { wearer, slot }) => {
             same_version(receiver.version)?;
-            let required_level = required_level(receiver, moved);
+            let required_level = required_level(moved);
             let warnings = check_equip(tables, receiver, moved, required_level, wearer, slot)
                 .map_err(ItemMoveError::Equip)?;
             Ok(equipped(wearer, slot, warnings))
         }
         (Save::Character(receiver), Target::FreeSlot { wearer }) => {
             same_version(receiver.version)?;
-            let required_level = required_level(receiver, moved);
+            let required_level = required_level(moved);
             let (slot, warnings) = first_free_slot(tables, receiver, moved, required_level, wearer)
                 .map_err(ItemMoveError::Equip)?;
             Ok(equipped(wearer, slot, warnings))
@@ -895,12 +894,10 @@ fn normal_tab(tabs: &[StashTab], number: u32) -> Option<&StashTab> {
         })
 }
 
-/// The complete level `item` requires (`DescribedItem.level_req`), none without requirement;
-/// `receiver` is the character that receives it.
-fn required_level(receiver: &Character, item: &Item) -> Option<u32> {
+/// The complete level `item` requires (`DescribedItem.level_req`), none without requirement.
+fn required_level(item: &Item) -> Option<u32> {
     ItemDescriber::game()
-        .describe_item(item, i32::from(receiver.level), Language::En)
-        .level_req
+        .item_required_level(item)
         .map(i32::unsigned_abs)
 }
 

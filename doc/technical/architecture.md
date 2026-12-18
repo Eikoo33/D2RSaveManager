@@ -433,7 +433,7 @@ The free space, the equipment and the attributes of the item move.
   | Warning | When |
   |---|---|
   | `EquipWarning::Class` | the type is restricted to another class |
-  | `EquipWarning::Level` | the level of the character is below the complete required level of the item, given by the caller (`describe_item(...).level_req`). For the mercenary, its level from `Mercenaries::level`; none if its experience is unknown |
+  | `EquipWarning::Level` | the level of the character is below the complete required level of the item, given by the caller (`ItemDescriber::item_required_level`, which computes this level alone, without describing the item). For the mercenary, its level from `Mercenaries::level`; none if its experience is unknown |
   | `EquipWarning::Strength` / `Dexterity` | the effective strength or dexterity (from `attributes`) is below the complete required one of the item, for the character and for the mercenary. Carries the effective (`actual`) and `base` values |
 
   The required strength and dexterity are computed by `check_equip` from the item and the tables, through `describe::required_attributes`: the values of `DescribedItem.strength_req` / `dexterity_req`.
