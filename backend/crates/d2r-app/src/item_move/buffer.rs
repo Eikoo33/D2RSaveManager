@@ -540,12 +540,13 @@ impl ReadSave {
     }
 
     /// Whether this save, of the file `name`, is of the game mode `mode`, as the scan sees it:
-    /// a character of no known kind of game is of every mode.
+    /// a character of no known kind of game is of every mode, a Classic one of none.
     fn is_of_mode(&self, name: &str, mode: GameMode) -> bool {
         match self {
             ReadSave::Character(character) => {
-                GameMode::of_character(character.game_version, character.hardcore)
-                    .is_none_or(|own| own == mode)
+                !is_classic(character.game_version)
+                    && GameMode::of_character(character.game_version, character.hardcore)
+                        .is_none_or(|own| own == mode)
             }
             ReadSave::Stash(_) => GameMode::of_shared_stash(name) == mode,
         }
@@ -1223,6 +1224,36 @@ mod tests {
             );
         }
         assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn a_classic_character_is_not_searched_for_the_item_of_a_reference() {
+        let saves = store(&[], &[("TestClassicHC.d2s", CLASSIC_HC)]);
+        let staff = reference(
+            file("", "TestClassicHC.d2s"),
+            CLASSIC_HC,
+            ItemList::Character,
+            6,
+            "Short Staff",
+        );
+        for mode in GameMode::ALL {
+            let buffer =
+                FakeMoveBufferStore::default().with_references_of(mode, vec![staff.clone()]);
+            let service = BufferService {
+                mode,
+                ..service(&saves, &buffer)
+            };
+            let listing = service.list(Language::En, &ItemKeys::default());
+            assert_eq!(listing.entries, [], "{mode}");
+            assert_eq!(
+                listing.removed,
+                [RemovedReference {
+                    name: "Short Staff".to_owned(),
+                    reason: RemovalReason::Missing,
+                }],
+                "{mode}"
+            );
+        }
     }
 
     #[test]
