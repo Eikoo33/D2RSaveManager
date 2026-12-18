@@ -2,7 +2,9 @@
 
 [← Index](../../llm.md)
 
-The routes are served under `/api`, on `127.0.0.1:8080` by default. Every error of the API has a single format, described below. Response types: see [data-model.md](data-model.md). What each route does for the user is summarised in section 8 of the [functional specification](../functional/functional-specification.md#8-api-mapping).
+The routes are served under `/api`, on `127.0.0.1:8080` by default. Every error of the API has a single format, described below. Response types: see [data-model.md](data-model.md).
+
+What each route does for the user: [Routes by function of the interface](#routes-by-function-of-the-interface), with the requirements of the [functional specification](../functional/functional-specification.md) each one serves.
 
 ## Where the code and the contract are
 
@@ -30,20 +32,20 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 
 ### Codes of the application
 
-| Code | Status | When |
-|---|---|---|
-| `BAD_REQUEST` | 400 | a refused value: a parameter of the wrong type, an invalid name, a missing setting |
-| `NOT_FOUND` | 404 | an unknown character, stash, item, folder, list or backup |
-| `GAME_RUNNING` | 409 | D2R.exe is running |
-| `SAME_FOLDER` | 409 | a character moved to the folder it is already in |
-| `FILE_EXISTS` | 409 | the target already holds a file of the character |
-| `FOLDER_EXISTS` | 409 | an archive folder of that name already exists |
-| `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty |
-| `IO_ERROR` | 500 | the disk refused a read or a write |
-| codes of the item move | 409 | see [Item move](#item-move) |
-| `MOVE_FAILED` | 500 | a write of the item move failed, the files left as they were |
-| codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) |
-| codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) |
+| Code | Status | When | Requirements |
+|---|---|---|---|
+| `BAD_REQUEST` | 400 | a refused value: a parameter of the wrong type, an invalid name, a missing setting | `EF-ARC-01`, `RG-ARC-05`, `RG-FAV-04`, `RG-RST-07` |
+| `NOT_FOUND` | 404 | an unknown character, stash, item, folder, list or backup | `RG-DEP-16`, `RG-RST-07` |
+| `GAME_RUNNING` | 409 | D2R.exe is running | `RG-ARC-04`, `RG-DEP-10`, `RG-RST-01` |
+| `SAME_FOLDER` | 409 | a character moved to the folder it is already in | `EF-ARC-02` |
+| `FILE_EXISTS` | 409 | the target already holds a file of the character | `RG-ARC-02`, `RG-RST-03`, `RG-RST-04`, `RG-RST-06` |
+| `FOLDER_EXISTS` | 409 | an archive folder of that name already exists | `EF-ARC-01` |
+| `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | `EF-ARC-01` |
+| `IO_ERROR` | 500 | the disk refused a read or a write | `RG-DEP-13`, `RG-RST-07` |
+| codes of the item move | 409 | see [Item move](#item-move) | `RG-DEP-01` to `RG-DEP-19` |
+| `MOVE_FAILED` | 500 | a write of the item move failed, the files left as they were | `RG-DEP-13` |
+| codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | `RG-DEP-15`, `RG-DEP-18`, `RG-DEP-19` |
+| codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
 
 The codes of the item move are `SAVE_UNREADABLE`, `SOURCE_NOT_ALLOWED`, `VERSION_MISMATCH`, `CUBE_LEAVES_CHARACTER`, `CUBE_INTO_ITSELF`, `COMPACT_ITEM_STAYS_IN_FILE`, `HIDDEN_ITEM_TO_SHARED_STASH`, `UNKNOWN_SIZE`, `NO_CUBE`, `UNIQUE_CHARM_ALREADY_IN_INVENTORY`, `NO_ROOM`, `CELL_REFUSED`, `EQUIP_REFUSED` and `ITEM_CHANGED`.
 
@@ -132,6 +134,21 @@ A wrongly typed query parameter (`unique=abc`, `ethereal=maybe`) gives `{ code: 
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
+
+### Routes by function of the interface
+
+Each function of the interface goes through these routes (types: [data-model.md](data-model.md)):
+
+| Function | Routes | Requirements |
+|---|---|---|
+| Status, settings, scan | `GET /api/status`, `GET/PUT /api/settings`, `POST /api/rescan`, `GET /api/scans` | `EF-SCAN-04` to `EF-SCAN-08`, `EF-REG-01`, `EF-REG-02`, `EF-ETAT-01`, `EF-ETAT-03` |
+| Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | `EF-PERS-01` to `EF-PERS-11`, `EF-MULE-01` to `EF-MULE-04`, `EF-ARC-01`, `EF-ARC-02` |
+| Stashes | `GET /api/stashes`, `GET /api/stash` | `EF-COF-01` to `EF-COF-03` |
+| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-EXP-01` to `EF-EXP-03` |
+| Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
+| Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
+| Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-03`, `EF-GIT-01` to `EF-GIT-03` |
+| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore` | `EF-RST-01`, `EF-RST-02` |
 
 ### Settings
 
@@ -229,7 +246,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 #### `mercenary`
 
-`MercenaryInfo`, delivered (mercenary information). It is `null` without a mercenary.
+`MercenaryInfo` (mercenary information). It is `null` without a mercenary.
 
 | Field | What it gives |
 |---|---|
@@ -243,7 +260,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 Without a variant skill, `variantSkillLevel`, `variantSkillLevelWithItems` and `variantSkillLevelSources` are 0, 0 and `[]`.
 
-`auras` (delivered, auras of the mercenary's items) is a list of `MercenaryAura { skill, name, element, level, sources }`:
+`auras` (auras of the mercenary's items, `EF-PERS-11`) is a list of `MercenaryAura { skill, name, element, level, sources }`:
 
 | Field | What it gives |
 |---|---|
@@ -259,7 +276,7 @@ Without a variant skill, `variantSkillLevel`, `variantSkillLevelWithItems` and `
 
 #### `hiddenItems`
 
-The hidden items are the miscellaneous items while the setting `showMiscItems` is false: potions, tomes, scrolls, keys, arrows, bolts, throwing potions, ears, real quest items.
+The hidden items are the miscellaneous items while the setting `showMiscItems` is false (which items: [Which items are miscellaneous](../functional/business-rules.md#which-items-are-miscellaneous)).
 
 - **Which ones.** Those of its inventory, personal stash, cube and equipment (a quiver in a hand).
 - **Form.** `ItemRecord`s: identifier, content hash, place, described item in the item language.
@@ -415,33 +432,35 @@ The dated backups are the folders `<copies folder>/YYYYMMDD` whose name is a val
 **`POST /backup/copies/{day}/restore`** takes `{ folder?, name }`, `folder` "" or absent for the top of the backup. It copies all the files of the character from the backup, which is never modified:
 
 1. Everything is checked before the first write.
-2. A character of that name in the saves (active or archived) is replaced in its folder. Its files are first moved into `<saves folder>/backup/YYYYMMDD/<Name>-HHMMSS/`, at the date and local time of the restore.
+2. A character of that name in the saves (active or archived) is replaced in its folder. Its files are first moved into `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`, at the date and local time of the restore (see [storage.md](storage.md#versions-set-aside-by-a-restore)).
 3. Without one, the character goes to the folder it had in the backup, created if missing.
 4. A failure midway puts everything back.
 5. The next scan sees the restored character.
 
-The response is `RestoreResult { name, folder, replaced, setAside, files }`. `setAside` is the set-aside folder relative to the saves folder (`backup/20261216/Lydia-143012`), null when nothing was replaced.
+The rules of the restore (`RG-RST-01` to `RG-RST-07`): [Restore from a backup](../functional/business-rules.md#restore-from-a-backup).
+
+The response is `RestoreResult { name, folder, replaced, setAside, files }`. `setAside` is the full path of the set-aside folder (`C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`), null when nothing was replaced.
 
 The whole restore is checked end to end on real files by `d2r-server` `tests/restore.rs`: a real backup run, the restore, the set-aside folder, the next scan and the next backup run, a missing character, a refusal for two homonyms.
 
 Errors of these routes (no code of their own):
 
-| Status | Code | When | Message |
-|---|---|---|---|
-| 400 | `BAD_REQUEST` | no copies folder set | `No backup folder configured` |
-| 400 | `BAD_REQUEST` | an invalid folder name | |
-| 400 | `MISSING_PARAMETER` | without `name` (query of `/character`, body of `/restore`) | |
-| 400 | `MALFORMED_BODY` | a refused body | |
-| 404 | `NOT_FOUND` | an unknown day, or one that is not a valid date | `No backup of the day 20261301` / `Aucune copie du jour 20261301` |
-| 404 | `NOT_FOUND` | a character missing from that place of the backup | `No save of Nope at this place of the backup of the day 20260101` |
-| 404 | `NOT_FOUND` | the saves folder | |
-| 409 | `GAME_RUNNING` | D2R.exe runs; there is no way to force the restore | |
-| 409 | `FILE_EXISTS` | several characters of that name in the saves | `Several characters are named Lydia (Active characters, Archive): keep only one before restoring.` |
-| 409 | `FILE_EXISTS` | the set-aside folder already exists | |
-| 409 | `FILE_EXISTS` | the target folder already holds a file of the character that is not one of the current character set aside | |
-| 500 | `IO_ERROR` | a write failed midway | `Restore interrupted (…), files put back` |
-| 500 | `IO_ERROR` | the undo could not finish | `Restore interrupted: …. Some files could not be put back; the previous version of the character is kept in <folder>.` |
-| 500 | `IO_ERROR` | the safety copy differs from its original | `The safety copy <file> differs from its original: restore cancelled, nothing was changed.` |
+| Status | Code | When | Message | Requirement |
+|---|---|---|---|---|
+| 400 | `BAD_REQUEST` | no copies folder set | `No backup folder configured` | |
+| 400 | `BAD_REQUEST` | an invalid folder name | | `RG-RST-07` |
+| 400 | `MISSING_PARAMETER` | without `name` (query of `/character`, body of `/restore`) | | |
+| 400 | `MALFORMED_BODY` | a refused body | | |
+| 404 | `NOT_FOUND` | an unknown day, or one that is not a valid date | `No backup of the day 20261301` / `Aucune copie du jour 20261301` | `RG-RST-07` |
+| 404 | `NOT_FOUND` | a character missing from that place of the backup | `No save of Nope at this place of the backup of the day 20260101` | `RG-RST-07` |
+| 404 | `NOT_FOUND` | the saves folder | | |
+| 409 | `GAME_RUNNING` | D2R.exe runs; there is no way to force the restore | | `RG-RST-01` |
+| 409 | `FILE_EXISTS` | several characters of that name in the saves | `Several characters are named Lydia (Active characters, Archive): keep only one before restoring.` | `RG-RST-03` |
+| 409 | `FILE_EXISTS` | the set-aside folder already exists | | `RG-RST-04` |
+| 409 | `FILE_EXISTS` | the target folder already holds a file of the character that is not one of the current character set aside | | `RG-RST-06` |
+| 500 | `IO_ERROR` | a write failed midway | `Restore interrupted (…), files put back` | `RG-RST-07` |
+| 500 | `IO_ERROR` | the undo could not finish | `Restore interrupted: …. Some files could not be put back; the previous version of the character is kept in <folder>.` | `RG-RST-07` |
+| 500 | `IO_ERROR` | the safety copy differs from its original | `The safety copy <file> differs from its original: restore cancelled, nothing was changed.` | `RG-RST-07` |
 
 ### Inventory export
 
@@ -480,7 +499,7 @@ Tests:
 
 ### Item move
 
-Delivered. Rules: [business-rules.md](../functional/business-rules.md) "Item move"; decisions: the Backlog task TASK-8.
+Rules: [business-rules.md](../functional/business-rules.md#item-move) "Item move"; requirements `EF-DEP-01` to `EF-DEP-06` and `RG-DEP-01` to `RG-DEP-19` of the [functional specification](../functional/functional-specification.md#414-item-move); decisions: the Backlog task TASK-8.
 
 `POST /items/move/preview` and `POST /items/move` move **one** item:
 
@@ -525,36 +544,36 @@ Both routes answer a `MovePreview`: `location`, `locationLabel`, `x`, `y` of arr
 
 #### Errors
 
-| Status | Code | When |
-|---|---|---|
-| 400 | `MISSING_PARAMETER` | a missing field of the body, named by its JSON path (`Missing parameter: destination.place`) |
-| 400 | `BAD_REQUEST` | an invalid `place`; a `slot` or a `cell` where it does not apply; a `place` the destination save does not have (a `stash-tab-<n>` for a character, a grid or a slot for a shared stash) |
-| 404 | `NOT_FOUND` | an unknown item, character or stash; a tab the shared stash does not have (`stash-tab-0`, or a number beyond its normal tabs: `The shared stash has no tab 0.`); an archive folder that does not exist |
-| 409 | `GAME_RUNNING` | D2R is running; this cannot be forced here |
-| 409 | refusals of the move | see the table below |
-| 500 | `MOVE_FAILED` | a write that fails, the files being left as they were |
-| 500 | `IO_ERROR` | another input / output error; also an archive folder that exists but cannot be listed |
+| Status | Code | When | Requirement |
+|---|---|---|---|
+| 400 | `MISSING_PARAMETER` | a missing field of the body, named by its JSON path (`Missing parameter: destination.place`) | |
+| 400 | `BAD_REQUEST` | an invalid `place`; a `slot` or a `cell` where it does not apply; a `place` the destination save does not have (a `stash-tab-<n>` for a character, a grid or a slot for a shared stash) | |
+| 404 | `NOT_FOUND` | an unknown item, character or stash; a tab the shared stash does not have (`stash-tab-0`, or a number beyond its normal tabs: `The shared stash has no tab 0.`); an archive folder that does not exist | `RG-DEP-04`, `RG-DEP-16` |
+| 409 | `GAME_RUNNING` | D2R is running; this cannot be forced here | `RG-DEP-10` |
+| 409 | refusals of the move | see the table below | |
+| 500 | `MOVE_FAILED` | a write that fails, the files being left as they were | `RG-DEP-13` |
+| 500 | `IO_ERROR` | another input / output error; also an archive folder that exists but cannot be listed | `RG-DEP-13` |
 
 Each 500 writes **one** log line (`Item move failed: <error and its causes>`); a refusal writes none.
 
 Refusals of the move (409):
 
-| Code | When |
-|---|---|
-| `SAVE_UNREADABLE` | a file not read entirely |
-| `SOURCE_NOT_ALLOWED` | an item of the belt, of the cursor, on the ground or stored elsewhere, of a corpse, the item of the iron golem, a stack of the materials tab. The chronicle holds no item |
-| `VERSION_MISMATCH` | source and destination files of different versions |
-| `CUBE_LEAVES_CHARACTER` | the Horadric Cube goes to another character or to a shared stash (`RG-DEP-01`) |
-| `CUBE_INTO_ITSELF` | the Horadric Cube goes into the cube (`RG-DEP-01`) |
-| `COMPACT_ITEM_STAYS_IN_FILE` | a compact item (`ItemRecord.compact`) goes to another save (`RG-DEP-19`) |
-| `HIDDEN_ITEM_TO_SHARED_STASH` | a hidden item goes to a shared stash (`RG-DEP-18`) |
-| `UNKNOWN_SIZE` | |
-| `NO_CUBE` | |
-| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | a limited unique charm to an inventory that already holds one of its group (`RG-DEP-02`) |
-| `NO_ROOM` | |
-| `CELL_REFUSED` | |
-| `EQUIP_REFUSED` | the message lists the slots the item goes on |
-| `ITEM_CHANGED` | the item no longer has the `contentHash` sent |
+| Code | When | Requirement |
+|---|---|---|
+| `SAVE_UNREADABLE` | a file not read entirely | `RG-DEP-16` |
+| `SOURCE_NOT_ALLOWED` | an item of the belt, of the cursor, on the ground or stored elsewhere, of a corpse, the item of the iron golem, a stack of the materials tab. The chronicle holds no item | `RG-DEP-03` |
+| `VERSION_MISMATCH` | source and destination files of different versions | `RG-DEP-09` |
+| `CUBE_LEAVES_CHARACTER` | the Horadric Cube goes to another character or to a shared stash | `RG-DEP-01` |
+| `CUBE_INTO_ITSELF` | the Horadric Cube goes into the cube | `RG-DEP-01` |
+| `COMPACT_ITEM_STAYS_IN_FILE` | a compact item (`ItemRecord.compact`) goes to another save | `RG-DEP-19` |
+| `HIDDEN_ITEM_TO_SHARED_STASH` | a hidden item goes to a shared stash | `RG-DEP-18` |
+| `UNKNOWN_SIZE` | the size of the item is unknown: it cannot be placed in a grid | `RG-DEP-05` |
+| `NO_CUBE` | a move into the cube of a character that has none | `RG-DEP-04` |
+| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | a limited unique charm to an inventory that already holds one of its group | `RG-DEP-02` |
+| `NO_ROOM` | no free place for the item in the grid | `RG-DEP-05` |
+| `CELL_REFUSED` | the item does not fit on the chosen cell: beyond the grid, or over a taken cell | `RG-DEP-05` |
+| `EQUIP_REFUSED` | the slot or the wearer does not take the item; the message lists the slots the item goes on | `RG-DEP-06`, `RG-DEP-07` |
+| `ITEM_CHANGED` | the item no longer has the `contentHash` sent | `RG-DEP-11` |
 
 Messages and order of some refusals:
 
@@ -573,8 +592,7 @@ Messages and order of some refusals:
   - it is checked after the cube rules, before the version and the place;
   - the equipment still refuses a potion, `EQUIP_REFUSED`.
 - **`UNIQUE_CHARM_ALREADY_IN_INVENTORY`**:
-  - the limited charms are the uniques of a `carry1` group of `uniqueitems.txt` (the column `carry1` is a group number: an inventory holds at most one unique of each group): Gheed's Fortune, Annihilus, Hellfire Torch or a renewed sunder charm;
-  - the six renewed sunder charms form one group;
+  - the limited charms and their groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory);
   - it is checked before the cells;
   - the message names the charm already held, in the interface language: `Only one charm of this kind per inventory: this character already has “Gheed's Fortune”.` / `Un seul charme de ce type par inventaire : ce personnage a déjà « Fortune de Gheed ».`
 
@@ -590,28 +608,16 @@ Messages and order of some refusals:
 
 **Body:** `{ destination: { owner, place, slot? }, items: [{ itemId, cell?: { x, y }, slot? }] }`. An item's own `cell` or `slot` overrides the first free cell / the slot of the destination: it is a place chosen by dragging in the preview.
 
-**First free slot.** For `equipped` / `mercenary`, an item whose slot neither it nor the destination gives goes to the **first free slot that takes it**:
+**First free slot.** For `equipped` / `mercenary`, an item whose slot neither it nor the destination gives goes to the first free slot that takes it, on the simulated destination of the series. The rule: `RG-DEP-06` of the [functional specification](../functional/functional-specification.md#414-item-move) and [Equipment slots](../functional/business-rules.md#equipment-slots).
 
-1. The slots are tried in the order of their numbers (1 to 12), on the simulated destination of the series.
-2. Each slot is checked with every rule of the single preview: body locations of the item type, slot free, two-handed weapons and the other hand, two weapons, quivers, slots 11 and 12 of an expansion character only, the slots and item types of the mercenary, the class items it refuses.
-3. The slot found is returned in `x` of the item's `MovePreview`, and in its `locationLabel` for the character.
-4. When no slot is both free and accepted, the item is refused:
-   - with the refusal of the first slot that takes its type (`EQUIP_REFUSED`: a slot taken, the other hand, a class item of the mercenary…);
-   - or with the refusal every slot gives (`EQUIP_REFUSED`: an item that goes on no slot, a mercenary that uses none of this type, no mercenary).
+- The slot found is returned in `x` of the item's `MovePreview`, and in its `locationLabel` for the character.
+- When no slot is both free and accepted, the item gets `EQUIP_REFUSED`, with the refusal of the first slot that takes its type, or else with the refusal every slot gives.
 
-**Order of the series.** The items are checked in the given order, on a simulated copy of the destination:
+**Order of the series.** The items are checked in the given order, on a simulated copy of the destination: an accepted item takes its room for the following ones, a refused one takes none and does not stop the others ([Series](../functional/business-rules.md#series), `RG-DEP-12`). For the API:
 
-| Case | What happens |
-|---|---|
-| an **accepted** item (warnings included) | it takes its cells or its slot for the following ones, as the real series of `POST /items/move` will do |
-| an item of the destination file | it first leaves its own cells |
-| a **refused** item | it takes no room and does not stop the others |
-| the same item twice | it is previewed as two independent moves |
-
-So for the limited unique charms (`RG-DEP-02`):
-
-- one placed in the inventory by an earlier item of the series counts: a second Gheed's Fortune, or a second renewed sunder charm, is refused with `UNIQUE_CHARM_ALREADY_IN_INVENTORY`;
-- one of the destination's inventory moved out by an earlier item no longer does.
+- the same item twice is previewed as two independent moves;
+- a limited unique charm placed in the inventory by an earlier item of the series counts, so a second one of its group gets `UNIQUE_CHARM_ALREADY_IN_INVENTORY` (`RG-DEP-02`);
+- a limited unique charm moved out of the inventory by an earlier item no longer counts.
 
 **Answer** 200: `{ items: [{ itemId, preview: MovePreview | null, error: { code, message } | null }] }`.
 
@@ -661,22 +667,22 @@ The key of a reference is given by the view: `<folder>/<file>|<list>|<start>-<en
 
 **Errors:**
 
-| Status | Code | When |
-|---|---|---|
-| 400 | `MISSING_PARAMETER` | a missing field, named by its JSON path |
-| 400 | `BAD_REQUEST` | a malformed `itemId` or key: `Invalid buffer reference: '…' (…expected)` |
-| 404 | `NOT_FOUND` | an unknown owner or item, an archive folder that does not exist, a reference not in the buffer |
-| 409 | `ITEM_CHANGED` | an item whose save changed since the last scan, see below |
-| 409 | `ALREADY_IN_BUFFER` | an item already there |
-| 409 | `SOURCE_NOT_ALLOWED` | a place the move does not take, the message of the move |
-| 409 | `COMPACT_ITEM_NOT_BUFFERABLE` | a compact item, see below |
-| 409 | `HIDDEN_ITEM_NOT_BUFFERABLE` | a hidden item, see below |
-| 409 | `SAVE_UNREADABLE` | a save that cannot be read |
-| 500 | `IO_ERROR` | a failure of the disk; one log line `Move buffer action failed: …` |
+| Status | Code | When | Requirement |
+|---|---|---|---|
+| 400 | `MISSING_PARAMETER` | a missing field, named by its JSON path | |
+| 400 | `BAD_REQUEST` | a malformed `itemId` or key: `Invalid buffer reference: '…' (…expected)` | |
+| 404 | `NOT_FOUND` | an unknown owner or item, an archive folder that does not exist, a reference not in the buffer | `RG-DEP-16` |
+| 409 | `ITEM_CHANGED` | an item whose save changed since the last scan, see below | `RG-DEP-15` |
+| 409 | `ALREADY_IN_BUFFER` | an item already there | `RG-DEP-15` |
+| 409 | `SOURCE_NOT_ALLOWED` | a place the move does not take, the message of the move | `RG-DEP-15`, `RG-DEP-03` |
+| 409 | `COMPACT_ITEM_NOT_BUFFERABLE` | a compact item, see below | `RG-DEP-19` |
+| 409 | `HIDDEN_ITEM_NOT_BUFFERABLE` | a hidden item, see below | `RG-DEP-18` |
+| 409 | `SAVE_UNREADABLE` | a save that cannot be read | `RG-DEP-16` |
+| 500 | `IO_ERROR` | a failure of the disk; one log line `Move buffer action failed: …` | |
 
-Order and details of the refusals of an addition:
+Order of the refusals of an addition (the rules: [Buffer](../functional/business-rules.md#buffer)):
 
-1. **`ITEM_CHANGED`** is checked first, with the message of the move: the item now at its number does not have the game identifier the scan saw. It is not checked for a compact item, which has no identifier.
+1. **`ITEM_CHANGED`** is checked first, with the message of the move. It is not checked for a compact item, which has no identifier.
 2. **`SOURCE_NOT_ALLOWED`** is checked next.
 3. **`COMPACT_ITEM_NOT_BUFFERABLE`** has the message of `COMPACT_ITEM_STAYS_IN_FILE`. It is checked after the source and before the hidden item rule, whatever the setting.
 4. **`HIDDEN_ITEM_NOT_BUFFERABLE`** (`RG-DEP-18`): a miscellaneous item while the `showMiscItems` setting is false.
@@ -757,16 +763,16 @@ Only a failure to write the buffer fails the request (`IO_ERROR`, 500).
 |---|---|---|---|
 | 400 | `MISSING_PARAMETER` | `name`, `newName` or `itemId` missing from the body | `Missing parameter: name` / `Paramètre manquant : name` |
 | 400 | `MALFORMED_BODY`, 415 `UNSUPPORTED_MEDIA_TYPE`, 413 `PAYLOAD_TOO_LARGE` | a refused body | as for every route |
-| 400 | `BAD_REQUEST` | name empty once trimmed | `Empty list name` / `Nom de liste vide` |
-| 400 | `BAD_REQUEST` | name too long, with a forbidden character, or a leading or trailing dot | `Invalid list name: “a/b”` / `Nom de liste invalide : « a/b »` (the name as sent) |
-| 400 | `BAD_REQUEST` | name reserved by Windows | `Name reserved by Windows: “CON”` / `Nom réservé par Windows : « CON »` (the text of the archive folders) |
+| 400 | `BAD_REQUEST` | name empty once trimmed (`RG-FAV-04`) | `Empty list name` / `Nom de liste vide` |
+| 400 | `BAD_REQUEST` | name too long, with a forbidden character, or a leading or trailing dot (`RG-FAV-04`) | `Invalid list name: “a/b”` / `Nom de liste invalide : « a/b »` (the name as sent) |
+| 400 | `BAD_REQUEST` | name reserved by Windows (`RG-FAV-04`) | `Name reserved by Windows: “CON”` / `Nom réservé par Windows : « CON »` (the text of the archive folders) |
 | 400 | `BAD_REQUEST` | malformed `itemId` | `Invalid item identifier: 'abc' (<folder>/<name>#<number> expected)` / `Identifiant d'objet invalide : 'abc' (<dossier>/<nom>#<numéro> attendu)` |
 | 404 | `NOT_FOUND` | no list of this name (any route with `{name}`) | `List not found: Gone` / `Liste introuvable : Gone` (the name as asked) |
 | 404 | `NOT_FOUND` | the item to add is in none of the saves scanned | `Item not found in the save.` / `Objet introuvable dans la sauvegarde.` |
 | 404 | `NOT_FOUND` | the entry to remove is not in the list | `This item is not in the list.` / `Cet objet n'est pas dans la liste.` |
-| 409 | `FAVOURITE_LIST_EXISTS` | creation or rename to a name taken by another list, regardless of case | `A list named “Runes” already exists.` / `Une liste nommée « Runes » existe déjà.` (the name of the existing list) |
-| 409 | `COMPACT_ITEM_NOT_FAVOURITE` | the item to add is compact | `This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items).` / `Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts).` |
-| 409 | `HIDDEN_ITEM_NOT_FAVOURITE` | the item to add is a miscellaneous item while `showMiscItems` is false | `This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings).` / `Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages).` |
+| 409 | `FAVOURITE_LIST_EXISTS` | creation or rename to a name taken by another list, regardless of case (`RG-FAV-04`) | `A list named “Runes” already exists.` / `Une liste nommée « Runes » existe déjà.` (the name of the existing list) |
+| 409 | `COMPACT_ITEM_NOT_FAVOURITE` | the item to add is compact (`RG-FAV-02`) | `This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items).` / `Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts).` |
+| 409 | `HIDDEN_ITEM_NOT_FAVOURITE` | the item to add is a miscellaneous item while `showMiscItems` is false (`RG-FAV-02`) | `This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings).` / `Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages).` |
 | 500 | `IO_ERROR` | the folder of the lists cannot be listed / a list cannot be written | `The favourite lists could not be read.` / `Les listes de favoris n'ont pas pu être lues.`; `The favourite list could not be written.` / `La liste de favoris n'a pas pu être écrite.` |
 | 500 | `IO_ERROR` | the buffer cannot be written (put in the buffer) | `The buffer could not be written.` (the message of the buffer) |
 

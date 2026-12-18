@@ -8,7 +8,7 @@ The properties of the backend and the file `settings.json`. The properties are r
 
 Each property is read, in this order:
 1. its last `--name=value` argument;
-2. else its last `-Dname=value` argument (a form kept for the Windows setup, which passes the settings file that way);
+2. else its last `-Dname=value` argument (the form the Windows setup uses to pass the settings file);
 3. else its environment variable;
 4. else its default.
 
@@ -20,7 +20,7 @@ Each property is read, in this order:
 
 Integers are trimmed and may be signed.
 
-**Unknown arguments** are ignored. So are the names read by versions up to 0.17 included: they were renamed without compatibility.
+**Unknown arguments** are ignored. So are the names of versions up to 0.17 included, which are not read:
 
 - `server.port`, `server.address`, `spring.web.resources.static-locations`;
 - their variables `SERVER_PORT`, `PORT`, `SERVER_ADDRESS`, `SPRING_WEB_RESOURCES_STATIC_LOCATIONS`.
@@ -90,25 +90,25 @@ A value equal to the default of another language is read as the default of the i
 
 ## Settings editable in the interface (`settings.json`)
 
-Stored in `settings.json` of the data folder:
+Stored in `settings.json` of the data folder. The labels are those of the English interface (`frontend/src/locales/en.ts`); "…" stands for the field typed in.
 
-| Where in the interface | Key | Meaning |
-|---|---|---|
-| ⚙ Settings | `savesDir` | the saves folder |
-| ⚙ Settings | `language` | the interface language |
-| ⚙ Settings | `itemLanguage` | the language of the items |
-| ⚙ Settings | `muleRegex` | the pattern of the names of the mules |
-| ⚙ Settings | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property. An input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
-| **Scans** tab | `scanIntervalMinutes` | minutes between two scheduled scans |
-| **Scans** tab | `liveScanSeconds` | the interval of the live scan |
-| **Backups** tab | `backupEnabled` | automatic backup |
-| **Backups** tab | `backupDir` | the backup folder |
-| **Backups** tab | `backupOnStartup` | a backup at start-up |
-| **Backups** tab | `backupGameIntervalMinutes` | minutes between two backups during the game |
-| **Backups** tab | `backupDailyTime` | the time of the daily backup. A valid time of the file is normalized to `HH:mm`, an invalid one is ignored |
-| **Backups** tab | `backupGit` | commit and push after each backup |
-| **Backups** tab | `backupGitMessage` | the template of the commit message |
-| **Backups** tab | `backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
+| Where in the interface | Label in the interface (en) | Key | Meaning |
+|---|---|---|---|
+| ⚙ Settings | "Saves folder" | `savesDir` | the saves folder |
+| ⚙ Settings | "Interface language" | `language` | the interface language |
+| ⚙ Settings | "Item language" | `itemLanguage` | the language of the items |
+| ⚙ Settings | "Mule pattern" | `muleRegex` | the pattern of the names of the mules |
+| ⚙ Settings | "Show miscellaneous items in the item lists" | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property. An input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
+| **Scans** tab | "Automatic scan every … minutes" | `scanIntervalMinutes` | minutes between two scheduled scans |
+| **Scans** tab | "Continuous scan while the game is running, every … seconds" | `liveScanSeconds` | the interval of the live scan |
+| **Backups** tab | "Back up the saves automatically" | `backupEnabled` | automatic backup |
+| **Backups** tab | "Backup folder" | `backupDir` | the backup folder |
+| **Backups** tab | "When the application starts" | `backupOnStartup` | a backup at start-up |
+| **Backups** tab | "While the game is running: at launch, every … minutes and when it closes" | `backupGameIntervalMinutes` | minutes between two backups during the game |
+| **Backups** tab | "Every day at" | `backupDailyTime` | the time of the daily backup. A valid time of the file is normalized to `HH:mm`, an invalid one is ignored |
+| **Backups** tab | "After each backup, commit and push the game saves folder" | `backupGit` | commit and push after each backup |
+| **Backups** tab | "Commit message" | `backupGitMessage` | the template of the commit message |
+| **Backups** tab | "SSH key (push)" | `backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
 
 ### Priority
 

@@ -44,7 +44,7 @@ The histories are written by `d2r-infra` `JsonHistoryStore`, the adapter of the 
 
 - Each file is a JSON object whose first field is `"version": 1`, then the content in camelCase.
 - Dates are in milliseconds since 1970, and durations (`durationMillis`) in milliseconds.
-- A negative duration is read as 0, and written back as 0. An older version could write one if the system clock went back during a scan or a backup.
+- A negative duration is read as 0, and written back as 0.
 
 **Writes and failures.**
 
@@ -195,10 +195,10 @@ The changes of the lists, by the routes and by this refresh, are made one at a t
 
 ### Version
 
-The version is still `1` with `lastSeen`, added. No conversion is needed either way:
+The version is `1`. No conversion is needed either way:
 
-- the field is optional: a file written before it is read with `lastSeen` `null`;
-- an older version of the application ignores it, since an unknown field is ignored.
+- `lastSeen` is optional: a file without it is read with `lastSeen` `null`;
+- a version of the application that does not know `lastSeen` ignores it, since an unknown field is ignored.
 
 ### Names of the files
 

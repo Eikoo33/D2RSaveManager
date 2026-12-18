@@ -39,8 +39,8 @@ Only exception: **moving** items between saves and inside a save (section 4.14),
 Delivery:
 
 - a native Windows executable, launched at session logon;
-- installed by a Windows installer (delivered, first release after the merge into `main`, see [windows-installer.md](../installation/windows-installer.md)), or built from the sources;
-- Windows only: the Linux delivery was removed.
+- installed by a Windows installer (see [windows-installer.md](../installation/windows-installer.md)), or built from the sources;
+- Windows only: there is no Linux delivery.
 
 The interface is a web application, served on the user's machine by the backend, with a notification-area icon.
 
@@ -82,11 +82,11 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **EF-SCAN-04** A scan takes place:
   - at startup;
-  - then every N minutes: setting `scanIntervalMinutes`, 0 to 1,440, 10 by default, 0 = disabled;
+  - then every N minutes: setting "Automatic scan every … minutes" of the Scans tab ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)), 0 to 1,440, 10 by default, 0 = disabled;
   - on demand: ⟳ button or "Scan now".
 
 - **EF-SCAN-05** Live scan: as long as `D2R.exe` is running, the system checks the date and size of the saves, and only rereads those that changed.
-  - The check runs every `liveScanSeconds` seconds (setting, 0 to 3,600, 2 by default, 0 = disabled).
+  - The check runs every N seconds: setting "Continuous scan while the game is running, every … seconds" of the Scans tab ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)), 0 to 3,600, 2 by default, 0 = disabled.
   - A save written by the game appears in the interface within a few seconds.
 
 - **EF-SCAN-06** An unchanged save (date, size) is not reread: it is taken from an in-memory cache. The cache does not survive a restart: every save is read again at start-up (about 40 ms for 91 files).
@@ -130,7 +130,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **EF-PERS-05** Character sheet.
   - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash.
-  - **Tabs**: the sheet always opens on **Overview**. **Skills** and **Quests and Waypoints** were added.
+  - **Tabs**: the sheet always opens on **Overview**.
 
     | Tab | Content | Requirement |
     |---|---|---|
@@ -186,14 +186,10 @@ The interface is a web application, served on the user's machine by the backend,
     1. its equipment doll and its statistics, on a first row;
     2. then its resistances and its others, side by side across the width, one under the other on a narrow window.
 
-    The mercenary's are in the **Mercenary** tab. Since the tabs, nothing of it is collapsible.
-  - **Former placement, before the tabs**: a single collapsible "Equipment and statistics" block above the layout, grouped by wearer, side by side on a wide window and stacked on a narrow one:
-    - a **Character** block: its equipment doll, then two sub-columns: statistics (attributes, life, mana, stamina) with the resistances below them, then others (speeds, find, reductions);
-    - a **Mercenary** block (`EF-PERS-09`, `EF-PERS-10`), absent without a mercenary;
-    - the Layout block kept the inventory, the cube and the personal stash, with cells of 34 px at most (64 px cells were tried and dropped).
+    The mercenary's are in the **Mercenary** tab. Nothing of it is collapsible.
 
 - **EF-PERS-09** Statistics of the mercenary, when the character has a mercenary whose type and experience are known.
-  - **Base**: the values of its type at its level, from `hireling.txt` (the game's table of mercenaries): life, strength, dexterity, resistances.
+  - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
   - **With its items**: the items it wears. It has no second weapon set.
   - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
   - **Defense**: base and with its items. Hovering it shows its composition, source by source.
@@ -276,8 +272,8 @@ The interface is a web application, served on the user's machine by the backend,
   - **With the items**:
     - the life, mana and stamina bonuses of the items are added;
     - not the stamina "based on character level", which the game does not add to the maximum stamina;
-    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class (`charstats.txt`, the game's table of class statistics), as the game does.
-  - **For the mercenary**: the base life is that of its type and level (`hireling.txt`).
+    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina)).
+  - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
   - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
 
 - **RG-PERS-05** Detail by source: hovering a value "with its items" shows its detail, one line per source, the lines adding up to the value.
@@ -401,7 +397,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.3 Mules and free room
 
-- **EF-MULE-01** A character is a mule if its name matches the mule pattern: setting `muleRegex`, a case-insensitive regular expression, `^(Mule|Toto)` by default. An empty pattern means there are no mules.
+- **EF-MULE-01** A character is a mule if its name matches the mule pattern: setting "Mule pattern" of ⚙ Settings ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)), a case-insensitive regular expression, `^(Mule|Toto)` by default. An empty pattern means there are no mules.
 
 - **EF-MULE-02** A mule's sheet hides the equipment and the mercenary, and shows a free-room banner:
   - the number of free cells out of 140 (inventory out of 40, personal stash out of 100);
@@ -479,7 +475,7 @@ The interface is a web application, served on the user's machine by the backend,
 
     No requirement when 0.
   - **Class**: the class the type of the base is restricted to (Amazon bows, spears and javelins, sorceress orbs, necromancer heads, paladin shields, barbarian helms, druid pelts, assassin claws, warlock items…), named in the item language.
-  - **Shown**: the API describes them with each item (fields `DescribedItem.strengthReq`, `dexterityReq`, `requiredClass` of the item description). The card of the item shows them (`EF-OBJ-05`).
+  - **Shown**: the card of the item shows them (`EF-OBJ-05`). Fields of the API: [data-model.md](../technical/data-model.md).
 
 - **EF-OBJ-02** Below the sheet: the item's size in the inventory, and:
   - for a set piece, a box that lists all the pieces of the set, the number owned and, for each piece, its holders and location (archives included);
@@ -523,7 +519,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   A requirement the item does not have is not shown.
 
-- **RG-OBJ-05** Unmet requirements in red (identifier given: it was a second `RG-OBJ-03`). On a character's sheet only, a requirement that the wearer does not meet is shown in red, as in the game:
+- **RG-OBJ-05** Unmet requirements in red. On a character's sheet only, a requirement that the wearer does not meet is shown in red, as in the game:
 
   | Items of | Wearer | Checked |
   |---|---|---|
@@ -533,13 +529,13 @@ The interface is a web application, served on the user's machine by the backend,
   Elsewhere (search results, shared stashes, Transfer tab), no requirement is red.
 
 - **RG-OBJ-04** Required strength and dexterity (the game's rule).
-  1. Those of the base: columns `reqstr` and `reqdex` of the game's base tables (required strength and dexterity).
+  1. Those of the base, from the game's tables of the bases.
   2. The "requirements −x %" of the item, of its runeword and of the jewels in its sockets applied (truncated toward 0).
   3. Then 10 less for an ethereal item. This order is a hypothesis to check in the game, see the Backlog task TASK-30.
   4. At least 0.
   5. The highest of this value and of the requirements of its socketed items.
 
-  The detail is in [business-rules.md](business-rules.md) ("Requirements"). The strength and dexterity warnings of the move compare with these values (`RG-DEP-08`).
+  The detail is in [Required strength and dexterity](business-rules.md#required-strength-and-dexterity). The strength and dexterity warnings of the move compare with these values (`RG-DEP-08`).
 
 ### 4.6 Item search (Items tab)
 
@@ -651,7 +647,7 @@ The interface is a web application, served on the user's machine by the backend,
 - **EF-GIT-03** Configurable commit message.
   - **Content**: a line of at most 200 characters, with the parameters `{date}`, `{time}` and `{trigger}`.
   - **Editing**: a live preview and a "Default message" button.
-  - **Default message**: in the interface language, served by the backend (field `defaultGitMessage` of the backup settings answered by the API). Changing the language, or loading settings saved with the default of another language, replaces it with the default of the current language. A custom message is kept.
+  - **Default message**: in the interface language, served by the backend ([api.md](../technical/api.md#backup)). Changing the language, or loading settings saved with the default of another language, replaces it with the default of the current language. A custom message is kept.
   - **Refresh**: the Backups tab shows the stored message as it changes (periodic refresh, return to the tab, after a backup) as long as the user has not modified the field. A message being typed is never overwritten.
   - **SSH key**: a private SSH key can be given for the push.
 
@@ -668,16 +664,18 @@ The interface is a web application, served on the user's machine by the backend,
 
   The Scans tab holds the scan interval and the live scan. The Backups tab holds the copy settings.
 
-- **EF-REG-02** Settings apply without a restart and are saved in `settings.json` (the settings file of the data folder).
+- **EF-REG-02** Settings apply without a restart and are saved in the settings file of the data folder ([storage.md](../technical/storage.md#data-folder)).
 
 - **RG-REG-01** Priority of the sources of a setting:
 
   | Setting | Priority, highest first |
   |---|---|
-  | any | `settings.json` > environment variables > defaults |
-  | saves folder | `D2R_SAVES_DIR` (environment variable) > `settings.json` > automatic detection |
+  | any | the saved settings > environment variables > defaults |
+  | saves folder | its environment variable > the saved settings > automatic detection |
 
-- **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included, control characters kept). The setting keeps the text as typed. Formerly, a Windows path typed under WSL designated `/mnt/<drive>/…`; this was removed with the Windows-only backend.
+  Variables and properties: [configuration.md](../technical/configuration.md#priority).
+
+- **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included, control characters kept). The setting keeps the text as typed.
 
 - **EF-ETAT-01** Header:
   - a "Game running" indicator;
@@ -697,7 +695,7 @@ The interface is a web application, served on the user's machine by the backend,
   It closes with its "Close" button, Escape or a click outside.
 
 - **EF-ETAT-04** New version.
-  - **Check**: when the page loads, the browser asks GitHub for the latest published release of the application (`releases/latest` of the GitHub API, never a prerelease).
+  - **Check**: when the page loads, the browser asks GitHub for the latest published release of the application, never a prerelease (the request: [frontend.md](../technical/frontend.md#new-version)).
   - **Banner**: when it is strictly greater than the version of the status, a turquoise banner under the header says "Version {version} is available." with a "Download" link to its release page.
   - **Closing**: a ✕ closes it for that version (remembered in the browser). It comes back for the next one.
   - **Nothing shown** without internet access or on a GitHub error.
@@ -715,13 +713,13 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.12 History of the scans
 
-- **EF-BD-01** *Removed*: each scan was copied into a database. The application no longer has a database: the content of the scans is kept nowhere, only their history (EF-SCAN-08).
+- **EF-BD-01** *Removed*: each scan was copied into a database. The content of the scans is kept nowhere, only their history (EF-SCAN-08).
 
-- **RG-BD-01** *Removed*: rewriting of the changed files in the database. Only the detail of the history remains: new, modified, rewritten and removed saves (EF-SCAN-08, RG-LANG-01).
+- **RG-BD-01** *Removed*: rewriting of the changed files in the database.
 
-- **RG-BD-02** Every scan with changes is kept in the history. Among the scans without changes, only those within the last 2,000 scans are kept (history file `history/scans.json` of the data folder).
+- **RG-BD-02** Every scan with changes is kept in the history. Among the scans without changes, only those within the last 2,000 scans are kept. The history is kept in the data folder ([storage.md](../technical/storage.md#history-files)).
 
-- **EF-BD-02** *Removed*: the database console that could be disabled. There is no database any more.
+- **EF-BD-02** *Removed*: the database console that could be disabled.
 
 ### 4.13 Inventory export
 
@@ -778,11 +776,10 @@ The interface is a web application, served on the user's machine by the backend,
 
 Moving items between saves, and inside one save.
 
-- **Invariants and API codes**: [business-rules.md](business-rules.md) ("Item move").
-- **Rules taken from the game**: its section "Game rules about items".
-- **Working file of the feature** (archived), with its decisions and increments: Backlog task TASK-8, delivered.
-
-The refusals below carry, in parentheses, their API code (the `code` of the error answered by the server).
+- **Invariants**: [Item move](business-rules.md#item-move).
+- **Rules taken from the game**: [Game rules about items](business-rules.md#game-rules-about-items-from-the-game-data).
+- **Decisions and increments**: Backlog task TASK-8.
+- **Codes of the API** of each refusal: [api.md](../technical/api.md#item-move).
 
 - **EF-DEP-01** One or more items are **moved**, never copied: the item leaves its source, it never exists twice.
   - **From**: a character, active or archived (equipment, mercenary, inventory, personal stash, Horadric Cube), or a normal tab of a shared stash.
@@ -915,7 +912,7 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Business rule**: "Horadric Cube" in [Game rules about items](business-rules.md#game-rules-about-items-from-the-game-data). **Technical**: [Horadric Cube](../technical/rules-implementation.md#horadric-cube).
 
 - **RG-DEP-02** One per inventory.
-  - **Rule of the game applied**: as in the game, the inventory of a character holds at most one unique of each non-empty group of the `carry1` column of `uniqueitems.txt`:
+  - **Rule of the game applied**: as in the game, the inventory of a character holds at most one unique of each group of limited uniques ([One unique per inventory](business-rules.md#one-unique-per-inventory)):
     - one Gheed's Fortune;
     - one Annihilus;
     - one Hellfire Torch;
@@ -927,11 +924,11 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Not limited**: the personal stash, the cube and the shared stashes take any number.
   - **In a series**: a charm put into the inventory by an earlier item counts, and one taken out of it by an earlier item no longer does.
   - **An inventory that already holds several uniques of one group** (a state the application never produces, left by the game or an older tool) is reported, not corrected: a warning on the character sheet and in the Transfer tab names the items concerned, and nothing is changed in the save. Only the character's own inventory counts, not its stash, its cube or its mercenary.
-  - **Business rule**: "One unique per inventory" in [Game rules about items](business-rules.md#game-rules-about-items-from-the-game-data). **Technical**: [One unique per `carry1` group per inventory](../technical/rules-implementation.md#one-unique-per-carry1-group-per-inventory).
+  - **Business rule**: "One unique per inventory" in [Game rules about items](business-rules.md#game-rules-about-items-from-the-game-data). **Technical**: [one unique per group per inventory](../technical/rules-implementation.md#one-unique-per-carry1-group-per-inventory).
 
 - **RG-DEP-03** Movable items.
   - **Allowed sources**: the equipment, the inventory, the personal stash or the Horadric Cube of a character, its mercenary, or a normal tab of a shared stash. Only these items have a pick checkbox and a buffer button.
-  - **Refused sources** (`SOURCE_NOT_ALLOWED`):
+  - **Refused sources**:
 
     | Item | Message (en / fr) |
     |---|---|
@@ -958,7 +955,7 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
     | Mercenary | **only for a character that has a mercenary** | when it has one, shown for a mule too |
     | Tabs of a shared stash | its normal tabs ("Tab N") | its normal tabs |
 
-  - **Cube of a character without one**: the server refuses it, because the item would be invisible in the game: "The character has no Horadric Cube." / "Le personnage n'a pas de Cube horadrique." (`NO_CUBE`).
+  - **Cube of a character without one**: the server refuses it, because the item would be invisible in the game: "The character has no Horadric Cube." / "Le personnage n'a pas de Cube horadrique.".
   - **Unknown tab**: a tab number the stash does not have is refused: "The shared stash has no tab {number}." / "Le coffre partagé n'a pas d'onglet {number}.".
 
 - **RG-DEP-05** Place in a grid: inventory 10 × 4, personal stash 10 × 10, cube 3 × 4, shared stash tab 10 × 10.
@@ -967,14 +964,14 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Taken cells**: the cells of the hidden items count as taken. Inside its own save, the moved item first leaves its own cells.
   - **Refusals**:
 
-    | Case | Message (en / fr) | API code |
-    |---|---|---|
-    | the item goes beyond the grid | "From this cell, the item would go beyond the grid." / "Depuis cette case, l'objet dépasserait de la grille." | `CELL_REFUSED` |
-    | the item covers a taken cell | "The item would cover a taken cell." / "L'objet recouvrirait une case occupée." | `CELL_REFUSED` |
-    | no room | "Not enough room for this item at this place." / "Pas assez de place pour cet objet à cet endroit." | `NO_ROOM` |
-    | size of the item unknown | "The size of this item is unknown: it cannot be placed in a grid." / "La taille de cet objet est inconnue : il ne peut pas être placé dans une grille." | `UNKNOWN_SIZE` |
+    | Case | Message (en / fr) |
+    |---|---|
+    | the item goes beyond the grid | "From this cell, the item would go beyond the grid." / "Depuis cette case, l'objet dépasserait de la grille." |
+    | the item covers a taken cell | "The item would cover a taken cell." / "L'objet recouvrirait une case occupée." |
+    | no room | "Not enough room for this item at this place." / "Pas assez de place pour cet objet à cet endroit." |
+    | size of the item unknown | "The size of this item is unknown: it cannot be placed in a grid." / "La taille de cet objet est inconnue : il ne peut pas être placé dans une grille." |
 
-- **RG-DEP-06** Equipping the character: rules of the game, blocking (`EQUIP_REFUSED`).
+- **RG-DEP-06** Equipping the character: rules of the game, blocking.
 
   | Rule | Message when broken (en / fr) |
   |---|---|
@@ -989,7 +986,7 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Slot chosen by "Move to…"**: the server chooses the first slot, in the order of the slot numbers (1 to 12), that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused with the refusal of the first slot that takes its type.
   - **Slot chosen by dragging**: it is checked as it is.
 
-- **RG-DEP-07** Equipping the mercenary: blocking (`EQUIP_REFUSED`). Sources: Maxroll, Amazon Basin and DiabloBytes.
+- **RG-DEP-07** Equipping the mercenary: blocking. Sources: Maxroll, Amazon Basin and DiabloBytes.
   - **Every mercenary** takes any helm (circlets included) and any body armour.
   - **Per mercenary**:
 
@@ -1050,11 +1047,11 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Answer**: the server answers warnings without refusing the move. The interface does not move an item with warnings: its tile is greyed in "Move to…", and a drop in the Transfer tab moves nothing.
 
 - **RG-DEP-09** Versions: the source save and the destination save (for a shared stash, the destination tab) must be of the same version.
-  - **Otherwise** the move is refused (`VERSION_MISMATCH`).
+  - **Otherwise** the move is refused.
   - **Message**: "The two saves are of different versions ({source} and {destination}): the item cannot go from one to the other." / "Les deux sauvegardes sont de versions différentes ({source} et {destination}) : l'objet ne peut pas passer de l'une à l'autre.".
 
 - **RG-DEP-10** Game running.
-  - **Refused**: while `D2R.exe` runs, every preview and every move is refused (`GAME_RUNNING`), with no way to force it, unlike archiving (RG-ARC-04).
+  - **Refused**: while `D2R.exe` runs, every preview and every move is refused, with no way to force it, unlike archiving (RG-ARC-04).
   - **Alert**: the interface opens an alert with a single button:
     - title: "Diablo II: Resurrected is running" / "Diablo II: Resurrected est lancé";
     - text: "Quit the game before moving items: the move cannot be forced while the game is running." / "Quittez le jeu avant de déplacer des objets : le déplacement ne peut pas être forcé pendant que le jeu tourne.".
@@ -1062,8 +1059,8 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Buffer**: putting an item in the buffer, taking it out and emptying the buffer are allowed: they write no save. Dropping an item from the buffer is a move, so it is refused.
 
 - **RG-DEP-11** Item changed since it was shown.
-  - **Fingerprint**: the move carries the fingerprint of the item as it was last read: its bytes without its position.
-  - **Refusal**: if the item no longer has it, the move is refused and nothing is written: "The item changed since it was shown: rescan the saves, then try again." / "L'objet a changé depuis son affichage : relancez un scan, puis réessayez." (`ITEM_CHANGED`).
+  - **Fingerprint**: the move carries the fingerprint of the item as it was last read, which does not depend on where the item lies ([Fingerprint](business-rules.md#fingerprint)).
+  - **Refusal**: if the item no longer has it, the move is refused and nothing is written: "The item changed since it was shown: rescan the saves, then try again." / "L'objet a changé depuis son affichage : relancez un scan, puis réessayez.".
   - **Moved in the game**: an item only moved in the game keeps its fingerprint.
   - **During a series**: the identifiers are recomputed after each move. Before each item after the first, the source is read again and the item is found by its fingerprint (identical items are interchangeable). An item no longer there stops the series ("the item is no longer in {owner}" / "l'objet n'est plus dans {owner}").
 
@@ -1088,10 +1085,10 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Check**: each rewritten save is read back first and must hold exactly the expected items, otherwise nothing is written.
   - **Failures**, which leave the saves as they were:
 
-    | Failure | Message (en / fr) | API code |
-    |---|---|---|
-    | the move fails | "The move failed; no save was changed." / "Le déplacement a échoué ; aucune sauvegarde n'a été modifiée." | `MOVE_FAILED` |
-    | the saves cannot be rewritten | "The saves could not be rewritten; no save was changed." / "Les sauvegardes n'ont pas pu être réécrites ; aucune sauvegarde n'a été modifiée." | `IO_ERROR` |
+    | Failure | Message (en / fr) |
+    |---|---|
+    | the move fails | "The move failed; no save was changed." / "Le déplacement a échoué ; aucune sauvegarde n'a été modifiée." |
+    | the saves cannot be rewritten | "The saves could not be rewritten; no save was changed." / "Les sauvegardes n'ont pas pu être réécrites ; aucune sauvegarde n'a été modifiée." |
 
   - **Interrupted rename**: if a rename fails and the saves already rewritten cannot be put back, the message names their safety copies: "The move was interrupted and some saves keep their new content; their original is in their safety copy: {files}" / "Le déplacement a été interrompu et des sauvegardes gardent leur nouveau contenu ; leur original est dans leur copie de sécurité : {files}".
   - **Guarantee**: an item is never lost nor doubled.
@@ -1099,17 +1096,17 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Backups**: the `.bak` and `.tmp` files are neither backed up nor committed (RG-COP-05).
   - **After a move**, the next scan sees the item at its new place.
 
-- **RG-DEP-14** The moved item is never modified: its bytes are moved as they are, its socketed items and its unique identifier included. Only its position changes: mode, page, column, row, body slot.
+- **RG-DEP-14** The moved item is never modified: it is moved as it is, its socketed items and its unique identifier included. Only its place changes ([Graft of bytes](business-rules.md#graft-of-bytes)).
 
 - **RG-DEP-15** Buffer: the buffer holds **references**, not items. An item put in the buffer stays in its save until it is dropped, and nothing is lost if the buffer is.
   - **Refused**:
 
-    | Item | Message | API code |
-    |---|---|---|
-    | what the move refuses as a source (RG-DEP-03) | the message of the move | `SOURCE_NOT_ALLOWED` |
-    | a hidden item while the setting hides them (RG-DEP-18) | see RG-DEP-18 | `HIDDEN_ITEM_NOT_BUFFERABLE` |
-    | the same item twice | "The item is already in the buffer." / "L'objet est déjà dans le tampon." | `ALREADY_IN_BUFFER` |
-    | an item whose save changed since the last scan, another item being at its place | the message of the move (RG-DEP-11) | `ITEM_CHANGED` |
+    | Item | Message |
+    |---|---|
+    | what the move refuses as a source (RG-DEP-03) | the message of the move |
+    | a hidden item while the setting hides them (RG-DEP-18) | see RG-DEP-18 |
+    | the same item twice | "The item is already in the buffer." / "L'objet est déjà dans le tampon." |
+    | an item whose save changed since the last scan, another item being at its place | the message of the move (RG-DEP-11) |
 
     In a favourite list put in the buffer, an item changed since the last scan is counted as not found.
   - **At each read**, each reference is looked for in its save, then in the save of the same name of the other archive folders (the character may have been archived since):
@@ -1124,25 +1121,25 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Change of saves folder**: it makes every reference missing.
   - **Identical items without identifier** are interchangeable.
   - **After a successful drop**, the reference leaves the buffer.
-  - **Stored** in the data folder (`move-buffer.json`).
+  - **Stored** in the data folder ([storage.md](../technical/storage.md#move-buffer)).
 
 - **RG-DEP-16** Unreadable saves and missing owners.
 
-  | Case | Message (en / fr) | API code |
-  |---|---|---|
-  | a source or destination save that cannot be read entirely | "The save {file} cannot be read entirely: {reason}" / "La sauvegarde {file} ne peut pas être lue entièrement : {reason}" | `SAVE_UNREADABLE` |
-  | a shared stash with a read error in any tab | refused whole, as above | `SAVE_UNREADABLE` |
-  | an item that does not exist | "Item not found in the save." / "Objet introuvable dans la sauvegarde." | `NOT_FOUND` |
-  | a shared stash that does not exist | "Shared stash not found: {name}" / "Coffre partagé introuvable : {name}" | `NOT_FOUND` |
-  | an owner or an archive folder that does not exist | not found | `NOT_FOUND` |
+  | Case | Message (en / fr) |
+  |---|---|
+  | a source or destination save that cannot be read entirely | "The save {file} cannot be read entirely: {reason}" / "La sauvegarde {file} ne peut pas être lue entièrement : {reason}" |
+  | a shared stash with a read error in any tab | refused whole, as above |
+  | an item that does not exist | "Item not found in the save." / "Objet introuvable dans la sauvegarde." |
+  | a shared stash that does not exist | "Shared stash not found: {name}" / "Coffre partagé introuvable : {name}" |
+  | an owner or an archive folder that does not exist | not found |
 
-- **RG-DEP-18** Hidden items (feature "potion images", extended by the feature "hidden consumables").
+- **RG-DEP-18** Hidden items (features "potion images" and "hidden consumables").
   - **Movable**: a hidden item (RG-OBJ-01) of the inventory, the personal stash, the cube or the equipment of a character, or of a normal tab of a shared stash, is served for the layouts (selectable, with its card). It moves like any item, by drag and drop or "Move to…", with the usual checks (free cells, game running, item changed…).
   - **While the setting hides them**:
-    - it never goes to a shared stash, not even to another tab of its own (`HIDDEN_ITEM_TO_SHARED_STASH`). This holds for each hidden item of a series, whose other items still move. Message:
+    - it never goes to a shared stash, not even to another tab of its own. This holds for each hidden item of a series, whose other items still move. Message:
       - English: "This item cannot go to a shared stash while the miscellaneous items are hidden from the lists (see the settings): only to the inventory, the personal stash, the cube or the equipment of a character."
       - French: "Cet objet ne peut pas aller dans un coffre partagé tant que les objets divers sont masqués des listes (voir les réglages) : seulement dans l'inventaire, le coffre personnel, le cube ou l'équipement d'un personnage."
-    - it does not go into the buffer (`HIDDEN_ITEM_NOT_BUFFERABLE`). Message: "This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner." / "Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire.";
+    - it does not go into the buffer. Message: "This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner." / "Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire.";
     - a reference put in the buffer while they were listed stays there.
   - **With the setting on**, these items are listed and move like any item, to a shared stash and into the buffer.
   - **Potions**: a potion is never worn: the equipment and the mercenary refuse it (RG-DEP-06).
@@ -1162,7 +1159,7 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
     - the quest items of the acts: Scroll of Inifuss, Key to the Cairn Stones, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Scroll of Resistance (not the Potion of Life nor Malah's Potion);
     - gold, torch, ear.
   - **Where it moves**: only inside its own save: between the inventory, the personal stash, the cube and the equipment of its character, or between the tabs of its shared stash.
-  - **Refused**: any other destination, and the buffer: "The item cannot be moved out of its character." / "L'objet n'est pas déplaçable hors du personnage." (`COMPACT_ITEM_STAYS_IN_FILE`, `COMPACT_ITEM_NOT_BUFFERABLE`). Also for each such item of a series, whose other items still move.
+  - **Refused**: any other destination, and the buffer: "The item cannot be moved out of its character." / "L'objet n'est pas déplaçable hors du personnage.". Also for each such item of a series, whose other items still move.
   - **Socketed**: a socketed rune or gem moves with its item.
   - **No buffer button** on such an item.
   - **Other items** are named by their game identifier, which does not change when they move.
@@ -1182,7 +1179,7 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
     - A **Restore** button asks for a confirmation (the current character set aside, not deleted). It then shows where the character was restored and the full path of the folder where the current one was set aside, or the reason of a refusal.
   - What is typed and not saved in Settings is kept while switching sub-tabs.
 
-- **RG-RST-01** The restore is refused while `D2R.exe` is running, and cannot be forced (`GAME_RUNNING`).
+- **RG-RST-01** The restore is refused while `D2R.exe` is running, and cannot be forced.
 
 - **RG-RST-02** Where the restored character goes, "in its place":
 
@@ -1191,32 +1188,32 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   | exists (active, or in an archive folder) | the folder where it is |
   | none | the folder it had in the backup: active, or its archive folder, created if missing |
 
-- **RG-RST-03** Several characters of that name in the saves (active and archived, or in two archive folders): the restore is refused, the message naming their folders: "Several characters are named {name} ({folders}): keep only one before restoring." / "Plusieurs personnages s'appellent {name} ({folders}) : n'en gardez qu'un avant de restaurer." (`FILE_EXISTS`).
+- **RG-RST-03** Several characters of that name in the saves (active and archived, or in two archive folders): the restore is refused, the message naming their folders: "Several characters are named {name} ({folders}): keep only one before restoring." / "Plusieurs personnages s'appellent {name} ({folders}) : n'en gardez qu'un avant de restaurer.".
 
 - **RG-RST-04** The current character is never overwritten: its files are set aside, outside the saves folder.
-  - **Where**: `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`: local date and time of the restore. The data folder is the one of `settings.json`, in the Windows profile of the user by default. The user can put the character back by hand from there.
+  - **Where**: `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`: local date and time of the restore. The data folder is the folder of the settings of the application, in the Windows profile of the user by default ([storage.md](../technical/storage.md#data-folder)). The user can put the character back by hand from there.
   - **How**:
     1. the files are copied there;
     2. each copy is compared with its original;
     3. only then are the originals deleted.
 
     The two folders may be on different drives.
-  - **Folder already there**: the restore is refused (`FILE_EXISTS`).
+  - **Folder already there**: the restore is refused.
   - **Never deleted**: the application never deletes a version set aside.
 
-- **RG-RST-05** Withdrawn: an archive folder named `backup` no longer blocks a restore (`RG-ARC-05`).
+- **RG-RST-05** *Withdrawn*: an archive folder named `backup` blocked a restore (`RG-ARC-05`).
 
 - **RG-RST-06** Nothing is overwritten.
-  - A file of the character's name left in the target folder once the current character is set aside (a file without its save, for instance) refuses the restore (`FILE_EXISTS`).
+  - A file of the character's name left in the target folder once the current character is set aside (a file without its save, for instance) refuses the restore.
   - The files are copied with their original date, through a temporary file then a rename (RG-COP-03).
   - The backup itself is never modified (RG-COP-02).
 
 - **RG-RST-07** All or nothing: every check takes place before the first write.
-  - **A write fails**: the files already restored are removed, the current character is put back and the folders created are removed: "Restore interrupted ({reason}), files put back" / "Restauration interrompue ({reason}), fichiers remis en place" (`IO_ERROR`).
+  - **A write fails**: the files already restored are removed, the current character is put back and the folders created are removed: "Restore interrupted ({reason}), files put back" / "Restauration interrompue ({reason}), fichiers remis en place".
   - **A file of the current character cannot be put back**: its set-aside copy is kept, and the message gives its folder.
-  - **A set-aside copy differs from its original**: the restore is cancelled before anything is deleted (`IO_ERROR`).
-  - **Not found** (`NOT_FOUND`): an unknown day of backup, or a character absent from the place asked in the backup.
-  - **Invalid folder name**: refused (`BAD_REQUEST`).
+  - **A set-aside copy differs from its original**: the restore is cancelled before anything is deleted.
+  - **Not found**: an unknown day of backup, or a character absent from the place asked in the backup.
+  - **Invalid folder name**: refused.
 
 ### 4.16 Favourite lists
 
@@ -1248,7 +1245,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - "Put in the buffer" / "Mettre dans le tampon" puts the list in the buffer (EF-FAV-05). It is disabled when no item of the list is found.
   - **"Add items"** / "Ajouter des objets", under the items: a search field on the engine of the Items tab (syntax of EF-RECH-02).
     - It searches nothing while blank, and shows the first 20 results, one copy per row: image, name, owner · place, an archived owner followed by its archive folder as in "Bob (Mules) · Inventory".
-    - The whole row is the control (TASK-26 F10): a click, or Enter / Space on the focused row, adds the item directly to the list shown (TASK-26 F13). Its tooltip: "Add to a favourite list" / "Ajouter à une liste de favoris".
+    - The whole row is the control (TASK-26): a click, or Enter / Space on the focused row, adds the item directly to the list shown. Its tooltip: "Add to a favourite list" / "Ajouter à une liste de favoris".
     - A refusal is an error toast with the message of the server.
     - A result already in the shown list (one of its items has this copy) is marked "✓ Already in the list" / "✓ Déjà dans la liste" at the end of its row, also its tooltip. It is not greyed, and its click does nothing.
     - An item may be in any number of lists, so a result in other lists only is neither marked nor greyed.
@@ -1278,7 +1275,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
     - on the banner of a group of copies, it counts the copies in a list (`★×N`).
 
     The read-only sheet of a backup carries neither the buffer mark nor the ★ mark (EF-RST-02).
-  - **Box under the card** (TASK-26 F10, F12): under the **card** of an item in at least one list, a separate framed box titled "★ Favourite lists" / "★ Listes de favoris" names every list that holds it, one per line, in the order of the lists.
+  - **Box under the card** (TASK-26): under the **card** of an item in at least one list, a separate framed box titled "★ Favourite lists" / "★ Listes de favoris" names every list that holds it, one per line, in the order of the lists.
     - It comes after the owner, location and size lines, where the view shows them.
     - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move and Transfer › Favourites.
     - It is read-only and follows the card.
@@ -1325,28 +1322,28 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 - **RG-FAV-01** An entry of a list is a precise item, named by its game identifier (TASK-49): it stays the same entry wherever the item is moved.
   - **Kept with the identifier**: the name, base, quality, image and size of the item, and where it was last seen (owner, archive folder, place).
   - **Refreshed**: each scan of the saves takes them again from the first copy of the item, in the item language of the moment. So the list always knows where the item is.
-  - **Only a reference**: the same item may be in any number of lists, found with its copies in each of them. Removing it from one list leaves it in the others (TASK-26 B8).
+  - **Only a reference**: the same item may be in any number of lists, found with its copies in each of them. Removing it from one list leaves it in the others (TASK-26).
 
 - **RG-FAV-02** What cannot be a favourite. Adding an item already in the list changes nothing.
 
-  | Item | Message (en / fr) | API code |
-  |---|---|---|
-  | compact item (no game identifier: runes, gems, potions…) | "This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items)." / "Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts)." | `COMPACT_ITEM_NOT_FAVOURITE` |
-  | hidden item while the setting hides them (RG-OBJ-01) | "This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings)." / "Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages)." | `HIDDEN_ITEM_NOT_FAVOURITE` |
+  | Item | Message (en / fr) |
+  |---|---|
+  | compact item (no game identifier: runes, gems, potions…) | "This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items)." / "Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts)." |
+  | hidden item while the setting hides them (RG-OBJ-01) | "This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings)." / "Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages)." |
 
 - **RG-FAV-03** An item no longer in the saves (traded, destroyed, or hidden by the setting) stays in its list.
   - It is greyed "Not found", with its name, its image and the last place it was seen in (unknown for an entry no scan found since it was kept).
   - Only ✕ removes it.
   - The copies are those of the last scan: an item moved since is found again at the next scan.
 
-- **RG-FAV-04** List names follow the Windows rules of a file name: each list is a file `favourites/<name>.json` of the data folder.
+- **RG-FAV-04** List names follow the Windows rules of a file name: each list is kept as a file named after it in the data folder ([storage.md](../technical/storage.md#favourite-lists)).
   - **Rules**:
     - trimmed;
     - 1 to 80 characters;
     - no `<>:"/\|?*`;
     - no leading or trailing dot;
     - not a name reserved by Windows (`CON`, `NUL`, `COM1`…); `backup` is allowed.
-  - **Unique** regardless of case: "A list named “{name}” already exists." / "Une liste nommée « {name} » existe déjà." (`FAVOURITE_LIST_EXISTS`). A rename may change the case only.
+  - **Unique** regardless of case: "A list named “{name}” already exists." / "Une liste nommée « {name} » existe déjà.". A rename may change the case only.
   - **Refusals**:
     - "Empty list name" / "Nom de liste vide";
     - "Invalid list name: “{name}”" / "Nom de liste invalide : « {name} »";
@@ -1387,7 +1384,7 @@ API errors are rendered in the interface language.
 - **ENF-01 Integrity of the saves**: the application never modifies the content of a save. It reads, moves (archiving) and copies (backup).
   - **Only exception**: the item move (section 4.14). It rewrites only the item lists of the saves concerned:
     - the bytes of the moved item are moved unchanged, only its position changes (RG-DEP-14);
-    - the counts, sizes and checksum that depend on them are corrected;
+    - the counts, the size and the integrity check of the save that depend on them are corrected ([Graft of bytes](business-rules.md#graft-of-bytes));
     - all or nothing, after a safety copy and a read-back check of the result (RG-DEP-13).
 
 - **ENF-02 Security**: the server only listens on `127.0.0.1`. The application has no authentication and no remote access.
@@ -1397,7 +1394,7 @@ API errors are rendered in the interface language.
 - **ENF-04 Robustness**: an unreadable save, or a failing copy or git, stops neither the application nor the processing of the other files. The error is recorded in the history.
 
 - **ENF-05 Operation**:
-  - **Backend**: it starts with the user's session and runs as a single instance per data folder. It stops cleanly on Quit, Ctrl+C or the console closing. Formerly, "the Windows service restarts after a crash"; removed with the service.
+  - **Backend**: it starts with the user's session and runs as a single instance per data folder. It stops cleanly on Quit, Ctrl+C or the console closing.
   - **Reinstallation**: it keeps the settings made in the interface.
   - **Uninstaller**: it asks whether to keep the data.
   - **Installation folder**: the installer lets the user choose it, updates included.
@@ -1406,7 +1403,7 @@ API errors are rendered in the interface language.
     2. it asks for a confirmation before any action: OK goes on, Cancel cancels the installation;
     3. then that version is uninstalled first, its data kept;
     4. in another folder, its old folder is deleted.
-  - **Git**: the installer no longer includes git. An information page says that the commit / push of the saves needs Git for Windows installed.
+  - **Git**: the installer does not include git. An information page says that the commit / push of the saves needs Git for Windows installed.
 
 - **ENF-06 Accessibility**:
   - keyboard navigation in the lists;
@@ -1425,15 +1422,4 @@ API errors are rendered in the interface language.
 
 ## 8. API mapping
 
-Each function of the interface goes through a REST route (details: [api.md](../technical/api.md), types: [data-model.md](../technical/data-model.md)):
-
-| Function | Routes |
-|---|---|
-| Status, settings, scan | `GET /api/status`, `GET/PUT /api/settings`, `POST /api/rescan`, `GET /api/scans` |
-| Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` |
-| Stashes | `GET /api/stashes`, `GET /api/stash` |
-| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` |
-| Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) |
-| Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` |
-| Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` |
-| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore` |
+Each function of the interface goes through REST routes: [Routes by function of the interface](../technical/api.md#routes-by-function-of-the-interface) in api.md.
