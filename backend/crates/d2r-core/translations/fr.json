@@ -121,6 +121,7 @@
   "error.parameter.integerFromExpected": "nombre entier à partir de {min} attendu",
   "error.parameter.integerRangeExpected": "nombre entier de {min} à {max} attendu",
   "error.parameter.invalid": "Valeur invalide pour {name} : « {value} » ({expected})",
+  "error.parameter.logLevelExpected": "error, warn, info ou debug attendu",
   "error.parameter.unreadable": "Paramètres illisibles : {detail}",
   "error.read.endOfFile": "Fin de fichier inattendue (bit {bit})",
   "error.read.invalidBitCount": "Nombre de bits invalide : {count}",
@@ -158,6 +159,7 @@
   "error.settings.relativeBackupDir": "Le dossier des copies doit être un chemin absolu",
   "error.settings.scanIntervalOutOfRange": "L'intervalle de scan doit être compris entre 0 et {max} minutes",
   "error.settings.unknownLanguage": "Langue inconnue : {value} (codes acceptés : {codes})",
+  "error.settings.unknownLogLevel": "Niveau de journal inconnu : {value} (valeurs acceptées : {values})",
   "export.column.archived": "Archivé",
   "export.column.baseType": "Type de base",
   "export.column.category": "Catégorie",
@@ -253,6 +255,7 @@
   "tray.lastBackupFailed": "Dernière copie : {date} (échec)",
   "tray.noBackup": "Aucune copie",
   "tray.open": "Ouvrir D2R Save Manager",
+  "tray.openLogs": "Ouvrir le dossier des journaux",
   "tray.quit": "Quitter",
   "tray.rescan": "Rescanner"
 }

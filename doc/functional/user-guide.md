@@ -182,7 +182,7 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 
 ![The Settings window](images/user-guide/settings.png)
 
-*The ⚙ Settings window: saves folder, interface and item languages, mule pattern, miscellaneous items.*
+*The ⚙ Settings window, Settings tab: saves folder, interface and item languages, mule pattern, miscellaneous items, log level. The Log tab shows the [log](#logs).*
 
 ## Usage
 
@@ -313,7 +313,7 @@ The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.j
 |---|---|
 | `settings.json` | the settings |
 | `history/scans.json`, `history/backups.json` | scan history and backup history |
-| `logs/d2r-save-manager.log` | log, rolled by size (10 MiB, 5 files kept) |
+| `logs/d2r-save-manager.log` | log, rolled by size (10 MiB, 5 older files kept), see [Logs](#logs) |
 | `d2r-save-manager.lock` | lock of the running instance |
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
 | `move-buffer.json` | the move buffer (references to the items, never their content) |
@@ -340,12 +340,27 @@ The saves folder is chosen in this order:
 | `D2R_BACKUP_DAILY_TIME` | time of the daily backup (`HH:mm`, empty = none) | `22:00` |
 | `D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`, `D2R_GIT` | commit / push after the backup, message template, git executable | `false`, see [configuration.md](../technical/configuration.md), `git` |
 | `D2R_SETTINGS_FILE` | settings file, whose folder is the data folder | `%USERPROFILE%\.d2r-save-manager\settings.json` |
-| `D2R_LOG_MAX_SIZE_MB` | size of the log file before it rolls | `10` |
+| `D2R_LOG_MAX_SIZE_MB` | size of the log file before it rolls, in MiB | `10` |
+| `D2R_LOG_MAX_FILES` | number of older log files kept | `5` |
 | `D2R_TRAY` | notification-area icon | `true` |
 | `D2R_PORT` / `D2R_ADDRESS` | port and listening address | `8080` / `127.0.0.1` |
 | `D2R_WEB_DIR` | folder of the compiled front end served by the backend | none (API only) |
 
 Full list and details: [configuration.md](../technical/configuration.md). Storage: [storage.md](../technical/storage.md).
+
+### Logs
+
+The application writes what it does to a log file: the scans, the backups, each git command and its result, each item moved or refused, and its own errors. It helps to understand what happened after a problem.
+
+![The Log tab of the Settings window](images/user-guide/log.png)
+
+*The Log tab of the Settings window: the last events, filtered by level and by category.*
+
+- **Reading it.** Open ⚙ Settings, then the **Log** tab. It shows the last 200 events, the most recent on top: time, level, category (scan, backup, git, move…) and message. Errors are red and warnings yellow. "Details" unfolds the rest of a long message, such as the error text of git.
+- **Filtering.** Choose a minimum level or a category above the table; "Refresh" reads the log again.
+- **Opening the files.** "Open the logs folder" opens the folder in the Explorer. The same entry is in the menu of the notification-area icon.
+- **Choosing what is written.** "Log level" in the **Settings** tab: Error, Warning, Information (the default) or Debug. Debug also writes each request of the interface: keep it for a diagnosis. The change applies as soon as you save.
+- **Privacy.** The log stays on your machine. Your Windows user folder is written `%USERPROFILE%`, and the user name, password or token of a git address is never written. The names of your characters are written: check a log before sharing it.
 
 ## Troubleshooting
 

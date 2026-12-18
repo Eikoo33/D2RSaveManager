@@ -148,6 +148,8 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/favourites/{name}/items` | `{ itemId }` → `FavouritesView`: adds an item of the last scan at the end of the list |
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
+| GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
+| POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
 
 ### Routes by function of the interface
@@ -164,6 +166,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-03`, `EF-GIT-01` to `EF-GIT-03` |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore` | `EF-RST-01`, `EF-RST-02` |
+| Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
 
 ### Settings
 
@@ -178,13 +181,44 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | `liveScanSeconds` | 0–3600 | the interval of the live scan, rescheduled live |
 | `muleRegex` | a pattern | the names of the mules |
 | `showMiscItems` | boolean, `false` by default | whether the miscellaneous items are listed |
+| `logLevel` | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once (`EF-JRN-02`) |
 
 Rules of `PUT /settings`:
 
 - an absent or `null` field is unchanged;
 - a blank `savesDir` is unchanged;
 - `language` and `itemLanguage` accept exactly a code, and a blank value is unchanged;
-- any other language is refused before any change: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent.
+- any other language is refused before any change: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
+- `logLevel` accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
+
+### Logs
+
+`GET /logs` answers the last events of the logs, `RecentLogs { entries, categories }` (`EF-JRN-03`):
+
+| Parameter | Values | Default |
+|---|---|---|
+| `lines` | integer from 1 to 1000: the number of events answered | 200 |
+| `level` | `error`, `warn`, `info` or `debug`, in lower case: the lowest level answered | every level |
+| `category` | a category of the logs (`scan`, `git`…), compared exactly | every category |
+
+- **Events.** An event is a dated line of the log and its continuation lines (`details`, without their indentation). The events that pass the filters are answered from the oldest to the newest.
+- **Files read.** The current file first, then the rolled ones from the newest while events are missing. The reading stops at the first file that does not exist; a file that cannot be read gives no line.
+- **Line out of format.** A line that is neither dated nor indented (a file of an earlier version, a cut line) is kept whole as a continuation line of the event before it, and ignored before the first event of a file.
+- **Categories.** `categories` is the sorted list of every category the application writes, `app` included, whatever the events answered. An unknown `category` answers no event.
+- **No log file.** The answer has no event; it is not an error.
+- **Refusals**, 400 `BAD_REQUEST`, `lines` checked before `level`:
+
+  | Request | Message (en) |
+  |---|---|
+  | `lines=0`, `lines=1001` | `Invalid value of lines: '0' (integer from 1 to 1000 expected)` |
+  | `lines=ten` | `Invalid value of lines: 'ten' (integer expected)` |
+  | `level=verbose`, `level=WARN` | `Invalid value of level: 'verbose' (error, warn, info or debug expected)` |
+
+- An empty parameter (`level=`) counts as absent.
+
+`POST /logs/open-folder` (`EF-JRN-04`) opens the folder `logs` of the data folder in the Explorer of Windows and answers **204** without a body. The folder is created first when it does not exist. When it cannot be created, a warning is logged, nothing opens and the answer is still 204.
+
+The code: `d2r-http` `router/logs.rs`, `d2r-app` `logs::recent_logs` (the reading and the filters) and `logs::log_line` (a line read back), ports `LogFiles` and `FolderOpener`.
 
 ### Histories
 

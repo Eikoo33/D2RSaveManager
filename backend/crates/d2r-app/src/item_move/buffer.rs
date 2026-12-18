@@ -24,6 +24,7 @@ use thiserror::Error;
 use crate::item_move::buffer_store::MoveBufferStore;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::item_key::ItemKey;
+use crate::item_move::move_log;
 use crate::item_move::move_service::RefusedSource;
 use crate::item_move::save_items::{
     NumberedItem, OwnerFileError, character_items, is_stash, owner_file, stash_items,
@@ -243,13 +244,13 @@ impl BufferService<'_> {
         language: Language,
     ) -> Result<Vec<BulkOutcome>, BufferError> {
         let mut buffer = self.load();
-        let mut added = false;
-        let outcomes = items
+        let mut added = Vec::new();
+        let outcomes: Vec<BulkOutcome> = items
             .iter()
             .map(|item| match self.reference(item, language) {
-                Ok(reference) => match buffer.add(reference.clone()) {
+                Ok((reference, item_at)) => match buffer.add(reference.clone()) {
                     Ok(()) => {
-                        added = true;
+                        added.push(item_at);
                         BulkOutcome::Added(reference)
                     }
                     Err(AlreadyInBuffer) => BulkOutcome::AlreadyInBuffer,
@@ -257,21 +258,32 @@ impl BufferService<'_> {
                 Err(error) => BulkOutcome::Refused(error),
             })
             .collect();
-        if added {
+        if !added.is_empty() {
             self.save(buffer.references())?;
+        }
+        let mut added = added.iter();
+        for (item, outcome) in items.iter().zip(&outcomes) {
+            match outcome {
+                BulkOutcome::Added(_) => move_log::buffered(added.next().expect("an item added")),
+                BulkOutcome::AlreadyInBuffer => {
+                    move_log::buffer_refused(&item.id, &BufferError::AlreadyInBuffer);
+                }
+                BulkOutcome::Refused(error) => move_log::buffer_refused(&item.id, error),
+            }
         }
         Ok(outcomes)
     }
 
-    /// The reference to the item named `item`, read from its file, named in `language`;
-    /// refused if the item of its number no longer has the game identifier the scan saw on
-    /// it (checked first, as the other refusals would be about another item), if the move
-    /// would not take it from where it lies, if it is compact, or if the settings hide it.
+    /// The reference to the item named `item`, read from its file, named in `language`, and
+    /// the item and where it lies as the logs name them ([`move_log::item_at`]); refused if
+    /// the item of its number no longer has the game identifier the scan saw on it (checked
+    /// first, as the other refusals would be about another item), if the move would not take
+    /// it from where it lies, if it is compact, or if the settings hide it.
     fn reference(
         &self,
         scanned: &ScannedItem,
         language: Language,
-    ) -> Result<ItemReference, BufferError> {
+    ) -> Result<(ItemReference, String), BufferError> {
         let item = &scanned.id;
         let path =
             owner_file(self.saves, self.saves_dir, &item.owner).map_err(|error| match error {
@@ -305,7 +317,11 @@ impl BufferService<'_> {
         let name = ItemDescriber::game()
             .describe_item(found.item, 1, language)
             .name;
-        Ok(ItemReference::new(file, list, found.item, &bytes, name))
+        let item_at = move_log::item_at(found.item, &item.owner, found.origin);
+        Ok((
+            ItemReference::new(file, list, found.item, &bytes, name),
+            item_at,
+        ))
     }
 
     /// The references of the buffer, each one looked for in its file, then in the file of the
@@ -1173,10 +1189,16 @@ mod tests {
         assert_eq!(added, Ok(venom_grip("")));
         assert_eq!(
             logs,
-            [(
-                Level::WARN,
-                "The move buffer cannot be read, it starts empty: broken".to_owned()
-            )]
+            [
+                (
+                    Level::WARN,
+                    "The move buffer cannot be read, it starts empty: broken".to_owned()
+                ),
+                (
+                    Level::INFO,
+                    "Item added to the buffer: Venom Grip, Lydia/stash".to_owned()
+                )
+            ]
         );
     }
 
@@ -1258,6 +1280,62 @@ mod tests {
     }
 
     #[test]
+    fn each_item_added_or_refused_is_logged_in_order_named_in_english() {
+        let saves = store(
+            &["Archive"],
+            &[("Archive/Lydia.d2s", LYDIA), (STASH_NAME, STASH)],
+        );
+        let buffer = FakeMoveBufferStore::default();
+        let items = [
+            unchecked("Archive/Lydia#0"),
+            unchecked("Archive/Lydia#0"),
+            unchecked(&format!("/{STASH_NAME}#62")),
+            unchecked("Archive/Lydia#21"),
+        ];
+        let (outcomes, logs) =
+            captured(|| service(&saves, &buffer).add_items(&items, Language::Fr));
+        assert_eq!(outcomes.map(|outcomes| outcomes.len()), Ok(4));
+        let info = |line: &str| (Level::INFO, line.to_owned());
+        assert_eq!(
+            logs,
+            [
+                info("Item added to the buffer: Venom Grip, Archive/Lydia/stash"),
+                info(
+                    "Buffer addition refused (ALREADY_IN_BUFFER): Archive/Lydia#0: the item is \
+                     already in the buffer"
+                ),
+                info(&format!(
+                    "Item added to the buffer: Bul-Kathos' Sacred Charge, {STASH_NAME}/tab 3"
+                )),
+                info(
+                    "Buffer addition refused (SOURCE_NOT_ALLOWED): Archive/Lydia#21: the item \
+                     cannot be moved from where it lies: Mode(Belt)"
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn an_item_whose_save_cannot_be_read_is_logged_as_a_failure() {
+        let files = FakeStore::new(&[], &[]).with_file("Locked.d2s", Err("locked"), 0);
+        let buffer = FakeMoveBufferStore::default();
+        let (outcome, logs) =
+            captured(|| service(&files, &buffer).add_item(&unchecked("/Locked#0"), Language::En));
+        assert!(outcome.is_err());
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                format!(
+                    "Buffer addition failed (IO_ERROR): Locked#0: the saves could not be read: \
+                     cannot read the file {}: locked",
+                    saves("Locked.d2s").display()
+                )
+            )]
+        );
+    }
+
+    #[test]
     fn a_changed_item_of_several_is_refused_as_changed_without_stopping_the_others() {
         // Lydia's item 1 left her save since the scan: her item 2 is now the 1st
         let saves = store(&[], &[("Lydia.d2s", &lydia_without(1))]);
@@ -1315,8 +1393,12 @@ mod tests {
             "{outcomes:?}"
         );
         assert_eq!(buffer.references().map(|added| added.len()), Some(2));
+        let warnings: Vec<_> = logs
+            .into_iter()
+            .filter(|(level, _)| *level == Level::WARN)
+            .collect();
         assert_eq!(
-            logs,
+            warnings,
             [(
                 Level::WARN,
                 "The move buffer cannot be read, it starts empty: broken".to_owned()

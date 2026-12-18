@@ -19,7 +19,7 @@ pub(crate) struct FakeApp {
     pub no_backup_folder: bool,
     /// The interface is in French, English otherwise.
     pub french: AtomicBool,
-    /// What the menu asked: `status` for each read of the game, `backup`, `rescan`.
+    /// What the menu asked: `status` for each read of the game, `backup`, `rescan`, `logs`.
     pub asked: Mutex<Vec<&'static str>>,
 }
 
@@ -52,6 +52,10 @@ impl TrayFacade for FakeApp {
 
     fn rescan_now(&self) {
         self.asked.lock().unwrap().push("rescan");
+    }
+
+    fn open_logs_folder(&self) {
+        self.asked.lock().unwrap().push("logs");
     }
 }
 

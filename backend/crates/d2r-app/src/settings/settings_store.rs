@@ -23,6 +23,8 @@ pub struct StoredSettings {
     pub mule_regex: Option<String>,
     /// `showMiscItems`.
     pub show_misc_items: Option<bool>,
+    /// `logLevel`.
+    pub log_level: Option<String>,
     /// `backupEnabled`.
     pub backup_enabled: Option<bool>,
     /// `backupDir`.

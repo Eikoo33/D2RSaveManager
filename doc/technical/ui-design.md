@@ -886,7 +886,7 @@ All four dialogs share:
 
 | Dialog | `z-index` | Width | Gap |
 |---|---|---|---|
-| Settings (`SettingsDialog`) | 90 | `min(620px, 100vw − 32px)` | 16 |
+| Settings (`SettingsDialog`) | 90 | `min(1000px, 100vw − 32px)`, the same on its two tabs | 16 |
 | About (`AboutDialog`) | 90 | `min(460px, 100vw − 32px)` | 12 |
 | Confirmation, alert, prompt (`DialogHost`) | 100 | `min(440px, 100vw − 32px)` | 12 |
 | *(item move)* "Move to…" (`ItemMoveDialog`) | 90 | `min(560px, 100vw − 32px)` | 14 |
@@ -896,12 +896,38 @@ All four dialogs share:
 Top → bottom:
 
 1. the title;
-2. the saves folder: label, field, and a hint with the Windows and WSL paths in `code`;
-3. the interface language;
-4. the item language and its hint;
-5. the note that the scan settings are in the Scans tab and the backup settings in the Backups tab;
-6. the mule pattern: the field is red-bordered when invalid, then the error or the hint;
-7. Cancel / Save.
+2. the two tabs, Settings and Log, in the style of the sub-tabs of the Backups tab (`.tabs`);
+3. the content of the tab.
+
+The window keeps the same width on both tabs, so that it does not move when the tab changes. The width is the one the table of the Log tab needs.
+
+**Settings tab**, top → bottom:
+
+1. the saves folder: label, field, and a hint with the Windows and WSL paths in `code`;
+2. the interface language;
+3. the item language and its hint;
+4. the note that the scan settings are in the Scans tab and the backup settings in the Backups tab;
+5. the mule pattern: the field is red-bordered when invalid, then the error or the hint;
+6. the miscellaneous items checkbox and its hint;
+7. the log level and its hint;
+8. Cancel / Save.
+
+- A text field (saves folder, mule pattern) takes the whole width: a Windows path is long.
+- A drop-down list (languages, log level) takes the width of its content, 220 px at least, aligned left: its choices are short, and a list stretched over the whole window would be an empty bar.
+
+**Log tab**, top → bottom:
+
+1. one line: the filter by lowest level, the filter by category, then the framed `small` buttons "Refresh" and "Open the logs folder";
+2. the table of the events, in a zone of 60 % of the height of the window at most, which scrolls under a sticky header;
+3. Close, framed, aligned right.
+
+| Element of the table | Look | Why |
+|---|---|---|
+| level Error | error text (`.error-text`) | a failure |
+| level Warning | warning yellow `#ffcc66` | a warning (warnings stay yellow) |
+| levels Information and Debug | the colour of the text | nothing to notice |
+| continuation lines | folded; a `small` framed button "Details (n)" unfolds them under the event, in a grey `pre` over the four columns | the error text of git is long and rarely needed |
+| order | the most recent event on top | like the histories of the Scans and Backups tabs |
 
 #### About
 

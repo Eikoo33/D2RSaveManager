@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/logs",
+    "params": {
+      "lines": "ten"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Invalid value of lines: 'ten' (integer expected)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

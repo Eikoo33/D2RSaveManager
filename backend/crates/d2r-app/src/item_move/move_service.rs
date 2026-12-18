@@ -33,8 +33,9 @@ use crate::archive::Invalidate;
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::item_key::ItemKey;
+use crate::item_move::move_log;
 use crate::item_move::save_items::{
-    OwnerFileError, character_items, is_stash, owner_file, stash_items,
+    Origin, OwnerFileError, character_items, is_stash, owner_file, stash_items,
 };
 use crate::item_move::save_rewrite::{FileRewrite, RewriteError, rewrite_saves};
 use crate::save_store::{SaveRewriter, SaveStore, SaveStoreError};
@@ -278,7 +279,11 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     ) -> Result<(MovePreview, Save), ItemMoveError> {
         let source_file = self.save_file(saves_dir, &series_move.item.owner)?;
         let (source_bytes, source) = self.read(&source_file)?;
-        let (_, moved, version) = source.item(&series_move.item)?;
+        let Found {
+            item: moved,
+            version,
+            ..
+        } = source.item(&series_move.item)?;
         let same_save = source_file == destination_file;
         check_cube(&moved, same_save, series_move.target)?;
         check_compact(&moved, same_save)?;
@@ -313,7 +318,12 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         }
         let source_file = self.save_file(saves_dir, &item.owner)?;
         let (source_bytes, source) = self.read(&source_file)?;
-        let (source_list, moved, version) = source.item(item)?;
+        let Found {
+            list: source_list,
+            item: moved,
+            version,
+            origin,
+        } = source.item(item)?;
         let destination_file = self.save_file(saves_dir, &destination.owner)?;
         let same_save = destination_file == source_file;
         check_cube(&moved, same_save, destination.target)?;
@@ -338,7 +348,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
                 bytes: source_bytes,
             },
             from: source_list,
-            moved: moved.byte_range,
+            moved: moved.byte_range.clone(),
             destination: destination_bytes.map(|bytes| SaveContent {
                 file: destination_file,
                 bytes,
@@ -347,6 +357,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         };
         Ok(Plan {
             graft,
+            moved: (moved, origin),
             preview: MovePreview {
                 placement,
                 warnings,
@@ -393,8 +404,21 @@ impl<S: SaveStore, G: GameProbe, R: SaveRewriter, L: Invalidate> MoveService<S, 
     /// Moves `item`, seen with the hash `item_hash`, to `destination` in the saves folder
     /// `saves_dir`: the checks of the preview, the graft, the check of the result read again,
     /// then the rewrite of the one or two files, all or nothing, after which the library is
-    /// invalidated.
+    /// invalidated. Each item moved, and each move refused, is logged.
     pub fn execute(
+        &self,
+        saves_dir: &Path,
+        misc_items: MiscItems,
+        item: &ItemId,
+        item_hash: u64,
+        destination: &Destination,
+    ) -> Result<MovePreview, ItemMoveError> {
+        self.move_item(saves_dir, misc_items, item, item_hash, destination)
+            .inspect_err(|error| move_log::refused(item, destination, error))
+    }
+
+    /// The move of [`MoveService::execute`], the item moved logged.
+    fn move_item(
         &self,
         saves_dir: &Path,
         misc_items: MiscItems,
@@ -410,6 +434,13 @@ impl<S: SaveStore, G: GameProbe, R: SaveRewriter, L: Invalidate> MoveService<S, 
         let rewritten = rewrite_saves(&self.rewriter, &rewrites);
         self.library.invalidate();
         rewritten?;
+        let (moved, origin) = &plan.moved;
+        move_log::moved(
+            moved,
+            (&item.owner, *origin),
+            destination,
+            plan.preview.placement,
+        );
         Ok(plan.preview)
     }
 }
@@ -424,6 +455,8 @@ struct SaveContent {
 struct Plan {
     /// What its execution changes in the files.
     graft: MoveGraft,
+    /// The item moved, and the list it leaves.
+    moved: (Item, Origin),
     /// Where the item goes, the warnings and the hash of the item.
     preview: MovePreview,
 }
@@ -701,7 +734,7 @@ enum Save {
 impl Save {
     /// The item `item` of the save, numbered as the scan numbers them, its list and the
     /// version of its file or tab; refused if it lies where it cannot be moved from.
-    fn item(&self, item: &ItemId) -> Result<(ItemList, Item, u32), ItemMoveError> {
+    fn item(&self, item: &ItemId) -> Result<Found, ItemMoveError> {
         let numbered = match self {
             Save::Character(character) => character_items(character),
             Save::Stash(tabs) => stash_items(tabs),
@@ -719,7 +752,12 @@ impl Save {
             Save::Character(character) => character.version,
             Save::Stash(tabs) => tabs[list.index()].version,
         };
-        Ok((list, found.item.clone(), version))
+        Ok(Found {
+            list,
+            item: found.item.clone(),
+            version,
+            origin: found.origin,
+        })
     }
 
     /// Removes the item whose bytes are `range` from the save.
@@ -764,6 +802,18 @@ impl Save {
         };
         list.push(item);
     }
+}
+
+/// An item found in a save, where it can be moved from.
+struct Found {
+    /// Its list.
+    list: ItemList,
+    /// The item.
+    item: Item,
+    /// Version of its file or tab.
+    version: u32,
+    /// The list the scan numbers it in.
+    origin: Origin,
 }
 
 /// Refuses to move `moved`, if it is a Horadric Cube, out of its save (`same_save` false) or

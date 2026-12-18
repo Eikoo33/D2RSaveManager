@@ -1,0 +1,13 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/logs/open-folder",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 204,
+    "contentType": null,
+    "body": null
+  }
+}

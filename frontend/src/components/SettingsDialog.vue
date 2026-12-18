@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { api } from '../api'
+import { api, LOG_LEVELS, type LogLevel } from '../api'
+import LogPanel from './LogPanel.vue'
 import { changed, refreshStatus, toast, toastError } from '../store'
 import { itemLang, LANGUAGES, lang, t, type Lang } from '../i18n'
 
@@ -10,6 +11,7 @@ const language = ref<Lang>(lang.value)
 const itemLanguage = ref<Lang>(itemLang.value)
 const muleRegex = ref('^(Mule|Toto)')
 const showMiscItems = ref(false)
+const logLevel = ref<LogLevel>('info')
 /** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
 const muleError = computed(() => {
   try {
@@ -21,6 +23,10 @@ const muleError = computed(() => {
   }
 })
 const saving = ref(false)
+/** onglet affiché : Paramètres à l'ouverture */
+type Tab = 'settings' | 'log'
+const TABS: Tab[] = ['settings', 'log']
+const tab = ref<Tab>('settings')
 
 onMounted(async () => {
   try {
@@ -30,6 +36,7 @@ onMounted(async () => {
     itemLanguage.value = s.itemLanguage
     muleRegex.value = s.muleRegex
     showMiscItems.value = s.showMiscItems
+    logLevel.value = s.logLevel
   } catch (e) {
     toastError(e)
   }
@@ -48,6 +55,7 @@ async function save() {
       itemLanguage: itemLanguage.value,
       muleRegex: muleRegex.value.trim(),
       showMiscItems: showMiscItems.value,
+      logLevel: logLevel.value,
     })
     await refreshStatus()
     toast(t('settings.saved'))
@@ -63,48 +71,85 @@ async function save() {
 
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-    <form class="dialog" @submit.prevent="save">
+    <div class="dialog">
       <h3>{{ t('settings.title') }}</h3>
-      <label>
-        <span>{{ t('settings.savesDir') }}</span>
-        <input v-model="savesDir" type="text" spellcheck="false" />
-        <small class="faint">
-          Windows: <code>C:\Users\&lt;{{ t('settings.you') }}&gt;\Saved Games\Diablo II Resurrected</code> — WSL:
-          <code>/mnt/c/Users/&lt;{{ t('settings.you') }}&gt;/Saved Games/Diablo II Resurrected</code>
-        </small>
-      </label>
-      <label>
-        <span>{{ t('settings.language') }}</span>
-        <select v-model="language">
-          <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
-        </select>
-      </label>
-      <label>
-        <span>{{ t('settings.itemLanguage') }}</span>
-        <select v-model="itemLanguage">
-          <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
-        </select>
-        <small class="faint">{{ t('settings.itemLanguageHint') }}</small>
-      </label>
-      <small class="faint">{{ t('settings.scanMoved') }}</small>
-      <label>
-        <span>{{ t('settings.muleRegex') }}</span>
-        <input v-model="muleRegex" type="text" spellcheck="false" placeholder="^(Mule|Toto)" :class="{ invalid: muleError }" />
-        <small v-if="muleError" class="error-text">{{ t('settings.muleInvalid', { error: muleError }) }}</small>
-        <small v-else class="faint">{{ t('settings.muleHint') }}</small>
-      </label>
-      <div class="field">
-        <label class="check">
-          <input v-model="showMiscItems" type="checkbox" />
-          <span>{{ t('settings.showMiscItems') }}</span>
-        </label>
-        <small class="faint">{{ t('settings.showMiscItemsHint') }}</small>
+      <!-- barre des onglets : le style des sous-onglets de l'onglet Sauvegardes -->
+      <div class="tabs" role="tablist">
+        <button
+          v-for="k in TABS"
+          :key="k"
+          type="button"
+          role="tab"
+          :class="{ on: tab === k }"
+          :aria-selected="tab === k"
+          @click="tab = k"
+        >
+          {{ t(`settings.tab.${k}`) }}
+        </button>
       </div>
-      <div class="actions">
-        <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
-        <button type="submit" class="primary" :disabled="saving">{{ t('settings.save') }}</button>
+      <div class="tab-panel" role="tabpanel">
+        <form v-if="tab === 'settings'" class="pane" @submit.prevent="save">
+          <label>
+            <span>{{ t('settings.savesDir') }}</span>
+            <input v-model="savesDir" type="text" spellcheck="false" />
+            <small class="faint">
+              Windows: <code>C:\Users\&lt;{{ t('settings.you') }}&gt;\Saved Games\Diablo II Resurrected</code> — WSL:
+              <code>/mnt/c/Users/&lt;{{ t('settings.you') }}&gt;/Saved Games/Diablo II Resurrected</code>
+            </small>
+          </label>
+          <label>
+            <span>{{ t('settings.language') }}</span>
+            <select v-model="language">
+              <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
+            </select>
+          </label>
+          <label>
+            <span>{{ t('settings.itemLanguage') }}</span>
+            <select v-model="itemLanguage">
+              <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
+            </select>
+            <small class="faint">{{ t('settings.itemLanguageHint') }}</small>
+          </label>
+          <small class="faint">{{ t('settings.scanMoved') }}</small>
+          <label>
+            <span>{{ t('settings.muleRegex') }}</span>
+            <input
+              v-model="muleRegex"
+              type="text"
+              spellcheck="false"
+              placeholder="^(Mule|Toto)"
+              :class="{ invalid: muleError }"
+            />
+            <small v-if="muleError" class="error-text">{{ t('settings.muleInvalid', { error: muleError }) }}</small>
+            <small v-else class="faint">{{ t('settings.muleHint') }}</small>
+          </label>
+          <div class="field">
+            <label class="check">
+              <input v-model="showMiscItems" type="checkbox" />
+              <span>{{ t('settings.showMiscItems') }}</span>
+            </label>
+            <small class="faint">{{ t('settings.showMiscItemsHint') }}</small>
+          </div>
+          <label>
+            <span>{{ t('settings.logLevel') }}</span>
+            <select v-model="logLevel">
+              <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ t(`log.level.${l}`) }}</option>
+            </select>
+            <small class="faint">{{ t('settings.logLevelHint') }}</small>
+          </label>
+          <div class="actions">
+            <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
+            <button type="submit" class="primary" :disabled="saving">{{ t('settings.save') }}</button>
+          </div>
+        </form>
+        <div v-else class="pane">
+          <LogPanel />
+          <div class="actions">
+            <button type="button" @click="emit('close')">{{ t('close') }}</button>
+          </div>
+        </div>
       </div>
-    </form>
+    </div>
   </div>
 </template>
 
@@ -117,8 +162,9 @@ async function save() {
   place-items: center;
   z-index: 90;
 }
+/* même largeur sur les deux onglets : le tableau du Journal la demande, la fenêtre ne change pas d'un onglet à l'autre */
 .dialog {
-  width: min(620px, calc(100vw - 32px));
+  width: min(1000px, calc(100vw - 32px));
   background: var(--panel-2);
   border: 1px solid var(--border-strong);
   border-radius: 10px;
@@ -128,6 +174,28 @@ async function save() {
   gap: 16px;
   box-shadow: var(--shadow);
 }
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: -4px;
+}
+.tabs button {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 14px;
+  color: var(--muted);
+}
+.tabs button.on {
+  color: var(--gold);
+  border-color: var(--border-strong);
+  background: var(--panel-3);
+}
 label {
   display: flex;
   flex-direction: column;
@@ -135,6 +203,11 @@ label {
 }
 label > span {
   color: var(--muted);
+}
+/* une liste de choix courts ne s'étire pas sur toute la largeur ; les champs texte (chemins, expression) la gardent */
+label > select {
+  align-self: flex-start;
+  min-width: 220px;
 }
 .field {
   display: flex;

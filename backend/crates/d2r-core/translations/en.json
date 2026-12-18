@@ -121,6 +121,7 @@
   "error.parameter.integerFromExpected": "integer from {min} expected",
   "error.parameter.integerRangeExpected": "integer from {min} to {max} expected",
   "error.parameter.invalid": "Invalid value of {name}: '{value}' ({expected})",
+  "error.parameter.logLevelExpected": "error, warn, info or debug expected",
   "error.parameter.unreadable": "Unreadable parameters: {detail}",
   "error.read.endOfFile": "Unexpected end of file (bit {bit})",
   "error.read.invalidBitCount": "Invalid bit count: {count}",
@@ -158,6 +159,7 @@
   "error.settings.relativeBackupDir": "The backup folder must be an absolute path",
   "error.settings.scanIntervalOutOfRange": "Scan interval must be between 0 and {max} minutes",
   "error.settings.unknownLanguage": "Unknown language: {value} (accepted codes: {codes})",
+  "error.settings.unknownLogLevel": "Unknown log level: {value} (accepted values: {values})",
   "export.column.archived": "Archived",
   "export.column.baseType": "Base type",
   "export.column.category": "Category",
@@ -253,6 +255,7 @@
   "tray.lastBackupFailed": "Last backup: {date} (failed)",
   "tray.noBackup": "No backup yet",
   "tray.open": "Open D2R Save Manager",
+  "tray.openLogs": "Open the logs folder",
   "tray.quit": "Quit",
   "tray.rescan": "Rescan"
 }

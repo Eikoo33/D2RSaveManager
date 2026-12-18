@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/logs",
+    "params": {
+      "level": "trace"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Invalid value of level: 'trace' (error, warn, info or debug expected)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

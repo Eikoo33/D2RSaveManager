@@ -13,6 +13,7 @@ use axum::extract::rejection::BytesRejection;
 use axum::extract::{FromRequestParts, State};
 use axum::http::header::{ACCEPT, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri};
+use axum::middleware::from_fn_with_state;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, MethodRouter, on};
 use d2r_app::error_messages::ToErrorReport;
@@ -42,6 +43,7 @@ use crate::views::{
 };
 use backup_writes::{run_backup, update_backup};
 use body::{BodyError, RequestBody};
+use request_log::log_request;
 use settings_update::{rescan, update_settings};
 
 /// A route of the router: its method and path, as written in the contract, and its handler.
@@ -88,6 +90,10 @@ type Write<P, R> = fn(&ApiState, P, &RequestBody) -> Result<R, Failure>;
 /// A read route whose handler writes its whole answer (a file to download), its refusal
 /// answered like the others.
 type Download<P> = fn(&ApiState, P) -> Result<Response, Failure>;
+
+/// A route that only runs a command, from the parameters `P` of the request, and answers
+/// without a body.
+type Command<P> = fn(&ApiState, P);
 
 /// The routes of the router.
 pub(crate) fn routes() -> Vec<Route> {
@@ -213,6 +219,12 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/favourites/{name}/buffer",
             without_body(favourites::put_in_buffer),
         ),
+        read("/api/logs", logs::recent_logs),
+        route(
+            Method::POST,
+            "/api/logs/open-folder",
+            without_answer(logs::open_folder),
+        ),
     ]
 }
 
@@ -226,6 +238,7 @@ pub fn router(state: ApiState) -> Router {
     router
         .fallback(unknown_route)
         .method_not_allowed_fallback(method_not_allowed)
+        .layer(from_fn_with_state(state.clone(), log_request))
         .with_state(state)
 }
 
@@ -290,6 +303,20 @@ fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
                     Err(rejection) => Err(Failure::Body(rejection.into())),
                 };
                 answer(&state, status, answered)
+            },
+        )
+    })
+}
+
+/// A command that runs from the parameters of the request alone, its body ignored, answered
+/// `204 No Content` (whatever the status of the route).
+fn without_answer<P: Extracted>(handler: Command<P>) -> Handler {
+    Box::new(move |method, _| {
+        on(
+            method,
+            move |State(state): State<ApiState>, params: P| async move {
+                handler(&state, params);
+                StatusCode::NO_CONTENT.into_response()
             },
         )
     })
@@ -361,6 +388,7 @@ fn settings_view(settings: Settings) -> SettingsView {
         mule_regex: settings.mule_regex,
         live_scan_seconds: settings.live_scan_seconds,
         show_misc_items: settings.show_misc_items,
+        log_level: settings.log_level.key(),
     }
 }
 
@@ -718,6 +746,8 @@ mod buffer;
 mod export;
 mod favourites;
 mod item_move;
+mod logs;
+mod request_log;
 mod restore;
 mod settings_update;
 

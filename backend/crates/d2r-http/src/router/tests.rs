@@ -284,7 +284,7 @@ async fn the_settings_are_served_as_they_are() {
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true}"#
+        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info"}"#
     );
 }
 
@@ -1287,7 +1287,7 @@ async fn the_routes_are_all_the_operations_of_the_contract() {
     for route in routes() {
         let status = call(&app, route.method.as_str(), route.path).await.status;
         assert!(
-            matches!(status, 200 | 400),
+            matches!(status, 200 | 204 | 400),
             "{} {}: {status}",
             route.method,
             route.path

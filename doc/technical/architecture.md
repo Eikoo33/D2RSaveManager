@@ -193,6 +193,7 @@ backend/
       src/export/             inventory export
       src/favourites/         favourite lists
       src/settings/           settings
+      src/logs/               format of the log lines, reading of the logs
       src/time/               clock, instants and durations
     d2r-infra/    outbound adapters                                                → d2r-infra modules
     d2r-http/     inbound HTTP adapter (axum Router)                               → d2r-http modules
@@ -694,6 +695,9 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists | `JsonFavouritesStore` |
+| `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
+| `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
+| `FolderOpener` | `logs::folder_opener` | `open` shows a folder to the user | `InExplorer` (in `d2r-server` `browser`) |
 
 `copy_new_file` copies a file to a new one keeping its date, through `<to>.tmp` then a rename. It is refused if the target exists, and the temporary file is removed after a failure.
 
@@ -710,7 +714,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `page_size` | `PageSize<LARGEST, USUAL>`: the number of rows of a page, from 1 to `LARGEST`, `USUAL` by default; built by `new`, which gives nothing out of the range, so a page size is valid wherever it is held. Its two uses are `HistoryPageSize` (1 to 100, 20 by default, `history::history_store`) and `ItemPageSize` (1 to 1000, 100 by default, `scan::search_index`) |
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
-| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer (hand-written fakes of the ports), log_capture |
+| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
 
 **`AppFacade`.**
 
@@ -726,12 +730,13 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 |---|---|---|
 | `Application` | HTTP | the whole application; the command traits below marked "part of Application" are part of it |
 | `ArchiveCommands`, `BackupCommands`, `SettingsCommands` | HTTP | archiving, backup and settings commands |
+| `LogCommands` | HTTP, routes `/api/logs…` | `recent_logs` (the last events of the logs) and `open_logs_folder`. Part of Application |
 | `BufferCommands` | HTTP, buffer routes | add, list, remove and clear the move buffer, on the saves folder and in the item language of the settings. Part of Application |
 | `MoveCommands` | HTTP, routes of the move | preview and execute a move, the execution under the write lock. Part of Application |
 | `RestoreCommands` | HTTP, routes `/api/backup/copies/…` | the dated backups and the restore (below). Part of Application |
 | `FavouritesCommands` | HTTP, routes `/api/favourites…` | the favourite lists (below). Part of Application |
 | `Jobs` and its `Job`s | timers | the jobs the schedulers run |
-| `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs |
+| `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs, `open_logs_folder` included |
 
 `RestoreCommands`:
 
@@ -832,7 +837,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `restore` | `RestoreService` (below) |
 | `restore_error` | `RestoreError` (below) |
 | `backup_scheduler` | the schedule of the backups |
-| `git_sync` | `GitSync`; the port `GitClient` |
+| `git_sync` | `GitSync`; the port `GitClient`. Each git command is logged with its exit code, a failure with its output; `without_credentials` removes the user name, the password or the token of an `http(s)` address from what is logged |
 | `game_process` | `GameProcess`; the port `GameProbe` |
 
 **`copies`.**
@@ -888,6 +893,7 @@ The item move.
 | `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer |
 | `save_items` | shared by the move and the buffer (below) |
 | `buffer` | `BufferService` (below) |
+| `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes `IO_ERROR` and `MOVE_FAILED`), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
 | `move_service` + `move_service/series.rs`, `move_service/tests.rs`, `move_service/tests/stash.rs`, `move_service/tests/series.rs`, `move_service/tests/limited_charms.rs`, `move_service/tests/potions.rs` | `MoveService` (below); `ItemMoveError` |
 
 **`rewrite_saves`**, for each save:
@@ -1012,11 +1018,27 @@ The favourite lists (Backlog task TASK-26).
 - `entry`: the `StoredFavourite` of an item of the snapshot named by its `ItemKey`. Refused when unknown, compact or hidden.
 - `put_in_buffer`: the first copy of each entry added through an `AddToBuffer` callback, in one call. The names of the entries are sorted by outcome.
 
+#### logs/
+
+The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-04`). The lines themselves are written by `d2r-server` `logging`.
+
+| Module | What it does |
+|---|---|
+| `logs` | `logs_folder(data_dir)`: the folder `logs` of the data folder |
+| `log_line` | the single source of the format of a line. `line` writes an event (date, level, category, message, continuation lines indented by `INDENT`), `read_line` reads a line back as `ReadLine::Event` or `ReadLine::Further` (a continuation line). `CATEGORIES` gives the category of each module, `category(target)` the category of the module that logged, `OTHER_CATEGORY` (`app`) being the one of every other module; `categories()` lists them sorted; `CATEGORY_WIDTH` aligns the messages |
+| `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>` |
+| `log_files` | the port `LogFiles` |
+| `folder_opener` | the port `FolderOpener` |
+
+- A module of `d2r-infra` takes the category of the module of `d2r-app` whose port it serves: `json_favourites_store` is `favourites`, `json_settings_store` `settings`, `json_history_store` `history`, `json_move_buffer_store` `move`, `fs_backup_target` and `game_probe` `backup`, `git_process` `git`.
+- A test of `d2r-server` `logging` reads back with `read_line` a line written by the real format.
+
 #### settings/ and time/
 
 | Module | What it does |
 |---|---|
-| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing |
+| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing; `log_level_update`: the same for a log level; `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings |
+| `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
 | `settings_store` | the port `SettingsStore` |
 | `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
 | `time::timestamp` | `Timestamp`: an instant in milliseconds since 1970, serialised as such |
@@ -1041,7 +1063,8 @@ The outbound adapters.
 | `git_process` | `ProcessGit` | the git processes |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
-| `rolling_file` | — | the log file, rolled by size |
+| `rolling_file` | — | the log file, rolled by size; `numbered` names the current file and the rolled ones |
+| `log_folder` | `LogFolder` | the adapter of `LogFiles`: reads the lines of a log file of the folder `logs` |
 | `csv_zip_writer` | `CsvZipWriter` | an adapter of the port `TableWriter` of the inventory export: a zip of CSV files, bytes built in memory |
 | `xlsx_writer` | `XlsxWriter<C: Clock>` | the other adapter of `TableWriter`: an `.xlsx` built in memory, the workbook dated with the instant of the clock |
 
@@ -1063,6 +1086,8 @@ The inbound HTTP adapter (axum `Router`).
 | `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters and the restore, through `RestoreCommands` (below) |
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
+| `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`; the second is a command answered 204 without a body (`without_answer`) |
+| `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
 | `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |
 | `params` | typed query extractor `Query<T>` (below) |
 | `ports` | `ApiState`: the application through `d2r_app::inbound::Application`, and the describer |
@@ -1139,15 +1164,15 @@ Assembly and life cycle.
 | Module or file | What it does |
 |---|---|
 | `config` | the configuration of the executable |
-| `services` | `ServerPorts`: the real outbound adapters, `JsonMoveBufferStore` and `JsonFavouritesStore` on the data folder included. `services(config, probe)` builds `Services = AppFacade<ServerPorts>`, no logic |
+| `services` | `ServerPorts`: the real outbound adapters, `JsonMoveBufferStore` and `JsonFavouritesStore` on the data folder included. `services(config, probe, log_levels, folders)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener` |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
 | `startup` | launch, `--open` |
 | `single_instance` | a single backend per data folder |
 | `stop_signal` | the console events that stop the backend cleanly |
 | `quit` | `--quit` through a named pipe of the data folder |
-| `logging` | the logs |
-| `browser` | opens the interface in the default browser |
+| `logging` | the logs: `dispatch` builds the subscriber that writes each event to the console and to the rolled file in the format of `d2r_app::logs::log_line`, and gives the `LevelSwitch` that changes the level at once (the adapter of `LogLevelSwitch`). `masked` writes the folder of the user `%USERPROFILE%` in every line (`USER_PROFILE`), only when the folder name ends there (`continues_a_name`) |
+| `browser` | opens the interface in the default browser; `InExplorer`, the adapter of `FolderOpener`, creates a folder then opens it with the same program (`explorer.exe`) |
 | `tray` | the menu of the icon |
 | `tray_loop` | the winit event loop: `TrayLoop`, `ApplicationHandler` run by `run_app` |
 | `notification_area` | the real icon, through tray-icon |
@@ -1227,7 +1252,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Backups and Scans tabs | `BackupSettings` and `BackupRestore` | Settings and Restore sub-tabs of BackupView |
 | Backups and Scans tabs | `ScansView` | Scans tab |
 | Backups and Scans tabs | `HistoryPager` | pagination of a history |
-| Windows and banners | `SettingsDialog` | ⚙ settings |
+| Windows and banners | `SettingsDialog` | ⚙ settings, in two tabs: Settings and Log |
+| Windows and banners | `LogPanel` | the Log tab of SettingsDialog: the last events of the logs |
 | Windows and banners | `AboutDialog` | About |
 | Windows and banners | `DialogHost` | the confirm / alert / prompt dialogs of dialogs.ts |
 | Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App |

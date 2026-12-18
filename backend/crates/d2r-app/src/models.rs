@@ -6,6 +6,7 @@ pub mod export;
 pub mod favourites;
 pub mod item_move;
 pub mod items;
+pub mod logs;
 pub mod quests;
 pub mod restore;
 pub mod saves;

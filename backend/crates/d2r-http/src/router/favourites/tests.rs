@@ -15,7 +15,6 @@ use d2r_app::models::favourites::{
     BufferedFavourites, FavouriteItem, FavouriteListView, FavouritesView,
 };
 use d2r_app::models::items::OwnerKind;
-use d2r_app::testing::log_capture::captured;
 use d2r_core::language::Language;
 use d2r_core::save_files::WindowsNameError;
 use serde_json::{Value, json};
@@ -24,7 +23,7 @@ use tracing::Level;
 
 use super::super::router;
 use super::super::tests::contract;
-use crate::fakes::{FakeApp, FavouritesCommand, error_now};
+use crate::fakes::{FakeApp, FavouritesCommand, captured_above_debug, error_now};
 
 /// The route of the lists.
 const LISTS: &str = "/api/favourites";
@@ -402,7 +401,7 @@ fn a_failure_of_the_disk_is_logged_once_with_its_technical_detail_and_a_refusal_
         .unwrap();
     let answer = |refusal, method, path| {
         let app = app_with(Some(refusal), Language::En);
-        captured(|| runtime.block_on(send(&app, method, path, None)))
+        captured_above_debug(|| runtime.block_on(send(&app, method, path, None)))
     };
     let (_, logged) = answer(
         FavouritesError::Buffer(BufferError::Unwritable("disk full".to_owned())),

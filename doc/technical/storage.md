@@ -33,7 +33,7 @@ The data folder is the folder of `settings.json`:
     YYYYMMDD/
       <Name>-HHMMSS/       files of a character replaced by a restore from a backup, at the date and time of the restore
   logs/
-    d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log)
+    d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
 ```
 
 ## History files
@@ -246,18 +246,21 @@ Deleting a list deletes its file. The items stay in their saves.
 
 ## Logs
 
-`logs/d2r-save-manager.log`:
+`logs/d2r-save-manager.log`, a single file for the whole application:
 
-- events from the INFO level, in local time, in English;
+- text lines: date and time, level, category, message (format, categories and levels in [configuration.md](configuration.md#logs));
+- events from the level of the setting `logLevel` (`info` by default), in local time, in English;
 - also written to the console of `d2r-server.exe`;
-- beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, the older ones shift up to `.5.log` and the oldest is lost.
+- the folder of the Windows user written `%USERPROFILE%`;
+- beyond `d2r.log.max-size-mb` (10 MiB by default), the file becomes `d2r-save-manager.1.log`, the older ones shift up and `d2r.log.max-files` of them are kept (`.1.log` to `.5.log` by default).
 
 | Crate | Module | What it does |
 |---|---|---|
+| `d2r-app` | `logs::log_line` | the format of a line, written and read back by the same module, and the table of the categories |
+| `d2r-app` | `logs::recent_logs` | the last events of the logs, filtered by level and category |
 | `d2r-infra` | `rolling_file` | the log file rolled by size |
-| `d2r-server` | `logging` | sets up the logs: console and file |
-
-See [configuration.md](configuration.md).
+| `d2r-infra` | `log_folder` | reads the lines of the current file, then of the rolled ones |
+| `d2r-server` | `logging` | sets up the logs: console and file, level, masking of the folder of the user |
 
 ## What is not stored
 

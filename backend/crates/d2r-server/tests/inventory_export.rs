@@ -11,16 +11,19 @@ use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use d2r_app::backup::game_process::GameProbe;
+use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_app::time::clock::Clock;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_http::ports::ApiState;
 use d2r_http::router::router;
 use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
+use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::services;
 use serde_json::Value;
 use tempfile::TempDir;
 use tower::ServiceExt;
+use tracing_subscriber::fmt::writer::BoxMakeWriter;
 use zip::ZipArchive;
 
 /// The game is never running.
@@ -62,7 +65,12 @@ fn application(dir: &Path, language: &str) -> axum::Router {
     .into();
     let config = Config::read(&args, &|_| None, dir.join("home")).unwrap();
     router(ApiState {
-        app: Arc::new(services(&config, Arc::new(StoppedGame))),
+        app: Arc::new(services(
+            &config,
+            Arc::new(StoppedGame),
+            log_levels(),
+            Arc::new(FakeFolderOpener::default()),
+        )),
         describer: ItemDescriber::game(),
     })
 }
@@ -211,4 +219,10 @@ async fn the_file_is_named_in_the_interface_language() {
     let sheets: Value = serde_json::from_slice(&json.bytes).unwrap();
     assert_eq!(sheets[0]["label"], "Uniques");
     assert_eq!(sheets[4]["label"], "Artisanaux");
+}
+
+/// A switch of the level of logs that no test reads.
+fn log_levels() -> LevelSwitch {
+    let clock = Arc::new(SystemClock::local());
+    logging::dispatch(None, BoxMakeWriter::new(std::io::sink), clock, None).1
 }

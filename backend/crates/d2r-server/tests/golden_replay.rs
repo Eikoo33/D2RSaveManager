@@ -10,15 +10,19 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use d2r_app::backup::game_process::GameProbe;
+use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use d2r_http::contract::Contract;
 use d2r_http::ports::ApiState;
 use d2r_http::router::router;
+use d2r_infra::system_clock::SystemClock;
 use d2r_replay::{API_REQUESTS, Replay, replay};
 use d2r_server::config::Config;
+use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::services;
 use tempfile::TempDir;
+use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
 /// Modification date of every save of the copy: 2026-01-01T00:00:00Z.
 const SAVED_AT_MILLIS: u64 = 1_767_225_600_000;
@@ -141,6 +145,9 @@ async fn replay_language(language: &str) {
     let services = Arc::new(services(
         &config(dir.path(), &saves, &copies, language),
         Arc::new(StoppedGame),
+        log_levels(),
+        // no window opened by the replay
+        Arc::new(FakeFolderOpener::default()),
     ));
     // the startup scan and the startup copy (none: the copies are disabled)
     services.start_scans();
@@ -182,4 +189,10 @@ async fn the_api_answers_like_its_golden_files_in_every_language() {
     for language in Language::ALL {
         replay_language(language.key()).await;
     }
+}
+
+/// A switch of the level of logs that no test reads.
+fn log_levels() -> LevelSwitch {
+    let clock = Arc::new(SystemClock::local());
+    logging::dispatch(None, BoxMakeWriter::new(std::io::sink), clock, None).1
 }

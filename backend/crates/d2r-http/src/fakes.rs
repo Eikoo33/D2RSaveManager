@@ -16,13 +16,17 @@ use d2r_app::scan::item_keys::ItemKeys;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
+use d2r_app::settings::log_level::LogLevel;
 use d2r_app::settings::{Backup, Settings, TimeOfDay};
 use d2r_app::testing::clock::FakeClock;
+use d2r_app::testing::log_capture::{Logged, captured};
 use d2r_app::testing::table_writer::FakeTableWriter;
+use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use serde_json::Value;
+use tracing::Level;
 
 use crate::ports::ApiState;
 
@@ -41,6 +45,8 @@ mod favourites_commands;
 pub(crate) use favourites_commands::{FakeFavourites, FavouritesCommand};
 mod restore_commands;
 pub(crate) use restore_commands::{FakeRestore, RestoreCommand};
+mod log_commands;
+pub(crate) use log_commands::FakeLogs;
 
 /// 2026-01-01T00:00:00Z, the time of the fake clock.
 pub(crate) const NEW_YEAR: i64 = 1_767_225_600_000;
@@ -62,6 +68,16 @@ pub(crate) fn error_at_fake_time(body: &Value) -> Value {
 /// The body of an error answered at the time of the fake clock.
 pub(crate) fn error_now(code: &str, message: &str) -> Value {
     serde_json::json!({ "code": code, "message": message, "timestamp": NEW_YEAR_TEXT })
+}
+
+/// Runs `action` and returns its result with the events it logged at `INFO` and above, in
+/// order: without the `DEBUG` line of each request answered by the router.
+pub(crate) fn captured_above_debug<T>(action: impl FnOnce() -> T) -> (T, Vec<Logged>) {
+    let (result, logged) = captured(action);
+    let kept = logged
+        .into_iter()
+        .filter(|(level, _)| *level < Level::DEBUG);
+    (result, kept.collect())
 }
 
 /// The answers of the application, and what the router asked it.
@@ -98,6 +114,10 @@ pub(crate) struct FakeApp {
     pub favourites: FakeFavourites,
     /// The dated backups and the restore.
     pub restore: FakeRestore,
+    /// The logs.
+    pub logs: FakeLogs,
+    /// The clock: stopped at [`NEW_YEAR`] unless a test makes it advance.
+    pub clock: FakeClock,
 }
 
 /// The export of the fake application: its writers are fakes, its clock stopped at
@@ -122,6 +142,7 @@ impl FakeApp {
                 live_scan_seconds: 0,
                 mule_regex: "^(Mule|Toto)".to_owned(),
                 show_misc_items: false,
+                log_level: LogLevel::Info,
                 backup: Backup {
                     enabled: false,
                     dir: String::new(),
@@ -166,6 +187,8 @@ impl FakeApp {
             buffer: FakeBuffer::default(),
             favourites: FakeFavourites::default(),
             restore: FakeRestore::new(empty_snapshot(PathBuf::from("C:/copies/20260101"))),
+            logs: FakeLogs::default(),
+            clock: FakeClock::new(NEW_YEAR, 0),
         }
     }
 
@@ -264,7 +287,7 @@ impl Application for FakeApp {
     }
 
     fn now(&self) -> Timestamp {
-        Timestamp::from_millis(NEW_YEAR)
+        self.clock.now()
     }
 
     fn export_inventory<'a>(

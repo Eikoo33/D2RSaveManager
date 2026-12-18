@@ -35,12 +35,9 @@ impl RollingFile {
         })
     }
 
-    /// The file `<name>.log` (`number` 0) or the rolled file `<name>.<number>.log`.
+    /// The file `number` of the log (see [`numbered`]).
     fn path(&self, number: usize) -> PathBuf {
-        match number {
-            0 => self.folder.join(format!("{}.log", self.name)),
-            _ => self.folder.join(format!("{}.{number}.log", self.name)),
-        }
+        numbered(&self.folder, &self.name, number)
     }
 
     /// Shifts the rolled files by one (the oldest one replaced), the file becoming the most
@@ -53,6 +50,14 @@ impl RollingFile {
         fs::rename(self.path(0), self.path(1))?;
         (self.file, self.size) = append_to(&self.path(0))?;
         Ok(())
+    }
+}
+
+/// The file `<name>.log` of `folder` (`number` 0) or its rolled file `<name>.<number>.log`.
+pub(crate) fn numbered(folder: &Path, name: &str, number: usize) -> PathBuf {
+    match number {
+        0 => folder.join(format!("{name}.log")),
+        _ => folder.join(format!("{name}.{number}.log")),
     }
 }
 
