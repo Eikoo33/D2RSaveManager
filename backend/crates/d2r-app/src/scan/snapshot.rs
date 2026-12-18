@@ -416,6 +416,17 @@ impl Walk<'_> {
             }
             self.snapshot.fingerprint =
                 add_to_fingerprint(self.snapshot.fingerprint, file, metadata);
+            // the game only keeps shared stashes in the saves folder
+            if kind == SaveKind::Stash && !folder.is_empty() {
+                if self.cache.newly_ignored(file) {
+                    tracing::warn!(
+                        "Shared stash ignored in the archive folder {folder}: {} (the game only \
+                         keeps shared stashes in the saves folder)",
+                        file_name(file)
+                    );
+                }
+                continue;
+            }
             let content = if kind == SaveKind::Character {
                 let what = format!(
                     "Character {}{}",
@@ -875,7 +886,8 @@ mod tests {
             owners(&snapshot),
             (
                 vec!["/Zed", "/azula", "archive/Lydia", "Mules/Toto"],
-                vec!["/Coffre.D2I", "Mules/Shared.d2i"]
+                // the shared stash of an archive folder is ignored
+                vec!["/Coffre.D2I"]
             )
         );
         assert_eq!(
@@ -1146,20 +1158,23 @@ mod tests {
                 row("Unknown", 1, false)
             ]
         );
-        // a shared stash of another mode is a save of another mode
-        let stash_only = FakeStore::new(&[], &["Stash"])
+        // a shared stash of another mode is a save of another mode, unless it lies in an
+        // archive folder, where it is ignored
+        let hardcore_stash =
+            include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i").to_vec();
+        let stashes = FakeStore::new(&[], &["Stash"])
             .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 1)
-            .with_file(
-                "Stash/SharedStashHardCoreV2.d2i",
-                Ok(include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i").to_vec()),
-                2,
-            );
+            .with_file("SharedStashHardCoreV2.d2i", Ok(hardcore_stash.clone()), 1)
+            .with_file("Stash/SharedStashHardCoreV2.d2i", Ok(hardcore_stash), 2);
         assert_eq!(
-            scan_in(&stash_only, GameMode::default()).folders[1],
-            FolderInfo {
-                holds_other_modes: true,
-                ..folder("Stash", "Stash", 0)
-            }
+            scan_in(&stashes, GameMode::default()).folders,
+            [
+                FolderInfo {
+                    holds_other_modes: true,
+                    ..folder("", "Active characters", 1)
+                },
+                folder("Stash", "Stash", 0)
+            ]
         );
     }
 
@@ -1658,6 +1673,54 @@ mod tests {
                 from_cache: 0
             }
         );
+    }
+
+    #[test]
+    fn a_shared_stash_of_an_archive_folder_is_ignored_and_logged_once_while_it_lies_there() {
+        let eikar =
+            || FakeStore::new(&[], &["Mules"]).with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 1);
+        let without = eikar();
+        let with = eikar().with_file(
+            "Mules/SharedStashHardCoreV2.d2i",
+            Ok(include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i").to_vec()),
+            2,
+        );
+        let mut cache = SaveCache::default();
+        let mut scan = |store: &FakeStore| {
+            let (snapshot, logged) =
+                captured(|| cached_scan(store, Path::new(SAVES), ENGLISH, &mut cache));
+            let warnings: Vec<String> = logged
+                .into_iter()
+                .filter(|(level, _)| *level == Level::WARN)
+                .map(|(_, message)| message)
+                .collect();
+            (snapshot, warnings)
+        };
+        let warning = "Shared stash ignored in the archive folder Mules: \
+                       SharedStashHardCoreV2.d2i (the game only keeps shared stashes in the saves \
+                       folder)";
+        let (snapshot, warnings) = scan(&with);
+        assert_eq!(warnings, [warning]);
+        // neither listed, nor its items, nor a save of another mode
+        assert_eq!(owners(&snapshot), (vec!["/Eikar"], vec![]));
+        assert!(
+            snapshot
+                .items
+                .iter()
+                .all(|item| item.record.owner_id == "/Eikar")
+        );
+        assert_eq!(snapshot.game_modes, [GameMode::default()]);
+        assert_eq!(snapshot.folders[1], folder("Mules", "Mules", 0));
+        assert!(
+            snapshot
+                .signatures
+                .iter()
+                .all(|signature| signature.owner_id == "/Eikar")
+        );
+        // logged once while it lies there, again once it came back
+        assert_eq!(scan(&with).1, Vec::<String>::new());
+        assert_eq!(scan(&without).1, Vec::<String>::new());
+        assert_eq!(scan(&with).1, [warning]);
     }
 
     #[test]

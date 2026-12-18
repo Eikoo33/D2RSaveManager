@@ -470,6 +470,11 @@ paths:
       operationId: listStashes
       tags: [stashes]
       summary: Shared stashes (.d2i)
+      description: |
+        The shared stashes of the saves folder, of the game mode shown. The game only keeps shared stashes in the
+        saves folder: a `.d2i` file of an archive folder is ignored (not listed, its items neither indexed, searched
+        nor counted, no owner of a move nor of the move buffer: named, it answers like an unknown stash), logged once
+        as a warning while it lies there.
       responses:
         '200':
           description: Shared stashes
@@ -1602,7 +1607,7 @@ components:
         label: { type: string }
         active: { type: boolean }
         characterCount: { type: integer, format: int32, minimum: 0, description: 'characters listed in the game mode shown: those of the mode shown and those whose file cannot be read' }
-        holdsOtherModes: { type: boolean, description: 'the folder holds saves (characters or shared stashes) of other game modes: it cannot be deleted, even when characterCount is 0' }
+        holdsOtherModes: { type: boolean, description: 'the folder holds saves of other game modes (characters, or shared stashes of the saves folder; a shared stash of an archive folder is ignored): an archive folder then cannot be deleted, even when characterCount is 0' }
     FolderList:
       type: array
       items: { $ref: '#/components/schemas/FolderInfo' }
@@ -2223,8 +2228,8 @@ components:
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
         name: { type: string }
-        folder: { type: string }
-        archived: { type: boolean }
+        folder: { type: string, description: 'always "" (the saves folder): a shared stash of an archive folder is ignored' }
+        archived: { type: boolean, description: 'always false: a shared stash of an archive folder is ignored' }
         file: { type: string }
         gameKind:
           $ref: '#/components/schemas/GameKind'

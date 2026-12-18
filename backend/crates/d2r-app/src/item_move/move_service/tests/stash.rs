@@ -133,12 +133,48 @@ fn an_item_moves_to_another_tab_or_another_cell_of_its_shared_stash() {
     );
 }
 
+/// File name of a second shared stash of the saves folder, of the same mode as the reference
+/// one.
+const SECOND_STASH: &str = "ModernSharedStashSoftCoreV2 (2).d2i";
+
+/// The normal tab `tab` (from 1) of [`SECOND_STASH`], on `cell`.
+fn second_tab(tab: u32, cell: (u16, u16)) -> Destination {
+    Destination {
+        owner: owner("", SECOND_STASH),
+        target: Target::StashTab {
+            tab,
+            cell: Some(Cell {
+                x: cell.0,
+                y: cell.1,
+            }),
+        },
+    }
+}
+
 #[test]
 fn an_item_moves_to_another_shared_stash() {
-    let moved = preview(store(&[]), &stash_item(0), &tab("Archive", 4, Some((3, 3))));
+    let second = [(SECOND_STASH, Ok(STASH.to_vec()))];
+    let moved = preview(store(&second), &stash_item(0), &second_tab(4, (3, 3)));
     assert_eq!(
         moved,
         Ok(stored(stash_hash(0, 0), StoragePage::Stash, 3, 3))
+    );
+}
+
+#[test]
+fn a_shared_stash_of_an_archive_folder_is_not_found() {
+    // the game only keeps shared stashes in the saves folder
+    assert_eq!(
+        preview(store(&[]), &stash_item(0), &tab("Archive", 4, Some((3, 3)))),
+        Err(ItemMoveError::StashNotFound(shared("Archive")))
+    );
+    let archived = ItemId {
+        owner: shared("Archive"),
+        number: 0,
+    };
+    assert_eq!(
+        preview(store(&[]), &archived, &tab("", 4, None)),
+        Err(ItemMoveError::StashNotFound(shared("Archive")))
     );
 }
 
@@ -542,30 +578,28 @@ fn an_item_moves_in_its_shared_stash_to_another_tab_or_another_cell() {
 #[test]
 fn an_item_moves_to_another_shared_stash_after_a_safety_copy_of_both() {
     let hymn = tab_item_range(STASH, 0, 0);
+    let second = [(SECOND_STASH, Ok(STASH.to_vec()))];
     let executed = execute(
-        &[],
+        &second,
         &stash_item(0),
         stash_hash(0, 0),
-        &tab("Archive", 4, Some((3, 3))),
+        &second_tab(4, (3, 3)),
     );
     assert_eq!(
         executed.result,
         Ok(stored(stash_hash(0, 0), StoragePage::Stash, 3, 3))
     );
-    let mut expected = untouched(&[]);
+    let mut expected = untouched(&second);
     expected.insert(
         saves("ModernSharedStashSoftCoreV2.d2i"),
         stash_graft::remove_item(STASH, 0, hymn.clone()).unwrap(),
     );
     expected.insert(saves("ModernSharedStashSoftCoreV2.d2i.bak"), STASH.to_vec());
     expected.insert(
-        saves("Archive/ModernSharedStashSoftCoreV2.d2i"),
+        saves(SECOND_STASH),
         stash_graft::insert_item(STASH, 3, &in_stash(&STASH[hymn], 3, 3), 105).unwrap(),
     );
-    expected.insert(
-        saves("Archive/ModernSharedStashSoftCoreV2.d2i.bak"),
-        STASH.to_vec(),
-    );
+    expected.insert(saves(&format!("{SECOND_STASH}.bak")), STASH.to_vec());
     assert_files(&executed.files, &expected);
     assert_eq!(executed.invalidations, 1);
 }

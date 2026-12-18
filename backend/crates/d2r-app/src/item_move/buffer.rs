@@ -443,8 +443,9 @@ impl BufferService<'_> {
         folders
     }
 
-    /// What became of the item of `reference`, searched in its folder, then in `folders`;
-    /// found, it is described in `language` and named by `keys`.
+    /// What became of the item of `reference`, searched in its folder, then in `folders` (a
+    /// shared stash in the saves folder only); found, it is described in `language` and named
+    /// by `keys`.
     fn check(
         &self,
         reference: &ItemReference,
@@ -458,7 +459,9 @@ impl BufferService<'_> {
                 name: reference.file.name.clone(),
             };
             let path = self.path(&file);
-            if !self.saves.is_regular_file(&path) {
+            // the game only keeps shared stashes in the saves folder
+            let ignored = is_stash(&file.name) && !folder.is_empty();
+            if ignored || !self.saves.is_regular_file(&path) {
                 continue;
             }
             let read = self.saves.read(&path).ok().and_then(|bytes| {
@@ -926,10 +929,7 @@ mod tests {
 
     #[test]
     fn an_item_is_added_by_its_identifier_in_the_api_named_in_the_language_of_the_items() {
-        let saves = store(
-            &["Archive"],
-            &[("Lydia.d2s", LYDIA), ("Archive/ModernStash.d2i", STASH)],
-        );
+        let saves = store(&[], &[("Lydia.d2s", LYDIA), ("ModernStash.d2i", STASH)]);
         let buffer = FakeMoveBufferStore::default();
         let service = service(&saves, &buffer);
         assert_eq!(
@@ -938,14 +938,14 @@ mod tests {
         );
         // the 62nd item of the stash is the first one of its third tab
         let charge = reference(
-            file("Archive", "ModernStash.d2i"),
+            file("", "ModernStash.d2i"),
             STASH,
             ItemList::StashTab(2),
             0,
             "Fulgurance sacrée de Bul-Kathos",
         );
         assert_eq!(
-            service.add_item(&unchecked("Archive/ModernStash.d2i#62"), Language::Fr),
+            service.add_item(&unchecked("/ModernStash.d2i#62"), Language::Fr),
             Ok(charge.clone())
         );
         assert_eq!(buffer.references(), Some(vec![venom_grip(""), charge]));
@@ -1526,13 +1526,10 @@ mod tests {
 
     #[test]
     fn references_found_in_their_file_are_listed_and_the_buffer_is_not_rewritten() {
-        let saves = store(
-            &["Archive"],
-            &[("Lydia.d2s", LYDIA), ("Archive/ModernStash.d2i", STASH)],
-        );
-        let charge = sacred_charge("Archive");
+        let saves = store(&[], &[("Lydia.d2s", LYDIA), ("ModernStash.d2i", STASH)]);
+        let charge = sacred_charge("");
         let charge = ItemReference {
-            file: file("Archive", "ModernStash.d2i"),
+            file: file("", "ModernStash.d2i"),
             ..charge
         };
         let buffer =
@@ -1549,8 +1546,8 @@ mod tests {
                     ),
                     entry_in(
                         &charge,
-                        file("Archive", "ModernStash.d2i"),
-                        sacred_charge_listed("Archive", "ModernStash.d2i"),
+                        file("", "ModernStash.d2i"),
+                        sacred_charge_listed("", "ModernStash.d2i"),
                     ),
                 ],
                 removed: Vec::new(),
@@ -1727,6 +1724,25 @@ mod tests {
         );
         assert_eq!(modified_in(&with_root, "Gone"), modified(""));
         assert_eq!(modified_in(&with_root, "A"), modified("A"));
+    }
+
+    #[test]
+    fn a_shared_stash_of_an_archive_folder_is_not_searched() {
+        // the game only keeps shared stashes in the saves folder
+        let saves = store(&["Archive"], &[(&format!("Archive/{STASH_NAME}"), STASH)]);
+        for folder in ["Archive", ""] {
+            let buffer =
+                FakeMoveBufferStore::default().with_references(vec![sacred_charge(folder)]);
+            let listing = service(&saves, &buffer).list(Language::En, &ItemKeys::default());
+            assert_eq!(
+                listing.removed,
+                [RemovedReference {
+                    name: "Bul-Kathos' Sacred Charge".to_owned(),
+                    reason: RemovalReason::Missing,
+                }],
+                "{folder}"
+            );
+        }
     }
 
     #[test]

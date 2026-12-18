@@ -351,8 +351,9 @@ pub struct FolderInfo {
     /// Number of characters of the folder listed in the mode shown: those of the mode shown,
     /// and those whose file could not be read.
     pub character_count: usize,
-    /// The folder holds saves (characters or shared stashes) of other game modes: it cannot be
-    /// deleted, even with no character listed.
+    /// The folder holds saves of other game modes (characters, or shared stashes of the saves
+    /// folder; a shared stash of an archive folder is ignored): it cannot be deleted, even with
+    /// no character listed.
     pub holds_other_modes: bool,
 }
 

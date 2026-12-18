@@ -785,7 +785,12 @@ fn a_folder_holding_only_saves_of_other_modes_is_not_deleted_and_the_refusal_say
             "C:\\D2R\\saves\\Hardcore\\TestHardcore.d2s",
             include_bytes!("../../../../testdata/saves/TestHardcore.d2s"),
         )
-        .with_file("C:\\D2R\\saves\\Notes\\notes.txt", "notes");
+        .with_file("C:\\D2R\\saves\\Notes\\notes.txt", "notes")
+        .with_folder("C:\\D2R\\saves\\Stash")
+        .with_file(
+            "C:\\D2R\\saves\\Stash\\SharedStashHardCoreV2.d2i",
+            include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i"),
+        );
     let facade = fixture.facade();
     let saves = Path::new(SAVES);
 
@@ -795,13 +800,16 @@ fn a_folder_holding_only_saves_of_other_modes_is_not_deleted_and_the_refusal_say
             name: "Hardcore".to_owned()
         })
     );
-    // a folder holding no save at all is merely not empty
-    assert_eq!(
-        facade.delete_folder(saves, "Notes"),
-        Err(ArchiveError::FolderNotEmpty {
-            name: "Notes".to_owned()
-        })
-    );
+    // a folder holding no save at all, or only a shared stash, ignored there, is merely not
+    // empty
+    for name in ["Notes", "Stash"] {
+        assert_eq!(
+            facade.delete_folder(saves, name),
+            Err(ArchiveError::FolderNotEmpty {
+                name: name.to_owned()
+            })
+        );
+    }
     assert_eq!(
         fixture.disk.names("C:\\D2R\\saves\\Hardcore"),
         ["TestHardcore.d2s"]

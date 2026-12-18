@@ -146,13 +146,13 @@ fn a_tab_of_a_shared_stash_and_an_archive_folder_are_named() {
         &item("Eikar", 0),
         hash(EIKAR, 0),
         &Destination {
-            owner: owner("Archive", "ModernSharedStashSoftCoreV2.d2i"),
+            owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
             target: Target::StashTab { tab: 4, cell: None },
         },
     );
     assert_eq!(
         to_a_tab,
-        "Item moved: Flame Rift, Eikar/inventory -> Archive/ModernSharedStashSoftCoreV2.d2i/tab 4"
+        "Item moved: Flame Rift, Eikar/inventory -> ModernSharedStashSoftCoreV2.d2i/tab 4"
     );
 }
 
