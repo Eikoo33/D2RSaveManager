@@ -4,7 +4,7 @@ title: Log management
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:15Z'
-updated_date: '2026-12-18T12:41:22Z'
+updated_date: '2026-12-18T13:24:35Z'
 labels:
   - backend
   - frontend
@@ -92,4 +92,12 @@ Questions to settle:
 | 2026-12-18 | The message stays a short English sentence; the existing messages are not rewritten | user |
 | 2026-12-18 | The Log tab is a table: time, level (coloured), category (a filter), message; the continuation lines folded under their event | user |
 | 2026-12-18 | Contract: GET /api/logs (lines 1 to 1000, 200 by default; level; category; out of range refused in 400) answers entries (time, level, category, message, details) and the categories; POST /api/logs/open-folder answers 204 | orchestrator |
+
+| 2026-12-18 | A git command that fails keeps two lines: the INFO line of every ended command, then the WARN with its output | user |
+| 2026-12-18 | git that does not start or does not answer writes a WARN; the git message shown in the interface is not masked | user |
+| 2026-12-18 | A failure of a move is written 'Move failed (CODE)' at WARN; a refusal by a rule stays 'Move refused (CODE)' at INFO | user |
+| 2026-12-18 | The Settings window is 1000 px wide on both tabs; the most recent lines of the Log tab are on top | user |
+| 2026-12-18 | The category column is 12 characters wide (the longest category); an adapter of d2r-infra takes the category of its domain; the folder of the user is masked only when followed by a separator or the end of a name; the 8.3 short form of a path is not masked | developer (width), orchestrator |
+| 2026-12-18 | The previews of a move are not logged, only the executions; the removal of a reference from the buffer is not logged | developer, accepted by the orchestrator |
+| 2026-12-18 | The static files of the front end are not logged, only the requests that reach the API router | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
