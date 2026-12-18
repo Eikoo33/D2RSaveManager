@@ -528,8 +528,8 @@ The lists are filtered by the backend through the scan; the front end only sends
 
 | Part | What it does |
 |---|---|
-| filter "lowest level" (`log.minLevel`) | the four levels, Debug by default, so that everything is shown; always sent to the API (`level=debug`) |
-| filter "category" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
+| filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, Debug by default, so that everything is shown; always sent to the API (`level=debug`) |
+| filter "Category" / "Catégorie" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
 | "Refresh" (`log.refresh`) | reads the log again |
 | "Open the logs folder" (`log.openFolder`) | `api.openLogFolder()` (`POST /api/logs/open-folder`); a failure is shown as an error toast, a success shows nothing |
 | table | one row per event: time, level, category, message; the most recent on top (the API answers the oldest first, the panel reverses the list) |

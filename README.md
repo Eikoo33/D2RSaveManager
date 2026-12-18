@@ -62,6 +62,7 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
   </tr>
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/new-version.png"><img src="doc/functional/images/user-guide/new-version.png" alt="The new version banner"></a><br><sub>The new version banner</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/log.png"><img src="doc/functional/images/user-guide/log.png" alt="The Log tab of the Settings window"></a><br><sub>The Log tab of the Settings window</sub></td>
   </tr>
 </table>
 

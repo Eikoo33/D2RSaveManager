@@ -1401,7 +1401,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | Category | the part of the application: scan, backup, git, move… |
   | Message | the text of the event; when it has more lines (the error text of git), a "Details (n)" button unfolds them under the event |
 
-  - A filter by lowest level and a filter by category apply at once.
+  - A filter "Minimum level" / "Niveau minimal" and a filter "Category" / "Catégorie" apply at once.
   - "Refresh" / "Actualiser" reads the log again. The log is also read each time the tab opens.
   - Without any event, the tab says "No lines" / "Aucune ligne".
 

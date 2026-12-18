@@ -357,7 +357,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 *The Log tab of the Settings window: the last events, filtered by level and by category.*
 
 - **Reading it.** Open ⚙ Settings, then the **Log** tab. It shows the last 200 events, the most recent on top: time, level, category (scan, backup, git, move…) and message. Errors are red and warnings yellow. "Details" unfolds the rest of a long message, such as the error text of git.
-- **Filtering.** Choose a lowest level or a category above the table; "Refresh" reads the log again.
+- **Filtering.** Choose a minimum level or a category above the table; "Refresh" reads the log again.
 - **Opening the files.** "Open the logs folder" opens the folder in the Explorer. The same entry is in the menu of the notification-area icon.
 - **Choosing what is written.** "Log level" in the **Settings** tab: Error, Warning, Information (the default) or Debug. Debug also writes each request of the interface: keep it for a diagnosis. The change applies as soon as you save.
 - **Privacy.** The log stays on your machine. Your Windows user folder is written `%USERPROFILE%`, and the user name, password or token of a git address is never written. The names of your characters are written: check a log before sharing it.
