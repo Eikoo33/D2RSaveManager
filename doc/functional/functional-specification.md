@@ -629,6 +629,9 @@ The interface is a web application, served on the user's machine by the backend,
 - **RG-COP-02** Nothing is ever deleted, neither in the saves nor in the copies.
 
 - **RG-COP-03** Safe writing: copy to a temporary file then rename, and no truncated file. The failure of one file is noted without stopping the others.
+  - **Temporary file that cannot be deleted**: when the copy or the rename of a file fails and its temporary file cannot be deleted, the failure reason of the file says so, in the interface language:
+    - English: "<file>: <reason>; temporary file not deleted: <file>.d2rtmp (<reason>)"
+    - French: "<fichier> : <raison> ; fichier temporaire non supprimé : <fichier>.d2rtmp (<raison>)"
 
 - **RG-COP-04** The copies folder is absolute and never inside the saves folder.
   - This is refused at save time, then checked at each copy.
@@ -641,6 +644,9 @@ The interface is a web application, served on the user's machine by the backend,
 - **EF-GIT-01** Git option, active only with automatic copy.
   - **Commit**: after each copy, even a failed one, if the saves folder is in a git repository, its changes are committed: only its own, without the files of `RG-COP-05`.
   - **Push**: they are then pushed if the branch tracks a remote branch. A failed push is retried at the next copy.
+  - **Missing SSH key**: when the SSH key set in the settings does not exist, git is not launched and the git result is an error:
+    - English: "SSH key not found: <path>"
+    - French: "clé SSH introuvable : <chemin>"
 
 - **EF-GIT-02** The tab shows the detected repository (root, branch, remote branch or "commit only"), "not in a git repository" or "git not found". The git checkbox can only be ticked if a repository is found.
 

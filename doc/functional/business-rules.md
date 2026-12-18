@@ -285,6 +285,12 @@ So a backup never sees an item twice, or not at all, between the two renames of 
 - A refused item takes no room.
 - The interface then moves the movable items one by one, in that same order.
 - After each move, it finds the next item again by its [fingerprint](#fingerprint).
+- An item of the destination save first leaves its own cells.
+
+**Limited uniques in a series** (`RG-DEP-02`, see [One unique per inventory](#one-unique-per-inventory)):
+
+- a limited unique placed in the inventory by an earlier item of the series counts for the next ones: a second Gheed's Fortune, or a second renewed sunder charm, is refused;
+- one moved out of the inventory by an earlier item no longer counts.
 
 ### Packing of a series
 
@@ -1086,6 +1092,23 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 
 - So a shield goes in either hand, and a ring on either ring slot.
 - Slots 11 and 12 are the hands of the second weapon set, which only an expansion (Lord of Destruction) character has (D2R behaviour).
+
+**First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
+
+1. the slots are tried in the order of their numbers, 1 to 12, on the simulated destination of the series: the slots taken by the earlier items of the series count as taken;
+2. each slot is checked with every equipment rule:
+   - the body locations of the item type;
+   - the slot is free;
+   - the two-handed weapons and the other hand;
+   - two weapons;
+   - the quivers;
+   - slots 11 and 12 for an expansion character only;
+   - the slots and item types of the mercenary, and the class items it refuses.
+
+When no slot is both free and accepted, the item is refused:
+
+- with the refusal of the first slot that takes its type: a slot taken, the other hand, a class item of the mercenary…;
+- or else with the refusal every slot gives: an item that goes on no slot, a mercenary that uses none of this type, no mercenary.
 
 ### Hands
 
