@@ -1664,7 +1664,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills]
+      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills, personalStashSize]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -1705,6 +1705,14 @@ components:
         skills:
           description: 'its skill trees and the skills its items give outside its class; trees and itemSkills empty when its save could not be read'
           $ref: '#/components/schemas/SkillTrees'
+        personalStashSize:
+          description: 'size of its personal stash, from its kind of game (inventory.txt): 6 columns by 4 rows for a Classic character, 10 by 10 otherwise (Expansion, Reign of the Warlock, or a kind unknown because the save could not be read); items lying outside it are served as they are'
+          type: object
+          additionalProperties: false
+          required: [width, height]
+          properties:
+            width: { type: integer, minimum: 1, description: 'number of columns' }
+            height: { type: integer, minimum: 1, description: 'number of rows' }
     CharacterExperience:
       description: 'the experience of a character and the experience that reaches its level and its next level (experience.txt, the same for every class)'
       type: object

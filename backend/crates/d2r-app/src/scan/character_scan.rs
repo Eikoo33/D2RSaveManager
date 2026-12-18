@@ -7,6 +7,7 @@ use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::experience::Experience;
 use d2r_core::game_mode::GameKind;
 use d2r_core::mercenaries::Mercenaries;
+use d2r_core::placement::Grid;
 use d2r_core::placement::attributes::{WeaponSet, character_unusable, mercenary_unusable};
 use d2r_core::placement::limited_charms::inventory_conflicts;
 use d2r_core::placement::occupancy::has_cube;
@@ -138,6 +139,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
         mercenary: None,
         quests: Vec::new(),
         skills: SkillTrees::default(),
+        personal_stash_size: Grid::PERSONAL_STASH.into(),
     }
 }
 
@@ -241,6 +243,7 @@ fn readable(
         homonym_folders: Vec::new(),
     };
     CharacterDetail {
+        personal_stash_size: Grid::personal_stash(info.game_kind).into(),
         character: info,
         items,
         hidden_cells,
@@ -432,8 +435,8 @@ mod tests {
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::quests::QuestAct;
     use crate::models::saves::{
-        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryAura,
-        MercenaryInfo, OccupiedCells,
+        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, GridSize,
+        MercenaryAura, MercenaryInfo, OccupiedCells,
     };
     use crate::models::skills::{SkillBonus, SkillBonusKind, SkillTrees};
     use crate::models::statistics::{
@@ -543,6 +546,33 @@ mod tests {
                 mercenary: None,
                 quests: Vec::new(),
                 skills: SkillTrees::default(),
+                personal_stash_size: GridSize {
+                    width: 10,
+                    height: 10
+                },
+            }
+        );
+    }
+
+    #[test]
+    fn the_personal_stash_of_a_classic_character_is_six_by_four() {
+        let classic = include_bytes!("../../../../testdata/saves/TestClassic.d2s");
+        let store = FakeStore::new(&[], &[])
+            .with_file("TestClassic.d2s", Ok(classic.to_vec()), 0)
+            .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 0);
+        let size = |file| scan(&store, file, "", ENGLISH).personal_stash_size;
+        assert_eq!(
+            size("TestClassic.d2s"),
+            GridSize {
+                width: 6,
+                height: 4
+            }
+        );
+        assert_eq!(
+            size("Eikar.d2s"),
+            GridSize {
+                width: 10,
+                height: 10
             }
         );
     }

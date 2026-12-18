@@ -7,7 +7,7 @@ use std::path::Path;
 use d2r_core::game_mode::GameKind::{Classic, Expansion, Warlock};
 use d2r_core::game_mode::GameMode;
 use d2r_core::move_buffer::content_hash;
-use d2r_core::placement::Cell;
+use d2r_core::placement::{Cell, Refusal};
 use d2r_save::item_position::StoragePage;
 use d2r_save::stash::read_d2i;
 use tracing::Level;
@@ -532,4 +532,24 @@ fn the_refusals_of_the_modes_have_an_english_text_for_the_logs() {
         archived.to_string(),
         "Archive/Azula is a dead hardcore character"
     );
+}
+
+#[test]
+fn the_personal_stash_of_a_classic_character_is_six_columns_by_four_rows() {
+    // the short staff of TestClassic, one column by three rows, into his own personal stash
+    let staff = item("TestClassic", 5);
+    let to_stash = |cell| grid("TestClassic", StoragePage::Stash, cell);
+    let staff_hash = hash(CLASSIC, 5);
+    assert_eq!(
+        preview_modes(&[], &staff, &to_stash(Some((5, 1)))),
+        Ok(stored(staff_hash, StoragePage::Stash, 5, 1))
+    );
+    // a cell that a stash of ten by ten would take
+    for cell in [(5, 2), (6, 0), (9, 9)] {
+        assert_eq!(
+            preview_modes(&[], &staff, &to_stash(Some(cell))),
+            Err(ItemMoveError::Cell(Refusal::OutsideGrid)),
+            "{cell:?}"
+        );
+    }
 }

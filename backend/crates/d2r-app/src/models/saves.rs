@@ -2,6 +2,7 @@
 
 use d2r_core::game_mode::GameKind;
 use d2r_core::mercenaries::MercenaryIdentity;
+use d2r_core::placement::Grid;
 use d2r_core::scan_labels::Location;
 use d2r_core::skills_and_classes::SkillElement;
 use d2r_core::statistics::SkillLevel;
@@ -157,6 +158,23 @@ pub struct CharacterDetail {
     /// Its skill trees and the skills its items give outside its class; both empty when its
     /// save could not be read.
     pub skills: SkillTrees,
+    /// Size of its personal stash, from its kind of game: smaller for a Classic character.
+    pub personal_stash_size: GridSize,
+}
+
+/// Size of a grid, in cells.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct GridSize {
+    /// Number of columns.
+    pub width: u16,
+    /// Number of rows.
+    pub height: u16,
+}
+
+impl From<Grid> for GridSize {
+    fn from(Grid { width, height }: Grid) -> Self {
+        GridSize { width, height }
+    }
 }
 
 /// The experience of a character, with the experience that reaches its level and the next one
@@ -352,7 +370,7 @@ mod tests {
     use d2r_save::error::ReadError;
 
     use super::{
-        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, FolderInfo,
+        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, FolderInfo, GridSize,
         MercenaryAura, MercenaryInfo, OccupiedCells, StashInfo,
     };
     use crate::models::items::tests::rune;
@@ -441,11 +459,15 @@ mod tests {
             mercenary: None,
             quests: Vec::new(),
             skills: SkillTrees::default(),
+            personal_stash_size: GridSize {
+                width: 6,
+                height: 4,
+            },
         };
         assert_eq!(
             serde_json::to_string(&detail).expect("serializable"),
             format!(
-                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[],"skills":{{"trees":[],"itemSkills":[],"bonuses":[[],[]]}}}}"#
+                r#"{{"character":{INFO},"items":[{item}],"hiddenCells":[],"hiddenItems":[{item}],"inventoryCarryConflicts":[{{"itemIds":["Mules/Azula#2","Mules/Azula#5"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":null}},"stats":{stats},"mercenaryStats":null,"mercenary":null,"quests":[],"skills":{{"trees":[],"itemSkills":[],"bonuses":[[],[]]}},"personalStashSize":{{"width":6,"height":4}}}}"#
             )
         );
     }

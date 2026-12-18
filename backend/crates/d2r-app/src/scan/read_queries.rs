@@ -6,6 +6,7 @@ use std::collections::HashMap;
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
+use d2r_core::placement::Grid;
 use d2r_core::search::normalize;
 
 use crate::models::items::ItemRecord;
@@ -86,6 +87,7 @@ pub fn character(
         mercenary: snapshot.mercenaries.get(&info.id).cloned(),
         quests: snapshot.quests.get(&info.id).cloned().unwrap_or_default(),
         skills: snapshot.skills.get(&info.id).cloned().unwrap_or_default(),
+        personal_stash_size: Grid::personal_stash(info.game_kind).into(),
     })
 }
 
@@ -245,8 +247,8 @@ mod tests {
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::quests::QuestAct;
     use crate::models::saves::{
-        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
-        OccupiedCells, StashDetail,
+        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, GridSize,
+        MercenaryInfo, OccupiedCells, StashDetail,
     };
     use crate::models::sets_and_uniques::SetOwner;
     use crate::models::skills::{SkillTree, SkillTrees};
@@ -597,6 +599,10 @@ mod tests {
                 mercenary: Some(mercenary()),
                 quests: quests(),
                 skills: skills(),
+                personal_stash_size: GridSize {
+                    width: 10,
+                    height: 10
+                },
             }
         );
         let lydia = character(&library, "mULES", "lydia").expect("found");
@@ -617,6 +623,36 @@ mod tests {
         assert_eq!(lydia.quests, []);
         assert_eq!(lydia.skills, SkillTrees::default());
         assert_eq!(character(&library, "Old", "Zed").expect("found").items, []);
+    }
+
+    #[test]
+    fn the_personal_stash_of_a_classic_character_is_six_by_four_and_of_an_unknown_kind_ten() {
+        let of_kind = |game_kind| {
+            let snapshot = snapshot(
+                vec![CharacterInfo {
+                    game_kind,
+                    ..info("", "Azula")
+                }],
+                Vec::new(),
+            );
+            character(&snapshot, "", "Azula")
+                .expect("found")
+                .personal_stash_size
+        };
+        assert_eq!(
+            of_kind(Some(GameKind::Classic)),
+            GridSize {
+                width: 6,
+                height: 4
+            }
+        );
+        assert_eq!(
+            of_kind(None),
+            GridSize {
+                width: 10,
+                height: 10
+            }
+        );
     }
 
     #[test]
