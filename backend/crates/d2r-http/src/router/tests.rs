@@ -236,6 +236,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
     app.game_running = true;
     app.next_run = Some(Timestamp::from_millis(1_767_225_900_000));
     app.live = true;
+    app.settings_version = 4;
     let app = Arc::new(app);
     let answer = get(&app, "/api/status").await;
     assert_eq!(answer.status, 200);
@@ -245,7 +246,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
         concat!(
             r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","gameMode":{"gameKind":"expansion","hardcore":false},"gameModes":[{"gameKind":"expansion","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true,"version":""#,
             env!("CARGO_PKG_VERSION"),
-            r#""}"#
+            r#"","settingsVersion":4}"#
         )
     );
     // the snapshot asked is the one of the settings
@@ -288,12 +289,13 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.live_scan_seconds = 2;
     app.settings.show_misc_items = true;
     app.settings.game_mode_locked = true;
+    app.settings_version = 3;
     let answer = get(&Arc::new(app), "/api/settings").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info","gameKind":"warlock","hardcore":false,"gameModeLocked":true}"#
+        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info","gameKind":"warlock","hardcore":false,"gameModeLocked":true,"settingsVersion":3}"#
     );
 }
 
@@ -1220,6 +1222,7 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     app.next_game_at = Some(Timestamp::from_millis(1_767_227_400_000));
     app.backup_runs = vec![backup_record(1), backup_record(2)];
     app.git_repo.repo = Some("C:/saves".to_owned());
+    app.settings_version = 5;
     let app = Arc::new(app);
     let answer = get(&app, "/api/backup").await;
     assert_eq!(answer.status, 200);
@@ -1234,7 +1237,8 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
             "running": true, "gameRunning": true, "nextDailyAt": 1_767_301_200_000_i64,
             "nextGameAt": 1_767_227_400_000_i64, "lastRun": last,
             "gitRepo": {"gitFound": true, "repo": "C:/saves", "branch": null, "upstream": null,
-                "error": null}
+                "error": null},
+            "settingsVersion": 5
         })
     );
     // golden `api/en/backup.json`: the fields in their order

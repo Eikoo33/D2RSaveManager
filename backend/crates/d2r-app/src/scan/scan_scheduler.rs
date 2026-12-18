@@ -17,7 +17,7 @@ use crate::save_store::SaveStore;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::recorded_scans::RecordedScans;
 use crate::settings::settings_store::SettingsStore;
-use crate::settings::{AppSettings, Settings, SettingsError, SettingsUpdate};
+use crate::settings::{AppSettings, SettingsError, SettingsUpdate, VersionedSettings};
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
@@ -59,22 +59,23 @@ impl<S, C, H, T: SettingsStore> LibraryScans<S, C, H, T> {
 
 /// Changes the settings given by `update` (`PUT /api/settings`), then schedules again
 /// the periodic scan and the live check of `scheduler` if their interval changed; the settings
-/// after the change.
+/// after the change, with their version.
 pub fn update_settings<S: SettingsStore, T: Scans, G: GameProbe, C: Clock>(
     settings: &AppSettings<S>,
     scheduler: &ScanScheduler<T, G, C>,
     update: &SettingsUpdate,
-) -> Result<Settings, SettingsError> {
+) -> Result<VersionedSettings, SettingsError> {
     let previous = settings.current();
     settings.update(update)?;
-    let current = settings.current();
+    let versioned = settings.versioned();
+    let current = &versioned.settings;
     if current.scan_interval_minutes != previous.scan_interval_minutes {
         scheduler.reschedule(current.scan_interval_minutes);
     }
     if current.live_scan_seconds != previous.live_scan_seconds {
         scheduler.reschedule_live(current.live_scan_seconds);
     }
-    Ok(current)
+    Ok(versioned)
 }
 
 /// The periodic scan.
@@ -572,7 +573,9 @@ mod tests {
             ..SettingsUpdate::default()
         };
         let (updated, logged) = captured(|| update_settings(&settings, &scheduler, &interval));
-        assert_eq!(updated.map(|s| s.scan_interval_minutes), Ok(5));
+        // the settings after the change, with their version
+        let updated = updated.map(|s| (s.settings.scan_interval_minutes, s.version));
+        assert_eq!(updated, Ok((5, 2)));
         assert_eq!(logged, [info("Automatic scan every 5 min")]);
         assert_eq!(
             scheduler.next_run().map(Timestamp::as_millis),
@@ -589,7 +592,8 @@ mod tests {
         };
         clock.set(T0 + 1500);
         let (updated, logged) = captured(|| update_settings(&settings, &scheduler, &live));
-        assert_eq!(updated.map(|s| s.live_scan_seconds), Ok(4));
+        let updated = updated.map(|s| (s.settings.live_scan_seconds, s.version));
+        assert_eq!(updated, Ok((4, 3)));
         assert_eq!(logged, []);
         assert_eq!(
             scheduler.next_run().map(Timestamp::as_millis),

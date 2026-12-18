@@ -46,7 +46,8 @@
       "nextScanAt": 0,
       "muleRegex": "^(Mule|Toto)",
       "liveScan": false,
-      "version": "dev"
+      "version": "dev",
+      "settingsVersion": 3
     }
   }
 }

@@ -155,6 +155,7 @@
   "error.savesDirNotFound": "Dossier des sauvegardes introuvable : {dir}",
   "error.settings.backupDirInsideSaves": "Le dossier des copies doit être en dehors du dossier des sauvegardes",
   "error.settings.backupIntervalOutOfRange": "L'intervalle des copies doit être compris entre 0 et {max} minutes",
+  "error.settings.changed": "Les réglages ont été modifiés ailleurs depuis leur lecture par cette page : ils ont été relus, vérifiez-les puis enregistrez de nouveau.",
   "error.settings.gameModeLocked": "Le mode de jeu est verrouillé : déverrouillez-le dans les réglages avant de le changer",
   "error.settings.invalidDailyTime": "Heure de la copie quotidienne invalide (HH:mm) : {time}",
   "error.settings.invalidGitMessage": "Le message de commit doit tenir sur une ligne de {max} caractères au plus",

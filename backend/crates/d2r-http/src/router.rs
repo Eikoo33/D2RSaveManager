@@ -26,7 +26,7 @@ use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::read_queries;
 use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
-use d2r_app::settings::{Settings, daily_time_text, default_git_message};
+use d2r_app::settings::{Settings, VersionedSettings, daily_time_text, default_git_message};
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::translations::{text, text_with};
 use serde::{Deserialize, Serialize};
@@ -349,7 +349,7 @@ fn answer(
 
 /// `GET /api/status`.
 fn status(state: &ApiState, (): ()) -> Result<Status, Failure> {
-    let settings = state.app.settings();
+    let VersionedSettings { settings, version } = state.app.versioned_settings();
     let snapshot = snapshot(state, &settings);
     let snapshot_status = read_queries::snapshot_status(&snapshot);
     Ok(Status {
@@ -372,16 +372,17 @@ fn status(state: &ApiState, (): ()) -> Result<Status, Failure> {
         mule_regex: settings.mule_regex,
         live_scan: state.app.is_live_scan(),
         version: env!("CARGO_PKG_VERSION"),
+        settings_version: version,
     })
 }
 
 /// `GET /api/settings`.
 fn settings(state: &ApiState, (): ()) -> Result<SettingsView, Failure> {
-    Ok(settings_view(state.app.settings()))
+    Ok(settings_view(state.app.versioned_settings()))
 }
 
-/// The settings as served.
-fn settings_view(settings: Settings) -> SettingsView {
+/// The settings as served, with their version.
+fn settings_view(VersionedSettings { settings, version }: VersionedSettings) -> SettingsView {
     SettingsView {
         saves_dir: settings.saves_dir.to_string_lossy().into_owned(),
         language: settings.language,
@@ -394,6 +395,7 @@ fn settings_view(settings: Settings) -> SettingsView {
         game_kind: settings.game_mode.game_kind,
         hardcore: settings.game_mode.hardcore,
         game_mode_locked: settings.game_mode_locked,
+        settings_version: version,
     }
 }
 
@@ -455,7 +457,7 @@ fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<RunPage<ScanR
 
 /// `GET /api/backup`.
 fn backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
-    let settings = state.app.settings();
+    let VersionedSettings { settings, version } = state.app.versioned_settings();
     let saves_dir = std::path::absolute(&settings.saves_dir).unwrap_or(settings.saves_dir);
     let backup = settings.backup;
     Ok(BackupOverview {
@@ -481,6 +483,7 @@ fn backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
             .map_or(0, Timestamp::as_millis),
         last_run: state.app.last_backup().as_ref().map(BackupRunRow::of),
         git_repo: state.app.git_repo(&saves_dir),
+        settings_version: version,
     })
 }
 

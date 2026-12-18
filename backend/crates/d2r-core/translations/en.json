@@ -155,6 +155,7 @@
   "error.savesDirNotFound": "Saves folder not found: {dir}",
   "error.settings.backupDirInsideSaves": "The backup folder must be outside the saves folder",
   "error.settings.backupIntervalOutOfRange": "Backup interval must be between 0 and {max} minutes",
+  "error.settings.changed": "The settings were changed elsewhere since this page read them: they have been read again, check them and save again.",
   "error.settings.gameModeLocked": "The game mode is locked: unlock it in the settings before changing it",
   "error.settings.invalidDailyTime": "Invalid daily backup time (HH:mm): {time}",
   "error.settings.invalidGitMessage": "The commit message must fit on one line of at most {max} characters",

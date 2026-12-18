@@ -70,6 +70,16 @@ pub struct Settings {
     pub backup: Backup,
 }
 
+/// The settings and their version, read together.
+#[derive(Clone, Debug, PartialEq)]
+pub struct VersionedSettings {
+    /// The values of the settings.
+    pub settings: Settings,
+    /// Version of these values: 1 at start-up, 1 more at each change of the settings in
+    /// memory. It is not written to the file of the settings.
+    pub version: u64,
+}
+
 /// Copy of the saves into `dir/YYYYMMDD` (only the new or modified files are copied).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Backup {
@@ -190,7 +200,8 @@ type LogLevels = Box<dyn LogLevelSwitch + Send + Sync>;
 /// The settings, shared between threads, and their file.
 pub struct AppSettings<S> {
     store: S,
-    current: Mutex<Settings>,
+    /// The settings and their version, changed together under the same lock.
+    current: Mutex<VersionedSettings>,
     /// Where the level of the logs is applied, none = nowhere.
     log_levels: Option<LogLevels>,
 }
@@ -267,7 +278,10 @@ impl<S: SettingsStore> AppSettings<S> {
         tracing::info!("Saves folder: {}", settings.saves_dir.display());
         AppSettings {
             store,
-            current: Mutex::new(settings),
+            current: Mutex::new(VersionedSettings {
+                settings,
+                version: 1,
+            }),
             log_levels: None,
         }
     }
@@ -279,13 +293,18 @@ impl<S: SettingsStore> AppSettings<S> {
         mut self,
         switch: impl LogLevelSwitch + Send + Sync + 'static,
     ) -> Self {
-        switch.set(self.lock().log_level);
+        switch.set(self.lock().settings.log_level);
         self.log_levels = Some(Box::new(switch));
         self
     }
 
     /// The current settings.
     pub fn current(&self) -> Settings {
+        self.lock().settings.clone()
+    }
+
+    /// The current settings and their version, read together.
+    pub fn versioned(&self) -> VersionedSettings {
         self.lock().clone()
     }
 
@@ -293,7 +312,10 @@ impl<S: SettingsStore> AppSettings<S> {
     /// writes them. Nothing changes if a value is refused. A write that fails is logged, and
     /// the changes are kept in memory.
     pub fn update(&self, update: &SettingsUpdate) -> Result<(), SettingsError> {
-        let mut settings = self.lock();
+        let mut current = self.lock();
+        check_version(update.settings_version, current.version)?;
+        let before = current.settings.clone();
+        let settings = &mut current.settings;
         // the lock of the update applies first
         let locked = update.game_mode_locked.unwrap_or(settings.game_mode_locked);
         let mode = settings.game_mode;
@@ -363,21 +385,27 @@ impl<S: SettingsStore> AppSettings<S> {
             settings.game_mode_locked = locked;
             tracing::info!("Game mode {}", if locked { "locked" } else { "unlocked" });
         }
-        self.save(&settings);
+        let level = settings.log_level;
+        self.save(&mut current, &before);
         if let Some(switch) = &self.log_levels {
-            switch.set(settings.log_level);
+            switch.set(level);
         }
         Ok(())
     }
 
-    /// The current settings, locked; a lock poisoned by a panic still gives them.
-    fn lock(&self) -> MutexGuard<'_, Settings> {
+    /// The current settings and their version, locked; a lock poisoned by a panic still gives
+    /// them.
+    fn lock(&self) -> MutexGuard<'_, VersionedSettings> {
         self.current.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// Writes `settings`; a failure is logged.
-    fn save(&self, settings: &Settings) {
-        if let Err(error) = self.store.save(settings) {
+    /// Writes the settings of `current`, a failure logged, and adds 1 to their version if they
+    /// differ from `before`, their values before the change.
+    fn save(&self, current: &mut VersionedSettings, before: &Settings) {
+        if current.settings != *before {
+            current.version += 1;
+        }
+        if let Err(error) = self.store.save(&current.settings) {
             tracing::warn!("Could not save the settings: {error}");
         }
     }
@@ -387,7 +415,10 @@ impl<S: SettingsStore> AppSettings<S> {
     /// Changes the settings of the copy given by `update` (absent = unchanged) and writes
     /// them. Nothing changes if a value is refused; a write that fails is logged.
     pub fn update_backup(&self, update: &BackupUpdate) -> Result<(), SettingsError> {
-        let mut settings = self.lock();
+        let mut current = self.lock();
+        check_version(update.settings_version, current.version)?;
+        let before = current.settings.clone();
+        let settings = &mut current.settings;
         let backup = &settings.backup;
         if let Some(minutes) = update.game_interval_minutes
             && !(0..=MAX_SCAN_INTERVAL).contains(&minutes)
@@ -457,7 +488,7 @@ impl<S: SettingsStore> AppSettings<S> {
         if let Some(key) = &update.git_ssh_key {
             backup.git_ssh_key = key.trim().to_owned();
         }
-        self.save(&settings);
+        self.save(&mut current, &before);
         Ok(())
     }
 }
@@ -481,6 +512,9 @@ pub struct BackupUpdate {
     pub git_message: Option<String>,
     /// Private SSH key of the push, trimmed; empty = the ssh of the machine.
     pub git_ssh_key: Option<String>,
+    /// Version of the settings this change was made on: refused if they are no longer at it;
+    /// absent = not checked.
+    pub settings_version: Option<u64>,
 }
 
 /// Changes of the settings of the interface (⚙ Settings and **Scans** tab), absent =
@@ -509,6 +543,9 @@ pub struct SettingsUpdate {
     pub hardcore: Option<bool>,
     /// Lock of the mode shown, applied before the mode of the same update.
     pub game_mode_locked: Option<bool>,
+    /// Version of the settings this change was made on: refused if they are no longer at it;
+    /// absent = not checked.
+    pub settings_version: Option<u64>,
 }
 
 /// A refused change of the settings. Its `Display` is an English text for the logs.
@@ -589,6 +626,29 @@ pub enum SettingsError {
     /// The mode shown is locked, and the update would change it.
     #[error("the game mode is locked")]
     GameModeLocked,
+    /// The change was made on a version of the settings they are no longer at.
+    #[error(
+        "the settings changed since they were read (version {sent} sent, version {current} current)"
+    )]
+    SettingsChanged {
+        /// The version the change was made on.
+        sent: u64,
+        /// The current version.
+        current: u64,
+    },
+}
+
+/// Refuses a change made on the version `sent` of the settings (absent = not checked) when
+/// they are at another version, `current`; the refusal is logged.
+pub fn check_version(sent: Option<u64>, current: u64) -> Result<(), SettingsError> {
+    match sent {
+        Some(sent) if sent != current => {
+            let error = SettingsError::SettingsChanged { sent, current };
+            tracing::info!("Settings change refused: {error}");
+            Err(error)
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Folder of the saves of the game in `Saved Games`.
@@ -859,8 +919,8 @@ mod tests {
     use super::{
         AppSettings, Backup, BackupUpdate, ConfiguredSettings, DEFAULT_MULE_REGEX, MAX_GIT_MESSAGE,
         MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError, SettingsUpdate, TimeOfDay,
-        daily_time_text, detect_saves_dir, game_kind_update, is_valid_git_message, language_update,
-        local_path, log_level_update,
+        VersionedSettings, daily_time_text, detect_saves_dir, game_kind_update,
+        is_valid_git_message, language_update, local_path, log_level_update,
     };
     use crate::settings::log_level::LogLevel;
     use crate::settings::settings_store::{SettingsStore, StoredSettings};
@@ -1405,6 +1465,8 @@ mod tests {
             hardcore: Some(true),
             // locked, the mode could not change in the same update
             game_mode_locked: Some(false),
+            // the current version: accepted
+            settings_version: Some(1),
         };
         assert_eq!(settings.update(&update), Ok(()));
         let expected = Settings {
@@ -2027,6 +2089,8 @@ mod tests {
             git: Some(true),
             git_message: Some("  Copie du {date}  ".to_owned()),
             git_ssh_key: Some(" C:\\keys\\id ".to_owned()),
+            // the current version: accepted
+            settings_version: Some(1),
         };
         assert_eq!(settings.update_backup(&update), Ok(()));
         let expected = Backup {
@@ -2192,6 +2256,151 @@ mod tests {
     }
 
     #[test]
+    fn the_settings_are_at_version_1_at_start_up() {
+        let (settings, _) = app_settings();
+        assert_eq!(
+            settings.versioned(),
+            VersionedSettings {
+                settings: configured_settings(),
+                version: 1,
+            }
+        );
+    }
+
+    #[test]
+    fn each_change_of_the_settings_adds_1_to_their_version() {
+        let (settings, _) = windows_settings();
+        let scan = SettingsUpdate {
+            scan_interval_minutes: Some(20),
+            ..SettingsUpdate::default()
+        };
+        assert_eq!(settings.update(&scan), Ok(()));
+        assert_eq!(settings.versioned().version, 2);
+        let backup = BackupUpdate {
+            on_startup: Some(false),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&backup), Ok(()));
+        let versioned = settings.versioned();
+        assert_eq!(versioned.version, 3);
+        assert_eq!(versioned.settings, settings.current());
+    }
+
+    #[test]
+    fn a_change_without_any_new_value_keeps_the_version() {
+        let (settings, store) = windows_settings();
+        let same = SettingsUpdate {
+            scan_interval_minutes: Some(10),
+            ..SettingsUpdate::default()
+        };
+        assert_eq!(settings.update(&same), Ok(()));
+        assert_eq!(settings.update(&SettingsUpdate::default()), Ok(()));
+        let same_backup = BackupUpdate {
+            on_startup: Some(true),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&same_backup), Ok(()));
+        assert_eq!(settings.versioned().version, 1);
+        // still written, as before
+        assert_eq!(store.saved().len(), 3);
+    }
+
+    #[test]
+    fn a_refused_change_keeps_the_version() {
+        let (settings, _) = windows_settings();
+        let refused = SettingsUpdate {
+            scan_interval_minutes: Some(-1),
+            ..SettingsUpdate::default()
+        };
+        assert!(settings.update(&refused).is_err());
+        let refused_backup = BackupUpdate {
+            dir: Some("copies".to_owned()),
+            ..BackupUpdate::default()
+        };
+        assert!(settings.update_backup(&refused_backup).is_err());
+        assert_eq!(settings.versioned().version, 1);
+    }
+
+    #[test]
+    fn a_change_made_on_another_version_is_refused_first_logged_and_changes_nothing() {
+        let (settings, store) = windows_settings();
+        let scan = SettingsUpdate {
+            scan_interval_minutes: Some(20),
+            ..SettingsUpdate::default()
+        };
+        assert_eq!(settings.update(&scan), Ok(()));
+        let before = settings.versioned();
+        let saved = store.saved().len();
+        // refused before the value out of range
+        let stale = SettingsUpdate {
+            live_scan_seconds: Some(-1),
+            show_misc_items: Some(true),
+            settings_version: Some(1),
+            ..SettingsUpdate::default()
+        };
+        let (refused, logged) = captured(|| settings.update(&stale));
+        assert_eq!(
+            refused,
+            Err(SettingsError::SettingsChanged {
+                sent: 1,
+                current: 2
+            })
+        );
+        assert_eq!(
+            logged,
+            [(
+                Level::INFO,
+                "Settings change refused: the settings changed since they were read (version 1 \
+                 sent, version 2 current)"
+                    .to_owned()
+            )]
+        );
+        let stale_backup = BackupUpdate {
+            game_interval_minutes: Some(-1),
+            on_startup: Some(false),
+            settings_version: Some(3),
+            ..BackupUpdate::default()
+        };
+        let (refused, logged) = captured(|| settings.update_backup(&stale_backup));
+        assert_eq!(
+            refused,
+            Err(SettingsError::SettingsChanged {
+                sent: 3,
+                current: 2
+            })
+        );
+        assert_eq!(
+            logged,
+            [(
+                Level::INFO,
+                "Settings change refused: the settings changed since they were read (version 3 \
+                 sent, version 2 current)"
+                    .to_owned()
+            )]
+        );
+        assert_eq!(settings.versioned(), before);
+        assert_eq!(store.saved().len(), saved);
+    }
+
+    #[test]
+    fn a_change_made_on_the_current_version_is_accepted() {
+        let (settings, _) = windows_settings();
+        let scan = SettingsUpdate {
+            scan_interval_minutes: Some(20),
+            settings_version: Some(1),
+            ..SettingsUpdate::default()
+        };
+        assert_eq!(settings.update(&scan), Ok(()));
+        let backup = BackupUpdate {
+            on_startup: Some(false),
+            settings_version: Some(2),
+            ..BackupUpdate::default()
+        };
+        assert_eq!(settings.update_backup(&backup), Ok(()));
+        assert_eq!(settings.versioned().version, 3);
+    }
+
+    #[test]
     fn every_refusal_has_an_english_text_for_the_logs() {
         let texts = [
             (
@@ -2241,6 +2450,13 @@ mod tests {
                 "unknown language 'de' (accepted codes: en, fr)",
             ),
             (SettingsError::GameModeLocked, "the game mode is locked"),
+            (
+                SettingsError::SettingsChanged {
+                    sent: 3,
+                    current: 5,
+                },
+                "the settings changed since they were read (version 3 sent, version 5 current)",
+            ),
         ];
         for (error, text) in texts {
             assert_eq!(error.to_string(), text);

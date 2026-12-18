@@ -19,7 +19,8 @@
       "logLevel": "info",
       "gameKind": "warlock",
       "hardcore": false,
-      "gameModeLocked": false
+      "gameModeLocked": false,
+      "settingsVersion": 1
     }
   }
 }

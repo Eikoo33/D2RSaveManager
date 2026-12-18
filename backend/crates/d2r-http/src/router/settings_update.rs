@@ -2,7 +2,10 @@
 //! `POST /api/rescan`.
 
 use d2r_app::scan::library::ScanSettings;
-use d2r_app::settings::{SettingsUpdate, game_kind_update, language_update, log_level_update};
+use d2r_app::settings::{
+    SettingsUpdate, VersionedSettings, check_version, game_kind_update, language_update,
+    log_level_update,
+};
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};
@@ -26,6 +29,7 @@ struct SettingsBody {
     game_kind: Option<String>,
     hardcore: Option<bool>,
     game_mode_locked: Option<bool>,
+    settings_version: Option<u64>,
 }
 
 /// `PUT /api/settings`: the settings changed by the fields of the body, then served; a refused
@@ -36,13 +40,17 @@ pub(super) fn update_settings(
     body: &RequestBody,
 ) -> Result<SettingsView, Failure> {
     let body: SettingsBody = json_body(body)?;
+    // settings changed since the version sent: refused before the values (checked again by the
+    // change, under the lock of the settings)
+    let VersionedSettings { settings, version } = state.app.versioned_settings();
+    check_version(body.settings_version, version).map_err(|error| app_error(&error, &settings))?;
     // a refused language changes nothing
     let language = |value: Option<&str>| {
         value
             .map(language_update)
             .transpose()
             .map(Option::flatten)
-            .map_err(|error| app_error(&error, &state.app.settings()))
+            .map_err(|error| app_error(&error, &settings))
     };
     let update = SettingsUpdate {
         saves_dir: body.saves_dir,
@@ -58,21 +66,22 @@ pub(super) fn update_settings(
             .map(log_level_update)
             .transpose()
             .map(Option::flatten)
-            .map_err(|error| app_error(&error, &state.app.settings()))?,
+            .map_err(|error| app_error(&error, &settings))?,
         game_kind: body
             .game_kind
             .as_deref()
             .map(game_kind_update)
             .transpose()
             .map(Option::flatten)
-            .map_err(|error| app_error(&error, &state.app.settings()))?,
+            .map_err(|error| app_error(&error, &settings))?,
         hardcore: body.hardcore,
         game_mode_locked: body.game_mode_locked,
+        settings_version: body.settings_version,
     };
     let settings = state
         .app
         .update_settings(&update)
-        .map_err(|error| app_error(&error, &state.app.settings()))?;
+        .map_err(|error| app_error(&error, &settings))?;
     Ok(settings_view(settings))
 }
 
@@ -102,7 +111,8 @@ mod tests {
 
     use super::super::router;
     use super::super::tests::contract;
-    use crate::fakes::{FakeApp, SettingsCommand, error_now};
+    use crate::fakes::{FakeApp, SettingsCommand, captured_above_debug, error_now};
+    use tracing::Level;
 
     /// An answer: HTTP status, its headers and its body as served.
     struct Answer {
@@ -162,17 +172,18 @@ mod tests {
         app.settings.log_level = LogLevel::Debug;
         app.settings.game_mode = GameMode::new(GameKind::Expansion, true);
         app.settings.game_mode_locked = true;
+        app.settings_version = 8;
         let app = Arc::new(app);
         let answer = put_settings(
             &app,
-            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"unknown":1}"#,
+            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":8,"unknown":1}"#,
         )
         .await;
         assert_eq!(answer.status, 200);
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":8}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -188,6 +199,7 @@ mod tests {
                 game_kind: Some(GameKind::Expansion),
                 hardcore: Some(true),
                 game_mode_locked: Some(true),
+                settings_version: Some(8),
             })]
         );
     }
@@ -325,7 +337,7 @@ mod tests {
             concat!(
                 r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"fr","itemLanguage":"en","gameRunning":false,"characterCount":0,"archivedCount":0,"itemCount":0,"scannedAt":1767225600000,"revision":"0","gameMode":{"gameKind":"warlock","hardcore":false},"gameModes":[],"lastScanTrigger":"MANUAL","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":""#,
                 env!("CARGO_PKG_VERSION"),
-                r#""}"#
+                r#"","settingsVersion":1}"#
             )
         );
         let settings = ScanSettings {
@@ -361,6 +373,60 @@ mod tests {
             *app.settings_commands.received.lock().unwrap(),
             [SettingsCommand::Update(SettingsUpdate {
                 live_scan_seconds: Some(5000),
+                ..SettingsUpdate::default()
+            })]
+        );
+    }
+
+    #[test]
+    fn a_change_made_on_another_version_is_refused_before_its_values_and_logged() {
+        // golden `api/<language>/error-settings-changed.json`
+        let mut app = FakeApp::new();
+        app.settings.language = Language::Fr;
+        app.settings_version = 5;
+        let app = Arc::new(app);
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .unwrap();
+        for body in [
+            r#"{"settingsVersion":3,"language":"de"}"#,
+            r#"{"settingsVersion":3,"logLevel":"trace"}"#,
+            r#"{"settingsVersion":3,"gameKind":"lod"}"#,
+            r#"{"settingsVersion":3,"scanIntervalMinutes":5}"#,
+        ] {
+            let (answer, logged) =
+                captured_above_debug(|| runtime.block_on(put_settings(&app, body)));
+            assert_eq!(answer.status, 409, "{body}");
+            let message = "Les réglages ont été modifiés ailleurs depuis leur lecture par cette \
+                           page : ils ont été relus, vérifiez-les puis enregistrez de nouveau.";
+            let expected = error_now("SETTINGS_CHANGED", message).to_string();
+            assert_eq!(answer.body, expected, "{body}");
+            assert_eq!(
+                logged,
+                [(
+                    Level::INFO,
+                    "Settings change refused: the settings changed since they were read \
+                     (version 3 sent, version 5 current)"
+                        .to_owned()
+                )],
+                "{body}"
+            );
+        }
+        assert!(app.settings_commands.received.lock().unwrap().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_change_made_on_the_current_version_reaches_the_application() {
+        let mut app = FakeApp::new();
+        app.settings_version = 5;
+        let app = Arc::new(app);
+        let answer = put_settings(&app, r#"{"settingsVersion":5,"language":"fr"}"#).await;
+        assert_eq!(answer.status, 200);
+        assert_eq!(
+            *app.settings_commands.received.lock().unwrap(),
+            [SettingsCommand::Update(SettingsUpdate {
+                language: Some(Language::Fr),
+                settings_version: Some(5),
                 ..SettingsUpdate::default()
             })]
         );

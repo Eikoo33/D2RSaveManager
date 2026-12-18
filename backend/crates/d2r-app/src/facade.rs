@@ -62,7 +62,7 @@ use crate::settings::log_level::LogLevelSwitch;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{
     AppSettings, BackupUpdate, ConfiguredSettings, Settings, SettingsError, SettingsUpdate,
-    absolute, detect_saves_dir, local_path,
+    VersionedSettings, absolute, detect_saves_dir, local_path,
 };
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
@@ -434,7 +434,7 @@ impl<P: Ports> Jobs for AppFacade<P> {
 }
 
 impl<P: Ports> SettingsCommands for AppFacade<P> {
-    fn update_settings(&self, update: &SettingsUpdate) -> Result<Settings, SettingsError> {
+    fn update_settings(&self, update: &SettingsUpdate) -> Result<VersionedSettings, SettingsError> {
         update_settings(&self.settings, &self.scan_schedule, update)
     }
 
@@ -707,8 +707,8 @@ impl<P: Ports> LogCommands for AppFacade<P> {
 }
 
 impl<P: Ports> Application for AppFacade<P> {
-    fn settings(&self) -> Settings {
-        self.settings.current()
+    fn versioned_settings(&self) -> VersionedSettings {
+        self.settings.versioned()
     }
 
     fn snapshot(&self, settings: &ScanSettings) -> Arc<Snapshot> {
