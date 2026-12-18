@@ -4,11 +4,17 @@ title: Minimum height of the item list of a sheet
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:00Z'
-updated_date: '2026-12-18T10:13:07Z'
+updated_date: '2026-12-18T10:16:34Z'
 labels:
   - frontend
 milestone: m-9
 dependencies: []
+modified_files:
+  - frontend/src/style.css
+  - doc/technical/ui-design.md
+  - doc/technical/ui-design-character-sheet.md
+  - doc/technical/frontend.md
+  - doc/technical/frontend-character-sheet.md
 type: task
 ordinal: 33000
 ---
@@ -38,8 +44,8 @@ The user's opinion on --list-min-height (200 px) of the item list of a sheet in 
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer (own worktree) | --list-min-height of style.css from 200 px to 300 px; no test pins a CSS value, none invented | 603c38b6 / not merged | to come | done, runner to come |
-| 1 | 2 | orchestrator | Documents: ui-design.md (3 places), ui-design-character-sheet.md, frontend.md, frontend-character-sheet.md | this branch / not merged | - | done |
+| 1 | 1 | frontend-developer (own worktree) | --list-min-height of style.css from 200 px to 300 px; no test pins a CSS value, none invented | 603c38b6 / not merged | frontend-test-runner on 5b04d2f8: 82 files, 1456 tests, coverage gate without gap, build without error | done |
+| 1 | 2 | orchestrator | Documents: ui-design.md (3 places), ui-design-character-sheet.md, frontend.md, frontend-character-sheet.md | 7777bc51 / not merged | - | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
