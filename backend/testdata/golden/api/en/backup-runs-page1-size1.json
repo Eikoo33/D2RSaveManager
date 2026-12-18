@@ -4,7 +4,7 @@
     "path": "/api/backup/runs",
     "params": {
       "page": "1",
-      "size": "0"
+      "size": "1"
     },
     "body": null
   },

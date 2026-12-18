@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::backup::BackupRun;
 use crate::history::guarded::Guarded;
-use crate::history::history_store::{HistoryStore, RunPage, page_of};
+use crate::history::history_store::{HistoryStore, PageSize, RunPage, page_of};
 
 /// Number of the most recent copies kept.
 const HISTORY: u64 = 500;
@@ -57,7 +57,7 @@ impl<H: HistoryStore> BackupHistory<H> {
     }
 
     /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
-    pub fn page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
+    pub fn page(&self, page: u32, size: PageSize) -> RunPage<BackupRecord> {
         page_of(&self.data.lock().runs, page, size)
     }
 
@@ -75,6 +75,7 @@ mod tests {
 
     use super::{BackupHistory, BackupHistoryData, BackupRecord};
     use crate::backup::{BackupRun, BackupTrigger};
+    use crate::history::history_store::PageSize;
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
     use crate::time::timestamp::Timestamp;
@@ -135,7 +136,9 @@ mod tests {
         );
         assert_eq!(history.last(), Some(expected[1].clone()));
         assert_eq!(
-            history.page(0, 20).items,
+            history
+                .page(0, PageSize::new(20).expect("a page size"))
+                .items,
             [expected[1].clone(), expected[0].clone()]
         );
     }
@@ -149,7 +152,12 @@ mod tests {
         assert_eq!(history.last(), Some(record(7)));
         history.record(&run(99));
         assert_eq!(history.last().map(|r| r.id), Some(8));
-        assert_eq!(history.page(0, 20).total, 3);
+        assert_eq!(
+            history
+                .page(0, PageSize::new(20).expect("a page size"))
+                .total,
+            3
+        );
     }
 
     #[test]

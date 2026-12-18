@@ -9,13 +9,12 @@
     "body": null
   },
   "response": {
-    "status": 200,
+    "status": 400,
     "contentType": "application/json",
     "body": {
-      "items": [],
-      "total": 0,
-      "page": 1,
-      "size": 1
+      "code": "BAD_REQUEST",
+      "message": "Invalid value of size: '0' (integer from 1 to 100 expected)",
+      "timestamp": "<TIMESTAMP>"
     }
   }
 }

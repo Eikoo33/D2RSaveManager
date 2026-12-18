@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::history::guarded::Guarded;
 use crate::history::history_store::HistoryStore;
-use crate::history::history_store::{RunPage, page_of};
+use crate::history::history_store::{PageSize, RunPage, page_of};
 use crate::save_store::SaveStoreError;
 use crate::scan::SaveError;
 use crate::scan::library::{ScanRun, ScanTrigger};
@@ -227,7 +227,7 @@ impl<H: HistoryStore> ScanHistory<H> {
     }
 
     /// The page `page` of `size` scans, the most recent first (`GET /api/scans`).
-    pub fn page(&self, page: i32, size: i32) -> RunPage<ScanRecord> {
+    pub fn page(&self, page: u32, size: PageSize) -> RunPage<ScanRecord> {
         page_of(&self.data.lock().runs, page, size)
     }
 }
@@ -255,6 +255,7 @@ mod tests {
     use super::{
         BUILD, FileChange, ScanBase, ScanDetail, ScanHistory, ScanHistoryData, ScanRecord,
     };
+    use crate::history::history_store::PageSize;
     use crate::save_store::SaveStoreError;
     use crate::scan::library::{ScanRun, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
@@ -320,7 +321,10 @@ mod tests {
     /// Records the scheduled scan `snapshot` ([`run_of`]) in `history`; its record.
     fn record(history: &ScanHistory<FakeHistoryStore>, snapshot: &Arc<Snapshot>) -> ScanRecord {
         history.record(&run_of(ScanTrigger::Scheduled, snapshot));
-        history.page(0, 1).items.remove(0)
+        history
+            .page(0, PageSize::new(1).expect("a page size"))
+            .items
+            .remove(0)
     }
 
     /// The detail of a scan, as identifiers and changes.
@@ -564,12 +568,27 @@ mod tests {
         let history = history_of(store.clone());
         // 2001 removes the scan 1, without change
         assert_eq!(record(&history, &snapshot).id, 2001);
-        assert_eq!(history.page(0, 1).total, 2000);
+        assert_eq!(
+            history
+                .page(0, PageSize::new(1).expect("a page size"))
+                .total,
+            2000
+        );
         // 2002 keeps the scan 2, which changed something, and 2003 removes the scan 3
         record(&history, &snapshot);
-        assert_eq!(history.page(0, 1).total, 2001);
+        assert_eq!(
+            history
+                .page(0, PageSize::new(1).expect("a page size"))
+                .total,
+            2001
+        );
         record(&history, &snapshot);
-        assert_eq!(history.page(0, 1).total, 2001);
+        assert_eq!(
+            history
+                .page(0, PageSize::new(1).expect("a page size"))
+                .total,
+            2001
+        );
         let oldest: Vec<u64> = store.scans().expect("written").runs[..3]
             .iter()
             .map(|r| r.id)
@@ -624,7 +643,12 @@ mod tests {
                 "The history of the scans cannot be read, it starts empty: invalid JSON".to_owned()
             )]
         );
-        assert_eq!(history.page(0, 20).total, 0);
+        assert_eq!(
+            history
+                .page(0, PageSize::new(20).expect("a page size"))
+                .total,
+            0
+        );
         let record = record(
             &history,
             &scanned(&first_saves(), Path::new(SAVES), ENGLISH),
@@ -635,7 +659,15 @@ mod tests {
     #[test]
     fn an_absent_history_starts_empty_without_log() {
         let (history, logs) = captured(|| history_of(FakeHistoryStore::default()));
-        assert_eq!((logs, history.page(0, 20).total), (Vec::new(), 0));
+        assert_eq!(
+            (
+                logs,
+                history
+                    .page(0, PageSize::new(20).expect("a page size"))
+                    .total
+            ),
+            (Vec::new(), 0)
+        );
     }
 
     #[test]
@@ -660,7 +692,7 @@ mod tests {
         (0..3).for_each(|_| {
             record(&history, &snapshot);
         });
-        let page = history.page(0, 2);
+        let page = history.page(0, PageSize::new(2).expect("a page size"));
         assert_eq!(
             (
                 page.items.iter().map(|r| r.id).collect::<Vec<_>>(),
@@ -691,7 +723,13 @@ mod tests {
             written(&store),
             [(1, ScanTrigger::Live), (2, ScanTrigger::Manual)]
         );
-        assert_eq!(history.page(0, 1).items[0].trigger, ScanTrigger::Manual);
+        assert_eq!(
+            history
+                .page(0, PageSize::new(1).expect("a page size"))
+                .items[0]
+                .trigger,
+            ScanTrigger::Manual
+        );
     }
 
     #[test]

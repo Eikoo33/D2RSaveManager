@@ -961,12 +961,6 @@ async fn the_scans_are_served_by_page_their_errors_in_the_interface_language() {
         page,
         json!({"items": runs(&[1]), "total": 3, "page": 1, "size": 2})
     );
-    // golden `api/en/scans-page-negative-size500.json`: bounded by the history
-    let bounded = get(&app, "/api/scans?page=-1&size=500").await.body;
-    assert_eq!(
-        (&bounded["page"], &bounded["size"]),
-        (&json!(0), &json!(100))
-    );
     // golden `api/fr/error-scans-size-not-a-number.json`
     let refused = get(&app, "/api/scans?size=x").await;
     assert_eq!(refused.status, 400);
@@ -1016,8 +1010,8 @@ async fn the_copies_are_served_by_page() {
         answer.body,
         json!({"items": backup_rows(&[3, 2, 1]), "total": 3, "page": 0, "size": 20})
     );
-    // golden `api/en/backup-runs-page1-size0.json`: a size of 0 counts as 1
-    let page = get(&app, "/api/backup/runs?page=1&size=0").await.body;
+    // golden `api/en/backup-runs-page1-size1.json`
+    let page = get(&app, "/api/backup/runs?page=1&size=1").await.body;
     assert_eq!(
         page,
         json!({"items": backup_rows(&[2]), "total": 3, "page": 1, "size": 1})
@@ -1028,6 +1022,99 @@ async fn the_copies_are_served_by_page() {
         refused.text(),
         r#"{"code":"BAD_REQUEST","message":"Invalid value of page: 'x' (integer expected)","timestamp":"2026-01-01T00:00:00.000Z"}"#
     );
+}
+
+/// The routes of the histories.
+const HISTORIES: [&str; 2] = ["/api/scans", "/api/backup/runs"];
+
+#[tokio::test]
+async fn the_histories_refuse_a_page_or_a_size_out_of_range_naming_the_range() {
+    let app = Arc::new(FakeApp::new());
+    let refusals = [
+        // goldens `api/en/error-scans-page-negative.json`, `error-scans-size-over-maximum.json`
+        // and `error-backup-runs-size-zero.json`; the page is read first
+        ("page=-1&size=500", "page: '-1' (integer from 0 expected)"),
+        ("size=500", "size: '500' (integer from 1 to 100 expected)"),
+        ("size=101", "size: '101' (integer from 1 to 100 expected)"),
+        (
+            "page=1&size=0",
+            "size: '0' (integer from 1 to 100 expected)",
+        ),
+        ("size=-5", "size: '-5' (integer from 1 to 100 expected)"),
+    ];
+    for route in HISTORIES {
+        for (query, refusal) in refusals {
+            let uri = format!("{route}?{query}");
+            let refused = get(&app, &uri).await;
+            let message = format!("Invalid value of {refusal}");
+            assert_eq!(
+                (refused.status, refused.body),
+                (400, error_now("BAD_REQUEST", &message)),
+                "{uri}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_histories_name_the_range_in_the_interface_language() {
+    let mut app = FakeApp::new();
+    app.settings.language = Language::Fr;
+    let app = Arc::new(app);
+    let refusals = [
+        (
+            "page=-1",
+            "page : « -1 » (nombre entier à partir de 0 attendu)",
+        ),
+        ("size=0", "size : « 0 » (nombre entier de 1 à 100 attendu)"),
+    ];
+    for route in HISTORIES {
+        for (query, refusal) in refusals {
+            let uri = format!("{route}?{query}");
+            let refused = get(&app, &uri).await;
+            let message = format!("Valeur invalide pour {refusal}");
+            assert_eq!(
+                (refused.status, refused.body),
+                (400, error_now("BAD_REQUEST", &message)),
+                "{uri}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_histories_serve_the_bounds_of_a_page_and_a_page_beyond_the_end_empty() {
+    let mut app = FakeApp::new();
+    app.scan_runs = (1..=3).map(scan_record).collect();
+    app.backup_runs = (1..=3).map(backup_record).collect();
+    let app = Arc::new(app);
+    let pages = [
+        ("size=1", json!([3]), 0, 1),
+        ("size=100", json!([3, 2, 1]), 0, 100),
+        (
+            "page=2147483647&size=100",
+            json!([]),
+            2_147_483_647_u32,
+            100,
+        ),
+    ];
+    for route in HISTORIES {
+        for (query, ids, page, size) in &pages {
+            let uri = format!("{route}?{query}");
+            let body = get(&app, &uri).await.body;
+            let served: Vec<&Value> = body["items"]
+                .as_array()
+                .expect("items")
+                .iter()
+                .map(|run| &run["id"])
+                .collect();
+            assert_eq!(
+                (json!(served), &body["total"], &body["page"], &body["size"]),
+                (ids.clone(), &json!(3), &json!(page), &json!(size)),
+                "{uri}"
+            );
+        }
+    }
 }
 
 #[tokio::test]

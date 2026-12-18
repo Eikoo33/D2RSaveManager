@@ -15,7 +15,7 @@ use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportFile;
 use crate::export::table::ExportWriteError;
 use crate::history::backup_history::BackupRecord;
-use crate::history::history_store::RunPage;
+use crate::history::history_store::{PageSize, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::snapshot::Snapshot;
@@ -72,14 +72,14 @@ pub trait Application:
 
     /// The page `page` of `size` scans (bounded by the history), the most recent first
     /// (`ScanHistory`).
-    fn scan_page(&self, page: i32, size: i32) -> RunPage<ScanRecord>;
+    fn scan_page(&self, page: u32, size: PageSize) -> RunPage<ScanRecord>;
 
     /// Whether a copy of the saves is running or being recorded (`RecordedBackups`).
     fn is_backup_running(&self) -> bool;
 
     /// The page `page` of `size` copies (bounded by the history), the most recent first
     /// (`BackupHistory`).
-    fn backup_page(&self, page: i32, size: i32) -> RunPage<BackupRecord>;
+    fn backup_page(&self, page: u32, size: PageSize) -> RunPage<BackupRecord>;
 
     /// The last copy, none before the first one (`BackupHistory`).
     fn last_backup(&self) -> Option<BackupRecord>;

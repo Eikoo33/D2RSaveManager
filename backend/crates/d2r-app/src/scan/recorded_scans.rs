@@ -5,7 +5,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use crate::history::history_store::{HistoryStore, RunPage};
+use crate::history::history_store::{HistoryStore, PageSize, RunPage};
 use crate::history::scan_history::{ScanHistory, ScanRecord};
 use crate::save_store::SaveStore;
 use crate::scan::library::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
@@ -80,7 +80,7 @@ impl<S: SaveStore, C: Clock, H: HistoryStore> RecordedScans<S, C, H> {
     }
 
     /// The page `page` of `size` scans of the history, the most recent first.
-    pub fn page(&self, page: i32, size: i32) -> RunPage<ScanRecord> {
+    pub fn page(&self, page: u32, size: PageSize) -> RunPage<ScanRecord> {
         self.history.page(page, size)
     }
 
@@ -111,6 +111,7 @@ mod tests {
     use tracing::Level;
 
     use super::RecordedScans;
+    use crate::history::history_store::PageSize;
     use crate::save_store::SaveStore;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::scan::{Languages, MiscItems};
@@ -155,7 +156,7 @@ mod tests {
         scans: &RecordedScans<S, FakeClock, FakeHistoryStore>,
     ) -> Vec<(ScanTrigger, i64, usize, usize)> {
         let mut runs: Vec<_> = scans
-            .page(0, 100)
+            .page(0, PageSize::new(100).expect("a page size"))
             .items
             .iter()
             .map(|r| {
@@ -311,7 +312,10 @@ mod tests {
         });
         let snapshot = seen.expect("the read waited for the scan");
         assert!(Arc::ptr_eq(&snapshot, &first));
-        assert_eq!(scans.page(0, 20).total, 2);
+        assert_eq!(
+            scans.page(0, PageSize::new(20).expect("a page size")).total,
+            2
+        );
     }
 
     #[test]

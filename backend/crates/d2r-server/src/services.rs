@@ -83,6 +83,7 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
+    use d2r_app::history::history_store::PageSize;
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands,
         TrayFacade,
@@ -241,7 +242,13 @@ mod tests {
         assert_eq!(snapshot.root, fixture.path("saves"));
         assert_eq!(written(&fixture, "scans", "STARTUP"), 1);
         // read back by the next services
-        assert_eq!(fixture.services().scan_page(0, 10).total, 1);
+        assert_eq!(
+            fixture
+                .services()
+                .scan_page(0, PageSize::new(10).expect("a page size"))
+                .total,
+            1
+        );
     }
 
     #[test]
@@ -257,7 +264,13 @@ mod tests {
         assert_eq!(fs::read(target.join("Hero.d2s")).unwrap(), b"save");
         assert_eq!(written(&fixture, "backups", "MANUAL"), 1);
         // read back by the next services
-        assert_eq!(fixture.services().backup_page(0, 10).total, 1);
+        assert_eq!(
+            fixture
+                .services()
+                .backup_page(0, PageSize::new(10).expect("a page size"))
+                .total,
+            1
+        );
     }
 
     #[test]

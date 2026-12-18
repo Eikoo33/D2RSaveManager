@@ -241,6 +241,7 @@ mod tests {
 
     use super::{LibraryScans, ScanScheduler, Scans, update_settings};
     use crate::backup::game_process::GameProbe;
+    use crate::history::history_store::PageSize;
     use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
     use crate::scan::recorded_scans::RecordedScans;
     use crate::scan::{Languages, MiscItems};
@@ -678,7 +679,7 @@ mod tests {
         );
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Live));
         let triggers: Vec<ScanTrigger> = recorded
-            .page(0, 10)
+            .page(0, PageSize::new(10).expect("a page size"))
             .items
             .iter()
             .map(|r| r.trigger)

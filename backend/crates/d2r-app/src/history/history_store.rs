@@ -39,11 +39,35 @@ pub struct RunPage<T> {
     pub size: u32,
 }
 
-/// The page `page` (0 if negative) of `size` records (brought between 1 and 100) of `runs`,
-/// which go from the oldest to the most recent.
-pub fn page_of<T: Clone>(runs: &[T], page: i32, size: i32) -> RunPage<T> {
-    let page = page.max(0).unsigned_abs();
-    let size = size.clamp(1, 100).unsigned_abs();
+/// Size of a page of a history: from 1 to [`PageSize::MAX`] records.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PageSize(u32);
+
+impl PageSize {
+    /// The smallest size of a page.
+    pub const MIN: u32 = 1;
+    /// The largest size of a page.
+    pub const MAX: u32 = 100;
+    /// The size of a page when none is asked for.
+    pub const DEFAULT: PageSize = PageSize(20);
+
+    /// A page of `size` records, none if `size` is not from [`PageSize::MIN`] to
+    /// [`PageSize::MAX`].
+    pub fn new(size: u32) -> Option<PageSize> {
+        (Self::MIN..=Self::MAX)
+            .contains(&size)
+            .then_some(PageSize(size))
+    }
+
+    /// The number of records of a page.
+    pub fn get(self) -> u32 {
+        self.0
+    }
+}
+
+/// The page `page` of `size` records of `runs`, which go from the oldest to the most recent.
+pub fn page_of<T: Clone>(runs: &[T], page: u32, size: PageSize) -> RunPage<T> {
+    let size = size.get();
     let skipped = page as usize * size as usize;
     RunPage {
         items: runs
@@ -61,13 +85,18 @@ pub fn page_of<T: Clone>(runs: &[T], page: i32, size: i32) -> RunPage<T> {
 
 #[cfg(test)]
 mod tests {
-    use super::{RunPage, page_of};
+    use super::{PageSize, RunPage, page_of};
+
+    /// A page of `size` records.
+    fn size(size: u32) -> PageSize {
+        PageSize::new(size).expect("a size from 1 to 100")
+    }
 
     #[test]
     fn a_page_holds_the_most_recent_records_first() {
         let runs: Vec<u32> = (1..=45).collect();
         assert_eq!(
-            page_of(&runs, 0, 20),
+            page_of(&runs, 0, size(20)),
             RunPage {
                 items: (26..=45).rev().collect(),
                 total: 45,
@@ -76,34 +105,33 @@ mod tests {
             }
         );
         assert_eq!(
-            page_of(&runs, 2, 20).items,
+            page_of(&runs, 2, size(20)).items,
             (1..=5).rev().collect::<Vec<_>>()
         );
-        assert_eq!(page_of(&runs, 3, 20).items, Vec::<u32>::new());
+        assert_eq!(page_of(&runs, 3, size(20)).items, Vec::<u32>::new());
     }
 
     #[test]
-    fn a_negative_page_is_the_first_and_the_size_is_brought_between_1_and_100() {
+    fn a_page_size_is_from_1_to_100() {
+        assert_eq!(PageSize::new(0), None);
+        assert_eq!(PageSize::new(1).map(PageSize::get), Some(1));
+        assert_eq!(PageSize::new(100).map(PageSize::get), Some(100));
+        assert_eq!(PageSize::new(101), None);
         let runs: Vec<u32> = (1..=150).collect();
-        let page = page_of(&runs, -1, 500);
-        assert_eq!((page.page, page.size, page.items.len()), (0, 100, 100));
-        let page = page_of(&runs, 1, 0);
-        assert_eq!((page.page, page.size, page.items), (1, 1, vec![149]));
-        let page = page_of(&runs, 0, 1);
-        assert_eq!(page.items, [150]);
-        let page = page_of(&runs, 0, 100);
-        assert_eq!(page.items.len(), 100);
+        assert_eq!(page_of(&runs, 0, size(1)).items, [150]);
+        assert_eq!(page_of(&runs, 1, size(1)).items, [149]);
+        assert_eq!(page_of(&runs, 0, size(100)).items.len(), 100);
     }
 
     #[test]
     fn a_far_page_is_empty_without_overflow() {
-        let page = page_of(&[1, 2, 3], i32::MAX, 100);
+        let page = page_of(&[1, 2, 3], u32::MAX, size(100));
         assert_eq!((page.items, page.total), (Vec::new(), 3));
     }
 
     #[test]
     fn a_page_is_written_in_json_with_its_items_total_page_and_size() {
-        let json = serde_json::to_string(&page_of(&[7], 0, 20)).expect("written");
+        let json = serde_json::to_string(&page_of(&[7], 0, size(20))).expect("written");
         assert_eq!(json, r#"{"items":[7],"total":1,"page":0,"size":20}"#);
     }
 }

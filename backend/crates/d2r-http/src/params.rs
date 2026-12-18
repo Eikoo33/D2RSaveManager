@@ -6,7 +6,9 @@
 //!   first value, none if empty: a decimal integer (surrounding whitespace ignored) or exactly
 //!   `true` / `false`; a wrongly typed value is refused with an [`InvalidParameter`] naming the
 //!   parameter and its value, in the interface language;
-//! - a default value is applied by the handler (`unwrap_or`), so that an empty number takes it.
+//! - a default value is applied by the handler (`unwrap_or`), so that an empty number takes it;
+//! - a number allowed only within a range is checked by the handler with [`in_range`], which
+//!   refuses it with an [`InvalidParameter`] naming the range ([`IntegerRange`]).
 //!
 //! ```text
 //! #[derive(Deserialize)]
@@ -91,10 +93,21 @@ pub(crate) struct InvalidParameter {
 pub(crate) enum ParameterType {
     /// A decimal integer.
     Integer,
+    /// A decimal integer within a range.
+    IntegerIn(IntegerRange),
     /// `true` or `false`.
     Boolean,
     /// A format of the export: `csv`, `json` or `xlsx`.
     ExportFormat,
+}
+
+/// The integers allowed for a number parameter: from `min`, up to `max` if bounded.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct IntegerRange {
+    /// The smallest integer allowed.
+    pub min: u32,
+    /// The largest integer allowed, none if unbounded.
+    pub max: Option<u32>,
 }
 
 impl ToErrorReport for InvalidParameter {
@@ -104,14 +117,26 @@ impl ToErrorReport for InvalidParameter {
             value,
             expected,
         } = self;
-        let expected = text(
-            language,
-            match expected {
-                ParameterType::Integer => "error.parameter.integerExpected",
-                ParameterType::Boolean => "error.parameter.booleanExpected",
-                ParameterType::ExportFormat => "error.parameter.exportFormatExpected",
-            },
-        );
+        let expected = match expected {
+            ParameterType::Integer => text(language, "error.parameter.integerExpected").to_owned(),
+            ParameterType::IntegerIn(IntegerRange { min, max: None }) => text_with(
+                language,
+                "error.parameter.integerFromExpected",
+                &[("min", min)],
+            ),
+            ParameterType::IntegerIn(IntegerRange {
+                min,
+                max: Some(max),
+            }) => text_with(
+                language,
+                "error.parameter.integerRangeExpected",
+                &[("min", min), ("max", max)],
+            ),
+            ParameterType::Boolean => text(language, "error.parameter.booleanExpected").to_owned(),
+            ParameterType::ExportFormat => {
+                text(language, "error.parameter.exportFormatExpected").to_owned()
+            }
+        };
         ErrorReport {
             code: ErrorCode::BadRequest,
             message: text_with(
@@ -299,6 +324,27 @@ pub(crate) fn number<'de, D: Deserializer<'de>>(values: D) -> Result<Option<i32>
     values.deserialize_i32(OptionalInteger)
 }
 
+/// The number parameter `name`, of value `value`, made a `T` by `within`, which gives none for a
+/// number outside `range`: a negative `value` or one refused by `within` is an
+/// [`InvalidParameter`] naming `range`. The default value of an absent parameter is not read
+/// here.
+pub(crate) fn in_range<T>(
+    name: &'static str,
+    value: i32,
+    range: IntegerRange,
+    within: impl FnOnce(u32) -> Option<T>,
+) -> Result<T, InvalidParameter> {
+    let refused = || InvalidParameter {
+        name,
+        value: value.to_string(),
+        expected: ParameterType::IntegerIn(range),
+    };
+    u32::try_from(value)
+        .ok()
+        .and_then(within)
+        .ok_or_else(refused)
+}
+
 /// A required number parameter (`#[serde(deserialize_with = "required_number")]`): missing if
 /// its first value is empty.
 pub(crate) fn required_number<'de, D: Deserializer<'de>>(values: D) -> Result<i32, D::Error> {
@@ -381,8 +427,9 @@ mod tests {
     use serde_json::Value;
 
     use super::{
-        InvalidParameter, OptionalBoolean, OptionalInteger, ParamError, ParameterType,
-        RequiredInteger, boolean, number, read_query, refusal, required_number,
+        IntegerRange, InvalidParameter, OptionalBoolean, OptionalInteger, ParamError,
+        ParameterType, RequiredInteger, boolean, in_range, number, read_query, refusal,
+        required_number,
     };
     use crate::fakes::{FakeApp, error_now};
 
@@ -431,6 +478,46 @@ mod tests {
             value: value.to_owned(),
             expected,
         }
+    }
+
+    /// The integers from `min`.
+    fn from(min: u32) -> ParameterType {
+        ParameterType::IntegerIn(IntegerRange { min, max: None })
+    }
+
+    /// The integers from `min` to `max`.
+    fn between(min: u32, max: u32) -> ParameterType {
+        ParameterType::IntegerIn(IntegerRange {
+            min,
+            max: Some(max),
+        })
+    }
+
+    #[test]
+    fn a_number_out_of_its_range_is_refused_with_its_value_and_the_range() {
+        let range = IntegerRange {
+            min: 2,
+            max: Some(5),
+        };
+        let tenfold = |number: u32| (2..=5).contains(&number).then_some(number * 10);
+        assert_eq!(in_range("n", 2, range, tenfold), Ok(20));
+        assert_eq!(in_range("n", 5, range, tenfold), Ok(50));
+        for value in [i32::MIN, -1, 0, 1, 6] {
+            assert_eq!(
+                in_range("n", value, range, tenfold),
+                Err(invalid_parameter("n", &value.to_string(), between(2, 5))),
+                "{value}"
+            );
+        }
+        let unbounded = IntegerRange { min: 0, max: None };
+        assert_eq!(
+            in_range("page", i32::MAX, unbounded, Some),
+            Ok(2_147_483_647)
+        );
+        assert_eq!(
+            in_range("page", -1, unbounded, Some),
+            Err(invalid_parameter("page", "-1", from(0)))
+        );
     }
 
     /// Typed parameters, optional.
@@ -603,6 +690,16 @@ mod tests {
                 "Valeur invalide pour minSockets : « abc » (nombre entier attendu)",
             ),
             (
+                invalid_parameter("page", "-1", from(0)),
+                "Invalid value of page: '-1' (integer from 0 expected)",
+                "Valeur invalide pour page : « -1 » (nombre entier à partir de 0 attendu)",
+            ),
+            (
+                invalid_parameter("size", "0", between(1, 100)),
+                "Invalid value of size: '0' (integer from 1 to 100 expected)",
+                "Valeur invalide pour size : « 0 » (nombre entier de 1 à 100 attendu)",
+            ),
+            (
                 invalid_parameter("ethereal", "maybe", ParameterType::Boolean),
                 "Invalid value of ethereal: 'maybe' (true or false expected)",
                 "Valeur invalide pour ethereal : « maybe » (true ou false attendu)",
@@ -636,6 +733,14 @@ mod tests {
             (
                 invalid_parameter("ethereal", "maybe", ParameterType::Boolean),
                 "error-items-ethereal-invalid",
+            ),
+            (
+                invalid_parameter("page", "-1", from(0)),
+                "error-scans-page-negative",
+            ),
+            (
+                invalid_parameter("size", "101", between(1, 100)),
+                "error-scans-size-over-maximum",
             ),
             (
                 invalid_parameter("format", "pdf", ParameterType::ExportFormat),

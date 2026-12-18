@@ -118,6 +118,8 @@
   "error.parameter.booleanExpected": "true ou false attendu",
   "error.parameter.exportFormatExpected": "csv, json ou xlsx attendu",
   "error.parameter.integerExpected": "nombre entier attendu",
+  "error.parameter.integerFromExpected": "nombre entier à partir de {min} attendu",
+  "error.parameter.integerRangeExpected": "nombre entier de {min} à {max} attendu",
   "error.parameter.invalid": "Valeur invalide pour {name} : « {value} » ({expected})",
   "error.parameter.unreadable": "Paramètres illisibles : {detail}",
   "error.read.endOfFile": "Fin de fichier inattendue (bit {bit})",

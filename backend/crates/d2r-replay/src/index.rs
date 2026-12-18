@@ -2,18 +2,18 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 172] = [
+pub const API_REQUESTS: [&str; 175] = [
     "status",
     "settings",
     "backup",
     "backup-runs",
-    "backup-runs-page1-size0",
+    "backup-runs-page1-size1",
     "backup-copies",
     "backup-copies-characters",
     "backup-copies-character-Lydia",
     "backup-copies-character-Archive-Lydia",
     "scans",
-    "scans-page-negative-size500",
+    "scans-page0-size100",
     "folders",
     "characters",
     "characters-folder-active",
@@ -83,6 +83,9 @@ pub const API_REQUESTS: [&str; 172] = [
     "error-items-export-unknown-format",
     "error-items-export-missing-format",
     "error-scans-size-not-a-number",
+    "error-scans-page-negative",
+    "error-scans-size-over-maximum",
+    "error-backup-runs-size-zero",
     "error-backup-characters-unknown-day",
     "error-backup-characters-invalid-day",
     "error-backup-character-unknown",

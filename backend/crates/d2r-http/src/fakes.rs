@@ -9,7 +9,7 @@ use d2r_app::export::format::ExportFormat;
 use d2r_app::export::inventory::{ExportFile, InventoryExport};
 use d2r_app::export::table::ExportWriteError;
 use d2r_app::history::backup_history::BackupRecord;
-use d2r_app::history::history_store::{RunPage, page_of};
+use d2r_app::history::history_store::{PageSize, RunPage, page_of};
 use d2r_app::history::scan_history::ScanRecord;
 use d2r_app::inbound::Application;
 use d2r_app::scan::item_keys::ItemKeys;
@@ -230,7 +230,7 @@ impl Application for FakeApp {
         self.live
     }
 
-    fn scan_page(&self, page: i32, size: i32) -> RunPage<ScanRecord> {
+    fn scan_page(&self, page: u32, size: PageSize) -> RunPage<ScanRecord> {
         page_of(&self.scan_runs, page, size)
     }
 
@@ -238,7 +238,7 @@ impl Application for FakeApp {
         self.backup_running
     }
 
-    fn backup_page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
+    fn backup_page(&self, page: u32, size: PageSize) -> RunPage<BackupRecord> {
         page_of(&self.backup_runs, page, size)
     }
 
