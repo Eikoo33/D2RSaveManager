@@ -182,7 +182,7 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 
 ![The Settings window](images/user-guide/settings.png)
 
-*The ⚙ Settings window, Settings tab: saves folder, interface and item languages, mule pattern, miscellaneous items, log level. The Log tab shows the [log](#logs).*
+*The ⚙ Settings window, Settings tab: saves folder, interface and item languages, mule pattern, miscellaneous items, lock of the game mode, log level. The Log tab shows the [log](#logs).*
 
 ## Usage
 
@@ -255,7 +255,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 
 ![The Transfer tab](images/user-guide/transfer.png)
 
-*The **Move** sub-tab of the Transfer tab: Magefist picked (the selection bar above the buffer), three items in the buffer, the Favourites panel opened on the list "For Ilda" (under each item, where it is), Eikar on the left, the mule MuleItemV on the right, and the card of the hovered favourite with the box of its lists under it; the items in a favourite list carry a small gold ★ on their image.*
+*The **Move** sub-tab of the Transfer tab: Magefist picked (the selection bar above the buffer), three items in the buffer, the Favourites panel opened on the list "For Ilda" (under each item, where it is), Eikar on the left, the mule MuleItemV on the right, each side with its two lists of characters and the button of the shared stash of the game mode shown, and the card of the hovered favourite with the box of its lists under it; the items in a favourite list carry a small gold ★ on their image.*
 
 ### Favourite lists
 
