@@ -186,7 +186,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | `muleRegex` | a pattern | the names of the mules |
 | `showMiscItems` | boolean, `false` by default | whether the miscellaneous items are listed |
 | `logLevel` | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once (`EF-JRN-02`) |
-| `gameKind` | `expansion` / `warlock`, `warlock` by default | the kind of game of the game mode chosen (`EF-MOD-01`) |
+| `gameKind` | `expansion` / `rotw`, `rotw` by default | the kind of game of the game mode chosen (`EF-MOD-01`) |
 | `hardcore` | boolean, `false` by default | whether the game mode chosen is hardcore |
 | `gameModeLocked` | boolean, `false` by default | whether the game mode is locked (`EF-MOD-03`) |
 | `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
@@ -198,7 +198,7 @@ Rules of `PUT /settings`:
 - a blank `savesDir` is unchanged;
 - `language` and `itemLanguage` accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
-- `gameKind` accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown game kind: lod (accepted values: expansion, warlock)`. The check is `d2r-app` `settings::game_kind_update`;
+- `gameKind` accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown game kind: lod (accepted values: expansion, rotw)`. The check is `d2r-app` `settings::game_kind_update`;
 - while the game mode is locked, a request that would change `gameKind` or `hardcore` is refused before any change: 400 `BAD_REQUEST`, `The game mode is locked: unlock it in the settings before changing it`. The `gameModeLocked` of the request applies first: unlocking and changing the mode in one request is accepted, locking and changing it in one request is refused, and sending the values already set is accepted;
 - a change of `gameKind` or `hardcore` scans the saves again before the answer;
 - `logLevel` accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
@@ -466,7 +466,7 @@ The bonuses are sorted by kind, value descending, source name, then target.
 
 ### Game modes
 
-The application shows one game mode at a time (`EF-MOD-01`): the kind of game (`expansion`, `warlock`) and softcore or hardcore. A Classic character save is ignored (`RG-MOD-09`): it is never served, and a move or an addition to the buffer that names it answers `CHARACTER_NOT_FOUND`. No route takes the mode as a parameter: every route that lists, searches, counts or changes something works on the mode shown.
+The application shows one game mode at a time (`EF-MOD-01`): the kind of game (`expansion`, `rotw`) and softcore or hardcore. A Classic character save is ignored (`RG-MOD-09`): it is never served, and a move or an addition to the buffer that names it answers `CHARACTER_NOT_FOUND`. No route takes the mode as a parameter: every route that lists, searches, counts or changes something works on the mode shown.
 
 | Where | Field | What it gives |
 |---|---|---|

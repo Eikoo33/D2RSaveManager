@@ -109,14 +109,22 @@ A move buffer keeps the **references** of the items put aside to be moved, never
 
 | Game mode | Suffix |
 |---|---|
-| Reign of the Warlock, softcore | `warlock` |
-| Reign of the Warlock, hardcore | `warlock-hardcore` |
+| Reign of the Warlock, softcore | `rotw` |
+| Reign of the Warlock, hardcore | `rotw-hardcore` |
 | Expansion, softcore | `expansion` |
 | Expansion, hardcore | `expansion-hardcore` |
 
 - The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
 - The application reads and writes the buffer of the mode shown. A write to one file never touches another, and an unreadable file only empties the buffer of its mode.
-- **The buffer from before the modes.** The file `move-buffer.json` of an older version is read as the buffer of Reign of the Warlock softcore, as long as `move-buffer-warlock.json` does not exist. The first successful write of that mode creates `move-buffer-warlock.json`, then deletes `move-buffer.json`. A failed write leaves the old file untouched.
+- **The buffers of older versions.** The key of Reign of the Warlock was `warlock`, and before the modes the buffer had no suffix. These files are taken over:
+
+  | Game mode | Files read, the first that exists |
+  |---|---|
+  | Reign of the Warlock, softcore | `move-buffer-rotw.json`, then `move-buffer-warlock.json`, then `move-buffer.json` |
+  | Reign of the Warlock, hardcore | `move-buffer-rotw-hardcore.json`, then `move-buffer-warlock-hardcore.json` |
+
+  - The first successful write of a mode creates its `rotw` file, then deletes its old files, and logs it. A failed write leaves the old files untouched.
+  - An old file that cannot be deleted is logged; it is no longer read, since the `rotw` file exists.
 
 - It is written by `d2r-infra` `JsonMoveBufferStore`, the adapter of the port `MoveBufferStore` of `d2r-app` (the trait through which the item move reads and writes the buffer).
 - It belongs to the item move: created by the server in its data folder, served by the `/api/buffer` routes.
@@ -167,11 +175,18 @@ The folder `favourites/` holds one file per favourite list (Backlog task TASK-26
 | Game mode | Folder of its lists |
 |---|---|
 | Reign of the Warlock, softcore | `favourites/` itself |
-| Reign of the Warlock, hardcore | `favourites/warlock-hardcore/` |
+| Reign of the Warlock, hardcore | `favourites/rotw-hardcore/` |
 | Expansion, softcore | `favourites/expansion/` |
 | Expansion, hardcore | `favourites/expansion-hardcore/` |
 
 - The lists that existed before the modes are those of Reign of the Warlock softcore: they stay where they are, no file is moved.
+- **The folder of an older version.** The lists of Reign of the Warlock hardcore were in `favourites/warlock-hardcore/`:
+
+  | Folders found at the first use of the mode | What happens |
+  |---|---|
+  | `warlock-hardcore/` only | it is renamed `rotw-hardcore/`, and the log says so |
+  | `warlock-hardcore/` only, and the renaming fails | a warning is logged, and the old folder stays the folder of the mode, read and written |
+  | both | only `rotw-hardcore/` is used; `warlock-hardcore/` is left untouched on the disk, and its lists are not shown |
 - The folder of another mode is created at the first write to that mode. It has no `.json` extension, so the reading of `favourites/` skips it.
 - The same list name can exist in two modes.
 - Everything below describes the folder of one mode.
