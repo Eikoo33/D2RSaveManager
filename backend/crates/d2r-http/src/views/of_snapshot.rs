@@ -279,8 +279,6 @@ mod tests {
         StashInfo {
             id: format!("/{file}"),
             name: "Softcore".to_owned(),
-            folder: String::new(),
-            archived: false,
             file: file.to_owned(),
             game_kind: GameKind::Warlock,
             hardcore: false,

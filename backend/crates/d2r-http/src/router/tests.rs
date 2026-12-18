@@ -431,8 +431,6 @@ fn stash(file: &str, error: Option<SaveError>) -> StashInfo {
     StashInfo {
         id: format!("/{file}"),
         name: "Shared stash SC".to_owned(),
-        folder: String::new(),
-        archived: false,
         file: file.to_owned(),
         game_kind: GameKind::Warlock,
         hardcore: false,

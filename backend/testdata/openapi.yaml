@@ -2223,13 +2223,11 @@ components:
     StashInfo:
       type: object
       additionalProperties: false
-      required: [id, name, folder, archived, file, gameKind, hardcore, lastModified, tabCount, itemCount, error, normalTabs,
-                 materialsTab, gold, runes, gems, materials, uniques, sets, runewords]
+      required: [id, name, file, gameKind, hardcore, lastModified, tabCount, itemCount, error, normalTabs, materialsTab,
+                 gold, runes, gems, materials, uniques, sets, runewords]
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
         name: { type: string }
-        folder: { type: string, description: 'always "" (the saves folder): a shared stash of an archive folder is ignored' }
-        archived: { type: boolean, description: 'always false: a shared stash of an archive folder is ignored' }
         file: { type: string }
         gameKind:
           $ref: '#/components/schemas/GameKind'

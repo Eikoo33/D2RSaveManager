@@ -163,10 +163,6 @@ pub(super) struct StashView<'a> {
     pub id: &'a str,
     /// Name of the stash in the interface language (mode and format).
     pub name: &'a str,
-    /// Archive folder, empty for the active stashes.
-    pub folder: &'a str,
-    /// The stash lies in an archive folder.
-    pub archived: bool,
     /// Name of the file.
     pub file: &'a str,
     /// Kind of game of the stash, read from its file name.
@@ -208,8 +204,6 @@ impl<'a> StashView<'a> {
         StashView {
             id: &stash.id,
             name: &stash.name,
-            folder: &stash.folder,
-            archived: stash.archived,
             file: &stash.file,
             game_kind: stash.game_kind,
             hardcore: stash.hardcore,
@@ -424,13 +418,11 @@ mod tests {
         );
     }
 
-    /// An archived stash, every field distinct.
+    /// A stash, every field distinct.
     fn stash(error: Option<SaveError>) -> StashInfo {
         StashInfo {
             id: "Old/SharedStashSoftCoreV2.d2i".to_owned(),
             name: "Softcore".to_owned(),
-            folder: "Old".to_owned(),
-            archived: true,
             file: "SharedStashSoftCoreV2.d2i".to_owned(),
             game_kind: GameKind::Warlock,
             hardcore: false,
@@ -458,7 +450,7 @@ mod tests {
         })));
         assert_eq!(
             serde_json::to_string(&StashView::of(&info, Language::En)).expect("serializable"),
-            r#"{"id":"Old/SharedStashSoftCoreV2.d2i","name":"Softcore","folder":"Old","archived":true,"file":"SharedStashSoftCoreV2.d2i","gameKind":"warlock","hardcore":false,"lastModified":1767225600000,"tabCount":7,"itemCount":41,"error":"C:/saves/Old/SharedStashSoftCoreV2.d2i: locked","normalTabs":4,"materialsTab":true,"gold":2500000,"runes":11,"gems":12,"materials":13,"uniques":14,"sets":15,"runewords":16}"#
+            r#"{"id":"Old/SharedStashSoftCoreV2.d2i","name":"Softcore","file":"SharedStashSoftCoreV2.d2i","gameKind":"warlock","hardcore":false,"lastModified":1767225600000,"tabCount":7,"itemCount":41,"error":"C:/saves/Old/SharedStashSoftCoreV2.d2i: locked","normalTabs":4,"materialsTab":true,"gold":2500000,"runes":11,"gems":12,"materials":13,"uniques":14,"sets":15,"runewords":16}"#
         );
     }
 

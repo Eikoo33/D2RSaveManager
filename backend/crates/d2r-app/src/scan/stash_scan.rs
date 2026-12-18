@@ -159,10 +159,8 @@ fn readable(
     let runewords = count(|r| r.item.runeword);
     ScannedStash {
         stash: StashInfo {
-            archived: !source.folder.is_empty(),
             id: source.id,
             name: source.name,
-            folder: source.folder,
             file: source.file,
             game_kind: source.mode.game_kind,
             hardcore: source.mode.hardcore,
@@ -243,10 +241,8 @@ struct Source {
 fn unreadable(source: Source, error: SaveError) -> ScannedStash {
     ScannedStash {
         stash: StashInfo {
-            archived: !source.folder.is_empty(),
             id: source.id,
             name: source.name,
-            folder: source.folder,
             file: source.file,
             game_kind: source.mode.game_kind,
             hardcore: source.mode.hardcore,
@@ -330,8 +326,6 @@ mod tests {
                 stash: StashInfo {
                     id: "Mules/SharedStashHardCoreV2.d2i".to_owned(),
                     name: "Shared stash HC".to_owned(),
-                    folder: "Mules".to_owned(),
-                    archived: true,
                     file: "SharedStashHardCoreV2.d2i".to_owned(),
                     game_kind: GameKind::Expansion,
                     hardcore: true,
@@ -833,8 +827,6 @@ mod tests {
             StashInfo {
                 id: "/ModernSharedStashSoftCoreV2.d2i".to_owned(),
                 name: "Shared stash SC".to_owned(),
-                folder: String::new(),
-                archived: false,
                 file: "ModernSharedStashSoftCoreV2.d2i".to_owned(),
                 game_kind: GameKind::Warlock,
                 hardcore: false,
