@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T17:43:36Z'
+updated_date: '2026-12-18T17:45:50Z'
 labels:
   - backend
   - frontend
@@ -51,6 +51,7 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 - [ ] #19 The personal stash of a Classic character is 6 by 4: its layout, its free space and the placement of a move use that size
 - [ ] #20 In the Classic mode the interface shows no shared stash
 - [ ] #21 doc/procedures/new-game-mode.md gives, step by step, what to change by hand to add a new kind of game after Reign of the Warlock: every file, function, type, table, setting value, translation key and test, checked against the code
+- [ ] #22 In the Transfer tab the shared stash of the mode shown is chosen with a button (softcore or hardcore by its name), not a drop-down list; no button in Classic
 <!-- AC:END -->
 
 ## Definition of Done
@@ -120,4 +121,7 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | Classic: the personal stash of a character is smaller, 6 columns by 4 rows (game table inventory.txt, rows Bank Page 1 and Bank Page2, columns gridX and gridY; 10 by 10 for the rows Big Bank Page of the Expansion), and the interface shows no shared stash, Classic having none | user (the size read in the game table by the orchestrator) |
 
 | 2026-12-18 | At the end of the task, a manual procedure is written for the addition of a new kind of game after Reign of the Warlock (doc/procedures/new-game-mode.md, indexed in llm.md and doc/index.md, kept up to date with the code like the other procedures for game changes) | user |
+
+| 2026-12-18 | Transfer tab: the drop-down list of the shared stashes is replaced by a button named after the shared stash of the mode shown (softcore or hardcore); none in Classic | user |
+| 2026-12-18 | One button per shared stash of the mode shown: the one of the saves folder first, then those of the archive folders if any, so that no stash becomes unreachable from the Transfer tab | orchestrator |
 <!-- SECTION:NOTES:END -->
