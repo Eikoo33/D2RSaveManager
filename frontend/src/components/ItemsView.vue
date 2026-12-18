@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { api, type ItemGroup, type ItemPage, type ItemRecord } from '../api'
 import { qualityClass, store, toastError } from '../store'
 import { itemLang, LANGUAGES, t } from '../i18n'
@@ -19,6 +19,7 @@ import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
 import FolderBadge from './FolderBadge.vue'
 import { followBuffer, moveBuffer } from '../moveBuffer'
+import { useListKeys } from '../listKeys'
 
 const PAGE_SIZE = 150
 
@@ -152,24 +153,8 @@ const navigable = computed(() =>
   entries.value.flatMap((g) => (isGroup(g) && expanded.value.has(g.key) ? g.items : [g.items[0]])),
 )
 
-/**
- * sélectionne une ligne au clavier et fait défiler la liste pour qu'elle reste visible
- * (sans animation : la répétition de touche doit suivre)
- */
-function selectByKey(r: ItemRecord, e: KeyboardEvent) {
-  selected.value = r
-  e.preventDefault()
-  void nextTick(() => listEl.value!.querySelector('.row.sel')!.scrollIntoView({ block: 'nearest' }))
-}
-
 /** flèches du clavier sur les résultats ; les listes déroulantes de l'onglet gardent les leurs */
-function onKey(e: KeyboardEvent) {
-  const list = navigable.value
-  if (!list.length || (e.target as HTMLElement).tagName === 'SELECT') return
-  const i = selected.value ? list.findIndex((r) => r.id === selected.value!.id) : -1
-  if (e.key === 'ArrowDown') selectByKey(list[Math.min(list.length - 1, i + 1)], e)
-  else if (e.key === 'ArrowUp') selectByKey(list[Math.max(0, i - 1)], e)
-}
+const onKey = useListKeys(() => navigable.value, selected, listEl, '.row.sel')
 
 // bouton et marque du tampon sur chaque résultat
 followBuffer()

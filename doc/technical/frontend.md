@@ -243,6 +243,7 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 - None is collapsed by default.
 - Their state is kept in `localStorage`, under its own key `d2r.collapsedGroups.stash`.
 - As on the character sheet, a search expands every group, and the item asked for by another screen opens its group without remembering it.
+- The up / down arrows move the selection (`EF-COF-05`): `onKey` of `useListKeys`, listened to on the whole sheet (`section.detail`), walks through `navigable`, the items of the expanded groups in the displayed order. The stacks of the special tabs are left out, since a click does not select them either.
 - The collapsed-groups logic is shared by both sheets: `useCollapsedGroups` of `collapsedGroups.ts`. It handles the `localStorage` reading and writing, the groups opened by force, and the search.
 
 ## Items tab
@@ -275,7 +276,7 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 
 ### Keyboard
 
-- The up / down arrows (`onKey`, on `.layout`) walk through the visible rows (`navigable`: the single item, the collapsed banner, or the copies of an expanded banner).
+- The up / down arrows (`onKey` of `useListKeys`, on `.layout`) walk through the visible rows (`navigable`: the single item, the collapsed banner, or the copies of an expanded banner).
 - After each keyboard move, the selected row (`.row.sel` of the `listEl` list) is brought into view by `scrollIntoView({ block: 'nearest' })` after `nextTick`, without animation, so as to keep up with key repeat.
 - A click does not scroll the list.
 - Arrows pressed in a drop-down list of the tab (`<select>`: sockets, owner, sort) are left to it (TASK-68).
@@ -478,6 +479,7 @@ Each scan expands, from `ScanRun.details`:
 
 | Composable | File | What it does |
 |---|---|---|
+| `useListKeys(navigable, selected, listEl, rowSelector)` | `listKeys.ts` | the `onKey` handler of the up / down arrows on a list of items: selects the previous or the next item of `navigable()`, stops at the first and at the last, takes the first when nothing is selected, and scrolls the row `rowSelector` of `listEl` into view; a drop-down list (`SELECT`) keeps its arrows. Used by `CharacterDetail`, `StashDetail` and `ItemsView` |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | the page read, the current page and the size; `load()` goes back to the last page when the current one became empty, and rejects when the API fails; `setPage` / `setSize` for `HistoryPager`, which show the error; `setSize` keeps the first displayed row visible |
 | `usePolling(load, refresh)` | `polling.ts` | `load()` on mount, then `refresh()` every 5 s; the timer stops when the tab is deactivated or unmounted, and the tab is refreshed at once when it comes back |
 

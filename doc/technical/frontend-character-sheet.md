@@ -450,7 +450,7 @@ The Items tab (`.tab-panel.items`) holds, from top to bottom:
    - the filter `input.filter`;
 2. the list (`.list`).
 
-The up / down arrows are listened to on this panel only (`@keydown="onKey"`).
+The up / down arrows are listened to on this panel only (`@keydown="onKey"`). `onKey` comes from `useListKeys` (`listKeys.ts`), shared with the stash sheet and the Items view ([frontend.md](frontend.md)).
 
 ### Selection and width of the columns
 

@@ -52,6 +52,7 @@ import HomonymBadge from './HomonymBadge.vue'
 import ExperienceBar from './ExperienceBar.vue'
 import { CLASS_IMAGE, classColor } from '../classIcons'
 import { useCollapsedGroups } from '../collapsedGroups'
+import { useListKeys } from '../listKeys'
 import { provideSourceTones } from '../charmTones'
 import { skillKey } from '../skillKeys'
 
@@ -273,21 +274,8 @@ const groups = computed(() => {
 const navigable = computed(() => groups.value.flatMap((g) => (isCollapsed(g.key) ? [] : g.items)))
 const listEl = ref<HTMLElement | null>(null)
 
-/**
- * flèches haut / bas : sélectionne l'objet précédent ou suivant et fait défiler la liste pour qu'il reste visible
- * (sans animation : la répétition de touche doit suivre). Écouté sur l'onglet Objets seul, filtre compris ; la liste
- * « Déplacer vers… » garde ses flèches.
- */
-function onKey(e: KeyboardEvent) {
-  const list = navigable.value
-  if (!list.length || (e.target as HTMLElement).tagName === 'SELECT') return
-  const i = selected.value ? list.findIndex((r) => r.id === selected.value!.id) : -1
-  if (e.key === 'ArrowDown') selected.value = list[Math.min(list.length - 1, i + 1)]
-  else if (e.key === 'ArrowUp') selected.value = list[Math.max(0, i - 1)]
-  else return
-  e.preventDefault()
-  void nextTick(() => listEl.value!.querySelector('.item.sel')!.scrollIntoView({ block: 'nearest' }))
-}
+/** flèches haut / bas, écoutées sur l'onglet Objets seul, filtre compris ; « Déplacer vers… » garde les siennes */
+const onKey = useListKeys(() => navigable.value, selected, listEl, '.item.sel')
 
 /**
  * porteur de l'objet sélectionné : le mercenaire pour ses objets (sans classe ; aucun sans ses statistiques), sinon le

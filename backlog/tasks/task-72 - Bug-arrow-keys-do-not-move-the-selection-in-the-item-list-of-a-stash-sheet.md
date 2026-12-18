@@ -4,10 +4,23 @@ title: 'Bug: arrow keys do not move the selection in the item list of a stash sh
 status: In Progress
 assignee: []
 created_date: '2026-12-18T10:43:24Z'
+updated_date: '2026-12-18T10:54:17Z'
 labels:
   - frontend
 milestone: m-9
 dependencies: []
+modified_files:
+  - frontend/src/listKeys.ts
+  - frontend/src/listKeys.test.ts
+  - frontend/src/components/StashDetail.vue
+  - frontend/src/components/StashDetail.test.ts
+  - frontend/src/components/CharacterDetail.vue
+  - frontend/src/components/ItemsView.vue
+  - doc/functional/functional-specification.md
+  - doc/technical/frontend.md
+  - doc/technical/frontend-character-sheet.md
+  - doc/technical/architecture.md
+  - doc/development/testing.md
 type: bug
 ordinal: 80000
 ---
@@ -22,9 +35,9 @@ User report of 2026-12-18. On the sheet of a shared stash, the up and down arrow
 <!-- AC:BEGIN -->
 - [ ] #1 On a stash sheet, the down and up arrows select the next and the previous item of the list, in the displayed order, through the expanded groups and sub-groups only; they stop at the first and at the last item
 - [ ] #2 The list scrolls so that the selected item stays visible, and the item card and the layout follow the selection
-- [ ] #3 The arrows keep their own behaviour in a drop-down list and in the filter field keeps typing; with no item shown nothing happens
-- [ ] #4 The keyboard navigation of the character sheet and of the Items view is unchanged
-- [ ] #5 The functional specification and frontend.md describe the navigation of the stash sheet
+- [ ] #3 The keyboard navigation of the character sheet and of the Items view is unchanged
+- [ ] #4 The functional specification and frontend.md describe the navigation of the stash sheet
+- [ ] #5 The arrows keep their own behaviour in a drop-down list, and typing in the filter field still works; with no item shown nothing happens
 <!-- AC:END -->
 
 ## Definition of Done
@@ -40,3 +53,23 @@ User report of 2026-12-18. On the sheet of a shared stash, the up and down arrow
 - [ ] #9 groma scan and groma lint run after the merge and reported
 - [ ] #10 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | frontend-developer | New composable useListKeys (listKeys.ts) holding the arrow-key logic that CharacterDetail and ItemsView each had; StashDetail gets navigable (items of the expanded groups, stacks left out), listEl and the keydown handler on the whole sheet; 9 tests added, 7 red before the fix; no existing expectation changed | bd50a365 / not merged | frontend-test-runner: 83 files, 1467 tests, coverage gate without gap (93 files), build without error | done |
+| 1 | 2 | orchestrator | Documents: functional-specification.md (EF-COF-05), frontend.md, frontend-character-sheet.md, architecture.md, testing.md | 8e68ba58 / not merged | links: 30 files, 0 broken | done |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The stacks of the Runes, Gems and Materials tabs are not walked through by the arrows: a click does not select them either | developer |
+| 2026-12-18 | The sub-groups of the special tabs do not collapse, so the criterion only applies to the groups | developer |
+| 2026-12-18 | The arrow-key logic is shared by the two sheets and the Items view in one module | developer |
+| 2026-12-18 | New requirement EF-COF-05 for the stash sheet, EF-PERS-06 unchanged | orchestrator |
+<!-- SECTION:NOTES:END -->

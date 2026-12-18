@@ -366,8 +366,108 @@ describe('fiche du coffre partagé', () => {
     })
   })
 
+  describe('navigation au clavier dans la liste des objets', () => {
+    // deux onglets normaux, puis des piles de runes : celles-ci ne se sélectionnent pas, au clic comme au clavier
+    const KEY_ITEMS = [
+      rec('Shako', 'stash-tab-1'),
+      rec('Épée', 'stash-tab-1'),
+      { ...rec('Bague', 'stash-tab-2'), locationLabel: 'Tab 2' },
+      rec('El Rune', 'stash-runes', { code: 'r01', quantity: 3 }),
+    ]
+    beforeEach(() => {
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf(KEY_ITEMS))
+    })
+    const press = async (w: W, key: string, target = w.find('.list')) => {
+      await target.trigger('keydown', { key })
+      await flushPromises()
+    }
+    const selectedName = (w: W) => text(w.get('.list .item.sel .item-text > span').text())
+
+    it("↓ prend le premier objet, puis les suivants d'un onglet à l'autre ; fiche et grille suivent", async () => {
+      const w = await sheet()
+      await press(w, 'ArrowDown')
+      expect(selectedName(w)).toBe('Shako')
+      expect(tooltip(w).props('item')).toMatchObject({ name: 'Shako' })
+      expect(w.findComponent({ name: 'ItemGrid' }).props('selectedId')).toBe('Shako')
+      await press(w, 'ArrowDown')
+      expect(selectedName(w)).toBe('Épée')
+      await press(w, 'ArrowDown')
+      expect(selectedName(w)).toBe('Bague')
+      expect(tooltip(w).props('item')).toMatchObject({ name: 'Bague' })
+    })
+
+    it("↓ s'arrête au dernier objet, sans passer aux piles", async () => {
+      const w = await sheet()
+      for (let i = 0; i < 6; i++) await press(w, 'ArrowDown')
+      expect(selectedName(w)).toBe('Bague')
+    })
+
+    it('↑ revient en arrière, borné au premier objet ; sans sélection, il prend le premier', async () => {
+      const w = await sheet()
+      await press(w, 'ArrowUp')
+      expect(selectedName(w)).toBe('Shako')
+      await press(w, 'ArrowDown')
+      await press(w, 'ArrowDown')
+      await press(w, 'ArrowUp')
+      expect(selectedName(w)).toBe('Épée')
+      await press(w, 'ArrowUp')
+      await press(w, 'ArrowUp')
+      expect(selectedName(w)).toBe('Shako')
+    })
+
+    it('saute les objets des groupes repliés', async () => {
+      localStorage.setItem('d2r.collapsedGroups.stash', JSON.stringify(['stash-tab-1']))
+      const w = await sheet()
+      await press(w, 'ArrowDown')
+      expect(selectedName(w)).toBe('Bague')
+      await press(w, 'ArrowUp')
+      expect(selectedName(w)).toBe('Bague')
+    })
+
+    it("ne parcourt que l'onglet choisi", async () => {
+      const w = await sheet()
+      await chip(w, 'Tab 2').trigger('click')
+      await press(w, 'ArrowDown')
+      await press(w, 'ArrowUp')
+      expect(selectedName(w)).toBe('Bague')
+    })
+
+    it("empêche le défilement natif et ramène la ligne sélectionnée à l'écran", async () => {
+      const w = await sheet()
+      const ev = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })
+      w.get('.list').element.dispatchEvent(ev)
+      await flushPromises()
+      expect(ev.defaultPrevented).toBe(true)
+      expect(scrolled).toEqual([w.get('.list .item.sel').element])
+    })
+
+    it('écoute les flèches sur toute la fiche, depuis le filtre aussi, qui reste saisissable', async () => {
+      const w = await sheet()
+      await press(w, 'ArrowDown', w.find('input.filter'))
+      expect(selectedName(w)).toBe('Shako')
+      await w.get('input.filter').setValue('epee')
+      expect(listed(w)).toEqual(['Épée'])
+      await press(w, 'ArrowDown', w.find('input.filter'))
+      expect(selectedName(w)).toBe('Épée')
+    })
+
+    it('ignore les autres touches et une liste vide', async () => {
+      const w = await sheet()
+      const ev = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+      w.get('.list').element.dispatchEvent(ev)
+      await flushPromises()
+      expect(ev.defaultPrevented).toBe(false)
+      expect(w.find('.list .item.sel').exists()).toBe(false)
+      vi.spyOn(api, 'stash').mockResolvedValue(stashOf([]))
+      const empty = await sheet()
+      await press(empty, 'ArrowDown')
+      expect(empty.find('.list .item.sel').exists()).toBe(false)
+      expect(scrolled).toEqual([])
+    })
+  })
+
   describe('piles des onglets Runes / Gems / Materials', () => {
-    const stacks = (w: W, group: number) =>
+    const stacks =(w: W, group: number) =>
       w.findAll('.list .group')[group].findAll('.subgroup').map((sg) => ({
         title: sg.find('.subgroup-title').exists() ? text(sg.get('.subgroup-title').text()) : null,
         stacks: sg.findAll('.stack').map((s) => `${s.get('.stack-name').text()} ${s.get('.qty').text()}`),
