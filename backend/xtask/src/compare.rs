@@ -1,7 +1,8 @@
 //! `cargo xtask compare`: the responses of the reference and candidate servers, both already
 //! running on copies of the saves, compared on the read routes
 //! and, with `--writes`, on the writes too. The requests are those of the API golden
-//! files, in the order of their index: their `GET` requests or, with the writes, all of them, then
+//! files, in the order of their index, except those [`NOT_REPLAYED`]: their `GET` requests or, with
+//! the writes, all of them, then
 //! real writes made for the comparison (`compare/writes.rs`), then the `GET` requests again. With
 //! `--exhaustive`, an exhaustive pass follows (`compare/exhaustive.rs`): every datum the reference
 //! serves, in the four combinations of languages. The responses are normalised like the replay of
@@ -317,6 +318,11 @@ fn json(response: &Response) -> Value {
     serde_json::from_slice(&response.body).unwrap_or(Value::Null)
 }
 
+/// Golden exchanges that `compare` never sends, though the golden replay plays them with fakes.
+/// `logs-open-folder` (`POST /api/logs/open-folder`) opens a window of the Windows Explorer on the
+/// machine of the compared servers.
+const NOT_REPLAYED: [&str; 1] = ["logs-open-folder"];
+
 /// Route of the settings, which give the saves folder of a server.
 const SETTINGS: &str = "/api/settings";
 
@@ -357,15 +363,15 @@ fn folder_key(path: &str) -> String {
         .to_owned()
 }
 
-/// The requests of the golden files `requests` of `golden_dir`, in order; a golden file without
-/// request adds a gap to `gaps`.
+/// The requests of the golden files `requests` of `golden_dir`, in order, without those
+/// [`NOT_REPLAYED`]; a golden file without request adds a gap to `gaps`.
 fn read_requests(
     golden_dir: &Path,
     requests: &[&str],
     gaps: &mut Vec<String>,
 ) -> Vec<GoldenRequest> {
     let mut read = Vec::new();
-    for name in requests {
+    for name in requests.iter().filter(|name| !NOT_REPLAYED.contains(name)) {
         let request = std::fs::read_to_string(golden_dir.join(format!("{name}.json")))
             .map_err(|error| format!("unreadable ({error})"))
             .and_then(|text| {
@@ -1071,13 +1077,19 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (291, Vec::<String>::new()));
+        assert_eq!((count, gaps), (290, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[93].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[186].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[187].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[191].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 294);
+        assert!(requests[185].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[186].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[190].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 293);
+        assert!(
+            !requests
+                .iter()
+                .any(|request| request.starts_with("POST /api/logs/open-folder ")),
+            "{requests:?}"
+        );
     }
 
     /// `cargo xtask <args>` in `workspace`, whose golden files are `GET /api/<name>`: exit code
@@ -1115,7 +1127,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (185 requests)\n".to_owned())
+            (0, "SAME RESPONSES (184 requests)\n".to_owned())
         );
     }
 
@@ -1136,7 +1148,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (373 requests)\n"
+                 SAME RESPONSES (371 requests)\n"
                     .to_owned()
             )
         );
@@ -1277,7 +1289,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (209 requests)\n";
+        expected += "SAME RESPONSES (208 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1320,12 +1332,12 @@ mod tests {
             lines[19].starts_with("GET /api/backup: body at /target: "),
             "{text}"
         );
-        assert!(lines[202].starts_with("POST /api/folders: "), "{text}");
+        assert!(lines[201].starts_with("POST /api/folders: "), "{text}");
         assert!(
-            lines[217].starts_with("after the writes: GET /api/characters-folder-Archive: "),
+            lines[216].starts_with("after the writes: GET /api/characters-folder-Archive: "),
             "{text}"
         );
-        assert_eq!(lines[219..], ["193 more gaps not shown", "393 gap(s)"]);
+        assert_eq!(lines[219..], ["191 more gaps not shown", "391 gap(s)"]);
     }
 
     #[test]
