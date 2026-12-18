@@ -100,6 +100,23 @@ User request and decisions, 2026-12-12; the report of an inventory that already 
 - **Refusal**: `UNIQUE_CHARM_ALREADY_IN_INVENTORY`.
 - **Report of an inventory that holds several uniques of one group**: `GET /api/character` gives `inventoryCarryConflicts`, one entry per group held more than once, with the `ItemRecord.id` of its items in their order in the save, empty when there is none (`d2r-core` `placement::limited_charms::inventory_conflicts`).
 
+## Favourite lists
+
+| Crate | Module | What it does |
+|---|---|---|
+| `d2r-app` | `favourites::favourites_service` | the use cases: list the lists, create, rename and delete a list, add an item and remove it, write the lists a scan refreshed |
+| `d2r-app` | `favourites::favourite_items` | the lists seen through a snapshot of the saves: the copies of each entry, its refresh, and a list put in the move buffer |
+| `d2r-infra` | `json_favourites_store` | the files of the lists: folder `favourites/` of the data folder, one file `<list name>.json` per list |
+
+| Rule | In the code and the API |
+|---|---|
+| A compact item cannot be a favourite | refusal `COMPACT_ITEM_NOT_FAVOURITE` |
+| A hidden item cannot be a favourite | refusal `HIDDEN_ITEM_NOT_FAVOURITE` |
+| Several copies of an entry | each copy carries `ItemRecord.duplicateId`; the order of the scan is the order of the indexed items of the snapshot |
+| Refresh after each scan | `RecordedScans::after_each_scan`; the last known location is the field `lastSeen` |
+| A list put in the buffer | one write through `BufferService::add_items`; the answer reports `alreadyInBuffer`, `notFound` and `firstCopyOnly` |
+| List names | `d2r_core::save_files::validate_windows_name` |
+
 ## Active items
 
 ### Which items are active

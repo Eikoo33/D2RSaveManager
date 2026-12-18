@@ -304,18 +304,148 @@ flowchart TD
 
 FNV-1a 64-bit of the bytes of the item without its position bits (35 to 52), so an item only moved in the game is not seen as modified.
 
+## Favourite lists
+
+(Backlog task TASK-26, user decisions 2026-12-16 and 2026-12-17)
+
+A favourite list is a named list of precise items, kept by the application.
+
+- **User-visible rules**: `EF-FAV-01` to `EF-FAV-06`, `RG-FAV-01` to `RG-FAV-07`.
+- **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#favourite-lists).
+
+### An entry is a game identifier
+
+(user decision, 2026-12-16)
+
+Each entry of a list is keyed by the 32-bit identifier the game gives a complete item when it creates it (TASK-49, see [Item id](#item-id)), written in 8 lower-case hexadecimal digits. It is never a place, a file or a description to match.
+
+What follows from it:
+
+- an item moved, in the game or by the application, stays the same entry;
+- an item traded away or destroyed is not found any more, but stays in its list (`RG-FAV-03`).
+
+An entry is only a reference (user decision, 2026-12-17):
+
+- the same identifier may be in any number of lists;
+- each list sees the same copies and is refreshed alike;
+- removing it from one list leaves it in the others.
+
+Source: deduced from the game (the identifier never changes while the item lives).
+
+### Items that cannot be favourites
+
+| Item | Why | Decision |
+|---|---|---|
+| a compact item (the `compactsave` bases of `misc.txt`, see [Compact items](#compact-items)) | it has no game identifier, so a list could not find it again | user decision, 2026-12-16 |
+| a hidden item: a miscellaneous item (`RG-OBJ-01`) while the setting `showMiscItems` is false | like the buffer | user decision, 2026-12-17 |
+
+Source: deduced from the game.
+
+The checks are made in this order:
+
+1. the list is looked for (an unknown list is not found, whatever the item);
+2. the item is known in the last scan, among the listed items and the hidden items served to the layouts;
+3. the item is not compact;
+4. the item is not hidden.
+
+An entry added while the setting was true stays in its list. While the setting hides it, it has no copy (the copies are the **listed** items only) and it is shown as not found.
+
+### The entry keeps a snapshot
+
+(user decision, 2026-12-17)
+
+An entry keeps what the scan described of its item, so that an entry without copy is still shown by its name and its image:
+
+- name and base name;
+- quality;
+- base code;
+- category;
+- image variant;
+- unique and set item ids;
+- inventory size.
+
+Adding an identifier already in the list changes nothing.
+
+### Copies of an entry
+
+The copies of an entry are the listed items of the last scan that hold its identifier.
+
+| Copies found | Meaning |
+|---|---|
+| none | the entry is not found |
+| one | the item |
+| several | a duplicated identifier: each copy is shown |
+
+The copies are in the order of the scan: the active saves before those of the archive folders.
+
+Nothing is resolved from the saves at the request: an item moved since the last scan is found again once the saves are scanned.
+
+### Refresh after each scan
+
+(user decisions, 2026-12-17: "update the favourite, we must always know where the item is", then "update the favourites after each scan")
+
+**When.** After each scan of the saves, once the scan is recorded in the history: at start, on the timer, while the game runs, on a manual scan, after an archiving, after a move, after a change of settings.
+
+**What.** For every entry that has a copy, the scan takes again from its **first copy** in scan order:
+
+- its snapshot, in the item language of the scan;
+- its **last known location**: owner kind, identifier and name, archive folder, location key, cell or slot.
+
+An entry without copy keeps both as they are. Its last known location stays absent until a scan finds it.
+
+**Writing.**
+
+- Only a list whose entries changed is written.
+- A failed write is logged and does not fail the scan: the next scan tries again.
+- The lists answered to a request show the same refresh, computed on the snapshot of the request.
+
+### A list put in the buffer
+
+(user decisions, 2026-12-16)
+
+The first copy of each entry, in the order of the list, is added to the current buffer, after what it already holds, in one write.
+
+| Case of an entry | What happens | Reported |
+|---|---|---|
+| its copy is already in the buffer | skipped | as already in the buffer |
+| it has no copy | nothing is added | as not found |
+| the buffer refuses its copy (a source the move does not take, `RG-DEP-03`; a save that cannot be read…) | nothing is added | as not found, the reason not detailed |
+| it has several copies | the first one in scan order is added | as first copy only |
+
+Around the action:
+
+- the list itself is never changed;
+- it is allowed while D2R runs, because no save is written;
+- only a failure to write the buffer fails the whole action, and then nothing is added.
+
+### List names
+
+(user decisions, 2026-12-17)
+
+Each list is the file `<name>.json`, so a name follows the Windows rules of a single-level file name:
+
+- trimmed of its Unicode whitespace;
+- 1 to 80 UTF-16 units;
+- no character Windows forbids: `<>:"/\|?*` and the control characters;
+- no leading or trailing dot;
+- not a device name: `CON`, `PRN`, `AUX`, `NUL`, `COM0`–`COM9`, `LPT0`–`LPT9`.
+
+Unlike an archive folder, `backup` is accepted (it reserves nothing here).
+
+Names and case:
+
+- names are unique **regardless of case** (Unicode lower case), the names of the list files that cannot be read included (such a file is never overwritten);
+- a rename may change the case only;
+- lists are sorted by name regardless of case;
+- every action finds a list regardless of case (`Runes`, `runes`).
+
+### Deleting a list, removing an entry
+
+- A deleted list deletes its file only, never an item of the saves.
+- An entry is removed by its identifier, compared regardless of ASCII case (`F4A3BC82` removes `f4a3bc82`).
+
 ## Other rules
 
-- **Favourite lists** (Backlog task TASK-26, user decisions 2026-12-16 and 2026-12-17; `d2r-app` `favourites` (`favourites_service`, `favourite_items`), `d2r-infra` `json_favourites_store`; user-visible rules: `EF-FAV-01` to `EF-FAV-06`, `RG-FAV-01` to `RG-FAV-07`):
-  - **an entry is a game identifier** (user decision, 2026-12-16): a list holds precise items, each entry keyed by the 32-bit identifier the game gives a complete item when it creates it (TASK-49, see "item id" above), in 8 lower-case hexadecimal digits; never by a place, a file or a description to match. An item moved, in the game or by the application, stays the same entry; an item traded away or destroyed is not found any more but stays in its list (`RG-FAV-03`). An entry is only a reference: the same identifier may be in any number of lists (user decision, 2026-12-17), each list seeing the same copies and refreshed alike, and removing it from one list leaves it in the others. Source: deduced from the game (the identifier never changes while the item lives);
-  - **compact items cannot be favourites** (`COMPACT_ITEM_NOT_FAVOURITE`, user decision 2026-12-16): without a game identifier (the `compactsave` bases of `misc.txt`, see "compact items" above), a list could not find the item again. Source: deduced from the game;
-  - **hidden items cannot be favourites** (`HIDDEN_ITEM_NOT_FAVOURITE`, user decision 2026-12-17, like the buffer): a miscellaneous item (`RG-OBJ-01`) while `showMiscItems` is false is refused; the list is looked for first (an unknown list is not found whatever the item), then the item is checked in the order: known in the last scan (among the listed and the hidden items served to the layouts), compact, hidden. An entry added while the setting was true stays in its list; while the setting hides it, it has no copy (the copies are the **listed** items only) and is shown as not found;
-  - **the entry keeps a snapshot** (user decision, 2026-12-17): name, base name, quality, base code, category, image variant, unique and set item ids and inventory size of the item, as the scan described it, so that an entry without copy is still shown by its name and its image. Adding an identifier already in the list changes nothing;
-  - **snapshot and last location refreshed after each scan** (user decisions, 2026-12-17: "update the favourite, we must always know where the item is", then "update the favourites after each scan"): each scan of the saves (start, timer, game running, manual, after an archiving, a move or a change of settings; `RecordedScans::after_each_scan`, after the scan is recorded in the history) takes again, for every entry that has a copy, its snapshot from its **first copy** in scan order, in the item language of the scan, and its **last known location** (`lastSeen`: owner kind, identifier and name, archive folder, location key, cell or slot) from where that copy lies; an entry without copy keeps both as they are (`lastSeen` absent until a scan finds it). Only a list whose entries changed is written; a failed write is logged and does not fail the scan, the next scan trying again. The answered lists show the same refresh, computed on the snapshot of the request;
-  - **copies through the last scan**: the copies of an entry are the listed items of the snapshot of the last scan that hold its identifier, in the order of the scan (the order of the indexed items of the snapshot: the active saves before those of the archive folders); none = not found, several = a duplicated identifier (`ItemRecord.duplicateId`), each copy shown. Nothing is resolved from the saves at the request: an item moved since the last scan is found again once the saves are scanned;
-  - **put in the buffer** (user decisions, 2026-12-16): the first copy of each entry, in the order of the list, is added to the current buffer in one write, after what it holds (`BufferService::add_items`); a copy already in the buffer is skipped (`alreadyInBuffer`); a copy that the buffer refuses (a source the move does not take, `RG-DEP-03`; a save that cannot be read…) is reported with the entries without copy (`notFound`), the reason not detailed; an entry with several copies takes the first one in scan order and is reported (`firstCopyOnly`); the list itself is never changed; allowed while D2R runs (no save is written). Only a failure to write the buffer fails the whole action, and then nothing is added;
-  - **list names** (user decisions, 2026-12-17): the Windows rules of a single-level file name (`d2r_core::save_files::validate_windows_name`: trimmed of its Unicode whitespace, 1 to 80 UTF-16 units, no character Windows forbids (`<>:"/\|?*` and the control characters), no leading or trailing dot, not a device name `CON`, `PRN`, `AUX`, `NUL`, `COM0`–`COM9`, `LPT0`–`LPT9`), since each list is the file `<name>.json`; unlike an archive folder, `backup` is accepted (it reserves nothing here). Names are unique **regardless of case** (Unicode lower case), the names of the list files that cannot be read included (such a file is never overwritten); a rename may change the case only. Lists are sorted by name regardless of case;
-  - **a list is found regardless of case** by every action (`Runes`, `runes`); a deleted list deletes its file only, never an item of the saves; an entry is removed by its identifier, compared regardless of ASCII case (`F4A3BC82` removes `f4a3bc82`).
 - **Mules**: a character whose name matches `muleRegex` (case-insensitive, `^(Mule|Toto)` by default; empty = no mules) (`EF-MULE-01`).
 - **Saves backup** (`d2r-app` `backup`):
   - the whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD` (today's local date); hidden folders (`.git`…) are ignored (`EF-COP-01`) ;
