@@ -42,7 +42,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             return Err(ItemMoveError::GameRunning);
         }
         let destination = self.save_file(saves_dir, owner)?;
-        let (_, receiver) = self.read(&destination)?;
+        let (_, receiver) = self.read(&destination, owner)?;
         check_alive(owner, &receiver)?;
         let series = Series {
             saves_dir,
@@ -183,7 +183,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     fn moved_item(&self, saves_dir: &Path, item: &ItemId) -> (PathBuf, Size) {
         let previewed = "an item the series previewed";
         let file = self.save_file(saves_dir, &item.owner).expect(previewed);
-        let (_, save) = self.read(&file).expect(previewed);
+        let (_, save) = self.read(&file, &item.owner).expect(previewed);
         let found = save.item(item).expect(previewed);
         let size = item_size(CodecTables::game(), &found.item).expect(previewed);
         (file, size)
