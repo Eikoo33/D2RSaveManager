@@ -1,8 +1,9 @@
-//! Tests of the log lines of the item move: one `INFO` line per item moved, and one per move
-//! refused, with its API code.
+//! Tests of the log lines of the item move: one `INFO` line per item moved, one per move
+//! refused, and one `WARN` line per move that failed, with its API code.
 
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{Slot, Wearer};
+use d2r_save::character::read_d2s;
 use d2r_save::graft::{ListKind, insert_item};
 use d2r_save::item_position::StoragePage;
 use d2r_save::stash::read_d2i;
@@ -15,6 +16,7 @@ use super::{
 use crate::item_move::item_id::ItemId;
 use crate::item_move::move_service::{Destination, Target};
 use crate::testing::log_capture::captured;
+use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::saves;
 
 #[test]
@@ -230,21 +232,6 @@ fn a_refused_move_names_the_slot_or_the_tab_asked_and_the_cause_of_the_error() {
         "Move refused (EQUIP_REFUSED): Lydia#2 -> TotoI/equipped (head): the item cannot be \
          equipped: WrongSlot { accepted: [RightHand, LeftHand, RightHandSwap, LeftHandSwap] }"
     );
-    let unreadable = refused_line_on(
-        Game(false),
-        &[("Lydia.d2s", Err("locked"))],
-        &item("Eikar", 0),
-        hash(EIKAR, 0),
-        &grid("Lydia", StoragePage::Stash, None),
-    );
-    assert_eq!(
-        unreadable,
-        format!(
-            "Move refused (IO_ERROR): Eikar#0 -> Lydia/stash: the saves could not be read: \
-             cannot read the file {}: locked",
-            saves("Lydia.d2s").display()
-        )
-    );
     let to_a_missing_tab = refused_line(
         Game(false),
         &item("Eikar", 0),
@@ -257,5 +244,81 @@ fn a_refused_move_names_the_slot_or_the_tab_asked_and_the_cause_of_the_error() {
     assert_eq!(
         to_a_missing_tab,
         "Move refused (NOT_FOUND): Eikar#0 -> Shared.d2i/tab 9: the shared stash has no tab 9"
+    );
+}
+
+/// The line logged by the move of `item`, seen with `item_hash`, to `destination` on the
+/// saves `files(changed)` rewritten through `rewriter`, a move that fails: its only line, at
+/// level `WARN`.
+fn failed_line(
+    rewriter: FakeRewriter,
+    changed: &[SaveFile<'_>],
+    item: &ItemId,
+    item_hash: u64,
+    destination: &Destination,
+) -> String {
+    let (executed, logs) =
+        captured(|| execute_with(Game(false), rewriter, changed, item, item_hash, destination));
+    assert!(executed.result.is_err(), "{:?}", executed.result);
+    match <[_; 1]>::try_from(logs) {
+        Ok([(Level::WARN, line)]) => line,
+        other => panic!("one WARN line expected: {other:?}"),
+    }
+}
+
+#[test]
+fn a_failed_move_is_logged_as_a_failure_with_its_code() {
+    let changed = [("Lydia.d2s", Err("locked"))];
+    let unreadable = failed_line(
+        rewriter(&changed),
+        &changed,
+        &item("Eikar", 0),
+        hash(EIKAR, 0),
+        &grid("Lydia", StoragePage::Stash, None),
+    );
+    assert_eq!(
+        unreadable,
+        format!(
+            "Move failed (IO_ERROR): Eikar#0 -> Lydia/stash: the saves could not be read: \
+             cannot read the file {}: locked",
+            saves("Lydia.d2s").display()
+        )
+    );
+    let unwritable = failed_line(
+        rewriter(&[]).refusing(Operation::Replace, "saves/Lydia.d2s"),
+        &[],
+        &item("Eikar", 0),
+        hash(EIKAR, 0),
+        &grid("Lydia", StoragePage::Stash, Some((5, 5))),
+    );
+    assert_eq!(
+        unwritable,
+        format!(
+            "Move failed (IO_ERROR): Eikar#0 -> Lydia/stash: the saves could not be rewritten: \
+             cannot replace {}; no save was changed: cannot write {}: refused",
+            saves("Lydia.d2s").display(),
+            saves("Lydia.d2s").display()
+        )
+    );
+    // Lydia's list filled up to 65535 items with copies of a potion of Eikar's belt
+    let lydia = read_d2s(LYDIA).unwrap();
+    let span = lydia.item_list.unwrap();
+    let potion = &EIKAR[item_range(EIKAR, 11)];
+    let filler = potion.repeat(usize::from(u16::MAX) - lydia.items.len());
+    let at = span.items.end;
+    let mut full = [&LYDIA[..at], &filler, &LYDIA[at..]].concat();
+    full[span.count_offset..span.count_offset + 2].copy_from_slice(&u16::MAX.to_le_bytes());
+    let changed = [("Lydia.d2s", Ok(full))];
+    let without_graft = failed_line(
+        rewriter(&changed),
+        &changed,
+        &item("Eikar", 0),
+        hash(EIKAR, 0),
+        &grid("Lydia", StoragePage::Stash, Some((5, 5))),
+    );
+    assert_eq!(
+        without_graft,
+        "Move failed (MOVE_FAILED): Eikar#0 -> Lydia/stash: the item cannot be grafted: the \
+         Character list is full"
     );
 }

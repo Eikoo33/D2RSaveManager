@@ -1316,6 +1316,26 @@ mod tests {
     }
 
     #[test]
+    fn an_item_whose_save_cannot_be_read_is_logged_as_a_failure() {
+        let files = FakeStore::new(&[], &[]).with_file("Locked.d2s", Err("locked"), 0);
+        let buffer = FakeMoveBufferStore::default();
+        let (outcome, logs) =
+            captured(|| service(&files, &buffer).add_item(&unchecked("/Locked#0"), Language::En));
+        assert!(outcome.is_err());
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                format!(
+                    "Buffer addition failed (IO_ERROR): Locked#0: the saves could not be read: \
+                     cannot read the file {}: locked",
+                    saves("Locked.d2s").display()
+                )
+            )]
+        );
+    }
+
+    #[test]
     fn a_changed_item_of_several_is_refused_as_changed_without_stopping_the_others() {
         // Lydia's item 1 left her save since the scan: her item 2 is now the 1st
         let saves = store(&[], &[("Lydia.d2s", &lydia_without(1))]);
