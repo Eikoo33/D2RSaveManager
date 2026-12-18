@@ -118,6 +118,7 @@ fn start(
     let file = LogFile {
         data_dir: &data_dir,
         max_bytes: u64::from(config.log_max_size_mb) << 20,
+        kept: config.log_max_files as usize,
     };
     let (logs, log_levels) = logging::dispatch(Some(file), console(), clock());
     install_logs(logs);
@@ -438,6 +439,29 @@ mod tests {
         // the logs given went to the log file of the data folder
         let logs = fs::read_to_string(dir.path().join("data/logs/d2r-save-manager.log")).unwrap();
         assert!(logs.ends_with("Probe\n"), "{logs}");
+    }
+
+    #[test]
+    fn the_log_file_rolls_beyond_the_size_configured_and_keeps_the_rolled_files_configured() {
+        let dir = TempDir::new().expect("temporary folder");
+        let logs = dir.path().join("data/logs");
+        fs::create_dir_all(&logs).unwrap();
+        let full = "x".repeat(1 << 20);
+        fs::write(logs.join("d2r-save-manager.log"), &full).unwrap();
+        fs::write(logs.join("d2r-save-manager.1.log"), "older").unwrap();
+        let mut variables = variables(&dir, "0");
+        variables.insert("D2R_LOG_MAX_SIZE_MB".to_owned(), "1".to_owned());
+        variables.insert("D2R_LOG_MAX_FILES".to_owned(), "1".to_owned());
+
+        let code = run_with(variables, Some(0), future::ready);
+
+        assert_eq!(code, ExitCode::SUCCESS);
+        // the full file rolled at the first line, the older one replaced
+        let rolled = fs::read_to_string(logs.join("d2r-save-manager.1.log")).unwrap();
+        assert!(rolled == full, "{} bytes", rolled.len());
+        assert!(!logs.join("d2r-save-manager.2.log").exists());
+        let file = fs::read_to_string(logs.join("d2r-save-manager.log")).unwrap();
+        assert!(file.ends_with("Probe\n"), "{file}");
     }
 
     /// Installs the logs given by the backend on its own thread, for the rest of the thread.

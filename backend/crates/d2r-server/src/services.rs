@@ -151,6 +151,7 @@ mod tests {
                 user_profile: None,
                 user_home: dir.path().join("home"),
                 log_max_size_mb: 10,
+                log_max_files: 5,
                 tray: false,
             };
             Fixture {

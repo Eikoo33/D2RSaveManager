@@ -21,8 +21,6 @@ use tracing_subscriber::{Registry, fmt as format, reload};
 
 /// Name of the log file, `d2r-save-manager.log` (then `.1.log`… once rolled).
 const NAME: &str = "d2r-save-manager";
-/// Rolled log files kept, like the 5 of the Windows service.
-const KEPT: usize = 5;
 
 /// The categories of the events, by the module that logs them: the first whose module is the
 /// target of the event, or one of its parents, gives it; `app` for any other target.
@@ -50,13 +48,16 @@ const INDENT: &str = "    ";
 /// The clock that times the logs, in the local time zone.
 pub type LogClock = Arc<dyn Clock + Send + Sync>;
 
-/// The log file: in the `logs` folder of `data_dir`, rolled beyond `max_bytes`.
+/// The log file: in the `logs` folder of `data_dir`, rolled beyond `max_bytes`, `kept` rolled
+/// files kept.
 #[derive(Clone, Copy, Debug)]
 pub struct LogFile<'a> {
     /// The data folder.
     pub data_dir: &'a Path,
     /// Size beyond which the file rolls.
     pub max_bytes: u64,
+    /// Rolled files kept, the most recent ones.
+    pub kept: usize,
 }
 
 /// Switch of the level of the logs of a subscriber given by [`dispatch`].
@@ -89,9 +90,10 @@ pub fn dispatch(
         |LogFile {
              data_dir,
              max_bytes,
+             kept,
          }| {
             let folder = data_dir.join("logs");
-            RollingFile::open(&folder, NAME, max_bytes, KEPT)
+            RollingFile::open(&folder, NAME, max_bytes, kept)
                 .map_err(|error| refused = Some((folder, error)))
                 .ok()
         },
@@ -232,6 +234,7 @@ mod tests {
         Some(LogFile {
             data_dir: dir,
             max_bytes: 10 << 20,
+            kept: 5,
         })
     }
 
@@ -307,29 +310,32 @@ mod tests {
     }
 
     #[test]
-    fn the_log_file_rolls_beyond_its_size() {
+    fn the_log_file_rolls_beyond_its_size_and_keeps_the_rolled_files_asked() {
         let dir = TempDir::new().expect("temporary folder");
         let (_, writer) = console(dir.path());
         let file = LogFile {
             data_dir: dir.path(),
             max_bytes: 60,
+            kept: 1,
         };
         let (logs, _) = dispatch(Some(file), writer, clock(0));
         tracing::dispatcher::with_default(&logs, || {
             tracing::info!("First");
             tracing::info!("Second");
+            tracing::info!("Third");
         });
         drop(logs);
 
         let logs = dir.path().join("logs");
         assert_eq!(
             untimed(&logs.join("d2r-save-manager.1.log")),
-            ["INFO  [server]     First"]
+            ["INFO  [server]     Second"]
         );
         assert_eq!(
             untimed(&logs.join("d2r-save-manager.log")),
-            ["INFO  [server]     Second"]
+            ["INFO  [server]     Third"]
         );
+        assert!(!logs.join("d2r-save-manager.2.log").exists());
     }
 
     #[test]
