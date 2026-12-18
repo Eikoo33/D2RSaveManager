@@ -2,16 +2,20 @@
 //! characters, at the root and in the archive folders, and its shared stashes) are copied into
 //! `<folder of the copies>/YYYYMMDD-<suffix of the mode>` ([`GameMode::backup_suffix`]), at the
 //! local date of the day; a mode without files gets no folder, and the files of no supported
-//! mode are not copied. Only the new or modified files are copied, nothing is ever deleted, and
-//! each file is written whole or not at all (temporary file, then rename). The saves are read
-//! through the `SaveStore` port, the copies written through the `BackupTarget` port, whose
-//! adapters live in `d2r-infra`.
+//! mode are not copied. Only the new or modified files are copied, and each file is written
+//! whole or not at all (temporary file, then rename). A character has one copy in the folder of
+//! the day of its mode: the newest one of its name in the saves ([`mode_files`]), whose files
+//! left in another folder of that folder by an earlier copy of the day are deleted once it is
+//! copied (`older_copies`); nothing else is ever deleted. The saves and the copies are read
+//! through the `SaveStore` port, the copies written and deleted through the `BackupTarget`
+//! port, whose adapters live in `d2r-infra`.
 
 pub mod backup_scheduler;
 pub mod copies;
 pub mod game_process;
 pub mod git_sync;
 pub mod mode_files;
+mod older_copies;
 pub mod recorded_backups;
 pub mod restore;
 pub mod restore_error;
@@ -30,6 +34,7 @@ use thiserror::Error;
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::git_sync::{GitResult, GitStatus};
 use crate::backup::mode_files::files_by_mode;
+use crate::backup::older_copies::remove_older_copies;
 use crate::save_store::{FileMetadata, SaveStore};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::settings::settings_store::SettingsStore;
@@ -105,8 +110,19 @@ pub trait BackupTarget {
     /// `target`, or whose copy is not up to date ([`is_unchanged`]), each to the same relative
     /// path under `target`, creating `target` and its folders; each file is counted in
     /// `report`. A folder that cannot be created stops the copy into `target` (the first reason
-    /// is kept in `report.aborted`); nothing is deleted.
-    fn copy_files(&self, source: &Path, files: &[PathBuf], target: &Path, report: &mut CopyReport);
+    /// is kept in `report.aborted`); nothing is deleted. Returns the files of `files` whose
+    /// copy is not up to date afterwards, in their order: those that failed, and those a stop
+    /// left.
+    fn copy_files(
+        &self,
+        source: &Path,
+        files: &[PathBuf],
+        target: &Path,
+        report: &mut CopyReport,
+    ) -> Vec<PathBuf>;
+
+    /// Deletes the file `file` of a copy; the reason given by the system if it could not be.
+    fn delete_file(&self, file: &Path) -> Result<(), String>;
 }
 
 /// Port to the commit and push of the folder of the saves after a copy.
@@ -254,14 +270,27 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             // takes it itself
             let _writes = self.writes.hold();
             let (modes, failures) = files_by_mode(&self.saves, &source);
+            // the older copies are only looked for when every save was read: an unread one
+            // may be the newest copy of a character
+            let all_read = failures.is_empty();
             failures
                 .into_iter()
                 .for_each(|failure| report.add_failed(failure));
             for files in modes {
                 let target = copies.join(dated_folder(&day, files.mode));
                 created_folder |= !self.target.is_directory(&target);
-                self.target
-                    .copy_files(&source, &files.files, &target, &mut report);
+                let not_copied =
+                    self.target
+                        .copy_files(&source, &files.files, &target, &mut report);
+                if all_read {
+                    remove_older_copies(
+                        &self.saves,
+                        &self.target,
+                        &target,
+                        &files.characters,
+                        &not_copied,
+                    );
+                }
                 filled.push(target.display().to_string());
             }
             report.aborted.clone().or_else(|| {
@@ -686,6 +715,116 @@ mod tests {
                 format!("Backup of the saves (MANUAL) to {folders}: 2 file(s) copied, 0 unchanged")
             )]
         );
+    }
+
+    /// [`saves`] where Lydia was archived into `Mules` after a copy of the day, which holds
+    /// her active files, and those of Ilda, deleted from the saves since.
+    fn archived_since_the_last_copy() -> FakeDisk {
+        FakeDisk::default()
+            .with_folder(SAVES)
+            .with_folder("C:\\D2R\\saves\\Mules")
+            .with_file("C:\\D2R\\saves\\Mules\\Lydia.d2s", LYDIA)
+            .with_folder(COPIES)
+            .with_folder(WARLOCK_DAY)
+            .with_file("C:\\copies\\20261210-ROTW\\Lydia.d2s", LYDIA)
+            .with_file("C:\\copies\\20261210-ROTW\\lydia.key", "key")
+            .with_file("C:\\copies\\20261210-ROTW\\Ilda.d2s", "ilda")
+            .with_folder("C:\\copies\\20261209-ROTW")
+            .with_file("C:\\copies\\20261209-ROTW\\Lydia.d2s", LYDIA)
+    }
+
+    #[test]
+    fn the_older_copy_of_a_character_moved_since_the_last_copy_of_the_day_is_removed() {
+        let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+        let service = backups(
+            &configured(COPIES, false),
+            &archived_since_the_last_copy(),
+            &target,
+            &no_git(),
+        );
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        assert_eq!(run.expect("run").copied_files, 1);
+        assert_eq!(
+            target.deleted(),
+            [
+                PathBuf::from("C:\\copies\\20261210-ROTW\\Lydia.d2s"),
+                PathBuf::from("C:\\copies\\20261210-ROTW\\lydia.key"),
+            ]
+        );
+        assert_eq!(
+            logs,
+            [
+                (
+                    Level::INFO,
+                    format!(
+                        "Older copy of Lydia removed from the backup {WARLOCK_DAY}: the active \
+                         characters (2 file(s)), kept in Mules"
+                    )
+                ),
+                (
+                    Level::INFO,
+                    format!(
+                        "Backup of the saves (MANUAL) to {WARLOCK_DAY}: 1 file(s) copied, 0 \
+                         unchanged"
+                    )
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn of_a_character_twice_in_the_saves_only_one_copy_is_kept_in_the_backup_of_the_day() {
+        // the same date: the active character is kept
+        let disk = saves()
+            .with_folder("C:\\D2R\\saves\\Mules")
+            .with_file("C:\\D2R\\saves\\Mules\\LYDIA.d2s", LYDIA)
+            .with_file("C:\\D2R\\saves\\Mules\\LYDIA.key", "key")
+            .with_folder(COPIES)
+            .with_folder(WARLOCK_DAY)
+            .with_folder("C:\\copies\\20261210-ROTW\\Mules")
+            .with_file("C:\\copies\\20261210-ROTW\\Mules\\LYDIA.d2s", LYDIA);
+        let target = FakeBackupTarget::default();
+        let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
+        service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!(
+            target.copies(),
+            [(
+                PathBuf::from(SAVES),
+                vec![PathBuf::from("Lydia.d2s")],
+                PathBuf::from(WARLOCK_DAY)
+            )]
+        );
+        assert_eq!(
+            target.deleted(),
+            [PathBuf::from("C:\\copies\\20261210-ROTW\\Mules\\LYDIA.d2s")]
+        );
+    }
+
+    #[test]
+    fn a_character_whose_copy_failed_keeps_its_older_copy() {
+        let target = FakeBackupTarget::default()
+            .with_folder(WARLOCK_DAY)
+            .with_not_copied("Mules\\Lydia.d2s");
+        let service = backups(
+            &configured(COPIES, false),
+            &archived_since_the_last_copy(),
+            &target,
+            &no_git(),
+        );
+        service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!(target.deleted(), Vec::<PathBuf>::new());
+    }
+
+    #[test]
+    fn nothing_is_removed_when_some_saves_could_not_be_read() {
+        let disk = archived_since_the_last_copy()
+            .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
+            .with_unreadable("C:\\D2R\\saves\\Locked.d2s");
+        let target = FakeBackupTarget::default().with_folder(WARLOCK_DAY);
+        let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
+        let run = service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!((run.copied_files, run.failed_files), (1, 1));
+        assert_eq!(target.deleted(), Vec::<PathBuf>::new());
     }
 
     #[test]

@@ -19,11 +19,15 @@ struct TargetState {
     answer: Option<Answer>,
     copies: Copies,
     during_copy: Option<Box<dyn FnOnce() + Send>>,
+    not_copied: HashSet<PathBuf>,
+    undeletable: HashSet<PathBuf>,
+    deleted: Vec<PathBuf>,
 }
 
 /// Target whose folders and answers are set by the test; a folder copied into becomes one of
-/// its folders. By default each file is counted as copied, 2 bytes. Its clones share its
-/// state.
+/// its folders. By default each file is counted as copied, 2 bytes, and comes out up to date
+/// unless the test says it does not; every file is deleted unless the test refuses it.
+/// Nothing is written: the deletions are only noted. Its clones share its state.
 #[derive(Clone, Default)]
 pub struct FakeBackupTarget(Arc<Mutex<TargetState>>);
 
@@ -38,6 +42,23 @@ impl FakeBackupTarget {
     pub fn answering(self, answer: impl Fn(&Path, &mut CopyReport) + Send + 'static) -> Self {
         self.state().answer = Some(Box::new(answer));
         self
+    }
+
+    /// Leaves the copy of the file `file` (relative to the source) not up to date.
+    pub fn with_not_copied(self, file: &str) -> Self {
+        self.state().not_copied.insert(PathBuf::from(file));
+        self
+    }
+
+    /// Refuses to delete the file `file`.
+    pub fn with_undeletable(self, file: &str) -> Self {
+        self.state().undeletable.insert(PathBuf::from(file));
+        self
+    }
+
+    /// The files deleted, in order.
+    pub fn deleted(&self) -> Vec<PathBuf> {
+        self.state().deleted.clone()
     }
 
     /// Runs `action` during the next copy, before it is noted.
@@ -68,7 +89,13 @@ impl BackupTarget for FakeBackupTarget {
         self.state().folders.contains(path)
     }
 
-    fn copy_files(&self, source: &Path, files: &[PathBuf], target: &Path, report: &mut CopyReport) {
+    fn copy_files(
+        &self,
+        source: &Path,
+        files: &[PathBuf],
+        target: &Path,
+        report: &mut CopyReport,
+    ) -> Vec<PathBuf> {
         let action = self.state().during_copy.take();
         if let Some(action) = action {
             action();
@@ -84,5 +111,19 @@ impl BackupTarget for FakeBackupTarget {
                 report.add_copied(&file.to_string_lossy().replace('\\', "/"), 2);
             }),
         }
+        files
+            .iter()
+            .filter(|file| state.not_copied.contains(*file))
+            .cloned()
+            .collect()
+    }
+
+    fn delete_file(&self, file: &Path) -> Result<(), String> {
+        let mut state = self.state();
+        if state.undeletable.contains(file) {
+            return Err("locked".to_owned());
+        }
+        state.deleted.push(file.to_path_buf());
+        Ok(())
     }
 }

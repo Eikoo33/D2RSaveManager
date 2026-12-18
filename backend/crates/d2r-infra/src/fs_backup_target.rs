@@ -21,15 +21,30 @@ impl BackupTarget for FsBackupTarget {
 
     /// A file that cannot be read or written is a failure, a folder of the copy that cannot be
     /// created stops the copy into `target`.
-    fn copy_files(&self, source: &Path, files: &[PathBuf], target: &Path, report: &mut CopyReport) {
+    fn copy_files(
+        &self,
+        source: &Path,
+        files: &[PathBuf],
+        target: &Path,
+        report: &mut CopyReport,
+    ) -> Vec<PathBuf> {
         let copy = Copy { source, target };
-        for file in files {
+        let mut left = Vec::new();
+        for (index, file) in files.iter().enumerate() {
             if let Err(error) = fs::create_dir_all(target.join(file).parent().unwrap_or(target)) {
                 report.aborted.get_or_insert_with(|| error.to_string());
-                return;
+                left.extend_from_slice(&files[index..]);
+                return left;
             }
-            copy.file(file, report);
+            if !copy.file(file, report) {
+                left.push(file.clone());
+            }
         }
+        left
+    }
+
+    fn delete_file(&self, file: &Path) -> Result<(), String> {
+        fs::remove_file(file).map_err(|error| error.to_string())
     }
 }
 
@@ -41,13 +56,13 @@ struct Copy<'a> {
 
 impl Copy<'_> {
     /// Copies the file `file` (relative path) if its copy is missing or not up to date: into a
-    /// temporary file, then in place of the copy.
-    fn file(&self, file: &Path, report: &mut CopyReport) {
+    /// temporary file, then in place of the copy. Whether its copy is up to date afterwards.
+    fn file(&self, file: &Path, report: &mut CopyReport) -> bool {
         let saved = match fs::metadata(self.source.join(file)) {
             Ok(metadata) => size_and_date(&metadata),
             Err(error) => {
                 report.add_failed(failure(file, &error, None));
-                return;
+                return false;
             }
         };
         let copy = self.target.join(file);
@@ -55,7 +70,7 @@ impl Copy<'_> {
             .is_ok_and(|copied| copied.is_file() && is_unchanged(saved, size_and_date(&copied)))
         {
             report.add_unchanged();
-            return;
+            return true;
         }
         let mut temporary = copy.clone().into_os_string();
         temporary.push(TEMPORARY_SUFFIX);
@@ -63,9 +78,13 @@ impl Copy<'_> {
         match fs::copy(self.source.join(file), &temporary)
             .and_then(|_| fs::rename(&temporary, &copy))
         {
-            Ok(()) => report.add_copied(&file.to_string_lossy().replace('\\', "/"), saved.size),
+            Ok(()) => {
+                report.add_copied(&file.to_string_lossy().replace('\\', "/"), saved.size);
+                true
+            }
             Err(error) => {
                 report.add_failed(failure(file, &error, remove_temporary(&temporary)));
+                false
             }
         }
     }
@@ -141,10 +160,16 @@ mod tests {
 
         /// Copies the files `files` of the saves into the dated folder.
         fn run(&self, files: &[&str]) -> CopyReport {
+            self.run_left(files).0
+        }
+
+        /// Copies the files `files` of the saves into the dated folder: its report, and the
+        /// files whose copy is not up to date after it.
+        fn run_left(&self, files: &[&str]) -> (CopyReport, Vec<PathBuf>) {
             let mut report = CopyReport::default();
             let files: Vec<PathBuf> = files.iter().map(PathBuf::from).collect();
-            FsBackupTarget.copy_files(&self.saves, &files, &self.day, &mut report);
-            report
+            let left = FsBackupTarget.copy_files(&self.saves, &files, &self.day, &mut report);
+            (report, left)
         }
 
         fn copied(&self, file: &str) -> String {
@@ -239,7 +264,8 @@ mod tests {
         copy.save("C.d2s", "c");
         // in place of A.d2s in the copy: a folder that is not empty, which the copy cannot replace
         fs::create_dir_all(copy.day.join("A.d2s\\x")).expect("folder");
-        let report = copy.run(&["A.d2s", "C.d2s"]);
+        let (report, left) = copy.run_left(&["A.d2s", "C.d2s"]);
+        assert_eq!(left, [PathBuf::from("A.d2s")]);
         assert_eq!((report.copied, report.failed), (1, 1));
         assert_eq!(report.names, "C.d2s");
         assert_eq!(copy.copied("C.d2s"), "c");
@@ -267,6 +293,41 @@ mod tests {
                 .is_some_and(|reason| !reason.is_empty())
         );
         assert!(temporary.is_dir());
+    }
+
+    #[test]
+    fn the_files_that_failed_or_that_a_stop_left_are_returned_and_no_other() {
+        let copy = Copy::new();
+        copy.save("A.d2s", "a");
+        copy.save("C.d2s", "c");
+        copy.save("Archive\\Mule.d2s", "m");
+        copy.save("Zed.d2s", "z");
+        copy.run(&["A.d2s"]);
+        // A up to date, Gone missing, C copied, then a folder that cannot be created
+        fs::write(copy.day.join("Archive"), "a file").expect("written");
+        let (report, left) =
+            copy.run_left(&["A.d2s", "Gone.d2s", "C.d2s", "Archive\\Mule.d2s", "Zed.d2s"]);
+        assert_eq!((report.unchanged, report.copied, report.failed), (1, 1, 1));
+        assert_eq!(
+            left,
+            ["Gone.d2s", "Archive\\Mule.d2s", "Zed.d2s"].map(PathBuf::from)
+        );
+    }
+
+    #[test]
+    fn a_file_of_the_copy_is_deleted_and_an_absent_one_is_refused_with_its_reason() {
+        let copy = Copy::new();
+        copy.save("Azula.d2s", "v1");
+        copy.run(&["Azula.d2s"]);
+        let copied = copy.day.join("Azula.d2s");
+        assert_eq!(FsBackupTarget.delete_file(&copied), Ok(()));
+        assert!(!copied.exists());
+        assert!(copy.saves.join("Azula.d2s").exists());
+        assert!(
+            FsBackupTarget
+                .delete_file(&copied)
+                .is_err_and(|reason| !reason.is_empty())
+        );
     }
 
     #[test]
