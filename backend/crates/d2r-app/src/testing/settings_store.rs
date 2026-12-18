@@ -89,6 +89,7 @@ fn stored(settings: &Settings) -> StoredSettings {
         log_level: Some(settings.log_level.key().to_owned()),
         game_kind: Some(settings.game_mode.game_kind.key().to_owned()),
         hardcore: Some(settings.game_mode.hardcore),
+        game_mode_locked: Some(settings.game_mode_locked),
         backup_enabled: Some(backup.enabled),
         backup_dir: Some(backup.dir.clone()),
         backup_on_startup: Some(backup.on_startup),

@@ -287,12 +287,13 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.scan_interval_minutes = 5;
     app.settings.live_scan_seconds = 2;
     app.settings.show_misc_items = true;
+    app.settings.game_mode_locked = true;
     let answer = get(&Arc::new(app), "/api/settings").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info","gameKind":"warlock","hardcore":false}"#
+        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info","gameKind":"warlock","hardcore":false,"gameModeLocked":true}"#
     );
 }
 

@@ -64,6 +64,8 @@ pub struct Settings {
     pub log_level: LogLevel,
     /// Mode of the game shown: kind of game, softcore or hardcore.
     pub game_mode: GameMode,
+    /// The mode shown is locked: a change of it is refused until it is unlocked.
+    pub game_mode_locked: bool,
     /// Copy of the saves to a dated folder.
     pub backup: Backup,
 }
@@ -223,6 +225,7 @@ impl<S: SettingsStore> AppSettings<S> {
             show_misc_items: false,
             log_level: LogLevel::default(),
             game_mode: GameMode::default(),
+            game_mode_locked: false,
             backup: Backup {
                 enabled: configured.backup_enabled,
                 dir: configured.backup_dir.trim().to_owned(),
@@ -291,6 +294,17 @@ impl<S: SettingsStore> AppSettings<S> {
     /// the changes are kept in memory.
     pub fn update(&self, update: &SettingsUpdate) -> Result<(), SettingsError> {
         let mut settings = self.lock();
+        // the lock of the update applies first
+        let locked = update.game_mode_locked.unwrap_or(settings.game_mode_locked);
+        let mode = settings.game_mode;
+        if locked
+            && (update.game_kind.is_some_and(|kind| kind != mode.game_kind)
+                || update
+                    .hardcore
+                    .is_some_and(|hardcore| hardcore != mode.hardcore))
+        {
+            return Err(SettingsError::GameModeLocked);
+        }
         if let Some(seconds) = update.live_scan_seconds
             && !(0..=MAX_LIVE_SECONDS).contains(&seconds)
         {
@@ -336,7 +350,6 @@ impl<S: SettingsStore> AppSettings<S> {
         if let Some(level) = update.log_level {
             settings.log_level = level;
         }
-        let mode = settings.game_mode;
         if let Some(game_kind) = update.game_kind {
             settings.game_mode.game_kind = game_kind;
         }
@@ -345,6 +358,10 @@ impl<S: SettingsStore> AppSettings<S> {
         }
         if settings.game_mode != mode {
             tracing::info!("Game mode: {}", settings.game_mode);
+        }
+        if locked != settings.game_mode_locked {
+            settings.game_mode_locked = locked;
+            tracing::info!("Game mode {}", if locked { "locked" } else { "unlocked" });
         }
         self.save(&settings);
         if let Some(switch) = &self.log_levels {
@@ -490,6 +507,8 @@ pub struct SettingsUpdate {
     pub game_kind: Option<GameKind>,
     /// Hardcore mode shown (otherwise softcore).
     pub hardcore: Option<bool>,
+    /// Lock of the mode shown, applied before the mode of the same update.
+    pub game_mode_locked: Option<bool>,
 }
 
 /// A refused change of the settings. Its `Display` is an English text for the logs.
@@ -567,6 +586,9 @@ pub enum SettingsError {
         /// The value as typed.
         value: String,
     },
+    /// The mode shown is locked, and the update would change it.
+    #[error("the game mode is locked")]
+    GameModeLocked,
 }
 
 /// Folder of the saves of the game in `Saved Games`.
@@ -693,6 +715,9 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     }
     if let Some(hardcore) = stored.hardcore {
         settings.game_mode.hardcore = hardcore;
+    }
+    if let Some(locked) = stored.game_mode_locked {
+        settings.game_mode_locked = locked;
     }
     let backup = &mut settings.backup;
     if let Some(enabled) = stored.backup_enabled {
@@ -826,7 +851,7 @@ mod tests {
     use std::panic::{self, AssertUnwindSafe};
     use std::path::PathBuf;
 
-    use d2r_core::game_mode::GameKind::{self, Expansion, Warlock};
+    use d2r_core::game_mode::GameKind::{self, Classic, Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::{self, En, Fr};
     use tracing::Level;
@@ -1024,6 +1049,7 @@ mod tests {
                 show_misc_items: false,
                 log_level: LogLevel::Info,
                 game_mode: GameMode::new(Warlock, false),
+                game_mode_locked: false,
                 backup: default_backup(),
             }
         );
@@ -1084,6 +1110,7 @@ mod tests {
                 show_misc_items: false,
                 log_level: LogLevel::Info,
                 game_mode: GameMode::new(Warlock, false),
+                game_mode_locked: false,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1145,6 +1172,7 @@ mod tests {
             log_level: Some("debug".to_owned()),
             game_kind: Some("expansion".to_owned()),
             hardcore: Some(true),
+            game_mode_locked: Some(true),
             backup_enabled: Some(true),
             backup_dir: Some(" /copies ".to_owned()),
             backup_on_startup: Some(false),
@@ -1166,6 +1194,7 @@ mod tests {
                 show_misc_items: true,
                 log_level: LogLevel::Debug,
                 game_mode: GameMode::new(Expansion, true),
+                game_mode_locked: true,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1374,6 +1403,8 @@ mod tests {
             log_level: Some(LogLevel::Warn),
             game_kind: Some(Expansion),
             hardcore: Some(true),
+            // locked, the mode could not change in the same update
+            game_mode_locked: Some(false),
         };
         assert_eq!(settings.update(&update), Ok(()));
         let expected = Settings {
@@ -1386,6 +1417,7 @@ mod tests {
             show_misc_items: true,
             log_level: LogLevel::Warn,
             game_mode: GameMode::new(Expansion, true),
+            game_mode_locked: false,
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),
@@ -1524,6 +1556,77 @@ mod tests {
         assert_eq!(update(Some(Expansion), Some(true)), []);
         assert_eq!(update(None, None), []);
         assert_eq!(settings.current().game_mode, GameMode::new(Expansion, true));
+    }
+
+    #[test]
+    fn a_locked_mode_refuses_a_change_of_it_before_anything_changes() {
+        let (settings, store) = app_settings();
+        let lock = |locked| SettingsUpdate {
+            game_mode_locked: Some(locked),
+            ..SettingsUpdate::default()
+        };
+        assert_eq!(settings.update(&lock(true)), Ok(()));
+        let locked = settings.current();
+        let saved = store.saved().len();
+        let change = |game_kind, hardcore, game_mode_locked| SettingsUpdate {
+            game_kind,
+            hardcore,
+            game_mode_locked,
+            show_misc_items: Some(true),
+            ..SettingsUpdate::default()
+        };
+        for refused in [
+            change(Some(Expansion), None, None),
+            change(None, Some(true), None),
+            change(Some(Warlock), Some(true), Some(true)),
+        ] {
+            assert_eq!(
+                settings.update(&refused),
+                Err(SettingsError::GameModeLocked),
+                "{refused:?}"
+            );
+        }
+        assert_eq!(settings.current(), locked);
+        assert_eq!(store.saved().len(), saved);
+        // the same mode is accepted
+        assert_eq!(
+            settings.update(&change(Some(Warlock), Some(false), None)),
+            Ok(())
+        );
+        // the lock of the update applies first: unlocked and changed at once
+        assert_eq!(
+            settings.update(&change(Some(Expansion), Some(true), Some(false))),
+            Ok(())
+        );
+        let current = settings.current();
+        assert_eq!(
+            (current.game_mode, current.game_mode_locked),
+            (GameMode::new(Expansion, true), false)
+        );
+        // locked and changed at once is refused
+        assert_eq!(
+            settings.update(&change(Some(Classic), None, Some(true))),
+            Err(SettingsError::GameModeLocked)
+        );
+        assert!(!settings.current().game_mode_locked);
+    }
+
+    #[test]
+    fn a_change_of_the_lock_of_the_mode_is_logged_and_an_unchanged_lock_is_not() {
+        let (settings, _) = app_settings();
+        let update = |game_mode_locked| {
+            let update = SettingsUpdate {
+                game_mode_locked,
+                ..SettingsUpdate::default()
+            };
+            captured(|| settings.update(&update)).1
+        };
+        let info = |text: &str| vec![(Level::INFO, text.to_owned())];
+        assert_eq!(update(Some(false)), []);
+        assert_eq!(update(Some(true)), info("Game mode locked"));
+        assert_eq!(update(Some(true)), []);
+        assert_eq!(update(None), []);
+        assert_eq!(update(Some(false)), info("Game mode unlocked"));
     }
 
     #[test]
@@ -2134,6 +2237,7 @@ mod tests {
                 },
                 "unknown language 'de' (accepted codes: en, fr)",
             ),
+            (SettingsError::GameModeLocked, "the game mode is locked"),
         ];
         for (error, text) in texts {
             assert_eq!(error.to_string(), text);

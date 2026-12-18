@@ -72,6 +72,10 @@ paths:
         `logLevel` accepts exactly the key of a level (`error`, `warn`, `info`, `debug`) and applies it to
         the logs at once; a blank string changes nothing; any other value is refused (400 BAD_REQUEST, naming
         the value and the accepted values) before anything is changed.
+        While the game mode is locked (`gameModeLocked`), a `gameKind` or a `hardcore` that differs from the
+        mode chosen is refused (400 BAD_REQUEST) before anything is changed; the same values are accepted. The
+        `gameModeLocked` of the body applies first: unlocked and changed in the same request is accepted, locked
+        and changed in the same request is refused.
       requestBody:
         required: true
         content:
@@ -1363,7 +1367,7 @@ components:
       type: object
       additionalProperties: false
       required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel,
-                 gameKind, hardcore]
+                 gameKind, hardcore, gameModeLocked]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1375,6 +1379,7 @@ components:
         logLevel: { $ref: '#/components/schemas/LogLevel' }
         gameKind: { $ref: '#/components/schemas/GameKind' }
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (warlock softcore by default)' }
+        gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
     LogLevel:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
       type: string
@@ -1421,6 +1426,7 @@ components:
         logLevel: { type: [string, 'null'], enum: [error, warn, info, debug, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         gameKind: { type: [string, 'null'], enum: [classic, expansion, warlock, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         hardcore: { type: [boolean, 'null'] }
+        gameModeLocked: { type: [boolean, 'null'], description: 'applied before gameKind and hardcore of the same request' }
     ScanRun:
       type: object
       additionalProperties: false

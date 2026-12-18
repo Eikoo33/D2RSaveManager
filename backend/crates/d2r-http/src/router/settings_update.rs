@@ -25,6 +25,7 @@ struct SettingsBody {
     log_level: Option<String>,
     game_kind: Option<String>,
     hardcore: Option<bool>,
+    game_mode_locked: Option<bool>,
 }
 
 /// `PUT /api/settings`: the settings changed by the fields of the body, then served; a refused
@@ -66,6 +67,7 @@ pub(super) fn update_settings(
             .map(Option::flatten)
             .map_err(|error| app_error(&error, &state.app.settings()))?,
         hardcore: body.hardcore,
+        game_mode_locked: body.game_mode_locked,
     };
     let settings = state
         .app
@@ -159,17 +161,18 @@ mod tests {
         app.settings.show_misc_items = true;
         app.settings.log_level = LogLevel::Debug;
         app.settings.game_mode = GameMode::new(GameKind::Expansion, true);
+        app.settings.game_mode_locked = true;
         let app = Arc::new(app);
         let answer = put_settings(
             &app,
-            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"unknown":1}"#,
+            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"unknown":1}"#,
         )
         .await;
         assert_eq!(answer.status, 200);
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -184,6 +187,7 @@ mod tests {
                 log_level: Some(LogLevel::Debug),
                 game_kind: Some(GameKind::Expansion),
                 hardcore: Some(true),
+                game_mode_locked: Some(true),
             })]
         );
     }

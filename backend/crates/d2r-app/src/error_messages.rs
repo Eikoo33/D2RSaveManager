@@ -166,6 +166,7 @@ impl ToErrorReport for SettingsError {
                 "error.settings.unknownGameKind",
                 &[("value", value), ("values", &GameKind::accepted_keys())],
             ),
+            SettingsError::GameModeLocked => owned(language, "error.settings.gameModeLocked"),
         };
         bad_request(message)
     }
@@ -579,6 +580,19 @@ mod tests {
                 ErrorCode::BadRequest,
                 "Unknown log level: trace (accepted values: error, warn, info, debug)",
                 "Niveau de journal inconnu : trace (valeurs acceptées : error, warn, info, debug)",
+            )
+        );
+    }
+
+    #[test]
+    fn a_change_of_a_locked_game_mode_is_a_bad_request() {
+        assert_eq!(
+            both(&SettingsError::GameModeLocked),
+            expected(
+                ErrorCode::BadRequest,
+                "The game mode is locked: unlock it in the settings before changing it",
+                "Le mode de jeu est verrouillé : déverrouillez-le dans les réglages avant de le \
+                 changer",
             )
         );
     }

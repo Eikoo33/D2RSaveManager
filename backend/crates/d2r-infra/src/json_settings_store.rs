@@ -58,6 +58,7 @@ impl SettingsStore for JsonSettingsStore {
             log_level: string(&map, "logLevel"),
             game_kind: string(&map, "gameKind"),
             hardcore: boolean(&map, "hardcore"),
+            game_mode_locked: boolean(&map, "gameModeLocked"),
             backup_enabled: boolean(&map, "backupEnabled"),
             backup_dir: string(&map, "backupDir"),
             backup_on_startup: boolean(&map, "backupOnStartup"),
@@ -140,6 +141,7 @@ fn json(settings: &Settings) -> String {
         ("logLevel", quoted(settings.log_level.key())),
         ("gameKind", quoted(settings.game_mode.game_kind.key())),
         ("hardcore", settings.game_mode.hardcore.to_string()),
+        ("gameModeLocked", settings.game_mode_locked.to_string()),
         ("backupEnabled", backup.enabled.to_string()),
         ("backupDir", quoted(&backup.dir)),
         ("backupOnStartup", backup.on_startup.to_string()),
@@ -228,6 +230,7 @@ mod tests {
             show_misc_items: true,
             log_level: LogLevel::Debug,
             game_mode: GameMode::new(GameKind::Expansion, true),
+            game_mode_locked: true,
             backup: Backup {
                 enabled: true,
                 dir: "D:\\Copies".to_owned(),
@@ -265,6 +268,7 @@ mod tests {
                 "  \"logLevel\" : \"debug\",",
                 "  \"gameKind\" : \"expansion\",",
                 "  \"hardcore\" : true,",
+                "  \"gameModeLocked\" : true,",
                 "  \"backupEnabled\" : true,",
                 "  \"backupDir\" : \"D:\\\\Copies\",",
                 "  \"backupOnStartup\" : false,",
@@ -321,6 +325,7 @@ mod tests {
                 log_level: Some("debug".to_owned()),
                 game_kind: Some("expansion".to_owned()),
                 hardcore: Some(true),
+                game_mode_locked: Some(true),
                 backup_enabled: Some(true),
                 backup_dir: Some("D:\\Copies".to_owned()),
                 backup_on_startup: Some(false),
@@ -442,6 +447,7 @@ mod tests {
               "logLevel" : 2,
               "gameKind" : 1,
               "hardcore" : "true",
+              "gameModeLocked" : 1,
               "unknown" : true
             }"#,
         );

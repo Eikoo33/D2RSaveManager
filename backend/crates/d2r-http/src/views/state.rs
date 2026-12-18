@@ -76,6 +76,8 @@ pub(crate) struct SettingsView {
     pub game_kind: GameKind,
     /// Hardcore mode chosen (otherwise softcore).
     pub hardcore: bool,
+    /// The mode chosen is locked: a change of it is refused.
+    pub game_mode_locked: bool,
 }
 
 /// Settings and state of the copy of the saves (`GET /api/backup`).
@@ -169,10 +171,11 @@ mod tests {
             log_level: "debug",
             game_kind: GameKind::Classic,
             hardcore: true,
+            game_mode_locked: true,
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug","gameKind":"classic","hardcore":true}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug","gameKind":"classic","hardcore":true,"gameModeLocked":true}"#
         );
     }
 
