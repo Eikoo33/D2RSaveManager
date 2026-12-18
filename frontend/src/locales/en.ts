@@ -24,7 +24,7 @@ const messages = {
   'about.thirdParty': 'The third-party components used and their licenses are listed in the GitHub repository.',
   'gameMode.kind': 'Kind of game',
   'gameMode.kind.expansion': 'Expansion',
-  'gameMode.kind.warlock': 'Reign of the Warlock',
+  'gameMode.kind.rotw': 'Reign of the Warlock',
   'gameMode.hardcore': 'Softcore or hardcore',
   'gameMode.hardcore.false': 'Softcore',
   'gameMode.hardcore.true': 'Hardcore',

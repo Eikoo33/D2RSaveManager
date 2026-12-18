@@ -24,7 +24,7 @@ const messages: Record<Key, string> = {
   'about.thirdParty': 'Les composants tiers utilisés et leurs licences sont listés dans le dépôt GitHub.',
   'gameMode.kind': 'Type de partie',
   'gameMode.kind.expansion': 'Expansion',
-  'gameMode.kind.warlock': 'Reign of the Warlock',
+  'gameMode.kind.rotw': 'Reign of the Warlock',
   'gameMode.hardcore': 'Softcore ou hardcore',
   'gameMode.hardcore.false': 'Softcore',
   'gameMode.hardcore.true': 'Hardcore',
