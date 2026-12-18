@@ -18,6 +18,7 @@ use crate::save_store::SaveStoreError;
 use crate::scan::SaveError;
 use crate::scan::read_queries::NotFound;
 use crate::settings::SettingsError;
+use crate::settings::log_level::LogLevel;
 
 /// Code of a refusal, written in screaming snake case (`NOT_FOUND`, `FILE_EXISTS`…).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
@@ -147,6 +148,11 @@ impl ToErrorReport for SettingsError {
                 language,
                 "error.settings.unknownLanguage",
                 &[("value", value), ("codes", &Language::accepted_keys())],
+            ),
+            SettingsError::UnknownLogLevel { value } => text_with(
+                language,
+                "error.settings.unknownLogLevel",
+                &[("value", value), ("values", &LogLevel::accepted_keys())],
             ),
         };
         bad_request(message)
@@ -542,6 +548,21 @@ mod tests {
                 ErrorCode::BadRequest,
                 "Unknown language: de (accepted codes: en, fr)",
                 "Langue inconnue : de (codes acceptés : en, fr)",
+            )
+        );
+    }
+
+    #[test]
+    fn an_unknown_log_level_is_a_bad_request_naming_it_and_the_accepted_values() {
+        let error = SettingsError::UnknownLogLevel {
+            value: "trace".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Unknown log level: trace (accepted values: error, warn, info, debug)",
+                "Niveau de journal inconnu : trace (valeurs acceptées : error, warn, info, debug)",
             )
         );
     }

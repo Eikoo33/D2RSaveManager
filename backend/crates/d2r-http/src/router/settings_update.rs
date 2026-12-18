@@ -2,7 +2,7 @@
 //! `POST /api/rescan`.
 
 use d2r_app::scan::library::ScanSettings;
-use d2r_app::settings::{SettingsUpdate, language_update};
+use d2r_app::settings::{SettingsUpdate, language_update, log_level_update};
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};
@@ -22,6 +22,7 @@ struct SettingsBody {
     mule_regex: Option<String>,
     live_scan_seconds: Option<i32>,
     show_misc_items: Option<bool>,
+    log_level: Option<String>,
 }
 
 /// `PUT /api/settings`: the settings changed by the fields of the body, then served; a refused
@@ -48,6 +49,13 @@ pub(super) fn update_settings(
         mule_regex: body.mule_regex,
         live_scan_seconds: body.live_scan_seconds,
         show_misc_items: body.show_misc_items,
+        log_level: body
+            .log_level
+            .as_deref()
+            .map(log_level_update)
+            .transpose()
+            .map(Option::flatten)
+            .map_err(|error| app_error(&error, &state.app.settings()))?,
     };
     let settings = state
         .app
@@ -72,6 +80,7 @@ mod tests {
     use axum::http::{HeaderName, Request};
     use d2r_app::scan::library::{ScanSettings, ScanTrigger};
     use d2r_app::scan::{Languages, MiscItems};
+    use d2r_app::settings::log_level::LogLevel;
     use d2r_app::settings::{SettingsError, SettingsUpdate};
     use d2r_core::language::Language;
     use tower::ServiceExt;
@@ -137,17 +146,18 @@ mod tests {
         app.settings.scan_interval_minutes = 15;
         app.settings.mule_regex = "12".to_owned();
         app.settings.show_misc_items = true;
+        app.settings.log_level = LogLevel::Debug;
         let app = Arc::new(app);
         let answer = put_settings(
             &app,
-            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"unknown":1}"#,
+            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"logLevel":"debug","unknown":1}"#,
         )
         .await;
         assert_eq!(answer.status, 200);
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"logLevel":"debug"}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -159,8 +169,43 @@ mod tests {
                 mule_regex: Some("12".to_owned()),
                 live_scan_seconds: None,
                 show_misc_items: Some(true),
+                log_level: Some(LogLevel::Debug),
             })]
         );
+    }
+
+    #[tokio::test]
+    async fn a_blank_log_level_is_unchanged_and_an_unknown_one_refused_without_any_change() {
+        let app = Arc::new(FakeApp::new());
+        let answer = put_settings(&app, r#"{"logLevel":" "}"#).await;
+        assert_eq!(answer.status, 200);
+        assert_eq!(
+            *app.settings_commands.received.lock().unwrap(),
+            [SettingsCommand::Update(SettingsUpdate::default())]
+        );
+        // in the language of the interface; only the exact keys are accepted
+        let mut french = FakeApp::new();
+        french.settings.language = Language::Fr;
+        for (app, value, message) in [
+            (
+                FakeApp::new(),
+                "trace",
+                "Unknown log level: trace (accepted values: error, warn, info, debug)",
+            ),
+            (
+                french,
+                "INFO",
+                "Niveau de journal inconnu : INFO (valeurs acceptées : error, warn, info, debug)",
+            ),
+        ] {
+            let app = Arc::new(app);
+            let body = format!(r#"{{"logLevel":"{value}","scanIntervalMinutes":5}}"#);
+            let answer = put_settings(&app, &body).await;
+            assert_eq!(answer.status, 400, "{body}");
+            let expected = error_now("BAD_REQUEST", message).to_string();
+            assert_eq!(answer.body, expected);
+            assert!(app.settings_commands.received.lock().unwrap().is_empty());
+        }
     }
 
     #[tokio::test]
@@ -411,6 +456,18 @@ mod tests {
                     Some(r#"{"language":"fr","scanIntervalMinutes":5}"#),
                 ),
                 ("PUT", "/api/settings", json, Some(r#"{"language":"de"}"#)),
+                (
+                    "PUT",
+                    "/api/settings",
+                    json,
+                    Some(r#"{"logLevel":"debug"}"#),
+                ),
+                (
+                    "PUT",
+                    "/api/settings",
+                    json,
+                    Some(r#"{"logLevel":"trace"}"#),
+                ),
                 ("PUT", "/api/settings", json, Some("{")),
                 ("PUT", "/api/settings", None, Some("{}")),
                 ("PUT", "/api/settings", json, Some(too_large.as_str())),

@@ -18,10 +18,12 @@ use d2r_http::ports::ApiState;
 use d2r_http::router::router;
 use d2r_infra::system_clock::SystemClock;
 use d2r_server::config::Config;
+use d2r_server::logging::{self, LevelSwitch};
 use d2r_server::services::services;
 use serde_json::{Value, json};
 use tempfile::TempDir;
 use tower::ServiceExt;
+use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
 /// Modification date of every save of the copy: 2026-01-01T00:00:00Z.
 const SAVED_AT: Duration = Duration::from_millis(1_767_225_600_000);
@@ -93,7 +95,7 @@ fn application(dir: &Path, saves: &Path, copies: &Path) -> axum::Router {
     .into();
     let config = Config::read(&args, &|_| None, dir.join("home")).unwrap();
     router(ApiState {
-        app: Arc::new(services(&config, Arc::new(StoppedGame))),
+        app: Arc::new(services(&config, Arc::new(StoppedGame), log_levels())),
         describer: ItemDescriber::game(),
     })
 }
@@ -331,4 +333,10 @@ async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
     );
     assert_eq!(files(&saves), saves_before);
     assert_eq!(files(&copies), copies_before);
+}
+
+/// A switch of the level of logs that no test reads.
+fn log_levels() -> LevelSwitch {
+    let clock = Arc::new(SystemClock::local());
+    logging::dispatch(None, BoxMakeWriter::new(std::io::sink), clock).1
 }

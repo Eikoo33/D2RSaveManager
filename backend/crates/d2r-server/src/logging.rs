@@ -7,6 +7,7 @@ use std::fmt;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
 use d2r_app::time::clock::Clock;
 use d2r_infra::rolling_file::RollingFile;
 use tracing::{Dispatch, Event, Subscriber};
@@ -16,7 +17,7 @@ use tracing_subscriber::fmt::writer::BoxMakeWriter;
 use tracing_subscriber::fmt::{FmtContext, FormatEvent, FormatFields};
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::registry::LookupSpan;
-use tracing_subscriber::{Registry, fmt as format};
+use tracing_subscriber::{Registry, fmt as format, reload};
 
 /// Name of the log file, `d2r-save-manager.log` (then `.1.log`… once rolled).
 const NAME: &str = "d2r-save-manager";
@@ -58,9 +59,31 @@ pub struct LogFile<'a> {
     pub max_bytes: u64,
 }
 
+/// Switch of the level of the logs of a subscriber given by [`dispatch`].
+#[derive(Clone)]
+pub struct LevelSwitch(reload::Handle<LevelFilter, Registry>);
+
+impl LogLevelSwitch for LevelSwitch {
+    fn set(&self, level: LogLevel) {
+        let filter = match level {
+            LogLevel::Error => LevelFilter::ERROR,
+            LogLevel::Warn => LevelFilter::WARN,
+            LogLevel::Info => LevelFilter::INFO,
+            LogLevel::Debug => LevelFilter::DEBUG,
+        };
+        // the subscriber dropped: no logs left to filter
+        let _ = self.0.reload(filter);
+    }
+}
+
 /// The subscriber of the logs, timed by `clock`, writing to `console` and, given a log file,
-/// to it (if it cannot be opened, the logs go to the console alone, which says so).
-pub fn dispatch(file: Option<LogFile<'_>>, console: BoxMakeWriter, clock: LogClock) -> Dispatch {
+/// to it (if it cannot be opened, the logs go to the console alone, which says so), from
+/// `INFO` up until its switch says otherwise.
+pub fn dispatch(
+    file: Option<LogFile<'_>>,
+    console: BoxMakeWriter,
+    clock: LogClock,
+) -> (Dispatch, LevelSwitch) {
     let mut refused = None;
     let file = file.and_then(
         |LogFile {
@@ -74,9 +97,10 @@ pub fn dispatch(file: Option<LogFile<'_>>, console: BoxMakeWriter, clock: LogClo
         },
     );
     let lines = Lines(clock);
+    let (level, switch) = reload::Layer::new(LevelFilter::INFO);
     // the file first: a line read on the console is already in the file
     let subscriber = Registry::default()
-        .with(LevelFilter::INFO)
+        .with(level)
         .with(file.map(|file| {
             format::layer()
                 .event_format(lines.clone())
@@ -90,7 +114,7 @@ pub fn dispatch(file: Option<LogFile<'_>>, console: BoxMakeWriter, clock: LogClo
             tracing::warn!("Cannot write the logs to {}: {error}", folder.display());
         });
     }
-    logs
+    (logs, LevelSwitch(switch))
 }
 
 /// Writes the line of an event, timed by its clock in local time.
@@ -173,6 +197,8 @@ mod tests {
     use d2r_app::time::timestamp::Timestamp;
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
+    use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
+
     use super::{LogClock, LogFile, category, dispatch};
     use tempfile::TempDir;
 
@@ -232,7 +258,7 @@ mod tests {
     fn the_events_from_info_up_are_written_to_the_console_and_the_log_file_of_the_data_folder() {
         let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
-        let logs = dispatch(log_file(dir.path()), writer, clock(0));
+        let (logs, _) = dispatch(log_file(dir.path()), writer, clock(0));
         tracing::dispatcher::with_default(&logs, || {
             tracing::debug!("not kept");
             tracing::info!("Listening");
@@ -252,7 +278,7 @@ mod tests {
     fn without_a_data_folder_the_events_are_written_to_the_console_only() {
         let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
-        let logs = dispatch(None, writer, clock(0));
+        let (logs, _) = dispatch(None, writer, clock(0));
         tracing::dispatcher::with_default(&logs, || tracing::error!("Invalid value"));
         drop(logs);
 
@@ -266,7 +292,7 @@ mod tests {
         let folder = dir.path().join("logs");
         fs::write(&folder, "a file").unwrap();
         let (console, writer) = console(dir.path());
-        let logs = dispatch(log_file(dir.path()), writer, clock(0));
+        let (logs, _) = dispatch(log_file(dir.path()), writer, clock(0));
         tracing::dispatcher::with_default(&logs, || tracing::info!("Listening"));
         drop(logs);
 
@@ -288,7 +314,7 @@ mod tests {
             data_dir: dir.path(),
             max_bytes: 60,
         };
-        let logs = dispatch(Some(file), writer, clock(0));
+        let (logs, _) = dispatch(Some(file), writer, clock(0));
         tracing::dispatcher::with_default(&logs, || {
             tracing::info!("First");
             tracing::info!("Second");
@@ -315,7 +341,7 @@ mod tests {
         ] {
             let dir = TempDir::new().expect("temporary folder");
             let (console, writer) = console(dir.path());
-            let logs = dispatch(None, writer, clock(offset));
+            let (logs, _) = dispatch(None, writer, clock(offset));
             tracing::dispatcher::with_default(&logs, || tracing::info!("Listening"));
             drop(logs);
 
@@ -328,7 +354,7 @@ mod tests {
     fn the_message_starts_at_the_same_column_whatever_the_level_and_the_category() {
         let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
-        let logs = dispatch(None, writer, clock(0));
+        let (logs, _) = dispatch(None, writer, clock(0));
         tracing::dispatcher::with_default(&logs, || {
             tracing::info!(target: "d2r_app::scan::library", "Scan done");
             tracing::warn!(target: "d2r_app::favourites::favourites_service", "Kept");
@@ -350,7 +376,7 @@ mod tests {
     fn each_further_line_of_a_message_is_indented_by_four_spaces() {
         let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
-        let logs = dispatch(None, writer, clock(0));
+        let (logs, _) = dispatch(None, writer, clock(0));
         tracing::dispatcher::with_default(&logs, || {
             tracing::warn!(
                 target: "d2r_infra::git_process",
@@ -364,6 +390,44 @@ mod tests {
             &text[TIME..],
             "WARN  [git]        git push failed (128):\n    fatal: unable to access\n    Could \
              not resolve host\n"
+        );
+    }
+
+    #[test]
+    fn the_level_of_the_logs_changes_at_once_with_its_switch() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (console, writer) = console(dir.path());
+        let (logs, switch) = dispatch(None, writer, clock(0));
+        tracing::dispatcher::with_default(&logs, || {
+            for (level, line) in [
+                (LogLevel::Debug, "Debug"),
+                (LogLevel::Info, "Info"),
+                (LogLevel::Warn, "Warn"),
+                (LogLevel::Error, "Error"),
+            ] {
+                switch.set(level);
+                tracing::debug!("{line}: debug");
+                tracing::info!("{line}: info");
+                tracing::warn!("{line}: warn");
+                tracing::error!("{line}: error");
+            }
+        });
+        drop(logs);
+
+        assert_eq!(
+            untimed(&console),
+            [
+                "DEBUG [server]     Debug: debug",
+                "INFO  [server]     Debug: info",
+                "WARN  [server]     Debug: warn",
+                "ERROR [server]     Debug: error",
+                "INFO  [server]     Info: info",
+                "WARN  [server]     Info: warn",
+                "ERROR [server]     Info: error",
+                "WARN  [server]     Warn: warn",
+                "ERROR [server]     Warn: error",
+                "ERROR [server]     Error: error",
+            ]
         );
     }
 

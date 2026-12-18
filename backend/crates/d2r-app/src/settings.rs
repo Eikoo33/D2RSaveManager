@@ -7,6 +7,7 @@
 //! There is no current language: setting the language of the interface changes
 //! no global state, the language is passed as an argument to the use cases.
 
+pub mod log_level;
 pub mod settings_store;
 
 use std::fmt;
@@ -21,6 +22,7 @@ use thiserror::Error;
 
 use crate::save_store::SaveStore;
 use crate::scan::save_files::eq_ignore_case;
+use crate::settings::log_level::{LogLevel, LogLevelSwitch};
 use crate::settings::settings_store::{SettingsStore, StoredSettings};
 
 /// Highest interval of the automatic scan and of the copies while the game runs, in minutes.
@@ -57,6 +59,8 @@ pub struct Settings {
     pub mule_regex: String,
     /// Whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists.
     pub show_misc_items: bool,
+    /// Lowest level of the events written to the logs.
+    pub log_level: LogLevel,
     /// Copy of the saves to a dated folder.
     pub backup: Backup,
 }
@@ -175,10 +179,15 @@ impl Default for ConfiguredSettings {
     }
 }
 
+/// The switch of the level of the logs, shared between threads.
+type LogLevels = Box<dyn LogLevelSwitch + Send + Sync>;
+
 /// The settings, shared between threads, and their file.
 pub struct AppSettings<S> {
     store: S,
     current: Mutex<Settings>,
+    /// Where the level of the logs is applied, none = nowhere.
+    log_levels: Option<LogLevels>,
 }
 
 impl<S: SettingsStore> AppSettings<S> {
@@ -209,6 +218,7 @@ impl<S: SettingsStore> AppSettings<S> {
                 DEFAULT_MULE_REGEX.to_owned()
             },
             show_misc_items: false,
+            log_level: LogLevel::default(),
             backup: Backup {
                 enabled: configured.backup_enabled,
                 dir: configured.backup_dir.trim().to_owned(),
@@ -251,7 +261,20 @@ impl<S: SettingsStore> AppSettings<S> {
         AppSettings {
             store,
             current: Mutex::new(settings),
+            log_levels: None,
         }
+    }
+
+    /// The same settings, whose level of the logs is applied by `switch`: at once, then after
+    /// each change of the settings.
+    #[must_use]
+    pub fn applying_log_level(
+        mut self,
+        switch: impl LogLevelSwitch + Send + Sync + 'static,
+    ) -> Self {
+        switch.set(self.lock().log_level);
+        self.log_levels = Some(Box::new(switch));
+        self
     }
 
     /// The current settings.
@@ -306,7 +329,13 @@ impl<S: SettingsStore> AppSettings<S> {
         if let Some(show) = update.show_misc_items {
             settings.show_misc_items = show;
         }
+        if let Some(level) = update.log_level {
+            settings.log_level = level;
+        }
         self.save(&settings);
+        if let Some(switch) = &self.log_levels {
+            switch.set(settings.log_level);
+        }
         Ok(())
     }
 
@@ -441,6 +470,8 @@ pub struct SettingsUpdate {
     pub live_scan_seconds: Option<i32>,
     /// Whether the miscellaneous items are listed.
     pub show_misc_items: Option<bool>,
+    /// Lowest level of the events written to the logs (see [`log_level_update`]).
+    pub log_level: Option<LogLevel>,
 }
 
 /// A refused change of the settings. Its `Display` is an English text for the logs.
@@ -500,6 +531,15 @@ pub enum SettingsError {
         /// The value as typed.
         value: String,
     },
+    /// The level of the logs is not exactly the key of a level (`LogLevel::ALL`).
+    #[error(
+        "unknown log level '{value}' (accepted values: {})",
+        LogLevel::accepted_keys()
+    )]
+    UnknownLogLevel {
+        /// The value as typed.
+        value: String,
+    },
 }
 
 /// Folder of the saves of the game in `Saved Games`.
@@ -539,6 +579,20 @@ pub fn language_update(value: &str) -> Result<Option<Language>, SettingsError> {
     Language::from_key(value)
         .map(Some)
         .ok_or_else(|| SettingsError::UnknownLanguage {
+            value: value.to_owned(),
+        })
+}
+
+/// A level of the logs typed for a change of the settings: `None` (unchanged) if blank,
+/// otherwise the level whose key it is exactly ([`LogLevel::from_key`]); any other value is
+/// refused.
+pub fn log_level_update(value: &str) -> Result<Option<LogLevel>, SettingsError> {
+    if value.trim().is_empty() {
+        return Ok(None);
+    }
+    LogLevel::from_key(value)
+        .map(Some)
+        .ok_or_else(|| SettingsError::UnknownLogLevel {
             value: value.to_owned(),
         })
 }
@@ -583,6 +637,12 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     }
     if let Some(show) = stored.show_misc_items {
         settings.show_misc_items = show;
+    }
+    if let Some(key) = stored.log_level {
+        match LogLevel::from_key(&key) {
+            Some(level) => settings.log_level = level,
+            None => tracing::warn!("Unknown log level ignored: {key}"),
+        }
     }
     let backup = &mut settings.backup;
     if let Some(enabled) = stored.backup_enabled {
@@ -723,9 +783,12 @@ mod tests {
         AppSettings, Backup, BackupUpdate, ConfiguredSettings, DEFAULT_MULE_REGEX, MAX_GIT_MESSAGE,
         MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError, SettingsUpdate, TimeOfDay,
         daily_time_text, detect_saves_dir, is_valid_git_message, language_update, local_path,
+        log_level_update,
     };
+    use crate::settings::log_level::LogLevel;
     use crate::settings::settings_store::{SettingsStore, StoredSettings};
     use crate::testing::log_capture::captured;
+    use crate::testing::log_levels::FakeLogLevels;
     use crate::testing::save_store::{FakeStore, saves};
     use crate::testing::settings_store::FakeSettingsStore;
 
@@ -907,6 +970,7 @@ mod tests {
                 live_scan_seconds: 2,
                 mule_regex: "^(Mule|Toto)".to_owned(),
                 show_misc_items: false,
+                log_level: LogLevel::Info,
                 backup: default_backup(),
             }
         );
@@ -965,6 +1029,7 @@ mod tests {
                 live_scan_seconds: MAX_LIVE_SECONDS,
                 mule_regex: "^Stock".to_owned(),
                 show_misc_items: false,
+                log_level: LogLevel::Info,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1023,6 +1088,7 @@ mod tests {
             live_scan_seconds: Some(30),
             mule_regex: Some(" ^Stock ".to_owned()),
             show_misc_items: Some(true),
+            log_level: Some("debug".to_owned()),
             backup_enabled: Some(true),
             backup_dir: Some(" /copies ".to_owned()),
             backup_on_startup: Some(false),
@@ -1042,6 +1108,7 @@ mod tests {
                 live_scan_seconds: 30,
                 mule_regex: "^Stock".to_owned(),
                 show_misc_items: true,
+                log_level: LogLevel::Debug,
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1247,6 +1314,7 @@ mod tests {
             mule_regex: Some(" ^Stock ".to_owned()),
             live_scan_seconds: Some(30),
             show_misc_items: Some(true),
+            log_level: Some(LogLevel::Warn),
         };
         assert_eq!(settings.update(&update), Ok(()));
         let expected = Settings {
@@ -1257,6 +1325,7 @@ mod tests {
             live_scan_seconds: 30,
             mule_regex: "^Stock".to_owned(),
             show_misc_items: true,
+            log_level: LogLevel::Warn,
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),
@@ -1289,6 +1358,82 @@ mod tests {
                 "{value:?}"
             );
         }
+    }
+
+    #[test]
+    fn by_default_the_logs_are_written_from_info_up() {
+        let settings = settings(&ConfiguredSettings::default(), &FakeSettingsStore::empty());
+        assert_eq!(settings.log_level, LogLevel::Info);
+    }
+
+    #[test]
+    fn an_unknown_level_of_the_logs_of_the_file_is_ignored_with_a_warning() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            log_level: Some("verbose".to_owned()),
+            ..StoredSettings::default()
+        });
+        let (settings, logged) = captured(|| settings(&configured(""), &store));
+        assert_eq!(settings.log_level, LogLevel::Info);
+        assert_eq!(
+            logged,
+            [
+                (Level::WARN, "Unknown log level ignored: verbose".to_owned()),
+                (Level::INFO, "Saves folder: detected".to_owned())
+            ]
+        );
+    }
+
+    #[test]
+    fn a_typed_log_level_is_exactly_a_key_and_a_blank_one_changes_nothing() {
+        for level in LogLevel::ALL {
+            assert_eq!(log_level_update(level.key()), Ok(Some(level)));
+        }
+        assert_eq!(log_level_update(""), Ok(None));
+        assert_eq!(log_level_update(" \t"), Ok(None));
+    }
+
+    #[test]
+    fn a_typed_log_level_that_is_not_exactly_a_key_is_refused() {
+        for value in ["DEBUG", " info", "warning", "trace"] {
+            assert_eq!(
+                log_level_update(value),
+                Err(SettingsError::UnknownLogLevel {
+                    value: value.to_owned()
+                }),
+                "{value:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_level_of_the_logs_is_applied_once_read_then_after_each_change() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            log_level: Some("warn".to_owned()),
+            ..StoredSettings::default()
+        });
+        let levels = FakeLogLevels::default();
+        let settings =
+            AppSettings::new(&configured(""), store, detected).applying_log_level(levels.clone());
+        assert_eq!(levels.applied(), [LogLevel::Warn]);
+        let debug = SettingsUpdate {
+            log_level: Some(LogLevel::Debug),
+            ..SettingsUpdate::default()
+        };
+        assert_eq!(settings.update(&debug), Ok(()));
+        assert_eq!(settings.update(&SettingsUpdate::default()), Ok(()));
+        assert_eq!(
+            levels.applied(),
+            [LogLevel::Warn, LogLevel::Debug, LogLevel::Debug]
+        );
+        // a refused change applies nothing
+        let refused = SettingsUpdate {
+            scan_interval_minutes: Some(-1),
+            log_level: Some(LogLevel::Error),
+            ..SettingsUpdate::default()
+        };
+        assert!(settings.update(&refused).is_err());
+        assert_eq!(settings.current().log_level, LogLevel::Debug);
+        assert_eq!(levels.applied().len(), 3);
     }
 
     #[test]

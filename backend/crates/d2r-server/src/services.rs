@@ -18,6 +18,7 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_infra::xlsx_writer::XlsxWriter;
 
 use crate::config::Config;
+use crate::logging::LevelSwitch;
 
 /// The probe of the game, shared by its cache.
 pub type Probe = Arc<dyn GameProbe + Send + Sync>;
@@ -37,6 +38,7 @@ impl Ports for ServerPorts {
     type Xlsx = XlsxWriter<SystemClock>;
     type MoveBuffer = JsonMoveBufferStore;
     type Favourites = JsonFavouritesStore;
+    type LogLevels = LevelSwitch;
 }
 
 /// The services of the application, over the adapters of the server.
@@ -44,7 +46,7 @@ pub type Services = AppFacade<ServerPorts>;
 
 /// The services of `config`, the game looked for by `probe`: the settings and the histories
 /// are read from the data folder, nothing is scanned nor scheduled yet.
-pub fn services(config: &Config, probe: Probe) -> Services {
+pub fn services(config: &Config, probe: Probe, log_levels: LevelSwitch) -> Services {
     let clock = SystemClock::local();
     let settings = JsonSettingsStore::new(config.settings_file.clone());
     let data_dir = settings.data_dir();
@@ -61,6 +63,7 @@ pub fn services(config: &Config, probe: Probe) -> Services {
             xlsx: XlsxWriter::new(clock),
             move_buffer: JsonMoveBufferStore::new(&data_dir),
             favourites: JsonFavouritesStore::new(&data_dir),
+            log_levels,
         },
         &Setup {
             configured: &config.configured,
@@ -75,6 +78,7 @@ pub fn services(config: &Config, probe: Probe) -> Services {
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::io;
     use std::ops::Deref;
     use std::path::PathBuf;
     use std::sync::Arc;
@@ -94,10 +98,18 @@ mod tests {
     use d2r_app::time::clock::Clock;
     use d2r_core::language::Language;
     use d2r_infra::system_clock::SystemClock;
+    use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
     use super::{Services, services};
     use crate::config::Config;
+    use crate::logging::{self, LevelSwitch};
     use tempfile::TempDir;
+
+    /// A switch of the level of logs that no test reads.
+    fn log_levels() -> LevelSwitch {
+        let clock = Arc::new(SystemClock::local());
+        logging::dispatch(None, BoxMakeWriter::new(io::sink), clock).1
+    }
 
     const LYDIA: &[u8] = include_bytes!("../../../testdata/saves/Lydia.d2s");
 
@@ -164,7 +176,7 @@ mod tests {
         /// after the fixture, since they write their histories there.
         fn services(&self) -> TestServices {
             TestServices {
-                services: services(&self.config, self.game.clone()),
+                services: services(&self.config, self.game.clone(), log_levels()),
                 _dir: Arc::clone(&self.dir),
             }
         }

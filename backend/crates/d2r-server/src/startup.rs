@@ -104,7 +104,7 @@ fn start(
         Ok(config) => config,
         Err(error) => {
             // no data folder yet: the console alone
-            install_logs(logging::dispatch(None, console(), clock()));
+            install_logs(logging::dispatch(None, console(), clock()).0);
             tracing::error!("{error}");
             return ExitCode::FAILURE;
         }
@@ -112,14 +112,15 @@ fn start(
     let data_dir = JsonSettingsStore::new(config.settings_file.clone()).data_dir();
     if args.iter().any(|arg| arg == "--quit") {
         // the console alone: the log file belongs to the backend being stopped
-        install_logs(logging::dispatch(None, console(), clock()));
+        install_logs(logging::dispatch(None, console(), clock()).0);
         return quit::quit(&LockedFolder(data_dir), QUIT_LIMIT, QUIT_PAUSE);
     }
     let file = LogFile {
         data_dir: &data_dir,
         max_bytes: u64::from(config.log_max_size_mb) << 20,
     };
-    install_logs(logging::dispatch(Some(file), console(), clock()));
+    let (logs, log_levels) = logging::dispatch(Some(file), console(), clock());
+    install_logs(logs);
     // held until the end, after the work in progress
     let _instance = match single_instance::lock(&data_dir) {
         Ok(Some(instance)) => instance,
@@ -135,7 +136,7 @@ fn start(
             return ExitCode::FAILURE;
         }
     };
-    let services = Arc::new(services(&config, probe));
+    let services = Arc::new(services(&config, probe, log_levels));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
@@ -437,6 +438,45 @@ mod tests {
         // the logs given went to the log file of the data folder
         let logs = fs::read_to_string(dir.path().join("data/logs/d2r-save-manager.log")).unwrap();
         assert!(logs.ends_with("Probe\n"), "{logs}");
+    }
+
+    /// Installs the logs given by the backend on its own thread, for the rest of the thread.
+    fn install_on_thread(logs: Dispatch) {
+        std::mem::forget(tracing::dispatcher::set_default(&logs));
+    }
+
+    #[test]
+    fn the_level_of_the_logs_of_the_settings_file_applies_once_it_is_read() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(dir.path().join("data")).unwrap();
+        fs::write(
+            dir.path().join("data/settings.json"),
+            r#"{ "logLevel" : "warn" }"#,
+        )
+        .unwrap();
+        let variables = variables(&dir, "0");
+        let args: Vec<String> = Vec::new();
+        let backend = thread::Builder::new()
+            .stack_size(MAIN_STACK)
+            .spawn(move || {
+                run(
+                    &args,
+                    &|name| variables.get(name).cloned(),
+                    Arc::new(NoGame),
+                    install_on_thread,
+                    Arc::new(Recording(Opened::default())),
+                    icon(TrayAction::Quit, &Arc::default()),
+                    future::ready,
+                )
+            })
+            .unwrap();
+        assert_eq!(backend.join().unwrap(), ExitCode::SUCCESS);
+
+        let logs = fs::read_to_string(dir.path().join("data/logs/d2r-save-manager.log")).unwrap();
+        // the folder of the saves is logged as the settings are read, before their level applies
+        assert!(logs.contains("Saves folder: "), "{logs}");
+        assert!(!logs.contains("Listening on"), "{logs}");
+        assert!(!logs.contains("Server stopped"), "{logs}");
     }
 
     #[test]
