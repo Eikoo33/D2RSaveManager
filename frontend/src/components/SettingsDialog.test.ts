@@ -102,7 +102,10 @@ describe('réglages', () => {
       ['info', 'Information'],
       ['debug', 'Debug'],
     ])
-    expect(w.text()).toContain('Events at this level and more serious ones are written; applied without a restart.')
+    expect(w.text()).toContain(
+      'Events at this level and more serious ones are written (Error > Warning > Information > Debug); ' +
+        'applied without a restart.',
+    )
   })
 
   it('nomme les niveaux en français', async () => {
@@ -115,6 +118,10 @@ describe('réglages', () => {
       'Information',
       'Débogage',
     ])
+    expect(w.text()).toContain(
+      'Les événements de ce niveau et des niveaux plus graves sont écrits ' +
+        '(Erreur > Avertissement > Information > Débogage) ; appliqué sans redémarrage.',
+    )
   })
 
   it('remplit le formulaire avec les réglages du backend', async () => {
