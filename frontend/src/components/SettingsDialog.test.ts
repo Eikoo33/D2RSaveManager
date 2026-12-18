@@ -190,3 +190,37 @@ describe('réglages', () => {
     expect(save).not.toHaveBeenCalled()
   })
 })
+
+describe('onglets', () => {
+  const tabs = (w: Awaited<ReturnType<typeof open>>) => w.findAll('[role="tab"]')
+
+  it('ouvre la fenêtre sur Paramètres, qui porte le formulaire et ses boutons', async () => {
+    const w = await open()
+    expect(w.find('[role="tablist"]').exists()).toBe(true)
+    expect(tabs(w).map((b) => [b.text(), b.attributes('aria-selected')])).toEqual([
+      ['Settings', 'true'],
+      ['Log', 'false'],
+    ])
+    expect(w.get('[role="tabpanel"]').find('form').exists()).toBe(true)
+    expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
+  })
+
+  it('les nomme en français', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await open()
+    expect(tabs(w).map((b) => b.text())).toEqual(['Paramètres', 'Journal'])
+  })
+
+  it("passe au Journal sans le formulaire, avec un seul bouton Fermer, puis revient à la saisie en cours", async () => {
+    const w = await open()
+    await w.get('input[type="text"]').setValue('F:\\Saves')
+    await tabs(w)[1].trigger('click')
+    expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'true'])
+    expect(w.find('form').exists()).toBe(false)
+    expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Close'])
+    await w.get('.actions button').trigger('click')
+    expect(w.emitted('close')).toHaveLength(1)
+    await tabs(w)[0].trigger('click')
+    expect(value(w, 'input[type="text"]')).toBe('F:\\Saves')
+  })
+})

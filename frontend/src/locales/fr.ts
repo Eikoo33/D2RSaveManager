@@ -72,6 +72,8 @@ const messages: Record<Key, string> = {
     'Potions, tomes, parchemins, clés, flèches et carreaux, potions de lancer, oreilles et objets de quête. Masqués, ils restent dessinés dans les dispositions.',
   'settings.save': 'Enregistrer',
   'settings.saved': 'Réglages enregistrés',
+  'settings.tab.settings': 'Paramètres',
+  'settings.tab.log': 'Journal',
 
   'tab.backup': 'Sauvegardes',
   'tab.scans': 'Scans',

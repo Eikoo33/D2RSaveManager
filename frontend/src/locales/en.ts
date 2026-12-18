@@ -74,6 +74,8 @@ const messages = {
     'Potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears and quest items. Hidden, they stay drawn in the layouts.',
   'settings.save': 'Save',
   'settings.saved': 'Settings saved',
+  'settings.tab.settings': 'Settings',
+  'settings.tab.log': 'Log',
 
   // onglets Sauvegardes et Scans
   'tab.backup': 'Backups',

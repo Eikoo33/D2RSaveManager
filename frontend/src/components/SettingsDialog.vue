@@ -21,6 +21,10 @@ const muleError = computed(() => {
   }
 })
 const saving = ref(false)
+/** onglet affiché : Paramètres à l'ouverture */
+type Tab = 'settings' | 'log'
+const TABS: Tab[] = ['settings', 'log']
+const tab = ref<Tab>('settings')
 
 onMounted(async () => {
   try {
@@ -63,48 +67,77 @@ async function save() {
 
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-    <form class="dialog" @submit.prevent="save">
+    <div class="dialog">
       <h3>{{ t('settings.title') }}</h3>
-      <label>
-        <span>{{ t('settings.savesDir') }}</span>
-        <input v-model="savesDir" type="text" spellcheck="false" />
-        <small class="faint">
-          Windows: <code>C:\Users\&lt;{{ t('settings.you') }}&gt;\Saved Games\Diablo II Resurrected</code> — WSL:
-          <code>/mnt/c/Users/&lt;{{ t('settings.you') }}&gt;/Saved Games/Diablo II Resurrected</code>
-        </small>
-      </label>
-      <label>
-        <span>{{ t('settings.language') }}</span>
-        <select v-model="language">
-          <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
-        </select>
-      </label>
-      <label>
-        <span>{{ t('settings.itemLanguage') }}</span>
-        <select v-model="itemLanguage">
-          <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
-        </select>
-        <small class="faint">{{ t('settings.itemLanguageHint') }}</small>
-      </label>
-      <small class="faint">{{ t('settings.scanMoved') }}</small>
-      <label>
-        <span>{{ t('settings.muleRegex') }}</span>
-        <input v-model="muleRegex" type="text" spellcheck="false" placeholder="^(Mule|Toto)" :class="{ invalid: muleError }" />
-        <small v-if="muleError" class="error-text">{{ t('settings.muleInvalid', { error: muleError }) }}</small>
-        <small v-else class="faint">{{ t('settings.muleHint') }}</small>
-      </label>
-      <div class="field">
-        <label class="check">
-          <input v-model="showMiscItems" type="checkbox" />
-          <span>{{ t('settings.showMiscItems') }}</span>
-        </label>
-        <small class="faint">{{ t('settings.showMiscItemsHint') }}</small>
+      <!-- barre des onglets : le style des sous-onglets de l'onglet Sauvegardes -->
+      <div class="tabs" role="tablist">
+        <button
+          v-for="k in TABS"
+          :key="k"
+          type="button"
+          role="tab"
+          :class="{ on: tab === k }"
+          :aria-selected="tab === k"
+          @click="tab = k"
+        >
+          {{ t(`settings.tab.${k}`) }}
+        </button>
       </div>
-      <div class="actions">
-        <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
-        <button type="submit" class="primary" :disabled="saving">{{ t('settings.save') }}</button>
+      <div class="tab-panel" role="tabpanel">
+        <form v-if="tab === 'settings'" class="pane" @submit.prevent="save">
+          <label>
+            <span>{{ t('settings.savesDir') }}</span>
+            <input v-model="savesDir" type="text" spellcheck="false" />
+            <small class="faint">
+              Windows: <code>C:\Users\&lt;{{ t('settings.you') }}&gt;\Saved Games\Diablo II Resurrected</code> — WSL:
+              <code>/mnt/c/Users/&lt;{{ t('settings.you') }}&gt;/Saved Games/Diablo II Resurrected</code>
+            </small>
+          </label>
+          <label>
+            <span>{{ t('settings.language') }}</span>
+            <select v-model="language">
+              <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
+            </select>
+          </label>
+          <label>
+            <span>{{ t('settings.itemLanguage') }}</span>
+            <select v-model="itemLanguage">
+              <option v-for="(l, code) in LANGUAGES" :key="code" :value="code">{{ l.name }}</option>
+            </select>
+            <small class="faint">{{ t('settings.itemLanguageHint') }}</small>
+          </label>
+          <small class="faint">{{ t('settings.scanMoved') }}</small>
+          <label>
+            <span>{{ t('settings.muleRegex') }}</span>
+            <input
+              v-model="muleRegex"
+              type="text"
+              spellcheck="false"
+              placeholder="^(Mule|Toto)"
+              :class="{ invalid: muleError }"
+            />
+            <small v-if="muleError" class="error-text">{{ t('settings.muleInvalid', { error: muleError }) }}</small>
+            <small v-else class="faint">{{ t('settings.muleHint') }}</small>
+          </label>
+          <div class="field">
+            <label class="check">
+              <input v-model="showMiscItems" type="checkbox" />
+              <span>{{ t('settings.showMiscItems') }}</span>
+            </label>
+            <small class="faint">{{ t('settings.showMiscItemsHint') }}</small>
+          </div>
+          <div class="actions">
+            <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
+            <button type="submit" class="primary" :disabled="saving">{{ t('settings.save') }}</button>
+          </div>
+        </form>
+        <div v-else class="pane">
+          <div class="actions">
+            <button type="button" @click="emit('close')">{{ t('close') }}</button>
+          </div>
+        </div>
       </div>
-    </form>
+    </div>
   </div>
 </template>
 
@@ -127,6 +160,28 @@ async function save() {
   flex-direction: column;
   gap: 16px;
   box-shadow: var(--shadow);
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: -4px;
+}
+.tabs button {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 14px;
+  color: var(--muted);
+}
+.tabs button.on {
+  color: var(--gold);
+  border-color: var(--border-strong);
+  background: var(--panel-3);
 }
 label {
   display: flex;
