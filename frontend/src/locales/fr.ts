@@ -23,7 +23,6 @@ const messages: Record<Key, string> = {
   'about.issues': 'Signaler un problème ou poser une question',
   'about.thirdParty': 'Les composants tiers utilisés et leurs licences sont listés dans le dépôt GitHub.',
   'gameMode.kind': 'Type de partie',
-  'gameMode.kind.classic': 'Classique',
   'gameMode.kind.expansion': 'Expansion',
   'gameMode.kind.warlock': 'Reign of the Warlock',
   'gameMode.hardcore': 'Softcore ou hardcore',

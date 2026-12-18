@@ -335,7 +335,7 @@ describe('onglet Characters', () => {
 
     it("ferme sans erreur la fiche d'un personnage absent du mode choisi par les sélecteurs de l'en-tête", async () => {
       const warlock = { gameKind: 'warlock', hardcore: false } as const
-      const classic = { gameKind: 'classic', hardcore: false } as const
+      const expansion = { gameKind: 'expansion', hardcore: false } as const
       store.status = { language: 'en', muleRegex: '', gameMode: warlock } as Status
       characters([character('Azula', { gameKind: 'warlock' })])
       const w = await page()
@@ -345,11 +345,11 @@ describe('onglet Characters', () => {
       await card(w, 'Azula').trigger('click')
       expect(w.findComponent(CharacterDetail).exists()).toBe(true)
 
-      // le backend relit les sauvegardes du mode Classique : Azula n'y est pas
+      // le backend relit les sauvegardes du mode Expansion : Azula n'y est pas
       vi.spyOn(api, 'saveSettings').mockResolvedValue({} as Settings)
-      vi.spyOn(api, 'status').mockResolvedValue({ ...store.status, gameMode: classic } as Status)
-      characters([character('Cid', { gameKind: 'classic' })])
-      await picker.get('select.kind').setValue('classic')
+      vi.spyOn(api, 'status').mockResolvedValue({ ...store.status, gameMode: expansion } as Status)
+      characters([character('Cid', { gameKind: 'expansion' })])
+      await picker.get('select.kind').setValue('expansion')
       await picker.get('button').trigger('click')
       await flushPromises()
       expect(names(w)).toEqual(['Cid'])
@@ -692,7 +692,6 @@ describe('onglet Characters', () => {
       detail = vi.spyOn(api, 'character').mockImplementation(async (_folder, name) => ({
         character: character(name),
         items: [],
-        personalStashSize: { width: 10, height: 10 },
         hiddenCells: fullBut(HOLES[name]),
         hiddenItems: [],
         inventoryCarryConflicts: [],
@@ -729,23 +728,6 @@ describe('onglet Characters', () => {
       expect(badge.findAll('.shape .cell')).toHaveLength(4)
       expect(badge.get('.shape').attributes('style')).toBe('--w: 2; --h: 2;')
       expect(text(card(w, 'MuleA').get('.badge.space').text())).toBe('1 free spot')
-    })
-
-    it('compte le coffre personnel à la taille de la mule : 6 × 4 en Classique', async () => {
-      const expansion = await api.character('', 'MuleC')
-      detail.mockImplementation(async (_folder, name) =>
-        name === 'MuleC'
-          ? {
-              ...expansion,
-              personalStashSize: { width: 6, height: 4 },
-              hiddenCells: [{ location: 'inventory', x: 0, y: 0, width: 10, height: 4 }],
-            }
-          : { ...expansion, character: character(name), hiddenCells: fullBut(HOLES[name]) },
-      )
-      const w = await page()
-      await size(w, '2x2')
-      // coffre de 6 × 4 vide : 3 × 2 emplacements 2×2
-      expect(text(card(w, 'MuleC').get('.badge.space').text())).toBe('6 free spots')
     })
 
     it('affiche « Loading… » pendant la lecture des fiches', async () => {
@@ -858,20 +840,6 @@ describe('onglet Characters', () => {
       await flushPromises()
       expect(w.find('.drawer').exists()).toBe(false)
       expect(card(w, 'Softcore').classes()).not.toContain('open')
-    })
-
-    it("quitte la vue des coffres partagés quand le mode affiché devient Classique, qui n'en a pas", async () => {
-      vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
-      const w = await page()
-      await select(w, STASH_VIEW)
-      await card(w, 'Softcore').trigger('click')
-      store.status = { language: 'en', muleRegex: '', gameMode: { gameKind: 'classic', hardcore: false } } as Status
-      vi.spyOn(api, 'stashes').mockResolvedValue([])
-      store.revision++
-      await flushPromises()
-      expect(sidebar(w).props('selected')).toBe('')
-      expect(w.find('.drawer').exists()).toBe(false)
-      expect(w.get('.toolbar h2').text()).toBe('Saves')
     })
 
     it('ferme la fiche du coffre disparu après un scan', async () => {

@@ -165,13 +165,14 @@ describe('en-tête', () => {
   it('le mode affiché suit le statut, pas un choix non validé des sélecteurs, et se lit en français', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
     const w = await open()
-    await w.get('select.kind').setValue('classic')
+    await w.get('select.kind').setValue('expansion')
     await w.get('select.hardcore').setValue('true')
     expect(w.get('.mode-shown').text()).toBe('Reign of the Warlock · Softcore')
     expect(w.get('.mode-shown').attributes('title')).toBe('Mode de jeu affiché')
-    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr', gameMode: { gameKind: 'classic', hardcore: false } }))
+    const expansion = { gameKind: 'expansion', hardcore: false } as const
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr', gameMode: expansion }))
     await vi.advanceTimersByTimeAsync(10000)
-    expect(w.get('.mode-shown').text()).toBe('Classique · Softcore')
+    expect(w.get('.mode-shown').text()).toBe('Expansion · Softcore')
   })
 
   it('signale que le jeu est lancé', async () => {

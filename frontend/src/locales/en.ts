@@ -23,7 +23,6 @@ const messages = {
   'about.issues': 'Report a problem or ask a question',
   'about.thirdParty': 'The third-party components used and their licenses are listed in the GitHub repository.',
   'gameMode.kind': 'Kind of game',
-  'gameMode.kind.classic': 'Classic',
   'gameMode.kind.expansion': 'Expansion',
   'gameMode.kind.warlock': 'Reign of the Warlock',
   'gameMode.hardcore': 'Softcore or hardcore',

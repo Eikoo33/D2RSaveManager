@@ -1,4 +1,4 @@
-import type { GridSize, ItemRecord, OccupiedCells } from './api'
+import type { ItemRecord, OccupiedCells } from './api'
 
 /**
  * Place libre dans l'inventaire et le coffre personnel d'un personnage.
@@ -30,13 +30,10 @@ export interface FreeSpace {
   fits: { w: number; h: number; n: number; spots: Spot[] }[]
 }
 
-/** grilles comptées : l'inventaire (10 × 4), puis le coffre personnel, à la taille du personnage */
-function countedGrids(stash: GridSize) {
-  return [
-    { key: 'inventory' as const, cols: 10, rows: 4 },
-    { key: 'stash' as const, cols: stash.width, rows: stash.height },
-  ]
-}
+export const GRIDS = [
+  { key: 'inventory' as const, cols: 10, rows: 4 },
+  { key: 'stash' as const, cols: 10, rows: 10 },
+]
 
 /** tailles d'objet courantes du jeu : anneau, charme, gros charme, charme géant / baguette, ceinture, casque, armure, arme à deux mains */
 export const ITEM_SIZES: [number, number][] = [
@@ -73,12 +70,9 @@ function placeFits(occ: boolean[][], w: number, h: number): { x: number; y: numb
   return spots
 }
 
-/**
- * `hidden` : cases prises par des objets cachés (objets divers non listés), comptées comme occupées ; `stash` : taille du
- * coffre personnel du personnage (`CharacterDetail.personalStashSize`)
- */
-export function freeSpace(items: ItemRecord[], hidden: OccupiedCells[], stash: GridSize): FreeSpace {
-  const occs = countedGrids(stash).map((d) => {
+/** `hidden` : cases prises par des objets cachés (objets divers non listés), comptées comme occupées */
+export function freeSpace(items: ItemRecord[], hidden: OccupiedCells[] = []): FreeSpace {
+  const occs = GRIDS.map((d) => {
     const rects = [
       ...items.filter((r) => r.location === d.key).map((r) => ({ x: r.x, y: r.y, w: r.item.invWidth ?? 1, h: r.item.invHeight ?? 1 })),
       ...hidden.filter((c) => c.location === d.key).map((c) => ({ x: c.x, y: c.y, w: c.width, h: c.height })),

@@ -65,7 +65,6 @@ const sheet = (
   ({
     character,
     items,
-    personalStashSize: { width: 10, height: 10 },
     hiddenCells: [{ location: 'cube', x: 2, y: 3, width: 1, height: 1 }, ...hiddenItems.map(cellOf)],
     hiddenItems,
     inventoryCarryConflicts,
@@ -222,13 +221,6 @@ describe("panneau d'un propriétaire : choix", () => {
     expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (0)', 'Personal stash (0)'])
   })
 
-  it('dessine le coffre personnel à la taille lue avec la fiche : 6 × 4 en Classique', async () => {
-    characterSheet.mockResolvedValue({ ...sheet(CHARACTERS[0], []), personalStashSize: { width: 6, height: 4 } })
-    const w = open()
-    await choose(w, '/Azula')
-    expect(w.findAll('.grid.cells').at(-1)!.attributes('style')).toBe('--cols: 6; --rows: 4;')
-  })
-
   it("ne montre ni le cube ni l'équipement d'une mule, mais son mercenaire", async () => {
     store.status = { language: 'en', muleRegex: '^Azu' } as Status
     const w = open()
@@ -376,8 +368,7 @@ describe("panneau d'un propriétaire : relecture", () => {
     let answer!: (s: Awaited<ReturnType<typeof api.character>>) => void
     characterSheet.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)))
     await choose(w, 'Mules/Bob')
-    // le coffre personnel attend sa taille, lue avec la fiche
-    expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (0)'])
+    expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (0)', 'Personal stash (0)'])
     expect(w.findAll('.tile')).toHaveLength(0)
     expect(w.findAll('.hidden-cell')).toHaveLength(0)
     answer(sheet(CHARACTERS[1], [rec('Mules/Bob', 1, 'inventory')]))

@@ -4,7 +4,6 @@ import {
   api,
   type ApiError,
   type CharacterInfo,
-  type GridSize,
   type ItemRecord,
   type MoveDestination,
   type MovePreview,
@@ -41,11 +40,8 @@ import ItemTile from './ItemTile.vue'
 const props = defineProps<{ items: ItemRecord[] }>()
 const emit = defineEmits<{ close: [] }>()
 
-/**
- * taille des grilles du personnage, sauf son coffre personnel (`personalStashSize` de sa fiche) ; un onglet de coffre
- * partagé fait 10 × 10
- */
-const GRID_SIZES: Record<string, [number, number]> = { inventory: [10, 4], cube: [3, 4] }
+/** taille des grilles du personnage ; un onglet de coffre partagé fait 10 × 10 */
+const GRID_SIZES: Record<string, [number, number]> = { inventory: [10, 4], stash: [10, 10], cube: [3, 4] }
 /** taille d'une case de l'aperçu, en px (celle des grilles de l'onglet Transfert) */
 const CELL_PX = 34
 
@@ -69,8 +65,6 @@ const loadError = ref<string | null>(null)
 /** objets (objets cachés compris) et cases cachées du propriétaire choisi, ou l'erreur de leur lecture */
 const ownerItems = ref<ItemRecord[]>([])
 const ownerHidden = ref<OccupiedCells[]>([])
-/** coffre personnel du personnage choisi, lu avec sa fiche (6 × 4 en Classique) ; null avant la lecture */
-const ownerStashSize = ref<GridSize | null>(null)
 const layoutError = ref<string | null>(null)
 /** case ou emplacement choisi en glissant, par id d'objet ; oublié quand la destination change */
 const chosen = ref(new Map<string, Omit<MoveSeriesItem, 'itemId'>>())
@@ -151,8 +145,7 @@ async function readOwner() {
   try {
     const res = character.value
       ? await api.character(character.value.folder, character.value.name)
-      : { ...(await api.stash(owner.value)), personalStashSize: null }
-    ownerStashSize.value = res.personalStashSize
+      : await api.stash(owner.value)
     ownerItems.value = [...res.items, ...res.hiddenItems]
     ownerHidden.value = unservedCells(res.hiddenCells, res.hiddenItems)
   } catch (e) {
@@ -236,7 +229,6 @@ watch(place, async () => {
   rearrangeErrors.value = []
   ownerItems.value = []
   ownerHidden.value = []
-  ownerStashSize.value = null
   layoutError.value = null
   if (place.value === '') return
   await Promise.all([readOwner(), previewSeries()])
@@ -284,13 +276,8 @@ const doll = computed(() =>
     ? { slots: MERC_SLOTS, cols: MERC_COLS, rows: MERC_ROWS }
     : { slots: SLOTS, cols: DOLL_COLS, rows: DOLL_ROWS },
 )
-/** taille de la grille choisie ; null pour le coffre personnel tant que la fiche n'est pas lue (rien n'est dessiné) */
-const gridSize = computed<[number, number] | null>(() => {
-  const stash = ownerStashSize.value
-  if (place.value === 'stash') return stash && [stash.width, stash.height]
-  return GRID_SIZES[place.value] ?? [10, 10]
-})
-const layoutCols = computed(() => (isDoll.value ? doll.value.cols : gridSize.value![0]))
+const gridSize = computed(() => GRID_SIZES[place.value] ?? [10, 10])
+const layoutCols = computed(() => (isDoll.value ? doll.value.cols : gridSize.value[0]))
 /** objets arrivants, chacun à la place de son aperçu */
 const arriving = computed(() =>
   props.items.flatMap((r) => {
@@ -451,7 +438,7 @@ async function move() {
       <p v-for="(m, i) in rearrangeErrors" :key="i" class="rearrange-error error-text">{{ m }}</p>
       <p v-if="layoutError" class="layout-error error-text">{{ layoutError }}</p>
       <div
-        v-else-if="place !== '' && (isDoll || gridSize)"
+        v-else-if="place !== ''"
         class="preview-layout"
         :class="{ dragging: dragged !== null }"
         :style="{ width: `${layoutCols * CELL_PX}px` }"
@@ -472,8 +459,8 @@ async function move() {
         <ItemGrid
           v-else
           :items="layoutItems"
-          :cols="gridSize![0]"
-          :rows="gridSize![1]"
+          :cols="gridSize[0]"
+          :rows="gridSize[1]"
           :hidden="hiddenHere"
           :arriving="arrivingIds"
           movable

@@ -138,7 +138,6 @@ beforeEach(() => {
     .mockResolvedValue({
       character: CHARACTERS[0],
       items: [SHAKO, RING],
-      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
@@ -587,7 +586,6 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
       items: [SHAKO, RING, HELM],
-      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
@@ -636,7 +634,6 @@ describe('onglet Transfert : dépôt sur sa propre place', () => {
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
       items: [SHAKO, RING, HELM],
-      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
@@ -713,7 +710,6 @@ describe('onglet Transfert : fiche des objets survolés', () => {
   it("montre la fiche de l'objet survolé et la garde quand le pointeur le quitte, jusqu'au suivant", async () => {
     stashItems.mockResolvedValue({
       items: [{ ...rec(1, 'Amulet', 'stash-tab-1'), id: '/Shared.d2i#1' }],
-      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [],
     })
@@ -732,7 +728,6 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
       items: [SHAKO],
-      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [potion],
     })
@@ -768,7 +763,6 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
       items: [SHAKO],
-      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
@@ -780,7 +774,6 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     characterSheet.mockResolvedValue({
       character: CHARACTERS[0],
       items: [SHAKO, RING],
-      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
