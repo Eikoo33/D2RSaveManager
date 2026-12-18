@@ -478,7 +478,7 @@ struct Failure {
 }
 
 /// The paths given to `git add`, `git diff --cached` and `git commit`: the folder of the
-/// saves (`-- .`) without the files left out ([`is_left_out`](crate::backup::is_left_out)),
+/// saves (`-- .`) without the files left out ([`LEFT_OUT_EXTENSIONS`]: `*.bak`, `*.tmp`),
 /// whatever their case (`:(exclude,icase)*.bak`), in subfolders too. The `.gitignore` and the
 /// configuration of the repository of the user are not touched.
 fn saves_paths() -> Vec<String> {

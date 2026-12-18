@@ -144,6 +144,7 @@
   "error.read.unsupportedVersion": "Unsupported save version: {version}",
   "error.restore.backupNotFound": "No backup of the day {day}",
   "error.restore.characterNotFound": "No save of {name} at this place of the backup of the day {day}",
+  "error.restore.differentGameMode": "{name}, in the backup {day}, is not a character of the game mode shown: restore refused.",
   "error.restore.fileExists": "The target folder already contains {file}: restore of {name} cancelled.",
   "error.restore.gameRunning": "Diablo II: Resurrected is running. Quit the game before restoring a character (otherwise it may overwrite the files).",
   "error.restore.interrupted": "Restore interrupted ({reason}), files put back",

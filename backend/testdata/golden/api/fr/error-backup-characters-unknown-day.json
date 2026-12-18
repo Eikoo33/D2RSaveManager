@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/backup/copies/20260102/characters",
+    "path": "/api/backup/copies/20260102-ROTW/characters",
     "params": {},
     "body": null
   },
@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Aucune copie du jour 20260102",
+      "message": "Aucune copie du jour 20260102-ROTW",
       "timestamp": "<TIMESTAMP>"
     }
   }

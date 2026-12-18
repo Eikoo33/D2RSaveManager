@@ -40,7 +40,7 @@ use crate::models::buffer::BufferView;
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::{ContentHash, OwnerKind};
 use crate::models::restore::{BackupCopy, RestoreResult};
-use crate::save_store::SaveStore;
+use crate::save_store::{SaveRewriter, SaveStore};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::read_queries;
@@ -97,17 +97,12 @@ struct TargetState {
     during_copy: Option<Box<dyn FnOnce() + Send>>,
 }
 
-/// Target of the copies whose folders are set by the test, which copies nothing; its clones
-/// share its state.
+/// Target of the copies whose folders are those it was asked to copy into, which copies
+/// nothing; its clones share its state.
 #[derive(Clone, Default)]
 struct FakeTarget(Arc<Mutex<TargetState>>);
 
 impl FakeTarget {
-    fn with_folder(self, folder: &str) -> Self {
-        self.state().folders.insert(PathBuf::from(folder));
-        self
-    }
-
     /// Runs `action` during the next copy.
     fn during_next_copy(&self, action: impl FnOnce() + Send + 'static) {
         self.state().during_copy = Some(Box::new(action));
@@ -123,13 +118,12 @@ impl BackupTarget for FakeTarget {
         self.state().folders.contains(path)
     }
 
-    fn copy_new_files(&self, _source: &Path, target: &Path) -> CopyReport {
+    fn copy_files(&self, _source: &Path, _files: &[PathBuf], target: &Path, _: &mut CopyReport) {
         let action = self.state().during_copy.take();
         if let Some(action) = action {
             action();
         }
         self.state().folders.insert(target.to_path_buf());
-        CopyReport::default()
     }
 }
 
@@ -191,7 +185,7 @@ impl Ports for FakePorts {
 
 type Facade = AppFacade<FakePorts>;
 
-/// The saves in an empty folder [`SAVES`], seen by the target of the copies, a scan every 10
+/// The saves in an empty folder [`SAVES`], a scan every 10
 /// minutes, no live check, no copy; the clock stays at [`T0`] until the test sets it.
 struct Fixture {
     configured: ConfiguredSettings,
@@ -223,7 +217,7 @@ impl Fixture {
             clock: FakeClock::new(T0, 0),
             histories: FakeHistoryStore::default(),
             game: FakeGame::default(),
-            target: FakeTarget::default().with_folder(SAVES),
+            target: FakeTarget::default(),
             buffer: FakeMoveBufferStore::default(),
             favourites: FakeFavouritesStore::default(),
             git: FakeGit::default(),
@@ -434,6 +428,11 @@ fn nothing_is_scheduled_before_the_start() {
 #[test]
 fn a_copy_is_seen_running_until_it_is_in_the_history() {
     let fixture = Fixture::new().with_copies(false);
+    // a save, so that a dated folder is filled
+    let _ = fixture
+        .disk
+        .clone()
+        .with_file(&format!("{SAVES}\\Lydia.d2s"), LYDIA);
     let facade = Arc::new(fixture.facade());
     assert!(!facade.is_backup_running());
     assert_eq!(facade.last_backup(), None);
@@ -851,6 +850,11 @@ fn a_write_of_the_saves_waits_while_the_copy_then_git_read_them() {
     // (a write of the saves, like a move of items) waits for the end of each reading
     let mut fixture = Fixture::new().with_copies(false);
     fixture.configured.backup_git = true;
+    // a save, so that a dated folder is filled
+    let _ = fixture
+        .disk
+        .clone()
+        .with_file(&format!("{SAVES}\\Lydia.d2s"), LYDIA);
     let (reading, reading_rx) = mpsc::channel();
     let (end_copy, end_copy_rx) = mpsc::channel::<()>();
     let (end_add, end_add_rx) = mpsc::channel::<()>();
@@ -893,7 +897,7 @@ fn a_write_of_the_saves_waits_while_the_copy_then_git_read_them() {
             "a write ran during a reading of the saves"
         );
     });
-    assert_eq!(fixture.disk.names(SAVES), ["A", "B"]);
+    assert_eq!(fixture.disk.names(SAVES), ["A", "B", "Lydia.d2s"]);
 }
 
 #[test]
@@ -952,7 +956,7 @@ fn the_menu_of_the_tray_speaks_the_language_of_the_interface() {
 fn the_menu_of_the_tray_sees_a_failed_copy() {
     let mut fixture = Fixture::new().with_copies(false);
     // the folder of the saves, missing for the copy
-    fixture.target = FakeTarget::default();
+    fixture.disk = FakeDisk::default();
     let facade = fixture.facade();
 
     facade.backup_now().unwrap();
@@ -1910,21 +1914,30 @@ fn the_move_and_the_buffer_take_a_misc_item_to_a_shared_stash_only_once_the_sett
     );
 }
 
-/// Saves holding Lydia; backups in [`COPIES`]: the 15th holding Lydia, the 16th Lydia and the
-/// archived Eikar, and a folder that is not dated.
+/// Saves holding Lydia; backups of Reign of the Warlock, softcore, in [`COPIES`]: the 15th
+/// holding Lydia, the 16th Lydia and the archived Eikar; a folder that is not dated, a backup of
+/// the 16th without a mode and one of the 17th of the Expansion, hardcore.
 fn with_backups() -> Fixture {
     let mut fixture = with_lydia("en").with_copies(false);
     fixture.disk = fixture
         .disk
         .clone()
         .with_folder(COPIES)
-        .with_folder("C:\\D2R\\copies\\20261215")
-        .with_file("C:\\D2R\\copies\\20261215\\Lydia.d2s", LYDIA)
+        .with_folder("C:\\D2R\\copies\\20261215-ROTW")
+        .with_file("C:\\D2R\\copies\\20261215-ROTW\\Lydia.d2s", LYDIA)
+        .with_folder("C:\\D2R\\copies\\20261216-ROTW")
+        .with_file("C:\\D2R\\copies\\20261216-ROTW\\Lydia.d2s", LYDIA)
+        .with_folder("C:\\D2R\\copies\\20261216-ROTW\\Mules")
+        .with_file("C:\\D2R\\copies\\20261216-ROTW\\Mules\\Eikar.d2s", EIKAR)
+        .with_folder("C:\\D2R\\copies\\notes")
+        // a backup of before the modes, and one of another mode
         .with_folder("C:\\D2R\\copies\\20261216")
         .with_file("C:\\D2R\\copies\\20261216\\Lydia.d2s", LYDIA)
-        .with_folder("C:\\D2R\\copies\\20261216\\Mules")
-        .with_file("C:\\D2R\\copies\\20261216\\Mules\\Eikar.d2s", EIKAR)
-        .with_folder("C:\\D2R\\copies\\notes");
+        .with_folder("C:\\D2R\\copies\\20261217-EXPANSION-HC")
+        .with_file(
+            "C:\\D2R\\copies\\20261217-EXPANSION-HC\\Old.d2s",
+            EXPANSION_HC,
+        );
     fixture
 }
 
@@ -1942,8 +1955,8 @@ fn the_backups_are_the_dated_folders_of_the_folder_of_the_copies_of_the_settings
     assert_eq!(
         facade.backup_copies(),
         Ok(vec![
-            backup_copy("20261216", "2026-12-16", 2),
-            backup_copy("20261215", "2026-12-15", 1)
+            backup_copy("20261216-ROTW", "2026-12-16", 2),
+            backup_copy("20261215-ROTW", "2026-12-15", 1)
         ])
     );
 }
@@ -1955,11 +1968,11 @@ fn without_a_folder_of_the_copies_the_backups_are_refused() {
     let facade = fixture.facade();
     assert_eq!(facade.backup_copies(), Err(RestoreError::NoBackupFolder));
     assert_eq!(
-        facade.backup_characters("20261216"),
+        facade.backup_characters("20261216-ROTW"),
         Err(RestoreError::NoBackupFolder)
     );
     assert_eq!(
-        facade.backup_character("20261216", "", "Lydia"),
+        facade.backup_character("20261216-ROTW", "", "Lydia"),
         Err(RestoreError::NoBackupFolder)
     );
     assert_eq!(
@@ -1969,10 +1982,9 @@ fn without_a_folder_of_the_copies_the_backups_are_refused() {
 }
 
 #[test]
-fn the_characters_of_a_backup_are_read_without_a_scan_of_the_saves() {
-    let fixture = with_backups();
-    let facade = fixture.facade();
-    let characters = facade.backup_characters("20261216").unwrap();
+fn the_characters_of_a_backup_are_read_with_their_folders() {
+    let facade = with_backups().facade();
+    let characters = facade.backup_characters("20261216-ROTW").unwrap();
     assert_eq!(
         characters
             .iter()
@@ -1986,12 +1998,46 @@ fn the_characters_of_a_backup_are_read_without_a_scan_of_the_saves() {
     );
     assert!(
         facade
-            .backup_character("20261216", "Mules", "Eikar")
+            .backup_character("20261216-ROTW", "Mules", "Eikar")
             .is_ok()
     );
-    assert!(facade.backup_copies().is_ok());
-    assert_eq!(facade.last_scan_trigger(), None);
-    assert_eq!(fixture.written_scans(), []);
+}
+
+#[test]
+fn the_backups_are_those_of_the_mode_shown_by_the_saves() {
+    // the saves hold an Expansion hardcore character only: the mode shown, the mode chosen (by
+    // default Reign of the Warlock, softcore) having no save
+    let fixture = with_backups();
+    fixture
+        .disk
+        .delete_file(Path::new("C:\\D2R\\saves\\Lydia.d2s"))
+        .unwrap();
+    let _ = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Old.d2s", EXPANSION_HC);
+    let facade = fixture.facade();
+    assert_eq!(
+        facade.backup_copies(),
+        Ok(vec![backup_copy("20261217-EXPANSION-HC", "2026-12-17", 1)])
+    );
+    assert_eq!(
+        facade
+            .backup_characters("20261217-EXPANSION-HC")
+            .map(|characters| characters.len()),
+        Ok(1)
+    );
+    let not_found = |day: &str| RestoreError::BackupNotFound {
+        day: day.to_owned(),
+    };
+    assert_eq!(
+        facade.backup_characters("20261216-ROTW"),
+        Err(not_found("20261216-ROTW"))
+    );
+    assert_eq!(
+        facade.restore_character(lydia_of_the_15th()),
+        Err(not_found("20261215-ROTW"))
+    );
 }
 
 #[test]
@@ -2012,11 +2058,13 @@ fn a_character_of_a_backup_is_read_as_in_the_saves_in_the_languages_of_the_setti
         (Language::Fr, Language::En, MiscItems::Listed)
     );
 
-    let lydia = facade.backup_character("20261215", "", "lydia").unwrap();
+    let lydia = facade
+        .backup_character("20261215-ROTW", "", "lydia")
+        .unwrap();
 
     assert_eq!(lydia, live_lydia);
     assert_eq!(
-        facade.backup_characters("20261215"),
+        facade.backup_characters("20261215-ROTW"),
         Ok(vec![live_lydia.character])
     );
 }
@@ -2027,7 +2075,13 @@ fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
     let not_found = |day: &str| RestoreError::BackupNotFound {
         day: day.to_owned(),
     };
-    for day in ["20261217", "notes", "..\\20261216"] {
+    for day in [
+        "20261217-ROTW",
+        "notes",
+        "..\\20261216-ROTW",
+        "20261216",
+        "20261217-EXPANSION-HC",
+    ] {
         assert_eq!(facade.backup_characters(day), Err(not_found(day)));
         assert_eq!(
             facade.backup_character(day, "", "Lydia"),
@@ -2037,20 +2091,20 @@ fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
     let character_not_found = |name: &str| {
         Err(RestoreError::CharacterNotFound {
             name: name.to_owned(),
-            day: "20261216".to_owned(),
+            day: "20261216-ROTW".to_owned(),
         })
     };
     assert_eq!(
-        facade.backup_character("20261216", "", "Eikar"),
+        facade.backup_character("20261216-ROTW", "", "Eikar"),
         character_not_found("Eikar")
     );
     assert_eq!(
-        facade.backup_character("20261216", "Mules", "Ilda"),
+        facade.backup_character("20261216-ROTW", "Mules", "Ilda"),
         character_not_found("Ilda")
     );
     assert_eq!(
         facade
-            .backup_character("20261216", "Mules", "Eikar")
+            .backup_character("20261216-ROTW", "Mules", "Eikar")
             .map(|eikar| eikar.character.id),
         Ok("Mules/Eikar".to_owned())
     );
@@ -2076,7 +2130,7 @@ fn a_restored_character_is_seen_by_the_next_snapshot_of_the_saves() {
     );
 
     let restored = facade.restore_character(RestoreRequest {
-        day: "20261216",
+        day: "20261216-ROTW",
         folder: Some("Mules"),
         name: "Eikar",
     });
@@ -2105,7 +2159,7 @@ fn a_restored_character_is_seen_by_the_next_snapshot_of_the_saves() {
 /// Lydia, at the top of the backup of the 15th.
 fn lydia_of_the_15th() -> RestoreRequest<'static> {
     RestoreRequest {
-        day: "20261215",
+        day: "20261215-ROTW",
         folder: None,
         name: "Lydia",
     }

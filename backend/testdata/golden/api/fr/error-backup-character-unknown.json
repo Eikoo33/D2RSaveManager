@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/backup/copies/20260101/character",
+    "path": "/api/backup/copies/20260101-ROTW/character",
     "params": {
       "name": "Nope"
     },
@@ -12,7 +12,7 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "Aucune sauvegarde de Nope à cet endroit de la copie du jour 20260101",
+      "message": "Aucune sauvegarde de Nope à cet endroit de la copie du jour 20260101-ROTW",
       "timestamp": "<TIMESTAMP>"
     }
   }

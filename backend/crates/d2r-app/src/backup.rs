@@ -1,32 +1,36 @@
-//! Copy of the saves: the folder of the saves, archive
-//! folders included, hidden folders (`.git`…) and the files left out by [`is_left_out`]
-//! (`*.bak`, `*.tmp`) excluded, is copied into
-//! `<folder of the copies>/YYYYMMDD`, at the local date of the day. Only the new or modified
-//! files are copied, nothing is ever deleted, and each file is written whole or not at all
-//! (temporary file, then rename). The walk of the folders and the writes are those of the
-//! `BackupTarget` port, whose adapter lives in `d2r-infra`.
+//! Copy of the saves, mode by mode: the files of each game mode ([`mode_files`]: its
+//! characters, at the root and in the archive folders, and its shared stashes) are copied into
+//! `<folder of the copies>/YYYYMMDD-<suffix of the mode>` ([`GameMode::backup_suffix`]), at the
+//! local date of the day; a mode without files gets no folder, and the files of no supported
+//! mode are not copied. Only the new or modified files are copied, nothing is ever deleted, and
+//! each file is written whole or not at all (temporary file, then rename). The saves are read
+//! through the `SaveStore` port, the copies written through the `BackupTarget` port, whose
+//! adapters live in `d2r-infra`.
 
 pub mod backup_scheduler;
 pub mod copies;
 pub mod game_process;
 pub mod git_sync;
+pub mod mode_files;
 pub mod recorded_backups;
 pub mod restore;
 pub mod restore_error;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
 use d2r_core::translations::{text, text_with};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use thiserror::Error;
 
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::git_sync::{GitResult, GitStatus};
-use crate::save_store::FileMetadata;
+use crate::backup::mode_files::files_by_mode;
+use crate::save_store::{FileMetadata, SaveStore};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::settings::settings_store::SettingsStore;
 use crate::settings::{AppSettings, absolute, is_inside, local_path};
@@ -42,8 +46,9 @@ const MTIME_TOLERANCE: Duration = Duration::from_secs(1);
 /// Suffix of the temporary file a file is copied to before it replaces its copy.
 pub const TEMPORARY_SUFFIX: &str = ".d2rtmp";
 
-/// Extensions of the files of the saves folder left out of the copies and of the git commit
-/// ([`is_left_out`]): the safety copies and the temporary files of an item move.
+/// Extensions of the files of the saves folder left out of the git commit, whatever their case:
+/// the safety copies and the temporary files of an item move. The copies never take them
+/// either: their extension is neither a save's nor one of a character's files.
 pub(crate) const LEFT_OUT_EXTENSIONS: [&str; 2] = ["bak", "tmp"];
 
 /// What started a copy, written in JSON as its name.
@@ -96,11 +101,12 @@ pub trait BackupTarget {
     /// Whether `path` is a folder.
     fn is_directory(&self, path: &Path) -> bool;
 
-    /// Copies the files of `source` that are missing from `target`, or whose copy is not up
-    /// to date ([`is_unchanged`]), creating `target` and its folders; hidden folders, symbolic
-    /// links and the files left out ([`is_left_out`]: `*.bak`, `*.tmp`) are skipped, nothing
-    /// is deleted.
-    fn copy_new_files(&self, source: &Path, target: &Path) -> CopyReport;
+    /// Copies the files `files` of `source` (paths relative to it) that are missing from
+    /// `target`, or whose copy is not up to date ([`is_unchanged`]), each to the same relative
+    /// path under `target`, creating `target` and its folders; each file is counted in
+    /// `report`. A folder that cannot be created stops the copy into `target` (the first reason
+    /// is kept in `report.aborted`); nothing is deleted.
+    fn copy_files(&self, source: &Path, files: &[PathBuf], target: &Path, report: &mut CopyReport);
 }
 
 /// Port to the commit and push of the folder of the saves after a copy.
@@ -137,9 +143,13 @@ pub struct BackupRun {
     pub trigger: BackupTrigger,
     /// Folder of the saves copied.
     pub source_dir: String,
-    /// Dated folder that received the copy (`…/YYYYMMDD`).
-    pub target_dir: String,
-    /// The dated folder was created by this copy.
+    /// Dated folders that received the copy, one per mode that has files
+    /// (`…/YYYYMMDD-<suffix of the mode>`), in the order of the modes; none when no mode has
+    /// any. A run recorded before the copies by mode has a single `targetDir`, read as one
+    /// folder.
+    #[serde(alias = "targetDir", deserialize_with = "one_or_more_folders")]
+    pub target_dirs: Vec<String>,
+    /// A dated folder was created by this copy.
     pub created_folder: bool,
     /// Files copied.
     pub copied_files: u32,
@@ -158,9 +168,25 @@ pub struct BackupRun {
     pub git: Option<GitResult>,
 }
 
-/// The copies of the saves of `settings`, into `target`, committed by `git`, dated by `clock`;
-/// each copy that ran is returned to its caller.
-pub struct BackupService<T, G, C, S> {
+/// The folders of a run: a list, or the single folder of a run recorded before the copies by
+/// mode.
+fn one_or_more_folders<'de, D: Deserializer<'de>>(json: D) -> Result<Vec<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Folders {
+        One(String),
+        More(Vec<String>),
+    }
+    Ok(match Folders::deserialize(json)? {
+        Folders::One(folder) => vec![folder],
+        Folders::More(folders) => folders,
+    })
+}
+
+/// The copies of the saves of `settings`, read from `saves`, into `target`, committed by `git`,
+/// dated by `clock`; each copy that ran is returned to its caller.
+pub struct BackupService<T, G, C, S, D> {
+    saves: D,
     target: T,
     git: G,
     clock: C,
@@ -171,16 +197,20 @@ pub struct BackupService<T, G, C, S> {
     writes: SavesWriteLock,
 }
 
-impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<T, G, C, S> {
-    /// The copies of the saves of `settings`, read under the shared lock `writes`.
+impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
+    BackupService<T, G, C, S, D>
+{
+    /// The copies of the saves of `settings`, read from `saves` under the shared lock `writes`.
     pub fn new(
         settings: Arc<AppSettings<S>>,
+        saves: D,
         target: T,
         git: G,
         clock: C,
         writes: SavesWriteLock,
     ) -> Self {
         BackupService {
+            saves,
             target,
             git,
             clock,
@@ -205,24 +235,35 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
         }
         let started_at = self.clock.now();
         let source = absolute(&settings.saves_dir);
-        let target = absolute(&local_path(&backup.dir)).join(self.local_day(started_at));
+        let copies = absolute(&local_path(&backup.dir));
+        let day = self.local_day(started_at);
         let language = settings.language;
         let mut report = CopyReport::default();
         let mut created_folder = false;
-        let error = if !self.target.is_directory(&source) {
+        let mut filled = Vec::new();
+        let error = if !self.saves.is_directory(&source) {
             Some(text_with(
                 language,
                 "error.savesDirNotFound",
                 &[("dir", &source.display())],
             ))
-        } else if is_inside(&target, &source) {
+        } else if is_inside(&copies, &source) {
             Some(text(language, "backup.error.insideSaves").to_owned())
         } else {
-            created_folder = !self.target.is_directory(&target);
             // the saves are read under the lock of the writes, released before git, which
             // takes it itself
             let _writes = self.writes.hold();
-            report = self.target.copy_new_files(&source, &target);
+            let (modes, failures) = files_by_mode(&self.saves, &source);
+            failures
+                .into_iter()
+                .for_each(|failure| report.add_failed(failure));
+            for files in modes {
+                let target = copies.join(dated_folder(&day, files.mode));
+                created_folder |= !self.target.is_directory(&target);
+                self.target
+                    .copy_files(&source, &files.files, &target, &mut report);
+                filled.push(target.display().to_string());
+            }
             report.aborted.clone().or_else(|| {
                 report
                     .first_failure
@@ -231,7 +272,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             })
         };
         // commit and push: done even if the copy failed, as long as the saves are there
-        let git = (backup.git_active() && self.target.is_directory(&source)).then(|| {
+        let git = (backup.git_active() && self.saves.is_directory(&source)).then(|| {
             let mut result = self
                 .git
                 .commit_and_push(&source, trigger, &backup.git_message);
@@ -248,14 +289,18 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             result.message = result.message.map(cut);
             result
         });
-        let target_dir = target.display().to_string();
+        let folders = if filled.is_empty() {
+            copies.display().to_string()
+        } else {
+            filled.join(", ")
+        };
         match &error {
             Some(error) => tracing::warn!(
-                "Backup of the saves ({}) to {target_dir}: {error}",
+                "Backup of the saves ({}) to {folders}: {error}",
                 trigger.name()
             ),
             None => tracing::info!(
-                "Backup of the saves ({}) to {target_dir}: {} file(s) copied, {} unchanged",
+                "Backup of the saves ({}) to {folders}: {} file(s) copied, {} unchanged",
                 trigger.name(),
                 report.copied,
                 report.unchanged
@@ -266,7 +311,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
             duration: self.clock.now().saturating_duration_since(started_at),
             trigger,
             source_dir: source.display().to_string(),
-            target_dir,
+            target_dirs: filled,
             created_folder,
             copied_files: report.copied,
             unchanged_files: report.unchanged,
@@ -285,12 +330,18 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> BackupService<
     }
 }
 
-impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore> Backups
-    for BackupService<T, G, C, S>
+impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore> Backups
+    for BackupService<T, G, C, S, D>
 {
     fn run(&self, trigger: BackupTrigger) -> Result<BackupRun, BackupError> {
         BackupService::run(self, trigger)
     }
+}
+
+/// Name of the dated folder of the copies of the mode `mode` on the day `day` (`YYYYMMDD`):
+/// `YYYYMMDD-<suffix of the mode>`.
+fn dated_folder(day: &str, mode: GameMode) -> String {
+    format!("{day}-{}", mode.backup_suffix())
 }
 
 /// `text` cut to its first 1000 characters.
@@ -385,17 +436,6 @@ impl CopyReport {
     }
 }
 
-/// Whether the file `file` of the saves folder is left out of the copies and of the git
-/// commit: a safety copy (`*.bak`) or a temporary file (`*.tmp`) left by an item move, whatever
-/// the case of its extension.
-pub fn is_left_out(file: &Path) -> bool {
-    file.extension().is_some_and(|extension| {
-        LEFT_OUT_EXTENSIONS
-            .iter()
-            .any(|left_out| extension.eq_ignore_ascii_case(left_out))
-    })
-}
-
 /// Whether the copy of a file, of date and size `copy`, is up to date with the file of the
 /// saves, of date and size `saved` (`RG-COP-01`): same size, dates less than a second apart.
 pub fn is_unchanged(saved: FileMetadata, copy: FileMetadata) -> bool {
@@ -415,11 +455,13 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
+    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
+    use d2r_core::game_mode::GameMode;
     use tracing::Level;
 
     use super::{
         BackupError, BackupRun, BackupService, BackupTarget, BackupTrigger, CommitSaves,
-        CopyFailure, CopyReport, NAMES_MAX, is_left_out, is_unchanged,
+        CopyFailure, CopyReport, NAMES_MAX, dated_folder, is_unchanged,
     };
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::git_sync::{GitResult, GitStatus};
@@ -427,25 +469,39 @@ mod tests {
     use crate::saves_write_lock::SavesWriteLock;
     use crate::settings::{AppSettings, ConfiguredSettings};
     use crate::testing::clock::FakeClock;
+    use crate::testing::disk::FakeDisk;
     use crate::testing::log_capture::captured;
     use crate::testing::settings_store::FakeSettingsStore;
     use crate::time::timestamp::Timestamp;
 
+    const LYDIA: &[u8] = include_bytes!("../../../testdata/saves/Lydia.d2s");
+    const EXPANSION: &[u8] = include_bytes!("../../../testdata/saves/Testexpension.d2s");
+    const CLASSIC: &[u8] = include_bytes!("../../../testdata/saves/TestClassic.d2s");
+
     /// 2026-12-09 23:30 UTC: 2026-12-10 00:30 at UTC+1.
     const T0: i64 = 1_796_859_000_000;
     const SAVES: &str = "C:\\D2R\\saves";
-    const DAY: &str = "C:\\copies\\20261210";
+    /// The folder of the copies.
+    const COPIES: &str = "C:\\copies";
+    /// The dated folder of Reign of the Warlock, softcore, of the day of [`T0`].
+    const WARLOCK_DAY: &str = "C:\\copies\\20261210-ROTW";
+    /// The dated folder of the Expansion, softcore, of the day of [`T0`].
+    const EXPANSION_DAY: &str = "C:\\copies\\20261210-EXPANSION";
+
+    /// What the target does with a call: given the target folder and the report.
+    type Answer = Box<dyn Fn(&Path, &mut CopyReport) + Send>;
 
     /// What the fake target was asked, and what it answers.
     #[derive(Default)]
     struct TargetState {
         folders: HashSet<PathBuf>,
-        report: CopyReport,
-        copies: Vec<(PathBuf, PathBuf)>,
+        answer: Option<Answer>,
+        copies: Vec<(PathBuf, Vec<PathBuf>, PathBuf)>,
         during_copy: Option<Box<dyn FnOnce() + Send>>,
     }
 
-    /// Target whose folders and report are set by the test; its clones share its state.
+    /// Target whose folders and answers are set by the test; its clones share its state. By
+    /// default each file is copied, 2 bytes.
     #[derive(Clone, Default)]
     struct FakeTarget(Arc<Mutex<TargetState>>);
 
@@ -455,8 +511,9 @@ mod tests {
             self
         }
 
-        fn answering(self, report: CopyReport) -> Self {
-            self.state().report = report;
+        /// Answers each call with `answer` instead of copying its files.
+        fn answering(self, answer: impl Fn(&Path, &mut CopyReport) + Send + 'static) -> Self {
+            self.state().answer = Some(Box::new(answer));
             self
         }
 
@@ -464,8 +521,16 @@ mod tests {
             self.0.lock().expect("target")
         }
 
-        fn copies(&self) -> Vec<(PathBuf, PathBuf)> {
+        fn copies(&self) -> Vec<(PathBuf, Vec<PathBuf>, PathBuf)> {
             self.state().copies.clone()
+        }
+
+        /// The target folders asked, in order.
+        fn targets(&self) -> Vec<PathBuf> {
+            self.copies()
+                .into_iter()
+                .map(|(_, _, target)| target)
+                .collect()
         }
     }
 
@@ -474,7 +539,13 @@ mod tests {
             self.state().folders.contains(path)
         }
 
-        fn copy_new_files(&self, source: &Path, target: &Path) -> CopyReport {
+        fn copy_files(
+            &self,
+            source: &Path,
+            files: &[PathBuf],
+            target: &Path,
+            report: &mut CopyReport,
+        ) {
             let action = self.state().during_copy.take();
             if let Some(action) = action {
                 action();
@@ -482,9 +553,14 @@ mod tests {
             let mut state = self.state();
             state
                 .copies
-                .push((source.to_path_buf(), target.to_path_buf()));
+                .push((source.to_path_buf(), files.to_vec(), target.to_path_buf()));
             state.folders.insert(target.to_path_buf());
-            state.report.clone()
+            match &state.answer {
+                Some(answer) => answer(target, report),
+                None => files.iter().for_each(|file| {
+                    report.add_copied(&file.to_string_lossy().replace('\\', "/"), 2);
+                }),
+            }
         }
     }
 
@@ -555,17 +631,37 @@ mod tests {
         }
     }
 
-    type Service = BackupService<FakeTarget, FakeGit, FakeClock, FakeSettingsStore>;
+    /// The saves folder, holding the Reign of the Warlock character Lydia at its root.
+    fn saves() -> FakeDisk {
+        FakeDisk::default()
+            .with_folder(SAVES)
+            .with_file("C:\\D2R\\saves\\Lydia.d2s", LYDIA)
+    }
 
-    /// The copies of `configured` into `target`, committed by `git`; each reading of the
-    /// clock is 250 ms after the previous one, at UTC+1.
-    fn backups(configured: &ConfiguredSettings, target: &FakeTarget, git: &FakeGit) -> Service {
-        backups_under(configured, target, git, &SavesWriteLock::default())
+    /// [`saves`], with the Expansion character Old in the archive folder `Mules`.
+    fn two_modes() -> FakeDisk {
+        saves()
+            .with_folder("C:\\D2R\\saves\\Mules")
+            .with_file("C:\\D2R\\saves\\Mules\\Old.d2s", EXPANSION)
+    }
+
+    type Service = BackupService<FakeTarget, FakeGit, FakeClock, FakeSettingsStore, FakeDisk>;
+
+    /// The copies of `configured` of the saves `disk` into `target`, committed by `git`; each
+    /// reading of the clock is 250 ms after the previous one, at UTC+1.
+    fn backups(
+        configured: &ConfiguredSettings,
+        disk: &FakeDisk,
+        target: &FakeTarget,
+        git: &FakeGit,
+    ) -> Service {
+        backups_under(configured, disk, target, git, &SavesWriteLock::default())
     }
 
     /// Like [`backups`], the saves read under the lock of the writes `writes`.
     fn backups_under(
         configured: &ConfiguredSettings,
+        disk: &FakeDisk,
         target: &FakeTarget,
         git: &FakeGit,
         writes: &SavesWriteLock,
@@ -573,6 +669,7 @@ mod tests {
         let settings = AppSettings::new(configured, FakeSettingsStore::empty(), PathBuf::new);
         BackupService::new(
             Arc::new(settings),
+            disk.clone(),
             target.clone(),
             git.clone(),
             FakeClock::new(T0, 250).in_zone(|_| 3600),
@@ -584,14 +681,14 @@ mod tests {
         FakeGit::answering(GitStatus::Nothing, None, None)
     }
 
-    /// A run of the copy into [`DAY`] that did nothing.
+    /// A run of the copy into the folder of the copies that did nothing.
     fn empty_run(trigger: BackupTrigger) -> BackupRun {
         BackupRun {
             started_at: Timestamp::from_millis(T0),
             duration: Duration::from_millis(250),
             trigger,
             source_dir: SAVES.to_owned(),
-            target_dir: DAY.to_owned(),
+            target_dirs: Vec::new(),
             created_folder: false,
             copied_files: 0,
             unchanged_files: 0,
@@ -603,21 +700,20 @@ mod tests {
         }
     }
 
-    fn report_of(copied: &[(&str, u64)], unchanged: u32) -> CopyReport {
-        let mut report = CopyReport::default();
-        for &(file, size) in copied {
-            report.add_copied(file, size);
+    /// Like [`empty_run`], into the dated folder of Reign of the Warlock.
+    fn warlock_run(trigger: BackupTrigger) -> BackupRun {
+        BackupRun {
+            target_dirs: vec![WARLOCK_DAY.to_owned()],
+            ..empty_run(trigger)
         }
-        (0..unchanged).for_each(|_| report.add_unchanged());
-        report
     }
 
     #[test]
     fn a_run_without_folder_of_the_copies_is_refused_and_does_nothing() {
         for dir in ["", "   "] {
-            let target = FakeTarget::default().with_folder(SAVES);
+            let target = FakeTarget::default();
             let git = no_git();
-            let service = backups(&configured(dir, true), &target, &git);
+            let service = backups(&configured(dir, true), &saves(), &target, &git);
             assert_eq!(
                 service.run(BackupTrigger::Manual),
                 Err(BackupError::NoBackupFolder)
@@ -628,56 +724,136 @@ mod tests {
     }
 
     #[test]
-    fn the_saves_are_copied_into_the_folder_of_the_local_day() {
-        let target = FakeTarget::default()
-            .with_folder(SAVES)
-            .answering(report_of(&[("Azula.d2s", 2), ("Archive/MuleA.d2s", 4)], 0));
-        let service = backups(&configured("C:\\copies", false), &target, &no_git());
+    fn the_files_of_each_mode_are_copied_into_its_folder_of_the_local_day() {
+        let target = FakeTarget::default();
+        let service = backups(&configured(COPIES, false), &two_modes(), &target, &no_git());
         let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        let folders = format!("{WARLOCK_DAY}, {EXPANSION_DAY}");
         assert_eq!(
             run,
             Ok(BackupRun {
+                target_dirs: vec![WARLOCK_DAY.to_owned(), EXPANSION_DAY.to_owned()],
                 created_folder: true,
                 copied_files: 2,
-                copied_bytes: 6,
-                copied_names: Some("Azula.d2s\nArchive/MuleA.d2s".to_owned()),
+                copied_bytes: 4,
+                copied_names: Some("Lydia.d2s\nMules/Old.d2s".to_owned()),
                 ..empty_run(BackupTrigger::Manual)
             })
         );
         assert_eq!(
             target.copies(),
-            [(PathBuf::from(SAVES), PathBuf::from(DAY))]
+            [
+                (
+                    PathBuf::from(SAVES),
+                    vec![PathBuf::from("Lydia.d2s")],
+                    PathBuf::from(WARLOCK_DAY)
+                ),
+                (
+                    PathBuf::from(SAVES),
+                    vec![PathBuf::from("Mules\\Old.d2s")],
+                    PathBuf::from(EXPANSION_DAY)
+                ),
+            ]
         );
         assert_eq!(
             logs,
             [(
                 Level::INFO,
-                format!("Backup of the saves (MANUAL) to {DAY}: 2 file(s) copied, 0 unchanged")
+                format!("Backup of the saves (MANUAL) to {folders}: 2 file(s) copied, 0 unchanged")
             )]
         );
     }
 
     #[test]
-    fn a_second_copy_of_the_day_updates_the_same_folder() {
+    fn the_folder_of_a_mode_is_named_after_its_day_and_its_suffix() {
+        assert_eq!(
+            dated_folder("20261210", GameMode::new(Expansion, true)),
+            "20261210-EXPANSION-HC"
+        );
+        assert_eq!(
+            dated_folder("20251231", GameMode::new(Warlock, false)),
+            "20251231-ROTW"
+        );
+    }
+
+    #[test]
+    fn a_second_copy_of_the_day_updates_the_same_folders() {
+        let unchanged = |_: &Path, report: &mut CopyReport| report.add_unchanged();
         let target = FakeTarget::default()
-            .with_folder(SAVES)
-            .with_folder(DAY)
-            .answering(report_of(&[], 2));
-        let service = backups(&configured("C:\\copies", false), &target, &no_git());
+            .with_folder(WARLOCK_DAY)
+            .with_folder(EXPANSION_DAY)
+            .answering(unchanged);
+        let service = backups(&configured(COPIES, false), &two_modes(), &target, &no_git());
         assert_eq!(
             service.run(BackupTrigger::Game),
             Ok(BackupRun {
+                target_dirs: vec![WARLOCK_DAY.to_owned(), EXPANSION_DAY.to_owned()],
                 unchanged_files: 2,
                 ..empty_run(BackupTrigger::Game)
             })
+        );
+        // the first folder new, the second one already there: a folder was created
+        let target = FakeTarget::default()
+            .with_folder(EXPANSION_DAY)
+            .answering(unchanged);
+        let service = backups(&configured(COPIES, false), &two_modes(), &target, &no_git());
+        assert!(
+            service
+                .run(BackupTrigger::Game)
+                .expect("run")
+                .created_folder
+        );
+    }
+
+    #[test]
+    fn saves_without_a_supported_mode_fill_no_folder() {
+        let disk = FakeDisk::default()
+            .with_folder(SAVES)
+            .with_file("C:\\D2R\\saves\\Classic.d2s", CLASSIC)
+            .with_file("C:\\D2R\\saves\\notes.txt", "notes");
+        let target = FakeTarget::default();
+        let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        assert_eq!(run, Ok(empty_run(BackupTrigger::Manual)));
+        assert_eq!(target.copies(), []);
+        assert_eq!(
+            logs,
+            [(
+                Level::INFO,
+                format!("Backup of the saves (MANUAL) to {COPIES}: 0 file(s) copied, 0 unchanged")
+            )]
+        );
+    }
+
+    #[test]
+    fn a_save_that_cannot_be_read_is_a_failure_and_the_others_are_copied() {
+        let disk = saves()
+            .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
+            .with_unreadable("C:\\D2R\\saves\\Locked.d2s");
+        let target = FakeTarget::default();
+        let run = backups(&configured(COPIES, false), &disk, &target, &no_git())
+            .run(BackupTrigger::Manual)
+            .expect("run");
+        assert_eq!(
+            run,
+            BackupRun {
+                created_folder: true,
+                copied_files: 1,
+                copied_bytes: 2,
+                failed_files: 1,
+                copied_names: Some("Lydia.d2s".to_owned()),
+                error: Some("Locked.d2s: unreadable".to_owned()),
+                ..warlock_run(BackupTrigger::Manual)
+            }
         );
     }
 
     #[test]
     fn two_copies_asked_together_never_overlap() {
-        let target = FakeTarget::default().with_folder(SAVES);
+        let target = FakeTarget::default();
         let service = Arc::new(backups(
-            &configured("C:\\copies", false),
+            &configured(COPIES, false),
+            &saves(),
             &target,
             &no_git(),
         ));
@@ -708,9 +884,10 @@ mod tests {
         // a write (a move of items) holds the shared lock between its two replacements of
         // files: a copy asked meanwhile must not read the saves before the write ends
         let writes = SavesWriteLock::default();
-        let target = FakeTarget::default().with_folder(SAVES);
+        let target = FakeTarget::default();
         let service = backups_under(
-            &configured("C:\\copies", false),
+            &configured(COPIES, false),
+            &saves(),
             &target,
             &no_git(),
             &writes,
@@ -739,14 +916,14 @@ mod tests {
         // the copy reads the saves under the lock; git takes it itself while it reads them,
         // and its push, long, must not hold back the writes
         let writes = SavesWriteLock::default();
-        let target = FakeTarget::default().with_folder(SAVES);
+        let target = FakeTarget::default();
         let held_during_copy: Arc<Mutex<Vec<bool>>> = Arc::default();
         let (seen, watched) = (Arc::clone(&held_during_copy), writes.clone());
         target.state().during_copy = Some(Box::new(move || {
             seen.lock().expect("seen").push(watched.is_held());
         }));
         let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), None).watching(&writes);
-        let service = backups_under(&configured("C:\\copies", true), &target, &git, &writes);
+        let service = backups_under(&configured(COPIES, true), &saves(), &target, &git, &writes);
 
         service.run(BackupTrigger::Manual).expect("run");
 
@@ -759,7 +936,8 @@ mod tests {
     fn a_missing_folder_of_the_saves_is_recorded_without_git() {
         let target = FakeTarget::default();
         let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), None);
-        let service = backups(&configured("C:\\copies", true), &target, &git);
+        let disk = FakeDisk::default();
+        let service = backups(&configured(COPIES, true), &disk, &target, &git);
         let (run, logs) = captured(|| service.run(BackupTrigger::Daily));
         let error = format!("Saves folder not found: {SAVES}");
         assert_eq!(
@@ -775,14 +953,14 @@ mod tests {
             logs,
             [(
                 Level::WARN,
-                format!("Backup of the saves (DAILY) to {DAY}: {error}")
+                format!("Backup of the saves (DAILY) to {COPIES}: {error}")
             )]
         );
         let french = ConfiguredSettings {
             language: "fr".to_owned(),
-            ..configured("C:\\copies", true)
+            ..configured(COPIES, true)
         };
-        let run = backups(&french, &target, &git).run(BackupTrigger::Daily);
+        let run = backups(&french, &disk, &target, &git).run(BackupTrigger::Daily);
         assert_eq!(
             run.expect("run").error,
             Some(format!("Dossier des sauvegardes introuvable : {SAVES}"))
@@ -791,10 +969,15 @@ mod tests {
 
     #[test]
     fn a_folder_of_the_copies_inside_the_saves_is_recorded_and_git_still_runs() {
-        let target = FakeTarget::default().with_folder(SAVES);
+        let target = FakeTarget::default();
         let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), Some("pushed"));
         // not checked when it is configured: checked again at each copy, regardless of case
-        let service = backups(&configured("c:\\d2r\\SAVES\\copies", true), &target, &git);
+        let service = backups(
+            &configured("c:\\d2r\\SAVES\\copies", true),
+            &saves(),
+            &target,
+            &git,
+        );
         let (run, logs) = captured(|| service.run(BackupTrigger::Game));
         let run = run.expect("run");
         assert_eq!(
@@ -828,7 +1011,7 @@ mod tests {
             ..configured("C:\\D2R\\saves", true)
         };
         assert_eq!(
-            backups(&french, &target, &git)
+            backups(&french, &saves(), &target, &git)
                 .run(BackupTrigger::Game)
                 .expect("run")
                 .error
@@ -839,9 +1022,9 @@ mod tests {
 
     #[test]
     fn the_result_of_git_is_recorded_and_logged() {
-        let target = FakeTarget::default().with_folder(SAVES);
+        let target = FakeTarget::default().answering(|_, _| {});
         let nothing = FakeGit::answering(GitStatus::Nothing, None, None);
-        let backups_of = |git: &FakeGit| backups(&configured("C:\\copies", true), &target, git);
+        let backups_of = |git: &FakeGit| backups(&configured(COPIES, true), &saves(), &target, git);
         let with_nothing = backups_of(&nothing);
         let (run, logs) = captured(|| with_nothing.run(BackupTrigger::Manual));
         assert_eq!(
@@ -861,7 +1044,10 @@ mod tests {
                 (Level::WARN, "Git (MANUAL): push refused".to_owned()),
                 (
                     Level::INFO,
-                    format!("Backup of the saves (MANUAL) to {DAY}: 0 file(s) copied, 0 unchanged")
+                    format!(
+                        "Backup of the saves (MANUAL) to {WARLOCK_DAY}: 0 file(s) copied, 0 \
+                         unchanged"
+                    )
                 )
             ]
         );
@@ -869,37 +1055,39 @@ mod tests {
 
     #[test]
     fn git_is_not_run_when_the_option_is_off() {
-        let target = FakeTarget::default().with_folder(SAVES);
+        let target = FakeTarget::default();
         let git = no_git();
         let run =
-            backups(&configured("C:\\copies", false), &target, &git).run(BackupTrigger::Manual);
+            backups(&configured(COPIES, false), &saves(), &target, &git).run(BackupTrigger::Manual);
         assert_eq!(run.expect("run").git, None);
         assert_eq!(git.calls(), []);
     }
 
-    /// A report whose first failure is on `A.d2s`, whose temporary file is left for `left`.
-    fn failed_report(left: Option<&str>) -> CopyReport {
-        let mut report = report_of(&[("C.d2s", 1)], 0);
-        report.add_failed(CopyFailure {
-            file: "A.d2s".to_owned(),
-            reason: "locked".to_owned(),
-            temporary_left: left.map(str::to_owned),
-        });
-        report
+    /// Answers a call with a copied file `C.d2s`, then a failure on `A.d2s`, whose temporary
+    /// file is left for `left`.
+    fn failing(left: Option<&'static str>) -> impl Fn(&Path, &mut CopyReport) + Send {
+        move |_, report| {
+            report.add_copied("C.d2s", 1);
+            report.add_failed(CopyFailure {
+                file: "A.d2s".to_owned(),
+                reason: "locked".to_owned(),
+                temporary_left: left.map(str::to_owned),
+            });
+        }
     }
 
     #[test]
     fn the_first_failure_of_a_file_is_the_error_in_the_language_of_the_interface() {
-        let run = |report: CopyReport, language: &str| {
+        let run = |left: Option<&'static str>, language: &str| {
             let configured = ConfiguredSettings {
                 language: language.to_owned(),
-                ..configured("C:\\copies", false)
+                ..configured(COPIES, false)
             };
-            let target = FakeTarget::default().with_folder(SAVES).answering(report);
-            let backups = backups(&configured, &target, &no_git());
+            let target = FakeTarget::default().answering(failing(left));
+            let backups = backups(&configured, &saves(), &target, &no_git());
             captured(|| backups.run(BackupTrigger::Manual))
         };
-        let (simple, logs) = run(failed_report(None), "en");
+        let (simple, logs) = run(None, "en");
         let simple = simple.expect("run");
         assert_eq!(simple.error.as_deref(), Some("A.d2s: locked"));
         assert_eq!((simple.failed_files, simple.copied_files), (1, 1));
@@ -907,20 +1095,20 @@ mod tests {
             logs,
             [(
                 Level::WARN,
-                format!("Backup of the saves (MANUAL) to {DAY}: A.d2s: locked")
+                format!("Backup of the saves (MANUAL) to {WARLOCK_DAY}: A.d2s: locked")
             )]
         );
-        let (french, _) = run(failed_report(None), "fr");
+        let (french, _) = run(None, "fr");
         assert_eq!(
             french.expect("run").error.as_deref(),
             Some("A.d2s : locked")
         );
-        let (english, _) = run(failed_report(Some("busy")), "en");
+        let (english, _) = run(Some("busy"), "en");
         assert_eq!(
             english.expect("run").error.as_deref(),
             Some("A.d2s: locked; temporary file not deleted: A.d2s.d2rtmp (busy)")
         );
-        let (french, _) = run(failed_report(Some("busy")), "fr");
+        let (french, _) = run(Some("busy"), "fr");
         assert_eq!(
             french.expect("run").error.as_deref(),
             Some("A.d2s : locked ; fichier temporaire non supprimé : A.d2s.d2rtmp (busy)")
@@ -928,27 +1116,32 @@ mod tests {
     }
 
     #[test]
-    fn a_copy_that_stopped_keeps_its_reason_and_its_counts() {
-        let mut report = failed_report(None);
-        report.aborted = Some("access denied".to_owned());
-        let target = FakeTarget::default().with_folder(SAVES).answering(report);
-        let run = backups(&configured("C:\\copies", false), &target, &no_git())
+    fn a_copy_that_stopped_keeps_its_reason_and_its_counts_and_the_other_modes_are_copied() {
+        let target = FakeTarget::default().answering(|target, report| {
+            failing(None)(target, report);
+            if target == Path::new(WARLOCK_DAY) {
+                report.aborted = Some("access denied".to_owned());
+            }
+        });
+        let run = backups(&configured(COPIES, false), &two_modes(), &target, &no_git())
             .run(BackupTrigger::Manual)
             .expect("run");
         assert_eq!(run.error.as_deref(), Some("access denied"));
-        assert_eq!((run.copied_files, run.failed_files), (1, 1));
+        assert_eq!((run.copied_files, run.failed_files), (2, 2));
+        assert_eq!(
+            target.targets(),
+            [PathBuf::from(WARLOCK_DAY), PathBuf::from(EXPANSION_DAY)]
+        );
     }
 
     #[test]
     fn the_error_and_the_message_of_git_are_cut_to_1000_characters() {
         let long = "é".repeat(1001);
-        let report = CopyReport {
-            aborted: Some(long.clone()),
-            ..CopyReport::default()
-        };
-        let target = FakeTarget::default().with_folder(SAVES).answering(report);
+        let aborted = long.clone();
+        let target = FakeTarget::default()
+            .answering(move |_, report| report.aborted = Some(aborted.clone()));
         let git = FakeGit::answering(GitStatus::Error, None, Some(&long));
-        let run = backups(&configured("C:\\copies", true), &target, &git)
+        let run = backups(&configured(COPIES, true), &saves(), &target, &git)
             .run(BackupTrigger::Manual)
             .expect("run");
         let cut = Some("é".repeat(1000));
@@ -958,11 +1151,13 @@ mod tests {
 
     #[test]
     fn the_scheduler_starts_the_copies_of_the_service() {
-        let target = FakeTarget::default().with_folder(SAVES).with_folder(DAY);
-        let backups = backups(&configured("C:\\copies", false), &target, &no_git());
+        let target = FakeTarget::default()
+            .with_folder(WARLOCK_DAY)
+            .answering(|_, _| {});
+        let backups = backups(&configured(COPIES, false), &saves(), &target, &no_git());
         assert_eq!(
             Backups::run(&backups, BackupTrigger::Daily),
-            Ok(empty_run(BackupTrigger::Daily))
+            Ok(warlock_run(BackupTrigger::Daily))
         );
     }
 
@@ -1012,11 +1207,12 @@ mod tests {
     #[test]
     fn a_copy_that_ends_before_its_start_lasted_no_time() {
         // the clock went back during the copy
-        let configured = configured("C:\\copies", false);
+        let configured = configured(COPIES, false);
         let settings = AppSettings::new(&configured, FakeSettingsStore::empty(), PathBuf::new);
         let service = BackupService::new(
             Arc::new(settings),
-            FakeTarget::default().with_folder(SAVES),
+            saves(),
+            FakeTarget::default(),
             no_git(),
             FakeClock::new(T0, -250),
             SavesWriteLock::default(),
@@ -1035,20 +1231,41 @@ mod tests {
                 commit: Some("abc1234".to_owned()),
                 message: None,
             }),
-            ..empty_run(BackupTrigger::GameStop)
+            ..warlock_run(BackupTrigger::GameStop)
         };
         let json = serde_json::to_string(&run).expect("written");
         assert_eq!(
             json,
             concat!(
                 r#"{"startedAt":1796859000000,"durationMillis":250,"trigger":"GAME_STOP","#,
-                r#""sourceDir":"C:\\D2R\\saves","targetDir":"C:\\copies\\20261210","#,
+                r#""sourceDir":"C:\\D2R\\saves","targetDirs":["C:\\copies\\20261210-ROTW"],"#,
                 r#""createdFolder":false,"copiedFiles":0,"unchangedFiles":0,"copiedBytes":0,"#,
                 r#""failedFiles":0,"copiedNames":"Azula.d2s","error":"locked","#,
                 r#""git":{"status":"PUSHED","commit":"abc1234","message":null}}"#
             )
         );
         assert_eq!(serde_json::from_str::<BackupRun>(&json).expect("read"), run);
+    }
+
+    #[test]
+    fn a_run_recorded_before_the_copies_by_mode_is_read_with_its_single_folder() {
+        let json = concat!(
+            r#"{"startedAt":1796859000000,"durationMillis":250,"trigger":"DAILY","#,
+            r#""sourceDir":"C:\\D2R\\saves","targetDir":"C:\\copies\\20261210","#,
+            r#""createdFolder":true,"copiedFiles":0,"unchangedFiles":0,"copiedBytes":0,"#,
+            r#""failedFiles":0,"copiedNames":null,"error":null,"git":null}"#
+        );
+        assert_eq!(
+            serde_json::from_str::<BackupRun>(json).expect("read"),
+            BackupRun {
+                target_dirs: vec!["C:\\copies\\20261210".to_owned()],
+                created_folder: true,
+                ..empty_run(BackupTrigger::Daily)
+            }
+        );
+        // neither a folder nor a list of folders
+        let wrong = json.replace(r#""C:\\copies\\20261210""#, "7");
+        assert!(serde_json::from_str::<BackupRun>(&wrong).is_err());
     }
 
     fn failure(file: &str) -> CopyFailure {
@@ -1122,29 +1339,6 @@ mod tests {
         assert!(!is_unchanged(saved, file(11_000, 6)));
         assert!(!is_unchanged(saved, file(9_000, 6)));
         assert!(!is_unchanged(saved, file(10_000, 7)));
-    }
-
-    #[test]
-    fn the_safety_copies_and_the_temporary_files_are_left_out_whatever_their_case() {
-        for file in [
-            "Azula.d2s.bak",
-            "SharedStashSoftCoreV2.d2i.BAK",
-            "Archive\\MuleA.d2s.tmp",
-            "Azula.d2s.Tmp",
-        ] {
-            assert!(is_left_out(Path::new(file)), "{file}");
-        }
-        // only the last extension counts; the other files of the game are kept
-        for file in [
-            "Azula.d2s",
-            "SharedStashSoftCoreV2.d2i",
-            "Azula.bak.d2s",
-            "Azula.d2s.d2rtmp",
-            "Archive\\bak",
-            "Settings.json",
-        ] {
-            assert!(!is_left_out(Path::new(file)), "{file}");
-        }
     }
 
     /// Commits through the port `git`.

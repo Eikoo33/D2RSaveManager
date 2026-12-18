@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 186] = [
+pub const API_REQUESTS: [&str; 188] = [
     "status",
     "settings",
     "backup",
@@ -91,6 +91,8 @@ pub const API_REQUESTS: [&str; 186] = [
     "error-backup-runs-size-zero",
     "error-backup-characters-unknown-day",
     "error-backup-characters-invalid-day",
+    "error-backup-characters-other-mode",
+    "error-backup-characters-without-mode",
     "error-backup-character-unknown",
     "error-backup-character-missing-name",
     "error-route-unknown",

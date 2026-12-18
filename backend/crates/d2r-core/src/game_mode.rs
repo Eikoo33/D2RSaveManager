@@ -124,6 +124,17 @@ impl GameMode {
         }
     }
 
+    /// Suffix of the dated folders of the backups of this mode (`YYYYMMDD-<suffix>`), the same
+    /// in every language.
+    pub const fn backup_suffix(self) -> &'static str {
+        match (self.game_kind, self.hardcore) {
+            (GameKind::Warlock, false) => "ROTW",
+            (GameKind::Warlock, true) => "ROTW-HC",
+            (GameKind::Expansion, false) => "EXPANSION",
+            (GameKind::Expansion, true) => "EXPANSION-HC",
+        }
+    }
+
     /// The mode of the shared stash of file name `file_name`: Reign of the Warlock when the
     /// name starts with `modern`, the Expansion otherwise;
     /// hardcore when it holds `hardcore`. Case is ignored, independently of the locale.
@@ -245,6 +256,12 @@ mod tests {
                 ("expansion", true),
             ]
         );
+    }
+
+    #[test]
+    fn the_suffix_of_the_dated_backups_of_a_mode_is_fixed_and_upper_case() {
+        let suffixes = GameMode::ALL.map(GameMode::backup_suffix);
+        assert_eq!(suffixes, ["ROTW", "ROTW-HC", "EXPANSION", "EXPANSION-HC"]);
     }
 
     #[test]

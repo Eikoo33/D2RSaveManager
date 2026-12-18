@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/backup/copies/20260101/characters",
+    "path": "/api/backup/copies/20260101-ROTW/characters",
     "params": {},
     "body": null
   },

@@ -237,6 +237,23 @@ impl Default for Character {
 /// Reads a `.d2s` file, with the codec tables of its version.
 pub fn read_d2s(bytes: &[u8]) -> Result<Character, ReadError> {
     let mut reader = BitReader::new(bytes);
+    let mut character = read_before_items(&mut reader)?;
+    let version = character.version;
+    let tables = CodecTables::for_version(version);
+    character.item_error = read_items(&mut reader, &mut character, version, tables).err();
+    Ok(character)
+}
+
+/// Reads a `.d2s` file up to its items, which are left empty: what [`read_d2s`] reads before
+/// them (the header, the flags, the game version, the quests, the waypoints, the statistics and
+/// the skills), refused exactly when [`read_d2s`] refuses the file, without the cost of the
+/// items.
+pub fn read_d2s_without_items(bytes: &[u8]) -> Result<Character, ReadError> {
+    read_before_items(&mut BitReader::new(bytes))
+}
+
+/// Reads what comes before the items, leaving `reader` at the start of the item list.
+fn read_before_items(reader: &mut BitReader<'_>) -> Result<Character, ReadError> {
     let signature = reader.read_u32()?;
     if signature != SIGNATURE {
         return Err(ReadError::InvalidSignature { found: signature });
@@ -253,13 +270,12 @@ pub fn read_d2s(bytes: &[u8]) -> Result<Character, ReadError> {
         version,
         ..Character::default()
     };
-    let skill_count = read_character_section(&mut reader, &mut character, version)?;
-    read_quests(&mut reader, &mut character)?;
-    read_waypoints(&mut reader, &mut character)?;
-    skip_npcs(&mut reader)?;
-    read_stats(&mut reader, &mut character, tables)?;
-    read_skills(&mut reader, &mut character, skill_count)?;
-    character.item_error = read_items(&mut reader, &mut character, version, tables).err();
+    let skill_count = read_character_section(reader, &mut character, version)?;
+    read_quests(reader, &mut character)?;
+    read_waypoints(reader, &mut character)?;
+    skip_npcs(reader)?;
+    read_stats(reader, &mut character, tables)?;
+    read_skills(reader, &mut character, skill_count)?;
     Ok(character)
 }
 
@@ -481,7 +497,9 @@ fn read_stats(
 
 #[cfg(test)]
 mod tests {
-    use super::{CLASS_SKILL_COUNT, Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
+    use super::{
+        CLASS_SKILL_COUNT, Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s, read_d2s_without_items,
+    };
     use crate::bit_writer::BitWriter;
     use crate::error::{ReadError, Section};
     use crate::item::tests::{
@@ -1415,6 +1433,57 @@ mod tests {
                 Err(ReadError::MissingSection { section }),
                 "{section:?}"
             );
+        }
+    }
+
+    #[test]
+    fn a_reading_without_items_stops_before_them_and_refuses_what_the_full_reading_refuses() {
+        let without_items = |character: Character| Character {
+            items: Vec::new(),
+            item_list: None,
+            corpse_items: Vec::new(),
+            merc_items: Vec::new(),
+            merc_item_list: None,
+            golem_items: Vec::new(),
+            item_error: None,
+            ..character
+        };
+        let readable = [
+            D2s {
+                tail: [corpses(&[list(&[rune(105, 1)])]), b"jg".to_vec()].concat(),
+                ..D2s::default()
+            },
+            // the items cannot be read: not an error of the reading without them
+            D2s {
+                items: b"JN\0\0".to_vec(),
+                ..D2s::default()
+            },
+        ];
+        for d2s in readable {
+            let bytes = d2s.bytes();
+            assert_eq!(
+                read_d2s_without_items(&bytes),
+                read_d2s(&bytes).map(without_items)
+            );
+        }
+        let refused = [
+            D2s {
+                magic: 0xAA55_AA54,
+                ..D2s::default()
+            },
+            D2s {
+                version: 96,
+                ..D2s::default()
+            },
+            D2s {
+                skills_marker: 0x666A,
+                ..D2s::default()
+            },
+        ];
+        for d2s in refused {
+            let bytes = d2s.bytes();
+            assert!(read_d2s_without_items(&bytes).is_err());
+            assert_eq!(read_d2s_without_items(&bytes), read_d2s(&bytes));
         }
     }
 

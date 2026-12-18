@@ -4,9 +4,7 @@ use std::fs::{self, Metadata};
 use std::io;
 use std::path::{Path, PathBuf};
 
-use d2r_app::backup::{
-    BackupTarget, CopyFailure, CopyReport, TEMPORARY_SUFFIX, is_left_out, is_unchanged,
-};
+use d2r_app::backup::{BackupTarget, CopyFailure, CopyReport, TEMPORARY_SUFFIX, is_unchanged};
 use d2r_app::save_store::FileMetadata;
 use d2r_app::time::timestamp::Timestamp;
 
@@ -21,61 +19,38 @@ impl BackupTarget for FsBackupTarget {
         fs::metadata(path).is_ok_and(|metadata| metadata.is_dir())
     }
 
-    /// A folder that cannot be listed is a failure, a folder of the copy that cannot be created
-    /// stops the copy, the links are not followed.
-    fn copy_new_files(&self, source: &Path, target: &Path) -> CopyReport {
-        let mut report = CopyReport::default();
-        let copy = Walk { source, target };
-        if let Err(error) =
-            fs::create_dir_all(target).and_then(|()| copy.folder(Path::new(""), &mut report))
-        {
-            report.aborted = Some(error.to_string());
+    /// A file that cannot be read or written is a failure, a folder of the copy that cannot be
+    /// created stops the copy into `target`.
+    fn copy_files(&self, source: &Path, files: &[PathBuf], target: &Path, report: &mut CopyReport) {
+        let copy = Copy { source, target };
+        for file in files {
+            if let Err(error) = fs::create_dir_all(target.join(file).parent().unwrap_or(target)) {
+                report.aborted.get_or_insert_with(|| error.to_string());
+                return;
+            }
+            copy.file(file, report);
         }
-        report
     }
 }
 
-/// A copy of the folder `source` into `target`.
-struct Walk<'a> {
+/// A copy of files of the folder `source` into `target`.
+struct Copy<'a> {
     source: &'a Path,
     target: &'a Path,
 }
 
-impl Walk<'_> {
-    /// Copies the folder `folder` (relative path), then its files and folders but the hidden
-    /// folders and the files left out ([`is_left_out`]); an error stops the copy.
-    fn folder(&self, folder: &Path, report: &mut CopyReport) -> io::Result<()> {
-        let entries = match fs::read_dir(self.source.join(folder)) {
-            Ok(entries) => entries,
+impl Copy<'_> {
+    /// Copies the file `file` (relative path) if its copy is missing or not up to date: into a
+    /// temporary file, then in place of the copy.
+    fn file(&self, file: &Path, report: &mut CopyReport) {
+        let saved = match fs::metadata(self.source.join(file)) {
+            Ok(metadata) => size_and_date(&metadata),
             Err(error) => {
-                report.add_failed(failure(folder, &error, None));
-                return Ok(());
+                report.add_failed(failure(file, &error, None));
+                return;
             }
         };
-        fs::create_dir_all(self.target.join(folder))?;
-        // the metadata of an entry, its link itself and not the file it points to
-        let listed = entries
-            .flatten()
-            .filter_map(|entry| Some((entry.file_name(), entry.metadata().ok()?)));
-        for (name, metadata) in listed {
-            let path = folder.join(&name);
-            if metadata.is_dir() {
-                // hidden folders (.git…): skipped, like by the scan
-                if !name.to_string_lossy().starts_with('.') {
-                    self.folder(&path, report)?;
-                }
-            } else if metadata.is_file() && !is_left_out(&path) {
-                self.file(&path, &metadata, report);
-            }
-        }
-        Ok(())
-    }
-
-    /// Copies the file `file` (relative path), of metadata `metadata`, if its copy is missing
-    /// or not up to date: into a temporary file, then in place of the copy.
-    fn file(&self, file: &Path, metadata: &Metadata, report: &mut CopyReport) {
         let copy = self.target.join(file);
-        let saved = size_and_date(metadata);
         if fs::metadata(&copy)
             .is_ok_and(|copied| copied.is_file() && is_unchanged(saved, size_and_date(&copied)))
         {
@@ -148,7 +123,7 @@ mod tests {
             let dir = TempDir::new().expect("temporary folder");
             let saves = dir.path().join("saves");
             fs::create_dir(&saves).expect("saves");
-            let day = dir.path().join("backups").join("20261210");
+            let day = dir.path().join("backups").join("20261210-ROTW");
             Copy {
                 _dir: dir,
                 saves,
@@ -164,8 +139,12 @@ mod tests {
             path
         }
 
-        fn run(&self) -> CopyReport {
-            FsBackupTarget.copy_new_files(&self.saves, &self.day)
+        /// Copies the files `files` of the saves into the dated folder.
+        fn run(&self, files: &[&str]) -> CopyReport {
+            let mut report = CopyReport::default();
+            let files: Vec<PathBuf> = files.iter().map(PathBuf::from).collect();
+            FsBackupTarget.copy_files(&self.saves, &files, &self.day, &mut report);
+            report
         }
 
         fn copied(&self, file: &str) -> String {
@@ -195,34 +174,30 @@ mod tests {
     }
 
     #[test]
-    fn only_the_new_or_modified_files_are_copied_and_nothing_is_deleted() {
+    fn only_the_files_asked_that_are_new_or_modified_are_copied_and_nothing_is_deleted() {
         let copy = Copy::new();
         let azula = copy.save("Azula.d2s", "v1");
         copy.save("Archive\\MuleA.d2s", "mule");
-        copy.save(".git\\HEAD", "ref");
-        fs::create_dir(copy.saves.join("Empty")).expect("empty folder");
-        let first = copy.run();
+        copy.save("Other.d2s", "other");
+        let first = copy.run(&["Azula.d2s", "Archive\\MuleA.d2s"]);
         assert_eq!((first.copied, first.unchanged, first.bytes), (2, 0, 6));
-        let mut names: Vec<&str> = first.names.lines().collect();
-        names.sort_unstable();
-        assert_eq!(names, ["Archive/MuleA.d2s", "Azula.d2s"]);
+        assert_eq!(first.names, "Azula.d2s\nArchive/MuleA.d2s");
         assert_eq!((first.failed, &first.first_failure), (0, &None));
         assert_eq!(copy.copied("Azula.d2s"), "v1");
         assert_eq!(copy.copied("Archive\\MuleA.d2s"), "mule");
-        assert!(copy.day.join("Empty").is_dir());
-        // hidden folders are not copied
-        assert!(!copy.day.join(".git").exists());
+        // only the files asked
+        assert!(!copy.day.join("Other.d2s").exists());
         // the copy keeps the date of the save
         assert_eq!(modified(&copy.day.join("Azula.d2s")), modified(&azula));
 
-        let second = copy.run();
+        let second = copy.run(&["Azula.d2s", "Archive\\MuleA.d2s"]);
         assert_eq!((second.copied, second.unchanged), (0, 2));
         assert_eq!(second.names, "");
 
         fs::write(&azula, "v2 plus long").expect("written");
         set_modified(&azula, SystemTime::now() + Duration::from_secs(5));
         fs::remove_file(copy.saves.join("Archive\\MuleA.d2s")).expect("deleted");
-        let third = copy.run();
+        let third = copy.run(&["Azula.d2s"]);
         assert_eq!((third.copied, third.unchanged), (1, 0));
         assert_eq!(third.names, "Azula.d2s");
         assert_eq!(copy.copied("Azula.d2s"), "v2 plus long");
@@ -232,52 +207,29 @@ mod tests {
     }
 
     #[test]
-    fn the_safety_copies_and_the_temporary_files_are_not_copied() {
-        let copy = Copy::new();
-        copy.save("Azula.d2s", "v1");
-        copy.save("Azula.d2s.bak", "v0");
-        copy.save("SharedStashSoftCoreV2.d2i.BAK", "stash");
-        copy.save("Archive\\MuleA.d2s.tmp", "half");
-        let report = copy.run();
-        assert_eq!((report.copied, report.unchanged, report.failed), (1, 0, 0));
-        assert_eq!(report.names, "Azula.d2s");
-        assert_eq!(copy.copied("Azula.d2s"), "v1");
-        for left_out in [
-            "Azula.d2s.bak",
-            "SharedStashSoftCoreV2.d2i.BAK",
-            "Archive\\MuleA.d2s.tmp",
-        ] {
-            assert!(!copy.day.join(left_out).exists(), "{left_out}");
-        }
-    }
-
-    #[test]
-    fn a_folder_named_backup_is_copied_like_any_other() {
-        let copy = Copy::new();
-        copy.save("Azula.d2s", "v1");
-        copy.save("Backup\\20261216\\Azula-143012\\Azula.d2s", "v0");
-        copy.save("Backup\\Notes.txt", "notes");
-        let report = copy.run();
-        assert_eq!((report.copied, report.failed), (3, 0));
-        assert_eq!(
-            copy.copied("Backup\\20261216\\Azula-143012\\Azula.d2s"),
-            "v0"
-        );
-        assert_eq!(copy.copied("Backup\\Notes.txt"), "notes");
-    }
-
-    #[test]
     fn a_copy_dated_less_than_a_second_apart_is_up_to_date() {
         let copy = Copy::new();
         let azula = copy.save("Azula.d2s", "v1");
-        copy.run();
+        copy.run(&["Azula.d2s"]);
         let saved = modified(&azula);
         let copied = copy.day.join("Azula.d2s");
         set_modified(&copied, saved + Duration::from_millis(999));
-        assert_eq!(copy.run().unchanged, 1);
+        assert_eq!(copy.run(&["Azula.d2s"]).unchanged, 1);
         set_modified(&copied, saved - Duration::from_millis(1000));
-        assert_eq!(copy.run().copied, 1);
+        assert_eq!(copy.run(&["Azula.d2s"]).copied, 1);
         assert_eq!(modified(&copied), saved);
+    }
+
+    #[test]
+    fn a_file_missing_from_the_saves_is_a_failure_and_the_others_are_copied() {
+        let copy = Copy::new();
+        copy.save("C.d2s", "c");
+        let report = copy.run(&["Gone.d2s", "C.d2s"]);
+        assert_eq!((report.copied, report.failed), (1, 1));
+        let failure = report.first_failure.expect("failure");
+        assert_eq!(failure.file, "Gone.d2s");
+        assert!(!failure.reason.is_empty());
+        assert_eq!(failure.temporary_left, None);
     }
 
     #[test]
@@ -287,7 +239,7 @@ mod tests {
         copy.save("C.d2s", "c");
         // in place of A.d2s in the copy: a folder that is not empty, which the copy cannot replace
         fs::create_dir_all(copy.day.join("A.d2s\\x")).expect("folder");
-        let report = copy.run();
+        let report = copy.run(&["A.d2s", "C.d2s"]);
         assert_eq!((report.copied, report.failed), (1, 1));
         assert_eq!(report.names, "C.d2s");
         assert_eq!(copy.copied("C.d2s"), "c");
@@ -305,7 +257,7 @@ mod tests {
         // in place of the temporary file: a folder that is not empty, neither written nor deleted
         let temporary = copy.day.join("Archive\\Azula.d2s.d2rtmp");
         fs::create_dir_all(temporary.join("x")).expect("folder");
-        let report = copy.run();
+        let report = copy.run(&["Archive\\Azula.d2s"]);
         assert_eq!((report.copied, report.failed), (0, 1));
         let failure = report.first_failure.expect("failure");
         assert_eq!(failure.file, "Archive\\Azula.d2s");
@@ -327,7 +279,7 @@ mod tests {
             .share_mode(0)
             .open(&azula)
             .expect("locked");
-        let report = copy.run();
+        let report = copy.run(&["Azula.d2s"]);
         assert_eq!((report.copied, report.failed), (0, 1));
         let failure = report.first_failure.expect("failure");
         assert_eq!(
@@ -338,55 +290,30 @@ mod tests {
     }
 
     #[test]
-    fn a_folder_that_cannot_be_read_is_a_failure_and_the_others_are_copied() {
-        let copy = Copy::new();
-        copy.save("Azula.d2s", "v1");
-        copy.save("Locked\\Mule.d2s", "m");
-        // FILE_FLAG_BACKUP_SEMANTICS: a folder opened without sharing cannot be listed
-        let _locked = File::options()
-            .read(true)
-            .share_mode(0)
-            .custom_flags(0x0200_0000)
-            .open(copy.saves.join("Locked"))
-            .expect("locked");
-        let report = copy.run();
-        assert_eq!((report.copied, report.failed), (1, 1));
-        assert_eq!(report.first_failure.expect("failure").file, "Locked");
-        assert!(!copy.day.join("Locked").exists());
-    }
-
-    #[test]
     fn a_folder_of_the_copy_that_cannot_be_created_stops_the_copy() {
         let copy = Copy::new();
         copy.save("Archive\\Mule.d2s", "m");
+        copy.save("Zed.d2s", "z");
         fs::create_dir_all(&copy.day).expect("day");
         fs::write(copy.day.join("Archive"), "a file").expect("written");
-        let report = copy.run();
+        let report = copy.run(&["Archive\\Mule.d2s", "Zed.d2s"]);
         assert!(report.aborted.is_some_and(|reason| !reason.is_empty()));
         assert_eq!(report.copied, 0);
         // the dated folder itself
         let blocked = Copy::new();
+        blocked.save("Azula.d2s", "v1");
         fs::create_dir_all(blocked.day.parent().expect("backups")).expect("backups");
         fs::write(&blocked.day, "a file").expect("written");
-        assert!(blocked.run().aborted.is_some());
-    }
-
-    #[test]
-    fn links_are_ignored() {
-        let copy = Copy::new();
-        let outside = copy.saves.parent().expect("parent").join("outside");
-        fs::create_dir(&outside).expect("outside");
-        fs::write(outside.join("Link.d2s"), "link").expect("written");
-        let junction = copy.saves.join("Junction");
-        let created = std::process::Command::new("cmd")
-            .args(["/C", "mklink", "/J"])
-            .arg(&junction)
-            .arg(&outside)
-            .output()
-            .expect("mklink");
-        assert!(created.status.success());
-        let report = copy.run();
-        assert_eq!((report.copied, report.unchanged, report.failed), (0, 0, 0));
-        assert!(!copy.day.join("Junction").exists());
+        assert!(blocked.run(&["Azula.d2s"]).aborted.is_some());
+        // the reason of an earlier stop is kept
+        let mut report = CopyReport::default();
+        report.aborted = Some("first".to_owned());
+        FsBackupTarget.copy_files(
+            &blocked.saves,
+            &[PathBuf::from("Azula.d2s")],
+            &blocked.day,
+            &mut report,
+        );
+        assert_eq!(report.aborted.as_deref(), Some("first"));
     }
 }

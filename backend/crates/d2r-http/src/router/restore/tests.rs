@@ -78,7 +78,7 @@ async fn the_backups_are_listed_as_the_application_gives_them() {
             character_count: 3,
         },
         BackupCopy {
-            day: day("20260101"),
+            day: day("20260101-ROTW"),
             date: "2026-01-01".to_owned(),
             character_count: 0,
         },
@@ -90,7 +90,7 @@ async fn the_backups_are_listed_as_the_application_gives_them() {
             200,
             json!([
                 {"day": "20260102", "date": "2026-01-02", "characterCount": 3},
-                {"day": "20260101", "date": "2026-01-01", "characterCount": 0}
+                {"day": "20260101-ROTW", "date": "2026-01-01", "characterCount": 0}
             ])
         )
     );
@@ -117,7 +117,7 @@ async fn without_a_folder_of_the_copies_the_backups_are_a_bad_request_in_the_int
 #[tokio::test]
 async fn the_characters_of_a_backup_are_listed_their_errors_in_the_interface_language() {
     let app = Arc::new(app_in(Language::Fr));
-    let (status, body) = get(&app, "/api/backup/copies/20260101/characters").await;
+    let (status, body) = get(&app, "/api/backup/copies/20260101-ROTW/characters").await;
     assert_eq!(status, 200);
     let ids: Vec<&str> = body
         .as_array()
@@ -131,7 +131,7 @@ async fn the_characters_of_a_backup_are_listed_their_errors_in_the_interface_lan
     assert_eq!(
         received(&app),
         [RestoreCommand::Characters {
-            day: day("20260101")
+            day: day("20260101-ROTW")
         }]
     );
 }
@@ -162,12 +162,12 @@ async fn a_character_of_a_backup_is_read_by_folder_and_name_the_top_by_default()
     let app = Arc::new(app_in(Language::En));
     let (status, body) = get(
         &app,
-        "/api/backup/copies/20260101/character?folder=Archive&name=Lydia",
+        "/api/backup/copies/20260101-ROTW/character?folder=Archive&name=Lydia",
     )
     .await;
     assert_eq!(status, 200);
     assert_eq!(body["character"]["id"], "Archive/Lydia");
-    let (status, body) = get(&app, "/api/backup/copies/20260101/character?name=Bad").await;
+    let (status, body) = get(&app, "/api/backup/copies/20260101-ROTW/character?name=Bad").await;
     assert_eq!(status, 200);
     assert_eq!(body["character"]["id"], "/Bad");
     assert_eq!(body["character"]["error"], "Unknown stat: 9");
@@ -175,12 +175,12 @@ async fn a_character_of_a_backup_is_read_by_folder_and_name_the_top_by_default()
         received(&app),
         [
             RestoreCommand::Character {
-                day: day("20260101"),
+                day: day("20260101-ROTW"),
                 folder: "Archive".to_owned(),
                 name: "Lydia".to_owned(),
             },
             RestoreCommand::Character {
-                day: day("20260101"),
+                day: day("20260101-ROTW"),
                 folder: String::new(),
                 name: "Bad".to_owned(),
             },
@@ -194,16 +194,16 @@ async fn a_character_missing_from_a_backup_is_not_found_in_the_interface_languag
     for (language, message) in [
         (
             Language::En,
-            "No save of Nope at this place of the backup of the day 20260101",
+            "No save of Nope at this place of the backup of the day 20260101-ROTW",
         ),
         (
             Language::Fr,
-            "Aucune sauvegarde de Nope à cet endroit de la copie du jour 20260101",
+            "Aucune sauvegarde de Nope à cet endroit de la copie du jour 20260101-ROTW",
         ),
     ] {
         let app = Arc::new(app_in(language));
         assert_eq!(
-            get(&app, "/api/backup/copies/20260101/character?name=Nope").await,
+            get(&app, "/api/backup/copies/20260101-ROTW/character?name=Nope").await,
             (404, error_now("NOT_FOUND", message))
         );
     }
@@ -213,7 +213,11 @@ async fn a_character_missing_from_a_backup_is_not_found_in_the_interface_languag
 async fn a_character_of_a_backup_without_name_is_refused_naming_the_parameter() {
     let app = Arc::new(app_in(Language::En));
     assert_eq!(
-        get(&app, "/api/backup/copies/20260101/character?folder=Archive").await,
+        get(
+            &app,
+            "/api/backup/copies/20260101-ROTW/character?folder=Archive"
+        )
+        .await,
         (
             400,
             error_now("MISSING_PARAMETER", "Missing parameter: name")
@@ -234,7 +238,12 @@ async fn restore(app: &Arc<FakeApp>, day: &str, body: &str) -> (u16, Value) {
 async fn a_character_is_restored_as_the_body_asks_its_result_answered() {
     let app = Arc::new(app_in(Language::En));
     assert_eq!(
-        restore(&app, "20260101", r#"{"folder":"Archive","name":"Lydia"}"#).await,
+        restore(
+            &app,
+            "20260101-ROTW",
+            r#"{"folder":"Archive","name":"Lydia"}"#
+        )
+        .await,
         (
             200,
             json!({
@@ -252,7 +261,7 @@ async fn a_character_is_restored_as_the_body_asks_its_result_answered() {
         received(&app),
         [
             RestoreCommand::Restore {
-                day: day("20260101"),
+                day: day("20260101-ROTW"),
                 folder: Some("Archive".to_owned()),
                 name: "Lydia".to_owned(),
             },
@@ -269,13 +278,13 @@ async fn a_character_is_restored_as_the_body_asks_its_result_answered() {
 async fn a_restore_without_name_or_with_a_malformed_body_is_refused_before_any_command() {
     let app = Arc::new(app_in(Language::En));
     assert_eq!(
-        restore(&app, "20260101", r#"{"folder":"Archive"}"#).await,
+        restore(&app, "20260101-ROTW", r#"{"folder":"Archive"}"#).await,
         (
             400,
             error_now("MISSING_PARAMETER", "Missing parameter: name")
         )
     );
-    let (status, body) = restore(&app, "20260101", "{").await;
+    let (status, body) = restore(&app, "20260101-ROTW", "{").await;
     assert_eq!((status, &body["code"]), (400, &json!("MALFORMED_BODY")));
     assert_eq!(received(&app), []);
 }
@@ -313,11 +322,11 @@ async fn a_refused_restore_is_answered_with_the_code_and_status_of_its_error() {
         (
             RestoreError::CharacterNotFound {
                 name: "Nope".to_owned(),
-                day: day("20260101"),
+                day: day("20260101-ROTW"),
             },
             404,
             "NOT_FOUND",
-            "No save of Nope at this place of the backup of the day 20260101",
+            "No save of Nope at this place of the backup of the day 20260101-ROTW",
         ),
         (
             RestoreError::Store(unwritable),
@@ -329,7 +338,7 @@ async fn a_refused_restore_is_answered_with_the_code_and_status_of_its_error() {
     for (refusal, status, code, message) in refusals {
         let app = refusing(app_in(Language::En), refusal);
         assert_eq!(
-            restore(&app, "20260101", r#"{"name":"Lydia"}"#).await,
+            restore(&app, "20260101-ROTW", r#"{"name":"Lydia"}"#).await,
             (status, error_now(code, message))
         );
     }
