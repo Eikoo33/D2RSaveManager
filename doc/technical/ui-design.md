@@ -917,9 +917,15 @@ The window keeps the same width on both tabs, so that it does not move when the 
 
 **Log tab**, top → bottom:
 
-1. one line: the filter by lowest level, the filter by category, then the framed `small` buttons "Refresh" and "Open the logs folder";
-2. the table of the events, in a zone of 60 % of the height of the window at most, which scrolls under a sticky header;
-3. Close, framed, aligned right.
+1. one line: the filter by lowest level, the filter by category, then the framed buttons "Refresh" and "Open the logs folder";
+2. two faint lines: the hierarchy of the levels, then the level written at present;
+3. the table of the events, in a zone of 60 % of the height of the window at most, which scrolls under a sticky header;
+4. Close, framed, aligned right.
+
+The filter by level is a minimum, and says so:
+
+- each entry names what it shows ("Warning and more serious", "Error only"), never a single level, which would read as an exact filter;
+- an entry below the level written is marked "(not written at present)" and stays selectable: nothing new is written at that level, but the file may hold older lines.
 
 | Element of the table | Look | Why |
 |---|---|---|

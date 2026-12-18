@@ -4,6 +4,7 @@ title: 'Log tab: level filter named as a minimum, hierarchy of the levels shown'
 status: To Do
 assignee: []
 created_date: '2026-12-18T15:13:53Z'
+updated_date: '2026-12-18T15:17:10Z'
 labels:
   - frontend
   - docs
@@ -26,6 +27,7 @@ In the Log tab of the Settings window, the level filter is a minimum (choosing d
 - [ ] #3 The hint of the log level setting of the Settings tab gives the same hierarchy
 - [ ] #4 The filter still answers the chosen level and the more serious ones; the Level column of the table still names the single level of each line
 - [ ] #5 frontend.md, ui-design.md, the user guide (screenshot log.png, PDF) describe it
+- [ ] #6 The Log tab shows the level written at present (the log level setting), and marks the entries of the filter below it as not written at present; they stay selectable, for the older lines of the file
 <!-- AC:END -->
 
 ## Definition of Done

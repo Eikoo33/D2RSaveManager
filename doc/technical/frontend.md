@@ -510,7 +510,7 @@ The window has two tabs (`role="tablist"`, each a `role="tab"` button with `aria
 | interface language | one `<option>` per entry of `LANGUAGES` |
 | item language | one `<option>` per entry of `LANGUAGES` |
 | mule pattern | checked in the browser too: an invalid pattern shows its `.error-text` and is not saved |
-| log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`; bound to the `logLevel` setting, `info` until the settings are read (`EF-JRN-02`) |
+| log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`; bound to the `logLevel` setting, `info` until the settings are read (`EF-JRN-02`). The hint gives the hierarchy of the levels (Error > Warning > Information > Debug) |
 | checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the `showMiscItems` setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
 
 The lists are filtered by the backend through the scan; the front end only sends the setting.
@@ -528,15 +528,18 @@ The lists are filtered by the backend through the scan; the front end only sends
 
 | Part | What it does |
 |---|---|
-| filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, Debug by default, so that everything is shown; always sent to the API (`level=debug`) |
+| filter "Minimum level" / "Niveau minimal" (`log.minLevel`) | the four levels, Debug by default, so that everything is shown; always sent to the API (`level=debug`). Each entry is named as a minimum (`log.minLevel.<level>`: "Debug and more serious", "Information and more serious", "Warning and more serious", "Error only"). An entry below the level written is wrapped in `log.notWritten` ("… (not written at present)") and stays selectable |
+| hierarchy (`log.hierarchy`, `p.hierarchy.faint`) | one line under the filters: "Levels, from the most to the least serious: Error > Warning > Information > Debug." |
+| level written (`log.writtenLevel`, `p.written.faint`) | "Level written at present: Information": the `logLevel` setting, shown only once the settings are read |
 | filter "Category" / "Catégorie" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
 | "Refresh" (`log.refresh`) | reads the log again |
 | "Open the logs folder" (`log.openFolder`) | `api.openLogFolder()` (`POST /api/logs/open-folder`); a failure is shown as an error toast, a success shows nothing |
 | table | one row per event: time, level, category, message; the most recent on top (the API answers the oldest first, the panel reverses the list) |
 | "Details (n)" (`log.details`) | on an event that has continuation lines: a `small` framed button with `aria-expanded` that unfolds them in a row under the event |
 
-- **Loading.** `api.logs(filter)` (`GET /api/logs`) is called when the panel is mounted, when a filter changes and on Refresh. Each reading folds the details again. The parameter `lines` is not sent: the backend answers its 200 last events.
-- **Level.** The level is shown translated (`log.level.<level>`), not as the `ERROR` of the file.
+- **Loading.** `api.logs(filter)` (`GET /api/logs`) is called when the panel is mounted, when a filter changes and on Refresh, together with `api.settings()`, which gives the level written. Settings that cannot be read leave the lines shown, without the level written and without marks on the entries, and add no error message. Each reading folds the details again. The parameter `lines` is not sent: the backend answers its 200 last events.
+- **Level.** The level of a line is shown translated (`log.level.<level>`), not as the `ERROR` of the file.
+- **Entries below the level written.** The order of the levels is the order of `LOG_LEVELS` of `api.ts`, from the most to the least serious: an entry is marked when it comes after the level written in that list. It is not disabled: the file may hold older lines, written when the setting was lower.
 - **States.** `loading` before the first answer; `log.empty` ("No lines" / "Aucune ligne") for an empty answer; `log.loadError` in `.error-text` when the reading fails, cleared by the next successful reading.
 - **`api.ts`.** `LogLevel` and `LOG_LEVELS`, `LogEntry`, `LogView { entries, categories }`, `LogFilter { level?, category? }`. `request()` answers `undefined` to a 204, the answer of `openLogFolder`.
 
