@@ -83,16 +83,43 @@ What the application does with them: `RG-OBJ-01` of the [functional specificatio
 
 ## Inventory export
 
-- **What is exported** (`RG-EXP-01`): every indexed item, archived owners included, whatever the search.
-- **Hidden items**: the hidden items (`RG-OBJ-01`) are left out while the setting hides them.
-- **Never exported**, whatever the setting:
-  - the potions;
-  - the throwing potions (a type descending from `tpot`).
-- **Other miscellaneous items**:
-  - the Horadric Cube included, they fall into "Runes, gems and materials" by their category;
-  - a magic or rare quiver goes into the sheet of its quality;
-  - the quest potions (`xyz`, `ice`, type `ques`) and the Elixir (`elx`) are not potions for the game: they are exported as materials.
-- **Order of recognition** (`RG-EXP-02`): a runeword is recognised first, then a charm (category), then the quality.
+### What is exported
+
+(`RG-EXP-01`)
+
+Every indexed item is exported, archived owners included, whatever the search.
+
+### What is left out
+
+| Items | Left out |
+|---|---|
+| the hidden items (`RG-OBJ-01`) | while the setting hides them |
+| the potions | always, whatever the setting |
+| the throwing potions: the items whose type is, or derives from, `tpot` (Missile Potion in `itemtypes.txt`) | always, whatever the setting |
+
+### Where the other miscellaneous items go
+
+| Item | Code | Sheet |
+|---|---|---|
+| the Horadric Cube | base code `box` | "Runes, gems and materials", by its category |
+| the other miscellaneous items | | "Runes, gems and materials", by their category |
+| a magic or rare quiver | base codes `aqv` (Arrows), `cqv` (Bolts) | the sheet of its quality |
+| Potion of Life | base code `xyz`, type `ques` (Quest) | materials |
+| Malah's Potion | base code `ice`, type `ques` (Quest) | materials |
+| Elixir | base code `elx`, type `elix` (Elixir) | materials |
+
+The last three are named potions, but they are not potions for the game: their type is not `poti` (Potion) nor one that derives from it.
+
+### Order of recognition
+
+(`RG-EXP-02`)
+
+1. A runeword is recognised first.
+2. Then a charm, by its category.
+3. Then the quality.
+
+### Rows and format
+
 - **Rows** (`RG-EXP-03`, `RG-EXP-04`): 14 columns, in the interface language for the labels and in the item language for the item texts.
 - **Format**: an unknown format is refused before any scan.
 
