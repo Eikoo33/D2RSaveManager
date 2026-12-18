@@ -183,6 +183,7 @@ mod tests {
     use super::{ModeFiles, files_by_mode};
     use crate::backup::CopyFailure;
     use crate::testing::disk::FakeDisk;
+    use crate::testing::save_store::FakeStore;
 
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
     const HARDCORE: &[u8] = include_bytes!("../../../../testdata/saves/TestHardcore.d2s");
@@ -297,6 +298,20 @@ mod tests {
                 failure("Mules", "unlistable")
             ]
         );
+    }
+
+    #[test]
+    fn an_entry_that_is_neither_a_file_nor_a_folder_is_not_taken_nor_a_failure() {
+        let store = FakeStore::new(&[], &[])
+            .with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 0)
+            .with_broken("Ghost.d2s")
+            .with_broken("Lydia.key");
+        let (modes, failures) = files_by_mode(&store, SAVES.as_ref());
+        assert_eq!(
+            modes,
+            [mode_files(GameMode::new(Warlock, false), &["Lydia.d2s"])]
+        );
+        assert_eq!(failures, []);
     }
 
     #[test]
