@@ -86,7 +86,7 @@ const messages = {
   'log.category': 'Category',
   'log.allCategories': 'All categories',
   'log.refresh': 'Refresh',
-  'log.openFolder': 'Open the log folder',
+  'log.openFolder': 'Open the logs folder',
   'log.time': 'Time',
   'log.level': 'Level',
   'log.message': 'Message',

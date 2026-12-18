@@ -62,8 +62,8 @@ watch([level, category], load)
           <option v-for="c in view?.categories" :key="c" :value="c">{{ c }}</option>
         </select>
       </label>
-      <button type="button" class="small" @click="load">{{ t('log.refresh') }}</button>
-      <button type="button" class="small" @click="openFolder">{{ t('log.openFolder') }}</button>
+      <button type="button" @click="load">{{ t('log.refresh') }}</button>
+      <button type="button" @click="openFolder">{{ t('log.openFolder') }}</button>
     </div>
     <p v-if="error" class="error-text">{{ error }}</p>
     <p v-else-if="!view" class="empty faint">{{ t('loading') }}</p>

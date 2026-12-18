@@ -64,6 +64,7 @@ describe('journal', () => {
     const w = await open()
     const button = w.get('tbody tr.entry button')
     expect(button.classes()).not.toContain('ghost')
+    expect(button.classes()).toContain('small')
     expect(button.attributes('aria-expanded')).toBe('false')
     expect(w.find('tbody tr.details').exists()).toBe(false)
     await button.trigger('click')
@@ -103,7 +104,9 @@ describe('journal', () => {
     const w = await open()
     await w.get('tbody tr.entry button').trigger('click')
     const refresh = w.findAll('.filters button').find((b) => b.text() === 'Refresh')!
+    // taille normale, à la hauteur des listes de filtres, comme « Select all » de l'onglet Personnages
     expect(refresh.classes()).not.toContain('ghost')
+    expect(refresh.classes()).not.toContain('small')
     await refresh.trigger('click')
     await flushPromises()
     expect(api.logs).toHaveBeenCalledTimes(2)
@@ -113,8 +116,9 @@ describe('journal', () => {
   it('ouvre le dossier des journaux par un bouton à texte encadré', async () => {
     const openFolder = vi.spyOn(api, 'openLogFolder').mockResolvedValue(undefined)
     const w = await open()
-    const button = w.findAll('.filters button').find((b) => b.text() === 'Open the log folder')!
+    const button = w.findAll('.filters button').find((b) => b.text() === 'Open the logs folder')!
     expect(button.classes()).not.toContain('ghost')
+    expect(button.classes()).not.toContain('small')
     await button.trigger('click')
     await flushPromises()
     expect(openFolder).toHaveBeenCalledOnce()
