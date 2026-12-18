@@ -4,13 +4,19 @@ title: 'Refactor: required level computed twice'
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:23Z'
-updated_date: '2026-12-18T08:34:15Z'
+updated_date: '2026-12-18T08:39:58Z'
 labels:
   - backend
 milestone: m-9
 dependencies: []
 references:
   - backend/crates/d2r-app/src/item_move/move_service.rs
+modified_files:
+  - backend/crates/d2r-core/src/describe/required_level.rs
+  - backend/crates/d2r-app/src/item_move/move_service.rs
+  - backend/crates/d2r-app/src/item_move/move_service/tests.rs
+  - doc/technical/architecture.md
+  - doc/development/testing.md
 type: refactor
 ordinal: 42000
 ---
@@ -42,8 +48,9 @@ d2r-app item_move::move_service::required_level describes the whole item (ItemDe
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | rust-developer | ItemDescriber::item_required_level made public; move_service::required_level calls it instead of describe_item; a test pins the function to the level of the description | to come | to come | in progress |
-| 1 | 2 | orchestrator | Documents: architecture.md, rules-implementation.md, testing.md figures | to come | - | to do |
+| 1 | 1 | rust-developer | ItemDescriber::item_required_level made public; move_service::required_level(item) calls it instead of describe_item, its receiver parameter and the Language import removed; test the_required_level_of_the_move_is_the_one_of_the_description (a pin, green from the start: every item of Eikar, Lydia, TotoI and MuleItemIII against the description, two fixed values, one item without requirement) | bb600a22 / not merged | rust-test-runner: GATES OK, 2452 passed, 0 failed, 1 ignored, golden files unchanged | done |
+| 1 | 2 | orchestrator | Documents: architecture.md (caller of check_equip), testing.md (2452 Rust tests); rules-implementation.md and the procedures checked, nothing to change | d0931af4 / not merged | links: 30 files, 0 broken; groma scan and lint: no new finding | done |
+| 2 | 3 | runners, orchestrator | On the user's word: front-end and Rust runners on the merged result, merge into main, push, branch deleted, groma | to come | to come | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
