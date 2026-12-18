@@ -54,6 +54,7 @@ Decisions to ask the user:
 | | | `GameMode::of_shared_stash` | the mode of a shared stash from its file name |
 | | | `GameMode::default` | the mode chosen when the settings name none |
 | | | `Display` of `GameMode` | the mode in English, for the logs |
+| | | `GameMode::backup_suffix` | the suffix of the dated backup folder of a mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`) |
 | | `src/placement.rs` | `Grid::PERSONAL_STASH` | the size of the personal stash, the same for every kind |
 | | `src/scan_labels.rs` | `game_version_label`, `stash_name` | the label of a game version, the name of a shared stash |
 | | `translations/en.json`, `fr.json` | `gameMode.kind.<kind>`, `gameVersion.*` | the texts |
@@ -88,6 +89,7 @@ In `backend/crates/d2r-core/src/game_mode.rs`, tests of the same file first:
 | its two modes in `GameMode::ALL`, at the place decided | `the_modes_are_listed_in_the_order_of_preference_of_the_mode_shown`, `the_mode_shown_is_the_chosen_one_when_it_has_saves_otherwise_the_first_found` |
 | the name of its shared stash files in `of_shared_stash` | `the_mode_of_a_shared_stash_is_read_from_its_file_name` |
 | its English name in `Display` | `a_mode_is_written_in_english_for_the_logs` |
+| its suffix in `backup_suffix`, in capitals, never renamed afterwards | `the_suffix_of_the_dated_backups_of_a_mode_is_fixed_and_upper_case` |
 
 - `ALL` of `GameKind` and of `GameMode` are arrays of a fixed length: change the length with the content.
 - `of_shared_stash` reads a prefix of the file name. Test the new name against the existing ones in both directions: a new name that also starts with `modern` must not be read as Reign of the Warlock.
@@ -151,6 +153,7 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 | Pitfall | Why |
 |---|---|
 | **Never rename the key of an existing kind** | it is written in `settings.json` (`gameKind`) and names the buffer files and the folders of the favourite lists: a renamed key loses them |
+| **Never rename a backup suffix** | the dated folders already written carry it: a renamed suffix hides them from the Restore sub-tab |
 | **Do not move the files without a suffix** | `move-buffer.json` of an older version and the root of `favourites/` belong to Reign of the Warlock softcore, whatever the mode chosen by default becomes (`JsonMoveBufferStore::legacy_file`, `JsonFavouritesStore::folder_of`) |
 | **A character without a known kind is listed in every mode** | until `of_game_version` knows its game version; no item moves from it to a save of a known mode |
 | **The shared stash is recognised by its file name only** | nothing in a `.d2i` names its kind of game: an unknown name falls into the Expansion |

@@ -81,7 +81,8 @@ A record of a backup holds its number and its run:
 
 - start, duration;
 - trigger: `STARTUP` / `GAME_START` / `GAME` / `GAME_STOP` / `DAILY` / `MANUAL`;
-- source folder, dated folder, folder created;
+- source folder, dated folders filled (`targetDirs`, one per game mode), folder created;
+  - a record written by an older version holds a single `targetDir`: it is read as a list of one folder, and the file is rewritten with `targetDirs` at the next backup;
 - files copied, up to date and failed, bytes copied;
 - names copied: one per line, cut at 3,900 UTF-16 units with a final `…`;
 - error: 1,000 characters at most;

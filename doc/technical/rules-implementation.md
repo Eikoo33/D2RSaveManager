@@ -242,7 +242,10 @@ The mule pattern is the setting `muleRegex`.
 | Crate | Module or type | What it does |
 |---|---|---|
 | `d2r-app` | `backup` | the backup of the saves folder, its triggers and its record |
-| `d2r-app` | `backup::is_left_out` | says whether a file is a `.bak` or a `.tmp` of the item move, left out of the backup; applied by `FsBackupTarget` |
+| `d2r-app` | `backup::mode_files::files_by_mode` | the files a backup copies, per game mode: the files of the readable characters and the shared stashes of the root; a `.bak` or a `.tmp` of the item move is never one of them |
+| `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
+| `d2r-core` | `GameMode::backup_suffix` | the suffix of the dated folder of a mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC` |
+| `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored (`DIFFERENT_GAME_MODE`, 409) |
 | `d2r-app` | `BackupService` | runs a backup; it holds a lock during a backup, so backups do not overlap |
 | `d2r-app` | `backup::BackupTrigger` | the trigger of a backup; `name` gives its code, `label` its text in a language |
 

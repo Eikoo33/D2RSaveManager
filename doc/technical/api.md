@@ -128,7 +128,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | PUT | `/backup` | changes the backup settings, see [Backup](#backup) |
 | POST | `/backup/run` | immediate backup, see [Backup](#backup) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the copies folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
-| GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day` (`YYYYMMDD`), `folder` and `archived` giving their place in it |
+| GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day` (the name of its dated folder, `YYYYMMDD-<mode>`), `folder` and `archived` giving their place in it |
 | GET | `/backup/copies/{day}/character?folder=&name=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves (`name` required, `folder` "" or absent for the top of the backup) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | GET / POST | `/folders` | list / creation of the archive folders (`{ name }`, response **201**); see [Folder names](#folder-names) |
@@ -514,19 +514,23 @@ Refusals:
 
 ### Restore from a backup
 
-The dated backups are the folders `<copies folder>/YYYYMMDD` whose name is a valid date (`EF-COP-01`).
+The dated backups are the folders `<copies folder>/YYYYMMDD-<mode>` of the game mode shown, whose date is valid (`EF-COP-01`, `RG-MOD-10`). `<mode>` is `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`.
+
+- The mode is the mode shown by the saves, not the mode chosen in the settings.
+- A folder of another mode, or without a mode in its name (`YYYYMMDD`), is not a backup for these routes: naming it answers 404 `NOT_FOUND`, "No backup of the day {day}".
+- A backup is read in the mode shown only: a backup without any character of that mode lists none, except those that cannot be read.
 
 - Each is read through its own snapshot, never the library of the saves. `d2r-app` `BackupSnapshots` builds and keeps these snapshots of the backups.
 - They are read in the languages and with the miscellaneous items of the settings.
 
-**`GET /backup/copies`** gives `BackupCopy { day, date, characterCount }`, newest first.
+**`GET /backup/copies`** gives `BackupCopy { day, date, characterCount }`, newest first. `day` is the name of the folder (`20261216-ROTW`), passed as it is to the other routes; `date` is its date.
 
 - It is `[]` when the copies folder does not exist.
 - A dated folder that cannot be read counts 0 characters.
 
 **`POST /backup/copies/{day}/restore`** takes `{ folder?, name }`, `folder` "" or absent for the top of the backup. It copies all the files of the character from the backup, which is never modified:
 
-1. Everything is checked before the first write.
+1. Everything is checked before the first write. A character whose save, in the backup, is not of the mode shown, or cannot be read, is refused: 409 `DIFFERENT_GAME_MODE`.
 2. A character of that name in the saves (active or archived) is replaced in its folder. Its files are first moved into `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`, at the date and local time of the restore (see [storage.md](storage.md#versions-set-aside-by-a-restore)).
 3. Without one, the character goes to the folder it had in the backup, created if missing.
 4. A failure midway puts everything back.

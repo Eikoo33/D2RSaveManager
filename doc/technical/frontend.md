@@ -329,6 +329,9 @@ flowchart LR
 
 `api.backupCopies()` is read on mount and again each time the sub-tab is shown again (`onActivated` after the first mount), so that a copy made or a copies folder set meanwhile in Settings appears. There is no polling.
 
+- The backend only gives the copies of the game mode shown (`RG-MOD-10`). When the mode shown changes (`store.status.gameMode`), the open copy and its sheet are closed and the list is read again.
+- A copy is named by its `date`, never by its `day`: `day` is the name of its folder (`20261216-ROTW`), used as the key of the list and as the parameter of the routes.
+
 It shows a framed list, one button `.copy` per copy, in the order received (newest first):
 
 - its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
@@ -397,7 +400,7 @@ Both lines are cleared when another character is opened.
 ### Form
 
 1. The enable checkbox.
-2. The backup folder, with an example of the day's folder (`…/YYYYMMDD`) under the field.
+2. The backup folder, with an example of the day's folder of the mode shown under the field: the date and the suffix of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`; `ROTW` while the status is not read), `…/20261218-ROTW`. It follows a change of the mode shown.
 3. "When": at startup, during the game every N minutes, every day at a time (in two 24 h lists).
 4. The "Git" block, see below.
 5. The **Back up now** (`POST /api/backup/run`) and **Save** (`PUT /api/backup`) buttons.
@@ -434,14 +437,16 @@ One `<details>` per backup:
 
 - date;
 - trigger (coloured badge);
-- dated folder and "new folder";
+- dated folders and "new folder" (`.target`): the last segment of each folder of `targetDirs`, joined by ", " (`20261208-ROTW, 20261208-EXPANSION-HC`), the full paths in the `title`, one per line; "—" without a `title` when the list is empty;
 - files copied and size (`formatBytes`);
 - up-to-date files;
 - failures;
 - duration (`formatDuration`);
 - git badge (`gitLabel`: nothing to commit, commit, pushed, push failed, error), with the git message in a tooltip.
 
-A backup that copied files or has a git message expands: list of files, git message.
+A backup that copied files or has a git message expands: the folders filled (`ul.dirs`, one path per line), the list of files (`ul.names`), the git message.
+
+The toast of **Back up now** (`backup.done`) names the full paths of the folders filled, joined by ", ", or "—".
 
 A git error after **Back up now** is also shown as a toast.
 

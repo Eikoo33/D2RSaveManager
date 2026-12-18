@@ -492,7 +492,7 @@ A read-only sheet of a character of a dated backup, shown by the Restore sub-tab
 
 #### Reading
 
-- The optional prop `backupDay` is a dated folder of the copies (`YYYYMMDD`, year, month, day).
+- The optional prop `backupDay` is the name of a dated folder of the copies (`YYYYMMDD-<mode>`: year, month, day, then the game mode).
 - With it, the sheet is read with `api.backupCharacter(backupDay, character.folder, character.name)` instead of `api.character`.
 - Without `backupDay`, the sheet is unchanged.
 

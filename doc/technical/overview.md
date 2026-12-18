@@ -39,7 +39,7 @@ Browser ──/api──▶ d2r-server (axum) ──▶ d2r-http router ──�
                                                               └─▶ AppSettings: settings.json (d2r-app → JsonSettingsStore)
 timers ─▶ ScanScheduler ─▶ RecordedScans ─▶ SaveLibrary.refresh ─▶ d2r-save (read_d2s / read_d2i) ─▶ d2r-core (describe) ─▶ snapshot + index
                                          └─▶ ScanHistory ─▶ history/scans.json (before the call returns)
-timers ─▶ BackupScheduler ─▶ RecordedBackups ─▶ BackupService ─▶ <backup folder>/YYYYMMDD (new or modified files) ─▶ GitSync ─▶ history/backups.json
+timers ─▶ BackupScheduler ─▶ RecordedBackups ─▶ BackupService ─▶ <backup folder>/YYYYMMDD-<mode> (new or modified files) ─▶ GitSync ─▶ history/backups.json
 notification-area icon ─▶ the same facade (open, back up, rescan, status, quit)
 ```
 
@@ -53,7 +53,7 @@ notification-area icon ─▶ the same facade (open, back up, rescan, status, qu
 | `AppSettings` | the settings, stored in `settings.json` through `JsonSettingsStore` |
 | `ScanScheduler`, `BackupScheduler` | decide when a scan or a backup runs |
 | `RecordedScans`, `RecordedBackups` | run a scan or a backup, then record it in its history before the call returns |
-| `BackupService` | copies the new or modified files into `<backup folder>/YYYYMMDD` |
+| `BackupService` | copies the new or modified files of each game mode into `<backup folder>/YYYYMMDD-<mode>` |
 | `GitSync` | with the git option, commits and pushes the saves folder after a backup, when it is in a git repository |
 | `ScanHistory` | writes `history/scans.json` |
 

@@ -677,7 +677,7 @@ RunPage<T>      { items: T[], total, page, size }
 A page of a history (`/api/scans`, `/api/backup/runs`), most recent first.
 
 ```ts
-BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDir, createdFolder, copiedFiles,
+BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs, createdFolder, copiedFiles,
                   unchangedFiles, copiedBytes, failedFiles,
                   copiedNames,
                   error,
@@ -690,7 +690,8 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDir, 
 |---|---|
 | `startedAt` | same format as `ScanRun.startedAt` |
 | `triggerType` | `STARTUP`, `GAME_START`, `GAME`, `GAME_STOP`, `DAILY` or `MANUAL` |
-| `targetDir` | `<dir>/YYYYMMDD` |
+| `targetDirs` | the dated folders filled by the backup, one per game mode that had files, `<dir>/YYYYMMDD-<mode>`; empty when no mode had any |
+| `createdFolder` | at least one of these folders was created by this backup |
 | `copiedNames` | the relative paths copied, one per line, cut at 3,900 UTF-16 units with a final line "…"; null if none |
 | `error` | the blocking error, or the first failure on a file |
 | `gitStatus` | `NOTHING`, `COMMITTED`, `PUSHED` or `ERROR`; null = git option disabled |
@@ -698,12 +699,12 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDir, 
 | `gitMessage` | the git error (output of the command), or "no remote branch" |
 
 ```ts
-BackupCopy      { day: "20261216", date: "2026-12-16", characterCount }
+BackupCopy      { day: "20261216-ROTW", date: "2026-12-16", characterCount }
 RestoreResult   { name, folder, replaced: boolean, setAside: string | null, files: string[] }
 RestoreRequest  { folder?, name }
 ```
 
-`BackupCopy` is a dated folder `<backupDir>/YYYYMMDD`, its name eight ASCII digits forming a valid date. The list is newest first. `characterCount` counts its `.d2s` files at its root and in its archive folders, without reading them. A dated or archive folder that cannot be listed counts 0, and the day is still listed.
+`BackupCopy` is a dated folder of the game mode shown, `<backupDir>/YYYYMMDD-<mode>`: eight ASCII digits forming a valid date, then `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`. `day` is that name. The list is newest first. `characterCount` counts its `.d2s` files at its root and in its archive folders, without reading them. A dated or archive folder that cannot be listed counts 0, and the day is still listed.
 
 | Type | Field | Meaning |
 |---|---|---|

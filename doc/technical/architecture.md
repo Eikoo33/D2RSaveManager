@@ -691,7 +691,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `Clock` | `time::clock` | `now`, `utc_offset_seconds`, `local_date_time` | `SystemClock` |
 | `GameProbe` | `backup::game_process` | looks for the game process | `ProcessProbe` |
 | `GitClient` | `backup::git_sync` | runs git | `ProcessGit` |
-| `BackupTarget` | `backup` | the files of the copy of the saves | `FsBackupTarget` |
+| `BackupTarget` | `backup` | `copy_files`: copies the files given, missing or changed, into a dated folder | `FsBackupTarget` |
 | `CommitSaves` | `backup` | the commit after a backup | `GitSync` (in `d2r-app`) |
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
@@ -799,7 +799,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 **`SavesWriteLock`.**
 
 - One in-memory lock, created by the facade and shared by clones with every service that writes the saves, so that two writes never cross. A second write waits.
-- The copy of the saves (`BackupService`, around `copy_new_files`) holds it while it reads the saves.
+- The copy of the saves (`BackupService`, around the selection of the files and `copy_files`) holds it while it reads the saves.
 - The git commit (`GitSync`, from `git add` to the commit read back, the push and the detection of the repository without it) holds it too.
 
 #### scan/
@@ -832,8 +832,9 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 | Module | What it does |
 |---|---|
-| `backup.rs` (parent) | `BackupService`; the ports `BackupTarget`, `CommitSaves` |
+| `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode; the ports `BackupTarget`, `CommitSaves` |
 | `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded |
+| `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port |
 | `copies` | the dated backups (below) |
 | `restore` | `RestoreService` (below) |
 | `restore_error` | `RestoreError` (below) |
@@ -843,11 +844,12 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 **`copies`.**
 
-- `list_copies`: the folders `YYYYMMDD` (a valid date) of the folder of the copies, newest first.
+- `list_copies`: the folders `YYYYMMDD-<suffix>` (a valid date, the suffix of the mode given: `GameMode::backup_suffix`) of the folder of the copies, newest first.
   - Their `.d2s` are counted at the root and in the archive folders, without being read.
   - One listing per folder, with the kind of each entry (`list_with_kinds`): the folder of the copies, each dated folder, each archive folder. No query per file: the number of disk queries follows the number of folders, not the number of files, which keeps the first opening of the Restore sub-tab fast while Windows has not yet cached the folders (Backlog task TASK-73).
   - A dated or archive folder that cannot be listed counts none. Only an unlistable folder of the copies is an error.
-- `day_dir`: a day checked (eight ASCII digits forming a date, which also rules out any other path) and its folder.
+- `day_dir`: a day checked (eight ASCII digits forming a date, then the suffix of the mode given, which also rules out any other path) and its folder.
+- A backup is scanned by `scan::snapshot::scan_saves_of_mode`: the mode given, without the fallback of the saves on the first mode found.
 - `BackupSnapshots`: a one-slot cache of the snapshot of a backup.
   - Scanned by `scan::snapshot::scan_saves`, with its own `SaveCache`.
   - Kept while the folder, the languages, the miscellaneous items and `quick_fingerprint` do not change.
@@ -1350,8 +1352,8 @@ flowchart LR
 
    Nothing automatic runs while the backup is not active (enabled and a folder set).
 2. **Copy.** `BackupService` runs one backup at a time.
-   1. It walks the saves folder through the `BackupTarget` port (`FsBackupTarget`). Hidden folders, links and the files left out by `backup::is_left_out` (`*.bak` and `*.tmp`) are skipped.
-   2. It compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD` (one-second tolerance).
+   1. `backup::mode_files::files_by_mode` lists the saves folder and its archive folders through the `SaveStore` port, and gives the files of each game mode: the files of each readable character (its mode read by `d2r_save::read_d2s_without_items`, which stops before the items) and the shared stashes of the root (their mode from their name). Hidden folders, Classic characters, saves that cannot be read and every other file are left out.
+   2. For each mode that has files, `BackupTarget::copy_files` (`FsBackupTarget`) compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD-<suffix>` (one-second tolerance).
    3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
    4. It returns a `BackupRun`.
 
