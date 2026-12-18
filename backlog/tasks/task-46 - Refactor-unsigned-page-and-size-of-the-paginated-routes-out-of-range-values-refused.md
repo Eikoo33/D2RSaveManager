@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:33Z'
-updated_date: '2026-12-18T10:05:45Z'
+updated_date: '2026-12-18T10:24:07Z'
 labels:
   - backend
   - frontend
@@ -50,8 +50,8 @@ The page and size of the paginated routes (GET /api/scans, /api/backup/runs, /ap
 |---|---|---|---|---|---|---|
 | 1 | 1 | rust-developer | Histories: page u32 and PageSize (1 to 100) from the route to page_of, no silent bounding left; 400 BAD_REQUEST out of range through params IntegerRange / in_range; two en / fr texts; golden files (2 replaced, 3 errors added, 175 exchanges per language); openapi.yaml minimum / maximum | 52e03df2 / not merged | rust-test-runner on bd09d4c1: GATES OK, 2456 passed, 0 failed, 1 ignored, openapi copies identical | done |
 | 1 | 2 | frontend-developer (own worktree) | usePagedHistory: PAGE_SIZES (20, 50, 100) in one place, shared with HistoryPager; a stored size that is not offered falls back to 20 | dc7e0897, merged bd09d4c1 / not merged | frontend-test-runner: 82 files, 1458 tests, coverage gate without gap, build without error | done |
-| 2 | 3 | rust-developer | Item search: the same rule for page and size (1 to 1000), golden files and openapi.yaml | to come | to come | in progress |
-| 3 | 4 | orchestrator | Documents: api.md, frontend.md, development.md (golden count), testing.md figures, others checked | to come | - | to do |
+| 2 | 3 | rust-developer | Item search: page u32 and ItemPageSize (1 to 1000) from the route to the domain; PageSize generalised in the new module page_size (HistoryPageSize, ItemPageSize), one page_and_size in the router; golden files (1 replaced, 3 errors added, 178 exchanges per language, 97 GET); openapi.yaml | fd9a3f41 / not merged | rust-test-runner on fd9a3f41: GATES OK, 2460 passed, 0 failed, 1 ignored, openapi copies identical | done |
+| 3 | 4 | orchestrator | Documents: api.md (ranges, section Page and size out of range), architecture.md, frontend.md, development.md and new-language.md (178 golden requests), testing.md | ab2aef11 / not merged | links: 30 files, 0 broken | done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -67,4 +67,7 @@ The page and size of the paginated routes (GET /api/scans, /api/backup/runs, /ap
 | 2026-12-18 | The front end checks the history page size read from the browser storage, which the backend no longer bounds | orchestrator |
 
 | 2026-12-18 | The refusal message quotes the number read, not the raw text (size=0500 is quoted 500); a page above i32::MAX is still refused as not an integer | developer, to confirm by the user |
+
+| 2026-12-18 | PageSize is one generic type (module page_size) with two uses, instead of one type per route | developer |
+| 2026-12-18 | A first commit of increment 3 (e0873324) carried a wrong message and one file only; it was amended locally into fd9a3f41 before any push | developer |
 <!-- SECTION:NOTES:END -->
