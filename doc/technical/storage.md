@@ -112,8 +112,6 @@ A move buffer keeps the **references** of the items put aside to be moved, never
 | Reign of the Warlock, hardcore | `warlock-hardcore` |
 | Expansion, softcore | `expansion` |
 | Expansion, hardcore | `expansion-hardcore` |
-| Classic, softcore | `classic` |
-| Classic, hardcore | `classic-hardcore` |
 
 - The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
 - The application reads and writes the buffer of the mode shown. A write to one file never touches another, and an unreadable file only empties the buffer of its mode.
@@ -171,8 +169,6 @@ The folder `favourites/` holds one file per favourite list (Backlog task TASK-26
 | Reign of the Warlock, hardcore | `favourites/warlock-hardcore/` |
 | Expansion, softcore | `favourites/expansion/` |
 | Expansion, hardcore | `favourites/expansion-hardcore/` |
-| Classic, softcore | `favourites/classic/` |
-| Classic, hardcore | `favourites/classic-hardcore/` |
 
 - The lists that existed before the modes are those of Reign of the Warlock softcore: they stay where they are, no file is moved.
 - The folder of another mode is created at the first write to that mode. It has no `.json` extension, so the reading of `favourites/` skips it.

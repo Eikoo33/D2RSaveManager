@@ -4,7 +4,7 @@
 
 Manual procedure for an expansion of Diablo II: Resurrected that adds a **kind of game**: a new group of characters that never meets the others, as Reign of the Warlock did after the Expansion.
 
-A game mode is a kind of game (Classic, Expansion, Reign of the Warlock) and softcore or hardcore. A new kind of game therefore adds two modes: its softcore and its hardcore. The rules of the modes are in [business-rules.md](../functional/business-rules.md#game-modes), their code in [rules-implementation.md](../technical/rules-implementation.md#game-modes).
+A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or hardcore. Classic, the game without its expansions, is not supported: its characters are ignored (`is_classic` of `d2r-core` `game_mode`). A new kind of game therefore adds two modes: its softcore and its hardcore. The rules of the modes are in [business-rules.md](../functional/business-rules.md#game-modes), their code in [rules-implementation.md](../technical/rules-implementation.md#game-modes).
 
 In this procedure the new kind is called `<kind>` (its API key, in lower case, e.g. `warlock`) and `<Kind>` (its Rust variant, e.g. `Warlock`).
 
@@ -15,6 +15,7 @@ In this procedure the new kind is called `<kind>` (its API key, in lower case, e
 | characters whose game version is 4 or more | listed in **every** mode, without a kind of game, and no item moves between them and a save of a known mode ("unknown mode") |
 | a shared stash file with a new name | read as a stash of the Expansion, or of Reign of the Warlock if its name starts with `modern`: shown in the wrong mode, and items could move between two kinds of game |
 | a personal stash of another size | items drawn outside the grid, or a move placed on a wrong size |
+| backups | the files of the new characters are not copied: a backup only copies the files of a supported mode |
 
 ### Related procedures
 
@@ -30,8 +31,8 @@ Create, in the game, a softcore and a hardcore character of the new kind, then q
 
 | Fact | Where to read it |
 |---|---|
-| the game version of the new characters | the byte read as `Character.game_version` (`d2r-save` `character.rs`); today 1 Classic, 2 Expansion, 3 Reign of the Warlock |
-| the name of the shared stash files the game created, softcore and hardcore | the saves folder; no file at all means the kind has no shared stash, like Classic |
+| the game version of the new characters | the byte read as `Character.game_version` (`d2r-save` `character.rs`); today 1 Classic (ignored), 2 Expansion, 3 Reign of the Warlock |
+| the name of the shared stash files the game created, softcore and hardcore | the saves folder; no file at all means the kind has no shared stash, like Classic: ask the user whether the kind is worth supporting, since the application exists to pass items between characters |
 | the size of the personal stash | `inventory.txt` of the game data, columns `gridX` and `gridY` (the number of columns and of rows) of the row of the stash, and the game itself |
 
 Decisions to ask the user:
@@ -49,11 +50,11 @@ Decisions to ask the user:
 |---|---|---|---|
 | `d2r-core` | `src/game_mode.rs` | `GameKind` | the kinds, with `ALL`, `key` (the API key), `from_key`, `accepted_keys` (the keys named in a refusal) |
 | | | `GameKind::of_game_version` | the kind of a character from its game version |
-| | | `GameMode::ALL` | the six modes, in the order of preference of the mode shown |
+| | | `GameMode::ALL` | the four modes, in the order of preference of the mode shown |
 | | | `GameMode::of_shared_stash` | the mode of a shared stash from its file name |
 | | | `GameMode::default` | the mode chosen when the settings name none |
 | | | `Display` of `GameMode` | the mode in English, for the logs |
-| | `src/placement.rs` | `Grid::personal_stash` | the size of the personal stash of a kind |
+| | `src/placement.rs` | `Grid::PERSONAL_STASH` | the size of the personal stash, the same for every kind |
 | | `src/scan_labels.rs` | `game_version_label`, `stash_name` | the label of a game version, the name of a shared stash |
 | | `translations/en.json`, `fr.json` | `gameMode.kind.<kind>`, `gameVersion.*` | the texts |
 | `d2r-app` | `src/error_messages/item_move.rs` | `mode_label` | the name of a mode in a refusal |
@@ -63,7 +64,6 @@ Decisions to ask the user:
 | contract | `doc/technical/openapi.yaml` and its copy `backend/testdata/openapi.yaml` | schema `GameKind`, `gameKind` of the settings change and of `CharacterInfo` | the enum of the kinds |
 | front end | `src/api.ts` | `GAME_KINDS` | the kinds offered by the selector of the header |
 | | `src/locales/<code>.ts` | `gameMode.kind.<kind>` | the name of the kind |
-| | `src/store.ts` | `sharedStashShown` | `false` for a kind without a shared stash |
 | | `src/components/CharacterCard.vue` | the "RotW" badge | shown for game version 3 only |
 
 Nothing else names a kind: the scan, the move, the buffer, the favourite lists, the folders and the header work on any `GameMode`.
@@ -98,7 +98,7 @@ In `backend/crates/d2r-core/src/game_mode.rs`, tests of the same file first:
 1. `translations/en.json` and `fr.json`: the key `gameMode.kind.<kind>`, in its alphabetical place.
 2. `scan_labels.rs` `game_version_label`: the label of the new game version, with its key `gameVersion.*` (detailed in [new-save-format.md](new-save-format.md)).
 3. `scan_labels.rs` `stash_name`: only if the stashes of the new kind must be named otherwise than "hardcore" / "softcore".
-4. `placement.rs` `Grid::personal_stash`: only if the personal stash of the new kind is not 10 × 10. Add its constant beside `CLASSIC_PERSONAL_STASH`, and follow case C of [new-item-location.md](new-item-location.md).
+4. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. The size is one constant today (`Grid::PERSONAL_STASH`), written again in the front end: it must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
 
 ### 4. `d2r-app`
 
@@ -121,10 +121,7 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 |---|---|---|
 | `src/api.ts` | the key in `GAME_KINDS` | `GameModePicker.test.ts`: the options of the selector |
 | `src/locales/en.ts`, then every other `locales/<code>.ts` | `gameMode.kind.<kind>` | the parity test of `i18n.test.ts` |
-| `src/store.ts` `sharedStashShown` | only for a kind without a shared stash | `store.test.ts` |
 | `src/components/CharacterCard.vue` | a badge of the new game version, if the user wants one, beside "RotW" | `CharacterCard.test.ts` |
-
-The size of the personal stash needs nothing: every grid that draws it reads `personalStashSize` of the sheet.
 
 ### 8. Checks
 
@@ -141,7 +138,7 @@ The size of the personal stash needs nothing: every grid that draws it reads `pe
 |---|---|
 | `doc/functional/business-rules.md` ("Game modes") | the table of the kinds, the mode of a save, the order of preference, the personal stash |
 | `doc/technical/rules-implementation.md` ("Game modes") | the keys of `GameKind` |
-| `doc/functional/functional-specification.md` (`EF-MOD-01`, `RG-MOD-01`, `RG-MOD-03`, `RG-MOD-09`) | the kinds offered, the order |
+| `doc/functional/functional-specification.md` (`EF-MOD-01`, `RG-MOD-01`, `RG-MOD-03`, `RG-MOD-10`) | the kinds offered, the order |
 | `doc/technical/api.md`, `data-model.md`, `openapi.yaml` | the values of `gameKind` |
 | `doc/technical/storage.md` | the files of the buffer and the folders of the favourite lists |
 | `doc/technical/configuration.md` | the values of the setting `gameKind` |
@@ -164,7 +161,7 @@ The size of the personal stash needs nothing: every grid that draws it reads `pe
 - [ ] Reference saves versioned with the user's approval.
 - [ ] `GameKind` (variant, `ALL`, `key`, `of_game_version`), `GameMode::ALL`, `of_shared_stash`, `Display`.
 - [ ] Texts: `gameMode.kind.<kind>` and `gameVersion.*` in `en.json` and `fr.json`; `mode_label`.
-- [ ] `Grid::personal_stash`, if the size differs.
+- [ ] Personal stash, if the size differs.
 - [ ] Contract: the three enums of `openapi.yaml`, its copy identical; golden files reviewed.
-- [ ] Front end: `GAME_KINDS`, locales, `sharedStashShown` if needed.
+- [ ] Front end: `GAME_KINDS`, locales.
 - [ ] Gates green, check on a copy, documents updated.

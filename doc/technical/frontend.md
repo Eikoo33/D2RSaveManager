@@ -54,7 +54,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 The left-hand menu lists:
 
 - Active characters, with the Played characters / Mules views;
-- Shared stash, hidden in the Classic mode (`sharedStashShown()` of `store.ts`, `EF-MOD-05`); `CharactersView` leaves the shared stash view when the mode shown becomes Classic;
+- Shared stash;
 - the archive folders.
 
 The ✕ of an archive folder is disabled when the folder lists characters (`characterCount > 0`) or holds saves of other game modes only (`FolderInfo.holdsOtherModes`, `RG-MOD-06`). Its `title` says which: "Only an empty folder can be deleted", or `folder.deleteOtherModes`, "This folder holds saves of other game modes".
@@ -144,7 +144,7 @@ The "Room for" selector (`SizeSelect`, value `spaceSize`) keeps only the mules t
 
 - `SizeSelect` is a home-made drop-down list (`role="listbox"`, keyboard-operable), because a native list cannot draw the shape of each size.
 - Its opening, its closing and the click elsewhere that closes it come from `useDropdown(root)` of `dropdown.ts`, shared with `ExportMenu`. The page's `mousedown` is listened to only while the list is open.
-- For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`). The size of the personal stash comes from the sheet (`personalStashSize`, `RG-MOD-09`).
+- For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
 - The counts are kept per character until `store.revision` changes.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
 - Each mule kept gets a `.badge.space` badge. The i18n keys are `chars.space*`.
@@ -669,7 +669,7 @@ The block `.mode` of the header, shown once the status is read, holds three line
 
 | Element | What it does |
 |---|---|
-| `select.kind` | one option per entry of `GAME_KINDS` of `api.ts` (`classic`, `expansion`, `warlock`), named by `gameMode.kind.<kind>` |
+| `select.kind` | one option per entry of `GAME_KINDS` of `api.ts` (`expansion`, `warlock`), named by `gameMode.kind.<kind>` |
 | `select.hardcore` | "Softcore" / "Hardcore" (`gameMode.hardcore.false` / `.true`), the same words in both languages |
 | button "Switch" / "Basculer" (`gameMode.switch`) | `switchMode()`: saves `{ gameKind, hardcore }` with `api.saveSettings`, reads the status again, then `changed()` so that every view reads again. Disabled while the selectors hold the mode shown, and during the switch |
 
@@ -807,7 +807,6 @@ The reactive `store`:
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
 | `qualityClass(quality, runeword)` | the `q-*` class of a name |
-| `sharedStashShown()` | `false` in the Classic mode, which has no shared stash; `true` while the mode is not known |
 
 The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
 

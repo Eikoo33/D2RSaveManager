@@ -201,7 +201,7 @@ Which panels appear:
 |---|---|
 | inventory | **10 × 4** |
 | cube | **3 × 4** |
-| personal stash | **10 × 10**, **6 × 4** for a Classic character |
+| personal stash | **10 × 10** |
 
 - Square cells (`aspect-ratio`), gap 1 px, grid lines drawn by the background, framed (radius 4).
 - Each item is a tile placed at its position and spanning its size.

@@ -164,7 +164,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Status, settings, scan | `GET /api/status`, `GET/PUT /api/settings`, `POST /api/rescan`, `GET /api/scans` | `EF-SCAN-04` to `EF-SCAN-08`, `EF-REG-01`, `EF-REG-02`, `EF-ETAT-01`, `EF-ETAT-03` |
 | Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | `EF-PERS-01` to `EF-PERS-11`, `EF-MULE-01` to `EF-MULE-04`, `EF-ARC-01`, `EF-ARC-02` |
 | Stashes | `GET /api/stashes`, `GET /api/stash` | `EF-COF-01` to `EF-COF-03` |
-| Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | `EF-MOD-01` to `EF-MOD-05`, `RG-MOD-01` to `RG-MOD-09` |
+| Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | `EF-MOD-01` to `EF-MOD-04`, `RG-MOD-01` to `RG-MOD-10` |
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-EXP-01` to `EF-EXP-03` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
@@ -186,7 +186,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | `muleRegex` | a pattern | the names of the mules |
 | `showMiscItems` | boolean, `false` by default | whether the miscellaneous items are listed |
 | `logLevel` | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once (`EF-JRN-02`) |
-| `gameKind` | `classic` / `expansion` / `warlock`, `warlock` by default | the kind of game of the game mode chosen (`EF-MOD-01`) |
+| `gameKind` | `expansion` / `warlock`, `warlock` by default | the kind of game of the game mode chosen (`EF-MOD-01`) |
 | `hardcore` | boolean, `false` by default | whether the game mode chosen is hardcore |
 | `gameModeLocked` | boolean, `false` by default | whether the game mode is locked (`EF-MOD-03`) |
 
@@ -196,7 +196,7 @@ Rules of `PUT /settings`:
 - a blank `savesDir` is unchanged;
 - `language` and `itemLanguage` accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
-- `gameKind` accepts exactly one of its three values, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown game kind: lod (accepted values: classic, expansion, warlock)`. The check is `d2r-app` `settings::game_kind_update`;
+- `gameKind` accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown game kind: lod (accepted values: classic, expansion, warlock)`. The check is `d2r-app` `settings::game_kind_update`;
 - while the game mode is locked, a request that would change `gameKind` or `hardcore` is refused before any change: 400 `BAD_REQUEST`, `The game mode is locked: unlock it in the settings before changing it`. The `gameModeLocked` of the request applies first: unlocking and changing the mode in one request is accepted, locking and changing it in one request is refused, and sending the values already set is accepted;
 - a change of `gameKind` or `hardcore` scans the saves again before the answer;
 - `logLevel` accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
@@ -440,7 +440,7 @@ The bonuses are sorted by kind, value descending, source name, then target.
 
 ### Game modes
 
-The application shows one game mode at a time (`EF-MOD-01`): the kind of game (`classic`, `expansion`, `warlock`) and softcore or hardcore. No route takes the mode as a parameter: every route that lists, searches, counts or changes something works on the mode shown.
+The application shows one game mode at a time (`EF-MOD-01`): the kind of game (`expansion`, `warlock`) and softcore or hardcore. A Classic character save is ignored (`RG-MOD-09`): it is never served, and a move or an addition to the buffer that names it answers `CHARACTER_NOT_FOUND`. No route takes the mode as a parameter: every route that lists, searches, counts or changes something works on the mode shown.
 
 | Where | Field | What it gives |
 |---|---|---|
@@ -451,7 +451,6 @@ The application shows one game mode at a time (`EF-MOD-01`): the kind of game (`
 | `CharacterInfo` | `gameKind` | the kind of game of the character, `null` when its file cannot be read |
 | `StashInfo` | `gameKind`, `hardcore` | the mode of the shared stash, taken from its file name |
 | `FolderInfo` | `holdsOtherModes` | the folder holds characters or shared stashes of other modes |
-| `CharacterDetail` | `personalStashSize: { width, height }` | the grid of the personal stash: 6 × 4 for a Classic character, 10 × 10 otherwise |
 
 What follows the mode shown:
 

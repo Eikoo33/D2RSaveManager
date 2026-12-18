@@ -329,7 +329,7 @@ The pure domain.
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
-| `game_mode` | the game modes: `GameKind` (Classic, Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the mode shown among those found (`shown_among`, `in_order`) |
+| `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the mode shown among those found (`shown_among`, `in_order`) |
 | `save_files` | name rules: [below](#save_files) |
 | `text` | lengths counted in UTF-16, like Windows and the `maxlength` of the front end |
 | `placement` | free space, equipment and attributes of the item move: [below](#placement) |
@@ -391,7 +391,7 @@ The free space, the equipment and the attributes of the item move.
 
 | Submodule | Function or type | What it does |
 |---|---|---|
-| `placement` | `Grid` and its sizes | inventory 10×4, personal stash and shared stash tab 10×10, cube 3×4; `Grid::personal_stash(kind)` gives 6×4 (`CLASSIC_PERSONAL_STASH`) to a Classic character |
+| `placement` | `Grid` and its sizes | inventory 10×4, personal stash and shared stash tab 10×10, cube 3×4 |
 | `placement` | `check_cell` | refuses an item outside the grid before an occupied cell |
 | `placement` | `first_free_cell` | searches column by column, top to bottom |
 | `packing` | `pack(grid, occupied, sizes)` | the bounded search of a series, read by `move_service::series` |

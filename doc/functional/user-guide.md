@@ -147,7 +147,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - rollback to the initial state on error.
 
 **Backups and scans**
-- **Dated backups (`YYYYMMDD`):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied, and nothing is ever deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
+- **Dated backups, one folder per game mode (`YYYYMMDD-ROTW`, `YYYYMMDD-EXPANSION`, with `-HC` for hardcore):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied, and nothing is ever deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
 - **Scans:** at startup, every 10 minutes (configurable) and continuously while the game is running. A saved game shows up within 2 to 4 seconds, and the interface reloads by itself.
 - **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in the data folder of the application.
 - **History:** backups and scans each have their own history, viewable in the interface.
@@ -188,7 +188,9 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 
 ### Game modes
 
-The game keeps its characters apart, by kind of game (Classic, Expansion, Reign of the Warlock) and by softcore or hardcore: six game modes, which never meet. The application does the same and shows one mode at a time.
+The game keeps its characters apart, by kind of game (Expansion, Reign of the Warlock) and by softcore or hardcore: four game modes, which never meet. The application does the same and shows one mode at a time.
+
+Classic, the game without its expansions, is not supported: the application exists to pass items between characters, and the game gives Classic no way to do it (no shared stash). Classic characters are ignored.
 
 1. Read the mode shown in the header, written in full: for example **Reign of the Warlock · Softcore**.
 2. To see another mode, choose the kind of game and **Softcore** or **Hardcore** in the two selectors under it.
@@ -201,8 +203,9 @@ The game keeps its characters apart, by kind of game (Classic, Expansion, Reign 
 | moving items | never between two modes: such a move is refused, and the reason names both modes |
 | dead hardcore character | no item leaves it nor enters it |
 | buffer and favourite lists | each mode has its own; switching loses nothing |
-| Classic | the personal stash has 6 columns and 4 rows, and there is no shared stash |
-| backups, restores, archiving | they cover every mode |
+| backups | each mode has its own dated folder, `YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` or `YYYYMMDD-EXPANSION-HC`; every backup fills them all |
+| restores | only the backups of the mode shown are offered |
+| archiving | it covers every mode |
 | archive folder | its count is that of the mode shown; a folder that only holds saves of other modes cannot be deleted |
 
 - **Locking the mode:** if you only play one mode, tick **Lock the game mode** in ⚙ Settings. The selectors and **Switch** leave the header; the mode shown stays written. Untick it to switch again.
@@ -288,7 +291,7 @@ A character `Name` is made of the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.c
 
 ### Backing up the saves, with git
 
-Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day update the same folder, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
+Each backup goes to one folder per game mode, `<backup folder>/YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` and `YYYYMMDD-EXPANSION-HC` (see [Game modes](#game-modes)): the files of a character go to the folder of its mode, with its shared stash. Backups made on the same day update the same folders, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
 
 ![The Backups tab](images/user-guide/backups.png)
 
@@ -409,6 +412,9 @@ The application writes what it does to a log file: the scans, the backups, each 
 ## Known limitations
 
 - `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
+- Classic characters (the game without its expansions) are not supported, by choice: the game gives them no shared stash, so no way to pass items between characters, which is what the application is for. Their saves are ignored: never listed, never backed up by the application.
+- A save that cannot be read and a shared stash file lying in an archive folder are not backed up either.
+- Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are no longer offered for a restore; their files stay where they are.
 - The statistics of a character and of its mercenary leave out passive skills and auras.
 - Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
 - The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.

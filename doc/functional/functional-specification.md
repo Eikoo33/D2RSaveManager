@@ -615,7 +615,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.9 Copying the saves (Backups tab)
 
-- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, into `<copies folder>/YYYYMMDD` (local date of the day).
+- **EF-COP-01** The system copies the saves, archives included and hidden folders excluded, into one dated folder per game mode, `<copies folder>/YYYYMMDD-<mode>` (local date of the day; folders and what goes into each: `RG-MOD-10`).
 
 - **EF-COP-02** Triggers, only if automatic copy is enabled and a folder is chosen:
   - at application startup;
@@ -1182,7 +1182,7 @@ Moving items between saves, and inside one save.
 
 ### 4.15 Restore from a backup
 
-- **EF-RST-01** A character of a dated backup (`<copies folder>/YYYYMMDD`, EF-COP-01), active or archived in it, can be restored into the saves: all its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
+- **EF-RST-01** A character of a dated backup of the game mode shown (`<copies folder>/YYYYMMDD-<mode>`, EF-COP-01, `RG-MOD-10`), active or archived in it, can be restored into the saves: all its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
 
 - **EF-RST-02** The **Backups** tab has two sub-tabs.
   - **Settings**, shown first and opened by default: the copy and git settings, the next copy, the history of the copies, git.
@@ -1383,7 +1383,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   |---|---|
   | each scan, each backup of the saves, each change of settings | information |
   | a change of the game mode shown, its lock and its unlock | information |
-  | a shared stash file ignored in an archive folder | warning |
+  | a shared stash file ignored in an archive folder, a Classic character ignored | warning |
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git; git that cannot be started | warning |
   | each item moved or put into the move buffer: the item, where it was, where it goes | information |
@@ -1422,13 +1422,13 @@ The application keeps a log of what it does, to understand a problem afterwards 
 
 - **Rules and their sources**: [business-rules.md](business-rules.md) ("Game modes").
 
-A game mode is a kind of game (Classic, Expansion, Reign of the Warlock) and softcore or hardcore.
+A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or hardcore: four modes. Classic, the game without its expansions, is not supported (`RG-MOD-09`).
 
 - **EF-MOD-01** One mode at a time. The application shows the saves of one game mode. The header holds, visible from every tab:
 
   | Element | Content |
   |---|---|
-  | selector of the kind of game | "Classic" / "Classique", "Expansion", "Reign of the Warlock" |
+  | selector of the kind of game | "Expansion", "Reign of the Warlock" |
   | selector of the difficulty of death | "Softcore", "Hardcore", in both languages |
   | button "Switch" / "Basculer" | shows the saves of the mode chosen in the two selectors |
 
@@ -1444,15 +1444,11 @@ A game mode is a kind of game (Classic, Expansion, Reign of the Warlock) and sof
 
 - **EF-MOD-04** Hardcore banner. A hardcore character carries a small red banner with a white skull, hanging from the top right corner of its card and of the header of its sheet, as in the character list of the game. The card has no "HC" pill any more. A dead hardcore character keeps its "Dead" indication.
 
-- **EF-MOD-05** Classic. In the Classic mode:
-  - the personal stash of a character is drawn 6 columns by 4 rows (`RG-MOD-09`);
-  - no shared stash is shown: neither its location in the Characters tab, nor its button in the Transfer tab.
+- **RG-MOD-01** Mode of a save. The mode of a character is its kind of game and its hardcore flag, read in its save. The mode of a shared stash comes from its file name. A character whose file cannot be read has no known mode.
 
-- **RG-MOD-01** Mode of a save. The mode of a character is its kind of game and its hardcore flag, read in its save. The mode of a shared stash comes from its file name. Classic has no shared stash. A character whose file cannot be read has no known mode.
+- **RG-MOD-02** What follows the mode. The characters, the shared stashes, the items, the search and its counts, the count of characters of a folder, the move buffer, the favourite lists, the dated backup copies offered for a restore and their characters are those of the mode shown. The backups (which fill one dated folder per mode, `RG-MOD-10`), the moves of characters between folders and the warning of a character of the same name in another folder cover every mode. A character without a known mode is listed in every mode, with its error.
 
-- **RG-MOD-02** What follows the mode. The characters, the shared stashes, the items, the search and its counts, the count of characters of a folder, the move buffer, the favourite lists and the characters of a dated backup copy are those of the mode shown. The backups, the restores, the moves of characters between folders and the warning of a character of the same name in another folder cover every mode. A character without a known mode is listed in every mode, with its error.
-
-- **RG-MOD-03** Which mode is shown. The mode chosen when it has at least one save; otherwise the first mode that has some, in the order Reign of the Warlock, Expansion, Classic, softcore before hardcore; without any save, the mode chosen. The mode chosen is kept from one start to the next.
+- **RG-MOD-03** Which mode is shown. The mode chosen when it has at least one save; otherwise the first mode that has some, in the order Reign of the Warlock, Expansion, softcore before hardcore; without any save, the mode chosen. The mode chosen is kept from one start to the next.
 
 - **RG-MOD-04** No exchange between modes. A move of an item between two saves of different modes is refused, in both directions: two characters, a character and a shared stash, two shared stashes. The refusal names both modes. It also applies to the preview, to a series and to an item dropped from the buffer. An item of a save of another mode than the one shown cannot be put into the buffer.
 
@@ -1464,7 +1460,22 @@ A game mode is a kind of game (Classic, Expansion, Reign of the Warlock) and sof
 
 - **RG-MOD-08** Buffer and favourite lists. Each mode has its own move buffer and its own favourite lists; a switch loses nothing. The buffer and the lists that existed before the modes belong to Reign of the Warlock softcore.
 
-- **RG-MOD-09** Personal stash. The personal stash of a Classic character has 6 columns and 4 rows, that of the other characters 10 columns and 10 rows. A move into it is placed and refused on that size.
+- **RG-MOD-09** Classic is not supported. The application exists to pass items between characters, and the game gives Classic no way to do it (no shared stash); its other rules differ too (four acts, a smaller personal stash, other statistics). A Classic character save is ignored wherever it lies: not listed, not searched, not counted, never the origin nor the destination of a move. The log says so once per file (`EF-JRN-01`). The moves of files between folders still treat it as a file; the backup does not copy it.
+
+- **RG-MOD-10** Backups per mode. A backup never mixes two modes: each mode has its own dated folder in the folder of the copies.
+
+  | Mode | Dated folder |
+  |---|---|
+  | Reign of the Warlock, softcore | `YYYYMMDD-ROTW` |
+  | Reign of the Warlock, hardcore | `YYYYMMDD-ROTW-HC` |
+  | Expansion, softcore | `YYYYMMDD-EXPANSION` |
+  | Expansion, hardcore | `YYYYMMDD-EXPANSION-HC` |
+
+  - Every backup, whatever triggers it, fills the folders of all the modes that have files.
+  - The files of a readable character go to the folder of its mode, at the same place as in the saves; a shared stash of the saves folder goes to the folder of its mode.
+  - A file that belongs to no supported mode is not copied: a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file.
+  - The Restore sub-tab only lists the dated folders of the mode shown, and only restores a character of that mode.
+  - A dated folder without a mode in its name (`YYYYMMDD`) is left alone: neither listed, nor completed, nor renamed, nor deleted.
 
 ## 5. Interface: screens
 

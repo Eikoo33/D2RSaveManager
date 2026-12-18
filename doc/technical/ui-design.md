@@ -646,7 +646,7 @@ Its content, top → bottom:
 3. **Sub-entries**, under the active saves, unless folded:
    - Played;
    - Mules, only when a mule pattern exists;
-   - Shared stash, with 6 px below it; absent in the Classic mode.
+   - Shared stash, with 6 px below it.
 
    They are indented 22 px. "Folded" hides these sub-entries. The width of the menu never changes.
 4. **The "New folder" button** (6 px above).
@@ -1258,7 +1258,7 @@ Top → bottom (gap 10):
    - two lists, active characters and mules, sharing the width equally, in the usual `select` style. An empty list is not shown;
    - a list on its prompt ("Active character…", "Mule…") is muted (`--muted`, its options in `--text`);
    - only the list holding the chosen owner shows it;
-   - one framed text button per shared stash, never stretched, named after the stash. The button of the stash shown is gold with a `--gold-dim` border. No button in the Classic mode.
+   - one framed text button per shared stash, never stretched, named after the stash. The button of the stash shown is gold with a `--gold-dim` border.
 2. For a character, the **carry-limit warnings**: the same yellow lines as on the character sheet (section 7.3).
 3. Then one of:
    - the read error;

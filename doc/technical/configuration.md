@@ -102,7 +102,7 @@ Stored in `settings.json` of the data folder. The labels are those of the Englis
 | ⚙ Settings | "Log level" | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug`; no property. Applied at once, without a restart (see [Logs](#logs)) |
 | ⚙ Settings | "Show miscellaneous items in the item lists" | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property. An input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
 | ⚙ Settings | "Lock the game mode" | `gameModeLocked` | while `true`, the game mode shown cannot be changed: a change of `gameKind` or `hardcore` is refused, and the header hides its selectors; `false` by default, no property |
-| header | the selector of the kind of game | `gameKind` | the kind of game of the mode chosen: `classic`, `expansion` or `warlock` (default); no property. With `hardcore`, an input of the scan: changing it scans the saves again |
+| header | the selector of the kind of game | `gameKind` | the kind of game of the mode chosen: `expansion` or `warlock` (default); no property. With `hardcore`, an input of the scan: changing it scans the saves again |
 | header | the selector "Softcore" / "Hardcore" | `hardcore` | whether the mode chosen is hardcore; `false` by default, no property |
 | **Scans** tab | "Automatic scan every … minutes" | `scanIntervalMinutes` | minutes between two scheduled scans |
 | **Scans** tab | "Continuous scan while the game is running, every … seconds" | `liveScanSeconds` | the interval of the live scan |
@@ -198,9 +198,10 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 
 | Event | Level | Line |
 |---|---|---|
-| The game mode chosen changes | `INFO` | `Game mode: <Classic, Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
+| The game mode chosen changes | `INFO` | `Game mode: <Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |
-| An unknown kind of game in `settings.json` at start-up | `WARN` | `Unknown game kind ignored: <value>` |
+| An unknown kind of game in `settings.json` at start-up (`classic` included) | `WARN` | `Unknown game kind ignored: <value>` |
+| A Classic character save found by a scan | `WARN` | `Classic character ignored in the saves folder: <file> (Classic is not supported)`, or `… in the archive folder <folder>: <file> …` (category `scan`). Written once while the file stays there |
 | A shared stash file found in an archive folder | `WARN` | `Shared stash ignored in the archive folder <folder>: <file> (the game only keeps shared stashes in the saves folder)` (category `scan`). Written once while the file stays there, and again if it disappears then comes back |
 | A git command that ended | `INFO` | `git <arguments>: <exit code>`. A code other than 0 can be a normal answer (`git diff --cached --quiet` answers 1 when there are changes) |
 | A git command that made the synchronisation fail | `WARN` | `<command> failed (<code>):` followed by the error output of git, after the `INFO` line of the command |

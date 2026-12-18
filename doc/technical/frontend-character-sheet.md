@@ -532,8 +532,6 @@ The move selection (`selection.ts`) and the buffer (`moveBuffer.ts`) are never t
 
 The free-space strip of a mule is `FreeSpacePanel`, computed by `freeSpace.ts`.
 
-- `freeSpace(items, hidden, stashSize)` and the prop `stashSize` of `FreeSpacePanel` take the size of the personal stash from the sheet; the strip is shown once it is known.
-
 - Each item size is drawn cell by cell.
 - When a size is hovered (or focused), its spots (`fits[].spots`) are sent by the `highlight` event to `CharacterLayout`.
 - `CharacterLayout` draws them in `ItemGrid` (`highlight` prop), in dark green, dotted, distinct from the green of sets.
@@ -550,7 +548,7 @@ The layouts are drawn by `CharacterLayout`, in the Overview, Character and Merce
 | mercenary doll (`EquipmentDoll`) | 6×5: weapon, head, torso, left hand; full doll if an item is elsewhere | the character has a mercenary (`hasMercenary`) or mercenary items, except for a mule |
 | inventory | 10×4 | always |
 | Horadric Cube | 3×4, right below the inventory | see below |
-| personal stash | the `personalStashSize` of the sheet: 10×10, 6×4 for a Classic character (`RG-MOD-09`) | once its size is known (prop `personalStashSize` of `CharacterLayout`) |
+| personal stash | 10×10 | always |
 
 - Panels have 18 to 34 px per cell, and wrap if the column is narrow.
 - In `EquipmentDoll`, each item keeps its inventory size `invWidth × invHeight`, capped to that of the slot and centred (`tileSize`).

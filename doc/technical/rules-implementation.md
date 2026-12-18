@@ -204,7 +204,8 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 
 | What | Where |
 |---|---|
-| the kinds of game and the modes | `d2r-core` `game_mode`: `GameKind` (`Classic`, `Expansion`, `Warlock`; keys `classic`, `expansion`, `warlock`) and `GameMode { game_kind, hardcore }` |
+| the kinds of game and the modes | `d2r-core` `game_mode`: `GameKind` (`Expansion`, `Warlock`; keys `expansion`, `warlock`) and `GameMode { game_kind, hardcore }` |
+| Classic character ignored | `game_mode::is_classic(game_version)` (game version 1); the scan drops it in `Walk::read_folder` of `scan/snapshot.rs` (`is_classic_read`) and logs it once through `SaveCache::newly_ignored`; `MoveService::read` and the buffer answer that the character is not found |
 | mode of a character | `GameMode::of_character(game_version, hardcore)`, `None` for an unknown game version (`GameKind::of_game_version`) |
 | mode of a shared stash | `GameMode::of_shared_stash(file_name)` |
 | order of preference and mode shown | `GameMode::ALL`, `GameMode::shown_among` (the mode shown among the modes found), `GameMode::in_order` (the modes found, in that order) |
@@ -218,7 +219,6 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 | refusals of the move | `item_move::move_service`: `check_modes`, `save_mode`, `check_alive`; `ItemMoveError::DifferentGameMode`, `ItemMoveError::DeadHardcoreCharacter` |
 | refusals of the buffer | `item_move::buffer`: `ReadSave::is_of_mode`, `BufferError::DeadHardcoreCharacter` |
 | buffer and favourite lists per mode | ports `MoveBufferStore` and `FavouritesStore`, whose functions take the `GameMode`; `BufferService.mode`, `FavouritesService.mode`, set by the facade from `Snapshot.game_mode` |
-| personal stash | `d2r-core` `placement`: `Grid::personal_stash(kind)`, `Grid::CLASSIC_PERSONAL_STASH`, `Grid::PERSONAL_STASH`; used by `placement/occupancy.rs` `character_occupancy`; served as `CharacterDetail.personalStashSize` |
 
 API codes of the refusals:
 
@@ -228,7 +228,8 @@ API codes of the refusals:
 | dead hardcore character, in a move or an addition to the buffer | `DEAD_HARDCORE_CHARACTER` | 409 |
 | item of a save of another mode put into the buffer | `NOT_FOUND` | 404 |
 | deletion of a folder holding saves of other modes only | `FOLDER_HOLDS_OTHER_MODES` | 409 |
-| unknown kind of game, change of a locked mode | `BAD_REQUEST` | 400 |
+| unknown kind of game (`classic` included), change of a locked mode | `BAD_REQUEST` | 400 |
+| Classic character named by a move or an addition to the buffer | `CHARACTER_NOT_FOUND` | 404 |
 
 Order of the checks of a move: game running, origin found, origin readable, destination found, destination readable, same mode, origin not a dead hardcore character, destination not a dead hardcore character, then the checks of the [item move](#check-order).
 
