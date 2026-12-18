@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T17:09:27Z'
+updated_date: '2026-12-18T17:35:46Z'
 labels:
   - backend
   - frontend
@@ -45,6 +45,8 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 - [ ] #13 A dead hardcore character is refused as the origin and as the destination of a move, with its own error code
 - [ ] #14 A move between two kinds of game (Classic, Expansion, Reign of the Warlock) is refused like a move between softcore and hardcore
 - [ ] #15 The mode, its settings and the refusals are described in api.md, openapi.yaml, data-model.md, storage.md and configuration.md, with golden files up to date
+- [ ] #16 A setting of the Settings window locks the mode shown; while locked, the header shows the mode without its selectors nor its button
+- [ ] #17 The header always writes the mode shown in full
 <!-- AC:END -->
 
 ## Definition of Done
@@ -102,4 +104,10 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | The shared stash of the Expansion is no longer labelled 'legacy' | user |
 | 2026-12-18 | The two selectors and their validation button are always visible, even with a single mode | user |
 | 2026-12-18 | A character whose file cannot be read has no known mode: it is listed in every mode, with its error; an unreadable shared stash keeps the mode of its file name. The view of a dated backup copy follows the mode shown too | developer, accepted by the orchestrator |
+
+| 2026-12-18 | In French the second selector reads Softcore / Hardcore, like in English (the badge of a character is unchanged) | user |
+| 2026-12-18 | The mode shown is always written in full in the header (e.g. Reign of the Warlock · Softcore), whatever the selectors hold | user |
+| 2026-12-18 | A setting of the Settings window locks the mode shown: while it is locked, the selectors and their button do not appear in the header | user |
+| 2026-12-18 | Favourite lists: the lists of Reign of the Warlock softcore stay in the folder favourites itself, the other modes get a sub-folder; no file is moved. Move buffer: one file per mode, the old file is read as the Reign of the Warlock softcore buffer and replaced at its first write | developers, accepted by the orchestrator |
+| 2026-12-18 | Refusals: both answer 409; the mode is checked as soon as both saves are read, before the existing rules; a dead hardcore character is refused even for a move inside its own save; a dead softcore character moves its items as before; a character of unknown game version is refused with any save of a known mode | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
