@@ -82,10 +82,6 @@ pub struct StashInfo {
     pub id: String,
     /// Name of the stash in the interface language (mode and format).
     pub name: String,
-    /// Archive folder, empty for the active stashes.
-    pub folder: String,
-    /// The stash lies in an archive folder.
-    pub archived: bool,
     /// Name of the file.
     pub file: String,
     /// Kind of game of the stash, read from its file name: with `hardcore`, its mode.
@@ -601,8 +597,6 @@ mod tests {
         StashInfo {
             id: "/ModernSharedStashSoftCoreV2.d2i".to_owned(),
             name: "Shared stash SC".to_owned(),
-            folder: String::new(),
-            archived: false,
             file: "ModernSharedStashSoftCoreV2.d2i".to_owned(),
             game_kind: GameKind::Warlock,
             hardcore: false,
@@ -627,7 +621,7 @@ mod tests {
         // golden `api/en/stashes.json`
         assert_eq!(
             serde_json::to_string(&stash(None)).expect("serializable"),
-            r#"{"id":"/ModernSharedStashSoftCoreV2.d2i","name":"Shared stash SC","folder":"","archived":false,"file":"ModernSharedStashSoftCoreV2.d2i","gameKind":"warlock","hardcore":false,"lastModified":1767225600000,"tabCount":8,"itemCount":187,"error":null,"normalTabs":5,"materialsTab":true,"gold":9671529,"runes":1505,"gems":2411,"materials":587,"uniques":40,"sets":3,"runewords":7}"#
+            r#"{"id":"/ModernSharedStashSoftCoreV2.d2i","name":"Shared stash SC","file":"ModernSharedStashSoftCoreV2.d2i","gameKind":"warlock","hardcore":false,"lastModified":1767225600000,"tabCount":8,"itemCount":187,"error":null,"normalTabs":5,"materialsTab":true,"gold":9671529,"runes":1505,"gems":2411,"materials":587,"uniques":40,"sets":3,"runewords":7}"#
         );
     }
 
