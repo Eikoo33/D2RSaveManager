@@ -4,7 +4,7 @@ title: 'Installer: choose the data folder during the installation'
 status: To Do
 assignee: []
 created_date: '2026-12-18T22:30:32Z'
-updated_date: '2026-12-18T22:31:19Z'
+updated_date: '2026-12-18T22:39:33Z'
 labels:
   - installer
   - backend
@@ -32,6 +32,10 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 - [ ] #7 The installer looks for an existing data folder (the one of the previous installation, or %USERPROFILE%\.d2r-save-manager) and proposes it as the default of the page
 - [ ] #8 When a later installation chooses another folder than the existing one, the installer proposes to move the data and the settings to the new folder; accepted: every file of the old folder (settings.json, histories, logs, move buffer, favourite lists, set-aside versions) is in the new one and the application uses it; declined: the old folder is left untouched and the application starts in the new one
 - [ ] #9 The move is made with the application stopped, loses no file, replaces nothing already present in the new folder without asking, and leaves the old folder as it was if it fails, with a message
+- [ ] #10 The folder chosen is given to the application by the user environment variable D2R_SETTINGS_FILE, set by the installer and removed by the uninstaller; the application started right after the installation already uses it
+- [ ] #11 The page of the data folder is shown at every installation, updates included, filled with the current folder
+- [ ] #12 The installer refuses, with a message: a folder inside the saves folder of the game, a folder inside the installation folder, a relative path or a path that cannot be written, and an existing folder that holds files but no settings.json
+- [ ] #13 When the move is accepted: settings.json is merged (the keys of the old folder are kept with their values, and only the keys that the old one lacks are added from the new one), and every other file of the old folder is copied to the new folder
 <!-- AC:END -->
 
 ## Definition of Done
@@ -50,4 +54,11 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-18 | The installer checks what exists; when the folder chosen at a later installation differs from the existing one, it proposes to the user to move the data and the settings to the new folder | user |
+
+| 2026-12-18 | The application finds the folder chosen through the user environment variable D2R_SETTINGS_FILE (rather than a file next to the executable or an argument of the launches) | user |
+| 2026-12-18 | The page is shown at every installation, updates included | user |
+| 2026-12-18 | Refused: inside the saves of the game, inside the installation folder, relative or not writable, existing folder with files but no settings.json | user |
+| 2026-12-18 | Move accepted: settings.json merged (old keys kept, only the new ones added), every other data copied to the new folder | user |
+| 2026-12-18 | Read by the orchestrator, to confirm at the start of the task: the files are copied, so the old folder stays in place; a file of the same name already in the new folder (history, favourite list) needs a rule | orchestrator |
+| 2026-12-18 | Pitfall of the environment variable: a process already running (Explorer, hence the shortcuts) only sees it after a new session; the launch made by the installer must pass the folder itself | orchestrator |
 <!-- SECTION:NOTES:END -->
