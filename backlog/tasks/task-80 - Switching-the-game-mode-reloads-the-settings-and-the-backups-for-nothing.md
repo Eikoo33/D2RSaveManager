@@ -4,6 +4,7 @@ title: Switching the game mode reloads the settings and the backups for nothing
 status: To Do
 assignee: []
 created_date: '2026-12-18T20:55:39Z'
+updated_date: '2026-12-18T21:02:55Z'
 labels:
   - frontend
 milestone: m-9
@@ -15,7 +16,7 @@ ordinal: 88000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-User report (2026-12-18). When the game mode is switched in the header, the application reloads the settings and, in the Backups tab, everything, although neither depends on the mode shown (only the list of the Restore sub-tab does). Cause found in the code: GameModePicker.switchMode calls changed() of store.ts after saving the mode, which raises the revision that every view watches, so every view reads its data again (settings, backup settings and history, scans). To confirm with the user before the first increment (question dialog): which screens they saw reload (the Settings sub-tab of the Backups tab, the Settings window, the Scans tab) and what should stay untouched. Expected: a switch of mode only reloads what depends on the mode (characters, shared stashes, items, transfer, buffer, favourite lists, list of the backups to restore).
+User report (2026-12-18). When the game mode is switched in the header, the application seems to reload the settings and, for the backups, everything. Read in the code, to be confirmed against what the user saw: (1) GameModePicker.switchMode sends the two fields of the mode with PUT /settings, the backend then reads the saves again, the front end reads the status again and calls changed() of store.ts, which raises store.revision; (2) the views that watch the revision read their data again: characters, items, transfer panels, move buffer, favourite lists, set and unique panels; BackupRestore closes the open copy and reads its list again; (3) no view reads the settings again on a switch: GET /settings is sent only when the Settings window opens and when the Scans tab is shown, GET /backup when the Settings sub-tab of the Backups tab is shown, then by their periodic refresh (usePolling), which does not depend on the mode. Open question for the user before any increment: which screen they saw reload and what they expected to stay untouched (the open copy of the Restore sub-tab closed? a form reset? a loading message?).
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
