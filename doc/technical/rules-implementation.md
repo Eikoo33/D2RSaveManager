@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Where each rule of [business-rules.md](../functional/business-rules.md) is realised: crates, modules, functions, types, fields and codes of the API, and the decisions with their date. The rule itself, its source in the game and what was checked in the game stay in the business rules. The sections carry the titles of the business rules.
+Where each rule of [business-rules.md](../functional/business-rules.md) is realised: crates, modules, functions, types, fields and codes of the API. The rule itself, its source in the game and what was checked in the game stay in the business rules. The sections carry the titles of the business rules.
 
 Being filled (Backlog task TASK-70): only the sections below are separated so far; the others still mix both in the business rules.
 
@@ -10,10 +10,9 @@ Being filled (Backlog task TASK-70): only the sections below are separated so fa
 - **Game running** (`RG-ARC-04`): `GameProcess` reads the Windows process list, through `sysinfo`; the move is made anyway when `force` is used.
 
 ## Archive folders
-- `backup` was kept for the versions set aside by the restores on 2026-12-16; it is an ordinary name again (user decision, 2026-12-17).
+- `backup` was kept for the versions set aside by the restores on 2026-12-16; it is an ordinary name again.
 
 ## Miscellaneous items
-User decisions, 2026-12-14.
 Feature "hidden consumables". Requirement: `RG-OBJ-01`.
 
 - **Which items**: `d2r-core` `codec_tables` `ItemBase.misc_item`, from `MISC_ITEM_TYPES` and `REAL_QUEST_ITEMS`.
@@ -33,7 +32,7 @@ Feature "hidden consumables". Requirement: `RG-OBJ-01`.
 | `d2r-app` | `export` | the export of the inventory: every indexed item, sorted into sheets |
 
 - The export reads the items of the snapshot, so the hidden items are left out while the setting `showMiscItems` hides them.
-- `Sheet::of` gives the sheet of an item, or none for the potions (category `Potion`) and the throwing potions (`ItemBase.throwing_potion`), never exported (user decision, 2026-12-15).
+- `Sheet::of` gives the sheet of an item, or none for the potions (category `Potion`) and the throwing potions (`ItemBase.throwing_potion`), never exported.
 
 ## Item move
 
@@ -51,14 +50,12 @@ The code of the item move is spread over three crates, from the use case down to
 | `d2r-save` | `stash_graft` | the same for a tab of a shared stash (`.d2i`): count of the list and size of the tab corrected |
 
 ### Item id
-Backlog task TASK-49, user decisions 2026-12-16.
+Backlog task TASK-49.
 
 - The 32 bits are read by `d2r-save` `Item::identifier`.
 - `d2r-app` `item_move::item_key::ItemKey`, `scan::item_keys::ItemKeys`, resolved by the facade through the snapshot.
 
 ### Compact items
-User decision 2026-12-16.
-
 - Moving out of its own save: `COMPACT_ITEM_STAYS_IN_FILE`, `move_service::check_compact`.
 - Into the buffer: `COMPACT_ITEM_NOT_BUFFERABLE`.
 
@@ -86,7 +83,7 @@ Messages in the interface language. Warnings never refuse a move in the API. Det
 The codes from `SOURCE_NOT_ALLOWED` to `SAVE_UNREADABLE` are all 409.
 
 ### Horadric Cube
-User request, 2026-12-12. Requirement: `RG-DEP-01`. The cube is the base `box`.
+Requirement: `RG-DEP-01`. The cube is the base `box`.
 
 | Refusal | Code |
 | --- | --- |
@@ -95,7 +92,7 @@ User request, 2026-12-12. Requirement: `RG-DEP-01`. The cube is the base `box`.
 | to the equipment or the mercenary, which already refuse it | `EQUIP_REFUSED` |
 
 ### One unique per `carry1` group per inventory
-User request and decisions, 2026-12-12; the report of an inventory that already holds several uniques: user decision, 2026-12-12. Requirement: `RG-DEP-02`.
+Requirement: `RG-DEP-02`.
 
 - **Refusal**: `UNIQUE_CHARM_ALREADY_IN_INVENTORY`.
 - **Report of an inventory that holds several uniques of one group**: `GET /api/character` gives `inventoryCarryConflicts`, one entry per group held more than once, with the `ItemRecord.id` of its items in their order in the save, empty when there is none (`d2r-core` `placement::limited_charms::inventory_conflicts`).
@@ -120,11 +117,7 @@ User request and decisions, 2026-12-12; the report of an inventory that already 
 ## Active items
 
 ### Which items are active
-Choices of the orchestrator, 2026-12-12.
-
 ### An item counts only if its wearer can use it
-User decision of 2026-12-14.
-
 - `d2r-core` `placement::attributes` is the single place that decides the items counted, so everything that counts items follows it.
 - Required level: `DescribedItem.level_req`, `describe` `item_required_level`.
 - Required strength and dexterity: `describe::required_attributes`.
@@ -139,8 +132,6 @@ User decision of 2026-12-14.
 | `d2r-core` | `statistics::mercenary_statistics` | the statistics of a mercenary, served as `CharacterDetail.mercenaryStats` (`EF-PERS-09`) |
 
 ### Resistances
-User decisions of 2026-12-13 ("Anya's scrolls", then "Anya's scrolls by difficulty").
-
 **Where the scrolls are read**: `Character.anya_scrolls` (`d2r-save` `read_quests`):
 
 - after the `Woo!` marker of the `.d2s`, a version (4 bytes) and a size (2 bytes), then 96 bytes of quest data per difficulty;
