@@ -739,6 +739,10 @@ fn start_up_language(value: &str, setting: &str, source: &str) -> Option<Languag
     }))
 }
 
+/// Old key of Reign of the Warlock in the file, read as [`GameKind::Warlock`]: the next save
+/// of the settings writes its current key.
+const OLD_WARLOCK_KEY: &str = "warlock";
+
 /// Applies the valid values of the file to `settings`, and returns its non-blank folder of
 /// the saves.
 fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
@@ -770,6 +774,13 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     if let Some(key) = stored.game_kind {
         match GameKind::from_key(&key) {
             Some(game_kind) => settings.game_mode.game_kind = game_kind,
+            None if key == OLD_WARLOCK_KEY => {
+                settings.game_mode.game_kind = GameKind::Warlock;
+                tracing::info!(
+                    "The old game kind {key} of the settings is read as {}",
+                    GameKind::Warlock.key()
+                );
+            }
             None => tracing::warn!("Unknown game kind ignored: {key}"),
         }
     }
@@ -1581,13 +1592,41 @@ mod tests {
     }
 
     #[test]
+    fn the_old_key_of_reign_of_the_warlock_in_the_file_is_read_as_its_kind() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            game_kind: Some("warlock".to_owned()),
+            hardcore: Some(true),
+            ..StoredSettings::default()
+        });
+        let (settings, logged) = captured(|| settings(&configured(""), &store));
+        assert_eq!(settings.game_mode, GameMode::new(Warlock, true));
+        assert_eq!(
+            logged,
+            [
+                (
+                    Level::INFO,
+                    "The old game kind warlock of the settings is read as rotw".to_owned()
+                ),
+                (Level::INFO, "Saves folder: detected".to_owned())
+            ]
+        );
+    }
+
+    #[test]
     fn a_typed_game_kind_is_exactly_a_key_and_a_blank_one_changes_nothing() {
         for kind in GameKind::ALL {
             assert_eq!(game_kind_update(kind.key()), Ok(Some(kind)));
         }
         assert_eq!(game_kind_update(""), Ok(None));
         assert_eq!(game_kind_update(" \t"), Ok(None));
-        for value in ["Expansion", " warlock", "lod", "hardcore", "classic"] {
+        for value in [
+            "Expansion",
+            " rotw",
+            "warlock",
+            "lod",
+            "hardcore",
+            "classic",
+        ] {
             assert_eq!(
                 game_kind_update(value),
                 Err(SettingsError::UnknownGameKind {

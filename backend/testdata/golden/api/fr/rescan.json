@@ -20,16 +20,16 @@
       "scannedAt": "<TIMESTAMP>",
       "revision": "<REVISION>",
       "gameMode": {
-        "gameKind": "warlock",
+        "gameKind": "rotw",
         "hardcore": false
       },
       "gameModes": [
         {
-          "gameKind": "warlock",
+          "gameKind": "rotw",
           "hardcore": false
         },
         {
-          "gameKind": "warlock",
+          "gameKind": "rotw",
           "hardcore": true
         },
         {

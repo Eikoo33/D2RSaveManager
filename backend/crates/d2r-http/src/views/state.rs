@@ -163,7 +163,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&status).expect("serializable"),
-            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","gameMode":{"gameKind":"expansion","hardcore":true},"gameModes":[{"gameKind":"warlock","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":"1.2.0","settingsVersion":4}"#
+            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","gameMode":{"gameKind":"expansion","hardcore":true},"gameModes":[{"gameKind":"rotw","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":"1.2.0","settingsVersion":4}"#
         );
     }
 

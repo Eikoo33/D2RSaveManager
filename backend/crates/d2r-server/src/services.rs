@@ -385,7 +385,7 @@ mod tests {
         let added = fixture.services().add_to_buffer(&venom_grip).unwrap();
 
         // the buffer of the mode of Lydia, Reign of the Warlock softcore
-        assert!(fixture.path("data/move-buffer-warlock.json").is_file());
+        assert!(fixture.path("data/move-buffer-rotw.json").is_file());
         // read back by the next services
         let listing = fixture.services().list_buffer();
         assert_eq!(listing.entries.len(), 1);

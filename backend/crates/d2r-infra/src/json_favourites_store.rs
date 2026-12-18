@@ -16,6 +16,10 @@ use crate::versioned_json;
 /// Folder of the lists, in the data folder.
 const FOLDER: &str = "favourites";
 
+/// Folder of the lists of Reign of the Warlock, hardcore, named after the old key of the kind
+/// (`warlock`), replaced by `<key>-hardcore` ([`GameKind::key`]).
+const OLD_WARLOCK_HARDCORE: &str = "warlock-hardcore";
+
 /// Extension added to the file of a list while it is renamed (`<list name>.json.renamed`).
 const RENAMED: &str = "renamed";
 
@@ -36,11 +40,39 @@ impl JsonFavouritesStore {
     /// The folder of the lists of `mode`: the folder of the lists itself for Reign of the
     /// Warlock, softcore (the lists written before the game modes are its lists), otherwise its
     /// subfolder `<kind>` (softcore) or `<kind>-hardcore`, `<kind>` the key of the kind of game.
+    ///
+    /// The subfolder of Reign of the Warlock, hardcore, written under the old key of the kind
+    /// (`warlock-hardcore`), is first renamed to its current name when that one does not exist
+    /// (left untouched otherwise); when it cannot be renamed, it stays the folder of the mode.
     fn folder_of(&self, mode: GameMode) -> PathBuf {
         match (mode.game_kind, mode.hardcore) {
             (GameKind::Warlock, false) => self.folder.clone(),
             (kind, false) => self.folder.join(kind.key()),
+            (GameKind::Warlock, true) => moved(
+                &self.folder.join(OLD_WARLOCK_HARDCORE),
+                self.folder
+                    .join(format!("{}-hardcore", GameKind::Warlock.key())),
+            ),
             (kind, true) => self.folder.join(format!("{}-hardcore", kind.key())),
+        }
+    }
+}
+
+/// The folder `new`, into which the folder `old` is first renamed when `old` exists and `new`
+/// does not; `old` when that rename fails. Logged.
+fn moved(old: &Path, new: PathBuf) -> PathBuf {
+    if new.exists() || !old.is_dir() {
+        return new;
+    }
+    let (from, to) = (file_name(old), file_name(&new));
+    match fs::rename(old, &new) {
+        Ok(()) => {
+            tracing::info!("The favourite lists of {from} are moved to {to}");
+            new
+        }
+        Err(error) => {
+            tracing::warn!("The favourite lists of {from} cannot be moved to {to}: {error}");
+            old.to_owned()
         }
     }
 }
@@ -560,7 +592,7 @@ mod tests {
                 "Reign of the Warlock, softcore.json",
                 "expansion",
                 "expansion-hardcore",
-                "warlock-hardcore"
+                "rotw-hardcore"
             ]
         );
         // the folders of the other modes are no lists of Reign of the Warlock, softcore
@@ -581,6 +613,102 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["Expansion, hardcore.json"]
         );
+    }
+
+    /// The folder of the lists of Reign of the Warlock, hardcore, under the old key of the
+    /// kind (`warlock`) or under its current one.
+    fn hardcore_folder(dir: &TempDir, key: &str) -> PathBuf {
+        folder(dir).join(format!("{key}-hardcore"))
+    }
+
+    /// The folder of the lists of Reign of the Warlock, hardcore, under the old key of the
+    /// kind, holding the list `name`.
+    fn old_folder_with(dir: &TempDir, name: &str) -> PathBuf {
+        let old = hardcore_folder(dir, "warlock");
+        fs::create_dir_all(&old).expect("folder");
+        fs::write(old.join(format!("{name}.json")), WRITTEN).expect("written");
+        old
+    }
+
+    #[test]
+    fn the_lists_under_the_old_key_of_reign_of_the_warlock_are_moved_at_their_first_use() {
+        let dir = TempDir::new().expect("temporary folder");
+        old_folder_with(&dir, "Tal Rasha");
+        let store = JsonFavouritesStore::new(dir.path());
+        let hardcore = GameMode::new(Warlock, true);
+        let (loaded, logs) = captured(|| store.load(hardcore));
+        assert_eq!(loaded.expect("listed").lists, [list("Tal Rasha")]);
+        assert_eq!(
+            logs,
+            [(
+                Level::INFO,
+                "The favourite lists of warlock-hardcore are moved to rotw-hardcore".to_owned()
+            )]
+        );
+        assert_eq!(files(&dir), ["rotw-hardcore"]);
+        let (loaded, logs) = captured(|| store.load(hardcore));
+        assert_eq!(loaded.expect("listed").lists, [list("Tal Rasha")]);
+        assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn a_first_write_moves_the_lists_under_the_old_key_before_writing() {
+        let dir = TempDir::new().expect("temporary folder");
+        old_folder_with(&dir, "Tal Rasha");
+        let store = JsonFavouritesStore::new(dir.path());
+        let hardcore = GameMode::new(Warlock, true);
+        store.save(hardcore, &list("Runes")).expect("written");
+        assert_eq!(files(&dir), ["rotw-hardcore"]);
+        assert_eq!(
+            store.load(hardcore).expect("listed").lists.len(),
+            2,
+            "both lists"
+        );
+    }
+
+    #[test]
+    fn the_lists_under_the_old_key_are_left_untouched_when_the_new_folder_exists() {
+        let dir = TempDir::new().expect("temporary folder");
+        let old = old_folder_with(&dir, "Tal Rasha");
+        let store = JsonFavouritesStore::new(dir.path());
+        let hardcore = GameMode::new(Warlock, true);
+        fs::create_dir_all(hardcore_folder(&dir, "rotw")).expect("folder");
+        let (loaded, logs) = captured(|| store.load(hardcore));
+        assert_eq!(loaded, Ok(LoadedLists::default()));
+        assert_eq!(logs, []);
+        assert_eq!(files(&dir), ["rotw-hardcore", "warlock-hardcore"]);
+        assert_eq!(
+            fs::read_to_string(old.join("Tal Rasha.json")).expect("kept"),
+            WRITTEN
+        );
+    }
+
+    #[test]
+    fn lists_under_the_old_key_that_cannot_be_moved_stay_in_use_where_they_are() {
+        let dir = TempDir::new().expect("temporary folder");
+        let old = old_folder_with(&dir, "Tal Rasha");
+        // a file opened without sharing: Windows refuses to rename its folder
+        let held = OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(old.join("Tal Rasha.json"))
+            .expect("held");
+        let store = JsonFavouritesStore::new(dir.path());
+        let hardcore = GameMode::new(Warlock, true);
+        let (written, logs) = captured(|| store.save(hardcore, &list("Runes")));
+        drop(held);
+        written.expect("written");
+        assert_eq!(logs.len(), 1);
+        assert_eq!(logs[0].0, Level::WARN);
+        assert!(
+            logs[0].1.starts_with(
+                "The favourite lists of warlock-hardcore cannot be moved to rotw-hardcore: "
+            ),
+            "{}",
+            logs[0].1
+        );
+        assert_eq!(files(&dir), ["warlock-hardcore"]);
+        assert!(old.join("Runes.json").is_file());
     }
 
     #[test]

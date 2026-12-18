@@ -287,7 +287,7 @@ mod tests {
         let info = character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 })));
         assert_eq!(
             serde_json::to_string(&CharacterView::of(&info, Language::Fr)).expect("serializable"),
-            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true,"homonymFolders":["","Mules"]}"#
+            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"rotw","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true,"homonymFolders":["","Mules"]}"#
         );
     }
 
@@ -443,7 +443,7 @@ mod tests {
         })));
         assert_eq!(
             serde_json::to_string(&StashView::of(&info, Language::En)).expect("serializable"),
-            r#"{"id":"Old/SharedStashSoftCoreV2.d2i","name":"Softcore","file":"SharedStashSoftCoreV2.d2i","gameKind":"warlock","hardcore":false,"lastModified":1767225600000,"tabCount":7,"itemCount":41,"error":"C:/saves/Old/SharedStashSoftCoreV2.d2i: locked","normalTabs":4,"materialsTab":true,"gold":2500000,"runes":11,"gems":12,"materials":13,"uniques":14,"sets":15,"runewords":16}"#
+            r#"{"id":"Old/SharedStashSoftCoreV2.d2i","name":"Softcore","file":"SharedStashSoftCoreV2.d2i","gameKind":"rotw","hardcore":false,"lastModified":1767225600000,"tabCount":7,"itemCount":41,"error":"C:/saves/Old/SharedStashSoftCoreV2.d2i: locked","normalTabs":4,"materialsTab":true,"gold":2500000,"runes":11,"gems":12,"materials":13,"uniques":14,"sets":15,"runewords":16}"#
         );
     }
 

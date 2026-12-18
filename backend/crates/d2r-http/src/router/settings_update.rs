@@ -257,12 +257,12 @@ mod tests {
             (
                 FakeApp::new(),
                 "lod",
-                "Unknown game kind: lod (accepted values: expansion, warlock)",
+                "Unknown game kind: lod (accepted values: expansion, rotw)",
             ),
             (
                 french,
                 "Warlock",
-                "Type de partie inconnu : Warlock (valeurs acceptées : expansion, warlock)",
+                "Type de partie inconnu : Warlock (valeurs acceptées : expansion, rotw)",
             ),
         ] {
             let app = Arc::new(app);
@@ -335,7 +335,7 @@ mod tests {
         assert_eq!(
             answer.body,
             concat!(
-                r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"fr","itemLanguage":"en","gameRunning":false,"characterCount":0,"archivedCount":0,"itemCount":0,"scannedAt":1767225600000,"revision":"0","gameMode":{"gameKind":"warlock","hardcore":false},"gameModes":[],"lastScanTrigger":"MANUAL","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":""#,
+                r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"fr","itemLanguage":"en","gameRunning":false,"characterCount":0,"archivedCount":0,"itemCount":0,"scannedAt":1767225600000,"revision":"0","gameMode":{"gameKind":"rotw","hardcore":false},"gameModes":[],"lastScanTrigger":"MANUAL","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":""#,
                 env!("CARGO_PKG_VERSION"),
                 r#"","settingsVersion":1}"#
             )
