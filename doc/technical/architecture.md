@@ -1037,7 +1037,7 @@ The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-
 
 | Module | What it does |
 |---|---|
-| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing; `log_level_update`: the same for a log level; `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings |
+| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing; `log_level_update`: the same for a log level (both go through the private `keyed_update`, which finds a typed value by its key and builds the refusal of an unknown one); `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
 | `settings_store` | the port `SettingsStore` |
 | `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
