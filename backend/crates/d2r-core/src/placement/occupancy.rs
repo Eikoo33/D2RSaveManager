@@ -10,7 +10,6 @@ use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
 
 use crate::codec_tables::CodecTables;
-use crate::game_mode::GameKind;
 use crate::placement::{Cell, Grid, Rect, Size};
 use crate::scan_labels::{Location, character_location};
 
@@ -49,7 +48,7 @@ pub fn character_occupancy(
 ) -> Result<Occupancy, GridError> {
     let grid = match location {
         Location::Inventory => Grid::INVENTORY,
-        Location::Stash => Grid::personal_stash(GameKind::of_game_version(character.game_version)),
+        Location::Stash => Grid::PERSONAL_STASH,
         Location::Cube => Grid::CUBE,
         _ => return Err(GridError::NotAGrid(location)),
     };
@@ -246,23 +245,6 @@ mod tests {
                 grid: Grid::CUBE,
                 occupied: vec![rect(0, 1, 1, 1)],
             })
-        );
-    }
-
-    #[test]
-    fn the_personal_stash_of_a_classic_character_is_the_classic_grid() {
-        let character = Character {
-            game_version: 1,
-            ..character()
-        };
-        assert_eq!(
-            character_occupancy(game(), &character, Location::Stash).map(|o| o.grid),
-            Ok(Grid::CLASSIC_PERSONAL_STASH)
-        );
-        // an item lying outside the classic grid is still where the file puts it
-        assert_eq!(
-            character_occupancy(game(), &character, Location::Stash).map(|o| o.occupied),
-            Ok(vec![rect(3, 4, 2, 2)])
         );
     }
 

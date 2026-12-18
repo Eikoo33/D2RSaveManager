@@ -169,13 +169,13 @@ mod tests {
             live_scan_seconds: 2,
             show_misc_items: true,
             log_level: "debug",
-            game_kind: GameKind::Classic,
+            game_kind: GameKind::Expansion,
             hardcore: true,
             game_mode_locked: true,
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug","gameKind":"classic","hardcore":true,"gameModeLocked":true}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true}"#
         );
     }
 

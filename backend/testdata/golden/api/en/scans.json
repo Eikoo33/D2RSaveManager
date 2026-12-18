@@ -25,12 +25,12 @@
           "errorCount": 0,
           "cachedFiles": 1,
           "changed": true,
-          "details": "REWRITTEN\t/Eikar\nREWRITTEN\t/Ilda\nREWRITTEN\t/Lydia\nREWRITTEN\t/ModernSharedStashHardCoreV2.d2i\nREWRITTEN\t/ModernSharedStashSoftCoreV2.d2i\nREWRITTEN\t/Mule-OneHand\nREWRITTEN\t/MuleItemIII\nREWRITTEN\t/MuleItemV\nREWRITTEN\t/MuleItemVI\nREWRITTEN\t/SharedStashHardCoreV2.d2i\nREWRITTEN\t/TestClassic\nREWRITTEN\t/TestClassicHC\nREWRITTEN\t/TestExpensionHC\nREWRITTEN\t/TestHardcore\nREWRITTEN\t/Testexpension\nREWRITTEN\t/TotoI\nREWRITTEN\t/Valhara\nREWRITTEN\tArchive/Lydia",
+          "details": "REWRITTEN\t/Eikar\nREWRITTEN\t/Ilda\nREWRITTEN\t/Lydia\nREWRITTEN\t/ModernSharedStashHardCoreV2.d2i\nREWRITTEN\t/ModernSharedStashSoftCoreV2.d2i\nREWRITTEN\t/Mule-OneHand\nREWRITTEN\t/MuleItemIII\nREWRITTEN\t/MuleItemV\nREWRITTEN\t/MuleItemVI\nREWRITTEN\t/SharedStashHardCoreV2.d2i\nREWRITTEN\t/TestExpensionHC\nREWRITTEN\t/TestHardcore\nREWRITTEN\t/Testexpension\nREWRITTEN\t/TotoI\nREWRITTEN\t/Valhara\nREWRITTEN\tArchive/Lydia",
           "fullRewrite": true,
           "id": 1,
           "removedFiles": 0,
           "reparsedFiles": 17,
-          "writtenFiles": 18
+          "writtenFiles": 16
         }
       ],
       "total": 1,

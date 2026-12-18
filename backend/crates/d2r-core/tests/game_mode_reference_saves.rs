@@ -1,10 +1,11 @@
 //! Modes of the reference saves (`backend/testdata/saves/`): a character by its game version
-//! and its hardcore flag, a shared stash by its file name (`d2r_core::game_mode`).
+//! and its hardcore flag, a shared stash by its file name (`d2r_core::game_mode`); a Classic
+//! character has no mode.
 
 use std::path::{Path, PathBuf};
 
-use d2r_core::game_mode::GameKind::{Classic, Expansion, Warlock};
-use d2r_core::game_mode::GameMode;
+use d2r_core::game_mode::GameKind::{Expansion, Warlock};
+use d2r_core::game_mode::{GameMode, is_classic};
 use d2r_save::character::read_d2s;
 use d2r_save::stash::read_d2i;
 
@@ -18,18 +19,27 @@ fn path(name: &str) -> PathBuf {
 #[test]
 fn the_mode_of_a_reference_character_is_its_game_version_and_its_hardcore_flag() {
     for (file, game_version, mode) in [
-        ("Eikar.d2s", 3, GameMode::new(Warlock, false)),
-        ("TestHardcore.d2s", 3, GameMode::new(Warlock, true)),
-        ("Testexpension.d2s", 2, GameMode::new(Expansion, false)),
-        ("TestExpensionHC.d2s", 2, GameMode::new(Expansion, true)),
-        ("TestClassic.d2s", 1, GameMode::new(Classic, false)),
-        ("TestClassicHC.d2s", 1, GameMode::new(Classic, true)),
+        ("Eikar.d2s", 3, Some(GameMode::new(Warlock, false))),
+        ("TestHardcore.d2s", 3, Some(GameMode::new(Warlock, true))),
+        (
+            "Testexpension.d2s",
+            2,
+            Some(GameMode::new(Expansion, false)),
+        ),
+        (
+            "TestExpensionHC.d2s",
+            2,
+            Some(GameMode::new(Expansion, true)),
+        ),
+        ("TestClassic.d2s", 1, None),
+        ("TestClassicHC.d2s", 1, None),
     ] {
         let character = read_d2s(&std::fs::read(path(file)).unwrap()).unwrap();
         assert_eq!(character.game_version, game_version, "{file}");
+        assert_eq!(is_classic(character.game_version), mode.is_none(), "{file}");
         assert_eq!(
             GameMode::of_character(character.game_version, character.hardcore),
-            Some(mode),
+            mode,
             "{file}"
         );
     }

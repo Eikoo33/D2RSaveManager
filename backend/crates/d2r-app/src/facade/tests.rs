@@ -1196,7 +1196,7 @@ fn the_buffer_of_the_mode_shown_is_used_and_those_of_the_other_modes_are_kept() 
     assert_eq!(fixture.buffer.references(), Some(vec![grip.clone()]));
 
     // a mode chosen without saves shows the mode of the saves, and its buffer
-    choose_mode(&facade, GameKind::Classic, false);
+    choose_mode(&facade, GameKind::Expansion, false);
 
     let listing = facade.list_buffer();
     assert_eq!(
@@ -1209,8 +1209,8 @@ fn the_buffer_of_the_mode_shown_is_used_and_those_of_the_other_modes_are_kept() 
     );
     facade.remove_from_buffer(&grip).unwrap();
     assert_eq!(fixture.buffer.references(), Some(vec![]));
-    let classic = GameMode::new(GameKind::Classic, false);
-    assert_eq!(fixture.buffer.references_of(classic), None);
+    let expansion = GameMode::new(GameKind::Expansion, false);
+    assert_eq!(fixture.buffer.references_of(expansion), None);
 }
 
 /// The names of the lists of `view`, in its order.
@@ -1415,12 +1415,12 @@ fn the_favourite_lists_are_those_of_the_mode_shown_the_others_untouched() {
     assert_eq!(fixture.favourites.lists_of(warlock), [runes]);
 
     // a mode without save shows the lists of the mode of the saves
-    choose(GameKind::Classic, false);
+    choose(GameKind::Expansion, false);
     assert_eq!(list_names(&facade.favourites().unwrap()), ["Runes"]);
     assert_eq!(
         fixture
             .favourites
-            .lists_of(GameMode::new(GameKind::Classic, false)),
+            .lists_of(GameMode::new(GameKind::Expansion, false)),
         []
     );
 }

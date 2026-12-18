@@ -851,7 +851,7 @@ mod tests {
     use std::panic::{self, AssertUnwindSafe};
     use std::path::PathBuf;
 
-    use d2r_core::game_mode::GameKind::{self, Classic, Expansion, Warlock};
+    use d2r_core::game_mode::GameKind::{self, Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::{self, En, Fr};
     use tracing::Level;
@@ -1499,20 +1499,23 @@ mod tests {
 
     #[test]
     fn an_unknown_game_kind_of_the_file_is_ignored_with_a_warning() {
-        let store = FakeSettingsStore::holding(StoredSettings {
-            game_kind: Some("lod".to_owned()),
-            hardcore: Some(true),
-            ..StoredSettings::default()
-        });
-        let (settings, logged) = captured(|| settings(&configured(""), &store));
-        assert_eq!(settings.game_mode, GameMode::new(Warlock, true));
-        assert_eq!(
-            logged,
-            [
-                (Level::WARN, "Unknown game kind ignored: lod".to_owned()),
-                (Level::INFO, "Saves folder: detected".to_owned())
-            ]
-        );
+        // Classic is no longer a kind of game: the application does not support it
+        for kind in ["lod", "classic"] {
+            let store = FakeSettingsStore::holding(StoredSettings {
+                game_kind: Some(kind.to_owned()),
+                hardcore: Some(true),
+                ..StoredSettings::default()
+            });
+            let (settings, logged) = captured(|| settings(&configured(""), &store));
+            assert_eq!(settings.game_mode, GameMode::new(Warlock, true));
+            assert_eq!(
+                logged,
+                [
+                    (Level::WARN, format!("Unknown game kind ignored: {kind}")),
+                    (Level::INFO, "Saves folder: detected".to_owned())
+                ]
+            );
+        }
     }
 
     #[test]
@@ -1522,7 +1525,7 @@ mod tests {
         }
         assert_eq!(game_kind_update(""), Ok(None));
         assert_eq!(game_kind_update(" \t"), Ok(None));
-        for value in ["Expansion", " warlock", "lod", "hardcore"] {
+        for value in ["Expansion", " warlock", "lod", "hardcore", "classic"] {
             assert_eq!(
                 game_kind_update(value),
                 Err(SettingsError::UnknownGameKind {
@@ -1605,7 +1608,7 @@ mod tests {
         );
         // locked and changed at once is refused
         assert_eq!(
-            settings.update(&change(Some(Classic), None, Some(true))),
+            settings.update(&change(Some(Warlock), None, Some(true))),
             Err(SettingsError::GameModeLocked)
         );
         assert!(!settings.current().game_mode_locked);

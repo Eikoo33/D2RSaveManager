@@ -9,7 +9,7 @@ use std::{iter, slice};
 
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameMode;
+use d2r_core::game_mode::{GameMode, is_classic};
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{
     AlreadyInBuffer, Candidate, ItemPlace, ItemReference, MoveBuffer, Resolution, SaveFile,
@@ -286,7 +286,7 @@ impl BufferService<'_> {
     /// the item of its number no longer has the game identifier the scan saw on it (checked
     /// first, as the other refusals would be about another item), if the move would not take
     /// it from where it lies, if it is compact, or if the settings hide it; a save of another
-    /// game mode holds no item for this buffer.
+    /// game mode holds no item for this buffer, and a Classic character is not found.
     fn reference(
         &self,
         scanned: &ScannedItem,
@@ -305,6 +305,12 @@ impl BufferService<'_> {
         };
         let bytes = self.saves.read(&path).map_err(BufferError::Store)?;
         let save = ReadSave::read(&file.name, &bytes).map_err(BufferError::Format)?;
+        // the application does not support Classic
+        if let ReadSave::Character(character) = &save
+            && is_classic(character.game_version)
+        {
+            return Err(BufferError::CharacterNotFound(item.owner.clone()));
+        }
         // the save of another mode is not among the saves shown
         if !save.is_of_mode(&file.name, self.mode) {
             return Err(BufferError::NoSuchItem);
@@ -534,12 +540,13 @@ impl ReadSave {
     }
 
     /// Whether this save, of the file `name`, is of the game mode `mode`, as the scan sees it:
-    /// a character of no known kind of game is of every mode.
+    /// a character of no known kind of game is of every mode, a Classic one of none.
     fn is_of_mode(&self, name: &str, mode: GameMode) -> bool {
         match self {
             ReadSave::Character(character) => {
-                GameMode::of_character(character.game_version, character.hardcore)
-                    .is_none_or(|own| own == mode)
+                !is_classic(character.game_version)
+                    && GameMode::of_character(character.game_version, character.hardcore)
+                        .is_none_or(|own| own == mode)
             }
             ReadSave::Stash(_) => GameMode::of_shared_stash(name) == mode,
         }
@@ -1120,43 +1127,53 @@ mod tests {
         assert_eq!(buffer.writes(), 0);
     }
 
-    /// Classic, hardcore: a short staff with a game identifier (6), after the belt and the
-    /// scrolls.
+    /// Classic, hardcore (not supported): a short staff with a game identifier (6), after the
+    /// belt and the scrolls.
     const CLASSIC_HC: &[u8] = include_bytes!("../../../../testdata/saves/TestClassicHC.d2s");
+    /// Offset of the game version in a save of version 104 or later.
+    const GAME_VERSION_OFFSET: usize = 248;
 
-    /// [`CLASSIC_HC`], dead: the flag 0x08 of the character flags (offset 20).
-    fn dead_classic_hc() -> Vec<u8> {
-        let mut dead = CLASSIC_HC.to_vec();
+    /// [`CLASSIC_HC`] made a character of Reign of the Warlock, hardcore (game version 3):
+    /// the short staff (6) and its game identifier included.
+    fn warlock_hc() -> Vec<u8> {
+        let mut warlock = CLASSIC_HC.to_vec();
+        warlock[GAME_VERSION_OFFSET] = 3;
+        warlock
+    }
+
+    /// [`warlock_hc`], dead: the flag 0x08 of the character flags (offset 20).
+    fn dead_warlock_hc() -> Vec<u8> {
+        let mut dead = warlock_hc();
         dead[20] |= 0x08;
         dead
     }
 
-    /// The buffer of Classic hardcore over `saves`.
-    fn classic_hardcore<'a>(
+    /// The buffer of Reign of the Warlock hardcore over `saves`.
+    fn warlock_hardcore<'a>(
         saves: &'a FakeStore,
         buffer: &'a FakeMoveBufferStore,
     ) -> BufferService<'a> {
         BufferService {
-            mode: GameMode::new(GameKind::Classic, true),
+            mode: GameMode::new(GameKind::Warlock, true),
             ..service(saves, buffer)
         }
     }
 
     #[test]
     fn an_item_of_a_dead_hardcore_character_is_refused_from_the_buffer_and_logged() {
-        let dead = dead_classic_hc();
-        let saves = store(&[], &[("TestClassicHC.d2s", &dead)]);
+        let dead = dead_warlock_hc();
+        let saves = store(&[], &[("Hardcore.d2s", &dead)]);
         let buffer = FakeMoveBufferStore::default();
         // checked before the item, which the save may not have
-        for id in ["/TestClassicHC#6", "/TestClassicHC#99"] {
+        for id in ["/Hardcore#6", "/Hardcore#99"] {
             let (added, logs) = captured(|| {
-                classic_hardcore(&saves, &buffer).add_item(&unchecked(id), Language::En)
+                warlock_hardcore(&saves, &buffer).add_item(&unchecked(id), Language::En)
             });
             assert_eq!(
                 added,
                 Err(BufferError::DeadHardcoreCharacter(OwnerId {
                     folder: String::new(),
-                    name: "TestClassicHC".to_owned(),
+                    name: "Hardcore".to_owned(),
                 })),
                 "{id}"
             );
@@ -1165,8 +1182,8 @@ mod tests {
                 [(
                     Level::INFO,
                     format!(
-                        "Buffer addition refused (DEAD_HARDCORE_CHARACTER): {}: /TestClassicHC \
-                         is a dead hardcore character",
+                        "Buffer addition refused (DEAD_HARDCORE_CHARACTER): {}: /Hardcore is a \
+                         dead hardcore character",
                         id.trim_start_matches('/')
                     )
                 )]
@@ -1174,17 +1191,69 @@ mod tests {
         }
         // the save of another mode than the buffer holds no item for it, dead or not
         assert_eq!(
-            service(&saves, &buffer).add_item(&unchecked("/TestClassicHC#6"), Language::En),
+            service(&saves, &buffer).add_item(&unchecked("/Hardcore#6"), Language::En),
             Err(BufferError::NoSuchItem)
         );
         assert_eq!(buffer.writes(), 0);
         // alive, the same item goes into the buffer of its mode
-        let alive = store(&[], &[("TestClassicHC.d2s", CLASSIC_HC)]);
+        let alive = warlock_hc();
+        let alive = store(&[], &[("Hardcore.d2s", &alive)]);
         assert!(
-            classic_hardcore(&alive, &buffer)
-                .add_item(&unchecked("/TestClassicHC#6"), Language::En)
+            warlock_hardcore(&alive, &buffer)
+                .add_item(&unchecked("/Hardcore#6"), Language::En)
                 .is_ok()
         );
+    }
+
+    #[test]
+    fn an_item_of_a_classic_character_is_not_found_whatever_the_mode_of_the_buffer() {
+        let saves = store(&[], &[("TestClassicHC.d2s", CLASSIC_HC)]);
+        let buffer = FakeMoveBufferStore::default();
+        for mode in GameMode::ALL {
+            let service = BufferService {
+                mode,
+                ..service(&saves, &buffer)
+            };
+            assert_eq!(
+                service.add_item(&unchecked("/TestClassicHC#6"), Language::En),
+                Err(BufferError::CharacterNotFound(OwnerId {
+                    folder: String::new(),
+                    name: "TestClassicHC".to_owned(),
+                })),
+                "{mode}"
+            );
+        }
+        assert_eq!(buffer.writes(), 0);
+    }
+
+    #[test]
+    fn a_classic_character_is_not_searched_for_the_item_of_a_reference() {
+        let saves = store(&[], &[("TestClassicHC.d2s", CLASSIC_HC)]);
+        let staff = reference(
+            file("", "TestClassicHC.d2s"),
+            CLASSIC_HC,
+            ItemList::Character,
+            6,
+            "Short Staff",
+        );
+        for mode in GameMode::ALL {
+            let buffer =
+                FakeMoveBufferStore::default().with_references_of(mode, vec![staff.clone()]);
+            let service = BufferService {
+                mode,
+                ..service(&saves, &buffer)
+            };
+            let listing = service.list(Language::En, &ItemKeys::default());
+            assert_eq!(listing.entries, [], "{mode}");
+            assert_eq!(
+                listing.removed,
+                [RemovedReference {
+                    name: "Short Staff".to_owned(),
+                    reason: RemovalReason::Missing,
+                }],
+                "{mode}"
+            );
+        }
     }
 
     #[test]
@@ -2161,8 +2230,8 @@ mod tests {
             buffer.references_of(hardcore),
             Some(vec![sacred_charge("")])
         );
-        let classic = GameMode::new(GameKind::Classic, false);
-        assert_eq!(buffer.references_of(classic), None);
+        let expansion = GameMode::new(GameKind::Expansion, false);
+        assert_eq!(buffer.references_of(expansion), None);
     }
 
     const EXPANSION_HARDCORE: &[u8] =

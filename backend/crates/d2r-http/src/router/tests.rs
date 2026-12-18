@@ -229,7 +229,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
     snapshot.game_mode = GameMode::new(GameKind::Expansion, false);
     snapshot.game_modes = vec![
         GameMode::new(GameKind::Expansion, false),
-        GameMode::new(GameKind::Classic, true),
+        GameMode::new(GameKind::Expansion, true),
     ];
     app.snapshot = Arc::new(snapshot);
     app.last_trigger = Some(ScanTrigger::Manual);
@@ -243,7 +243,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
     assert_eq!(
         answer.text(),
         concat!(
-            r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","gameMode":{"gameKind":"expansion","hardcore":false},"gameModes":[{"gameKind":"expansion","hardcore":false},{"gameKind":"classic","hardcore":true}],"lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true,"version":""#,
+            r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","gameMode":{"gameKind":"expansion","hardcore":false},"gameModes":[{"gameKind":"expansion","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true,"version":""#,
             env!("CARGO_PKG_VERSION"),
             r#""}"#
         )

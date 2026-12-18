@@ -114,7 +114,7 @@ mod tests {
 
     use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
     use d2r_app::models::saves::{
-        CharacterDetail, CharacterInfo, FolderInfo, GridSize, OccupiedCells, StashInfo,
+        CharacterDetail, CharacterInfo, FolderInfo, OccupiedCells, StashInfo,
     };
     use d2r_app::models::skills::SkillTrees;
     use d2r_app::models::statistics::CharacterStats;
@@ -261,10 +261,6 @@ mod tests {
             mercenary: None,
             quests: Vec::new(),
             skills: SkillTrees::default(),
-            personal_stash_size: GridSize {
-                width: 10,
-                height: 10,
-            },
         };
         let expected = text(&CharacterDetailView::of(&detail, Language::Fr));
         let body = CharacterDetailBody {

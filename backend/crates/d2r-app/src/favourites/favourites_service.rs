@@ -241,7 +241,7 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    use d2r_core::game_mode::GameKind::{Classic, Expansion, Warlock};
+    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
     use d2r_core::save_files::WindowsNameError;
     use tracing::Level;
@@ -785,14 +785,14 @@ mod tests {
     #[test]
     fn each_mode_reads_and_changes_its_own_lists_only() {
         let expansion = GameMode::new(Expansion, true);
-        let classic = GameMode::new(Classic, false);
+        let warlock_hc = GameMode::new(Warlock, true);
         let warlock = GameMode::new(Warlock, false);
         let store = FakeFavouritesStore::default()
             .with_lists_of(
                 warlock,
                 vec![list("Runes", vec![entry("0000000a", "Ber Rune")])],
             )
-            .with_lists_of(classic, vec![list("Gear", Vec::new())]);
+            .with_lists_of(warlock_hc, vec![list("Gear", Vec::new())]);
         let of = |mode| FavouritesService {
             store: &store,
             mode,
@@ -829,7 +829,7 @@ mod tests {
             store.lists_of(warlock),
             [list("Runes", vec![entry("0000000a", "Ber Rune")])]
         );
-        assert_eq!(store.lists_of(classic), [list("Gear", Vec::new())]);
-        assert_eq!(of(classic).lists(), Ok(vec![list("Gear", Vec::new())]));
+        assert_eq!(store.lists_of(warlock_hc), [list("Gear", Vec::new())]);
+        assert_eq!(of(warlock_hc).lists(), Ok(vec![list("Gear", Vec::new())]));
     }
 }

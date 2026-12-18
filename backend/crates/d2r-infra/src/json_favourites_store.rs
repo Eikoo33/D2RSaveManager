@@ -206,7 +206,7 @@ mod tests {
     use d2r_app::favourites::favourite_list::{FavouriteList, StoredFavourite};
     use d2r_app::favourites::favourites_store::{FavouritesStore, LoadedLists};
     use d2r_app::testing::log_capture::captured;
-    use d2r_core::game_mode::GameKind::{Classic, Expansion, Warlock};
+    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
     use tempfile::TempDir;
     use tracing::Level;
@@ -558,8 +558,6 @@ mod tests {
             files(&dir),
             [
                 "Reign of the Warlock, softcore.json",
-                "classic",
-                "classic-hardcore",
                 "expansion",
                 "expansion-hardcore",
                 "warlock-hardcore"
@@ -590,9 +588,9 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         let store = JsonFavouritesStore::new(dir.path());
         let expansion = GameMode::new(Expansion, true);
-        let classic = GameMode::new(Classic, false);
+        let warlock_hc = GameMode::new(Warlock, true);
         store.save(WARLOCK, &list("Tal Rasha")).expect("written");
-        store.save(classic, &list("Runes")).expect("written");
+        store.save(warlock_hc, &list("Runes")).expect("written");
         // the same name in another mode
         store.save(expansion, &list("Tal Rasha")).expect("written");
         store
@@ -606,7 +604,10 @@ mod tests {
             store.load(WARLOCK).expect("listed").lists,
             [list("Tal Rasha")]
         );
-        assert_eq!(store.load(classic).expect("listed").lists, [list("Runes")]);
+        assert_eq!(
+            store.load(warlock_hc).expect("listed").lists,
+            [list("Runes")]
+        );
         assert_eq!(
             fs::read_to_string(folder(&dir).join("Tal Rasha.json")).expect("kept"),
             WRITTEN

@@ -320,13 +320,13 @@ mod tests {
         );
         let shown = Settings {
             show_misc_items: true,
-            game_mode: GameMode::new(GameKind::Classic, true),
+            game_mode: GameMode::new(GameKind::Expansion, true),
             ..settings
         };
         assert_eq!(ScanSettings::of(&shown).misc_items, MiscItems::Listed);
         assert_eq!(
             ScanSettings::of(&shown).game_mode,
-            GameMode::new(GameKind::Classic, true)
+            GameMode::new(GameKind::Expansion, true)
         );
     }
 

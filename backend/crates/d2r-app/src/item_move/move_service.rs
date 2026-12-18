@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameMode;
+use d2r_core::game_mode::{GameMode, is_classic};
 use d2r_core::move_buffer::ItemList as BufferList;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{
@@ -303,7 +303,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         receiver: &Save,
     ) -> Result<(MovePreview, Save), ItemMoveError> {
         let source_file = self.save_file(saves_dir, &series_move.item.owner)?;
-        let (source_bytes, source) = self.read(&source_file)?;
+        let (source_bytes, source) = self.read(&source_file, &series_move.item.owner)?;
         check_modes((&source_file, &source), (destination_file, receiver))?;
         check_alive(&series_move.item.owner, &source)?;
         let Found {
@@ -344,13 +344,13 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             return Err(ItemMoveError::GameRunning);
         }
         let source_file = self.save_file(saves_dir, &item.owner)?;
-        let (source_bytes, source) = self.read(&source_file)?;
+        let (source_bytes, source) = self.read(&source_file, &item.owner)?;
         let destination_file = self.save_file(saves_dir, &destination.owner)?;
         let same_save = destination_file == source_file;
         let other_save = if same_save {
             None
         } else {
-            Some(self.read(&destination_file)?)
+            Some(self.read(&destination_file, &destination.owner)?)
         };
         let destination_save = other_save.as_ref().map_or(&source, |(_, save)| save);
         check_modes(
@@ -415,9 +415,10 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         })
     }
 
-    /// The content of `file` and the save in it, a shared stash for a `.d2i`, a character
-    /// otherwise; refused if it or its items cannot all be read.
-    fn read(&self, file: &Path) -> Result<(Vec<u8>, Save), ItemMoveError> {
+    /// The content of `file`, the save of `owner`, and the save in it, a shared stash for a
+    /// `.d2i`, a character otherwise; refused if it or its items cannot all be read, and a
+    /// Classic character, which the application does not support, is not found.
+    fn read(&self, file: &Path, owner: &OwnerId) -> Result<(Vec<u8>, Save), ItemMoveError> {
         let unreadable = |error| ItemMoveError::Unreadable {
             file: file.to_path_buf(),
             error,
@@ -429,6 +430,9 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
             (Save::Stash(tabs), error)
         } else {
             let character = read_d2s(&bytes).map_err(unreadable)?;
+            if is_classic(character.game_version) {
+                return Err(ItemMoveError::CharacterNotFound(owner.clone()));
+            }
             let error = character.item_error.clone();
             (Save::Character(Box::new(character)), error)
         };

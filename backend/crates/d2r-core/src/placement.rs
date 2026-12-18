@@ -11,8 +11,6 @@ pub mod packing;
 
 use std::num::NonZeroU32;
 
-use crate::game_mode::GameKind;
-
 /// A grid of cells.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Grid {
@@ -28,17 +26,10 @@ impl Grid {
         width: 10,
         height: 4,
     };
-    /// Personal stash of a character of the Expansion or of Reign of the Warlock
-    /// (`inventory.txt`, rows `Big Bank Page 1` / `Big Bank Page2`).
+    /// Personal stash of a character.
     pub const PERSONAL_STASH: Self = Self {
         width: 10,
         height: 10,
-    };
-    /// Personal stash of a Classic character (`inventory.txt`, rows `Bank Page 1` /
-    /// `Bank Page2`: `gridX` 6, `gridY` 4).
-    pub const CLASSIC_PERSONAL_STASH: Self = Self {
-        width: 6,
-        height: 4,
     };
     /// Horadric cube.
     pub const CUBE: Self = Self {
@@ -50,16 +41,6 @@ impl Grid {
         width: 10,
         height: 10,
     };
-
-    /// Personal stash of a character of the kind of game `game_kind`: smaller for a Classic
-    /// character; a character of unknown kind keeps the large one.
-    pub fn personal_stash(game_kind: Option<GameKind>) -> Self {
-        if game_kind == Some(GameKind::Classic) {
-            Self::CLASSIC_PERSONAL_STASH
-        } else {
-            Self::PERSONAL_STASH
-        }
-    }
 }
 
 /// A cell of a grid.
@@ -175,28 +156,6 @@ pub fn first_free_cell(grid: Grid, occupied: &[Rect], size: Size) -> Option<Cell
 #[cfg(test)]
 mod tests {
     use super::{Cell, Grid, Rect, Refusal, Size, check_cell, first_free_cell};
-    use crate::game_mode::GameKind;
-
-    #[test]
-    fn the_personal_stash_of_a_classic_character_is_six_by_four() {
-        assert_eq!(
-            Grid::personal_stash(Some(GameKind::Classic)),
-            Grid {
-                width: 6,
-                height: 4
-            }
-        );
-        for game_kind in [Some(GameKind::Expansion), Some(GameKind::Warlock), None] {
-            assert_eq!(
-                Grid::personal_stash(game_kind),
-                Grid {
-                    width: 10,
-                    height: 10
-                },
-                "{game_kind:?}"
-            );
-        }
-    }
 
     fn size(width: u32, height: u32) -> Size {
         Size::new(width, height).expect("a size without a zero side")

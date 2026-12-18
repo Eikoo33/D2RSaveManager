@@ -1,13 +1,14 @@
 //! Tests of the game modes in the item move: a move between two modes (kind of game, softcore
 //! or hardcore) is refused, in both directions, and so is a move from or to a dead hardcore
-//! character; the checks come as soon as both saves are read.
+//! character; the checks come as soon as both saves are read. A Classic character, which the
+//! application does not support, is not found.
 
 use std::path::Path;
 
-use d2r_core::game_mode::GameKind::{Classic, Expansion, Warlock};
+use d2r_core::game_mode::GameKind::{Expansion, Warlock};
 use d2r_core::game_mode::GameMode;
 use d2r_core::move_buffer::content_hash;
-use d2r_core::placement::{Cell, Refusal};
+use d2r_core::placement::Cell;
 use d2r_save::item_position::StoragePage;
 use d2r_save::stash::read_d2i;
 use tracing::Level;
@@ -32,9 +33,10 @@ const HARDCORE: &[u8] = include_bytes!("../../../../../../testdata/saves/TestHar
 const EXPANSION: &[u8] = include_bytes!("../../../../../../testdata/saves/Testexpension.d2s");
 /// Expansion, hardcore: the same items as [`HARDCORE`].
 const EXPANSION_HC: &[u8] = include_bytes!("../../../../../../testdata/saves/TestExpensionHC.d2s");
-/// Classic, softcore: the items of [`HARDCORE`], and a short staff (5) between the scrolls.
+/// Classic, softcore (not supported): the items of [`HARDCORE`], and a short staff (5) between
+/// the scrolls.
 const CLASSIC: &[u8] = include_bytes!("../../../../../../testdata/saves/TestClassic.d2s");
-/// Classic, hardcore: the items of [`HARDCORE`], then a short staff (6).
+/// Classic, hardcore (not supported): the items of [`HARDCORE`], then a short staff (6).
 const CLASSIC_HC: &[u8] = include_bytes!("../../../../../../testdata/saves/TestClassicHC.d2s");
 /// Shared stash of Reign of the Warlock, hardcore: a short staff (0) in its first tab.
 const WARLOCK_HC_STASH: &[u8] =
@@ -150,20 +152,9 @@ fn a_move_between_a_softcore_and_a_hardcore_character_is_refused_both_ways() {
 #[test]
 fn a_move_between_two_kinds_of_game_is_refused_both_ways() {
     let expansion = GameMode::new(Expansion, false);
-    let classic = GameMode::new(Classic, false);
     for (from, to, (origin, destination)) in [
         (item("Lydia", 0), "Testexpension", (WARLOCK_SC, expansion)),
         (item("Testexpension", 4), "Lydia", (expansion, WARLOCK_SC)),
-        (
-            item("TestClassic", 5),
-            "Testexpension",
-            (classic, expansion),
-        ),
-        (
-            item("Testexpension", 4),
-            "TestClassic",
-            (expansion, classic),
-        ),
     ] {
         assert_eq!(
             preview_modes(&[], &from, &grid(to, StoragePage::Inventory, None)),
@@ -174,14 +165,35 @@ fn a_move_between_two_kinds_of_game_is_refused_both_ways() {
 }
 
 #[test]
-fn a_move_between_a_classic_softcore_and_a_classic_hardcore_character_is_refused() {
+fn a_classic_character_is_neither_the_origin_nor_the_destination_of_a_move() {
+    let not_found = |name: &str| Err(ItemMoveError::CharacterNotFound(owner("", name)));
+    for (from, to, unknown) in [
+        (item("TestClassic", 5), "TestClassic", "TestClassic"),
+        (item("TestClassic", 5), "Testexpension", "TestClassic"),
+        (item("Testexpension", 4), "TestClassicHC", "TestClassicHC"),
+    ] {
+        assert_eq!(
+            preview_modes(&[], &from, &grid(to, StoragePage::Inventory, None)),
+            not_found(unknown),
+            "{from:?} -> {to}"
+        );
+    }
+    // in a series, the whole series to it, or each item of it
     assert_eq!(
-        preview_modes(
+        series(
             &[],
-            &item("TestClassic", 5),
-            &grid("TestClassicHC", StoragePage::Inventory, None)
+            &owner("", "TestClassic"),
+            &[to_stash(item("Testexpension", 4))]
         ),
-        different(GameMode::new(Classic, false), GameMode::new(Classic, true))
+        Err(ItemMoveError::CharacterNotFound(owner("", "TestClassic")))
+    );
+    assert_eq!(
+        series(
+            &[],
+            &owner("", "Testexpension"),
+            &[to_stash(item("TestClassic", 5))]
+        ),
+        Ok(vec![not_found("TestClassic")])
     );
 }
 
@@ -532,24 +544,4 @@ fn the_refusals_of_the_modes_have_an_english_text_for_the_logs() {
         archived.to_string(),
         "Archive/Azula is a dead hardcore character"
     );
-}
-
-#[test]
-fn the_personal_stash_of_a_classic_character_is_six_columns_by_four_rows() {
-    // the short staff of TestClassic, one column by three rows, into his own personal stash
-    let staff = item("TestClassic", 5);
-    let to_stash = |cell| grid("TestClassic", StoragePage::Stash, cell);
-    let staff_hash = hash(CLASSIC, 5);
-    assert_eq!(
-        preview_modes(&[], &staff, &to_stash(Some((5, 1)))),
-        Ok(stored(staff_hash, StoragePage::Stash, 5, 1))
-    );
-    // a cell that a stash of ten by ten would take
-    for cell in [(5, 2), (6, 0), (9, 9)] {
-        assert_eq!(
-            preview_modes(&[], &staff, &to_stash(Some(cell))),
-            Err(ItemMoveError::Cell(Refusal::OutsideGrid)),
-            "{cell:?}"
-        );
-    }
 }

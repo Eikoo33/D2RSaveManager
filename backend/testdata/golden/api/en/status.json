@@ -39,14 +39,6 @@
         {
           "gameKind": "expansion",
           "hardcore": true
-        },
-        {
-          "gameKind": "classic",
-          "hardcore": false
-        },
-        {
-          "gameKind": "classic",
-          "hardcore": true
         }
       ],
       "lastScanTrigger": "STARTUP",
