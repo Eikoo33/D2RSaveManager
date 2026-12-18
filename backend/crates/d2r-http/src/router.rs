@@ -16,9 +16,10 @@ use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, MethodRouter, on};
 use d2r_app::error_messages::ToErrorReport;
-use d2r_app::history::history_store::{PageSize, RunPage};
+use d2r_app::history::history_store::RunPage;
 use d2r_app::models::items::ItemPage;
 use d2r_app::models::sets_and_uniques::{SetInfo, UniqueInfo};
+use d2r_app::page_size::PageSize;
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::read_queries;
@@ -363,8 +364,8 @@ fn settings_view(settings: Settings) -> SettingsView {
     }
 }
 
-/// Parameters of the pages of a history: `?page=&size=`, page `0` of [`PageSize::DEFAULT`] by
-/// default; a page from 0 and a size from [`PageSize::MIN`] to [`PageSize::MAX`].
+/// Parameters of the pages of a history: `?page=&size=`, read by [`page_and_size`] with a size
+/// of [`HistoryPageSize`](d2r_app::history::history_store::HistoryPageSize).
 #[derive(Deserialize)]
 struct Paging {
     #[serde(default, deserialize_with = "number")]
@@ -373,37 +374,38 @@ struct Paging {
     size: Option<i32>,
 }
 
-impl Paging {
-    /// The page and its size, refused in the interface language if out of their range.
-    fn page_and_size(&self, state: &ApiState) -> Result<(u32, PageSize), Failure> {
-        self.read()
-            .map_err(|error| app_error(&error, &state.app.settings()))
-    }
-
-    /// The page and its size, the first one out of its range refused.
-    fn read(&self) -> Result<(u32, PageSize), InvalidParameter> {
-        let page = match self.page {
+/// The page `page` (0 if absent) and its size `size` ([`PageSize::DEFAULT`] if absent): the
+/// first one out of its range (a page from 0, a size from [`PageSize::MIN`] to
+/// [`PageSize::MAX`]) refused in the interface language.
+fn page_and_size<const LARGEST: u32, const USUAL: u32>(
+    state: &ApiState,
+    page: Option<i32>,
+    size: Option<i32>,
+) -> Result<(u32, PageSize<LARGEST, USUAL>), Failure> {
+    let read = || {
+        let page = match page {
             None => 0,
             Some(page) => in_range("page", page, IntegerRange { min: 0, max: None }, Some)?,
         };
-        let size = match self.size {
+        let size = match size {
             None => PageSize::DEFAULT,
             Some(size) => {
                 let range = IntegerRange {
-                    min: PageSize::MIN,
-                    max: Some(PageSize::MAX),
+                    min: PageSize::<LARGEST, USUAL>::MIN,
+                    max: Some(PageSize::<LARGEST, USUAL>::MAX),
                 };
                 in_range("size", size, range, PageSize::new)?
             }
         };
         Ok((page, size))
-    }
+    };
+    read().map_err(|error: InvalidParameter| app_error(&error, &state.app.settings()))
 }
 
 /// `GET /api/scans?page=&size=`: a page of the history of the scans, their read errors in the
 /// interface language.
 fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<RunPage<ScanRun>, Failure> {
-    let (page, size) = paging.page_and_size(state)?;
+    let (page, size) = page_and_size(state, paging.page, paging.size)?;
     let language = state.app.settings().language;
     let runs = state.app.scan_page(page, size);
     Ok(RunPage {
@@ -454,7 +456,7 @@ fn backup_runs(
     state: &ApiState,
     Query(paging): Query<Paging>,
 ) -> Result<RunPage<BackupRunRow>, Failure> {
-    let (page, size) = paging.page_and_size(state)?;
+    let (page, size) = page_and_size(state, paging.page, paging.size)?;
     let runs = state.app.backup_page(page, size);
     Ok(RunPage {
         items: runs.items.iter().map(BackupRunRow::of).collect(),
@@ -592,6 +594,7 @@ struct ItemParams {
 /// `GET /api/items?q=&category=&code=&quality=&scope=&owner=&ethereal=&buffered=&minSockets=&sort=&page=&size=`;
 /// `buffered=true` keeps only the items of the move buffer, as `GET /api/buffer` lists them.
 fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage, Failure> {
+    let (page, size) = page_and_size(state, params.page, params.size)?;
     let query = ItemQuery {
         q: params.q,
         category: params.category,
@@ -612,8 +615,8 @@ fn items(state: &ApiState, Query(params): Query<ItemParams>) -> Result<ItemPage,
             Some("level") => Sort::Level,
             _ => Sort::Name,
         },
-        page: params.page.unwrap_or(0),
-        size: params.size.unwrap_or(100),
+        page,
+        size,
     };
     Ok(search_items(&current_snapshot(state).items, &query))
 }

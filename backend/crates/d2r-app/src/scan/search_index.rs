@@ -6,6 +6,7 @@ use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::search::{matches, parse_query, words};
 
 use crate::models::items::ItemRecord;
+use crate::page_size::PageSize;
 
 /// A listed item and the text the search looks into.
 #[derive(Debug, PartialEq)]
@@ -77,11 +78,14 @@ pub struct ItemQuery {
     pub ids: Option<BTreeSet<String>>,
     /// Order of the results.
     pub sort: Sort,
-    /// Number of the page, from 0 (a negative one is the first).
-    pub page: i32,
-    /// Entries per page, from 1 to 1000 (0 or less: 100).
-    pub size: i32,
+    /// Number of the page, from 0.
+    pub page: u32,
+    /// Entries per page.
+    pub size: ItemPageSize,
 }
+
+/// Size of a page of the item search: from 1 to 1000 entries, 100 by default.
+pub type ItemPageSize = PageSize<1000, 100>;
 
 /// The items of `items` kept by the filters of `query`, in their order.
 pub fn matching<'a>(items: &'a [IndexedItem], query: &ItemQuery) -> Vec<&'a IndexedItem> {

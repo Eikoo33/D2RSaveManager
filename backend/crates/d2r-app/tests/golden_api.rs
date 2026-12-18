@@ -16,7 +16,7 @@ use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::{SaveLibrary, ScanSettings};
 use d2r_app::scan::read_queries::{character, characters, set_info, stash, unique_info};
-use d2r_app::scan::search_index::{ItemQuery, Scope, Sort};
+use d2r_app::scan::search_index::{ItemPageSize, ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::time::clock::Clock;
@@ -195,11 +195,7 @@ fn requests() -> Vec<Request> {
             items,
             &[("page", "1"), ("size", "10")],
         ),
-        get(
-            "items-page-negative-size5",
-            items,
-            &[("page", "-3"), ("size", "5")],
-        ),
+        get("items-page0-size5", items, &[("page", "0"), ("size", "5")]),
         get(
             "items-page-beyond",
             items,
@@ -307,7 +303,7 @@ impl Request {
                 Some(other) => panic!("sort {other} not in the golden files"),
             },
             page: number("page", 0),
-            size: number("size", 100),
+            size: ItemPageSize::new(number("size", 100)).expect("a size from 1 to 1000"),
         }
     }
 }

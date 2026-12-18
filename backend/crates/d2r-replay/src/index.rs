@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 175] = [
+pub const API_REQUESTS: [&str; 178] = [
     "status",
     "settings",
     "backup",
@@ -41,7 +41,7 @@ pub const API_REQUESTS: [&str; 175] = [
     "set-Immortal-King",
     "items",
     "items-page1-size10",
-    "items-page-negative-size5",
+    "items-page0-size5",
     "items-page-beyond",
     "items-q-shako",
     "items-q-fire-resist",
@@ -80,6 +80,9 @@ pub const API_REQUESTS: [&str; 175] = [
     "error-items-min-sockets-not-a-number",
     "error-items-ethereal-invalid",
     "error-items-page-not-a-number",
+    "error-items-page-negative",
+    "error-items-size-zero",
+    "error-items-size-over-maximum",
     "error-items-export-unknown-format",
     "error-items-export-missing-format",
     "error-scans-size-not-a-number",

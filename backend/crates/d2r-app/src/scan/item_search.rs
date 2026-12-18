@@ -10,10 +10,6 @@ use d2r_core::search::normalize;
 use crate::models::items::{Facet, ItemGroup, ItemPage, ItemRecord};
 use crate::scan::search_index::{IndexedItem, ItemQuery, Sort, matching};
 
-/// Entries per page when none is asked.
-const DEFAULT_PAGE_SIZE: u32 = 100;
-/// Most entries per page.
-const MAX_PAGE_SIZE: u32 = 1000;
 /// Qualities in the order of their facet and of the sort by quality.
 const QUALITY_ORDER: [&str; 10] = [
     "unique", "set", "runeword", "rare", "crafted", "magic", "tempered", "superior", "normal",
@@ -43,7 +39,7 @@ pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
     found.sort_by_cached_key(|record| sort_key(query.sort, record));
     let total = found.len();
     let groups = group(found);
-    let (page, size) = page_bounds(query);
+    let (page, size) = (query.page, query.size.get());
     let from = (page as usize)
         .saturating_mul(size as usize)
         .min(groups.len());
@@ -66,17 +62,6 @@ pub fn search_items(items: &[IndexedItem], query: &ItemQuery) -> ItemPage {
         owners,
         codes,
     }
-}
-
-/// Page and size asked by `query`: a negative page is the first, a size of 0 or less is the
-/// default one, and a size is at most [`MAX_PAGE_SIZE`].
-fn page_bounds(query: &ItemQuery) -> (u32, u32) {
-    let size = if query.size <= 0 {
-        DEFAULT_PAGE_SIZE
-    } else {
-        query.size.unsigned_abs().min(MAX_PAGE_SIZE)
-    };
-    (query.page.max(0).unsigned_abs(), size)
 }
 
 /// The copies of `sorted` grouped by [`group_key`], each group where its first copy is; in a
@@ -291,7 +276,7 @@ mod tests {
 
     use super::search_items;
     use crate::models::items::{ContentHash, Facet, ItemPage, ItemRecord, OwnerKind};
-    use crate::scan::search_index::{IndexedItem, ItemQuery, Sort};
+    use crate::scan::search_index::{IndexedItem, ItemPageSize, ItemQuery, Sort};
 
     /// The item number `n` of the active character Azula, named `name`, changed by `change`.
     fn item(n: usize, name: &str, change: impl FnOnce(&mut ItemRecord)) -> IndexedItem {
@@ -329,6 +314,11 @@ mod tests {
         item(n, name, |_| {})
     }
 
+    /// A page of `size` entries.
+    fn page_size(size: u32) -> ItemPageSize {
+        ItemPageSize::new(size).expect("a size from 1 to 1000")
+    }
+
     /// Identifiers of the items of each entry of `page`.
     fn entries(page: &ItemPage) -> Vec<Vec<&str>> {
         page.entries
@@ -352,12 +342,12 @@ mod tests {
                 &items,
                 &ItemQuery {
                     page,
-                    size,
+                    size: page_size(size),
                     ..ItemQuery::default()
                 },
             )
         };
-        let all = page(0, 0);
+        let all = search_items(&items, &ItemQuery::default());
         assert_eq!(
             (all.total, all.entry_total, all.page, all.size),
             (5, 5, 0, 100)
@@ -380,28 +370,26 @@ mod tests {
     }
 
     #[test]
-    fn the_page_and_its_size_are_bounded() {
+    fn a_page_holds_from_1_to_1000_entries_and_a_far_page_is_empty_without_overflow() {
         let items: Vec<IndexedItem> = (0..1002).map(|n| named(n, "Zod")).collect();
-        let bounds =
-            [(-3, -1), (0, 1), (0, 1000), (0, 1001), (i32::MAX, 1000)].map(|(page, size)| {
-                let found = search_items(
-                    &items,
-                    &ItemQuery {
-                        page,
-                        size,
-                        ..ItemQuery::default()
-                    },
-                );
-                (found.page, found.size, found.entries.len())
-            });
+        let bounds = [(0, 1), (0, 1000), (1, 1000), (u32::MAX, 1000)].map(|(page, size)| {
+            let found = search_items(
+                &items,
+                &ItemQuery {
+                    page,
+                    size: page_size(size),
+                    ..ItemQuery::default()
+                },
+            );
+            (found.page, found.size, found.entries.len())
+        });
         assert_eq!(
             bounds,
             [
-                (0, 100, 100),
                 (0, 1, 1),
                 (0, 1000, 1000),
-                (0, 1000, 1000),
-                (i32::MAX.unsigned_abs(), 1000, 0)
+                (1, 1000, 2),
+                (u32::MAX, 1000, 0)
             ]
         );
     }
@@ -675,7 +663,7 @@ mod tests {
             &items,
             &ItemQuery {
                 page: 1,
-                size: 3,
+                size: page_size(3),
                 ..ItemQuery::default()
             },
         );

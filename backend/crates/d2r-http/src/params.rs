@@ -743,6 +743,10 @@ mod tests {
                 "error-scans-size-over-maximum",
             ),
             (
+                invalid_parameter("size", "1001", between(1, 1000)),
+                "error-items-size-over-maximum",
+            ),
+            (
                 invalid_parameter("format", "pdf", ParameterType::ExportFormat),
                 "error-items-export-unknown-format",
             ),

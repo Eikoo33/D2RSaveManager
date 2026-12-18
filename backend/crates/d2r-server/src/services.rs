@@ -83,7 +83,7 @@ mod tests {
     use d2r_app::archive::{ArchiveError, CharacterRef};
     use d2r_app::backup::BackupTrigger;
     use d2r_app::backup::game_process::GameProbe;
-    use d2r_app::history::history_store::PageSize;
+    use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands,
         TrayFacade,
@@ -245,7 +245,7 @@ mod tests {
         assert_eq!(
             fixture
                 .services()
-                .scan_page(0, PageSize::new(10).expect("a page size"))
+                .scan_page(0, HistoryPageSize::new(10).expect("a page size"))
                 .total,
             1
         );
@@ -267,7 +267,7 @@ mod tests {
         assert_eq!(
             fixture
                 .services()
-                .backup_page(0, PageSize::new(10).expect("a page size"))
+                .backup_page(0, HistoryPageSize::new(10).expect("a page size"))
                 .total,
             1
         );

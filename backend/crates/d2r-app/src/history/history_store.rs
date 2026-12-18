@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use crate::history::backup_history::BackupHistoryData;
 use crate::history::scan_history::ScanHistoryData;
+use crate::page_size::PageSize;
 
 /// Access to the files of the histories. Each history is read and written whole; an absent
 /// file is an empty history.
@@ -39,34 +40,11 @@ pub struct RunPage<T> {
     pub size: u32,
 }
 
-/// Size of a page of a history: from 1 to [`PageSize::MAX`] records.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct PageSize(u32);
-
-impl PageSize {
-    /// The smallest size of a page.
-    pub const MIN: u32 = 1;
-    /// The largest size of a page.
-    pub const MAX: u32 = 100;
-    /// The size of a page when none is asked for.
-    pub const DEFAULT: PageSize = PageSize(20);
-
-    /// A page of `size` records, none if `size` is not from [`PageSize::MIN`] to
-    /// [`PageSize::MAX`].
-    pub fn new(size: u32) -> Option<PageSize> {
-        (Self::MIN..=Self::MAX)
-            .contains(&size)
-            .then_some(PageSize(size))
-    }
-
-    /// The number of records of a page.
-    pub fn get(self) -> u32 {
-        self.0
-    }
-}
+/// Size of a page of a history: from 1 to 100 records, 20 by default.
+pub type HistoryPageSize = PageSize<100, 20>;
 
 /// The page `page` of `size` records of `runs`, which go from the oldest to the most recent.
-pub fn page_of<T: Clone>(runs: &[T], page: u32, size: PageSize) -> RunPage<T> {
+pub fn page_of<T: Clone>(runs: &[T], page: u32, size: HistoryPageSize) -> RunPage<T> {
     let size = size.get();
     let skipped = page as usize * size as usize;
     RunPage {
@@ -85,11 +63,11 @@ pub fn page_of<T: Clone>(runs: &[T], page: u32, size: PageSize) -> RunPage<T> {
 
 #[cfg(test)]
 mod tests {
-    use super::{PageSize, RunPage, page_of};
+    use super::{HistoryPageSize, RunPage, page_of};
 
     /// A page of `size` records.
-    fn size(size: u32) -> PageSize {
-        PageSize::new(size).expect("a size from 1 to 100")
+    fn size(size: u32) -> HistoryPageSize {
+        HistoryPageSize::new(size).expect("a size from 1 to 100")
     }
 
     #[test]
@@ -113,10 +91,13 @@ mod tests {
 
     #[test]
     fn a_page_size_is_from_1_to_100() {
-        assert_eq!(PageSize::new(0), None);
-        assert_eq!(PageSize::new(1).map(PageSize::get), Some(1));
-        assert_eq!(PageSize::new(100).map(PageSize::get), Some(100));
-        assert_eq!(PageSize::new(101), None);
+        assert_eq!(HistoryPageSize::new(0), None);
+        assert_eq!(HistoryPageSize::new(1).map(HistoryPageSize::get), Some(1));
+        assert_eq!(
+            HistoryPageSize::new(100).map(HistoryPageSize::get),
+            Some(100)
+        );
+        assert_eq!(HistoryPageSize::new(101), None);
         let runs: Vec<u32> = (1..=150).collect();
         assert_eq!(page_of(&runs, 0, size(1)).items, [150]);
         assert_eq!(page_of(&runs, 1, size(1)).items, [149]);

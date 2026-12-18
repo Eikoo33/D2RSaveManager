@@ -15,7 +15,7 @@ use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportFile;
 use crate::export::table::ExportWriteError;
 use crate::history::backup_history::BackupRecord;
-use crate::history::history_store::{PageSize, RunPage};
+use crate::history::history_store::{HistoryPageSize, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::snapshot::Snapshot;
@@ -70,16 +70,16 @@ pub trait Application:
     /// Whether the continuous scan is active, the game running (`ScanScheduler`).
     fn is_live_scan(&self) -> bool;
 
-    /// The page `page` of `size` scans (bounded by the history), the most recent first
-    /// (`ScanHistory`).
-    fn scan_page(&self, page: u32, size: PageSize) -> RunPage<ScanRecord>;
+    /// The page `page` of `size` scans, the most recent first; a page beyond the last one is
+    /// empty (`ScanHistory`).
+    fn scan_page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord>;
 
     /// Whether a copy of the saves is running or being recorded (`RecordedBackups`).
     fn is_backup_running(&self) -> bool;
 
-    /// The page `page` of `size` copies (bounded by the history), the most recent first
-    /// (`BackupHistory`).
-    fn backup_page(&self, page: u32, size: PageSize) -> RunPage<BackupRecord>;
+    /// The page `page` of `size` copies, the most recent first; a page beyond the last one is
+    /// empty (`BackupHistory`).
+    fn backup_page(&self, page: u32, size: HistoryPageSize) -> RunPage<BackupRecord>;
 
     /// The last copy, none before the first one (`BackupHistory`).
     fn last_backup(&self) -> Option<BackupRecord>;

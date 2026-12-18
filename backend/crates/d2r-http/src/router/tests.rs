@@ -26,7 +26,7 @@ use d2r_app::models::saves::{CarryConflict, CharacterInfo, FolderInfo, StashInfo
 use d2r_app::save_store::SaveStoreError;
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
-use d2r_app::scan::search_index::{IndexedItem, ItemQuery, Scope, Sort};
+use d2r_app::scan::search_index::{IndexedItem, ItemPageSize, ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems, SaveError};
 use d2r_app::settings::TimeOfDay;
@@ -609,6 +609,11 @@ fn item_of(
     IndexedItem::new(record)
 }
 
+/// A page of `size` entries of the item search.
+fn item_page_size(size: u32) -> ItemPageSize {
+    ItemPageSize::new(size).expect("a size from 1 to 1000")
+}
+
 /// Items that each filter and each order of the search tells apart.
 fn searched_items() -> Vec<IndexedItem> {
     vec![
@@ -630,7 +635,7 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
     let items = searched_items();
     let default = ItemQuery {
         page: 0,
-        size: 100,
+        size: item_page_size(100),
         ..ItemQuery::default()
     };
     let text = |value: &str| Some(value.to_owned());
@@ -724,7 +729,7 @@ async fn the_item_search_reads_each_parameter_with_its_default() {
             "page=1&size=2",
             ItemQuery {
                 page: 1,
-                size: 2,
+                size: item_page_size(2),
                 ..default.clone()
             },
         ),
@@ -820,7 +825,7 @@ async fn buffered_keeps_the_items_of_the_buffer_the_other_filters_applying_to_th
                 .into(),
         ),
         page: 0,
-        size: 100,
+        size: item_page_size(100),
         ..ItemQuery::default()
     };
     let answer = get(&app, "/api/items?buffered=true").await;
@@ -845,7 +850,7 @@ async fn without_buffered_the_buffer_is_neither_read_nor_used() {
         &searched_items(),
         &ItemQuery {
             page: 0,
-            size: 100,
+            size: item_page_size(100),
             ..ItemQuery::default()
         },
     ))
@@ -1114,6 +1119,81 @@ async fn the_histories_serve_the_bounds_of_a_page_and_a_page_beyond_the_end_empt
                 "{uri}"
             );
         }
+    }
+}
+
+#[tokio::test]
+async fn the_item_search_refuses_a_page_or_a_size_out_of_range_naming_the_range() {
+    let refusals = [
+        // goldens `api/<language>/error-items-page-negative.json`, `error-items-size-zero.json`
+        // and `error-items-size-over-maximum.json`; the page is read first
+        (
+            "page=-1&size=0",
+            "page: '-1' (integer from 0 expected)",
+            "page : « -1 » (nombre entier à partir de 0 attendu)",
+        ),
+        (
+            "size=0",
+            "size: '0' (integer from 1 to 1000 expected)",
+            "size : « 0 » (nombre entier de 1 à 1000 attendu)",
+        ),
+        (
+            "size=-5",
+            "size: '-5' (integer from 1 to 1000 expected)",
+            "size : « -5 » (nombre entier de 1 à 1000 attendu)",
+        ),
+        (
+            "page=1&size=1001",
+            "size: '1001' (integer from 1 to 1000 expected)",
+            "size : « 1001 » (nombre entier de 1 à 1000 attendu)",
+        ),
+    ];
+    for (language, invalid) in [
+        (Language::En, "Invalid value of"),
+        (Language::Fr, "Valeur invalide pour"),
+    ] {
+        let mut snapshot = snapshot_in(language);
+        snapshot.items = searched_items();
+        let app = app_with(language, snapshot);
+        for (query, en, fr) in refusals {
+            let uri = format!("/api/items?{query}");
+            let refusal = if language == Language::En { en } else { fr };
+            let message = format!("{invalid} {refusal}");
+            let refused = get(&app, &uri).await;
+            assert_eq!(
+                (refused.status, refused.body),
+                (400, error_now("BAD_REQUEST", &message)),
+                "{uri}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn the_item_search_serves_the_bounds_of_a_page_and_a_page_beyond_the_end_empty() {
+    let mut snapshot = snapshot_in(Language::En);
+    snapshot.items = searched_items();
+    let app = app_with(Language::En, snapshot);
+    let pages = [
+        ("size=1", 1, 0, 1),
+        ("size=1000", 4, 0, 1000),
+        ("page=2147483647&size=1000", 0, 2_147_483_647_u32, 1000),
+    ];
+    for (query, entries, page, size) in pages {
+        let uri = format!("/api/items?{query}");
+        let answer = get(&app, &uri).await;
+        let body = answer.body;
+        assert_eq!(
+            (
+                answer.status,
+                body["entries"].as_array().map(Vec::len),
+                &body["entryTotal"],
+                &body["page"],
+                &body["size"]
+            ),
+            (200, Some(entries), &json!(4), &json!(page), &json!(size)),
+            "{uri}"
+        );
     }
 }
 

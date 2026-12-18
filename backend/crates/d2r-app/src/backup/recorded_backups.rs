@@ -7,7 +7,7 @@ use std::sync::{Mutex, PoisonError};
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
 use crate::history::backup_history::{BackupHistory, BackupRecord};
-use crate::history::history_store::{HistoryStore, PageSize, RunPage};
+use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 
 /// The copies of `backups`, each one recorded in the history kept through a [`HistoryStore`].
 pub struct RecordedBackups<B, H> {
@@ -33,7 +33,7 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
     }
 
     /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
-    pub fn page(&self, page: u32, size: PageSize) -> RunPage<BackupRecord> {
+    pub fn page(&self, page: u32, size: HistoryPageSize) -> RunPage<BackupRecord> {
         self.history.page(page, size)
     }
 
@@ -79,7 +79,7 @@ mod tests {
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
     use crate::history::backup_history::{BackupHistoryData, BackupRecord};
-    use crate::history::history_store::PageSize;
+    use crate::history::history_store::HistoryPageSize;
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
     use crate::time::timestamp::Timestamp;
@@ -174,7 +174,7 @@ mod tests {
         };
         assert_eq!(
             recorded
-                .page(0, PageSize::new(20).expect("a page size"))
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
                 .items,
             std::slice::from_ref(&expected)
         );
@@ -200,7 +200,7 @@ mod tests {
         assert_eq!(written(&store), [(7, 70), (8, 1)]);
         assert_eq!(
             recorded
-                .page(0, PageSize::new(20).expect("a page size"))
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
                 .total,
             2
         );
@@ -223,7 +223,7 @@ mod tests {
         );
         assert_eq!(
             recorded
-                .page(0, PageSize::new(20).expect("a page size"))
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
                 .total,
             1
         );
@@ -239,7 +239,7 @@ mod tests {
         );
         assert_eq!(
             recorded
-                .page(0, PageSize::new(20).expect("a page size"))
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
                 .total,
             0
         );

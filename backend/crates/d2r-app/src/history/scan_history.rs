@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::history::guarded::Guarded;
 use crate::history::history_store::HistoryStore;
-use crate::history::history_store::{PageSize, RunPage, page_of};
+use crate::history::history_store::{HistoryPageSize, RunPage, page_of};
 use crate::save_store::SaveStoreError;
 use crate::scan::SaveError;
 use crate::scan::library::{ScanRun, ScanTrigger};
@@ -227,7 +227,7 @@ impl<H: HistoryStore> ScanHistory<H> {
     }
 
     /// The page `page` of `size` scans, the most recent first (`GET /api/scans`).
-    pub fn page(&self, page: u32, size: PageSize) -> RunPage<ScanRecord> {
+    pub fn page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord> {
         page_of(&self.data.lock().runs, page, size)
     }
 }
@@ -255,7 +255,7 @@ mod tests {
     use super::{
         BUILD, FileChange, ScanBase, ScanDetail, ScanHistory, ScanHistoryData, ScanRecord,
     };
-    use crate::history::history_store::PageSize;
+    use crate::history::history_store::HistoryPageSize;
     use crate::save_store::SaveStoreError;
     use crate::scan::library::{ScanRun, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
@@ -322,7 +322,7 @@ mod tests {
     fn record(history: &ScanHistory<FakeHistoryStore>, snapshot: &Arc<Snapshot>) -> ScanRecord {
         history.record(&run_of(ScanTrigger::Scheduled, snapshot));
         history
-            .page(0, PageSize::new(1).expect("a page size"))
+            .page(0, HistoryPageSize::new(1).expect("a page size"))
             .items
             .remove(0)
     }
@@ -570,7 +570,7 @@ mod tests {
         assert_eq!(record(&history, &snapshot).id, 2001);
         assert_eq!(
             history
-                .page(0, PageSize::new(1).expect("a page size"))
+                .page(0, HistoryPageSize::new(1).expect("a page size"))
                 .total,
             2000
         );
@@ -578,14 +578,14 @@ mod tests {
         record(&history, &snapshot);
         assert_eq!(
             history
-                .page(0, PageSize::new(1).expect("a page size"))
+                .page(0, HistoryPageSize::new(1).expect("a page size"))
                 .total,
             2001
         );
         record(&history, &snapshot);
         assert_eq!(
             history
-                .page(0, PageSize::new(1).expect("a page size"))
+                .page(0, HistoryPageSize::new(1).expect("a page size"))
                 .total,
             2001
         );
@@ -645,7 +645,7 @@ mod tests {
         );
         assert_eq!(
             history
-                .page(0, PageSize::new(20).expect("a page size"))
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
                 .total,
             0
         );
@@ -663,7 +663,7 @@ mod tests {
             (
                 logs,
                 history
-                    .page(0, PageSize::new(20).expect("a page size"))
+                    .page(0, HistoryPageSize::new(20).expect("a page size"))
                     .total
             ),
             (Vec::new(), 0)
@@ -692,7 +692,7 @@ mod tests {
         (0..3).for_each(|_| {
             record(&history, &snapshot);
         });
-        let page = history.page(0, PageSize::new(2).expect("a page size"));
+        let page = history.page(0, HistoryPageSize::new(2).expect("a page size"));
         assert_eq!(
             (
                 page.items.iter().map(|r| r.id).collect::<Vec<_>>(),
@@ -725,7 +725,7 @@ mod tests {
         );
         assert_eq!(
             history
-                .page(0, PageSize::new(1).expect("a page size"))
+                .page(0, HistoryPageSize::new(1).expect("a page size"))
                 .items[0]
                 .trigger,
             ScanTrigger::Manual
