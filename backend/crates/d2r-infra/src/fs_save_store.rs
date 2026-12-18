@@ -1,10 +1,12 @@
 //! The save files on the file system (`SaveStore`, `SaveWriter` and `SaveRewriter` ports).
 
-use std::fs::{self, File};
+use std::fs::{self, DirEntry, File, FileType};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use d2r_app::save_store::{FileMetadata, SaveRewriter, SaveStore, SaveStoreError, SaveWriter};
+use d2r_app::save_store::{
+    EntryKind, FileMetadata, ListedEntry, SaveRewriter, SaveStore, SaveStoreError, SaveWriter,
+};
 
 use crate::system_clock::timestamp_of;
 
@@ -16,10 +18,21 @@ impl SaveStore for FsSaveStore {
     fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
         fs::read_dir(folder)
             .and_then(|entries| entries.map(|entry| entry.map(|e| e.path())).collect())
-            .map_err(|error| SaveStoreError::Unlistable {
-                folder: folder.to_path_buf(),
-                reason: error.to_string(),
+            .map_err(|error| unlistable(folder, &error))
+    }
+
+    /// The kind of an entry comes with the listing (`DirEntry::file_type`, no query of its own
+    /// on Windows); only a link, or an entry whose kind is unknown, is asked by `fs::metadata`,
+    /// which follows the links like [`is_regular_file`](SaveStore::is_regular_file) and
+    /// [`is_directory`](SaveStore::is_directory).
+    fn list_with_kinds(&self, folder: &Path) -> Result<Vec<ListedEntry>, SaveStoreError> {
+        fs::read_dir(folder)
+            .and_then(|entries| {
+                entries
+                    .map(|entry| entry.map(|e| listed_entry(&e)))
+                    .collect()
             })
+            .map_err(|error| unlistable(folder, &error))
     }
 
     fn is_regular_file(&self, path: &Path) -> bool {
@@ -121,6 +134,38 @@ impl SaveRewriter for FsSaveStore {
     }
 }
 
+/// `entry` of a listing and its kind, following the links.
+fn listed_entry(entry: &DirEntry) -> ListedEntry {
+    let path = entry.path();
+    let kind = entry_kind(entry.file_type().ok(), || {
+        fs::metadata(&path)
+            .ok()
+            .map(|metadata| metadata.file_type())
+    });
+    ListedEntry { path, kind }
+}
+
+/// Kind of an entry from its kind `listed` with the listing, which does not follow the links:
+/// for a link, or an unknown kind, the kind `followed` once the links are followed.
+fn entry_kind(listed: Option<FileType>, followed: impl FnOnce() -> Option<FileType>) -> EntryKind {
+    let kind = listed.filter(|kind| !kind.is_symlink()).or_else(followed);
+    if kind.is_some_and(|kind| kind.is_file()) {
+        EntryKind::File
+    } else if kind.is_some_and(|kind| kind.is_dir()) {
+        EntryKind::Folder
+    } else {
+        EntryKind::Other
+    }
+}
+
+/// `folder` could not be listed, for `error`.
+fn unlistable(folder: &Path, error: &io::Error) -> SaveStoreError {
+    SaveStoreError::Unlistable {
+        folder: folder.to_path_buf(),
+        reason: error.to_string(),
+    }
+}
+
 /// `path` could not be moved, created or deleted, for `error`.
 fn unwritable(path: &Path, error: &io::Error) -> SaveStoreError {
     SaveStoreError::Unwritable {
@@ -144,10 +189,14 @@ mod tests {
     use std::path::Path;
     use std::time::{Duration, UNIX_EPOCH};
 
-    use d2r_app::save_store::{FileMetadata, SaveRewriter, SaveStore, SaveStoreError, SaveWriter};
+    use std::process::Command;
+
+    use d2r_app::save_store::{
+        EntryKind, FileMetadata, ListedEntry, SaveRewriter, SaveStore, SaveStoreError, SaveWriter,
+    };
     use d2r_app::time::timestamp::Timestamp;
 
-    use super::FsSaveStore;
+    use super::{FsSaveStore, entry_kind};
     use tempfile::TempDir;
 
     /// Writes `content` to `file`, dated `modified` milliseconds after 1970 (before if
@@ -200,6 +249,112 @@ mod tests {
                 })
             );
         }
+    }
+
+    /// Entries of `folder` listed with their kind, sorted by path.
+    fn listed_with_kinds(folder: &Path) -> Vec<ListedEntry> {
+        let mut listed = FsSaveStore.list_with_kinds(folder).expect("listed");
+        listed.sort_by(|a, b| a.path.cmp(&b.path));
+        listed
+    }
+
+    #[test]
+    fn a_folder_lists_its_files_and_folders_with_their_kind() {
+        let dir = TempDir::new().expect("temporary folder");
+        write(&dir.path().join("Azula.d2s"), b"", 0);
+        fs::create_dir(dir.path().join("Mules")).expect("folder");
+        assert_eq!(
+            listed_with_kinds(dir.path()),
+            [
+                ListedEntry {
+                    path: dir.path().join("Azula.d2s"),
+                    kind: EntryKind::File
+                },
+                ListedEntry {
+                    path: dir.path().join("Mules"),
+                    kind: EntryKind::Folder
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn a_link_is_listed_with_the_kind_of_its_target_and_a_dangling_one_as_other() {
+        let dir = TempDir::new().expect("temporary folder");
+        let target = dir.path().join("Target");
+        fs::create_dir(&target).expect("folder");
+        let link = dir.path().join("Link");
+        // a junction, which Windows creates without privilege, is a link for `std::fs`
+        let created = Command::new("cmd")
+            .arg("/C")
+            .arg("mklink")
+            .arg("/J")
+            .arg(&link)
+            .arg(&target)
+            .output()
+            .expect("cmd launched");
+        assert!(created.status.success(), "{created:?}");
+        assert!(fs::symlink_metadata(&link).expect("link").is_symlink());
+        let followed = ListedEntry {
+            path: link.clone(),
+            kind: EntryKind::Folder,
+        };
+        let target_entry = ListedEntry {
+            path: target.clone(),
+            kind: EntryKind::Folder,
+        };
+        assert_eq!(listed_with_kinds(dir.path()), [followed, target_entry]);
+        fs::remove_dir(&target).expect("target removed");
+        assert_eq!(
+            listed_with_kinds(dir.path()),
+            [ListedEntry {
+                path: link,
+                kind: EntryKind::Other
+            }]
+        );
+    }
+
+    #[test]
+    fn an_absent_folder_or_a_file_is_unlistable_with_its_kinds_too() {
+        let dir = TempDir::new().expect("temporary folder");
+        let file = dir.path().join("Azula.d2s");
+        write(&file, b"", 0);
+        let absent = dir.path().join("Absent");
+        for folder in [absent, file] {
+            assert_eq!(
+                FsSaveStore.list_with_kinds(&folder),
+                Err(SaveStoreError::Unlistable {
+                    reason: reason(fs::read_dir(&folder)),
+                    folder,
+                })
+            );
+        }
+    }
+
+    #[test]
+    fn the_listed_kind_is_kept_unless_it_is_unknown_and_then_the_followed_one_is_taken() {
+        let dir = TempDir::new().expect("temporary folder");
+        let file = dir.path().join("Azula.d2s");
+        write(&file, b"", 0);
+        let file = fs::metadata(&file).expect("file").file_type();
+        let folder = fs::metadata(dir.path()).expect("folder").file_type();
+        let kinds = [
+            entry_kind(Some(file), || Some(folder)),
+            entry_kind(Some(folder), || Some(file)),
+            entry_kind(None, || Some(file)),
+            entry_kind(None, || Some(folder)),
+            entry_kind(None, || None),
+        ];
+        assert_eq!(
+            kinds,
+            [
+                EntryKind::File,
+                EntryKind::Folder,
+                EntryKind::File,
+                EntryKind::Folder,
+                EntryKind::Other
+            ]
+        );
     }
 
     #[test]

@@ -5,13 +5,13 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::save_files::extension;
+use d2r_core::save_files::{extension, may_be_archive_folder};
 
 use crate::backup::restore_error::RestoreError;
 use crate::models::restore::BackupCopy;
-use crate::save_store::SaveStore;
+use crate::save_store::{EntryKind, ListedEntry, SaveStore};
 use crate::scan::parse_cache::SaveCache;
-use crate::scan::save_files::{file_name, is_archive_folder};
+use crate::scan::save_files::file_name;
 use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
 use crate::scan::{Languages, MiscItems};
 use crate::time::clock::Clock;
@@ -91,13 +91,13 @@ pub fn list_copies(
         return Ok(Vec::new());
     }
     let mut copies = Vec::new();
-    for dir in store.list(copies_dir)? {
-        let day = file_name(&dir);
-        if let Some(date) = backup_date(&day)
-            && store.is_directory(&dir)
+    for entry in store.list_with_kinds(copies_dir)? {
+        let day = file_name(&entry.path);
+        if entry.kind == EntryKind::Folder
+            && let Some(date) = backup_date(&day)
         {
             copies.push(BackupCopy {
-                character_count: character_count(store, &dir),
+                character_count: character_count(store, &entry.path),
                 day,
                 date,
             });
@@ -107,32 +107,37 @@ pub fn list_copies(
     Ok(copies)
 }
 
-/// Number of `.d2s` regular files in `dir` and in its archive folders; a folder that cannot
-/// be listed counts none.
+/// Number of `.d2s` regular files in `dir` and in its archive folders, with one listing per
+/// folder and no query per entry; a folder that cannot be listed counts none.
 fn character_count(store: &dyn SaveStore, dir: &Path) -> usize {
     entries(store, dir)
         .iter()
         .map(|entry| {
-            if is_archive_folder(store, entry) {
-                entries(store, entry)
+            if is_archive_folder(entry) {
+                entries(store, &entry.path)
                     .iter()
-                    .filter(|file| is_character_save(store, file))
+                    .filter(|file| is_character_save(file))
                     .count()
             } else {
-                usize::from(is_character_save(store, entry))
+                usize::from(is_character_save(entry))
             }
         })
         .sum()
 }
 
-/// Entries of `dir`, none if it cannot be listed.
-fn entries(store: &dyn SaveStore, dir: &Path) -> Vec<PathBuf> {
-    store.list(dir).unwrap_or_default()
+/// Entries of `dir` with their kind, none if it cannot be listed.
+fn entries(store: &dyn SaveStore, dir: &Path) -> Vec<ListedEntry> {
+    store.list_with_kinds(dir).unwrap_or_default()
+}
+
+/// Whether `entry` is a folder whose name may be an archive folder's.
+fn is_archive_folder(entry: &ListedEntry) -> bool {
+    entry.kind == EntryKind::Folder && may_be_archive_folder(&file_name(&entry.path))
 }
 
 /// Whether `entry` is a `.d2s` regular file.
-fn is_character_save(store: &dyn SaveStore, entry: &Path) -> bool {
-    extension(&file_name(entry)).eq_ignore_ascii_case("d2s") && store.is_regular_file(entry)
+fn is_character_save(entry: &ListedEntry) -> bool {
+    entry.kind == EntryKind::File && extension(&file_name(&entry.path)).eq_ignore_ascii_case("d2s")
 }
 
 /// The dated folder `day` of `copies_dir`. Refused (`BackupNotFound`) unless `day` is a date
@@ -416,6 +421,38 @@ mod tests {
                 copy("20261215", "2026-12-15", 3),
                 copy("20251231", "2025-12-31", 1),
             ])
+        );
+    }
+
+    #[test]
+    fn the_copies_are_counted_with_one_listing_per_folder_and_no_query_per_entry() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_folder("copies/20261215")
+            .with_file("copies/20261215/Lydia.d2s", "")
+            .with_file("copies/20261215/Lydia.key", "")
+            .with_folder("copies/20261215/Mules")
+            .with_file("copies/20261215/Mules/Toto.d2s", "")
+            .with_folder("copies/20261216")
+            .with_file("copies/20261216/Eikar.d2s", "")
+            .with_folder("copies/notes");
+        assert_eq!(
+            list_copies(&disk, "copies".as_ref()),
+            Ok(vec![
+                copy("20261216", "2026-12-16", 1),
+                copy("20261215", "2026-12-15", 2),
+            ])
+        );
+        let listing = |folder: &str| ("list_with_kinds", PathBuf::from(folder));
+        assert_eq!(
+            disk.calls(),
+            [
+                ("is_directory", PathBuf::from("copies")),
+                listing("copies"),
+                listing("copies/20261215"),
+                listing("copies/20261215/Mules"),
+                listing("copies/20261216"),
+            ]
         );
     }
 

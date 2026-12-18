@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::save_store::{FileMetadata, SaveRewriter, SaveStore, SaveStoreError, SaveWriter};
+use crate::save_store::{
+    EntryKind, FileMetadata, ListedEntry, SaveRewriter, SaveStore, SaveStoreError, SaveWriter,
+};
 use crate::scan::save_files::eq_ignore_case;
 use crate::time::timestamp::Timestamp;
 
@@ -18,11 +20,14 @@ type WriteHook = Box<dyn FnOnce() + Send>;
 /// What runs at each copy or write of a file of the rewriter.
 type RewriteHook = Arc<dyn Fn() + Send + Sync>;
 
+/// The queries of the disk (method of the port, path), in order.
+type Calls = Vec<(&'static str, PathBuf)>;
+
 /// Disk whose entries change with the writes. Folders may be unlistable, entries refuse to
 /// be written or deleted (some only once copied), the moves and the copies to a new file may
 /// all fail after a number of them, a copy may come out different from its original, and the first write (move or
-/// copy to a new file) may run a hook (one that blocks, for instance). Its clones share its
-/// entries.
+/// copy to a new file) may run a hook (one that blocks, for instance). It records its
+/// queries (listings, kinds, metadata). Its clones share its entries and its queries.
 #[derive(Clone, Default)]
 pub struct FakeDisk {
     entries: Arc<Mutex<Entries>>,
@@ -36,6 +41,7 @@ pub struct FakeDisk {
     held: Arc<Mutex<Vec<PathBuf>>>,
     before_first_write: Arc<Mutex<Option<WriteHook>>>,
     on_rewrite: Option<RewriteHook>,
+    calls: Arc<Mutex<Calls>>,
 }
 
 impl FakeDisk {
@@ -129,8 +135,45 @@ impl FakeDisk {
         String::from_utf8(self.read(Path::new(file)).expect("file")).expect("text")
     }
 
+    /// The queries of the port received so far (method, path), in order.
+    pub fn calls(&self) -> Calls {
+        self.calls.lock().expect("calls").clone()
+    }
+
+    /// Records the query `method` of `path`.
+    fn record(&self, method: &'static str, path: &Path) {
+        self.calls
+            .lock()
+            .expect("calls")
+            .push((method, path.to_path_buf()));
+    }
+
     fn entries(&self) -> MutexGuard<'_, Entries> {
         self.entries.lock().expect("entries")
+    }
+
+    /// Entries directly in `folder`, with their kind; refused for an unlistable folder or
+    /// one that is absent or a file.
+    fn listed(&self, folder: &Path) -> Result<Vec<ListedEntry>, SaveStoreError> {
+        let entries = self.entries();
+        if entries.get(folder) != Some(&None) || self.unlistable.iter().any(|u| u == folder) {
+            return Err(SaveStoreError::Unlistable {
+                folder: folder.to_path_buf(),
+                reason: "unlistable".to_owned(),
+            });
+        }
+        Ok(entries
+            .iter()
+            .filter(|(path, _)| path.parent() == Some(folder))
+            .map(|(path, content)| ListedEntry {
+                path: path.clone(),
+                kind: if content.is_some() {
+                    EntryKind::File
+                } else {
+                    EntryKind::Folder
+                },
+            })
+            .collect())
     }
 
     /// Runs the hook of the rewrites, if any.
@@ -158,30 +201,29 @@ impl FakeDisk {
 
 impl SaveStore for FakeDisk {
     fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
-        let entries = self.entries();
-        if entries.get(folder) != Some(&None) || self.unlistable.iter().any(|u| u == folder) {
-            return Err(SaveStoreError::Unlistable {
-                folder: folder.to_path_buf(),
-                reason: "unlistable".to_owned(),
-            });
-        }
-        Ok(entries
-            .keys()
-            .filter(|path| path.parent() == Some(folder))
-            .cloned()
-            .collect())
+        self.record("list", folder);
+        Ok(self.listed(folder)?.into_iter().map(|e| e.path).collect())
+    }
+
+    /// The kinds come with the listing, in a single query.
+    fn list_with_kinds(&self, folder: &Path) -> Result<Vec<ListedEntry>, SaveStoreError> {
+        self.record("list_with_kinds", folder);
+        self.listed(folder)
     }
 
     fn is_regular_file(&self, path: &Path) -> bool {
+        self.record("is_regular_file", path);
         matches!(self.entries().get(path), Some(Some(_)))
     }
 
     fn is_directory(&self, path: &Path) -> bool {
+        self.record("is_directory", path);
         self.entries().get(path) == Some(&None)
     }
 
     /// Date 0, and the size of the content (0 for a folder).
     fn metadata(&self, path: &Path) -> Result<FileMetadata, SaveStoreError> {
+        self.record("metadata", path);
         let size = self.entries()[path].as_ref().map_or(0, Vec::len);
         Ok(FileMetadata {
             modified: Timestamp::from_millis(0),
