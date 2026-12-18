@@ -5,7 +5,7 @@ import { toastError } from '../store'
 import { t } from '../i18n'
 
 // Onglet Journal des réglages : dernières lignes du journal, la plus récente en haut comme les historiques,
-// filtrées par niveau minimal et par catégorie.
+// filtrées par niveau minimal (le niveau choisi et les plus graves) et par catégorie.
 const level = ref<LogLevel>('debug')
 const category = ref('')
 const view = ref<LogView | null>(null)
@@ -52,7 +52,7 @@ watch([level, category], load)
       <label>
         <span>{{ t('log.minLevel') }}</span>
         <select v-model="level">
-          <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ t(`log.level.${l}`) }}</option>
+          <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ t(`log.minLevel.${l}`) }}</option>
         </select>
       </label>
       <label>
@@ -65,6 +65,7 @@ watch([level, category], load)
       <button type="button" @click="load">{{ t('log.refresh') }}</button>
       <button type="button" @click="openFolder">{{ t('log.openFolder') }}</button>
     </div>
+    <p class="hierarchy faint">{{ t('log.hierarchy') }}</p>
     <p v-if="error" class="error-text">{{ error }}</p>
     <p v-else-if="!view" class="empty faint">{{ t('loading') }}</p>
     <p v-else-if="!view.entries.length" class="empty faint">{{ t('log.empty') }}</p>
@@ -134,6 +135,7 @@ watch([level, category], load)
 .filters label > span {
   color: var(--muted);
 }
+.hierarchy,
 .empty {
   margin: 0;
 }

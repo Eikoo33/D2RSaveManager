@@ -76,15 +76,19 @@ describe('journal', () => {
     expect(w.find('tbody tr.details').exists()).toBe(false)
   })
 
-  it('filtre par niveau minimal et par catégorie, proposées par le backend', async () => {
+  it('filtre par niveau minimal, nommé comme tel, et par catégorie, proposées par le backend', async () => {
     const w = await open()
     const [level, category] = selects(w)
     expect(level.findAll('option').map((o) => [o.attributes('value'), o.text()])).toEqual([
-      ['error', 'Error'],
-      ['warn', 'Warning'],
-      ['info', 'Information'],
-      ['debug', 'Debug'],
+      ['error', 'Error only'],
+      ['warn', 'Warning and more serious'],
+      ['info', 'Information and more serious'],
+      ['debug', 'Debug and more serious'],
     ])
+    expect(w.get('p.hierarchy').classes()).toContain('faint')
+    expect(w.get('p.hierarchy').text()).toBe(
+      'Levels, from the most to the least serious: Error > Warning > Information > Debug.',
+    )
     expect(category.findAll('option').map((o) => [o.attributes('value'), o.text()])).toEqual([
       ['', 'All categories'],
       ['git', 'git'],
@@ -166,6 +170,15 @@ describe('journal', () => {
       'Ouvrir le dossier des journaux',
     ])
     expect(w.findAll('label > span').map((s) => s.text())).toEqual(['Niveau minimal', 'Catégorie'])
+    expect(selects(w)[0].findAll('option').map((o) => o.text())).toEqual([
+      'Erreur seulement',
+      'Avertissement et plus graves',
+      'Information et plus graves',
+      'Débogage et plus graves',
+    ])
+    expect(w.get('p.hierarchy').text()).toBe(
+      'Niveaux, du plus grave au moins grave : Erreur > Avertissement > Information > Débogage.',
+    )
     expect(selects(w)[1].findAll('option')[0].text()).toBe('Toutes les catégories')
     expect(w.get('tbody tr.entry button').text()).toBe('Détails (2)')
   })
