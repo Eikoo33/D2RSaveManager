@@ -170,7 +170,7 @@ Read from the code (2026-12-17).
   - The front end offers every language of `LANGUAGES` in **both** lists of the settings: `SettingsDialog.vue` loops over `LANGUAGES` for each.
   - Offering a language for one list only means splitting this list (a new field of `LanguageDef`, for example `interface: boolean`). That is a front-end change of its own.
 - *Decision* **Golden files of the new language** (`api/<code>/`, `describe/<code>/`, `describe/stats/<code>.json`).
-  - About 185 API files and 410 KB of stats per language.
+  - About 186 API files and 410 KB of stats per language.
   - Recommended, because they are the only check of every text of the language.
   - They need the user's approval like any new test data.
 - *Decision* **Installer wizard**: whether the setup itself is also offered in that language (an Inno Setup `.isl` file and the `CustomMessages` of the language), or only the combo boxes get the new entry.
@@ -350,7 +350,7 @@ Then:
 
 1. **Create the folders.**
    - `backend/testdata/golden/describe/de/`, empty.
-   - `backend/testdata/golden/api/de/`, holding one file for each of the 185 names of `API_REQUESTS` (`d2r-replay`), with only its `request` (copy the `request` part of the `en/` file). The update mode writes the `response` (see `backend/testdata/golden/README.md`).
+   - `backend/testdata/golden/api/de/`, holding one file for each of the 186 names of `API_REQUESTS` (`d2r-replay`), with only its `request` (copy the `request` part of the `en/` file). The update mode writes the `response` (see `backend/testdata/golden/README.md`).
 2. **Regenerate**: [Golden files](game-data-update.md#golden-files).
 3. **Review.**
    - `git diff --stat backend/testdata/golden` must show **only new files** under `de/` (and `describe/stats/de.json`).
