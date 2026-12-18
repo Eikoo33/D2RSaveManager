@@ -77,7 +77,7 @@ Mules only. In the **Overview** tab, above the grids.
 
 ### Body of the character sheet
 
-A two-column grid that takes the remaining height, never less than its content (`flex: 1 0 auto`). The **tabs** are on the left. The item list of the Items tab keeps its minimum height (`--list-min-height`, 200 px). Below that, the whole sheet scrolls.
+A two-column grid that takes the remaining height, never less than its content (`flex: 1 0 auto`). The **tabs** are on the left. The item list of the Items tab keeps its minimum height (`--list-min-height`, 300 px). Below that, the whole sheet scrolls.
 
 **Columns** *(mercenary information)*:
 

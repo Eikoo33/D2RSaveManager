@@ -57,7 +57,7 @@
   --panel-frame: 26px;
   /* hauteur minimale de la liste des objets d'une fiche (personnage, coffre partagé) : dans une fenêtre trop basse,
      la liste garde cette hauteur et la fiche entière défile (.detail.scroll) pour l'atteindre */
-  --list-min-height: 200px;
+  --list-min-height: 300px;
   /* largeur maximale des pages centrées (celle des onglets Sauvegardes et Analyses, reprise par Transfert › Favoris) */
   --page-width: 1180px;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
