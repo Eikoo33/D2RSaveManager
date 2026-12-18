@@ -440,7 +440,7 @@ async function move() {
             <option v-for="c in mules" :key="c.id" :value="c.id">{{ ownerLabel(c) }}</option>
           </optgroup>
           <optgroup v-if="stashes.length" :label="t('itemMove.stashes')">
-            <option v-for="s in stashes" :key="s.id" :value="s.id">{{ ownerLabel(s) }}</option>
+            <option v-for="s in stashes" :key="s.id" :value="s.id">{{ s.name }}</option>
           </optgroup>
         </select>
         <select v-model="place" class="place" :disabled="owner === ''">

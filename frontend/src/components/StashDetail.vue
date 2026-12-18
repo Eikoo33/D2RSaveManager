@@ -25,7 +25,6 @@ import ItemFavourites from './ItemFavourites.vue'
 import { followFavourites } from '../favourites'
 import DuplicateMark from './DuplicateMark.vue'
 import FavouriteMark from './FavouriteMark.vue'
-import FolderBadge from './FolderBadge.vue'
 
 const props = defineProps<{
   stash: StashInfo
@@ -281,7 +280,6 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
         <h2>{{ stash.name }}</h2>
         <div class="sub muted">{{ t('stash.summary', { tabs: stash.tabCount, items: stash.itemCount }) }}</div>
         <div class="badges">
-          <FolderBadge v-if="stash.archived">{{ t('detail.archived', { folder: stash.folder }) }}</FolderBadge>
           <span class="badge">{{ stash.file }}</span>
           <span class="badge">{{ t('stash.gold', { gold: formatNumber(stash.gold) }) }}</span>
         </div>

@@ -21,8 +21,6 @@ import StashDetail from './StashDetail.vue'
 const STASH: StashInfo = {
   id: '/SharedStashSoftCoreV2.d2i',
   name: 'Softcore',
-  folder: '',
-  archived: false,
   file: 'SharedStashSoftCoreV2.d2i',
   gameKind: 'expansion',
   hardcore: false,
@@ -175,10 +173,9 @@ describe('fiche du coffre partagé', () => {
       expect(w.find('.partial').exists()).toBe(false)
     })
 
-    it("signale un coffre archivé et une lecture partielle", async () => {
-      const w = await sheet({ ...MODERN, archived: true, folder: 'old', error: 'fin de fichier' })
-      expect(badges(w)[0]).toBe('Archived: old')
-      expect(w.get('header .badges').getComponent(FolderBadge).text()).toBe('Archived: old')
+    it('signale une lecture partielle', async () => {
+      const w = await sheet({ ...MODERN, error: 'fin de fichier' })
+      expect(w.findComponent(FolderBadge).exists()).toBe(false)
       expect(w.get('p.partial.error-text').text()).toBe('⚠ Partial read: fin de fichier')
     })
 

@@ -56,7 +56,7 @@ const RING = rec(2, 'Ring', 'stash', 4, 4)
 const CHARACTERS = [
   { id: '/Azula', name: 'Azula', folder: '', archived: false, expansion: true, hasMercenary: false, hasCube: false },
 ] as CharacterInfo[]
-const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', folder: '', archived: false, normalTabs: 2 }] as StashInfo[]
+const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', normalTabs: 2 }] as StashInfo[]
 
 /** aperçu accepté, sans avertissement */
 const preview = (over: Partial<MovePreview> = {}): MovePreview => ({

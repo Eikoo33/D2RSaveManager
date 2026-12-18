@@ -32,8 +32,9 @@ followBuffer()
 
 /** nom du propriétaire, comme dans les listes de propriétaires ; son id tant qu'il n'est pas lu */
 function entryOwner(entry: BufferedItem) {
-  const o = [...props.characters, ...props.stashes].find((o) => o.id === entry.ownerId)
-  return o ? ownerLabel(o) : entry.ownerId
+  const c = props.characters.find((c) => c.id === entry.ownerId)
+  if (c) return ownerLabel(c)
+  return props.stashes.find((s) => s.id === entry.ownerId)?.name ?? entry.ownerId
 }
 
 async function remove(reference: BufferReference, name: string) {
