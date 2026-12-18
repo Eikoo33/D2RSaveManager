@@ -39,6 +39,35 @@ export interface Settings {
   liveScanSeconds: number
   /** objets divers (potions, tomes, parchemins, clés, munitions, oreilles, objets de quête) listés, cherchés et comptés */
   showMiscItems: boolean
+  /** niveau des journaux : ce niveau et les plus graves sont écrits ; modifiable sans redémarrage */
+  logLevel: LogLevel
+}
+
+/** niveaux des journaux, du plus grave au plus détaillé */
+export const LOG_LEVELS = ['error', 'warn', 'info', 'debug'] as const
+export type LogLevel = (typeof LOG_LEVELS)[number]
+
+/** un événement du journal ; `time` est l'heure locale déjà formatée (2026-12-18 13:20:56.508) */
+export interface LogEntry {
+  time: string
+  level: 'ERROR' | 'WARN' | 'INFO' | 'DEBUG'
+  /** catégorie courte : scan, backup, git, move, http, server… */
+  category: string
+  message: string
+  /** lignes de suite de l'événement (sortie d'une commande git…), souvent vide */
+  details: string[]
+}
+
+/** dernières lignes du journal, de la plus ancienne à la plus récente, et catégories existantes */
+export interface LogView {
+  entries: LogEntry[]
+  categories: string[]
+}
+
+/** filtres du journal : niveau minimal et catégorie, chacun facultatif */
+export interface LogFilter {
+  level?: LogLevel
+  category?: string
 }
 
 /** instant écrit en texte par le backend : RFC 3339 UTC à trois décimales (2026-01-01T10:15:30.120Z) */
@@ -1025,6 +1054,8 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
     if (isApiErrorBody(data)) throw new ApiError(res.status, data.code, data.message)
     throw new ApiError(res.status, 'ERROR', t('httpError', { status: res.status }))
   }
+  // 204 : réponse sans contenu
+  if (res.status === 204) return undefined as T
   return (await res.json()) as T
 }
 
@@ -1103,6 +1134,17 @@ export const api = {
     request<BufferView>('POST', '/api/buffer/remove', { reference }),
   /** vide le tampon ; les objets restent dans leurs sauvegardes */
   clearBuffer: () => request<BufferView>('DELETE', '/api/buffer'),
+
+  /** dernières lignes du journal, filtrées par niveau minimal et par catégorie quand ils sont donnés */
+  logs: (filter: LogFilter = {}) => {
+    const qs = Object.entries(filter)
+      .filter(([, v]) => v)
+      .map(([k, v]) => `${k}=${enc(v)}`)
+      .join('&')
+    return request<LogView>('GET', qs ? `/api/logs?${qs}` : '/api/logs')
+  },
+  /** ouvre le dossier des journaux dans l'Explorateur (204) */
+  openLogFolder: () => request<void>('POST', '/api/logs/open-folder'),
 
   /** listes de favoris, chaque objet recherché dans le dernier scan */
   favourites: () => request<FavouritesView>('GET', '/api/favourites'),

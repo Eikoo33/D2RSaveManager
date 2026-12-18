@@ -13,6 +13,7 @@ const SETTINGS: Settings = {
   muleRegex: '^Mule',
   liveScanSeconds: 0,
   showMiscItems: false,
+  logLevel: 'warn',
 }
 
 /** dialogue ouvert, réglages lus */
@@ -48,7 +49,7 @@ describe('réglages', () => {
         ['fr', 'Français'],
         ['xx', 'Xxlingua'],
       ]
-      expect(options).toEqual([attendu, attendu])
+      expect(options.slice(0, 2)).toEqual([attendu, attendu])
     } finally {
       delete langues.xx
     }
@@ -63,6 +64,7 @@ describe('réglages', () => {
       'Item language',
       'Mule pattern',
       'Show miscellaneous items in the item lists',
+      'Log level',
     ])
     expect(w.findAll('code').map((c) => c.text())).toEqual([
       'C:\\Users\\<you>\\Saved Games\\Diablo II Resurrected',
@@ -91,10 +93,34 @@ describe('réglages', () => {
     )
   })
 
+  it('propose les quatre niveaux des journaux, du plus grave au plus détaillé', async () => {
+    const w = await open()
+    const options = w.findAll('select')[2].findAll('option').map((o) => [o.attributes('value'), o.text()])
+    expect(options).toEqual([
+      ['error', 'Error'],
+      ['warn', 'Warning'],
+      ['info', 'Information'],
+      ['debug', 'Debug'],
+    ])
+    expect(w.text()).toContain('Events at this level and more serious ones are written; applied without a restart.')
+  })
+
+  it('nomme les niveaux en français', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await open()
+    expect(w.text()).toContain('Niveau des journaux')
+    expect(w.findAll('select')[2].findAll('option').map((o) => o.text())).toEqual([
+      'Erreur',
+      'Avertissement',
+      'Information',
+      'Débogage',
+    ])
+  })
+
   it('remplit le formulaire avec les réglages du backend', async () => {
     const w = await open()
     expect(value(w, 'input[type="text"]')).toBe(SETTINGS.savesDir)
-    expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en'])
+    expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en', 'warn'])
     expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Mule')
     expect(w.find('.error-text').exists()).toBe(false)
   })
@@ -108,7 +134,7 @@ describe('réglages', () => {
   it("part de la langue courante et du motif par défaut tant que les réglages n'ont pas été lus", () => {
     vi.spyOn(api, 'settings').mockReturnValue(new Promise(() => {}))
     const w = mount(SettingsDialog)
-    expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['en', 'fr'])
+    expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['en', 'fr', 'info'])
     expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^(Mule|Toto)')
     expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(false)
   })
@@ -144,9 +170,10 @@ describe('réglages', () => {
     const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
     const w = await open()
     await w.get('input[type="text"]').setValue('F:\\Saves')
-    const [language, itemLanguage] = w.findAll('select')
+    const [language, itemLanguage, logLevel] = w.findAll('select')
     await language.setValue('en')
     await itemLanguage.setValue('fr')
+    await logLevel.setValue('debug')
     await w.get('input[placeholder="^(Mule|Toto)"]').setValue('  ^Toto  ')
     await w.get('input[type="checkbox"]').setValue(true)
     await w.get('form').trigger('submit')
@@ -158,6 +185,7 @@ describe('réglages', () => {
       itemLanguage: 'fr',
       muleRegex: '^Toto',
       showMiscItems: true,
+      logLevel: 'debug',
     })
     expect(api.status).toHaveBeenCalled()
     // le message suit la langue que le backend vient de confirmer
@@ -188,5 +216,47 @@ describe('réglages', () => {
     await w.get('.backdrop').trigger('mousedown')
     expect(w.emitted('close')).toHaveLength(3)
     expect(save).not.toHaveBeenCalled()
+  })
+})
+
+describe('onglets', () => {
+  const tabs = (w: Awaited<ReturnType<typeof open>>) => w.findAll('[role="tab"]')
+
+  it('ouvre la fenêtre sur Paramètres, qui porte le formulaire et ses boutons', async () => {
+    const w = await open()
+    expect(w.find('[role="tablist"]').exists()).toBe(true)
+    expect(tabs(w).map((b) => [b.text(), b.attributes('aria-selected')])).toEqual([
+      ['Settings', 'true'],
+      ['Log', 'false'],
+    ])
+    expect(w.get('[role="tabpanel"]').find('form').exists()).toBe(true)
+    expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Cancel', 'Save'])
+  })
+
+  it('les nomme en français', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await open()
+    expect(tabs(w).map((b) => b.text())).toEqual(['Paramètres', 'Journal'])
+  })
+
+  it("passe au Journal sans le formulaire, avec un seul bouton Fermer, puis revient à la saisie en cours", async () => {
+    const logs = vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
+    const w = await open()
+    expect(logs).not.toHaveBeenCalled()
+    expect(w.get('.dialog').classes()).not.toContain('wide')
+    await w.get('input[type="text"]').setValue('F:\\Saves')
+    await tabs(w)[1].trigger('click')
+    await flushPromises()
+    // l'onglet Journal lit le journal à son ouverture, dans une fenêtre plus large
+    expect(w.get('[role="tabpanel"]').findComponent({ name: 'LogPanel' }).exists()).toBe(true)
+    expect(logs).toHaveBeenCalledOnce()
+    expect(w.get('.dialog').classes()).toContain('wide')
+    expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'true'])
+    expect(w.find('form').exists()).toBe(false)
+    expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Close'])
+    await w.get('.actions button').trigger('click')
+    expect(w.emitted('close')).toHaveLength(1)
+    await tabs(w)[0].trigger('click')
+    expect(value(w, 'input[type="text"]')).toBe('F:\\Saves')
   })
 })
