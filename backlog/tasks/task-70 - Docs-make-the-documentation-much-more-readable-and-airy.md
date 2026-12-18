@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-18T08:04:55Z'
+updated_date: '2026-12-18T08:09:44Z'
 labels:
   - docs
 milestone: m-9
@@ -81,4 +81,9 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 | 2026-12-18 | The increment labels of the development (S6, T1, Q5, 9ak, F5, M19…) are removed; the feature name and the Backlog task id stay | user |
 | 2026-12-18 | Every passage at the wrong level moves to the document of its level and leaves a link: API codes, DTO fields and setting keys out of the functional and business documents, section 8 API mapping, game formulas repeated in data-model.md, visual choices in frontend.md | user |
 | 2026-12-18 | The whole history is removed: the documentation describes the current state; the requirements marked Removed or Withdrawn keep their line so that their identifier is not reused | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The dated backup folder is written YYYYMMDD everywhere (AAAAMMJJ removed) | user |
+| 2026-12-18 | The design reasons kept in ui-design.md (a former trial reworded as the reason of the current choice: larger cells of 64 px would be too big, the chevron and the bin drawn in SVG) stay | user |
 <!-- SECTION:NOTES:END -->
