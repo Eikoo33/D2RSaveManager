@@ -24,6 +24,7 @@ How the application is built.
 - [Data model](doc/technical/data-model.md): JSON DTOs (`DescribedItem`, `ItemRecord`, `CharacterDetail`, `ItemPage`…), values of `location`, meaning of `x`/`y`, equipment slots.
 - [REST API](doc/technical/api.md): `/api/*` routes (including saves backup `/api/backup`), parameters, error formats, search syntax.
 - [OpenAPI contract](doc/technical/openapi.yaml): OpenAPI 3.1 contract of the API (routes, parameters, DTO schemas, error codes), checked against the API golden files; copied into `backend/testdata/openapi.yaml`, identical.
+- [Implementation of the business rules](doc/technical/rules-implementation.md): where each business rule is realised (crates, functions, types, fields and codes of the API, decisions and their date), under the titles of the business rules; being filled (Backlog task TASK-70).
 - [Front end](doc/technical/frontend.md): Vue views and components, character sheet (layout, free space of mules), navigation, i18n.
 - [Interface design](doc/technical/ui-design.md): visual and interaction design of the web interface: palette and meaning of each colour, typography, outlines and marks of the items, buttons, badges, screen layout, images, dialogs and messages, interaction patterns, accessibility.
 - [Storage](doc/technical/storage.md): no database; data folder, history files `history/scans.json` and `history/backups.json`, logs, what is not stored.

@@ -14,6 +14,7 @@ Being filled (Backlog task TASK-70): only the sections below are separated so fa
 
 ## Miscellaneous items
 User decisions, 2026-12-14.
+Feature "hidden consumables". Requirement: `RG-OBJ-01`.
 
 - **Which items**: `d2r-core` `codec_tables` `ItemBase.misc_item`, from `MISC_ITEM_TYPES` and `REAL_QUEST_ITEMS`.
 - **Setting**: `showMiscItems`. Off: `d2r-app` `scan::MiscItems::Hidden`; on: `MiscItems::Listed`.
@@ -69,6 +70,8 @@ Messages in the interface language. Warnings never refuse a move in the API. Det
 The codes from `SOURCE_NOT_ALLOWED` to `SAVE_UNREADABLE` are all 409.
 
 ### Horadric Cube
+User request, 2026-12-12. Requirement: `RG-DEP-01`. The cube is the base `box`.
+
 | Refusal | Code |
 | --- | --- |
 | to another character or to a shared stash | `CUBE_LEAVES_CHARACTER` |
@@ -76,6 +79,8 @@ The codes from `SOURCE_NOT_ALLOWED` to `SAVE_UNREADABLE` are all 409.
 | to the equipment or the mercenary, which already refuse it | `EQUIP_REFUSED` |
 
 ### One unique per `carry1` group per inventory
+User request and decisions, 2026-12-12; the report of an inventory that already holds several uniques: user decision, 2026-12-12. Requirement: `RG-DEP-02`.
+
 - **Refusal**: `UNIQUE_CHARM_ALREADY_IN_INVENTORY`.
 - **Report of an inventory that holds several uniques of one group**: `GET /api/character` gives `inventoryCarryConflicts`, one entry per group held more than once, with the `ItemRecord.id` of its items in their order in the save, empty when there is none (`d2r-core` `placement::limited_charms::inventory_conflicts`).
 

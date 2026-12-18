@@ -37,23 +37,7 @@ The other items of type `ques` are not miscellaneous items: cube, keys of Pandem
 
 A magic quiver keeps the base code `aqv` / `cqv`.
 
-### While the setting that shows them is off
-
-The scan hides them: they are out of the item lists, of the search, of the counts and of the export.
-
-Their cells in the grids still count as occupied, so that the free-space calculation stays correct (`RG-MULE-01`).
-
-The layouts still draw some of them:
-
-| Hidden items | Drawn in the layouts |
-| --- | --- |
-| of the grids and of the equipment of a character | yes |
-| of the normal tabs of a shared stash | yes |
-| of the belt, of the cursor, stored elsewhere, of a corpse, of the materials tab | no |
-
-### With the setting on
-
-Nothing is hidden. A change of the setting scans again.
+What the application does with them: `RG-OBJ-01` of the [functional specification](functional-specification.md#45-item-description).
 
 ## Inventory export
 
@@ -232,38 +216,6 @@ A choice of the application, not a rule of the game.
 - result: the search keeps a placement only if it fits strictly more of these items (ties: the first free cells); it is checked again by the sequential rules (cube, `carry1`…) in the order received.
 
 **Known limit.** A `carry1` charm left out by the search can let a later charm of its group be accepted, on the first free cell, valid only in the order received (very unlikely).
-
-### Horadric Cube
-
-(`RG-DEP-01`)
-
-The Horadric Cube (`box`) stays with its character.
-
-| Move of the cube | Result |
-| --- | --- |
-| between the inventory and the personal stash of its character, or within one of them | allowed: it moves only there |
-| to another character, archived or not, or to a shared stash | refused |
-| into the cube | refused |
-| to the equipment or the mercenary | refused: the cube is not worn |
-| into the move buffer | allowed: the cube may still be put there, and a move out of the buffer is checked as any move |
-
-These refusals come before the checks of the version and of the place, in every path of the move (preview, execution, preview of a series, hence drag and drop and "Move to…").
-
-### One unique per `carry1` group per inventory
-
-(`RG-DEP-02`)
-
-The inventory of a character holds at most one unique per non-empty `carry1` group of the game's `uniqueitems.txt` (groups listed in [Game rules about items](#game-rules-about-items-from-the-game-data)).
-
-- **Refusal**: a move of a limited unique to an inventory that already holds one of its group is refused, the message naming the charm already held, before the cells.
-- **Inside the same inventory**: allowed (the item leaves its own place first).
-- **Not limited**: the personal stash, the cube and the shared stashes.
-- **In a series**: a charm placed in the inventory by an earlier item counts, and one moved out of it by an earlier item no longer does.
-
-An inventory that already holds several uniques of one group (a state the application does not produce: left by the game or an older tool) is reported, not corrected:
-
-- only the character's own inventory counts, not its stash, its cube or its mercenary;
-- the character sheet and the Transfer tab show a warning from it.
 
 ### Buffer
 
