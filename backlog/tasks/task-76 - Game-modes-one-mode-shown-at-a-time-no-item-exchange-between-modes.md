@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T16:09:06Z'
+updated_date: '2026-12-18T16:14:19Z'
 labels:
   - backend
   - frontend
@@ -91,4 +91,7 @@ Events to log: change of the mode (INFO, settings); Move refused (code) for the 
 | 2026-12-18 | Reference saves added to the repository: TestHardcore.d2s, Testexpension.d2s, TestExpensionHC.d2s, ModernSharedStashHardCoreV2.d2i, SharedStashHardCoreV2.d2i; not the user's softcore Expansion stash; the Classic characters are not covered by this approval | user |
 | 2026-12-18 | The mode is an input of the scan, like the hidden miscellaneous items: the snapshot only holds the saves of the mode shown, so every list, search and count follows; changing the mode scans again | orchestrator |
 | 2026-12-18 | Mode shown: the one of the settings when it has saves, otherwise the first mode that has some (Reign of the Warlock, Expansion, Classic; softcore before hardcore); what existed in the buffer and the favourite lists before goes to Reign of the Warlock softcore | orchestrator |
+
+| 2026-12-18 | Reference saves: TestClassic.d2s and TestClassicHC.d2s added too | user |
+| 2026-12-18 | The mode is not a setting of the Settings window: two selectors (kind of game; hardcore or not) and a validation button, general to the application, switch from one mode to the other, and every feature shows the data of the mode validated. The mode validated is still written to the settings file, to be found at the next start | user |
 <!-- SECTION:NOTES:END -->
