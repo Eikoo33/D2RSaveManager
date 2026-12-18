@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/backup",
+    "params": {},
+    "body": "{\"settingsVersion\":0,\"onStartup\":false}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "SETTINGS_CHANGED",
+      "message": "The settings were changed elsewhere since this page read them: they have been read again, check them and save again.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

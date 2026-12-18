@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/settings",
+    "params": {},
+    "body": "{\"settingsVersion\":0,\"scanIntervalMinutes\":5}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "SETTINGS_CHANGED",
+      "message": "Les réglages ont été modifiés ailleurs depuis leur lecture par cette page : ils ont été relus, vérifiez-les puis enregistrez de nouveau.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

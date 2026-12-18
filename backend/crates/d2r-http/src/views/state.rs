@@ -50,6 +50,9 @@ pub(crate) struct Status {
     pub live_scan: bool,
     /// Version of the application (`1.2.0`).
     pub version: &'static str,
+    /// Version of the settings (1 at start-up, 1 more at each change): a change sent with
+    /// another version is refused.
+    pub settings_version: u64,
 }
 
 /// The settings (`GET /api/settings`).
@@ -78,6 +81,9 @@ pub(crate) struct SettingsView {
     pub hardcore: bool,
     /// The mode chosen is locked: a change of it is refused.
     pub game_mode_locked: bool,
+    /// Version of the settings (1 at start-up, 1 more at each change): a change sent with
+    /// another version is refused.
+    pub settings_version: u64,
 }
 
 /// Settings and state of the copy of the saves (`GET /api/backup`).
@@ -114,6 +120,9 @@ pub(crate) struct BackupOverview {
     pub last_run: Option<BackupRunRow>,
     /// The git repository that holds the save folder.
     pub git_repo: GitRepo,
+    /// Version of the settings (1 at start-up, 1 more at each change): a change sent with
+    /// another version is refused.
+    pub settings_version: u64,
 }
 
 #[cfg(test)]
@@ -150,10 +159,11 @@ mod tests {
             mule_regex: "^(Mule|Toto)".to_owned(),
             live_scan: false,
             version: "1.2.0",
+            settings_version: 4,
         };
         assert_eq!(
             serde_json::to_string(&status).expect("serializable"),
-            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","gameMode":{"gameKind":"expansion","hardcore":true},"gameModes":[{"gameKind":"warlock","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":"1.2.0"}"#
+            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","gameMode":{"gameKind":"expansion","hardcore":true},"gameModes":[{"gameKind":"warlock","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":"1.2.0","settingsVersion":4}"#
         );
     }
 
@@ -172,10 +182,11 @@ mod tests {
             game_kind: GameKind::Expansion,
             hardcore: true,
             game_mode_locked: true,
+            settings_version: 3,
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"settingsVersion":3}"#
         );
     }
 
@@ -204,10 +215,11 @@ mod tests {
                 upstream: None,
                 error: None,
             },
+            settings_version: 5,
         };
         assert_eq!(
             serde_json::to_string(&overview).expect("serializable"),
-            r#"{"enabled":false,"dir":"","onStartup":true,"gameIntervalMinutes":30,"dailyTime":"22:00","git":false,"gitMessage":"{date}","defaultGitMessage":"D2R backup of {date} at {time} ({trigger})","gitSshKey":"","running":false,"gameRunning":true,"nextDailyAt":1,"nextGameAt":2,"lastRun":null,"gitRepo":{"gitFound":true,"repo":"C:/saves","branch":"main","upstream":null,"error":null}}"#
+            r#"{"enabled":false,"dir":"","onStartup":true,"gameIntervalMinutes":30,"dailyTime":"22:00","git":false,"gitMessage":"{date}","defaultGitMessage":"D2R backup of {date} at {time} ({trigger})","gitSshKey":"","running":false,"gameRunning":true,"nextDailyAt":1,"nextGameAt":2,"lastRun":null,"gitRepo":{"gitFound":true,"repo":"C:/saves","branch":"main","upstream":null,"error":null},"settingsVersion":5}"#
         );
     }
 }

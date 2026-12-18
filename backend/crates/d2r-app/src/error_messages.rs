@@ -90,6 +90,8 @@ pub enum ErrorCode {
     CompactItemNotFavourite,
     /// The item is hidden by the settings, and cannot be a favourite.
     HiddenItemNotFavourite,
+    /// The settings changed since the change was prepared.
+    SettingsChanged,
 }
 
 /// A refusal reported to the user: its code and its message in the interface language.
@@ -167,6 +169,12 @@ impl ToErrorReport for SettingsError {
                 &[("value", value), ("values", &GameKind::accepted_keys())],
             ),
             SettingsError::GameModeLocked => owned(language, "error.settings.gameModeLocked"),
+            SettingsError::SettingsChanged { .. } => {
+                return error(
+                    ErrorCode::SettingsChanged,
+                    owned(language, "error.settings.changed"),
+                );
+            }
         };
         bad_request(message)
     }
@@ -595,6 +603,16 @@ mod tests {
                  changer",
             )
         );
+    }
+
+    #[test]
+    fn a_change_made_on_settings_changed_since_is_a_conflict_of_its_own() {
+        let error = SettingsError::SettingsChanged {
+            sent: 0,
+            current: 1,
+        };
+        assert_golden(&error, golden!("error-settings-changed"));
+        assert_golden(&error, golden!("error-backup-settings-changed"));
     }
 
     #[test]

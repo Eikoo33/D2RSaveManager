@@ -29,7 +29,8 @@
         "branch": null,
         "upstream": null,
         "error": null
-      }
+      },
+      "settingsVersion": 2
     }
   }
 }

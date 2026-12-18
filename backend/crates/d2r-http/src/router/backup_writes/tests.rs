@@ -114,6 +114,14 @@ fn the_backup_updates_of_the_golden_files_are_read() {
                 ..BackupUpdate::default()
             },
         ),
+        (
+            "error-backup-settings-changed",
+            BackupUpdate {
+                on_startup: Some(false),
+                settings_version: Some(0),
+                ..BackupUpdate::default()
+            },
+        ),
     ];
     let expected: BTreeMap<_, _> = ["en", "fr"]
         .into_iter()
@@ -129,7 +137,8 @@ fn the_backup_updates_of_the_golden_files_are_read() {
 #[test]
 fn every_field_of_a_backup_update_is_read_null_and_unknown_fields_ignored() {
     let body = r#"{"enabled":false,"dir":"D:\\copies","onStartup":true,"gameIntervalMinutes":15,
-        "dailyTime":"7:30","git":true,"gitMessage":"{date}","gitSshKey":"C:\\key","other":1}"#;
+        "dailyTime":"7:30","git":true,"gitMessage":"{date}","gitSshKey":"C:\\key","settingsVersion":4,
+        "other":1}"#;
     assert_eq!(
         update_of(body),
         BackupUpdate {
@@ -141,10 +150,11 @@ fn every_field_of_a_backup_update_is_read_null_and_unknown_fields_ignored() {
             git: Some(true),
             git_message: Some("{date}".to_owned()),
             git_ssh_key: Some(r"C:\key".to_owned()),
+            settings_version: Some(4),
         }
     );
     let nulls = r#"{"enabled":null,"dir":null,"onStartup":null,"gameIntervalMinutes":null,
-        "dailyTime":null,"git":null,"gitMessage":null,"gitSshKey":null}"#;
+        "dailyTime":null,"git":null,"gitMessage":null,"gitSshKey":null,"settingsVersion":null}"#;
     assert_eq!(update_of(nulls), BackupUpdate::default());
 }
 
@@ -250,6 +260,10 @@ fn refusal_of(golden: &str) -> SettingsError {
         "error-backup-interval-out-of-range" => {
             SettingsError::BackupIntervalOutOfRange { max: 1440 }
         }
+        "error-backup-settings-changed" => SettingsError::SettingsChanged {
+            sent: 0,
+            current: 1,
+        },
         _ => SettingsError::RelativeBackupDir,
     }
 }
@@ -284,7 +298,7 @@ async fn a_refused_change_of_the_copy_is_answered_like_the_golden_files_without_
         );
         replayed += 1;
     }
-    assert_eq!(replayed, 2 * 6);
+    assert_eq!(replayed, 2 * 7);
 }
 
 // ---------------------------------------------------------------------- contract
