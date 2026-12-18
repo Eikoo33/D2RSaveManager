@@ -292,7 +292,7 @@ mod tests {
                 duration: Duration::ZERO,
                 trigger,
                 source_dir: String::new(),
-                target_dir: String::new(),
+                target_dirs: Vec::new(),
                 created_folder: false,
                 copied_files: 0,
                 unchanged_files: 0,

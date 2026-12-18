@@ -994,7 +994,7 @@ fn backup_record(id: u64) -> BackupRecord {
             duration: Duration::from_millis(12),
             trigger: BackupTrigger::Manual,
             source_dir: "C:/saves".to_owned(),
-            target_dir: "D:/copies/20260101".to_owned(),
+            target_dirs: vec!["D:/copies/20260101".to_owned()],
             created_folder: true,
             copied_files: 1,
             unchanged_files: 0,

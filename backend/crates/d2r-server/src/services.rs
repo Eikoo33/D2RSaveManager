@@ -298,7 +298,9 @@ mod tests {
         services.run_backup(BackupTrigger::Manual).unwrap();
 
         // the dated folder of Reign of the Warlock, softcore
-        let target = PathBuf::from(services.last_backup().unwrap().run.target_dir);
+        let target_dirs = services.last_backup().unwrap().run.target_dirs;
+        assert_eq!(target_dirs.len(), 1, "{target_dirs:?}");
+        let target = PathBuf::from(&target_dirs[0]);
         assert!(target.starts_with(fixture.path("copies")));
         assert!(target.to_string_lossy().ends_with("-ROTW"), "{target:?}");
         assert_eq!(fs::read(target.join("Lydia.d2s")).unwrap(), LYDIA);

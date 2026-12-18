@@ -87,7 +87,7 @@ mod tests {
             duration: Duration::from_millis(250),
             trigger: BackupTrigger::Daily,
             source_dir: "C:\\D2R\\saves".to_owned(),
-            target_dir: "C:\\copies\\20261210".to_owned(),
+            target_dirs: vec!["C:\\copies\\20261210".to_owned()],
             created_folder: false,
             copied_files: 0,
             unchanged_files: 3,

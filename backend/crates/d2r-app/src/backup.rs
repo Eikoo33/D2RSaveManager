@@ -24,7 +24,7 @@ use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
 use d2r_core::translations::{text, text_with};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use thiserror::Error;
 
 use crate::backup::backup_scheduler::Backups;
@@ -144,9 +144,11 @@ pub struct BackupRun {
     /// Folder of the saves copied.
     pub source_dir: String,
     /// Dated folders that received the copy, one per mode that has files
-    /// (`…/YYYYMMDD-<suffix of the mode>`), separated by `, `; the folder of the copies when no
-    /// mode has any.
-    pub target_dir: String,
+    /// (`…/YYYYMMDD-<suffix of the mode>`), in the order of the modes; none when no mode has
+    /// any. A run recorded before the copies by mode has a single `targetDir`, read as one
+    /// folder.
+    #[serde(alias = "targetDir", deserialize_with = "one_or_more_folders")]
+    pub target_dirs: Vec<String>,
     /// A dated folder was created by this copy.
     pub created_folder: bool,
     /// Files copied.
@@ -164,6 +166,21 @@ pub struct BackupRun {
     /// Commit and push after the copy (its message at most 1000 characters), none if git is
     /// not active.
     pub git: Option<GitResult>,
+}
+
+/// The folders of a run: a list, or the single folder of a run recorded before the copies by
+/// mode.
+fn one_or_more_folders<'de, D: Deserializer<'de>>(json: D) -> Result<Vec<String>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Folders {
+        One(String),
+        More(Vec<String>),
+    }
+    Ok(match Folders::deserialize(json)? {
+        Folders::One(folder) => vec![folder],
+        Folders::More(folders) => folders,
+    })
 }
 
 /// The copies of the saves of `settings`, read from `saves`, into `target`, committed by `git`,
@@ -272,18 +289,18 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             result.message = result.message.map(cut);
             result
         });
-        let target_dir = if filled.is_empty() {
+        let folders = if filled.is_empty() {
             copies.display().to_string()
         } else {
             filled.join(", ")
         };
         match &error {
             Some(error) => tracing::warn!(
-                "Backup of the saves ({}) to {target_dir}: {error}",
+                "Backup of the saves ({}) to {folders}: {error}",
                 trigger.name()
             ),
             None => tracing::info!(
-                "Backup of the saves ({}) to {target_dir}: {} file(s) copied, {} unchanged",
+                "Backup of the saves ({}) to {folders}: {} file(s) copied, {} unchanged",
                 trigger.name(),
                 report.copied,
                 report.unchanged
@@ -294,7 +311,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
             duration: self.clock.now().saturating_duration_since(started_at),
             trigger,
             source_dir: source.display().to_string(),
-            target_dir,
+            target_dirs: filled,
             created_folder,
             copied_files: report.copied,
             unchanged_files: report.unchanged,
@@ -671,7 +688,7 @@ mod tests {
             duration: Duration::from_millis(250),
             trigger,
             source_dir: SAVES.to_owned(),
-            target_dir: COPIES.to_owned(),
+            target_dirs: Vec::new(),
             created_folder: false,
             copied_files: 0,
             unchanged_files: 0,
@@ -686,7 +703,7 @@ mod tests {
     /// Like [`empty_run`], into the dated folder of Reign of the Warlock.
     fn warlock_run(trigger: BackupTrigger) -> BackupRun {
         BackupRun {
-            target_dir: WARLOCK_DAY.to_owned(),
+            target_dirs: vec![WARLOCK_DAY.to_owned()],
             ..empty_run(trigger)
         }
     }
@@ -715,7 +732,7 @@ mod tests {
         assert_eq!(
             run,
             Ok(BackupRun {
-                target_dir: folders.clone(),
+                target_dirs: vec![WARLOCK_DAY.to_owned(), EXPANSION_DAY.to_owned()],
                 created_folder: true,
                 copied_files: 2,
                 copied_bytes: 4,
@@ -770,7 +787,7 @@ mod tests {
         assert_eq!(
             service.run(BackupTrigger::Game),
             Ok(BackupRun {
-                target_dir: format!("{WARLOCK_DAY}, {EXPANSION_DAY}"),
+                target_dirs: vec![WARLOCK_DAY.to_owned(), EXPANSION_DAY.to_owned()],
                 unchanged_files: 2,
                 ..empty_run(BackupTrigger::Game)
             })
@@ -1221,13 +1238,34 @@ mod tests {
             json,
             concat!(
                 r#"{"startedAt":1796859000000,"durationMillis":250,"trigger":"GAME_STOP","#,
-                r#""sourceDir":"C:\\D2R\\saves","targetDir":"C:\\copies\\20261210-ROTW","#,
+                r#""sourceDir":"C:\\D2R\\saves","targetDirs":["C:\\copies\\20261210-ROTW"],"#,
                 r#""createdFolder":false,"copiedFiles":0,"unchangedFiles":0,"copiedBytes":0,"#,
                 r#""failedFiles":0,"copiedNames":"Azula.d2s","error":"locked","#,
                 r#""git":{"status":"PUSHED","commit":"abc1234","message":null}}"#
             )
         );
         assert_eq!(serde_json::from_str::<BackupRun>(&json).expect("read"), run);
+    }
+
+    #[test]
+    fn a_run_recorded_before_the_copies_by_mode_is_read_with_its_single_folder() {
+        let json = concat!(
+            r#"{"startedAt":1796859000000,"durationMillis":250,"trigger":"DAILY","#,
+            r#""sourceDir":"C:\\D2R\\saves","targetDir":"C:\\copies\\20261210","#,
+            r#""createdFolder":true,"copiedFiles":0,"unchangedFiles":0,"copiedBytes":0,"#,
+            r#""failedFiles":0,"copiedNames":null,"error":null,"git":null}"#
+        );
+        assert_eq!(
+            serde_json::from_str::<BackupRun>(json).expect("read"),
+            BackupRun {
+                target_dirs: vec!["C:\\copies\\20261210".to_owned()],
+                created_folder: true,
+                ..empty_run(BackupTrigger::Daily)
+            }
+        );
+        // neither a folder nor a list of folders
+        let wrong = json.replace(r#""C:\\copies\\20261210""#, "7");
+        assert!(serde_json::from_str::<BackupRun>(&wrong).is_err());
     }
 
     fn failure(file: &str) -> CopyFailure {

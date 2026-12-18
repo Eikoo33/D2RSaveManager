@@ -1530,7 +1530,7 @@ components:
     BackupRun:
       type: object
       additionalProperties: false
-      required: [id, startedAt, durationMs, triggerType, sourceDir, targetDir, createdFolder, copiedFiles,
+      required: [id, startedAt, durationMs, triggerType, sourceDir, targetDirs, createdFolder, copiedFiles,
                  unchangedFiles, copiedBytes, failedFiles, copiedNames, error, gitStatus, gitCommit, gitMessage]
       properties:
         id: { type: integer, format: int64, minimum: 1 }
@@ -1538,8 +1538,11 @@ components:
         durationMs: { type: integer, format: int64, minimum: 0 }
         triggerType: { $ref: '#/components/schemas/BackupTrigger' }
         sourceDir: { type: string }
-        targetDir: { type: string, description: 'the dated folders filled, one per game mode that has saves (`<backup folder>/YYYYMMDD-<suffix of the mode>`), separated by `, `; the backup folder itself when no mode has any' }
-        createdFolder: { type: boolean, description: 'a dated folder was created by this backup' }
+        targetDirs:
+          type: array
+          items: { type: string }
+          description: 'the dated folders filled, one per game mode that has saves (`<backup folder>/YYYYMMDD-<suffix of the mode>`), in the order of the modes; empty when no mode has any. A backup recorded before the backups by mode has its single dated folder'
+        createdFolder: { type: boolean, description: 'at least one dated folder was created by this backup' }
         copiedFiles: { type: integer, format: int32, minimum: 0 }
         unchangedFiles: { type: integer, format: int32, minimum: 0 }
         copiedBytes: { type: integer, format: int64, minimum: 0 }
