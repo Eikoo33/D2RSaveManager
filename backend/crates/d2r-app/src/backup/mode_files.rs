@@ -2,7 +2,8 @@
 //! character of a mode (`RG-ARC-01`), at the root and in the archive folders, and the shared
 //! stashes of the mode at the root. Nothing else is copied: a Classic character, a save that
 //! cannot be read or of an unknown game version (and its files), a shared stash of an archive
-//! folder, any other file.
+//! folder, any other file. A name found in several folders of the saves in the same mode (the
+//! same name regardless of case) is taken once: the character whose save was modified last.
 
 use std::path::{Path, PathBuf};
 
@@ -13,12 +14,26 @@ use d2r_save::character::read_d2s_without_items;
 use crate::backup::CopyFailure;
 use crate::save_store::{EntryKind, SaveStore, SaveStoreError};
 use crate::scan::save_files::{eq_ignore_case, file_name};
+use crate::time::timestamp::Timestamp;
 
 /// The files of one mode, relative to the saves folder.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ModeFiles {
     /// The mode.
     pub mode: GameMode,
+    /// Its files, relative to the saves folder, sorted.
+    pub files: Vec<PathBuf>,
+    /// Its characters taken, one per name regardless of case, in the order they were found.
+    pub characters: Vec<KeptCharacter>,
+}
+
+/// A character whose files a copy takes.
+#[derive(Clone, Debug, PartialEq)]
+pub struct KeptCharacter {
+    /// Its name: the base name of its save.
+    pub name: String,
+    /// Its folder, relative to the saves folder: empty for the active characters.
+    pub folder: PathBuf,
     /// Its files, relative to the saves folder, sorted.
     pub files: Vec<PathBuf>,
 }
@@ -28,7 +43,10 @@ pub struct ModeFiles {
 ///
 /// The mode of a character is read from its save without its items
 /// ([`read_d2s_without_items`]): the game version and the hardcore flag lie before them, and
-/// that reading refuses exactly the saves the scan cannot read.
+/// that reading refuses exactly the saves the scan cannot read. Of the characters of a mode
+/// with the same name, the one whose save has the latest modification date is taken; at the
+/// same date, the first one found: the active character, then the archive folders in the
+/// order of their names.
 pub fn files_by_mode(
     store: &dyn SaveStore,
     saves_dir: &Path,
@@ -37,6 +55,7 @@ pub fn files_by_mode(
         store,
         saves_dir,
         found: Vec::new(),
+        characters: Vec::new(),
         failures: Vec::new(),
     };
     if let Some(root) = selection.list(Path::new("")) {
@@ -60,29 +79,68 @@ pub fn files_by_mode(
         }
     }
     let Selection {
-        found, failures, ..
+        found,
+        characters,
+        failures,
+        ..
     } = selection;
     let modes = GameMode::ALL
         .into_iter()
         .filter_map(|mode| {
+            let kept = newest_by_name(characters.iter().filter(|found| found.mode == mode));
             let mut files: Vec<PathBuf> = found
                 .iter()
                 .filter(|(of, _)| *of == mode)
                 .map(|(_, file)| file.clone())
+                .chain(kept.iter().flat_map(|character| character.files.clone()))
                 .collect();
             files.sort();
-            (!files.is_empty()).then_some(ModeFiles { mode, files })
+            (!files.is_empty()).then_some(ModeFiles {
+                mode,
+                files,
+                characters: kept,
+            })
         })
         .collect();
     (modes, failures)
+}
+
+/// Of `characters`, in the order they were found, the one of each name regardless of case
+/// whose save was modified last, the first one found at the same date; in the order of the
+/// first character found of each name.
+fn newest_by_name<'a>(characters: impl Iterator<Item = &'a FoundCharacter>) -> Vec<KeptCharacter> {
+    let mut newest: Vec<&FoundCharacter> = Vec::new();
+    for character in characters {
+        match newest
+            .iter_mut()
+            .find(|kept| eq_ignore_case(&kept.kept.name, &character.kept.name))
+        {
+            Some(kept) if character.modified > kept.modified => *kept = character,
+            Some(_) => {}
+            None => newest.push(character),
+        }
+    }
+    newest.into_iter().map(|found| found.kept.clone()).collect()
+}
+
+/// A readable character of a supported mode found in the saves folder.
+struct FoundCharacter {
+    /// Its mode.
+    mode: GameMode,
+    /// Modification date of its save.
+    modified: Timestamp,
+    /// Its name, folder and files.
+    kept: KeptCharacter,
 }
 
 /// A selection of the files of a saves folder in progress.
 struct Selection<'a> {
     store: &'a dyn SaveStore,
     saves_dir: &'a Path,
-    /// The files taken so far, relative to the saves folder, each with its mode.
+    /// The shared stashes taken so far, relative to the saves folder, each with its mode.
     found: Vec<(GameMode, PathBuf)>,
+    /// The characters found so far, in order.
+    characters: Vec<FoundCharacter>,
     /// The folders and saves that could not be listed or read.
     failures: Vec<CopyFailure>,
 }
@@ -125,20 +183,34 @@ impl Selection<'_> {
         Some(listed)
     }
 
-    /// Takes the files of each character of the folder `folder` (relative), among its `files`,
-    /// with the mode read in its save; a save that cannot be read is a failure.
+    /// Finds each character of the folder `folder` (relative), its files among `files`, with
+    /// the mode read in its save and the modification date of its save; a save whose content
+    /// or date cannot be read is a failure.
     fn characters(&mut self, folder: &Path, files: &[String]) {
         for save in files.iter().filter(|name| is_kind(name, "d2s")) {
             let relative = folder.join(save);
-            match self.store.read(&self.saves_dir.join(&relative)) {
-                Ok(bytes) => {
+            let path = self.saves_dir.join(&relative);
+            let read = self.store.read(&path).and_then(|bytes| {
+                let modified = self.store.metadata(&path)?.modified;
+                Ok((bytes, modified))
+            });
+            match read {
+                Ok((bytes, modified)) => {
                     if let Some(mode) = character_mode(&bytes) {
-                        self.found.extend(
-                            files
-                                .iter()
-                                .filter(|file| is_file_of(file, base_name(save)))
-                                .map(|file| (mode, folder.join(file))),
-                        );
+                        let name = base_name(save);
+                        self.characters.push(FoundCharacter {
+                            mode,
+                            modified,
+                            kept: KeptCharacter {
+                                name: name.to_owned(),
+                                folder: folder.to_path_buf(),
+                                files: files
+                                    .iter()
+                                    .filter(|file| is_file_of(file, name))
+                                    .map(|file| folder.join(file))
+                                    .collect(),
+                            },
+                        });
                     }
                 }
                 Err(error) => self.failures.push(failure(&relative, &error)),
@@ -160,7 +232,7 @@ fn is_kind(name: &str, kind: &str) -> bool {
 }
 
 /// Whether the file `name` is one of the files of the character `character` (`RG-ARC-01`).
-fn is_file_of(name: &str, character: &str) -> bool {
+pub(crate) fn is_file_of(name: &str, character: &str) -> bool {
     eq_ignore_case(base_name(name), character) && is_character_extension(extension(name))
 }
 
@@ -180,7 +252,7 @@ mod tests {
     use d2r_core::game_mode::GameKind::{Expansion, Warlock};
     use d2r_core::game_mode::GameMode;
 
-    use super::{ModeFiles, files_by_mode};
+    use super::{KeptCharacter, ModeFiles, files_by_mode};
     use crate::backup::CopyFailure;
     use crate::testing::disk::FakeDisk;
     use crate::testing::save_store::FakeStore;
@@ -197,11 +269,93 @@ mod tests {
         files.iter().map(PathBuf::from).collect()
     }
 
-    fn mode_files(mode: GameMode, files: &[&str]) -> ModeFiles {
+    /// The files of the mode `mode` and its characters `characters`.
+    fn mode_files(mode: GameMode, files: &[&str], characters: Vec<KeptCharacter>) -> ModeFiles {
         ModeFiles {
             mode,
             files: paths(files),
+            characters,
         }
+    }
+
+    /// The character `name` of the folder `folder` and its files.
+    fn kept(name: &str, folder: &str, files: &[&str]) -> KeptCharacter {
+        KeptCharacter {
+            name: name.to_owned(),
+            folder: PathBuf::from(folder),
+            files: paths(files),
+        }
+    }
+
+    /// The files of Reign of the Warlock, softcore: those of the active character Lydia alone.
+    fn lydia_alone() -> ModeFiles {
+        mode_files(
+            GameMode::new(Warlock, false),
+            &["Lydia.d2s"],
+            vec![kept("Lydia", "", &["Lydia.d2s"])],
+        )
+    }
+
+    #[test]
+    fn of_a_name_in_several_folders_of_a_mode_only_the_most_recently_saved_character_is_taken() {
+        let store = FakeStore::new(&[], &["Mules", "Old", "Hc"])
+            .with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 100)
+            .with_file("Lydia.key", Ok(b"key".to_vec()), 900)
+            .with_file("Mules/lydia.d2s", Ok(LYDIA.to_vec()), 200)
+            .with_file("Mules/lydia.ma0", Ok(b"map".to_vec()), 0)
+            .with_file("Old/LYDIA.d2s", Ok(LYDIA.to_vec()), 150)
+            .with_file("Hc/Lydia.d2s", Ok(HARDCORE.to_vec()), 50);
+        let (modes, failures) = files_by_mode(&store, SAVES.as_ref());
+        let newest = ["Mules\\lydia.d2s", "Mules\\lydia.ma0"];
+        assert_eq!(
+            modes,
+            [
+                mode_files(
+                    GameMode::new(Warlock, false),
+                    &newest,
+                    vec![kept("lydia", "Mules", &newest)]
+                ),
+                mode_files(
+                    GameMode::new(Warlock, true),
+                    &["Hc\\Lydia.d2s"],
+                    vec![kept("Lydia", "Hc", &["Hc\\Lydia.d2s"])]
+                ),
+            ]
+        );
+        assert_eq!(failures, []);
+    }
+
+    #[test]
+    fn at_the_same_date_the_active_character_then_the_first_archive_folder_by_name_is_taken() {
+        let store = FakeStore::new(&[], &["B", "A"])
+            .with_file("B/Lydia.d2s", Ok(LYDIA.to_vec()), 100)
+            .with_file("A/Lydia.d2s", Ok(LYDIA.to_vec()), 100);
+        let (modes, _) = files_by_mode(&store, SAVES.as_ref());
+        assert_eq!(modes[0].characters, [kept("Lydia", "A", &["A/Lydia.d2s"])]);
+        let store = store.with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 100);
+        let (modes, _) = files_by_mode(&store, SAVES.as_ref());
+        assert_eq!(modes, [lydia_alone()]);
+    }
+
+    #[test]
+    fn a_save_without_a_modification_date_is_a_failure_and_its_homonyms_are_taken() {
+        let store = FakeStore::new(&[], &["Mules"])
+            .with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 900)
+            .with_broken("Lydia.d2s")
+            .with_file("Mules/Lydia.d2s", Ok(LYDIA.to_vec()), 100);
+        let (modes, failures) = files_by_mode(&store, SAVES.as_ref());
+        assert_eq!(
+            modes[0].characters,
+            [kept("Lydia", "Mules", &["Mules/Lydia.d2s"])]
+        );
+        assert_eq!(
+            failures,
+            [CopyFailure {
+                file: "Lydia.d2s".to_owned(),
+                reason: "vanished".to_owned(),
+                temporary_left: None,
+            }]
+        );
     }
 
     #[test]
@@ -236,16 +390,23 @@ mod tests {
                         "Lydia.d2s",
                         "Lydia.key",
                         "ModernSharedStashSoftCoreV2.d2i"
-                    ]
+                    ],
+                    vec![kept("Lydia", "", &["LYDIA.ma0", "Lydia.d2s", "Lydia.key"])]
                 ),
                 mode_files(
                     GameMode::new(Warlock, true),
-                    &["Mules/Hard.ctl", "Mules/Hard.d2s"]
+                    &["Mules/Hard.ctl", "Mules/Hard.d2s"],
+                    vec![kept("Hard", "Mules", &["Mules/Hard.ctl", "Mules/Hard.d2s"])]
                 ),
-                mode_files(GameMode::new(Expansion, false), &["Mules/Old.d2s"]),
+                mode_files(
+                    GameMode::new(Expansion, false),
+                    &["Mules/Old.d2s"],
+                    vec![kept("Old", "Mules", &["Mules/Old.d2s"])]
+                ),
                 mode_files(
                     GameMode::new(Expansion, true),
-                    &["Expansion/Hc.d2s", "SharedStashHardCoreV2.d2i"]
+                    &["Expansion/Hc.d2s", "SharedStashHardCoreV2.d2i"],
+                    vec![kept("Hc", "Expansion", &["Expansion/Hc.d2s"])]
                 ),
             ]
         );
@@ -282,10 +443,7 @@ mod tests {
             .with_folder("saves/Mules")
             .with_unlistable("saves/Mules");
         let (modes, failures) = files_by_mode(&disk, SAVES.as_ref());
-        assert_eq!(
-            modes,
-            [mode_files(GameMode::new(Warlock, false), &["Lydia.d2s"])]
-        );
+        assert_eq!(modes, [lydia_alone()]);
         let failure = |file: &str, reason: &str| CopyFailure {
             file: file.to_owned(),
             reason: reason.to_owned(),
@@ -307,10 +465,7 @@ mod tests {
             .with_broken("Ghost.d2s")
             .with_broken("Lydia.key");
         let (modes, failures) = files_by_mode(&store, SAVES.as_ref());
-        assert_eq!(
-            modes,
-            [mode_files(GameMode::new(Warlock, false), &["Lydia.d2s"])]
-        );
+        assert_eq!(modes, [lydia_alone()]);
         assert_eq!(failures, []);
     }
 

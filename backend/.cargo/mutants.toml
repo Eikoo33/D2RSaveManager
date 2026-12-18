@@ -21,6 +21,7 @@ examine_globs = [
 # capture of the logs (`testing/log_capture.rs`) is, its tests check what it records.
 exclude_globs = [
     "xtask/src/main.rs",
+    "crates/d2r-app/src/testing/backup_target.rs",
     "crates/d2r-app/src/testing/clock.rs",
     "crates/d2r-app/src/testing/disk.rs",
     "crates/d2r-app/src/testing/favourites_store.rs",
