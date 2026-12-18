@@ -60,10 +60,51 @@ pub struct FileMetadata {
     pub size: u64,
 }
 
+/// Kind of an entry of a folder, following symbolic links.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EntryKind {
+    /// A regular file.
+    File,
+    /// A folder.
+    Folder,
+    /// Neither (a dangling link, an entry that vanished after the listing…).
+    Other,
+}
+
+/// An entry of a folder and its kind.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ListedEntry {
+    /// Path of the entry.
+    pub path: PathBuf,
+    /// Its kind, following symbolic links.
+    pub kind: EntryKind,
+}
+
 /// Read access to the save files.
 pub trait SaveStore {
     /// Entries (files and folders) directly in `folder`, in no particular order.
     fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError>;
+
+    /// Entries directly in `folder`, in no particular order, each with its kind: what
+    /// [`list`](Self::list) then [`is_regular_file`](Self::is_regular_file) and
+    /// [`is_directory`](Self::is_directory) of each entry tell, which this default asks. A
+    /// store that learns the kinds with the listing itself answers in a single query.
+    fn list_with_kinds(&self, folder: &Path) -> Result<Vec<ListedEntry>, SaveStoreError> {
+        Ok(self
+            .list(folder)?
+            .into_iter()
+            .map(|path| {
+                let kind = if self.is_regular_file(&path) {
+                    EntryKind::File
+                } else if self.is_directory(&path) {
+                    EntryKind::Folder
+                } else {
+                    EntryKind::Other
+                };
+                ListedEntry { path, kind }
+            })
+            .collect())
+    }
 
     /// Whether `path` is a regular file, following symbolic links; `false` if it is absent.
     fn is_regular_file(&self, path: &Path) -> bool;
@@ -113,9 +154,10 @@ pub trait SaveRewriter {
 
 #[cfg(test)]
 mod tests {
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
-    use super::SaveStoreError;
+    use super::{EntryKind, ListedEntry, SaveStore, SaveStoreError};
+    use crate::testing::save_store::{FakeStore, SAVES, saves};
 
     #[test]
     fn every_error_has_an_english_text_for_the_logs() {
@@ -201,5 +243,31 @@ mod tests {
                 error
             );
         }
+    }
+
+    #[test]
+    fn by_default_the_kind_of_each_listed_entry_is_asked_after_the_listing() {
+        let store = FakeStore::new(&["Azula.d2s"], &["Mules"]).with_broken("Gone.d2s");
+        let mut listed = store.list_with_kinds(Path::new(SAVES)).expect("listed");
+        listed.sort_by(|a, b| a.path.cmp(&b.path));
+        let entry = |relative: &str, kind| ListedEntry {
+            path: saves(relative),
+            kind,
+        };
+        assert_eq!(
+            listed,
+            [
+                entry("Azula.d2s", EntryKind::File),
+                entry("Gone.d2s", EntryKind::Other),
+                entry("Mules", EntryKind::Folder),
+            ]
+        );
+        assert_eq!(
+            store.list_with_kinds(&saves("Absent")),
+            Err(SaveStoreError::Unlistable {
+                folder: saves("Absent"),
+                reason: "absent".to_owned(),
+            })
+        );
     }
 }

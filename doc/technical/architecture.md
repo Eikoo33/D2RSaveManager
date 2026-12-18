@@ -681,7 +681,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 | Port | Module | What it does | Adapter |
 |---|---|---|---|
-| `SaveStore` | `save_store` | reads the saves: folder listing, kind, date and size of an entry, content of a file | `FsSaveStore` |
+| `SaveStore` | `save_store` | reads the saves: folder listing, kind, date and size of an entry, content of a file. `list_with_kinds` lists a folder with the kind of each entry (`ListedEntry`, `EntryKind`: file, folder, other) in one call; its default asks the kind of each entry after the listing, and `FsSaveStore` redefines it | `FsSaveStore` |
 | `SaveWriter` | `save_store` | moves an entry, creates and deletes a folder, `copy_new_file` (below); never overwrites | `FsSaveStore` |
 | `SaveRewriter` | `save_store` | copies, writes, replaces and deletes a file, overwriting: for the item move, and to delete the files a restore copied when it is undone | `FsSaveStore` |
 | `SettingsStore` | `settings::settings_store` | the file of the settings, `settings.json` | `JsonSettingsStore` |
@@ -839,6 +839,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 - `list_copies`: the folders `YYYYMMDD` (a valid date) of the folder of the copies, newest first.
   - Their `.d2s` are counted at the root and in the archive folders, without being read.
+  - One listing per folder, with the kind of each entry (`list_with_kinds`): the folder of the copies, each dated folder, each archive folder. No query per file: the number of disk queries follows the number of folders, not the number of files, which keeps the first opening of the Restore sub-tab fast while Windows has not yet cached the folders (Backlog task TASK-73).
   - A dated or archive folder that cannot be listed counts none. Only an unlistable folder of the copies is an error.
 - `day_dir`: a day checked (eight ASCII digits forming a date, which also rules out any other path) and its folder.
 - `BackupSnapshots`: a one-slot cache of the snapshot of a backup.
@@ -1030,7 +1031,7 @@ The outbound adapters.
 
 | Module | Adapter | What it does |
 |---|---|---|
-| `fs_save_store` | `FsSaveStore` | read, safe move, folders; the `SaveRewriter` of the item move (below) |
+| `fs_save_store` | `FsSaveStore` | read, safe move, folders; the `SaveRewriter` of the item move (below). `list_with_kinds` takes the kind of an entry from the listing itself (`DirEntry::file_type`), without a query per entry; only a link (a junction included) or an unreadable kind is followed with `fs::metadata`, so that file and folder mean what `is_regular_file` and `is_directory` mean |
 | `fs_backup_target` | `FsBackupTarget` | the files of the copy of the saves |
 | `json_settings_store` | `JsonSettingsStore` | `settings.json` |
 | `json_history_store` | `JsonHistoryStore` | the history files |

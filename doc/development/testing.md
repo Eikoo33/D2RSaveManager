@@ -60,6 +60,7 @@ A failure of steps 1 to 3 stops the verification. The gaps of steps 4 and 5 (and
 - A binary launched by an integration test (`env!("CARGO_BIN_EXE_…")`) is measured: that is how the `main` functions are covered.
 - A `main` returns an `ExitCode`: `std::process::exit` prevents the coverage data from being written on Windows.
 - Pitfall: a function compiled twice (unit tests and executable) is reported by the JSON summary of llvm-cov with its best copy, not their union.
+- Pitfall: a closure is a function of its own for llvm-cov, in a test file too. A closure that a test passes without it ever being called counts one missed line. Reuse a closure that another case of the same test calls.
 
 #### Step 5: mutations
 
@@ -142,7 +143,7 @@ A justification that starts with **`DEBT`** would mark code written outside this
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
 | Front end | 1467, in 83 files | 100% | empty |
-| Rust backend | 2460 passed, 1 ignored (`measure_scan`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
+| Rust backend | 2466 passed, 1 ignored (`measure_scan`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
 
 This table gives the last figures validated by the runners, and nothing else: whoever adds or removes tests replaces the figures.
 
