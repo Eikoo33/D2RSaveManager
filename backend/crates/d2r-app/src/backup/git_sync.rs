@@ -408,7 +408,9 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
 
     /// Runs `git <options> <args>` in `dir`, stopped after `timeout`, with the SSH
     /// key of the settings if there is one, else with `machine_ssh` (none: the ssh chosen
-    /// by the machine); `args` starts with the command.
+    /// by the machine); `args` starts with the command. The command is logged without the
+    /// credentials of its URLs: at `INFO` with its exit code once it ended, at `WARN` with the
+    /// cause when it did not start or did not answer.
     fn run(
         &self,
         dir: &Path,
@@ -435,12 +437,15 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             },
             timeout,
         };
-        let output = self.client.run(&call).map_err(|error| Failure {
-            error,
-            command: args[0].to_owned(),
-            timeout,
-        })?;
         let line = without_credentials(&call.args.join(" "));
+        let output = self.client.run(&call).map_err(|error| {
+            tracing::warn!("git {line}: {error}");
+            Failure {
+                error,
+                command: args[0].to_owned(),
+                timeout,
+            }
+        })?;
         tracing::info!("git {line}: {}", output.code);
         Ok(output)
     }
@@ -1402,6 +1407,38 @@ mod tests {
         ]
         .map(|line| (Level::INFO, line.to_owned()));
         assert_eq!(logs, expected);
+    }
+
+    #[test]
+    fn a_git_command_that_does_not_start_or_does_not_answer_is_logged_with_its_cause() {
+        let logged = |answers: Vec<(&str, Answer)>, message: &str| {
+            let git = FakeGit::flow(answers);
+            let sync = sync(&git);
+            let (_, logs) = captured(|| sync.commit_and_push(&dir(), Manual, message));
+            logs.last().cloned()
+        };
+        assert_eq!(
+            logged(vec![("rev-parse --show-toplevel", not_started("gone"))], ""),
+            Some((
+                Level::WARN,
+                "git rev-parse --show-toplevel: git could not be started: gone".to_owned()
+            ))
+        );
+        assert_eq!(
+            logged(
+                vec![("commit *", Err(GitCallError::NoAnswer))],
+                "see https://me:token@host/x"
+            ),
+            Some((
+                Level::WARN,
+                concat!(
+                    "git commit --quiet -m see https://host/x -m D2R Save Manager (MANUAL) ",
+                    paths!(),
+                    ": git did not answer in time"
+                )
+                .to_owned()
+            ))
+        );
     }
 
     #[test]

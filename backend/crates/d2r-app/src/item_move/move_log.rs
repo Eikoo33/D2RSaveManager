@@ -1,7 +1,8 @@
 //! The log lines of the item move, so that what was written in a save can be found again: one
-//! `INFO` line per item moved, with its origin and its destination, and one per move refused,
-//! with the code the API answers; the same for each item added to the move buffer, or refused
-//! by it. Short English sentences, the logs being not translated; a place is written
+//! `INFO` line per item moved, with its origin and its destination, one `INFO` line per move
+//! refused by a rule and one `WARN` line per move that failed (the disk, a graft), with the code
+//! the API answers; the same for each item added to the move buffer, or refused by it, or whose
+//! addition failed. Short English sentences, the logs being not translated; a place is written
 //! `<owner>/<place>`, the owner prefixed by its archive folder if it has one.
 
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -34,17 +35,23 @@ pub(crate) fn moved(
     );
 }
 
-/// Logs that the move of `item` to `destination` was refused for `error`, with the code the
-/// API answers.
+/// Logs that the move of `item` to `destination` was refused for `error`, or failed, with the
+/// code the API answers ([`is_failure`]).
 pub(crate) fn refused(item: &ItemId, destination: &Destination, error: &ItemMoveError) {
-    tracing::info!(
-        "Move refused ({}): {} -> {}/{}: {}",
-        code(error),
+    let code = code(error);
+    let line = format!(
+        "({}): {} -> {}/{}: {}",
+        code_name(code),
         item_id(item),
         owner(&destination.owner),
         target_place(destination.target, None),
         ErrorChain(error)
     );
+    if is_failure(code) {
+        tracing::warn!("Move failed {line}");
+    } else {
+        tracing::info!("Move refused {line}");
+    }
 }
 
 /// Logs that an item was added to the move buffer, `item_at` naming it and where it lies
@@ -53,15 +60,21 @@ pub(crate) fn buffered(item_at: &str) {
     tracing::info!("Item added to the buffer: {item_at}");
 }
 
-/// Logs that the addition of `item` to the move buffer was refused for `error`, with the code
-/// the API answers.
+/// Logs that the addition of `item` to the move buffer was refused for `error`, or failed,
+/// with the code the API answers ([`is_failure`]).
 pub(crate) fn buffer_refused(item: &ItemId, error: &BufferError) {
-    tracing::info!(
-        "Buffer addition refused ({}): {}: {}",
-        code(error),
+    let code = code(error);
+    let line = format!(
+        "({}): {}: {}",
+        code_name(code),
         item_id(item),
         ErrorChain(error)
     );
+    if is_failure(code) {
+        tracing::warn!("Buffer addition failed {line}");
+    } else {
+        tracing::info!("Buffer addition refused {line}");
+    }
 }
 
 /// `<name>, <owner>/<place>` of `item`, which lies at `origin` in the save of `owner`, its
@@ -80,9 +93,15 @@ fn item_id(item: &ItemId) -> String {
     format!("{}#{}", owner(&item.owner), item.number)
 }
 
-/// The code the API answers for `error` (`NO_ROOM`…).
-fn code(error: &impl ToErrorReport) -> String {
-    code_name(error.to_error_report(Language::En).code)
+/// The code the API answers for `error`.
+fn code(error: &impl ToErrorReport) -> ErrorCode {
+    error.to_error_report(Language::En).code
+}
+
+/// Whether the error of `code` is a failure of the server (the disk, a move that cannot be
+/// written), which the API answers with a status 500, rather than a refusal by a rule.
+fn is_failure(code: ErrorCode) -> bool {
+    matches!(code, ErrorCode::IoError | ErrorCode::MoveFailed)
 }
 
 /// `code` as the API writes it: the name of the variant in screaming snake case.
