@@ -448,7 +448,6 @@ pub fn is_unchanged(saved: FileMetadata, copy: FileMetadata) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::HashSet;
     use std::path::{Path, PathBuf};
     use std::sync::mpsc;
     use std::sync::{Arc, Mutex};
@@ -460,14 +459,15 @@ mod tests {
     use tracing::Level;
 
     use super::{
-        BackupError, BackupRun, BackupService, BackupTarget, BackupTrigger, CommitSaves,
-        CopyFailure, CopyReport, NAMES_MAX, dated_folder, is_unchanged,
+        BackupError, BackupRun, BackupService, BackupTrigger, CommitSaves, CopyFailure, CopyReport,
+        NAMES_MAX, dated_folder, is_unchanged,
     };
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::git_sync::{GitResult, GitStatus};
     use crate::save_store::FileMetadata;
     use crate::saves_write_lock::SavesWriteLock;
     use crate::settings::{AppSettings, ConfiguredSettings};
+    use crate::testing::backup_target::FakeBackupTarget;
     use crate::testing::clock::FakeClock;
     use crate::testing::disk::FakeDisk;
     use crate::testing::log_capture::captured;
@@ -487,82 +487,6 @@ mod tests {
     const WARLOCK_DAY: &str = "C:\\copies\\20261210-ROTW";
     /// The dated folder of the Expansion, softcore, of the day of [`T0`].
     const EXPANSION_DAY: &str = "C:\\copies\\20261210-EXPANSION";
-
-    /// What the target does with a call: given the target folder and the report.
-    type Answer = Box<dyn Fn(&Path, &mut CopyReport) + Send>;
-
-    /// What the fake target was asked, and what it answers.
-    #[derive(Default)]
-    struct TargetState {
-        folders: HashSet<PathBuf>,
-        answer: Option<Answer>,
-        copies: Vec<(PathBuf, Vec<PathBuf>, PathBuf)>,
-        during_copy: Option<Box<dyn FnOnce() + Send>>,
-    }
-
-    /// Target whose folders and answers are set by the test; its clones share its state. By
-    /// default each file is copied, 2 bytes.
-    #[derive(Clone, Default)]
-    struct FakeTarget(Arc<Mutex<TargetState>>);
-
-    impl FakeTarget {
-        fn with_folder(self, folder: &str) -> Self {
-            self.state().folders.insert(PathBuf::from(folder));
-            self
-        }
-
-        /// Answers each call with `answer` instead of copying its files.
-        fn answering(self, answer: impl Fn(&Path, &mut CopyReport) + Send + 'static) -> Self {
-            self.state().answer = Some(Box::new(answer));
-            self
-        }
-
-        fn state(&self) -> std::sync::MutexGuard<'_, TargetState> {
-            self.0.lock().expect("target")
-        }
-
-        fn copies(&self) -> Vec<(PathBuf, Vec<PathBuf>, PathBuf)> {
-            self.state().copies.clone()
-        }
-
-        /// The target folders asked, in order.
-        fn targets(&self) -> Vec<PathBuf> {
-            self.copies()
-                .into_iter()
-                .map(|(_, _, target)| target)
-                .collect()
-        }
-    }
-
-    impl BackupTarget for FakeTarget {
-        fn is_directory(&self, path: &Path) -> bool {
-            self.state().folders.contains(path)
-        }
-
-        fn copy_files(
-            &self,
-            source: &Path,
-            files: &[PathBuf],
-            target: &Path,
-            report: &mut CopyReport,
-        ) {
-            let action = self.state().during_copy.take();
-            if let Some(action) = action {
-                action();
-            }
-            let mut state = self.state();
-            state
-                .copies
-                .push((source.to_path_buf(), files.to_vec(), target.to_path_buf()));
-            state.folders.insert(target.to_path_buf());
-            match &state.answer {
-                Some(answer) => answer(target, report),
-                None => files.iter().for_each(|file| {
-                    report.add_copied(&file.to_string_lossy().replace('\\', "/"), 2);
-                }),
-            }
-        }
-    }
 
     /// Git that answers a known result and notes what it is asked, and whether the watched
     /// lock was held at each commit; its clones share it.
@@ -645,14 +569,14 @@ mod tests {
             .with_file("C:\\D2R\\saves\\Mules\\Old.d2s", EXPANSION)
     }
 
-    type Service = BackupService<FakeTarget, FakeGit, FakeClock, FakeSettingsStore, FakeDisk>;
+    type Service = BackupService<FakeBackupTarget, FakeGit, FakeClock, FakeSettingsStore, FakeDisk>;
 
     /// The copies of `configured` of the saves `disk` into `target`, committed by `git`; each
     /// reading of the clock is 250 ms after the previous one, at UTC+1.
     fn backups(
         configured: &ConfiguredSettings,
         disk: &FakeDisk,
-        target: &FakeTarget,
+        target: &FakeBackupTarget,
         git: &FakeGit,
     ) -> Service {
         backups_under(configured, disk, target, git, &SavesWriteLock::default())
@@ -662,7 +586,7 @@ mod tests {
     fn backups_under(
         configured: &ConfiguredSettings,
         disk: &FakeDisk,
-        target: &FakeTarget,
+        target: &FakeBackupTarget,
         git: &FakeGit,
         writes: &SavesWriteLock,
     ) -> Service {
@@ -711,7 +635,7 @@ mod tests {
     #[test]
     fn a_run_without_folder_of_the_copies_is_refused_and_does_nothing() {
         for dir in ["", "   "] {
-            let target = FakeTarget::default();
+            let target = FakeBackupTarget::default();
             let git = no_git();
             let service = backups(&configured(dir, true), &saves(), &target, &git);
             assert_eq!(
@@ -725,7 +649,7 @@ mod tests {
 
     #[test]
     fn the_files_of_each_mode_are_copied_into_its_folder_of_the_local_day() {
-        let target = FakeTarget::default();
+        let target = FakeBackupTarget::default();
         let service = backups(&configured(COPIES, false), &two_modes(), &target, &no_git());
         let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
         let folders = format!("{WARLOCK_DAY}, {EXPANSION_DAY}");
@@ -779,7 +703,7 @@ mod tests {
     #[test]
     fn a_second_copy_of_the_day_updates_the_same_folders() {
         let unchanged = |_: &Path, report: &mut CopyReport| report.add_unchanged();
-        let target = FakeTarget::default()
+        let target = FakeBackupTarget::default()
             .with_folder(WARLOCK_DAY)
             .with_folder(EXPANSION_DAY)
             .answering(unchanged);
@@ -793,7 +717,7 @@ mod tests {
             })
         );
         // the first folder new, the second one already there: a folder was created
-        let target = FakeTarget::default()
+        let target = FakeBackupTarget::default()
             .with_folder(EXPANSION_DAY)
             .answering(unchanged);
         let service = backups(&configured(COPIES, false), &two_modes(), &target, &no_git());
@@ -811,7 +735,7 @@ mod tests {
             .with_folder(SAVES)
             .with_file("C:\\D2R\\saves\\Classic.d2s", CLASSIC)
             .with_file("C:\\D2R\\saves\\notes.txt", "notes");
-        let target = FakeTarget::default();
+        let target = FakeBackupTarget::default();
         let service = backups(&configured(COPIES, false), &disk, &target, &no_git());
         let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
         assert_eq!(run, Ok(empty_run(BackupTrigger::Manual)));
@@ -830,7 +754,7 @@ mod tests {
         let disk = saves()
             .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
             .with_unreadable("C:\\D2R\\saves\\Locked.d2s");
-        let target = FakeTarget::default();
+        let target = FakeBackupTarget::default();
         let run = backups(&configured(COPIES, false), &disk, &target, &no_git())
             .run(BackupTrigger::Manual)
             .expect("run");
@@ -850,7 +774,7 @@ mod tests {
 
     #[test]
     fn two_copies_asked_together_never_overlap() {
-        let target = FakeTarget::default();
+        let target = FakeBackupTarget::default();
         let service = Arc::new(backups(
             &configured(COPIES, false),
             &saves(),
@@ -859,7 +783,7 @@ mod tests {
         ));
         let (overlap, overlap_rx) = mpsc::channel();
         let second = Arc::clone(&service);
-        target.state().during_copy = Some(Box::new(move || {
+        target.during_next_copy(move || {
             let (done, done_rx) = mpsc::channel();
             let thread = thread::spawn(move || {
                 second.run(BackupTrigger::Manual).expect("run");
@@ -869,7 +793,7 @@ mod tests {
             // that waits only starts once this copy is over
             let ended = done_rx.recv_timeout(Duration::from_millis(200)).is_ok();
             overlap.send((ended, thread)).expect("test waiting");
-        }));
+        });
         service.run(BackupTrigger::Startup).expect("run");
         let (ended, thread) = overlap_rx
             .recv_timeout(Duration::from_secs(10))
@@ -884,7 +808,7 @@ mod tests {
         // a write (a move of items) holds the shared lock between its two replacements of
         // files: a copy asked meanwhile must not read the saves before the write ends
         let writes = SavesWriteLock::default();
-        let target = FakeTarget::default();
+        let target = FakeBackupTarget::default();
         let service = backups_under(
             &configured(COPIES, false),
             &saves(),
@@ -916,12 +840,12 @@ mod tests {
         // the copy reads the saves under the lock; git takes it itself while it reads them,
         // and its push, long, must not hold back the writes
         let writes = SavesWriteLock::default();
-        let target = FakeTarget::default();
+        let target = FakeBackupTarget::default();
         let held_during_copy: Arc<Mutex<Vec<bool>>> = Arc::default();
         let (seen, watched) = (Arc::clone(&held_during_copy), writes.clone());
-        target.state().during_copy = Some(Box::new(move || {
+        target.during_next_copy(move || {
             seen.lock().expect("seen").push(watched.is_held());
-        }));
+        });
         let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), None).watching(&writes);
         let service = backups_under(&configured(COPIES, true), &saves(), &target, &git, &writes);
 
@@ -934,7 +858,7 @@ mod tests {
 
     #[test]
     fn a_missing_folder_of_the_saves_is_recorded_without_git() {
-        let target = FakeTarget::default();
+        let target = FakeBackupTarget::default();
         let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), None);
         let disk = FakeDisk::default();
         let service = backups(&configured(COPIES, true), &disk, &target, &git);
@@ -969,7 +893,7 @@ mod tests {
 
     #[test]
     fn a_folder_of_the_copies_inside_the_saves_is_recorded_and_git_still_runs() {
-        let target = FakeTarget::default();
+        let target = FakeBackupTarget::default();
         let git = FakeGit::answering(GitStatus::Pushed, Some("abc1234"), Some("pushed"));
         // not checked when it is configured: checked again at each copy, regardless of case
         let service = backups(
@@ -1022,7 +946,7 @@ mod tests {
 
     #[test]
     fn the_result_of_git_is_recorded_and_logged() {
-        let target = FakeTarget::default().answering(|_, _| {});
+        let target = FakeBackupTarget::default().answering(|_, _| {});
         let nothing = FakeGit::answering(GitStatus::Nothing, None, None);
         let backups_of = |git: &FakeGit| backups(&configured(COPIES, true), &saves(), &target, git);
         let with_nothing = backups_of(&nothing);
@@ -1055,7 +979,7 @@ mod tests {
 
     #[test]
     fn git_is_not_run_when_the_option_is_off() {
-        let target = FakeTarget::default();
+        let target = FakeBackupTarget::default();
         let git = no_git();
         let run =
             backups(&configured(COPIES, false), &saves(), &target, &git).run(BackupTrigger::Manual);
@@ -1083,7 +1007,7 @@ mod tests {
                 language: language.to_owned(),
                 ..configured(COPIES, false)
             };
-            let target = FakeTarget::default().answering(failing(left));
+            let target = FakeBackupTarget::default().answering(failing(left));
             let backups = backups(&configured, &saves(), &target, &no_git());
             captured(|| backups.run(BackupTrigger::Manual))
         };
@@ -1117,7 +1041,7 @@ mod tests {
 
     #[test]
     fn a_copy_that_stopped_keeps_its_reason_and_its_counts_and_the_other_modes_are_copied() {
-        let target = FakeTarget::default().answering(|target, report| {
+        let target = FakeBackupTarget::default().answering(|target, report| {
             failing(None)(target, report);
             if target == Path::new(WARLOCK_DAY) {
                 report.aborted = Some("access denied".to_owned());
@@ -1138,7 +1062,7 @@ mod tests {
     fn the_error_and_the_message_of_git_are_cut_to_1000_characters() {
         let long = "é".repeat(1001);
         let aborted = long.clone();
-        let target = FakeTarget::default()
+        let target = FakeBackupTarget::default()
             .answering(move |_, report| report.aborted = Some(aborted.clone()));
         let git = FakeGit::answering(GitStatus::Error, None, Some(&long));
         let run = backups(&configured(COPIES, true), &saves(), &target, &git)
@@ -1151,7 +1075,7 @@ mod tests {
 
     #[test]
     fn the_scheduler_starts_the_copies_of_the_service() {
-        let target = FakeTarget::default()
+        let target = FakeBackupTarget::default()
             .with_folder(WARLOCK_DAY)
             .answering(|_, _| {});
         let backups = backups(&configured(COPIES, false), &saves(), &target, &no_git());
@@ -1212,7 +1136,7 @@ mod tests {
         let service = BackupService::new(
             Arc::new(settings),
             saves(),
-            FakeTarget::default(),
+            FakeBackupTarget::default(),
             no_git(),
             FakeClock::new(T0, -250),
             SavesWriteLock::default(),
