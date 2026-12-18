@@ -1,0 +1,68 @@
+---
+id: TASK-46
+title: >-
+  Refactor: unsigned page and size of the paginated routes, out-of-range values
+  refused
+status: In Progress
+assignee: []
+created_date: '2026-12-16T19:02:33Z'
+updated_date: '2026-12-18T09:48:10Z'
+labels:
+  - backend
+  - frontend
+milestone: m-9
+dependencies: []
+references:
+  - backend/crates/d2r-app/src/history.rs
+type: refactor
+ordinal: 46000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The page and size of the paginated routes (GET /api/scans, /api/backup/runs, /api/items) are signed integers bounded silently: a negative page counts as 0, a size out of its range is brought back into it (history_store::page_of, the item search). Goal: unsigned types from the route to the domain, and an API that refuses an out-of-range value with 400 BAD_REQUEST instead of bounding it. This changes the API contract (user decision, 2026-12-18). The front end never sends such a value, except a history page size kept in the browser storage that it does not check.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 GET /api/scans and /api/backup/runs answer 400 BAD_REQUEST, naming the parameter and the expected range, for a negative page and for a size outside 1 to 100; valid values answer as before
+- [ ] #2 GET /api/items answers 400 BAD_REQUEST the same way for a negative page and for a size outside 1 to 1000; valid values and the defaults (page 0, size 100; histories: page 0, size 20) are unchanged
+- [ ] #3 Page and size are unsigned types from the route to the domain; no silent bounding nor dead branch is left in page_of or in the search
+- [ ] #4 The refusal message exists in English and in French (translations en.json and fr.json)
+- [ ] #5 The front end only sends a history page size it offers: a stored size that is not one of the offered sizes falls back to 20
+- [ ] #6 api.md, openapi.yaml (both copies identical) and the golden files describe the new behaviour; the golden diff is reviewed line by line
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | Histories: unsigned page and bounded size from the route to page_of, 400 BAD_REQUEST out of range, en / fr message, golden files and openapi.yaml | to come | to come | in progress |
+| 1 | 2 | frontend-developer (own worktree) | usePagedHistory: a stored size that is not offered falls back to 20 | to come | to come | in progress |
+| 2 | 3 | rust-developer | Item search: the same rule for page and size (1 to 1000), golden files and openapi.yaml | to come | to come | to do |
+| 3 | 4 | orchestrator | Documents: api.md, testing.md figures, others checked | to come | - | to do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The task is done by changing the API: an out-of-range value is refused instead of bounded | user |
+| 2026-12-18 | Scope: the histories and the item search follow the same rule | user |
+| 2026-12-18 | A size out of its range is refused in 400 too (0, or above the maximum), not only a negative one | user |
+| 2026-12-18 | Release 1.6 | user |
+| 2026-12-18 | The refusal keeps the code BAD_REQUEST and the message pattern of a wrongly typed parameter, with the expected range | orchestrator |
+| 2026-12-18 | The front end checks the history page size read from the browser storage, which the backend no longer bounds | orchestrator |
+<!-- SECTION:NOTES:END -->
