@@ -929,7 +929,7 @@ Moving items between saves, and inside one save.
   - **Inside its own inventory**: moving it stays allowed (the item leaves its own place first).
   - **Not limited**: the personal stash, the cube and the shared stashes take any number.
   - **In a series**: a charm put into the inventory by an earlier item counts, and one taken out of it by an earlier item no longer does.
-  - **An inventory that already holds several uniques of one group** (a state the application never produces, left by the game or an older tool) is reported, not corrected: a warning on the character sheet and in the Transfer tab names the items concerned, and nothing is changed in the save. Only the character's own inventory counts, not its stash, its cube or its mercenary.
+  - **An inventory that already holds several uniques of one group** (a state that neither the game nor the application produces, left by an older tool) is reported, not corrected: a warning on the character sheet and in the Transfer tab names the items concerned, and nothing is changed in the save. Only the character's own inventory counts, not its stash, its cube or its mercenary.
   - **Business rule**: "One unique per inventory" in [Game rules about items](business-rules.md#game-rules-about-items-from-the-game-data). **Technical**: [one unique per group per inventory](../technical/rules-implementation.md#one-unique-per-carry1-group-per-inventory).
 
 - **RG-DEP-03** Movable items.
