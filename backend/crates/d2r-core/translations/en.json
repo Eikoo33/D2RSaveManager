@@ -31,6 +31,7 @@
   "error.archive.fileExists": "The folder “{folder}” already contains {file}: move of {name} cancelled.",
   "error.archive.fileExistsActive": "The active characters folder already contains {file}: move of {name} cancelled.",
   "error.archive.folderExists": "Folder “{name}” already exists.",
+  "error.archive.folderHoldsOtherModes": "Folder “{name}” holds saves of other game modes: only empty folders can be deleted.",
   "error.archive.folderNotEmpty": "Folder “{name}” is not empty: only empty folders can be deleted.",
   "error.archive.folderNotFound": "Folder not found: {name}",
   "error.archive.gameRunning": "Diablo II: Resurrected is running. Quit the game before moving characters (otherwise it may overwrite the files).",

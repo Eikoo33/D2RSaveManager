@@ -215,6 +215,7 @@ mod tests {
             label: "Old".to_owned(),
             active: false,
             character_count: 2,
+            holds_other_modes: false,
         }];
         let expected = text(&snapshot.folders);
         assert_eq!(text(&Folders(Arc::new(snapshot))), expected);

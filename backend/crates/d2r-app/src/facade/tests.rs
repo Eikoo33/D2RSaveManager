@@ -770,6 +770,41 @@ fn a_folder_created_renamed_then_deleted_changes_the_disk_and_the_snapshot() {
 }
 
 #[test]
+fn a_folder_holding_only_saves_of_other_modes_is_not_deleted_and_the_refusal_says_so() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_folder("C:\\D2R\\saves\\Hardcore")
+        .with_folder("C:\\D2R\\saves\\Notes")
+        .with_file(
+            "C:\\D2R\\saves\\Hardcore\\TestHardcore.d2s",
+            include_bytes!("../../../../testdata/saves/TestHardcore.d2s"),
+        )
+        .with_file("C:\\D2R\\saves\\Notes\\notes.txt", "notes");
+    let facade = fixture.facade();
+    let saves = Path::new(SAVES);
+
+    assert_eq!(
+        facade.delete_folder(saves, "Hardcore"),
+        Err(ArchiveError::FolderHoldsOtherModes {
+            name: "Hardcore".to_owned()
+        })
+    );
+    // a folder holding no save at all is merely not empty
+    assert_eq!(
+        facade.delete_folder(saves, "Notes"),
+        Err(ArchiveError::FolderNotEmpty {
+            name: "Notes".to_owned()
+        })
+    );
+    assert_eq!(
+        fixture.disk.names("C:\\D2R\\saves\\Hardcore"),
+        ["TestHardcore.d2s"]
+    );
+}
+
+#[test]
 fn a_character_moves_to_an_archive_folder_unless_the_game_runs() {
     let mut fixture = Fixture::new();
     fixture.disk = fixture

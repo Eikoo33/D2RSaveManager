@@ -29,7 +29,7 @@ use crate::scan::character_scan::{listed_files, scan_character};
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::library::ScanSettings;
 use crate::scan::parse_cache::{ReadFile, SaveCache};
-use crate::scan::save_files::{file_name, is_archive_folder};
+use crate::scan::save_files::{eq_ignore_case, file_name, is_archive_folder};
 use crate::scan::search_index::IndexedItem;
 use crate::scan::stash_scan::scan_stash;
 use crate::scan::{Languages, MiscItems, SaveError, ScanView};
@@ -98,6 +98,18 @@ pub struct Snapshot {
     pub signatures: Vec<Signature>,
     /// The keys of the items of the scan, and the item each one names.
     pub item_keys: ItemKeys,
+}
+
+impl Snapshot {
+    /// The folder `name` (regardless of case, as on Windows) holds no character listed in the
+    /// mode shown, but saves of other modes.
+    pub fn holds_only_other_modes(&self, name: &str) -> bool {
+        self.folders.iter().any(|folder| {
+            eq_ignore_case(&folder.name, name)
+                && folder.character_count == 0
+                && folder.holds_other_modes
+        })
+    }
 }
 
 /// What changes when the save of an owner (character or shared stash) changes: compared from
@@ -199,6 +211,10 @@ pub fn scan_saves(
     let shown = game_mode.shown_among(&found);
     walk.snapshot.game_mode = shown;
     walk.snapshot.game_modes = found;
+    walk.snapshot.folders = read
+        .iter()
+        .map(|folder| folder.info(shown, languages))
+        .collect();
     for folder in &read {
         for save in &folder.saves {
             walk.snapshot.signatures.push(save.signature(folder));
@@ -239,6 +255,34 @@ struct ReadFolder {
     files: Vec<PathBuf>,
     /// Its saves, in the order of their files.
     saves: Vec<ReadSave>,
+}
+
+impl ReadFolder {
+    /// What the folder is in the mode `shown`, labelled in the interface language of
+    /// `languages`: the characters listed are those of the mode shown and those of unknown
+    /// mode.
+    fn info(&self, shown: GameMode, languages: Languages) -> FolderInfo {
+        let label = if self.name.is_empty() {
+            text(languages.ui, "folder.activeCharacters").to_owned()
+        } else {
+            self.name.clone()
+        };
+        FolderInfo {
+            active: self.name.is_empty(),
+            name: self.name.clone(),
+            label,
+            character_count: self
+                .saves
+                .iter()
+                .filter(|save| matches!(save.content, SaveContent::Character(_)))
+                .filter(|save| save.mode().is_none_or(|mode| mode == shown))
+                .count(),
+            holds_other_modes: self
+                .saves
+                .iter()
+                .any(|save| save.mode().is_some_and(|mode| mode != shown)),
+        }
+    }
 }
 
 /// A save file and what was read from it.
@@ -325,8 +369,8 @@ fn identifiers(folders: &[ReadFolder]) -> Vec<(OwnerId, Vec<Option<u32>>)> {
 }
 
 impl Walk<'_> {
-    /// Reads the saves of the folder `dir`, named `folder` (empty for the root), and adds the
-    /// folder; an unlistable folder is logged and left out.
+    /// Reads the saves of the folder `dir`, named `folder` (empty for the root); an unlistable
+    /// folder is logged and left out.
     fn read_folder(&mut self, dir: &Path, folder: String) -> Option<ReadFolder> {
         let mut files = match self.store.list(dir) {
             Ok(files) => files,
@@ -336,7 +380,6 @@ impl Walk<'_> {
             }
         };
         files.sort();
-        let mut character_count = 0;
         let mut saves = Vec::new();
         for file in &files {
             let Some(kind) = save_kind(file) else {
@@ -353,7 +396,6 @@ impl Walk<'_> {
             self.snapshot.fingerprint =
                 add_to_fingerprint(self.snapshot.fingerprint, file, metadata);
             let content = if kind == SaveKind::Character {
-                character_count += 1;
                 let what = format!(
                     "Character {}{}",
                     folder_prefix(&folder),
@@ -378,17 +420,6 @@ impl Walk<'_> {
                 content,
             });
         }
-        let label = if folder.is_empty() {
-            text(self.languages.ui, "folder.activeCharacters").to_owned()
-        } else {
-            folder.clone()
-        };
-        self.snapshot.folders.push(FolderInfo {
-            active: folder.is_empty(),
-            name: folder.clone(),
-            label,
-            character_count,
-        });
         Some(ReadFolder {
             name: folder,
             files,
@@ -797,6 +828,7 @@ mod tests {
             label: label.to_owned(),
             active: name.is_empty(),
             character_count,
+            holds_other_modes: false,
         }
     }
 
@@ -1043,6 +1075,95 @@ mod tests {
                 ]
             );
         }
+    }
+
+    #[test]
+    fn a_folder_counts_the_characters_of_the_mode_shown_and_tells_whether_it_holds_other_modes() {
+        // the characters of `modes`, and a folder holding a character of unknown mode only
+        let store = FakeStore::new(&[], &["Archive", "Unknown"])
+            .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 1)
+            .with_file(
+                "Archive/TestHardcore.d2s",
+                Ok(include_bytes!("../../../../testdata/saves/TestHardcore.d2s").to_vec()),
+                3,
+            )
+            .with_file(
+                "TestExpensionHC.d2s",
+                Ok(include_bytes!("../../../../testdata/saves/TestExpensionHC.d2s").to_vec()),
+                4,
+            )
+            .with_file("Broken.d2s", Ok(vec![1, 2, 3]), 6)
+            .with_file("Unknown/Broken.d2s", Ok(vec![1, 2, 3]), 7);
+        let folders = |game_mode| {
+            scan_in(&store, game_mode)
+                .folders
+                .into_iter()
+                .map(|folder| {
+                    (
+                        folder.name,
+                        folder.character_count,
+                        folder.holds_other_modes,
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        let row = |name: &str, count: usize, others: bool| (name.to_owned(), count, others);
+        // a character of unknown mode is counted in every mode, and is of no other mode
+        assert_eq!(
+            folders(GameMode::default()),
+            [
+                row("", 2, true),
+                row("Archive", 0, true),
+                row("Unknown", 1, false)
+            ]
+        );
+        assert_eq!(
+            folders(GameMode::new(GameKind::Warlock, true)),
+            [
+                row("", 1, true),
+                row("Archive", 1, false),
+                row("Unknown", 1, false)
+            ]
+        );
+        // a shared stash of another mode is a save of another mode
+        let stash_only = FakeStore::new(&[], &["Stash"])
+            .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 1)
+            .with_file(
+                "Stash/SharedStashHardCoreV2.d2i",
+                Ok(include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i").to_vec()),
+                2,
+            );
+        assert_eq!(
+            scan_in(&stash_only, GameMode::default()).folders[1],
+            FolderInfo {
+                holds_other_modes: true,
+                ..folder("Stash", "Stash", 0)
+            }
+        );
+    }
+
+    #[test]
+    fn a_folder_without_a_character_shown_but_with_saves_of_other_modes_holds_only_those() {
+        let hardcore = GameMode::new(GameKind::Warlock, true);
+        let snapshot = scan_in(&modes(), GameMode::default());
+        // `Archive` holds a hardcore character only; the name of a folder ignores case
+        assert!(snapshot.holds_only_other_modes("Archive"));
+        assert!(snapshot.holds_only_other_modes("archive"));
+        assert!(!snapshot.holds_only_other_modes("Absent"));
+        assert!(!scan_in(&modes(), hardcore).holds_only_other_modes("Archive"));
+        // a character shown, of the mode shown or of unknown mode, or no save at all
+        for (file, content) in [
+            ("Archive/Eikar.d2s", EIKAR.to_vec()),
+            ("Archive/Broken.d2s", vec![1, 2, 3]),
+        ] {
+            let store = modes().with_file(file, Ok(content), 7);
+            assert!(
+                !scan_in(&store, GameMode::default()).holds_only_other_modes("Archive"),
+                "{file}"
+            );
+        }
+        let empty = FakeStore::new(&[], &["Empty"]);
+        assert!(!scan_in(&empty, GameMode::default()).holds_only_other_modes("Empty"));
     }
 
     #[test]

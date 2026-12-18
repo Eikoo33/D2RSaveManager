@@ -129,6 +129,7 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::FileExists
         | ErrorCode::FolderExists
         | ErrorCode::FolderNotEmpty
+        | ErrorCode::FolderHoldsOtherModes
         | ErrorCode::SaveUnreadable
         | ErrorCode::SourceNotAllowed
         | ErrorCode::VersionMismatch
@@ -171,7 +172,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 29] = [
+    const STATUSES: [(ErrorCode, u16); 30] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -180,6 +181,7 @@ mod tests {
         (ErrorCode::FileExists, 409),
         (ErrorCode::FolderExists, 409),
         (ErrorCode::FolderNotEmpty, 409),
+        (ErrorCode::FolderHoldsOtherModes, 409),
         (ErrorCode::SaveUnreadable, 409),
         (ErrorCode::SourceNotAllowed, 409),
         (ErrorCode::VersionMismatch, 409),

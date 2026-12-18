@@ -372,13 +372,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestApi' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: The folder is not empty
+          description: The folder is not empty (FOLDER_HOLDS_OTHER_MODES when it holds no character of the game mode shown but saves of other modes)
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { const: FOLDER_NOT_EMPTY } }
+                  - properties: { code: { enum: [FOLDER_NOT_EMPTY, FOLDER_HOLDS_OTHER_MODES] } }
         '500': { $ref: '#/components/responses/IoError' }
 
   # ---------------------------------------------------------------- characters
@@ -1208,6 +1208,7 @@ components:
         - FILE_EXISTS        # 409: file already present in the target folder, or active namesake
         - FOLDER_EXISTS      # 409
         - FOLDER_NOT_EMPTY   # 409
+        - FOLDER_HOLDS_OTHER_MODES # 409: the folder holds no character of the game mode shown, but saves of other modes
         - SAVE_UNREADABLE    # 409: a save of the item move cannot be read entirely
         - SOURCE_NOT_ALLOWED # 409: the item lies where it cannot be moved from
         - VERSION_MISMATCH   # 409: source and destination saves of different versions
@@ -1577,12 +1578,13 @@ components:
     FolderInfo:
       type: object
       additionalProperties: false
-      required: [name, label, active, characterCount]
+      required: [name, label, active, characterCount, holdsOtherModes]
       properties:
         name: { type: string, description: '"" = root of the active characters' }
         label: { type: string }
         active: { type: boolean }
-        characterCount: { type: integer, format: int32, minimum: 0 }
+        characterCount: { type: integer, format: int32, minimum: 0, description: 'characters listed in the game mode shown: those of the mode shown and those whose file cannot be read' }
+        holdsOtherModes: { type: boolean, description: 'the folder holds saves (characters or shared stashes) of other game modes: it cannot be deleted, even when characterCount is 0' }
     FolderList:
       type: array
       items: { $ref: '#/components/schemas/FolderInfo' }

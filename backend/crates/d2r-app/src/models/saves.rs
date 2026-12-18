@@ -330,8 +330,12 @@ pub struct FolderInfo {
     pub label: String,
     /// The folder is the root.
     pub active: bool,
-    /// Number of characters (`.d2s` files) of the folder.
+    /// Number of characters of the folder listed in the mode shown: those of the mode shown,
+    /// and those whose file could not be read.
     pub character_count: usize,
+    /// The folder holds saves (characters or shared stashes) of other game modes: it cannot be
+    /// deleted, even with no character listed.
+    pub holds_other_modes: bool,
 }
 
 #[cfg(test)]
@@ -621,10 +625,11 @@ mod tests {
             label: "Archive".to_owned(),
             active: false,
             character_count: 1,
+            holds_other_modes: false,
         };
         assert_eq!(
             serde_json::to_string(&folder).expect("serializable"),
-            r#"{"name":"Archive","label":"Archive","active":false,"characterCount":1}"#
+            r#"{"name":"Archive","label":"Archive","active":false,"characterCount":1,"holdsOtherModes":false}"#
         );
     }
 }

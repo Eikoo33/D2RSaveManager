@@ -31,6 +31,7 @@
   "error.archive.fileExists": "Le dossier « {folder} » contient déjà {file} : déplacement de {name} annulé.",
   "error.archive.fileExistsActive": "Le dossier des personnages actifs contient déjà {file} : déplacement de {name} annulé.",
   "error.archive.folderExists": "Le dossier « {name} » existe déjà.",
+  "error.archive.folderHoldsOtherModes": "Le dossier « {name} » contient des sauvegardes d'autres modes de jeu : seuls les dossiers vides peuvent être supprimés.",
   "error.archive.folderNotEmpty": "Le dossier « {name} » n'est pas vide : seuls les dossiers vides peuvent être supprimés.",
   "error.archive.folderNotFound": "Dossier introuvable : {name}",
   "error.archive.gameRunning": "Diablo II: Resurrected est lancé. Quittez le jeu avant de déplacer des personnages (sinon il risque de réécrire les fichiers).",

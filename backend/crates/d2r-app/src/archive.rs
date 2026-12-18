@@ -99,6 +99,13 @@ pub enum ArchiveError {
         /// Name of the folder, as given.
         name: String,
     },
+    /// The folder looks empty in the game mode shown, but holds saves of other game modes:
+    /// only an empty folder can be deleted.
+    #[error("archive folder '{name}' holds saves of other game modes")]
+    FolderHoldsOtherModes {
+        /// Name of the folder, as given.
+        name: String,
+    },
     /// The store could not list, create, move or delete an entry.
     #[error("the saves folder could not be read or changed")]
     Store(#[from] SaveStoreError),
@@ -244,8 +251,15 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
         renamed.map_err(ArchiveError::Store)
     }
 
-    /// Deletes the archive folder `name`, which must be empty.
-    pub fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
+    /// Deletes the archive folder `name`, which must be empty. `other_modes_only` tells that
+    /// the folder, as the game mode shown lists it, holds no save but saves of other modes:
+    /// its refusal then says so.
+    pub fn delete_folder(
+        &self,
+        saves_dir: &Path,
+        name: &str,
+        other_modes_only: bool,
+    ) -> Result<(), ArchiveError> {
         let _writes = self.writes.hold();
         let dir = self.archive_folder(saves_dir, Some(name))?;
         if !self.store.is_directory(&dir) {
@@ -254,8 +268,11 @@ impl<S: SaveWriter, G: GameProbe, L: Invalidate> ArchiveService<S, G, L> {
             });
         }
         if !self.store.list(&dir)?.is_empty() {
-            return Err(ArchiveError::FolderNotEmpty {
-                name: name.to_owned(),
+            let name = name.to_owned();
+            return Err(if other_modes_only {
+                ArchiveError::FolderHoldsOtherModes { name }
+            } else {
+                ArchiveError::FolderNotEmpty { name }
             });
         }
         let deleted = self.store.delete_folder(&dir).map_err(ArchiveError::Store);
@@ -971,7 +988,7 @@ mod tests {
         }
 
         fn delete_folder(&self, name: &str) -> Result<(), ArchiveError> {
-            self.archives().delete_folder(Path::new(SAVES), name)
+            self.archives().delete_folder(Path::new(SAVES), name, false)
         }
     }
 
@@ -1195,6 +1212,31 @@ mod tests {
     }
 
     #[test]
+    fn a_folder_holding_only_saves_of_other_modes_is_refused_as_such() {
+        let fixture = Fixture::new(
+            saves()
+                .with_folder("saves/Hardcore")
+                .with_file("saves/Hardcore/Ella.d2s", "x")
+                .with_folder("saves/Empty"),
+        );
+        let delete = |name| {
+            fixture
+                .archives()
+                .delete_folder(Path::new(SAVES), name, true)
+        };
+        assert_eq!(
+            delete("Hardcore"),
+            Err(ArchiveError::FolderHoldsOtherModes {
+                name: "Hardcore".to_owned()
+            })
+        );
+        assert_eq!(fixture.disk.names("saves/Hardcore"), ["Ella.d2s"]);
+        // a folder found empty on the disk is deleted
+        assert_eq!(delete("Empty"), Ok(()));
+        assert_eq!(fixture.disk.names(SAVES), ["Hardcore"]);
+    }
+
+    #[test]
     fn folder_operations_refused_by_the_disk_are_reported() {
         let fixture = Fixture::new(
             saves()
@@ -1270,7 +1312,7 @@ mod tests {
                         .rename_folder(saves_dir, "A", Some("B"), false)
                         .is_ok()
                 }),
-                Box::new(|| service.delete_folder(saves_dir, "Empty").is_ok()),
+                Box::new(|| service.delete_folder(saves_dir, "Empty", false).is_ok()),
             ];
             let (done, done_rx) = mpsc::channel();
             let others: Vec<_> = operations
@@ -1326,7 +1368,7 @@ mod tests {
                         .rename_folder(saves_dir, "A", Some("B"), false)
                         .is_ok()
                 }),
-                Box::new(|| service.delete_folder(saves_dir, "Empty").is_ok()),
+                Box::new(|| service.delete_folder(saves_dir, "Empty", false).is_ok()),
             ];
             let (done, done_rx) = mpsc::channel();
             let operations: Vec<_> = operations
@@ -1483,6 +1525,12 @@ mod tests {
                     name: "Mules".to_owned(),
                 },
                 "archive folder 'Mules' is not empty",
+            ),
+            (
+                ArchiveError::FolderHoldsOtherModes {
+                    name: "Mules".to_owned(),
+                },
+                "archive folder 'Mules' holds saves of other game modes",
             ),
             (
                 ArchiveError::Store(unwritable()),

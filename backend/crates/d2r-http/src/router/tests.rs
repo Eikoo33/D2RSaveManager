@@ -325,13 +325,14 @@ async fn the_folders_are_those_of_the_snapshot() {
         label: "Archive".to_owned(),
         active: false,
         character_count: 1,
+        holds_other_modes: false,
     }];
     let answer = get(&app_with(Language::En, snapshot), "/api/folders").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"[{"name":"Archive","label":"Archive","active":false,"characterCount":1}]"#
+        r#"[{"name":"Archive","label":"Archive","active":false,"characterCount":1,"holdsOtherModes":false}]"#
     );
 }
 
@@ -1313,6 +1314,7 @@ fn filled_app() -> Arc<FakeApp> {
         label: "Active characters".to_owned(),
         active: true,
         character_count: 2,
+        holds_other_modes: false,
     }];
     snapshot.stashes = vec![stash("Shared.d2i", None)];
     snapshot.items = searched_items();

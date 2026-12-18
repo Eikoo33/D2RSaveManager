@@ -505,7 +505,11 @@ impl<P: Ports> ArchiveCommands for AppFacade<P> {
     }
 
     fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
-        self.archive.delete_folder(saves_dir, name)
+        let other_modes_only = self
+            .snapshot_of(&self.settings.current())
+            .holds_only_other_modes(name);
+        self.archive
+            .delete_folder(saves_dir, name, other_modes_only)
     }
 }
 

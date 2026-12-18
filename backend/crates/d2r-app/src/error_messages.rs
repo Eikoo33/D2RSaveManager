@@ -41,6 +41,8 @@ pub enum ErrorCode {
     FolderExists,
     /// The folder still holds something.
     FolderNotEmpty,
+    /// The folder still holds saves of other game modes, though none of the mode shown.
+    FolderHoldsOtherModes,
     /// A save of the move cannot be read entirely.
     SaveUnreadable,
     /// The item lies where it cannot be moved from.
@@ -254,6 +256,10 @@ impl ToErrorReport for ArchiveError {
             ArchiveError::FolderNotEmpty { name } => error(
                 ErrorCode::FolderNotEmpty,
                 with_name("error.archive.folderNotEmpty", name),
+            ),
+            ArchiveError::FolderHoldsOtherModes { name } => error(
+                ErrorCode::FolderHoldsOtherModes,
+                with_name("error.archive.folderHoldsOtherModes", name),
             ),
             ArchiveError::Store(failure) => io_error(store_message(failure)),
         }
@@ -691,6 +697,23 @@ mod tests {
                  (otherwise it may overwrite the files).",
                 "Diablo II: Resurrected est lancé. Quittez le jeu avant de déplacer des \
                  personnages (sinon il risque de réécrire les fichiers).",
+            )
+        );
+    }
+
+    #[test]
+    fn a_folder_holding_saves_of_other_modes_only_refuses_with_its_own_code() {
+        let error = ArchiveError::FolderHoldsOtherModes {
+            name: "Hardcore".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::FolderHoldsOtherModes,
+                "Folder “Hardcore” holds saves of other game modes: only empty folders can be \
+                 deleted.",
+                "Le dossier « Hardcore » contient des sauvegardes d'autres modes de jeu : seuls \
+                 les dossiers vides peuvent être supprimés.",
             )
         );
     }
