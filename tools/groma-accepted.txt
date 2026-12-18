@@ -30,4 +30,3 @@ frontend/src/components/EquipmentDoll.vue dragStart + frontend/src/components/It
 frontend/src/components/MercenaryAuras.vue choose + frontend/src/components/QuestsPanel.vue choose + frontend/src/components/SkillTreesPanel.vue choose | one line in three panels with their own selection
 frontend/src/components/StatsPanel.vue simple + frontend/src/components/StatsPanel.vue bonus | two row rules: unknown value, zero value
 backend/crates/d2r-http/src/router/buffer.rs add_to_buffer + backend/crates/d2r-http/src/router/favourites.rs create_list + backend/crates/d2r-http/src/router/favourites.rs rename_list + backend/crates/d2r-http/src/router/favourites.rs add_item | four routes with their own body, the item id parsed by the shared item_id
-frontend/src/components/CharacterDetail.vue onKey + frontend/src/components/ItemsView.vue onKey | two lists with their own rows and scrolling
