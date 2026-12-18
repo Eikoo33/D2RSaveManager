@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-18T08:11:02Z'
+updated_date: '2026-12-18T08:13:47Z'
 labels:
   - docs
 milestone: m-9
@@ -91,4 +91,9 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 |---|---|---|
 | 2026-12-18 | business-rules.md, Hidden items: the bullet about the pick checkbox and the buffer button is removed (it is in RG-DEP-03 and RG-DEP-18 of the functional specification) | user |
 | 2026-12-18 | business-rules.md, List names: the reason stays in words (each list is kept as one file named after it), the file name itself only in storage.md | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | An inventory with two uniques of one group is left by an older tool only: the game does not produce it (RG-DEP-02 aligned on api.md and the code) | user |
+| 2026-12-18 | frontend.md and ui-design.md get a table of contents, and their big parts their own file: frontend-character-sheet.md, frontend-item-move.md, ui-design-character-sheet.md | user |
 <!-- SECTION:NOTES:END -->
