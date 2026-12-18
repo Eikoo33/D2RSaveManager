@@ -4,13 +4,15 @@
 
 Where each rule of [business-rules.md](../functional/business-rules.md) is realised: crates, modules, functions, types, fields and codes of the API. The rule itself, its source in the game and what was checked in the game stay in the business rules. The sections carry the titles of the business rules.
 
-Being filled (Backlog task TASK-70): only the sections below are separated so far; the others still mix both in the business rules.
-
 ## Archiving
 - **Game running** (`RG-ARC-04`): `GameProcess` reads the Windows process list, through `sysinfo`; the move is made anyway when `force` is used.
 
 ## Archive folders
-- `backup` was kept for the versions set aside by the restores; it is an ordinary name again.
+
+| Crate | Module or function | What it does |
+|---|---|---|
+| `d2r-core` | `save_files::validate_folder_name` | checks the name of an archive folder: a Windows-compatible name, none reserved |
+| `d2r-app` | `archive` `ArchiveService::create_folder` / `delete_folder` | create an archive folder; delete it, only when empty |
 
 ## Miscellaneous items
 Feature "hidden consumables". Requirement: `RG-OBJ-01`.
@@ -187,12 +189,14 @@ Requirement: `RG-DEP-02`.
 
 | Rule | In the code and the API |
 |---|---|
+| An entry is a game identifier | the key of the entry is the identifier written in 8 lower-case hexadecimal digits (`FavouriteItem.id`) |
 | A compact item cannot be a favourite | refusal `COMPACT_ITEM_NOT_FAVOURITE` |
 | A hidden item cannot be a favourite | refusal `HIDDEN_ITEM_NOT_FAVOURITE` |
 | Several copies of an entry | each copy carries `ItemRecord.duplicateId`; the order of the scan is the order of the indexed items of the snapshot |
 | Refresh after each scan | `RecordedScans::after_each_scan`; the last known location is the field `lastSeen` |
 | A list put in the buffer | one write through `BufferService::add_items`; the answer reports `alreadyInBuffer`, `notFound` and `firstCopyOnly` |
 | List names | `d2r_core::save_files::validate_windows_name` |
+| Removing an entry | `FavouritesService::remove` compares the identifier regardless of ASCII case: `F4A3BC82` removes `f4a3bc82` |
 
 ## Mules
 
@@ -205,6 +209,35 @@ The mule pattern is the setting `muleRegex`.
 | `d2r-app` | `backup` | the backup of the saves folder, its triggers and its record |
 | `d2r-app` | `backup::is_left_out` | says whether a file is a `.bak` or a `.tmp` of the item move, left out of the backup; applied by `FsBackupTarget` |
 | `d2r-app` | `BackupService` | runs a backup; it holds a lock during a backup, so backups do not overlap |
+| `d2r-app` | `backup::BackupTrigger` | the trigger of a backup; `name` gives its code, `label` its text in a language |
+
+### Codes of the triggers
+
+Written in the backup history and the API (`BackupRun.triggerType`) and in the logs:
+
+| Trigger of the business rules | Code |
+|---|---|
+| startup | `STARTUP` |
+| launch of the game | `GAME_START` |
+| during the game | `GAME` |
+| close of the game | `GAME_STOP` |
+| daily | `DAILY` |
+| manual | `MANUAL` |
+
+### Setting keys
+
+The keys of the backup settings in `settings.json` (details: [configuration.md](configuration.md)):
+
+| Setting of the business rules | Key |
+|---|---|
+| automatic backup enabled | `backupEnabled` |
+| backup at startup | `backupOnStartup` |
+| time of the daily backup | `backupDailyTime` |
+| git after each backup | `backupGit` |
+| template of the commit message | `backupGitMessage` |
+| SSH key | `backupGitSshKey` |
+
+The daily time is normalised to `HH:mm` whether it comes from the interface, from `settings.json` or from the configuration.
 
 ## Git of the saves
 
@@ -212,6 +245,22 @@ The mule pattern is the setting `muleRegex`.
 |---|---|---|
 | `d2r-app` | `git_sync` | the commit and the push of the saves folder after a backup |
 | `d2r-app` | `Backup::git_active` | whether git runs: `backupEnabled && backupGit` |
+
+- The git command used is `git` on the PATH, or the one named by the environment variable `D2R_GIT`.
+- The second paragraph of the commit is `D2R Save Manager (<trigger>)`, `<trigger>` being the [code of the trigger](#codes-of-the-triggers).
+
+### Results
+
+Written in the backup history and the API (`BackupRun.gitStatus`), type `git_sync::GitStatus`:
+
+| Result of the business rules | Code |
+|---|---|
+| nothing | `NOTHING` |
+| committed | `COMMITTED` |
+| pushed | `PUSHED` |
+| error | `ERROR`; a missing SSH key is one |
+
+A failed commit or push is logged as a warning `Git (<trigger>): <message>`, a success as an information line `Git (<trigger>): <result>`, followed by the short hash of the commit when one was created (`Git (GAME): PUSHED abc1234`).
 
 ### Commands, in order
 
@@ -277,6 +326,16 @@ In that command, paths are written with `/`, between apostrophes, an inner apost
 
 The result gives the path of the set-aside folder in the field `setAside`.
 
+The information line logged per restore: `<Name> restored from the backup <day> into <folder or (active)>[, the current one set aside in <path>]`.
+
+## Settings priority order
+
+| Source of the business rules | Name |
+|---|---|
+| the settings file | `settings.json` of the data folder ([storage.md](storage.md)) |
+| the environment variable of the saves folder | `D2R_SAVES_DIR` |
+| the environment variables of the other settings | `D2R_…`, listed in [configuration.md](configuration.md) |
+
 ## Description of an item
 
 | Rule | Crate | Module, function or field | What it does |
@@ -290,6 +349,13 @@ The result gives the path of the set-aside folder in the field `setAside`.
 | Required class | `d2r-core` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
 
 ## Game rules about items
+
+Where the rules come from, in the repository:
+
+| Origin | Folder |
+|---|---|
+| the data tables of the game, embedded in the binary | `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/` |
+| the reference saves on which the save format was established | `backend/testdata/saves/` |
 
 | Rule | Crate | Module, function or field | What it does |
 |---|---|---|---|

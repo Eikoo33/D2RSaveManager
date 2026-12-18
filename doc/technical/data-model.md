@@ -214,7 +214,7 @@ CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: Oc
 | Field | Meaning |
 |---|---|
 | `hiddenItems` | see below |
-| `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group of the game (`RG-DEP-02`); one entry per group held more than once. A `carry1` group is a group number of the column `carry1` of `uniqueitems.txt`: an inventory holds at most one unique of each group |
+| `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group (`RG-DEP-02`); one entry per group held more than once. Rule of the groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory) |
 | `experience` | its experience and the experience of its level and of the next one (`experience.txt`). Null when its save could not be read, or, for a save the game does not write, when its level is outside 1 to 99 |
 | `stats` | the statistics of the character (`EF-PERS-08`). When its save could not be read: all 0, with vitality, energy, mana, stamina null, resistances `[0, 0, 0]`, maxResistances 0, every list of `equippedSources` empty |
 | `mercenaryStats` | the statistics of its mercenary (`EF-PERS-09`). Null without a mercenary of known type (`hireling.txt`) and experience |
@@ -239,7 +239,7 @@ CharacterExperience { experience, levelExperience, nextLevelExperience: number |
 |---|---|
 | `experience` | the experience of the save |
 | `levelExperience` | the experience that reaches its level (`CharacterInfo.level`) |
-| `nextLevelExperience` | the one that reaches the next level; null at level 99 (the row `MaxLvl` of `experience.txt`, the highest level). The same values for every class |
+| `nextLevelExperience` | the one that reaches the next level; null at level 99, the highest level. Rule: [Experience of a character](../functional/business-rules.md#experience-of-a-character) |
 
 ```ts
 CarryConflict   { itemIds: string[] }
@@ -384,19 +384,19 @@ MercenaryStats  { level, base: StatValues, equipped: StatValues, equippedSources
 | `equipped` | with the items it wears (no weapon swap) |
 | `equippedSources` | its detail by source |
 | `defense` | see `MercenaryDefense` |
-| `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage. Auras and skills are not counted (rules: business-rules.md, "Damage of the mercenary"; computed by `d2r-core` `statistics::damage`) |
+| `damage` | its damages with the items it wears, only the kinds that are not 0, in the order physical, fire, cold, lightning, poison, magic. `[]` without any damage (rules: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary); computed by `d2r-core` `statistics::damage`) |
 | `unusableItems` | the ids (`ItemRecord.id`) of the items it wears that do not count, the mercenary not meeting their requirements. `[]` when everything counts. Computed by `d2r-core` `placement::attributes::mercenary_unusable` |
 
 ```ts
 MercenaryDefense { base, withItems, sources: SourceLine[] }
 ```
 
-The defense of the mercenary as the mercenary panel of the game shows it. Neither the auras nor the skills count. Rules: business-rules.md, "Defense of the mercenary"; computed by `d2r-core` `statistics::defense`.
+The defense of the mercenary. Rules: [Defense of the mercenary](../functional/business-rules.md#defense-of-the-mercenary); computed by `d2r-core` `statistics::defense`.
 
 | Field | Meaning |
 |---|---|
-| `base` | that of its type at its level (`hireling.txt` columns `Defense`, and `Def/Lvl` per level), plus a quarter of its base dexterity, rounded down (M19, an item of the mercenary information work: the dexterity in the mercenary defense) |
-| `withItems` | with the items it wears, and a quarter of its dexterity with them. Each armour counts with its own enhanced defense; the defense and defense per level of every item and set bonus count |
+| `base` | the defense without items, its base dexterity included ([Base](../functional/business-rules.md#base)) |
+| `withItems` | the defense with the items it wears ([With its items](../functional/business-rules.md#with-its-items)) |
 | `sources` | its detail, adding up to `withItems`: a base line (= `base`), then item / ownSetBonus / setBonus lines, then a dexterity line (what the dexterity of the items adds). A line at 0 is left out |
 
 ```ts
@@ -408,14 +408,14 @@ StatValues      { strength, dexterity, vitality: number | null, energy: number |
                   damageReduced, damageReducedPercent, magicDamageReduced }
 ```
 
-Rules: business-rules.md, "Statistics of a wearer"; computed by `d2r-core` `statistics`.
+Rules: [Statistics of a wearer](../functional/business-rules.md#statistics-of-a-wearer); computed by `d2r-core` `statistics`.
 
 | Field | Meaning |
 |---|---|
 | `vitality`, `energy`, `mana`, `stamina` | null for a mercenary |
 | `life`, `mana`, `stamina` | the maximum (`RG-PERS-04`) |
-| `resistances` | +10 per scroll of Anya's quest the character read in that difficulty or a previous one (not for a mercenary). The penalty 0 / 40 / 100 is applied. Between -100 and the maximum resistance (`RG-PERS-02`) |
-| `maxResistances` | 75 + the maximum resistance of the items, at most 95 |
+| `resistances` | each resistance in Normal, Nightmare and Hell, with Anya's scrolls, the penalty of the difficulty and the cap applied (`RG-PERS-02`, [Resistances](../functional/business-rules.md#resistances)) |
+| `maxResistances` | the maximum resistances, capped ([Resistances](../functional/business-rules.md#resistances)) |
 | the speeds (`attackSpeed`, `castRate`, `hitRecovery`, `runWalk`, `blockRate`), the find (`magicFind`, `goldFind`) and `damageReducedPercent` | in percent |
 | `damageReduced`, `magicDamageReduced` | in points |
 
@@ -440,7 +440,7 @@ One part of a value.
 | `kind` | What the line holds |
 |---|---|
 | `base` | the base value |
-| `quest` | the scrolls of Anya's quest read in that difficulty or a previous one (resistances of a character, +10 each) |
+| `quest` | Anya's scrolls, in the resistances of a character ([Resistances](../functional/business-rules.md#resistances)) |
 | `item` | an active item: its own stats, runeword, socketed items |
 | `ownSetBonus` | the own set bonuses of an active set item |
 | `setBonus` | the bonuses of a whole set |
@@ -463,7 +463,7 @@ DamageLine      { kind: "physical" | "fire" | "cold" | "lightning" | "poison" | 
                   seconds: number | null, sources: DamageSourceLine[] }
 ```
 
-- For poison, `min` / `max` are the total damage over its length, and `seconds` its length: the average of its sources, 25 frames per second.
+- For poison, `min` / `max` are the total damage over its length, and `seconds` its length in seconds ([Poison damage](../functional/business-rules.md#poison-damage)).
 - `seconds` is null for the other kinds.
 
 ```ts
@@ -471,14 +471,14 @@ DamageSourceLine { kind: "base" | "item" | "ownSetBonus" | "setBonus" | "percent
                   | "rounding", name: string | null, itemId: string | null, pieces: number | null, min, max }
 ```
 
-The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on both is left out. In order:
+The lines of a `DamageLine` add up to its `min` and to its `max`. A line at 0 on both is left out. Rules of each line: [Damage of the mercenary](../functional/business-rules.md#damage-of-the-mercenary). In order:
 
 | `kind` | What the line holds |
 |---|---|
-| `base` | the damage of its type: `hireling.txt` columns `Dmg-Min` / `Dmg-Max`, raised by `Dmg/Lvl` per level. Physical only |
-| `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The item line of the weapon holds its base damage raised by its own enhanced damage, plus its flat damage |
-| `strength`, `dexterity` | physical only: the damage the attribute gives with the weapon (`weapons.txt` columns `StrBonus` / `DexBonus`, the bonus per point of the attribute) |
-| `percent` | physical only: the damage the enhanced damage of the items other than the weapon gives |
+| `base` | the damage of its type at its level. Physical only |
+| `item`, `ownSetBonus`, `setBonus` | as in `SourceLine`. The line of the weapon also holds the damage of the weapon itself |
+| `strength`, `dexterity` | physical only: the damage the attribute gives with the weapon |
+| `percent` | physical only: the damage the enhanced damage of the other items gives |
 | `rounding` | physical only: the rounding |
 
 - `name`: the item or set name in the item language; null otherwise.
@@ -493,7 +493,7 @@ MercenaryInfo   { name, kind, act, difficulty, variant, variantSkill, variantSki
                   dead, level, experience, levelExperience, nextLevelExperience }
 ```
 
-The variant skill is the skill of the column `Skill2` of its row of `hireling.txt`. Rules: business-rules.md, "Mercenary identity".
+The variant skill is the skill of the column `Skill2` of its row of `hireling.txt`. Rules: [Mercenary identity](../functional/business-rules.md#mercenary-identity).
 
 | Field | Meaning |
 |---|---|
@@ -502,8 +502,8 @@ The variant skill is the skill of the column `Skill2` of its row of `hireling.tx
 | `act` | 1–5 |
 | `difficulty` | 1–3: hired in Normal, Nightmare, Hell |
 | `levelExperience`, `nextLevelExperience` | the experience of the current / next level; the next one is null at 98 |
-| `variantSkillLevel` | the base level of the variant skill (`hireling.txt` columns `Level2`, `LvlPerLvl2`) |
-| `variantSkillLevelWithItems` | with the +all skills and +that skill of the items it wears and of the set bonuses they make active |
+| `variantSkillLevel` | the base level of the variant skill ([Level of the variant skill](../functional/business-rules.md#level-of-the-variant-skill)) |
+| `variantSkillLevelWithItems` | its level with the items it wears and the set bonuses they make active |
 | `variantSkillLevelSources` | its detail by source, adding up to it: base line, then item / ownSetBonus / setBonus lines, a line at 0 left out |
 | `auras` | the auras the items it wears give when equipped (`item_aura`), see below |
 
@@ -780,14 +780,14 @@ FavouritesBufferResult { favourites: FavouritesView, buffer: BufferView,
 |---|---|
 | `id` | the game identifier of the item, 8 lower-case hexadecimal digits: the key of the entry, never an `ItemRecord.id` with an owner |
 | `name`, `baseName`, `quality`, `code`, `category`, `graphic`, `uniqueId`, `setItemId`, `invWidth`, `invHeight` | a snapshot of the `DescribedItem`, see below |
-| `lastSeen` | where its first copy lay the last time a scan found it, kept while not found. Null when no scan found it since the field exists |
+| `lastSeen` | where its first copy lay the last time a scan found it, kept while not found. Null when no scan has recorded it |
 | `copies` | the listed items of the last scan that hold its game identifier, in the order of the scan. `[]` = not found (hidden items are not listed); several = a duplicated identifier |
 
 The snapshot holds the name, baseName, quality and category keys, base code, image variant, unique / set item id and inventory size:
 
 - it is taken when the entry is added, and again from its first copy by each scan that finds it;
 - in the item language of that moment;
-- so that an item no longer in the saves is still shown by its name and its image.
+- so that an item the saves do not hold is still shown by its name and its image.
 
 **`FavouriteLastSeen`** (`LastSeen` in the Rust code): the fields of `ItemRecord` of the same names and types.
 

@@ -20,8 +20,7 @@ Rules the code must always respect: lossless archiving, hidden miscellaneous ite
 
 - They are the direct subfolders of the saves folder, with Windows-compatible names.
 - Only an empty folder can be deleted.
-- No other name is reserved.
-- `backup` is an ordinary name again: it was once kept for the versions set aside by the restores.
+- No name is reserved: `backup` is an ordinary name.
 
 ## Miscellaneous items
 
@@ -126,7 +125,7 @@ The last three are named potions, but they are not potions for the game: their t
 
 ## Item move
 
-Delivered, Backlog task TASK-8.
+(Backlog task TASK-8)
 
 - **User-visible rules**: `EF-DEP-01` to `EF-DEP-06`, `RG-DEP-01` to `RG-DEP-19`.
 - **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#item-move): one line per module with what it does, and the API code of each refusal.
@@ -289,13 +288,13 @@ So a backup never sees an item twice, or not at all, between the two renames of 
 
 ### Packing of a series
 
-(Backlog task TASK-8, increments 9am and 9an)
+(Backlog task TASK-8)
 
 A choice of the application, not a rule of the game.
 
 **Placing order.** The interface sends the series in its placing order:
 
-1. the rearrangements of the destination first: items already there, dragged elsewhere in the preview, in the order of the drops (increment 9ap);
+1. the rearrangements of the destination first: items already there, dragged elsewhere in the preview, in the order of the drops;
 2. then the items with a chosen cell or slot, in the order of the series;
 3. then the others by height descending, then area descending, then the order of the series;
 4. an item without a size (width or height 0 or unknown) last.
@@ -306,7 +305,7 @@ A choice of the application, not a rule of the game.
 - **Cost**: deterministic, at most 10 000 placements tried, a few milliseconds.
 - **On what**: the items of that grid without a chosen cell that come from **another save** than the destination.
 - **What keeps its place**: the items moved inside the destination save, the chosen cells and the equipment.
-- **Cells left by an item of the destination save**: they count as free to the search when the item comes before every item the search moves. These are the rearrangements of the destination, sent first by the interface (increment 9ao). Otherwise they count as taken, so that the moves stay valid in the order received, which is the order of execution.
+- **Cells left by an item of the destination save**: they count as free to the search when the item comes before every item the search moves. These are the rearrangements of the destination, sent first by the interface. Otherwise they count as taken, so that the moves stay valid in the order received, which is the order of execution.
 - **Result**: the search keeps a placement only if it fits strictly more of these items. On a tie, the first free cells win.
 - **Check again**: the placement found is checked again by the sequential rules (cube, one unique per `carry1` group…), in the order received.
 
@@ -373,7 +372,7 @@ A favourite list is a named list of precise items, kept by the application.
 
 ### An entry is a game identifier
 
-Each entry of a list is keyed by the 32-bit identifier the game gives a complete item when it creates it (TASK-49, see [Item id](#item-id)), written in 8 lower-case hexadecimal digits. It is never a place, a file or a description to match.
+Each entry of a list is keyed by the 32-bit identifier the game gives a complete item when it creates it (TASK-49, see [Item id](#item-id)). It is never a place, a file or a description to match. How the identifier is written: [Implementation, Favourite lists](../technical/rules-implementation.md#favourite-lists).
 
 What follows from it:
 
@@ -404,7 +403,7 @@ The checks are made in this order:
 3. the item is not compact;
 4. the item is not hidden.
 
-An entry added while the setting was true stays in its list. While the setting hides it, it has no copy (the copies are the **listed** items only) and it is shown as not found.
+An entry added while the setting was on stays in its list. While the setting hides it, it has no copy (the copies are the **listed** items only) and it is shown as not found.
 
 ### The entry keeps a snapshot
 
@@ -490,7 +489,7 @@ Names and case:
 ### Deleting a list, removing an entry
 
 - A deleted list deletes its file only, never an item of the saves.
-- An entry is removed by its identifier, compared regardless of ASCII case (`F4A3BC82` removes `f4a3bc82`).
+- An entry is removed by its identifier (how it is compared: [Implementation, Favourite lists](../technical/rules-implementation.md#favourite-lists)).
 
 ## Mules
 
@@ -528,12 +527,7 @@ Neither copied by the backup nor committed by git:
 1. The file is copied to `<file>.d2rtmp`.
 2. The `.d2rtmp` is renamed to the file.
 
-If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be deleted, the failure reason says so, in the interface language:
-
-| Language | Text |
-|---|---|
-| English | "<file>: <reason>; temporary file not deleted: <file>.d2rtmp (<reason>)" |
-| French | "<fichier> : <raison> ; fichier temporaire non supprimé : <fichier>.d2rtmp (<raison>)" |
+If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be deleted, the failure reason of the file says so, with the name of the `.d2rtmp` and why it could not be deleted (message: [functional specification](functional-specification.md#49-copying-the-saves-backups-tab)).
 
 ### Folders and paths
 
@@ -547,16 +541,18 @@ If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be delet
 
 | Trigger | When |
 |---|---|
-| startup | when the application starts, if the setting `backupOnStartup` is on |
-| `GAME_START` | when the game is launched |
-| `GAME` | every N minutes while the game runs, only if N > 0 |
-| `GAME_STOP` | when the game is closed |
-| `DAILY` | every day at the time of the setting `backupDailyTime`, local time |
-| `MANUAL` | the button of the interface, even with the backups disabled |
+| startup | when the application starts, if the setting of the backup at startup is on |
+| launch of the game | when the game is launched |
+| during the game | every N minutes while the game runs, only if N > 0 |
+| close of the game | when the game is closed |
+| daily | every day at the time of the setting of the daily backup, local time |
+| manual | the button of the interface, even with the backups disabled |
 
 - Whether the game runs is checked every 15 seconds.
-- The daily time is always kept as `HH:mm`: a time typed `7:05`, in the interface, in `settings.json` or in the configuration, becomes `07:05`.
-- Nothing automatic happens while the setting `backupEnabled` is false or the backup folder is empty.
+- The daily time is always kept as `HH:mm`: a time typed `7:05`, in the interface, in the settings file or in the configuration, becomes `07:05`.
+- Nothing automatic happens while the automatic backup is disabled or the backup folder is empty.
+
+The codes of the triggers and the setting keys: [Implementation, Saves backup](../technical/rules-implementation.md#saves-backup).
 
 ## Git of the saves
 
@@ -570,7 +566,7 @@ The commands, the options and the environment given to git: [Implementation of t
 
 All of these must be true:
 
-- the automatic backup is enabled and the git setting is on (`backupEnabled` and `backupGit`). This holds for a `MANUAL` backup too;
+- the automatic backup is enabled and the git setting is on. This holds for a manual backup too;
 - a backup has just ended, even if it failed;
 - the saves folder is in a git repository. It may be a subfolder of the repository.
 
@@ -596,7 +592,7 @@ flowchart TD
 
 ### Which git
 
-- The machine's `git` command, or the one named by the variable `D2R_GIT`.
+- The machine's `git` command, or the one named by an environment variable (its name: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves)).
 - It is Git for Windows, installed by the user: the Windows installer does not include it.
 - It runs with the user's configuration and credentials.
 - It runs without a terminal and detached from the console, so it can never wait for an answer.
@@ -612,18 +608,20 @@ flowchart TD
 
 ### SSH key
 
-The setting `backupGitSshKey` is a path, used as typed.
+The setting of the SSH key is a path, used as typed.
 
 | Setting | SSH used | Effect |
 |---|---|---|
 | empty | the machine's ssh, in batch mode | a passphrase or an unknown host key makes the push fail at once, instead of waiting for the time limit |
-| empty, and the user chose their own ssh (`GIT_SSH_COMMAND` in the environment of the application, or `core.sshCommand` of the repository) | the user's ssh, unchanged | the user's choice is checked just before the push |
+| empty, and the user chose their own ssh command, in the environment of the application or in the configuration of the repository | the user's ssh, unchanged | the user's choice is checked just before the push |
 | a key file | ssh with that key only, in batch mode; a new host is accepted and remembered in `<data folder>/known_hosts` | every git process uses it |
-| a key file that does not exist | git is not launched | the result is `ERROR` "SSH key not found: <path>" ("clé SSH introuvable : <chemin>" in French) |
+| a key file that does not exist | git is not launched | the result is an error that names the missing key |
+
+The variable and the git setting of the user's own ssh command, and the command given to git: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves). The message of a missing key: [functional specification](functional-specification.md#49-copying-the-saves-backups-tab).
 
 ### Commit message
 
-The message comes from the template of the setting `backupGitMessage`.
+The message comes from the template of the setting of the commit message.
 
 | Placeholder | Replaced by |
 |---|---|
@@ -644,9 +642,9 @@ Rules of the template:
 - it is a single line of at most 200 characters, otherwise it is refused;
 - a custom message is never touched;
 - when the interface language changes, a message still equal to the default of the former language becomes the default of the new one;
-- when the settings are loaded, a message equal to the default of another language becomes the default of the current one. This is done in memory: `settings.json` follows at its next write.
+- when the settings are loaded, a message equal to the default of another language becomes the default of the current one. This is done in memory: the settings file follows at its next write.
 
-The commit carries a second paragraph: `D2R Save Manager (<trigger>)`.
+The commit carries a second paragraph that names the application and the trigger (its exact text: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves)).
 
 ### Result
 
@@ -654,12 +652,14 @@ The result is written in the backup record:
 
 | Result | Meaning |
 |---|---|
-| `NOTHING` | nothing was committed nor pushed |
-| `COMMITTED` | committed, and the branch tracks no remote branch |
-| `PUSHED` | pushed |
-| `ERROR` | a commit or a push failed; the commit is given if it was created |
+| nothing | nothing was committed nor pushed |
+| committed | committed, and the branch tracks no remote branch |
+| pushed | pushed |
+| error | a commit or a push failed; the commit is given if it was created |
 
-A failed commit or push does not mark the backup itself as failed. It is logged as a warning: `Git (<trigger>): <message>`.
+A failed commit or push does not mark the backup itself as failed. It is logged as a warning.
+
+The codes of the results and the line of the log: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves).
 
 ## Restore from a backup
 
@@ -748,7 +748,7 @@ If a write fails, every write already done is undone, the last first:
 - the originals are put back;
 - the set-aside copies and the folders created are deleted.
 
-What cannot be undone is logged as an error, and the rest is still undone. The error message is then "Restore interrupted ({reason}), files put back".
+What cannot be undone is logged as an error, and the rest is still undone. The error then says that the restore was interrupted and the files put back (message: [functional specification](functional-specification.md#415-restore-from-a-backup)).
 
 A set-aside copy is deleted by the undo only if its original is back with the same content. Otherwise it is kept, and the error says where.
 
@@ -756,7 +756,7 @@ A set-aside copy is deleted by the undo only if its original is back with the sa
 
 - The restore holds the lock of the writes of the saves from its first check to its last write.
 - The library of the saves is invalidated once a write was attempted, success or failure. It is never invalidated after a refusal.
-- One information line is logged per restore: `<Name> restored from the backup <day> into <folder or (active)>[, the current one set aside in <path>]`.
+- One information line is logged per restore (its text: [Implementation, Restore from a backup](../technical/rules-implementation.md#restore-from-a-backup)).
 
 ## Settings priority order
 
@@ -764,8 +764,10 @@ A set-aside copy is deleted by the undo only if its original is back with the sa
 
 | Setting | Priority, the first that has a value wins |
 |---|---|
-| every setting but the saves folder | 1. `settings.json` 2. environment variables 3. defaults |
-| the saves folder | 1. the variable `D2R_SAVES_DIR` 2. `settings.json` 3. the automatic detection of `Saved Games/Diablo II Resurrected` |
+| every setting but the saves folder | 1. the settings file 2. environment variables 3. defaults |
+| the saves folder | 1. its environment variable 2. the settings file 3. the automatic detection of `Saved Games/Diablo II Resurrected` |
+
+The name of the settings file and of the variable: [Implementation, Settings priority order](../technical/rules-implementation.md#settings-priority-order).
 
 ## Description of an item
 
@@ -806,7 +808,7 @@ The properties of an item are merged into one list, from four origins:
 
 (`EF-OBJ-04`)
 
-The icons come from the statistics of `itemstatcost.txt`. Formerly, the front end deduced them from the game texts.
+The icons come from the statistics of `itemstatcost.txt`.
 
 **Which items.** Only these, named by their base code or type code:
 
@@ -907,9 +909,11 @@ Rules about items that the application takes from the game.
 
 | Origin | Detail |
 |---|---|
-| the data tables of the game | embedded in the binary: `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/` |
-| the save format | established on the reference saves of `backend/testdata/saves/` |
+| the data tables of the game | embedded in the application |
+| the save format | established on reference saves, copies of real saves |
 | outside sources | when the data hold no rule |
+
+Where the tables and the reference saves are in the repository: [Implementation, Game rules about items](../technical/rules-implementation.md#game-rules-about-items).
 
 Where the tables come from:
 
@@ -1133,7 +1137,7 @@ A warning gives both the effective value and the base value.
 - It is out of the save that is checked: it left its place, or comes from another file. So it never counts for itself.
 - In a series, each item is checked on the save left by the previous ones.
 
-**Warnings, not refusals.** The class, the level, the strength and the dexterity do not refuse a move in the API: they are warnings. The interface does not move an item with warnings.
+**Warnings, not refusals.** The class, the level, the strength and the dexterity do not refuse a move: they are warnings. The interface does not move an item with warnings.
 
 ### Active items
 
@@ -1265,10 +1269,10 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | --- | --- | --- |
 | 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
 | 10 | the parameter of the property | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
-| 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` |
+| 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` gives `item_aura` |
 | otherwise | 0 | |
 
-- Bug fixed: every stat had the parameter 0, so the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) counted as Amazon skills, and the `oskill` of Trang-Oul's Avatar counted as the skill 0.
+- Example: the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) gives `item_addclassskills` with the parameter 1, the Sorceress.
 - A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.
 
 **Functions whose rows name no stat.** The functions 5, 6 and 7 give the stats the game saves for them in an item (D2R behaviour, as the saved items show them):
@@ -1334,7 +1338,7 @@ This always ends and always gives the same result. Dropping an item can make ano
 
 ### Statistics of a wearer
 
-Character statistics, delivered, Backlog task TASK-4.
+Character statistics (Backlog task TASK-4).
 
 The same active items give the totals of **every** statistic: for each statistic number, the sum of the active items.
 
@@ -1453,18 +1457,20 @@ Source: the quest flags of the save (save format).
 
 These statistics are the totals of the active items, with no other computation:
 
-| Group | What the game calls it | Statistic of `itemstatcost.txt` |
-|---|---|---|
-| speeds | increased attack speed | `item_fasterattackrate` |
-| speeds | faster cast rate | `item_fastercastrate` |
-| speeds | faster hit recovery | `item_fastergethitrate` |
-| speeds | faster run/walk | `item_fastermovevelocity` |
-| speeds | faster block rate | `item_fasterblockrate` |
-| find | magic find | `item_magicbonus` |
-| find | gold find | `item_goldbonus` |
-| reductions | damage reduced, in points | `normal_damage_reduction` |
-| reductions | damage reduced, in percent | `damageresist` |
-| reductions | magic damage reduced, in points | `magic_damage_reduction` |
+| Group | Statistic of `itemstatcost.txt` | Its text on an item, in the game | Unit |
+|---|---|---|---|
+| speeds | `item_fasterattackrate` | "+N% Increased Attack Speed" | percent |
+| speeds | `item_fastercastrate` | "+N% Faster Cast Rate" | percent |
+| speeds | `item_fastergethitrate` | "+N% Faster Hit Recovery" | percent |
+| speeds | `item_fastermovevelocity` | "+N% Faster Run/Walk" | percent |
+| speeds | `item_fasterblockrate` | "+N% Faster Block Rate" | percent |
+| find (magic find) | `item_magicbonus` | "N% Better Chance of Getting Magic Items" | percent |
+| find (gold find) | `item_goldbonus` | "N% Extra Gold from Monsters" | percent |
+| reductions | `normal_damage_reduction` | "Damage Reduced by N" | points |
+| reductions | `damageresist` | "Physical Damage Received Reduced by N%" | percent |
+| reductions | `magic_damage_reduction` | "Magic Damage Reduced by N" | points |
+
+The texts are the strings of the game named by the column `descstrpos` of each statistic in `itemstatcost.txt` (`ModStr4m`, `ModStr4v`, `ModStr4p`, `ModStr4s`, `ModStr4y`, `ModStr1x`, `ModStr1w`, `ModStr2u`, `ModStr2uPercent`, `ModStr2t`, in the order of the table), in `item-modifiers.json`.
 
 #### Detail by source
 
@@ -1745,11 +1751,11 @@ The variant of a mercenary is the skill of the column `Skill2`, named from `skil
 | Kind | Variants |
 |---|---|
 | Rogue | Fire Arrow / Cold Arrow |
-| Desert mercenary | Prayer / Holy Freeze / Might… |
-| Iron Wolf | Fire Ball / Glaciation / Lightning… |
+| Desert mercenary | Prayer / Defiance / Blessed Aim / Thorns / Holy Freeze / Might |
+| Iron Wolf | Fire Ball / Chilling Armor / Lightning |
 | Barbarian | Stun / Iron Skin |
 
-The column `Skill1` is the same for every variant of an act (Inner Sight, Jab, Fire Bolt…), so it does not tell them apart.
+The column `Skill1` is the same for every variant of the Rogue (Inner Sight) and of the desert mercenary (Jab), so it does not tell them apart.
 
 #### Experience of a level
 
@@ -2223,7 +2229,6 @@ Source: `itemstatcost.txt`.
 - The game words this statistic "to Fire Skills" whatever its element: its column `descstrpos` in `itemstatcost.txt` names the string `ModStr3i`.
 - Deduced from the game on 2026-12-15: Ilda's Magefist raises her Warmth to 10 and her Fire Mastery to 11, as the game shows them, and Eikar's raises his Ring of Fire.
 - It cannot be checked in the game for cold and lightning: no item of the game gives "+N to Cold Skills" or "+N to Lightning Skills".
-- Bug fixed: this statistic was not counted.
 
 #### Skill without points
 
