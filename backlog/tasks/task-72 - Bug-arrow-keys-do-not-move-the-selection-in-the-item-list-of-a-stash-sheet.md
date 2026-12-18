@@ -4,6 +4,7 @@ title: 'Bug: arrow keys do not move the selection in the item list of a stash sh
 status: In Progress
 assignee: []
 created_date: '2026-12-18T10:43:24Z'
+updated_date: '2026-12-18T10:43:39Z'
 labels:
   - frontend
 milestone: m-9
@@ -22,9 +23,9 @@ User report of 2026-12-18. On the sheet of a shared stash, the up and down arrow
 <!-- AC:BEGIN -->
 - [ ] #1 On a stash sheet, the down and up arrows select the next and the previous item of the list, in the displayed order, through the expanded groups and sub-groups only; they stop at the first and at the last item
 - [ ] #2 The list scrolls so that the selected item stays visible, and the item card and the layout follow the selection
-- [ ] #3 The arrows keep their own behaviour in a drop-down list and in the filter field keeps typing; with no item shown nothing happens
-- [ ] #4 The keyboard navigation of the character sheet and of the Items view is unchanged
-- [ ] #5 The functional specification and frontend.md describe the navigation of the stash sheet
+- [ ] #3 The keyboard navigation of the character sheet and of the Items view is unchanged
+- [ ] #4 The functional specification and frontend.md describe the navigation of the stash sheet
+- [ ] #5 The arrows keep their own behaviour in a drop-down list, and typing in the filter field still works; with no item shown nothing happens
 <!-- AC:END -->
 
 ## Definition of Done
