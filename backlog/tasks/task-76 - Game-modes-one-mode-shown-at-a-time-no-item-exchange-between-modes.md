@@ -1,10 +1,10 @@
 ---
 id: TASK-76
 title: 'Game modes: one mode shown at a time, no item exchange between modes'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T20:13:01Z'
+updated_date: '2026-12-18T20:55:03Z'
 labels:
   - backend
   - frontend
@@ -30,38 +30,38 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A move between a softcore character and a hardcore character is refused, in both directions, and neither save is modified
-- [ ] #2 A move between a character and the shared stash of the other mode is refused, in both directions
-- [ ] #3 A move between the softcore shared stash and the hardcore shared stash is refused, in both directions
-- [ ] #4 An item put into the move buffer from one mode cannot be dropped into the other mode
-- [ ] #5 The preview of a move gives the same refusal as the move itself, with its own error code and a text in English and in French
-- [ ] #6 Moves inside one mode (character, its stash, the shared stash of its mode) work as before
-- [ ] #7 Each refusal writes its line in the log (Move refused, with the code), checked by a test
-- [ ] #8 business-rules.md, rules-implementation.md, functional-specification.md, api.md, openapi.yaml, frontend-item-move.md and the user guide describe the rule; golden files up to date
-- [ ] #9 Two selectors of the header choose the mode: the kind of game (Classic, Expansion, Reign of the Warlock) and softcore / hardcore; characters, shared stashes, search and its counts of copies only hold the saves of the mode chosen
-- [ ] #10 A selector is hidden while the saves hold a single value of it (one kind of game, or one of softcore / hardcore)
-- [ ] #11 Each mode has its own move buffer and its own favourite lists; what existed before belongs to Reign of the Warlock softcore
-- [ ] #12 The mode chosen is a setting of the application, kept from one start to the next; changing it is logged
-- [ ] #13 A dead hardcore character is refused as the origin and as the destination of a move, with its own error code
-- [ ] #14 A move between two kinds of game (Classic, Expansion, Reign of the Warlock) is refused like a move between softcore and hardcore
-- [ ] #15 The mode, its settings and the refusals are described in api.md, openapi.yaml, data-model.md, storage.md and configuration.md, with golden files up to date
-- [ ] #16 A setting of the Settings window locks the mode shown; while locked, the header shows the mode without its selectors nor its button
-- [ ] #17 The header always writes the mode shown in full
-- [ ] #18 A hardcore character shows the red banner with a skull in the top right corner of its card and of its sheet, in place of the pill HC
-- [ ] #19 doc/procedures/new-game-mode.md gives, step by step, what to change by hand to add a new kind of game after Reign of the Warlock: every file, function, type, table, setting value, translation key and test, checked against the code
-- [ ] #20 In the Transfer tab the shared stash of the mode shown is chosen with a button (softcore or hardcore by its name), not a drop-down list; no button in Classic
-- [ ] #21 A shared stash file found in an archive folder is ignored and logged once (WARN), not at every scan
-- [ ] #22 Classic is not supported: a Classic character save is ignored (never listed, searched nor counted, never the origin nor the destination of a move), logged once per file as a warning, and named in the known limitations of the user guide; the kinds of game offered are the Expansion and Reign of the Warlock
-- [ ] #23 A backup copies the saves of each game mode into its own dated folder, YYYYMMDD-ROTW, YYYYMMDD-ROTW-HC, YYYYMMDD-EXPANSION or YYYYMMDD-EXPANSION-HC; every backup fills the folders of all the modes that have saves; a file that belongs to no supported mode is not copied; the Restore sub-tab lists the dated copies of the mode shown, and the older YYYYMMDD folders without a suffix are left alone and not listed
+- [x] #1 A move between a softcore character and a hardcore character is refused, in both directions, and neither save is modified
+- [x] #2 A move between a character and the shared stash of the other mode is refused, in both directions
+- [x] #3 A move between the softcore shared stash and the hardcore shared stash is refused, in both directions
+- [x] #4 An item put into the move buffer from one mode cannot be dropped into the other mode
+- [x] #5 The preview of a move gives the same refusal as the move itself, with its own error code and a text in English and in French
+- [x] #6 Moves inside one mode (character, its stash, the shared stash of its mode) work as before
+- [x] #7 Each refusal writes its line in the log (Move refused, with the code), checked by a test
+- [x] #8 business-rules.md, rules-implementation.md, functional-specification.md, api.md, openapi.yaml, frontend-item-move.md and the user guide describe the rule; golden files up to date
+- [x] #9 A selector is hidden while the saves hold a single value of it (one kind of game, or one of softcore / hardcore)
+- [x] #10 Each mode has its own move buffer and its own favourite lists; what existed before belongs to Reign of the Warlock softcore
+- [x] #11 The mode chosen is a setting of the application, kept from one start to the next; changing it is logged
+- [x] #12 A dead hardcore character is refused as the origin and as the destination of a move, with its own error code
+- [x] #13 The mode, its settings and the refusals are described in api.md, openapi.yaml, data-model.md, storage.md and configuration.md, with golden files up to date
+- [x] #14 A setting of the Settings window locks the mode shown; while locked, the header shows the mode without its selectors nor its button
+- [x] #15 The header always writes the mode shown in full
+- [x] #16 A hardcore character shows the red banner with a skull in the top right corner of its card and of its sheet, in place of the pill HC
+- [x] #17 doc/procedures/new-game-mode.md gives, step by step, what to change by hand to add a new kind of game after Reign of the Warlock: every file, function, type, table, setting value, translation key and test, checked against the code
+- [x] #18 A shared stash file found in an archive folder is ignored and logged once (WARN), not at every scan
+- [x] #19 Classic is not supported: a Classic character save is ignored (never listed, searched nor counted, never the origin nor the destination of a move), logged once per file as a warning, and named in the known limitations of the user guide; the kinds of game offered are the Expansion and Reign of the Warlock
+- [x] #20 A backup copies the saves of each game mode into its own dated folder, YYYYMMDD-ROTW, YYYYMMDD-ROTW-HC, YYYYMMDD-EXPANSION or YYYYMMDD-EXPANSION-HC; every backup fills the folders of all the modes that have saves; a file that belongs to no supported mode is not copied; the Restore sub-tab lists the dated copies of the mode shown, and the older YYYYMMDD folders without a suffix are left alone and not listed
+- [x] #21 Two selectors of the header choose the mode: the kind of game (Expansion, Reign of the Warlock) and softcore / hardcore; characters, shared stashes, search and its counts of copies only hold the saves of the mode chosen
+- [x] #22 A move between the two kinds of game (Expansion, Reign of the Warlock) is refused like a move between softcore and hardcore
+- [x] #23 In the Transfer tab the shared stash of the mode shown is chosen with a button carrying its name, not a drop-down list
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -184,4 +184,12 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | Accepted: a save the disk refuses to read fails the backup, an unreadable format is only skipped; a linked folder is followed like an archive folder; an unreadable character of a copy cannot be restored; the text 'No backup of the day' is kept with the full folder name | developer, accepted by the user |
 | 2026-12-18 | Dead code removed: backup::is_left_out and its test (LEFT_OUT_EXTENSIONS stays, used by the git commit) | user |
 | 2026-12-18 | Leaks found by reading the code, closed by the backup per mode: a dated copy without a save of the mode listed another mode (fallback), a copy was read with the mode chosen instead of the mode shown, the count of a copy covered every mode, a restore did not check the mode | orchestrator |
+
+Final checks on the merge into main (1efa34ba): rust-test-runner on 1ee8c9b8 (same backend tree) GATES OK, 2634 passed, 0 failed, 1 ignored, openapi copies identical; frontend-test-runner on 1efa34ba 86 files, 1530 tests, coverage gate without any gap, build green; groma scan and lint after the merge: 28 findings, 28 accepted, 0 new, 0 stale lines. User guide: six screenshots retaken (Characters, Settings, Transfer, Backups, backup opened, character restored), the others keep the header of before the mode selector; PDF regenerated. Not done: check on a copy of the user's own saves (done on the reference saves only).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Game modes merged into main by 1efa34ba (feature/game-modes), shipped in release 1.6. The application shows one of four game modes at a time (Reign of the Warlock or Expansion, softcore or hardcore), chosen in the header and lockable in the settings; items never move between modes nor into or out of a dead hardcore character; each mode has its own move buffer and favourite lists; Classic saves are ignored and logged (not supported, by choice); backups and restore work per mode in folders YYYYMMDD-ROTW, -ROTW-HC, -EXPANSION, -EXPANSION-HC. Verification: cargo xtask verify --without-mutants GATES OK (2634 tests), front 1530 tests with the coverage gate without any gap, build green, behaviour checked on a copy of the reference saves. Follow-ups: TASK-77 (delete backups), TASK-78 (character twice in the backup of the day); dead-code candidates left for the user's approval; backups written before the modes (YYYYMMDD) are no longer listed.
+<!-- SECTION:FINAL_SUMMARY:END -->
