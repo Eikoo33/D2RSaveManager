@@ -18,11 +18,14 @@ use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::settings::{Backup, Settings, TimeOfDay};
 use d2r_app::testing::clock::FakeClock;
+use d2r_app::testing::log_capture::{Logged, captured};
 use d2r_app::testing::table_writer::FakeTableWriter;
+use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
 use serde_json::Value;
+use tracing::Level;
 
 use crate::ports::ApiState;
 
@@ -64,6 +67,16 @@ pub(crate) fn error_now(code: &str, message: &str) -> Value {
     serde_json::json!({ "code": code, "message": message, "timestamp": NEW_YEAR_TEXT })
 }
 
+/// Runs `action` and returns its result with the events it logged at `INFO` and above, in
+/// order: without the `DEBUG` line of each request answered by the router.
+pub(crate) fn captured_above_debug<T>(action: impl FnOnce() -> T) -> (T, Vec<Logged>) {
+    let (result, logged) = captured(action);
+    let kept = logged
+        .into_iter()
+        .filter(|(level, _)| *level < Level::DEBUG);
+    (result, kept.collect())
+}
+
 /// The answers of the application, and what the router asked it.
 pub(crate) struct FakeApp {
     pub settings: Settings,
@@ -98,6 +111,8 @@ pub(crate) struct FakeApp {
     pub favourites: FakeFavourites,
     /// The dated backups and the restore.
     pub restore: FakeRestore,
+    /// The clock: stopped at [`NEW_YEAR`] unless a test makes it advance.
+    pub clock: FakeClock,
 }
 
 /// The export of the fake application: its writers are fakes, its clock stopped at
@@ -166,6 +181,7 @@ impl FakeApp {
             buffer: FakeBuffer::default(),
             favourites: FakeFavourites::default(),
             restore: FakeRestore::new(empty_snapshot(PathBuf::from("C:/copies/20260101"))),
+            clock: FakeClock::new(NEW_YEAR, 0),
         }
     }
 
@@ -264,7 +280,7 @@ impl Application for FakeApp {
     }
 
     fn now(&self) -> Timestamp {
-        Timestamp::from_millis(NEW_YEAR)
+        self.clock.now()
     }
 
     fn export_inventory<'a>(

@@ -10,7 +10,6 @@ use d2r_app::item_move::move_service::{
     ItemMoveError, MovePreview, SeriesMove, SeriesPreview, Target,
 };
 use d2r_app::save_store::SaveStoreError;
-use d2r_app::testing::log_capture::captured;
 use d2r_core::language::Language;
 use d2r_core::placement::Cell;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
@@ -20,7 +19,7 @@ use tracing::Level;
 
 use super::super::super::tests::contract;
 use super::{exchange, item, owner, post, preview, received};
-use crate::fakes::{FakeApp, MoveCommand, error_now};
+use crate::fakes::{FakeApp, MoveCommand, captured_above_debug, error_now};
 
 /// The route of the preview of a series.
 const SERIES: &str = "/api/items/move/preview-series";
@@ -436,7 +435,7 @@ fn a_failure_of_the_server_is_logged_once_with_its_technical_detail_and_a_refusa
     let body = to_lydia_inventory(r#"[{"itemId":"/Eikar#0"},{"itemId":"/Eikar#7"}]"#);
     let answer = |outcome| {
         let app = app_answering(outcome, Language::En);
-        captured(|| runtime.block_on(post(&app, SERIES, &body)))
+        captured_above_debug(|| runtime.block_on(post(&app, SERIES, &body)))
     };
     let detail = r"Item move failed: the saves could not be read: cannot read the file C:\saves\Eikar.d2s: locked";
     // the failure of an item is its answer, the series goes on

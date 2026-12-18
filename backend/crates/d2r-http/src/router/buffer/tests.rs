@@ -15,7 +15,6 @@ use d2r_app::item_move::item_id::{ItemId, OwnerId};
 use d2r_app::item_move::item_key::ItemKey;
 use d2r_app::item_move::move_service::RefusedSource;
 use d2r_app::save_store::SaveStoreError;
-use d2r_app::testing::log_capture::captured;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
@@ -29,7 +28,7 @@ use tracing::Level;
 
 use super::super::router;
 use super::super::tests::contract;
-use crate::fakes::{BufferCommand, FakeApp, error_now};
+use crate::fakes::{BufferCommand, FakeApp, captured_above_debug, error_now};
 
 /// The route of the buffer.
 const BUFFER: &str = "/api/buffer";
@@ -458,7 +457,7 @@ fn a_failure_of_the_disk_is_logged_once_with_its_technical_detail_and_a_refusal_
         .unwrap();
     let answer = |refusal, method, body| {
         let app = app_with(Some(refusal), Language::En);
-        captured(|| runtime.block_on(send(&app, method, BUFFER, body)))
+        captured_above_debug(|| runtime.block_on(send(&app, method, BUFFER, body)))
     };
     let add = Some(r#"{"itemId":"/Lydia#4"}"#);
     let (_, logged) = answer(locked(), "POST", add);

@@ -14,7 +14,6 @@ use d2r_app::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, RefusedSource, Target,
 };
 use d2r_app::save_store::SaveStoreError;
-use d2r_app::testing::log_capture::captured;
 use d2r_core::language::Language;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
@@ -27,7 +26,7 @@ use tracing::Level;
 
 use super::super::router;
 use super::super::tests::contract;
-use crate::fakes::{FakeApp, MoveCommand, error_now};
+use crate::fakes::{FakeApp, MoveCommand, captured_above_debug, error_now};
 
 mod series;
 
@@ -509,7 +508,7 @@ fn a_failed_move_is_logged_once_with_its_technical_detail_and_a_refusal_is_not()
         "destination":{"owner":"/Eikar","place":"inventory"}}"#;
     let answer = |refusal| {
         let app = app_answering(Err(refusal), Language::En);
-        captured(|| runtime.block_on(post(&app, MOVE, body)))
+        captured_above_debug(|| runtime.block_on(post(&app, MOVE, body)))
     };
     let (graft, logged) = answer(ItemMoveError::Graft(GraftError::NoList(
         ListKind::Mercenary,

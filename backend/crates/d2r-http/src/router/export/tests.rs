@@ -13,7 +13,6 @@ use d2r_app::scan::library::ScanSettings;
 use d2r_app::scan::search_index::IndexedItem;
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
-use d2r_app::testing::log_capture::captured;
 use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::language::Language;
@@ -25,7 +24,7 @@ use tracing::Level;
 
 use super::super::router;
 use super::super::tests::contract;
-use crate::fakes::{FakeApp, empty_snapshot, error_now, fake_export};
+use crate::fakes::{FakeApp, captured_above_debug, empty_snapshot, error_now, fake_export};
 
 /// An answer of the router: status, headers read as text, and the bytes of its body.
 struct Answer {
@@ -272,7 +271,7 @@ fn a_file_that_cannot_be_written_is_an_input_output_error_logged_with_its_reason
     let runtime = tokio::runtime::Builder::new_current_thread()
         .build()
         .unwrap();
-    let (answers, logged) = captured(|| {
+    let (answers, logged) = captured_above_debug(|| {
         ["csv", "xlsx"].map(|format| {
             runtime.block_on(call(
                 &app,
