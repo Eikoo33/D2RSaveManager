@@ -1,0 +1,37 @@
+---
+id: TASK-83
+title: 'Dead code left by the game modes: five candidates to review'
+status: To Do
+assignee: []
+created_date: '2026-12-18T23:20:01Z'
+labels:
+  - backend
+  - frontend
+milestone: m-9
+dependencies: []
+type: refactor
+ordinal: 91000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Candidates found during Backlog task TASK-76, after Classic stopped being supported and shared stashes of archive folders were ignored. All five were still in the code on 2026-12-19. Nothing is removed before the user has seen this list again and said which ones go (project rule on dead code). (1) The label Classic of a game version: key gameVersion.classic of en.json and fr.json and the branch '1 =>' of game_version_label in d2r-core scan_labels.rs; a Classic character (game version 1) is dropped by the scan, so the label is never computed for a character served; goes with it: the two keys and the test case of the label. (2) The refusal EquipRefusal::SwapSlotsNeedExpansion (the second weapon set needs a Lord of Destruction character): condition in d2r-core placement/equipment.rs, key error.itemMove.equip.swapSlotsNeedExpansion (en and fr), branch of d2r-app error_messages/item_move.rs, two tests; it only fires for a character without the expansion, hence Classic, which never reaches the move; it would be missing if Classic came back. (3) The field CharacterInfo.expansion (d2r-app models/saves.rs): always true since Classic is ignored, not read by the front end; removing it changes the API contract (openapi.yaml, data-model.md, golden files). (4) The parameter folder of scan_stash (d2r-app scan/stash_scan.rs) and what carries it in scan/snapshot.rs: a shared stash is only read in the saves folder, so the value should always be empty; the least certain one: scan_stash has three callers outside the tests (the scan, the move buffer, another one in snapshot.rs), each to check before touching it. (5) The export of GRIDS in frontend/src/freeSpace.ts: the constant is only used in its own file; only the word export goes.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Each candidate is checked again in the code (callers, tests, contract) and the numbered list, with its evidence and what goes with it, is shown to the user, who says which ones are removed
+- [ ] #2 Only the candidates approved are removed, with their translation keys, tests, contract and golden files when they have some
+- [ ] #3 For candidate 4, every caller of scan_stash is shown to pass an empty folder before the parameter is removed
+- [ ] #4 The documents that name a removed item (api.md, data-model.md, openapi.yaml, business-rules.md, rules-implementation.md, procedures) are updated
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
