@@ -335,7 +335,7 @@ describe('onglet Characters', () => {
 
     it("ferme sans erreur la fiche d'un personnage absent du mode choisi par les sélecteurs de l'en-tête", async () => {
       const warlock = { gameKind: 'warlock', hardcore: false } as const
-      const classic = { gameKind: 'classic', hardcore: false } as const
+      const expansion = { gameKind: 'expansion', hardcore: false } as const
       store.status = { language: 'en', muleRegex: '', gameMode: warlock } as Status
       characters([character('Azula', { gameKind: 'warlock' })])
       const w = await page()
@@ -345,11 +345,11 @@ describe('onglet Characters', () => {
       await card(w, 'Azula').trigger('click')
       expect(w.findComponent(CharacterDetail).exists()).toBe(true)
 
-      // le backend relit les sauvegardes du mode Classique : Azula n'y est pas
+      // le backend relit les sauvegardes du mode Expansion : Azula n'y est pas
       vi.spyOn(api, 'saveSettings').mockResolvedValue({} as Settings)
-      vi.spyOn(api, 'status').mockResolvedValue({ ...store.status, gameMode: classic } as Status)
-      characters([character('Cid', { gameKind: 'classic' })])
-      await picker.get('select.kind').setValue('classic')
+      vi.spyOn(api, 'status').mockResolvedValue({ ...store.status, gameMode: expansion } as Status)
+      characters([character('Cid', { gameKind: 'expansion' })])
+      await picker.get('select.kind').setValue('expansion')
       await picker.get('button').trigger('click')
       await flushPromises()
       expect(names(w)).toEqual(['Cid'])
@@ -858,20 +858,6 @@ describe('onglet Characters', () => {
       await flushPromises()
       expect(w.find('.drawer').exists()).toBe(false)
       expect(card(w, 'Softcore').classes()).not.toContain('open')
-    })
-
-    it("quitte la vue des coffres partagés quand le mode affiché devient Classique, qui n'en a pas", async () => {
-      vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
-      const w = await page()
-      await select(w, STASH_VIEW)
-      await card(w, 'Softcore').trigger('click')
-      store.status = { language: 'en', muleRegex: '', gameMode: { gameKind: 'classic', hardcore: false } } as Status
-      vi.spyOn(api, 'stashes').mockResolvedValue([])
-      store.revision++
-      await flushPromises()
-      expect(sidebar(w).props('selected')).toBe('')
-      expect(w.find('.drawer').exists()).toBe(false)
-      expect(w.get('.toolbar h2').text()).toBe('Saves')
     })
 
     it('ferme la fiche du coffre disparu après un scan', async () => {

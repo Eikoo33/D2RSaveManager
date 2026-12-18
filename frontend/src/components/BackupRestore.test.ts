@@ -313,19 +313,19 @@ describe('fiche d’un personnage de la copie', () => {
 })
 
 describe('changement du mode affiché', () => {
-  const CLASSIC = { gameKind: 'classic', hardcore: false } as const
-  const LYDIA_CLASSIC = { ...LYDIA, gameKind: 'classic', level: 12 } as const
+  const WARLOCK = { gameKind: 'warlock', hardcore: false } as const
+  const LYDIA_WARLOCK = { ...LYDIA, gameKind: 'warlock', level: 12 } as const
 
-  /** le mode affiché passe à Classique (bascule de l'en-tête) ; la copie ne contient plus que `characters` */
-  async function switchToClassic(characters: CharacterInfo[]) {
+  /** le mode affiché passe à Reign of the Warlock (bascule de l'en-tête) ; la copie ne contient plus que `characters` */
+  async function switchToWarlock(characters: CharacterInfo[]) {
     vi.mocked(api.backupCharacters).mockResolvedValue(characters)
-    store.status = { language: 'en', muleRegex: '', gameMode: CLASSIC } as Status
+    store.status = { language: 'en', muleRegex: '', gameMode: WARLOCK } as Status
     await flushPromises()
   }
 
   it('relit les personnages de la copie ouverte, ceux du nouveau mode', async () => {
     const { w, read } = await backupOpen()
-    await switchToClassic([LYDIA_CLASSIC])
+    await switchToWarlock([LYDIA_WARLOCK])
     expect(read.mock.calls).toEqual([['20261216'], ['20261216']])
     expect(sections(w)).toEqual([['Active characters (1)', ['Lydia']]])
   })
@@ -333,14 +333,14 @@ describe('changement du mode affiché', () => {
   it('garde la fiche ouverte du personnage encore là, sur sa nouvelle lecture', async () => {
     const { w } = await backupOpen()
     await w.findAll('.card')[1].trigger('click')
-    await switchToClassic([LYDIA_CLASSIC])
-    expect(w.findComponent({ name: 'CharacterDetail' }).props('character')).toEqual(LYDIA_CLASSIC)
+    await switchToWarlock([LYDIA_WARLOCK])
+    expect(w.findComponent({ name: 'CharacterDetail' }).props('character')).toEqual(LYDIA_WARLOCK)
   })
 
   it('ferme la fiche du personnage absent du nouveau mode et revient aux cartes', async () => {
     const { w } = await backupOpen()
     await w.findAll('.card')[0].trigger('click')
-    await switchToClassic([LYDIA_CLASSIC])
+    await switchToWarlock([LYDIA_WARLOCK])
     expect(w.findComponent({ name: 'CharacterDetail' }).exists()).toBe(false)
     expect(sections(w)).toEqual([['Active characters (1)', ['Lydia']]])
   })
@@ -349,7 +349,7 @@ describe('changement du mode affiché', () => {
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const read = vi.spyOn(api, 'backupCharacters')
     const w = await view()
-    await switchToClassic([])
+    await switchToWarlock([])
     expect(read).not.toHaveBeenCalled()
     expect(w.findAll('.copy')).toHaveLength(2)
   })

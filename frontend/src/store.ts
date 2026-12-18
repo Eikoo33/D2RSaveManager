@@ -35,14 +35,6 @@ export function openFavourites(itemId?: string) {
   store.openFavourites = { itemId }
 }
 
-/**
- * le mode affiché a un coffre partagé : pas en Classique, qui n'en a pas (son entrée n'est alors pas montrée plutôt que
- * vide) ; vrai tant que le statut, et donc le mode, n'est pas connu
- */
-export function sharedStashShown(): boolean {
-  return store.status?.gameMode?.gameKind !== 'classic'
-}
-
 /** motif des mules (réglage), null si vide ou invalide ; mis en cache tant que le réglage ne change pas */
 let muleCache: { src: string; re: RegExp | null } | null = null
 export function muleRegex(): RegExp | null {

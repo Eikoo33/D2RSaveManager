@@ -36,8 +36,8 @@ export interface Status {
   gameModes: GameMode[]
 }
 
-/** types de partie, dans l'ordre de sortie du jeu */
-export const GAME_KINDS = ['classic', 'expansion', 'warlock'] as const
+/** types de partie gérés, dans l'ordre de sortie du jeu (le Classique ne l'est pas : ses sauvegardes sont ignorées) */
+export const GAME_KINDS = ['expansion', 'warlock'] as const
 export type GameKind = (typeof GAME_KINDS)[number]
 
 /** mode du jeu : type de partie et softcore / hardcore ; les personnages de deux modes n'échangent rien */
