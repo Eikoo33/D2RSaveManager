@@ -24,17 +24,24 @@ use tracing_subscriber::{Registry, fmt as format, reload};
 const NAME: &str = "d2r-save-manager";
 
 /// The categories of the events, by the module that logs them: the first whose module is the
-/// target of the event, or one of its parents, gives it; `app` for any other target.
-const CATEGORIES: [(&str, &str); 11] = [
+/// target of the event, or one of its parents, gives it; `app` for any other target. An
+/// adapter of `d2r_infra` takes the category of the module of `d2r_app` whose port it serves.
+const CATEGORIES: [(&str, &str); 17] = [
     ("d2r_app::scan", "scan"),
     ("d2r_app::backup::git_sync", "git"),
     ("d2r_infra::git_process", "git"),
     ("d2r_app::backup", "backup"),
+    ("d2r_infra::fs_backup_target", "backup"),
+    ("d2r_infra::game_probe", "backup"),
     ("d2r_app::item_move", "move"),
+    ("d2r_infra::json_move_buffer_store", "move"),
     ("d2r_app::settings", "settings"),
+    ("d2r_infra::json_settings_store", "settings"),
     ("d2r_app::archive", "archive"),
     ("d2r_app::favourites", "favourites"),
+    ("d2r_infra::json_favourites_store", "favourites"),
     ("d2r_app::history", "history"),
+    ("d2r_infra::json_history_store", "history"),
     ("d2r_http", "http"),
     ("d2r_server", "server"),
 ];
@@ -203,7 +210,8 @@ fn category(target: &str) -> &'static str {
 pub const USER_PROFILE: &str = "%USERPROFILE%";
 
 /// `line` with each occurrence of the folder `profile` (not empty), regardless of case (see
-/// [`case_key`]), written [`USER_PROFILE`].
+/// [`case_key`]), written [`USER_PROFILE`], where a path name ends after it: never at the start
+/// of a longer name (see [`continues_a_name`]).
 fn masked(line: &str, profile: &str) -> String {
     let mut masked = String::with_capacity(line.len());
     // bytes of `line` already in `masked`
@@ -212,7 +220,9 @@ fn masked(line: &str, profile: &str) -> String {
         if index < copied {
             continue;
         }
-        if let Some(length) = starting_with(&line[index..], profile) {
+        if let Some(length) = starting_with(&line[index..], profile)
+            .filter(|length| !line[index + length..].starts_with(continues_a_name))
+        {
             masked.push_str(&line[copied..index]);
             masked.push_str(USER_PROFILE);
             copied = index + length;
@@ -220,6 +230,12 @@ fn masked(line: &str, profile: &str) -> String {
     }
     masked.push_str(&line[copied..]);
     masked
+}
+
+/// Whether `c`, after the folder of the user, makes it the start of a longer name: a letter, a
+/// digit, `_` or `-` (a separator, a space, a quote or a punctuation mark ends the name).
+fn continues_a_name(c: char) -> bool {
+    c.is_alphanumeric() || c == '_' || c == '-'
 }
 
 /// The length in bytes of the start of `text` that is `prefix` regardless of case, none if
@@ -537,14 +553,44 @@ mod tests {
         );
         assert_eq!(masked(r"C:\Users\M", profile), r"C:\Users\M");
         // one after the other, or overlapping: from the left, each character masked once
-        assert_eq!(masked("aaaa", "aa"), "%USERPROFILE%%USERPROFILE%");
-        assert_eq!(masked("aaab", "aa"), "%USERPROFILE%ab");
+        assert_eq!(masked("/a/a", "/a"), "%USERPROFILE%%USERPROFILE%");
+        assert_eq!(masked("a.a.a", "a.a"), "%USERPROFILE%.a");
         assert_eq!(masked("", profile), "");
         // the case of a letter beyond ASCII, a character of several bytes before it
         assert_eq!(
             masked(r"é C:\USERS\ÉLODIE.", r"C:\Users\élodie"),
             "é %USERPROFILE%."
         );
+    }
+
+    #[test]
+    fn the_folder_of_the_user_is_masked_only_where_a_path_name_ends() {
+        let profile = r"C:\Users\Me";
+        for (line, expected) in [
+            (r"C:\Users\Me\Saved", r"%USERPROFILE%\Saved"),
+            ("C:\\Users\\Me/Saved", "%USERPROFILE%/Saved"),
+            (r"C:\Users\Me", "%USERPROFILE%"),
+            ("C:\\Users\\Me\n", "%USERPROFILE%\n"),
+            ("C:\\Users\\Me\r\n", "%USERPROFILE%\r\n"),
+            (r"C:\Users\Me is", "%USERPROFILE% is"),
+            (r#""C:\Users\Me""#, r#""%USERPROFILE%""#),
+            (r"'C:\Users\Me'", "'%USERPROFILE%'"),
+            (
+                r"(C:\Users\Me), C:\Users\Me; C:\Users\Me: C:\Users\Me.",
+                "(%USERPROFILE%), %USERPROFILE%; %USERPROFILE%: %USERPROFILE%.",
+            ),
+            (r"C:\Users\Me2\Saved", r"C:\Users\Me2\Saved"),
+            (r"C:\Users\Meg", r"C:\Users\Meg"),
+            (r"C:\Users\Meé", r"C:\Users\Meé"),
+            (r"C:\Users\Me_old", r"C:\Users\Me_old"),
+            (r"C:\Users\Me-old", r"C:\Users\Me-old"),
+            (
+                r"C:\Users\Me2 C:\Users\Me\a",
+                r"C:\Users\Me2 %USERPROFILE%\a",
+            ),
+        ] {
+            assert_eq!(masked(line, profile), expected, "{line}");
+        }
     }
 
     #[test]
@@ -564,7 +610,15 @@ mod tests {
             ("d2r_http::api_error", "http"),
             ("d2r_http", "http"),
             ("d2r_server::startup", "server"),
-            ("d2r_infra::json_favourites_store", "app"),
+            ("d2r_infra::json_favourites_store", "favourites"),
+            ("d2r_infra::json_settings_store", "settings"),
+            ("d2r_infra::json_history_store", "history"),
+            ("d2r_infra::json_move_buffer_store", "move"),
+            ("d2r_infra::fs_backup_target", "backup"),
+            ("d2r_infra::game_probe", "backup"),
+            ("d2r_infra::fs_save_store", "app"),
+            ("d2r_infra::versioned_json", "app"),
+            ("d2r_infra::csv_zip_writer", "app"),
             ("d2r_app::scanner", "app"),
             ("d2r_app::backup_more", "app"),
             ("tower_http::trace", "app"),
