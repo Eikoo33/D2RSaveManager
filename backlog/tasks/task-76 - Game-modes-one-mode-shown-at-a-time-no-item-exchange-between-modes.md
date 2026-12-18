@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T16:14:19Z'
+updated_date: '2026-12-18T17:07:48Z'
 labels:
   - backend
   - frontend
@@ -94,4 +94,10 @@ Events to log: change of the mode (INFO, settings); Move refused (code) for the 
 
 | 2026-12-18 | Reference saves: TestClassic.d2s and TestClassicHC.d2s added too | user |
 | 2026-12-18 | The mode is not a setting of the Settings window: two selectors (kind of game; hardcore or not) and a validation button, general to the application, switch from one mode to the other, and every feature shows the data of the mode validated. The mode validated is still written to the settings file, to be found at the next start | user |
+
+| 2026-12-18 | The count of characters of an archive folder counts the mode shown; a folder that still holds characters of another mode cannot be deleted, and the refusal says so | user |
+| 2026-12-18 | The homonym warning is computed on the saves of every mode | user |
+| 2026-12-18 | The shared stash of the Expansion is no longer labelled 'legacy' | user |
+| 2026-12-18 | The two selectors and their validation button are always visible, even with a single mode | user |
+| 2026-12-18 | A character whose file cannot be read has no known mode: it is listed in every mode, with its error; an unreadable shared stash keeps the mode of its file name. The view of a dated backup copy follows the mode shown too | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
