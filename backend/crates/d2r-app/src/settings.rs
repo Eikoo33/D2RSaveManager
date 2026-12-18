@@ -573,28 +573,34 @@ pub fn local_path(path: &str) -> PathBuf {
 /// A language typed for a change of the settings: `None` (unchanged) if blank, otherwise the
 /// language whose key it is exactly ([`Language::from_key`]); any other value is refused.
 pub fn language_update(value: &str) -> Result<Option<Language>, SettingsError> {
-    if value.trim().is_empty() {
-        return Ok(None);
-    }
-    Language::from_key(value)
-        .map(Some)
-        .ok_or_else(|| SettingsError::UnknownLanguage {
-            value: value.to_owned(),
-        })
+    keyed_update(value, Language::from_key, |value| {
+        SettingsError::UnknownLanguage { value }
+    })
 }
 
 /// A level of the logs typed for a change of the settings: `None` (unchanged) if blank,
 /// otherwise the level whose key it is exactly ([`LogLevel::from_key`]); any other value is
 /// refused.
 pub fn log_level_update(value: &str) -> Result<Option<LogLevel>, SettingsError> {
+    keyed_update(value, LogLevel::from_key, |value| {
+        SettingsError::UnknownLogLevel { value }
+    })
+}
+
+/// A value typed for a change of the settings, chosen by its key: `None` (unchanged) if
+/// blank, otherwise the value `from_key` finds for it; any other value is refused with the
+/// error `unknown` builds from the value as typed.
+fn keyed_update<T>(
+    value: &str,
+    from_key: fn(&str) -> Option<T>,
+    unknown: fn(String) -> SettingsError,
+) -> Result<Option<T>, SettingsError> {
     if value.trim().is_empty() {
         return Ok(None);
     }
-    LogLevel::from_key(value)
+    from_key(value)
         .map(Some)
-        .ok_or_else(|| SettingsError::UnknownLogLevel {
-            value: value.to_owned(),
-        })
+        .ok_or_else(|| unknown(value.to_owned()))
 }
 
 /// Source of the configured settings, in the warnings of [`start_up_language`].
