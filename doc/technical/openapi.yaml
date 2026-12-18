@@ -660,6 +660,11 @@ paths:
         a shared stash refuses it, even its own (`HIDDEN_ITEM_TO_SHARED_STASH`). With `showMiscItems` true, every item
         moves to a shared stash. A compact item (without game identifier: rune, gem, potion…) moves only inside its
         own save: any other destination is refused (`COMPACT_ITEM_STAYS_IN_FILE`), checked before the hidden items.
+        The origin and the destination must be of the same game mode (kind of game and softcore or hardcore: of a
+        character, its game version and its hardcore flag; of a shared stash, its file name), otherwise the move is
+        refused (`DIFFERENT_GAME_MODE`); a dead hardcore character is refused as the origin and as the destination
+        (`DEAD_HARDCORE_CHARACTER`). Both are checked as soon as the two saves are read, the mode first, before the
+        item itself.
       requestBody:
         required: true
         content:
@@ -680,7 +685,8 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, DIFFERENT_GAME_MODE, DEAD_HARDCORE_CHARACTER,
+                                                 SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
                                                  CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, COMPACT_ITEM_STAYS_IN_FILE,
                                                  HIDDEN_ITEM_TO_SHARED_STASH,
                                                  UNKNOWN_SIZE, NO_CUBE,
@@ -704,8 +710,11 @@ paths:
         refused with the refusal of the first slot that takes its type (a slot taken, the other hand…), or with the
         refusal of every slot (an item no slot takes). Each item is answered with its preview or its refusal, with the
         code and the message of the single preview.
-        Refused as a whole while the game is running, with no way to force it, and when the save of the destination
-        owner is not found or cannot be read. The saves are read again: the answer does not depend on the last scan.
+        Refused as a whole while the game is running, with no way to force it, when the save of the destination
+        owner is not found or cannot be read, and when it is a dead hardcore character (`DEAD_HARDCORE_CHARACTER`);
+        an item of another game mode than the destination, or of a dead hardcore character, is refused alone
+        (`DIFFERENT_GAME_MODE`, `DEAD_HARDCORE_CHARACTER`). The saves are read again: the answer does not depend on
+        the last scan.
       requestBody:
         required: true
         content:
@@ -720,13 +729,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestMove' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: Game running, or the save of the destination cannot be read entirely
+          description: Game running, the save of the destination cannot be read entirely, or it is a dead hardcore character
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE] } }
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, DEAD_HARDCORE_CHARACTER] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
@@ -760,7 +769,8 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, DIFFERENT_GAME_MODE, DEAD_HARDCORE_CHARACTER,
+                                                 SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
                                                  CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, COMPACT_ITEM_STAYS_IN_FILE,
                                                  HIDDEN_ITEM_TO_SHARED_STASH,
                                                  UNKNOWN_SIZE, NO_CUBE,
@@ -810,13 +820,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestMove' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: The item changed in its save since the last scan (its number now holds an item without the game identifier the scan saw), is already in the buffer, lies where the move would not take it from, is compact, is hidden by the settings (a miscellaneous item while showMiscItems is false), or its save cannot be read
+          description: The item changed in its save since the last scan (its number now holds an item without the game identifier the scan saw), is already in the buffer, lies where the move would not take it from, is compact, is hidden by the settings (a miscellaneous item while showMiscItems is false), belongs to a dead hardcore character, or its save cannot be read
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [ITEM_CHANGED, ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, COMPACT_ITEM_NOT_BUFFERABLE, HIDDEN_ITEM_NOT_BUFFERABLE, SAVE_UNREADABLE] } }
+                  - properties: { code: { enum: [ITEM_CHANGED, ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, COMPACT_ITEM_NOT_BUFFERABLE, HIDDEN_ITEM_NOT_BUFFERABLE, DEAD_HARDCORE_CHARACTER, SAVE_UNREADABLE] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
@@ -1211,6 +1221,8 @@ components:
         - FOLDER_HOLDS_OTHER_MODES # 409: the folder holds no character of the game mode shown, but saves of other modes
         - SAVE_UNREADABLE    # 409: a save of the item move cannot be read entirely
         - SOURCE_NOT_ALLOWED # 409: the item lies where it cannot be moved from
+        - DIFFERENT_GAME_MODE # 409: origin and destination saves of different game modes (kind of game, softcore or hardcore)
+        - DEAD_HARDCORE_CHARACTER # 409: a dead hardcore character as the origin or the destination of a move, or as the owner of an item put into the move buffer
         - VERSION_MISMATCH   # 409: source and destination saves of different versions
         - UNKNOWN_SIZE       # 409: size of the item to move unknown
         - CUBE_LEAVES_CHARACTER # 409: the Horadric Cube would leave its character (it moves only between its inventory and its personal stash)

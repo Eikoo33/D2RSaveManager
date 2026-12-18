@@ -132,6 +132,8 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::FolderHoldsOtherModes
         | ErrorCode::SaveUnreadable
         | ErrorCode::SourceNotAllowed
+        | ErrorCode::DifferentGameMode
+        | ErrorCode::DeadHardcoreCharacter
         | ErrorCode::VersionMismatch
         | ErrorCode::UnknownSize
         | ErrorCode::CubeLeavesCharacter
@@ -172,7 +174,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 30] = [
+    const STATUSES: [(ErrorCode, u16); 32] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -184,6 +186,8 @@ mod tests {
         (ErrorCode::FolderHoldsOtherModes, 409),
         (ErrorCode::SaveUnreadable, 409),
         (ErrorCode::SourceNotAllowed, 409),
+        (ErrorCode::DifferentGameMode, 409),
+        (ErrorCode::DeadHardcoreCharacter, 409),
         (ErrorCode::VersionMismatch, 409),
         (ErrorCode::UnknownSize, 409),
         (ErrorCode::CubeLeavesCharacter, 409),

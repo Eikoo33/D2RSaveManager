@@ -248,6 +248,7 @@ impl<P: Ports> AppFacade<P> {
                     let (store, writing) = &refreshed_lists;
                     FavouritesService {
                         store: &**store,
+                        mode: snapshot.game_mode,
                         writing,
                     }
                     .refresh(&|lists| refreshed(lists, snapshot));
@@ -357,22 +358,36 @@ impl<P: Ports> AppFacade<P> {
         self.scans.snapshot(&ScanSettings::of(settings))
     }
 
-    /// The use cases of the favourite lists, over their files.
-    fn favourite_lists(&self) -> FavouritesService<'_> {
+    /// The use cases of the favourite lists of the mode shown by `snapshot`, over their files.
+    fn favourite_lists(&self, snapshot: &Snapshot) -> FavouritesService<'_> {
         FavouritesService {
             store: &*self.favourite_lists,
+            mode: snapshot.game_mode,
             writing: &self.favourites_writing,
         }
     }
 
-    /// The buffer over the saves folder of `settings`, its miscellaneous items hidden or
-    /// listed as they say.
-    fn buffer<'a>(&'a self, settings: &'a Settings) -> BufferService<'a> {
+    /// The favourite lists of the mode shown by the snapshot of the settings, once `change`
+    /// made on them, seen through that snapshot.
+    fn changed_favourites(
+        &self,
+        change: impl FnOnce(&FavouritesService<'_>) -> Result<(), FavouritesError>,
+    ) -> Result<FavouritesView, FavouritesError> {
+        let snapshot = self.snapshot_of(&self.settings.current());
+        let lists = self.favourite_lists(&snapshot);
+        change(&lists)?;
+        Ok(view(lists.lists()?, &snapshot))
+    }
+
+    /// The buffer of the mode shown by `snapshot`, over the saves folder of `settings`, its
+    /// miscellaneous items hidden or listed as they say.
+    fn buffer<'a>(&'a self, settings: &'a Settings, snapshot: &Snapshot) -> BufferService<'a> {
         BufferService {
             saves: &self.saves,
             buffer: &self.move_buffer,
             saves_dir: &settings.saves_dir,
             misc_items: MiscItems::of(settings),
+            mode: snapshot.game_mode,
         }
     }
 }
@@ -518,35 +533,37 @@ impl<P: Ports> BufferCommands for AppFacade<P> {
         let settings = self.settings.current();
         let snapshot = self.snapshot_of(&settings);
         let scanned = ScannedItem::of(&snapshot.item_keys, item).ok_or(BufferError::NoSuchItem)?;
-        self.buffer(&settings)
+        self.buffer(&settings, &snapshot)
             .add_item(&scanned, settings.item_language)
     }
 
     fn list_buffer(&self) -> BufferListing {
         let settings = self.settings.current();
         let snapshot = self.snapshot_of(&settings);
-        self.buffer(&settings)
+        self.buffer(&settings, &snapshot)
             .list(settings.item_language, &snapshot.item_keys)
     }
 
     fn remove_from_buffer(&self, reference: &ItemReference) -> Result<(), BufferError> {
-        self.buffer(&self.settings.current()).remove(reference)
+        let settings = self.settings.current();
+        let snapshot = self.snapshot_of(&settings);
+        self.buffer(&settings, &snapshot).remove(reference)
     }
 
     fn clear_buffer(&self) -> Result<(), BufferError> {
-        self.buffer(&self.settings.current()).clear()
+        let settings = self.settings.current();
+        let snapshot = self.snapshot_of(&settings);
+        self.buffer(&settings, &snapshot).clear()
     }
 }
 
 impl<P: Ports> FavouritesCommands for AppFacade<P> {
     fn favourites(&self) -> Result<FavouritesView, FavouritesError> {
-        let snapshot = self.snapshot_of(&self.settings.current());
-        Ok(view(self.favourite_lists().lists()?, &snapshot))
+        self.changed_favourites(|_| Ok(()))
     }
 
     fn create_favourite_list(&self, name: &str) -> Result<FavouritesView, FavouritesError> {
-        self.favourite_lists().create(name)?;
-        self.favourites()
+        self.changed_favourites(|lists| lists.create(name))
     }
 
     fn rename_favourite_list(
@@ -554,27 +571,24 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
         name: &str,
         new_name: &str,
     ) -> Result<FavouritesView, FavouritesError> {
-        self.favourite_lists().rename(name, new_name)?;
-        self.favourites()
+        self.changed_favourites(|lists| lists.rename(name, new_name))
     }
 
     fn delete_favourite_list(&self, name: &str) -> Result<FavouritesView, FavouritesError> {
-        self.favourite_lists().delete(name)?;
-        self.favourites()
+        self.changed_favourites(|lists| lists.delete(name))
     }
 
     /// The list is looked up before the item. The item is kept as the snapshot of the settings
     /// describes it, and the lists answered are seen through that same snapshot.
     fn add_favourite(&self, list: &str, item: &ItemKey) -> Result<FavouritesView, FavouritesError> {
         let snapshot = self.snapshot_of(&self.settings.current());
-        let lists = self.favourite_lists();
+        let lists = self.favourite_lists(&snapshot);
         lists.add(list, &|| entry(&snapshot, item))?;
         Ok(view(lists.lists()?, &snapshot))
     }
 
     fn remove_favourite(&self, list: &str, id: &str) -> Result<FavouritesView, FavouritesError> {
-        self.favourite_lists().remove(list, id)?;
-        self.favourites()
+        self.changed_favourites(|lists| lists.remove(list, id))
     }
 
     fn put_favourites_in_buffer(
@@ -583,8 +597,8 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
     ) -> Result<FavouritesBufferResult, FavouritesError> {
         let settings = self.settings.current();
         let snapshot = self.snapshot_of(&settings);
-        let favourites = view(self.favourite_lists().lists()?, &snapshot);
-        let buffer = self.buffer(&settings);
+        let favourites = view(self.favourite_lists(&snapshot).lists()?, &snapshot);
+        let buffer = self.buffer(&settings, &snapshot);
         let names = put_in_buffer(&favourites, list, &snapshot.item_keys, &|items| {
             buffer.add_items(items, settings.item_language)
         })?;

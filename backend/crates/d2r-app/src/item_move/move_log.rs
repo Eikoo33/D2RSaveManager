@@ -202,6 +202,8 @@ mod tests {
             ErrorCode::FolderNotEmpty,
             ErrorCode::SaveUnreadable,
             ErrorCode::SourceNotAllowed,
+            ErrorCode::DifferentGameMode,
+            ErrorCode::DeadHardcoreCharacter,
             ErrorCode::VersionMismatch,
             ErrorCode::UnknownSize,
             ErrorCode::CubeLeavesCharacter,

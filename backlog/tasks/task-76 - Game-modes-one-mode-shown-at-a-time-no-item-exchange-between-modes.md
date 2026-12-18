@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T17:07:48Z'
+updated_date: '2026-12-18T17:09:27Z'
 labels:
   - backend
   - frontend
@@ -61,16 +61,18 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits (work / merge) | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | rust-developer A | Mode of a save: kind of game and softcore / hardcore of a character (game version, hardcore flag) and of a shared stash (file name); reference saves of the other modes | | | In progress |
-| 1 | 2 | rust-developer A | Settings of the mode chosen (kind of game, hardcore), read, written, validated; change logged | | | To do |
-| 1 | 3 | rust-developer A | The scan keeps the saves of the mode shown and tells which modes exist; status, contract, golden files | | | To do |
-| 2 | 4 | rust-developer B | Moves refused between two modes and with a dead hardcore character: codes, preview, texts, logs | | | To do |
-| 2 | 5 | rust-developer C | One move buffer per mode; what exists goes to Reign of the Warlock softcore | | | To do |
-| 2 | 6 | rust-developer D | Favourite lists per mode; what exists goes to Reign of the Warlock softcore | | | To do |
-| 2 | 7 | frontend-developer | Two selectors of the header, hidden when a single value exists; the mode saved as a setting | | | To do |
-| 3 | 8 | orchestrator | Documents, user guide, screenshots, PDF, groma, check on a copy of the user's saves | | | To do |
+| 1 | 1 | rust-developer A | Mode of a save: kind of game and softcore / hardcore of a character (game version, hardcore flag) and of a shared stash (file name); seven reference saves of the other modes | 2674ab59 / 69a1b5ef | wave 1: GATES OK, 2567 passed, 1 ignored | Done |
+| 1 | 2 | rust-developer A | Settings gameKind and hardcore, read, written, validated; change logged | d55dcfd8 / 69a1b5ef | same run | Done |
+| 1 | 3 | rust-developer A | The scan keeps the saves of the mode shown and tells which modes exist; status, contract, golden files | 4e5592d4 / 69a1b5ef | same run | Done |
+| 2 | 4 | rust-developer B | Moves refused between two modes and with a dead hardcore character: codes, preview, buffer drop, texts, logs | | | In progress |
+| 2 | 5 | rust-developer C | One move buffer per mode; what exists goes to Reign of the Warlock softcore | | | In progress |
+| 2 | 6 | rust-developer D | Favourite lists per mode; what exists goes to Reign of the Warlock softcore | | | In progress |
+| 2 | 7 | rust-developer E | Count of a folder on the mode shown, deletion refused with saves of other modes; homonyms on every mode; Expansion stash no longer labelled legacy | | | In progress |
+| 2 | 8 | frontend-developer | Two selectors and a validation button in the header, always visible; reload of the whole application on a switch | | | In progress |
+| 3 | 9 | frontend-developer | Folder that holds saves of other modes not deletable in the sidebar | | | To do |
+| 3 | 10 | orchestrator | Documents, user guide, screenshots, PDF, groma, check on a copy of the user's saves | | | To do |
 
-Events to log: change of the mode (INFO, settings); Move refused (code) for the two new refusals (INFO, move).
+Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardcore'; WARN 'Unknown game kind ignored' at start); Move refused (code) for the two new refusals (INFO, move).
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
