@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { formatNumber, t } from '../i18n'
+import { PAGE_SIZES } from '../pagedHistory'
 
 // Pagination d'un historique (copies, scans) : page précédente / suivante et nombre de lignes par page.
 const props = defineProps<{ total: number; page: number; size: number }>()
 const emit = defineEmits<{ 'update:page': [page: number]; 'update:size': [size: number] }>()
-
-/** tailles de page proposées */
-const SIZES = [20, 50, 100]
 
 const pages = computed(() => Math.max(1, Math.ceil(props.total / props.size)))
 const from = computed(() => (props.total ? props.page * props.size + 1 : 0))
@@ -42,7 +40,7 @@ function setSize(e: Event) {
     </div>
     <label class="size">
       <select :value="size" @change="setSize">
-        <option v-for="s in SIZES" :key="s" :value="s">{{ s }}</option>
+        <option v-for="s in PAGE_SIZES" :key="s" :value="s">{{ s }}</option>
       </select>
       <span class="faint">{{ t('pager.perPage') }}</span>
     </label>
