@@ -368,27 +368,34 @@ impl<P: Ports> AppFacade<P> {
     }
 
     /// The favourite lists of the mode shown by the snapshot of the settings, once `change`
-    /// made on them, seen through that snapshot.
+    /// made on them (given that snapshot too), seen through that snapshot.
     fn changed_favourites(
         &self,
-        change: impl FnOnce(&FavouritesService<'_>) -> Result<(), FavouritesError>,
+        change: impl FnOnce(&FavouritesService<'_>, &Snapshot) -> Result<(), FavouritesError>,
     ) -> Result<FavouritesView, FavouritesError> {
         let snapshot = self.snapshot_of(&self.settings.current());
         let lists = self.favourite_lists(&snapshot);
-        change(&lists)?;
+        change(&lists, &snapshot)?;
         Ok(view(lists.lists()?, &snapshot))
     }
 
-    /// The buffer of the mode shown by `snapshot`, over the saves folder of `settings`, its
-    /// miscellaneous items hidden or listed as they say.
-    fn buffer<'a>(&'a self, settings: &'a Settings, snapshot: &Snapshot) -> BufferService<'a> {
-        BufferService {
+    /// What `work` does with the buffer of the mode shown by the snapshot of the current
+    /// settings, over their saves folder, its miscellaneous items hidden or listed as they say;
+    /// `work` is also given these settings and that snapshot.
+    fn with_buffer<T>(
+        &self,
+        work: impl FnOnce(&BufferService<'_>, &Settings, &Snapshot) -> T,
+    ) -> T {
+        let settings = self.settings.current();
+        let snapshot = self.snapshot_of(&settings);
+        let buffer = BufferService {
             saves: &self.saves,
             buffer: &self.move_buffer,
             saves_dir: &settings.saves_dir,
-            misc_items: MiscItems::of(settings),
+            misc_items: MiscItems::of(&settings),
             mode: snapshot.game_mode,
-        }
+        };
+        work(&buffer, &settings, &snapshot)
     }
 }
 
@@ -530,40 +537,35 @@ impl<P: Ports> ArchiveCommands for AppFacade<P> {
 
 impl<P: Ports> BufferCommands for AppFacade<P> {
     fn add_to_buffer(&self, item: &ItemKey) -> Result<ItemReference, BufferError> {
-        let settings = self.settings.current();
-        let snapshot = self.snapshot_of(&settings);
-        let scanned = ScannedItem::of(&snapshot.item_keys, item).ok_or(BufferError::NoSuchItem)?;
-        self.buffer(&settings, &snapshot)
-            .add_item(&scanned, settings.item_language)
+        self.with_buffer(|buffer, settings, snapshot| {
+            let scanned =
+                ScannedItem::of(&snapshot.item_keys, item).ok_or(BufferError::NoSuchItem)?;
+            buffer.add_item(&scanned, settings.item_language)
+        })
     }
 
     fn list_buffer(&self) -> BufferListing {
-        let settings = self.settings.current();
-        let snapshot = self.snapshot_of(&settings);
-        self.buffer(&settings, &snapshot)
-            .list(settings.item_language, &snapshot.item_keys)
+        self.with_buffer(|buffer, settings, snapshot| {
+            buffer.list(settings.item_language, &snapshot.item_keys)
+        })
     }
 
     fn remove_from_buffer(&self, reference: &ItemReference) -> Result<(), BufferError> {
-        let settings = self.settings.current();
-        let snapshot = self.snapshot_of(&settings);
-        self.buffer(&settings, &snapshot).remove(reference)
+        self.with_buffer(|buffer, _, _| buffer.remove(reference))
     }
 
     fn clear_buffer(&self) -> Result<(), BufferError> {
-        let settings = self.settings.current();
-        let snapshot = self.snapshot_of(&settings);
-        self.buffer(&settings, &snapshot).clear()
+        self.with_buffer(|buffer, _, _| buffer.clear())
     }
 }
 
 impl<P: Ports> FavouritesCommands for AppFacade<P> {
     fn favourites(&self) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|_| Ok(()))
+        self.changed_favourites(|_, _| Ok(()))
     }
 
     fn create_favourite_list(&self, name: &str) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists| lists.create(name))
+        self.changed_favourites(|lists, _| lists.create(name))
     }
 
     fn rename_favourite_list(
@@ -571,42 +573,38 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
         name: &str,
         new_name: &str,
     ) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists| lists.rename(name, new_name))
+        self.changed_favourites(|lists, _| lists.rename(name, new_name))
     }
 
     fn delete_favourite_list(&self, name: &str) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists| lists.delete(name))
+        self.changed_favourites(|lists, _| lists.delete(name))
     }
 
     /// The list is looked up before the item. The item is kept as the snapshot of the settings
     /// describes it, and the lists answered are seen through that same snapshot.
     fn add_favourite(&self, list: &str, item: &ItemKey) -> Result<FavouritesView, FavouritesError> {
-        let snapshot = self.snapshot_of(&self.settings.current());
-        let lists = self.favourite_lists(&snapshot);
-        lists.add(list, &|| entry(&snapshot, item))?;
-        Ok(view(lists.lists()?, &snapshot))
+        self.changed_favourites(|lists, snapshot| lists.add(list, &|| entry(snapshot, item)))
     }
 
     fn remove_favourite(&self, list: &str, id: &str) -> Result<FavouritesView, FavouritesError> {
-        self.changed_favourites(|lists| lists.remove(list, id))
+        self.changed_favourites(|lists, _| lists.remove(list, id))
     }
 
     fn put_favourites_in_buffer(
         &self,
         list: &str,
     ) -> Result<FavouritesBufferResult, FavouritesError> {
-        let settings = self.settings.current();
-        let snapshot = self.snapshot_of(&settings);
-        let favourites = view(self.favourite_lists(&snapshot).lists()?, &snapshot);
-        let buffer = self.buffer(&settings, &snapshot);
-        let names = put_in_buffer(&favourites, list, &snapshot.item_keys, &|items| {
-            buffer.add_items(items, settings.item_language)
-        })?;
-        let listing = buffer.list(settings.item_language, &snapshot.item_keys);
-        Ok(FavouritesBufferResult {
-            favourites,
-            buffer: BufferView::of(&listing, settings.language),
-            names,
+        self.with_buffer(|buffer, settings, snapshot| {
+            let favourites = view(self.favourite_lists(snapshot).lists()?, snapshot);
+            let names = put_in_buffer(&favourites, list, &snapshot.item_keys, &|items| {
+                buffer.add_items(items, settings.item_language)
+            })?;
+            let listing = buffer.list(settings.item_language, &snapshot.item_keys);
+            Ok(FavouritesBufferResult {
+                favourites,
+                buffer: BufferView::of(&listing, settings.language),
+                names,
+            })
         })
     }
 }
