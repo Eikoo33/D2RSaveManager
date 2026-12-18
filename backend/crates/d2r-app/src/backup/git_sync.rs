@@ -13,6 +13,10 @@
 //! environment of the backend, `core.sshCommand`) or else `ssh -o BatchMode=yes` pushes, so
 //! that a passphrase or an unknown host key fails at once. The git processes are run
 //! by the `GitClient` port, whose adapter lives in `d2r-infra`.
+//!
+//! Each git command that ends is logged at `INFO` with its arguments and its exit code
+//! (`git push --quiet: 0`); a command refused is also logged at `WARN` with its code and its
+//! output. The user name, password or token of an `http://` or `https://` URL is never logged.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -431,11 +435,14 @@ impl<G: GitClient, F: SaveStore, C: Clock, S: SettingsStore> GitSync<G, F, C, S>
             },
             timeout,
         };
-        self.client.run(&call).map_err(|error| Failure {
+        let output = self.client.run(&call).map_err(|error| Failure {
             error,
             command: args[0].to_owned(),
             timeout,
-        })
+        })?;
+        let line = without_credentials(&call.args.join(" "));
+        tracing::info!("git {line}: {}", output.code);
+        Ok(output)
     }
 
     /// Text of a git command that did not end, in `language`.
@@ -481,7 +488,11 @@ fn saves_paths() -> Vec<String> {
 /// `language`; logged.
 fn failed(what: &str, output: &GitOutput, language: Language) -> GitResult {
     let written = output.output.trim();
-    tracing::warn!("{what} failed ({}): {written}", output.code);
+    tracing::warn!(
+        "{what} failed ({}): {}",
+        output.code,
+        without_credentials(&written.replace("\r\n", "\n"))
+    );
     let reason = if written.is_empty() {
         text_with(language, "git.error.exitCode", &[("code", &output.code)])
     } else {
@@ -493,6 +504,34 @@ fn failed(what: &str, output: &GitOutput, language: Language) -> GitResult {
         &[("what", &what), ("reason", &reason)],
     );
     error_result(message)
+}
+
+/// `text` without the user name, password or token of its `http://` and `https://` URLs:
+/// `https://user:token@host/…` becomes `https://host/…`; other URLs (`git@host:…`) are kept.
+fn without_credentials(text: &str) -> String {
+    let mut kept = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = ["https://", "http://"]
+        .iter()
+        .filter_map(|scheme| rest.find(scheme).map(|at| at + scheme.len()))
+        .min()
+    {
+        let (before, url) = rest.split_at(start);
+        // the authority ends at the path or at the end of the word
+        let end = url
+            .find(|c: char| c == '/' || c.is_whitespace())
+            .unwrap_or(url.len());
+        let (authority, after) = url.split_at(end);
+        kept.push_str(before);
+        kept.push_str(
+            authority
+                .rsplit_once('@')
+                .map_or(authority, |(_, host)| host),
+        );
+        rest = after;
+    }
+    kept.push_str(rest);
+    kept
 }
 
 /// An error of git, without commit.
@@ -569,7 +608,7 @@ mod tests {
 
     use super::{
         GitCall, GitCallError, GitClient, GitOutput, GitRepo, GitResult, GitStatus, GitSync,
-        message, ssh_command,
+        message, ssh_command, without_credentials,
     };
     use crate::backup::{BackupTrigger, CommitSaves};
     use crate::saves_write_lock::SavesWriteLock;
@@ -1290,11 +1329,17 @@ mod tests {
             )
         );
         assert_eq!(
-            logs,
-            [(
-                Level::WARN,
-                "git add failed (128): fatal: index.lock exists".to_owned()
-            )]
+            logs[logs.len() - 2..],
+            [
+                (
+                    Level::INFO,
+                    concat!("git add --all ", paths!(), ": 128").to_owned()
+                ),
+                (
+                    Level::WARN,
+                    "git add failed (128): fatal: index.lock exists".to_owned()
+                )
+            ]
         );
         assert!(commands.iter().all(|c| !c.starts_with("diff")));
         let (code, _, _) = failed(vec![(concat!("add --all ", paths!()), out(3, ""))]);
@@ -1331,6 +1376,117 @@ mod tests {
                 Some("git push: Permission denied (publickey).")
             )
         );
+    }
+
+    #[test]
+    fn every_git_command_that_ends_is_logged_with_its_arguments_and_its_code() {
+        let git = FakeGit::flow(vec![]);
+        let sync = sync(&git);
+        let (_, logs) = captured(|| sync.commit_and_push(&dir(), Daily, "Copie {trigger}"));
+        let expected = [
+            "git rev-parse --show-toplevel: 0",
+            "git symbolic-ref --quiet --short HEAD: 0",
+            "git rev-parse --abbrev-ref --symbolic-full-name @{u}: 0",
+            concat!("git add --all ", paths!(), ": 0"),
+            concat!("git diff --cached --quiet ", paths!(), ": 1"),
+            "git config user.email: 0",
+            concat!(
+                "git commit --quiet -m Copie Daily -m D2R Save Manager (DAILY) ",
+                paths!(),
+                ": 0"
+            ),
+            "git rev-parse --short HEAD: 0",
+            "git rev-list --count @{u}..HEAD: 0",
+            "git config --get core.sshCommand: 0",
+            "git push --quiet: 0",
+        ]
+        .map(|line| (Level::INFO, line.to_owned()));
+        assert_eq!(logs, expected);
+    }
+
+    #[test]
+    fn the_credentials_of_a_url_are_never_logged() {
+        let git = FakeGit::flow(vec![(
+            "push --quiet",
+            out(
+                128,
+                "fatal: unable to access 'https://me:ghp_secret@github.com/me/saves.git/'\r\n",
+            ),
+        )]);
+        let sync = sync(&git);
+        let (result, logs) =
+            captured(|| sync.commit_and_push(&dir(), Manual, "see http://me@host/x"));
+        assert_eq!(result.status, GitStatus::Error);
+        let commit = concat!(
+            "git commit --quiet -m see http://host/x -m D2R Save Manager (MANUAL) ",
+            paths!(),
+            ": 0"
+        );
+        assert!(logs.contains(&(Level::INFO, commit.to_owned())), "{logs:?}");
+        assert_eq!(
+            logs.last(),
+            Some(&(
+                Level::WARN,
+                "git push failed (128): fatal: unable to access 'https://github.com/me/saves.git/'"
+                    .to_owned()
+            ))
+        );
+    }
+
+    #[test]
+    fn an_output_of_several_lines_is_logged_with_its_line_feeds_without_blank_end() {
+        let git = FakeGit::flow(vec![(
+            "push --quiet",
+            out(
+                1,
+                "To git@github.com:me/saves.git\r\n ! [rejected]  main -> main\nhint: pull first\r\n\r\n  \n",
+            ),
+        )]);
+        let sync = sync(&git);
+        let (_, logs) = captured(|| sync.commit_and_push(&dir(), Manual, ""));
+        assert_eq!(
+            logs.last(),
+            Some(&(
+                Level::WARN,
+                "git push failed (1): To git@github.com:me/saves.git\n ! [rejected]  main -> main\n\
+                 hint: pull first"
+                    .to_owned()
+            ))
+        );
+    }
+
+    #[test]
+    fn the_user_name_and_the_token_of_the_http_urls_are_removed() {
+        let cases = [
+            ("", ""),
+            ("no url here", "no url here"),
+            (
+                "https://github.com/me/saves.git",
+                "https://github.com/me/saves.git",
+            ),
+            (
+                "https://me:ghp_secret@github.com/me/saves.git",
+                "https://github.com/me/saves.git",
+            ),
+            ("http://token@host", "http://host"),
+            ("http://me:p@ss@host:8080/a@b", "http://host:8080/a@b"),
+            (
+                "from http://a:b@one.example/x to https://c@two.example done by me@home",
+                "from http://one.example/x to https://two.example done by me@home",
+            ),
+            (
+                "https://first@one.example then http://second@two.example",
+                "https://one.example then http://two.example",
+            ),
+            ("git@github.com:me/saves.git", "git@github.com:me/saves.git"),
+            (
+                "ssh://git@github.com/me/saves.git",
+                "ssh://git@github.com/me/saves.git",
+            ),
+        ];
+        for (text, expected) in cases {
+            assert_eq!(without_credentials(text), expected, "{text}");
+        }
     }
 
     #[test]
