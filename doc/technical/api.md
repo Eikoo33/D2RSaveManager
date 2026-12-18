@@ -90,6 +90,21 @@ Details of these cases:
 
 A wrongly typed query parameter (`unique=abc`, `ethereal=maybe`) gives `{ code: "BAD_REQUEST", message }`. The message, in the interface language, names the parameter and the value received: `Invalid value of minSockets: 'abc' (integer expected)`, `Valeur invalide pour ethereal : « maybe » (true ou false attendu)`.
 
+#### Page and size out of range
+
+The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET /backup/runs`) are never bounded silently. A value outside its range is refused with 400 `BAD_REQUEST`, and the message names the parameter, the number received and the range expected:
+
+| Request | Message (en) | Message (fr) |
+|---|---|---|
+| `page=-1` | `Invalid value of page: '-1' (integer from 0 expected)` | `Valeur invalide pour page : « -1 » (nombre entier à partir de 0 attendu)` |
+| `size=0` on a history | `Invalid value of size: '0' (integer from 1 to 100 expected)` | `Valeur invalide pour size : « 0 » (nombre entier de 1 à 100 attendu)` |
+| `size=1001` on the item search | `Invalid value of size: '1001' (integer from 1 to 1000 expected)` | `Valeur invalide pour size : « 1001 » (nombre entier de 1 à 1000 attendu)` |
+
+- The page is checked before the size: `page=-1&size=0` names the page.
+- The message quotes the number read, not the text sent: `size=0500` is quoted `500`.
+- A page above 2,147,483,647 is refused as a wrongly typed parameter (`integer expected`).
+- The front end only sends values inside these ranges.
+
 ## Dates
 
 | Dates | Format | Example |
@@ -177,8 +192,10 @@ Rules of `PUT /settings`:
 
 | Parameter | Values | Default |
 |---|---|---|
-| `page` | from 0 | 0 |
-| `size` | 1–100 | 20 |
+| `page` | integer from 0 | 0 |
+| `size` | integer from 1 to 100 | 20 |
+
+A value outside these ranges is refused, see [Page and size out of range](#page-and-size-out-of-range). A page beyond the last one is answered empty, it is not an error.
 
 `ScanRun` holds, among others, `changed`, `writtenFiles`, `removedFiles`, `reparsedFiles`, `cachedFiles`, `fullRewrite`, `details`, `itemLanguage` and `build`. See [storage.md](storage.md) for their meaning.
 
@@ -404,8 +421,8 @@ The bonuses are sorted by kind, value descending, source name, then target.
 | `code` | base codes separated by commas, e.g. `cm3,cs2` (`cm3` the Grand Charm, `cs2` the Crafted Sunder Charm, column `code` of `misc.txt`) | the bases, inside `category` |
 | `buffered` | `true`: only the items of the move buffer (see [Move buffer](#move-buffer)); `false` or absent: all | |
 | `minSockets` | integer; 0 or below filters nothing | the least number of sockets |
-| `page` | from 0; negative: 0 | |
-| `size` | 1–1000, 100 by default; 0 or less: 100 | |
+| `page` | integer from 0, 0 by default | refused out of range, see [Page and size out of range](#page-and-size-out-of-range) |
+| `size` | integer from 1 to 1000, 100 by default | refused out of range |
 
 **Syntax of `q`.** It is normalised without accents or capitals. It searches the name, the base, the properties, the socketed items and the owner. Terms are separated by any Unicode whitespace, no-break spaces included, and trimmed of it.
 

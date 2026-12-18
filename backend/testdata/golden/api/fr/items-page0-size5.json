@@ -3,7 +3,7 @@
     "method": "GET",
     "path": "/api/items",
     "params": {
-      "page": "-3",
+      "page": "0",
       "size": "5"
     },
     "body": null

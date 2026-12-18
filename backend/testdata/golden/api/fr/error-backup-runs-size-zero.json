@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/backup/runs",
+    "params": {
+      "page": "1",
+      "size": "0"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Valeur invalide pour size : « 0 » (nombre entier de 1 à 100 attendu)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

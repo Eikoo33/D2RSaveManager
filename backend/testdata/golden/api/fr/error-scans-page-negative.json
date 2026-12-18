@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/scans",
+    "params": {
+      "page": "-1"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Valeur invalide pour page : « -1 » (nombre entier à partir de 0 attendu)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

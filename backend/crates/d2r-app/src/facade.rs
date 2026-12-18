@@ -27,7 +27,7 @@ use crate::favourites::favourite_items::{entry, put_in_buffer, refreshed, view};
 use crate::favourites::favourites_service::{FavouritesError, FavouritesService};
 use crate::favourites::favourites_store::FavouritesStore;
 use crate::history::backup_history::BackupRecord;
-use crate::history::history_store::{HistoryStore, RunPage};
+use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands, Job, Jobs,
@@ -649,7 +649,7 @@ impl<P: Ports> Application for AppFacade<P> {
         self.scan_schedule.is_live()
     }
 
-    fn scan_page(&self, page: i32, size: i32) -> RunPage<ScanRecord> {
+    fn scan_page(&self, page: u32, size: HistoryPageSize) -> RunPage<ScanRecord> {
         self.scans.page(page, size)
     }
 
@@ -659,7 +659,7 @@ impl<P: Ports> Application for AppFacade<P> {
         self.copies.is_running()
     }
 
-    fn backup_page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
+    fn backup_page(&self, page: u32, size: HistoryPageSize) -> RunPage<BackupRecord> {
         self.copies.page(page, size)
     }
 

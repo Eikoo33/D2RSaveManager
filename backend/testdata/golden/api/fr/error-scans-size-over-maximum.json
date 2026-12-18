@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/scans",
+    "params": {
+      "size": "101"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "Valeur invalide pour size : « 101 » (nombre entier de 1 à 100 attendu)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

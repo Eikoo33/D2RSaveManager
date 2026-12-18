@@ -1,7 +1,7 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { RunPage } from './api'
-import { usePagedHistory } from './pagedHistory'
+import { PAGE_SIZES, usePagedHistory } from './pagedHistory'
 import { store } from './store'
 
 const KEY = 'd2r.testPageSize'
@@ -38,6 +38,23 @@ describe('usePagedHistory', () => {
     expect(usePagedHistory(KEY, server(0)).size.value).toBe(50)
     localStorage.setItem(KEY, 'abc')
     expect(usePagedHistory(KEY, server(0)).size.value).toBe(20)
+  })
+
+  it('ne reprend que les tailles proposées par la pagination, 20 sinon', () => {
+    for (const s of PAGE_SIZES) {
+      localStorage.setItem(KEY, String(s))
+      expect(usePagedHistory(KEY, server(0)).size.value).toBe(s)
+    }
+    for (const s of ['500', '0', '-3', '2.5', 'abc', '30']) {
+      localStorage.setItem(KEY, s)
+      expect(usePagedHistory(KEY, server(0)).size.value).toBe(20)
+    }
+    localStorage.removeItem(KEY)
+    expect(usePagedHistory(KEY, server(0)).size.value).toBe(20)
+  })
+
+  it('propose 20, 50 et 100 lignes par page', () => {
+    expect(PAGE_SIZES).toEqual([20, 50, 100])
   })
 
   it('change de page', async () => {

@@ -7,7 +7,7 @@ use std::sync::{Mutex, PoisonError};
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
 use crate::history::backup_history::{BackupHistory, BackupRecord};
-use crate::history::history_store::{HistoryStore, RunPage};
+use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 
 /// The copies of `backups`, each one recorded in the history kept through a [`HistoryStore`].
 pub struct RecordedBackups<B, H> {
@@ -33,7 +33,7 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
     }
 
     /// The page `page` of `size` copies, the most recent first (`GET /api/backup/runs`).
-    pub fn page(&self, page: i32, size: i32) -> RunPage<BackupRecord> {
+    pub fn page(&self, page: u32, size: HistoryPageSize) -> RunPage<BackupRecord> {
         self.history.page(page, size)
     }
 
@@ -79,6 +79,7 @@ mod tests {
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::{BackupError, BackupRun, BackupTrigger};
     use crate::history::backup_history::{BackupHistoryData, BackupRecord};
+    use crate::history::history_store::HistoryPageSize;
     use crate::testing::history_store::FakeHistoryStore;
     use crate::testing::log_capture::captured;
     use crate::time::timestamp::Timestamp;
@@ -171,7 +172,12 @@ mod tests {
             id: 1,
             run: run(1, BackupTrigger::Manual),
         };
-        assert_eq!(recorded.page(0, 20).items, std::slice::from_ref(&expected));
+        assert_eq!(
+            recorded
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
+                .items,
+            std::slice::from_ref(&expected)
+        );
         assert_eq!(
             store.backups(),
             Some(BackupHistoryData {
@@ -192,7 +198,12 @@ mod tests {
         let recorded = RecordedBackups::new(FakeBackups::default(), store.clone());
         recorded.run(BackupTrigger::Game).expect("copied");
         assert_eq!(written(&store), [(7, 70), (8, 1)]);
-        assert_eq!(recorded.page(0, 20).total, 2);
+        assert_eq!(
+            recorded
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
+                .total,
+            2
+        );
     }
 
     #[test]
@@ -210,7 +221,12 @@ mod tests {
                 "Cannot write the history of the copies: disk full".to_owned()
             )]
         );
-        assert_eq!(recorded.page(0, 20).total, 1);
+        assert_eq!(
+            recorded
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
+                .total,
+            1
+        );
     }
 
     #[test]
@@ -221,7 +237,12 @@ mod tests {
             recorded.run(BackupTrigger::Manual),
             Err(BackupError::NoBackupFolder)
         );
-        assert_eq!(recorded.page(0, 20).total, 0);
+        assert_eq!(
+            recorded
+                .page(0, HistoryPageSize::new(20).expect("a page size"))
+                .total,
+            0
+        );
         assert_eq!(store.backups(), None);
         assert!(!recorded.is_running());
     }

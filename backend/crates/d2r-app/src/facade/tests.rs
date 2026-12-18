@@ -24,6 +24,7 @@ use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
 use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
 use crate::favourites::favourites_service::FavouritesError;
+use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands, Job, Jobs,
     LastCopy, MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
@@ -285,14 +286,19 @@ fn the_first_snapshot_scans_and_is_recorded_in_the_history_of_the_scans() {
     let fixture = Fixture::new();
     let facade = fixture.facade();
     assert_eq!(facade.last_scan_trigger(), None);
-    assert_eq!(facade.scan_page(0, 10).total, 0);
+    assert_eq!(
+        facade
+            .scan_page(0, HistoryPageSize::new(10).expect("a page size"))
+            .total,
+        0
+    );
 
     let snapshot = facade.snapshot(&scan_settings(&facade));
 
     assert!(snapshot.root_exists);
     assert_eq!(snapshot.root, PathBuf::from(SAVES));
     assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Startup));
-    let page = facade.scan_page(0, 10);
+    let page = facade.scan_page(0, HistoryPageSize::new(10).expect("a page size"));
     assert_eq!(page.total, 1);
     assert_eq!(page.items[0].trigger, ScanTrigger::Startup);
     assert_eq!(fixture.written_scans(), [ScanTrigger::Startup]);
@@ -384,7 +390,12 @@ fn a_copy_is_seen_running_until_it_is_in_the_history() {
     assert!(!facade.is_backup_running());
     let last = facade.last_backup().unwrap();
     assert_eq!(last.run.trigger, BackupTrigger::Manual);
-    assert_eq!(facade.backup_page(0, 10).total, 1);
+    assert_eq!(
+        facade
+            .backup_page(0, HistoryPageSize::new(10).expect("a page size"))
+            .total,
+        1
+    );
     assert_eq!(fixture.written_copies(), [BackupTrigger::Manual]);
 }
 
@@ -587,7 +598,12 @@ fn a_rescan_scans_with_the_manual_trigger() {
     facade.rescan(&scan_settings(&facade));
 
     assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Manual));
-    assert_eq!(facade.scan_page(0, 10).total, 2);
+    assert_eq!(
+        facade
+            .scan_page(0, HistoryPageSize::new(10).expect("a page size"))
+            .total,
+        2
+    );
 }
 
 #[test]
