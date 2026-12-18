@@ -76,6 +76,8 @@ paths:
         mode chosen is refused (400 BAD_REQUEST) before anything is changed; the same values are accepted. The
         `gameModeLocked` of the body applies first: unlocked and changed in the same request is accepted, locked
         and changed in the same request is refused.
+        A `settingsVersion` that is no longer the version of the settings is refused (409 SETTINGS_CHANGED)
+        before any other check, and nothing is changed.
       requestBody:
         required: true
         content:
@@ -88,6 +90,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Settings' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/SettingsChanged' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
 
@@ -139,6 +142,8 @@ paths:
         Rejected (400) if the backup is enabled without a folder, if the folder is relative or inside the saves
         folder, if the time is invalid, or if the commit message spans several lines or exceeds
         200 characters. Reschedules the daily backup.
+        A `settingsVersion` that is no longer the version of the settings is refused (409 SETTINGS_CHANGED)
+        before any other check, and nothing is changed.
       requestBody:
         required: true
         content:
@@ -151,6 +156,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BackupOverview' }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/SettingsChanged' }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
 
@@ -1151,6 +1157,14 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/BadRequestError' }
+    SettingsChanged:
+      description: The settings changed since the version sent (`settingsVersion`) was read; nothing is changed
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '#/components/schemas/ApiError'
+              - properties: { code: { const: SETTINGS_CHANGED } }
     NotFound:
       description: Character, folder, set, unique or saves folder not found
       content:
@@ -1256,6 +1270,7 @@ components:
         - FAVOURITE_LIST_EXISTS # 409: a favourite list already has this name, regardless of case
         - COMPACT_ITEM_NOT_FAVOURITE # 409: a compact item (without game identifier) cannot be a favourite
         - HIDDEN_ITEM_NOT_FAVOURITE # 409: a hidden item (a miscellaneous item while showMiscItems is false) cannot be a favourite
+        - SETTINGS_CHANGED   # 409: the settings changed since the version sent with a change was read
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
@@ -1343,7 +1358,7 @@ components:
       additionalProperties: false
       required: [savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount,
                  itemCount, scannedAt, revision, gameMode, gameModes, lastScanTrigger, scanIntervalMinutes,
-                 nextScanAt, muleRegex, liveScan, version]
+                 nextScanAt, muleRegex, liveScan, version, settingsVersion]
       properties:
         savesDir: { type: string }
         savesDirExists: { type: boolean }
@@ -1374,11 +1389,12 @@ components:
         muleRegex: { type: string }
         liveScan: { type: boolean, description: "continuous scan active (game running)" }
         version: { type: string, description: 'version of the application (1.2.0)' }
+        settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
     Settings:
       type: object
       additionalProperties: false
       required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel,
-                 gameKind, hardcore, gameModeLocked]
+                 gameKind, hardcore, gameModeLocked, settingsVersion]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1391,6 +1407,7 @@ components:
         gameKind: { $ref: '#/components/schemas/GameKind' }
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (warlock softcore by default)' }
         gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
+        settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
     LogLevel:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
       type: string
@@ -1438,6 +1455,7 @@ components:
         gameKind: { type: [string, 'null'], enum: [expansion, warlock, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum (classic included) is refused (400)' }
         hardcore: { type: [boolean, 'null'] }
         gameModeLocked: { type: [boolean, 'null'], description: 'applied before gameKind and hardcore of the same request' }
+        settingsVersion: { type: [integer, 'null'], format: int64, minimum: 0, description: 'version of the settings this change was made on (settingsVersion of the last read); the change is refused (409 SETTINGS_CHANGED) before any other check if the settings are no longer at it; absent or null = not checked' }
     ScanRun:
       type: object
       additionalProperties: false
@@ -1484,7 +1502,7 @@ components:
       type: object
       additionalProperties: false
       required: [enabled, dir, onStartup, gameIntervalMinutes, dailyTime, git, gitMessage, defaultGitMessage,
-                 gitSshKey, running, gameRunning, nextDailyAt, nextGameAt, lastRun, gitRepo]
+                 gitSshKey, running, gameRunning, nextDailyAt, nextGameAt, lastRun, gitRepo, settingsVersion]
       properties:
         enabled: { type: boolean }
         dir: { type: string, description: 'backup folder, "" = none' }
@@ -1507,6 +1525,7 @@ components:
             - $ref: '#/components/schemas/BackupRun'
             - type: 'null'
         gitRepo: { $ref: '#/components/schemas/GitRepo' }
+        settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
     BackupUpdate:
       description: absent or null field = unchanged
       type: object
@@ -1527,6 +1546,7 @@ components:
           maxLength: 200
           pattern: '^[^\r\n]*$'
         gitSshKey: { type: [string, 'null'], description: '"" = the machine''s ssh' }
+        settingsVersion: { type: [integer, 'null'], format: int64, minimum: 0, description: 'version of the settings this change was made on (settingsVersion of the last read); the change is refused (409 SETTINGS_CHANGED) before any other check if the settings are no longer at it; absent or null = not checked' }
     BackupRun:
       type: object
       additionalProperties: false

@@ -1,8 +1,9 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type Settings, type Status } from '../api'
+import { api, ApiError, type BackupOverview, type Settings, type Status } from '../api'
 import { LANGUAGES } from '../i18n'
 import { store } from '../store'
+import { config } from '../config'
 import SettingsDialog from './SettingsDialog.vue'
 
 const SETTINGS: Settings = {
@@ -17,9 +18,10 @@ const SETTINGS: Settings = {
   gameKind: 'expansion',
   hardcore: true,
   gameModeLocked: false,
+  settingsVersion: 6,
 }
 
-/** dialogue ouvert, réglages lus */
+/** dialogue ouvert sur la configuration gardée */
 async function open() {
   const w = mount(SettingsDialog, { attachTo: document.body })
   await flushPromises()
@@ -30,12 +32,18 @@ const value = (w: Awaited<ReturnType<typeof open>>, selector: string) =>
   (w.get(selector).element as HTMLInputElement | HTMLSelectElement).value
 
 enableAutoUnmount(afterEach)
+afterEach(() => {
+  // la fenêtre se remplit depuis la configuration gardée : elle ne relit jamais les réglages
+  expect(api.settings).not.toHaveBeenCalled()
+})
 
 beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'fr' } as Status
   store.toasts.splice(0)
   store.revision = 0
-  vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
+  config.settings = SETTINGS
+  config.version = 6
+  vi.spyOn(api, 'settings')
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr', itemLanguage: 'en' } as Status)
 })
 
@@ -128,7 +136,7 @@ describe('réglages', () => {
     )
   })
 
-  it('remplit le formulaire avec les réglages du backend', async () => {
+  it('remplit le formulaire avec la configuration gardée', async () => {
     const w = await open()
     expect(value(w, 'input[type="text"]')).toBe(SETTINGS.savesDir)
     expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en', 'warn'])
@@ -137,13 +145,13 @@ describe('réglages', () => {
   })
 
   it('coche la case des objets divers quand le backend les affiche', async () => {
-    vi.spyOn(api, 'settings').mockResolvedValue({ ...SETTINGS, showMiscItems: true })
+    config.settings = { ...SETTINGS, showMiscItems: true }
     const w = await open()
     expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true)
   })
 
   it('coche le verrou du mode de jeu quand il est verrouillé, et explique ce qu’il fait', async () => {
-    vi.spyOn(api, 'settings').mockResolvedValue({ ...SETTINGS, gameModeLocked: true })
+    config.settings = { ...SETTINGS, gameModeLocked: true }
     const w = await open()
     const lock = w.get('input.lock')
     expect((lock.element as HTMLInputElement).checked).toBe(true)
@@ -164,18 +172,18 @@ describe('réglages', () => {
     )
   })
 
-  it("part de la langue courante et du motif par défaut tant que les réglages n'ont pas été lus", () => {
-    vi.spyOn(api, 'settings').mockReturnValue(new Promise(() => {}))
+  it("part de la langue courante et du motif par défaut sans configuration lue, puis la suit", async () => {
+    config.settings = null
     const w = mount(SettingsDialog)
     expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['en', 'fr', 'info'])
     expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^(Mule|Toto)')
     expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(false)
-  })
-
-  it("affiche l'erreur si les réglages ne peuvent pas être lus", async () => {
-    vi.spyOn(api, 'settings').mockRejectedValue(new Error('Backend injoignable'))
-    await open()
-    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Backend injoignable']])
+    config.settings = SETTINGS
+    await flushPromises()
+    expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en', 'warn'])
+    expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Mule')
+    // backend injoignable : le bandeau de l'application le dit déjà, la fenêtre n'ajoute pas d'erreur
+    expect(store.toasts).toEqual([])
   })
 
   it("signale un motif de mules invalide et refuse de l'enregistrer", async () => {
@@ -200,7 +208,10 @@ describe('réglages', () => {
   })
 
   it('enregistre les réglages saisis, motif sans espaces autour, puis recharge et ferme', async () => {
-    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
+    const saved = { ...SETTINGS, savesDir: 'F:\\Saves', language: 'en' } as Settings
+    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(saved)
+    // autre langue : les réglages des sauvegardes sont relus (message de commit par défaut traduit)
+    const backup = vi.spyOn(api, 'backup').mockResolvedValue({ gitMessage: 'Backup {trigger}' } as BackupOverview)
     const w = await open()
     await w.get('input[type="text"]').setValue('F:\\Saves')
     const [language, itemLanguage, logLevel] = w.findAll('select')
@@ -221,11 +232,15 @@ describe('réglages', () => {
       showMiscItems: true,
       logLevel: 'debug',
       gameModeLocked: true,
+      settingsVersion: 6,
     })
     // le mode du jeu se choisit dans l'en-tête : la fenêtre ne le montre pas et ne le renvoie pas (il reste inchangé)
     expect(w.findAll('select')).toHaveLength(3)
     expect(save.mock.calls[0][0]).not.toHaveProperty('gameKind')
     expect(save.mock.calls[0][0]).not.toHaveProperty('hardcore')
+    expect(config.settings).toEqual(saved)
+    expect(backup).toHaveBeenCalledOnce()
+    expect(config.backup).toEqual({ gitMessage: 'Backup {trigger}' })
     expect(api.status).toHaveBeenCalled()
     // le message suit la langue que le backend vient de confirmer
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Réglages enregistrés']])
@@ -243,6 +258,24 @@ describe('réglages', () => {
     expect(store.revision).toBe(0)
     expect(w.emitted('close')).toBeUndefined()
     expect(w.get('button.primary').attributes('disabled')).toBeUndefined()
+  })
+
+  it('réglages modifiés ailleurs : affiche le message, reste ouvert et reprend les réglages relus', async () => {
+    const message = 'Settings were changed elsewhere since this page read them: they were read again.'
+    vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
+    const w = await open()
+    vi.mocked(api.settings).mockResolvedValue({ ...SETTINGS, muleRegex: '^Ailleurs', settingsVersion: 7 })
+    vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion: 7 } as BackupOverview)
+    await w.get('input[type="text"]').setValue('F:\\Saves')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', message]])
+    expect(value(w, 'input[type="text"]')).toBe(SETTINGS.savesDir)
+    expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Ailleurs')
+    expect(config.version).toBe(7)
+    expect(w.emitted('close')).toBeUndefined()
+    // relus par la configuration gardée, à cause du refus : le seul cas où la fenêtre les fait relire
+    vi.mocked(api.settings).mockClear()
   })
 
   it('se ferme sans enregistrer par Annuler, Échap ou un clic sur le fond, pas par un clic dans la boîte', async () => {
@@ -305,7 +338,7 @@ describe('onglets', () => {
     await tabs(w)[1].trigger('click')
     await flushPromises()
     expect(w.get('p.written').text()).toBe('Level written at present: Warning')
-    vi.spyOn(api, 'settings').mockResolvedValue({ ...SETTINGS, logLevel: 'error' })
+    config.settings = { ...SETTINGS, logLevel: 'error' }
     await tabs(w)[0].trigger('click')
     await tabs(w)[1].trigger('click')
     await flushPromises()

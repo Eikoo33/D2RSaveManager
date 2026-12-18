@@ -3,9 +3,9 @@
 
 use std::sync::Mutex;
 
-use d2r_app::inbound::SettingsCommands;
+use d2r_app::inbound::{Application, SettingsCommands};
 use d2r_app::scan::library::ScanSettings;
-use d2r_app::settings::{Settings, SettingsError, SettingsUpdate};
+use d2r_app::settings::{SettingsError, SettingsUpdate, VersionedSettings};
 
 use super::FakeApp;
 
@@ -34,12 +34,12 @@ impl FakeSettingsCommands {
 }
 
 impl SettingsCommands for FakeApp {
-    fn update_settings(&self, update: &SettingsUpdate) -> Result<Settings, SettingsError> {
+    fn update_settings(&self, update: &SettingsUpdate) -> Result<VersionedSettings, SettingsError> {
         self.settings_commands
             .record(SettingsCommand::Update(update.clone()));
         match &self.settings_commands.refusal {
             Some(refusal) => Err(refusal.clone()),
-            None => Ok(self.settings.clone()),
+            None => Ok(self.versioned_settings()),
         }
     }
 

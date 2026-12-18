@@ -685,6 +685,18 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **EF-REG-02** Settings apply without a restart and are saved in the settings file of the data folder ([storage.md](../technical/storage.md#data-folder)).
 
+- **EF-REG-03** The interface reads the settings once and follows their changes.
+
+  | Moment | What the interface does |
+  |---|---|
+  | the page loads | it reads every setting once: those of the Settings window, of the Scans tab and of the Backups tab |
+  | a screen is shown, the game mode is switched, the saves change | it reads no setting: the forms are filled from what it keeps |
+  | a setting is saved in the page | it keeps the settings the application answers |
+  | the settings were changed elsewhere (another browser tab, another client) | it notices it at its next reading of the state of the application and reads the settings again by itself, without a message |
+  | a form is saved while the settings changed elsewhere since the page read them | the save is refused and nothing is changed; the page reads the settings again, fills the form with them and shows "The settings were changed elsewhere since this page read them: they have been read again, check them and save again." / "Les réglages ont été modifiés ailleurs depuis leur lecture par cette page : ils ont été relus, vérifiez-les puis enregistrez de nouveau." |
+
+  The state of the backups (last backup, state of git, next backups) and the histories are not settings: they keep being refreshed while their screen is shown.
+
 - **RG-REG-01** Priority of the sources of a setting:
 
   | Setting | Priority, highest first |
@@ -1389,6 +1401,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   |---|---|
   | each scan, each backup of the saves, each change of settings | information |
   | a change of the game mode shown, its lock and its unlock | information |
+  | a change of settings refused because they changed elsewhere since the page read them (EF-REG-03) | information |
   | the older copy of a character removed from the backup of the day (RG-COP-07) | information |
   | a file of an older copy that cannot be removed | warning |
   | a shared stash file ignored in an archive folder, a Classic character ignored | warning |

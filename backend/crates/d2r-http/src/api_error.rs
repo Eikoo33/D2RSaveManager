@@ -151,7 +151,8 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::CompactItemNotBufferable
         | ErrorCode::FavouriteListExists
         | ErrorCode::CompactItemNotFavourite
-        | ErrorCode::HiddenItemNotFavourite => StatusCode::CONFLICT,
+        | ErrorCode::HiddenItemNotFavourite
+        | ErrorCode::SettingsChanged => StatusCode::CONFLICT,
     }
 }
 
@@ -174,7 +175,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 32] = [
+    const STATUSES: [(ErrorCode, u16); 33] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -207,6 +208,7 @@ mod tests {
         (ErrorCode::FavouriteListExists, 409),
         (ErrorCode::CompactItemNotFavourite, 409),
         (ErrorCode::HiddenItemNotFavourite, 409),
+        (ErrorCode::SettingsChanged, 409),
     ];
 
     #[test]

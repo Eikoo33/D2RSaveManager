@@ -200,6 +200,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 |---|---|---|
 | The game mode chosen changes | `INFO` | `Game mode: <Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |
+| A change of the settings or of the backup settings sent with an outdated version number | `INFO` | `Settings change refused: the settings changed since they were read (version <sent> sent, version <current> current)` (category `settings`) |
 | An unknown kind of game in `settings.json` at start-up (`classic` included) | `WARN` | `Unknown game kind ignored: <value>` |
 | A Classic character save found by a scan | `WARN` | `Classic character ignored in the saves folder: <file> (Classic is not supported)`, or `… in the archive folder <folder>: <file> …` (category `scan`). Written once while the file stays there |
 | A shared stash file found in an archive folder | `WARN` | `Shared stash ignored in the archive folder <folder>: <file> (the game only keeps shared stashes in the saves folder)` (category `scan`). Written once while the file stays there, and again if it disappears then comes back |

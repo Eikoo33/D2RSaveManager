@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { api, LOG_LEVELS, type LogLevel } from '../api'
+import { computed, ref, watch } from 'vue'
+import { LOG_LEVELS, type LogLevel, type Settings } from '../api'
 import LogPanel from './LogPanel.vue'
 import { changed, refreshStatus, toast, toastError } from '../store'
+import { config, saveSettings } from '../config'
 import { itemLang, LANGUAGES, lang, t, type Lang } from '../i18n'
 
 const emit = defineEmits<{ close: [] }>()
@@ -29,20 +30,18 @@ type Tab = 'settings' | 'log'
 const TABS: Tab[] = ['settings', 'log']
 const tab = ref<Tab>('settings')
 
-onMounted(async () => {
-  try {
-    const s = await api.settings()
-    savesDir.value = s.savesDir
-    language.value = s.language
-    itemLanguage.value = s.itemLanguage
-    muleRegex.value = s.muleRegex
-    showMiscItems.value = s.showMiscItems
-    logLevel.value = s.logLevel
-    gameModeLocked.value = s.gameModeLocked
-  } catch (e) {
-    toastError(e)
-  }
-})
+/** formulaire rempli depuis la configuration gardée ; tant qu'elle n'est pas lue, il part des valeurs par défaut */
+function fill(s: Settings | null) {
+  if (!s) return
+  savesDir.value = s.savesDir
+  language.value = s.language
+  itemLanguage.value = s.itemLanguage
+  muleRegex.value = s.muleRegex
+  showMiscItems.value = s.showMiscItems
+  logLevel.value = s.logLevel
+  gameModeLocked.value = s.gameModeLocked
+}
+watch(() => config.settings, fill, { immediate: true })
 
 async function save() {
   if (muleError.value) {
@@ -51,7 +50,7 @@ async function save() {
   }
   saving.value = true
   try {
-    await api.saveSettings({
+    await saveSettings({
       savesDir: savesDir.value,
       language: language.value,
       itemLanguage: itemLanguage.value,

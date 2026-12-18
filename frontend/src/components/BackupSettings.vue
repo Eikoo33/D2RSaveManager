@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { api, instantMs, type BackupOverview, type BackupRun } from '../api'
+import { computed, ref, watch } from 'vue'
+import { api, instantMs, type BackupOverview, type BackupRun, type BackupSettings } from '../api'
 import HistoryPager from './HistoryPager.vue'
 import { usePagedHistory } from '../pagedHistory'
 import { usePolling } from '../polling'
 import { store, toast, toastError } from '../store'
+import { config, saveBackup as saveBackupSettings, settingsChanged } from '../config'
 import { formatBytes, formatDate, formatDuration, formatNumber, t, type Key } from '../i18n'
 
 // Sous-onglet Paramétrage de l'onglet Sauvegardes : copie des sauvegardes dans un dossier daté par mode, réglages et
@@ -13,7 +14,8 @@ import { formatBytes, formatDate, formatDuration, formatNumber, t, type Key } fr
 // ------------------------------------------------------------------ état
 const overview = ref<BackupOverview | null>(null)
 
-// formulaire de copie : rempli au chargement ; le rafraîchissement n'y change que le message de commit non modifié
+// formulaire de copie : rempli depuis la configuration gardée ; quand elle est relue ensuite (autre langue
+// enregistrée), seul le message de commit non modifié la suit
 const enabled = ref(false)
 const dir = ref('')
 const onStartup = ref(true)
@@ -24,7 +26,7 @@ const git = ref(false)
 /** modèle du message de commit par défaut, servi par le backend dans la langue de l'interface */
 const defaultGitMessage = computed(() => overview.value?.defaultGitMessage ?? '')
 const gitMessage = ref('')
-/** dernier message de commit reçu de l'API : le champ qui le contient encore n'a pas été modifié */
+/** dernier message de commit reçu de la configuration : le champ qui le contient encore n'a pas été modifié */
 const receivedGitMessage = ref('')
 const gitMessageExample = computed(() => {
   const d = new Date()
@@ -78,7 +80,9 @@ const backupStatus = computed(() => {
 })
 
 // ------------------------------------------------------------------ chargement
-function fillBackupForm(o: BackupOverview) {
+/** vrai une fois le formulaire rempli : la configuration relue ensuite ne change plus que le message non modifié */
+let formFilled = false
+function fillBackupForm(o: BackupSettings) {
   enabled.value = o.enabled
   dir.value = o.dir
   onStartup.value = o.onStartup
@@ -89,13 +93,26 @@ function fillBackupForm(o: BackupOverview) {
   gitMessage.value = o.gitMessage
   receivedGitMessage.value = o.gitMessage
   gitSshKey.value = o.gitSshKey
+  formFilled = true
 }
 
-/** le champ du message suit la réponse de l'API, sauf si l'utilisateur l'a modifié */
-function followGitMessage(o: BackupOverview) {
+/** le champ du message suit la configuration relue, sauf si l'utilisateur l'a modifié */
+function followGitMessage(o: BackupSettings) {
   if (gitMessage.value === receivedGitMessage.value) gitMessage.value = o.gitMessage
   receivedGitMessage.value = o.gitMessage
 }
+
+// configuration gardée : remplit le formulaire dès qu'elle est lue (au montage, ou plus tard si le backend était
+// arrêté au chargement de l'interface), puis n'y fait suivre que le message
+watch(
+  () => config.backup,
+  (b) => {
+    if (!b) return
+    if (formFilled) followGitMessage(b)
+    else fillBackupForm(b)
+  },
+  { immediate: true },
+)
 
 /** dépôt git du dossier des sauvegardes, en une ligne */
 const gitRepoLine = computed(() => {
@@ -130,22 +147,27 @@ const {
   setSize,
 } = usePagedHistory<BackupRun>('d2r.backupPageSize', (p, s) => api.backupRuns(p, s))
 
+/**
+ * Lit l'état (dernière copie, dépôt git, prochaines copies) et l'historique (page courante). La route sert aussi les
+ * réglages, ignorés ici : le formulaire ne se remplit que depuis la configuration gardée.
+ */
+async function readState() {
+  const [o] = await Promise.all([api.backup(), loadRuns()])
+  overview.value = o
+}
+
 async function load() {
   try {
-    const [o] = await Promise.all([api.backup(), loadRuns()])
-    overview.value = o
-    fillBackupForm(o)
+    await readState()
   } catch (e) {
     toastError(e)
   }
 }
 
-/** rafraîchit l'état et l'historique (page courante) ; du formulaire, seul le message de commit suit */
+/** rafraîchit l'état et l'historique, sans toucher au formulaire */
 async function refresh() {
   try {
-    const [o] = await Promise.all([api.backup(), loadRuns()])
-    overview.value = o
-    followGitMessage(o)
+    await readState()
   } catch {
     // backend arrêté : la bannière de l'en-tête le signale déjà
   }
@@ -157,7 +179,7 @@ usePolling(load, refresh)
 async function saveBackup() {
   savingBackup.value = true
   try {
-    const o = await api.saveBackup({
+    const o = await saveBackupSettings({
       enabled: enabled.value,
       dir: dir.value.trim(),
       onStartup: onStartup.value,
@@ -171,6 +193,9 @@ async function saveBackup() {
     fillBackupForm(o)
     toast(t('backup.saved'))
   } catch (e) {
+    // réglages modifiés ailleurs : le formulaire reprend la configuration relue (le refus suppose une version
+    // envoyée, donc une configuration lue)
+    if (settingsChanged(e)) fillBackupForm(config.backup!)
     toastError(e)
   } finally {
     savingBackup.value = false
@@ -182,7 +207,6 @@ async function runBackup() {
   try {
     const o = await api.runBackup()
     overview.value = o
-    followGitMessage(o)
     page.value = 0
     await loadRuns()
     // une copie manuelle est toujours enregistrée : lastRun est celle qui vient d'avoir lieu

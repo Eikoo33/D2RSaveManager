@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { api, ApiError, type RunPage, type ScanRun, type Settings, type Status } from '../api'
+import { api, ApiError, type BackupOverview, type RunPage, type ScanRun, type Settings, type Status } from '../api'
 import { store } from '../store'
+import { config } from '../config'
 import ScansView from './ScansView.vue'
 
 const SCANNED = new Date(2026, 11, 7, 15, 4).getTime()
@@ -50,7 +51,8 @@ const CHANGED = run(7, {
 })
 
 let scans: MockInstance<typeof api.scans>
-let settings: MockInstance<typeof api.settings>
+/** configuration gardée : seuls les réglages du scan comptent ici */
+const SETTINGS = { language: 'en', scanIntervalMinutes: 15, liveScanSeconds: 3, settingsVersion: 4 } as Settings
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
@@ -59,12 +61,16 @@ beforeEach(() => {
   store.revision = 0
   localStorage.clear()
   scans = vi.spyOn(api, 'scans').mockResolvedValue(pageOf([CHANGED, run(6)]))
-  settings = vi.spyOn(api, 'settings').mockResolvedValue({ scanIntervalMinutes: 15, liveScanSeconds: 3 } as Settings)
+  config.settings = SETTINGS
+  config.version = 4
+  vi.spyOn(api, 'settings')
   vi.spyOn(api, 'status').mockImplementation(async () => store.status!)
 })
 
 afterEach(() => {
   vi.useRealTimers()
+  // le formulaire se remplit depuis la configuration gardée : l'onglet ne relit jamais les réglages
+  expect(api.settings).not.toHaveBeenCalled()
 })
 
 async function view() {
@@ -228,11 +234,32 @@ describe('onglet Scans', () => {
     expect(w.find('.pager').exists()).toBe(false)
   })
 
-  it("affiche l'erreur de chargement et garde les réglages par défaut", async () => {
-    settings.mockRejectedValue(new Error('Réglages illisibles'))
+  it("affiche l'erreur de lecture de l'historique à l'ouverture", async () => {
+    scans.mockRejectedValue(new Error('Base indisponible'))
     const w = await view()
-    expect(toasts()).toEqual([['error', 'Réglages illisibles']])
+    expect(toasts()).toEqual([['error', 'Base indisponible']])
+    expect(numbers(w)).toEqual(['15', '3'])
+  })
+
+  it("garde les réglages par défaut tant que la configuration n'est pas lue, puis la suit", async () => {
+    config.settings = null
+    const w = await view()
     expect(numbers(w)).toEqual(['10', '2'])
+    expect(toasts()).toEqual([])
+    config.settings = SETTINGS
+    await flushPromises()
+    expect(numbers(w)).toEqual(['15', '3'])
+  })
+
+  it('garde une saisie en cours si d’autres réglages sont enregistrés, pas si ceux du scan changent', async () => {
+    const w = await view()
+    await w.get('input.num').setValue('40')
+    config.settings = { ...SETTINGS, logLevel: 'debug' }
+    await flushPromises()
+    expect(numbers(w)).toEqual(['40', '3'])
+    config.settings = { ...SETTINGS, liveScanSeconds: 8 }
+    await flushPromises()
+    expect(numbers(w)).toEqual(['15', '8'])
   })
 })
 
@@ -315,11 +342,14 @@ describe('réglages et scan immédiat', () => {
     await interval.setValue('30')
     await live.setValue('')
     await w.get('form').trigger('submit')
-    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 30, liveScanSeconds: 0 })
+    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 30, liveScanSeconds: 0, settingsVersion: 4 })
     expect(buttons(w)[1].attributes('disabled')).toBe('')
-    resolve({ scanIntervalMinutes: 30, liveScanSeconds: 5 } as Settings)
+    const saved = { ...SETTINGS, scanIntervalMinutes: 30, liveScanSeconds: 5 }
+    resolve(saved)
     await flushPromises()
     expect(numbers(w)).toEqual(['30', '5'])
+    // la réponse remplace la configuration gardée
+    expect(config.settings).toEqual(saved)
     expect(api.status).toHaveBeenCalled()
     expect(toasts()).toEqual([['ok', 'Scan settings saved']])
     expect(buttons(w)[1].attributes('disabled')).toBeUndefined()
@@ -331,10 +361,27 @@ describe('réglages et scan immédiat', () => {
     await w.get('input.num').setValue('')
     await w.get('form').trigger('submit')
     await flushPromises()
-    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 0, liveScanSeconds: 3 })
+    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 0, liveScanSeconds: 3, settingsVersion: 4 })
     expect(toasts()).toEqual([['error', 'Intervalle invalide']])
     expect(numbers(w)).toEqual(['', '3'])
     expect(buttons(w)[1].attributes('disabled')).toBeUndefined()
+  })
+
+  it('réglages modifiés ailleurs : le message est affiché, le formulaire reprend les réglages relus', async () => {
+    const message = 'Settings were changed elsewhere since this page read them: they were read again.'
+    vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
+    const w = await view()
+    // relus : d'autres réglages ont changé, pas ceux du scan
+    vi.mocked(api.settings).mockResolvedValue({ ...SETTINGS, muleRegex: '^Mule', settingsVersion: 5 })
+    vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion: 5 } as BackupOverview)
+    await w.get('input.num').setValue('30')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(toasts()).toEqual([['error', message]])
+    expect(numbers(w)).toEqual(['15', '3'])
+    expect(config.version).toBe(5)
+    // relus par la configuration gardée, à cause du refus : le seul cas où cet onglet les fait relire
+    vi.mocked(api.settings).mockClear()
   })
 
   it("relit les sauvegardes, revient à la première page de l'historique et l'annonce", async () => {
@@ -370,6 +417,7 @@ describe("rafraîchissement de l'historique", () => {
   it('relit l’historique toutes les 5 s, sans erreur si le serveur est arrêté, et s’arrête au démontage', async () => {
     const w = await view()
     expect(scans).toHaveBeenCalledTimes(1)
+    await w.get('input.num').setValue('40')
     scans.mockResolvedValue(pageOf([run(8)]))
     vi.advanceTimersByTime(5000)
     await flushPromises()
@@ -381,6 +429,8 @@ describe("rafraîchissement de l'historique", () => {
     expect(scans).toHaveBeenCalledTimes(3)
     expect(toasts()).toEqual([])
     expect(rows(w)).toHaveLength(1)
+    // le rafraîchissement ne touche pas au formulaire
+    expect(numbers(w)).toEqual(['40', '3'])
     w.unmount()
     vi.advanceTimersByTime(20000)
     expect(scans).toHaveBeenCalledTimes(3)

@@ -20,7 +20,7 @@ use crate::history::history_store::{HistoryPageSize, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::snapshot::Snapshot;
-use crate::settings::Settings;
+use crate::settings::{Settings, VersionedSettings};
 use crate::time::timestamp::Timestamp;
 
 mod archive_commands;
@@ -58,8 +58,13 @@ pub trait Application:
     + Send
     + Sync
 {
+    /// Values of the settings and their version, read together (`AppSettings`).
+    fn versioned_settings(&self) -> VersionedSettings;
+
     /// Values of the settings (`AppSettings`).
-    fn settings(&self) -> Settings;
+    fn settings(&self) -> Settings {
+        self.versioned_settings().settings
+    }
 
     /// The snapshot of the saves for `settings`, scanned first if there is none or if it was
     /// taken with other settings (`SaveLibrary`).

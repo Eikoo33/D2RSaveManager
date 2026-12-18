@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from './api'
 import { changed, refreshStatus, store, toast, toastError } from './store'
+import { ensureConfig } from './config'
 import { formatDate, formatNumber, lang, t } from './i18n'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
@@ -74,6 +75,9 @@ async function rescan() {
 
 async function tick() {
   await refreshStatus()
+  // configuration lue une fois au chargement (backend arrêté : au premier statut suivant qui répond), puis relue
+  // quand le statut annonce une autre version des réglages (modifiés ailleurs, backend redémarré)
+  await ensureConfig(store.status?.settingsVersion)
   // le jeu (ou un autre outil) a modifié les sauvegardes : on recharge les vues
   const s = store.status
   if (s && lastRevision && s.revision !== lastRevision) store.revision++

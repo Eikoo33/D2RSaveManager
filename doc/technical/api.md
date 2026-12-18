@@ -189,17 +189,41 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | `gameKind` | `expansion` / `warlock`, `warlock` by default | the kind of game of the game mode chosen (`EF-MOD-01`) |
 | `hardcore` | boolean, `false` by default | whether the game mode chosen is hardcore |
 | `gameModeLocked` | boolean, `false` by default | whether the game mode is locked (`EF-MOD-03`) |
+| `settingsVersion` | integer from 1 | the version number of the settings answered, see [Version of the settings](#version-of-the-settings) |
 
 Rules of `PUT /settings`:
 
+- `settingsVersion` is checked first, see [Version of the settings](#version-of-the-settings);
 - an absent or `null` field is unchanged;
 - a blank `savesDir` is unchanged;
 - `language` and `itemLanguage` accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
-- `gameKind` accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown game kind: lod (accepted values: classic, expansion, warlock)`. The check is `d2r-app` `settings::game_kind_update`;
+- `gameKind` accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown game kind: lod (accepted values: expansion, warlock)`. The check is `d2r-app` `settings::game_kind_update`;
 - while the game mode is locked, a request that would change `gameKind` or `hardcore` is refused before any change: 400 `BAD_REQUEST`, `The game mode is locked: unlock it in the settings before changing it`. The `gameModeLocked` of the request applies first: unlocking and changing the mode in one request is accepted, locking and changing it in one request is refused, and sending the values already set is accepted;
 - a change of `gameKind` or `hardcore` scans the saves again before the answer;
 - `logLevel` accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
+
+#### Version of the settings
+
+The application numbers its settings, so that a client that keeps them knows when they changed elsewhere (`EF-REG-03`).
+
+- **The number.** It is 1 when the application starts and grows by 1 at each change of the settings or of the backup settings that changes at least one value. A request that is refused, or that sends the values already set, leaves it as it is. It is kept in memory only: it starts again at 1 with the application, so a client compares it for equality, never for order.
+- **Where it is answered.** `settingsVersion` of `GET /status`, and of the answers of `GET /settings`, `PUT /settings`, `GET /backup` and `PUT /backup`: the number of the settings answered.
+- **Where it is sent.** `PUT /settings` and `PUT /backup` take an optional `settingsVersion`: the number the client read its settings at.
+
+| `settingsVersion` sent | Result |
+|---|---|
+| absent or `null` | no check: the change applies |
+| the current number | the change applies |
+| any other number | 409 `SETTINGS_CHANGED`, nothing is changed |
+
+- The check comes before every other refusal of the request, and the check and the change are made under one lock: two changes sent on the same number cannot both apply.
+- Message: `The settings were changed elsewhere since this page read them: they have been read again, check them and save again.` / `Les réglages ont été modifiés ailleurs depuis leur lecture par cette page : ils ont été relus, vérifiez-les puis enregistrez de nouveau.`
+- The refusal is logged, see [configuration.md](configuration.md#what-the-logs-record).
+
+The code: `d2r-app` `settings::check_version`, which compares the number sent with the current one, and `settings::VersionedSettings`, the settings with their number, read by `AppSettings::versioned`.
+
+**Golden files.** `error-settings-changed` (`PUT /settings`) and `error-backup-settings-changed` (`PUT /backup`), both sent with the number 0, which is never current.
 
 ### Logs
 
@@ -250,7 +274,8 @@ A value outside these ranges is refused, see [Page and size out of range](#page-
 - the backup settings;
 - the state;
 - the last backup (`lastRun`);
-- `defaultGitMessage`, the default commit message of the interface language: the one used when `gitMessage` is sent empty.
+- `defaultGitMessage`, the default commit message of the interface language: the one used when `gitMessage` is sent empty;
+- `settingsVersion`, the version number of the settings answered (see [Version of the settings](#version-of-the-settings)).
 
 **`PUT /backup`** takes these fields. An absent field is unchanged.
 
@@ -264,6 +289,7 @@ A value outside these ranges is refused, see [Page and size out of range](#page-
 | `git` | boolean | commit and push after each backup |
 | `gitMessage` | one line, 200 characters at most; `""` = the default message of the interface language | the commit message |
 | `gitSshKey` | the path of an SSH private key for the push; `""` = the machine's ssh | the key of the push |
+| `settingsVersion` | integer, optional | the version number the client read the settings at; another number than the current one is refused 409 `SETTINGS_CHANGED` before any other check (see [Version of the settings](#version-of-the-settings)) |
 
 It is refused (400) in these cases:
 

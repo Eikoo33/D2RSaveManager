@@ -17,7 +17,7 @@ use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::settings::log_level::LogLevel;
-use d2r_app::settings::{Backup, Settings, TimeOfDay};
+use d2r_app::settings::{Backup, Settings, TimeOfDay, VersionedSettings};
 use d2r_app::testing::clock::FakeClock;
 use d2r_app::testing::log_capture::{Logged, captured};
 use d2r_app::testing::table_writer::FakeTableWriter;
@@ -84,6 +84,8 @@ pub(crate) fn captured_above_debug<T>(action: impl FnOnce() -> T) -> (T, Vec<Log
 /// The answers of the application, and what the router asked it.
 pub(crate) struct FakeApp {
     pub settings: Settings,
+    /// Version of [`FakeApp::settings`].
+    pub settings_version: u64,
     pub snapshot: Arc<Snapshot>,
     pub last_trigger: Option<ScanTrigger>,
     pub game_running: bool,
@@ -160,6 +162,7 @@ impl FakeApp {
                     git_ssh_key: String::new(),
                 },
             },
+            settings_version: 1,
             snapshot: Arc::new(empty_snapshot(saves_dir)),
             last_trigger: Some(ScanTrigger::Startup),
             game_running: false,
@@ -238,8 +241,11 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
 }
 
 impl Application for FakeApp {
-    fn settings(&self) -> Settings {
-        self.settings.clone()
+    fn versioned_settings(&self) -> VersionedSettings {
+        VersionedSettings {
+            settings: self.settings.clone(),
+            version: self.settings_version,
+        }
     }
 
     fn snapshot(&self, settings: &ScanSettings) -> Arc<Snapshot> {

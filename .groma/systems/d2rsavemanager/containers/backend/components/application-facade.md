@@ -12,6 +12,7 @@ groma:
       file: backend/crates/d2r-app/src/lib.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/inbound.rs
+      symbol: settings
     - scanner: rust
       file: backend/crates/d2r-app/src/inbound/archive_commands.rs
     - scanner: rust

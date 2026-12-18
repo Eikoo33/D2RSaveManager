@@ -298,7 +298,9 @@ fn the_level_of_the_logs_is_applied_once_the_settings_are_read_then_after_each_c
         ..SettingsUpdate::default()
     };
     assert_eq!(
-        facade.update_settings(&update).map(|s| s.log_level),
+        facade
+            .update_settings(&update)
+            .map(|s| s.settings.log_level),
         Ok(LogLevel::Debug)
     );
 
@@ -583,7 +585,7 @@ fn a_new_scan_interval_reschedules_the_periodic_scan() {
         })
         .unwrap();
 
-    assert_eq!(settings.scan_interval_minutes, 20);
+    assert_eq!(settings.settings.scan_interval_minutes, 20);
     assert_eq!(facade.next_scan_at(), at(T0 + SECOND + 20 * MINUTE));
 }
 

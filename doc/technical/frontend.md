@@ -309,7 +309,7 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 
 - The last sub-tab chosen is kept in `localStorage`, key `backupTab`: `settings` or `restore`. Any other value falls back on Settings.
 - Both panels are kept alive by a `KeepAlive`: what was typed and not saved in the Settings form survives a trip through Restore.
-- The Settings polling stops while Restore is shown, and refreshes on return, like when leaving the Backups tab (`usePolling`). Only the commit message follows that refresh.
+- The Settings polling stops while Restore is shown, and refreshes on return, like when leaving the Backups tab (`usePolling`). It refreshes the state of the backups and the history; the form is filled from the configuration kept ([Configuration kept by the front end](#configuration-kept-by-the-front-end)), never from that refresh.
 
 ## Restore sub-tab of the Backups tab
 
@@ -457,7 +457,7 @@ A git error after **Back up now** is also shown as a toast.
 The tab holds:
 
 - the scan interval (min) and the live scan (s);
-- the **Scan now** and **Save** buttons (`PUT /api/settings`, partial fields);
+- the **Scan now** and **Save** buttons (`PUT /api/settings`, partial fields, through `saveSettings` of `config.ts`); the form is filled from the configuration kept, not from a request of its own;
 - the last and next scan;
 - the history, from `GET /api/scans`: trigger, content read, files rewritten / removed or "unchanged", errors, duration.
 
@@ -497,6 +497,49 @@ The scan interval is not in ⚙ Settings: `SettingsDialog` points to the Scans t
 
 (`SettingsDialog`, ⚙ of the header)
 
+### Configuration kept by the front end
+
+(`config.ts`, `EF-REG-03`)
+
+The front end reads the settings once and keeps them in `config`, a reactive state of `config.ts`:
+
+| Field | Content |
+|---|---|
+| `loaded` | the configuration has been read |
+| `settings` | the `Settings` of `GET /api/settings` |
+| `backup` | the backup settings of `GET /api/backup` |
+| `version` | the `settingsVersion` they were read at (see [api.md](api.md#version-of-the-settings)) |
+
+**When the configuration is read.** `App.vue` calls `ensureConfig(status.settingsVersion)` after each reading of the status:
+
+| Situation | What `ensureConfig` does |
+|---|---|
+| nothing read yet | reads `api.settings()` and `api.backup()` together |
+| the version of the status is the one kept | nothing |
+| the version of the status differs (a change made elsewhere, or the backend restarted: its number starts again at 1) | reads both again, once, without a message |
+| the reading fails (backend stopped) | keeps what it had and tries again at the next status |
+| the two readings answer two different versions | keeps nothing and tries again at the next status |
+
+No other code calls `api.settings()`: showing a screen, switching the game mode, a change of `store.revision` and the periodic refresh send no request for the settings.
+
+**Saves.** Every save goes through `config.ts`, which sends the version kept in `settingsVersion`:
+
+| Function | Used by | What it keeps |
+|---|---|---|
+| `saveSettings(patch)` | the Settings window, the Scans tab, `GameModePicker` | the `Settings` answered and their version; when the interface language changed, it also reads `api.backup()` again, because the default commit message follows the language |
+| `saveBackup(patch)` | `BackupSettings` | the backup settings answered and their version |
+
+**A save refused with `SETTINGS_CHANGED`** (`settingsChanged(e)` recognises it): `config.ts` reads the configuration again, then the error goes on to the form, which shows the message of the backend in an error toast and fills itself with the configuration read again. `GameModePicker` puts its selectors back on the mode shown.
+
+**How each form follows the configuration kept:**
+
+| Form | When `config` is replaced |
+|---|---|
+| Settings window | it is filled again entirely: a value typed and not saved is replaced |
+| Scans tab | it is filled again only when the scan interval or the live scan changed |
+| `BackupSettings` | filled once, when it is mounted or when the configuration arrives; afterwards only the commit message follows, and only if it was not edited |
+| `GameModePicker`, `LogPanel` | they read `gameModeLocked` and `logLevel` in `config.settings` |
+
 ### Tabs
 
 The window has two tabs (`role="tablist"`, each a `role="tab"` button with `aria-selected`, the content in a `role="tabpanel"`; keyboard: Tab, then Enter or Space):
@@ -526,7 +569,7 @@ The lists are filtered by the backend through the scan; the front end only sends
 
 ### Buttons of the dialog
 
-- **Save** sends every field of the form in one `PUT /api/settings`, then refreshes the status and closes.
+- **Save** sends every field of the form in one `PUT /api/settings` (`saveSettings` of `config.ts`), then refreshes the status and closes. A save refused with `SETTINGS_CHANGED` leaves the window open, filled with the settings read again.
 - Cancel, Escape and a click on the backdrop close without saving.
 - Scan and backup settings are in their tabs (`settings.scanMoved`).
 - Save and Cancel belong to the form of the Settings tab; the Log tab has only its Close button.
@@ -546,7 +589,7 @@ The lists are filtered by the backend through the scan; the front end only sends
 | table | one row per event: time, level, category, message; the most recent on top (the API answers the oldest first, the panel reverses the list) |
 | "Details (n)" (`log.details`) | on an event that has continuation lines: a `small` framed button with `aria-expanded` that unfolds them in a row under the event |
 
-- **Loading.** `api.logs(filter)` (`GET /api/logs`) is called when the panel is mounted, when a filter changes and on Refresh, together with `api.settings()`, which gives the level written. Settings that cannot be read leave the lines shown, without the level written and without marks on the entries, and add no error message. Each reading folds the details again. The parameter `lines` is not sent: the backend answers its 200 last events.
+- **Loading.** `api.logs(filter)` (`GET /api/logs`) is called when the panel is mounted, when a filter changes and on Refresh. The level written is the `logLevel` of the configuration kept (`config.settings`). Settings not read yet leave the lines shown, without the level written and without marks on the entries, and add no error message. Each reading folds the details again. The parameter `lines` is not sent: the backend answers its 200 last events.
 - **Level.** The level of a line is shown translated (`log.level.<level>`), not as the `ERROR` of the file.
 - **Entries below the level written.** The order of the levels is the order of `LOG_LEVELS` of `api.ts`, from the most to the least serious: an entry is marked when it comes after the level written in that list. It is not disabled: the file may hold older lines, written when the setting was lower.
 - **States.** `loading` before the first answer; `log.empty` ("No lines" / "Aucune ligne") for an empty answer; `log.loadError` in `.error-text` when the reading fails, cleared by the next successful reading.
@@ -679,7 +722,7 @@ The block `.mode` of the header, shown once the status is read, holds three line
 | button "Switch" / "Basculer" (`gameMode.switch`) | `switchMode()`: saves `{ gameKind, hardcore }` with `api.saveSettings`, reads the status again, then `changed()` so that every view reads again. Disabled while the selectors hold the mode shown, and during the switch |
 
 - The selectors follow the mode shown each time it changes.
-- The lock: `GameModePicker` reads `api.settings()` at mounting and each time `store.revision` changes. The selectors and the button are rendered only when `gameModeLocked` is `false`: nothing before the settings are read, nothing when their reading fails. The Settings window calls `changed()` after saving, so the header follows without a reload.
+- The lock: `GameModePicker` reads `gameModeLocked` in the configuration kept (`config.settings`). The selectors and the button are rendered only when it is `false`: nothing before the settings are read. A save of the Settings window replaces the configuration kept, so the header follows at once.
 
 ### Hardcore banner
 

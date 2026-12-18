@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { api, instantMs, type ScanRun } from '../api'
 import HistoryPager from './HistoryPager.vue'
 import { usePagedHistory } from '../pagedHistory'
 import { usePolling } from '../polling'
 import { changed, refreshStatus, store, toast, toastError } from '../store'
+import { config, saveSettings, settingsChanged } from '../config'
 import { formatDate, formatDuration, formatNumber, t, type Key } from '../i18n'
 
 // Onglet Scans : réglages du scan automatique et du scan en continu, historique des scans.
@@ -31,11 +32,21 @@ const scanStatus = computed(() => {
   ]
 })
 
+/** formulaire rempli depuis la configuration gardée, s'il y en a une */
+function fill() {
+  if (!config.settings) return
+  scanInterval.value = config.settings.scanIntervalMinutes
+  liveSeconds.value = config.settings.liveScanSeconds
+}
+/**
+ * Formulaire rempli quand la configuration est lue puis chaque fois que les réglages du scan y changent : une saisie
+ * en cours reste quand d'autres réglages sont enregistrés (fenêtre Réglages, bascule du mode) ou relus.
+ */
+watch([() => config.settings?.scanIntervalMinutes, () => config.settings?.liveScanSeconds], fill, { immediate: true })
+
 async function load() {
   try {
-    const [, settings] = await Promise.all([loadScans(), api.settings()])
-    scanInterval.value = settings.scanIntervalMinutes
-    liveSeconds.value = settings.liveScanSeconds
+    await loadScans()
   } catch (e) {
     toastError(e)
   }
@@ -55,7 +66,7 @@ usePolling(load, refresh)
 async function saveScans() {
   savingScans.value = true
   try {
-    const s = await api.saveSettings({
+    const s = await saveSettings({
       scanIntervalMinutes: Number(scanInterval.value) || 0,
       liveScanSeconds: Number(liveSeconds.value) || 0,
     })
@@ -64,6 +75,8 @@ async function saveScans() {
     await refreshStatus()
     toast(t('scans.saved'))
   } catch (e) {
+    // réglages modifiés ailleurs : le formulaire reprend les réglages relus, même si ceux du scan n'ont pas changé
+    if (settingsChanged(e)) fill()
     toastError(e)
   } finally {
     savingScans.value = false
