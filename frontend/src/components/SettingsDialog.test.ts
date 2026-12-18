@@ -196,6 +196,10 @@ describe('réglages', () => {
       showMiscItems: true,
       logLevel: 'debug',
     })
+    // le mode du jeu se choisit dans l'en-tête : la fenêtre ne le montre pas et ne le renvoie pas (il reste inchangé)
+    expect(w.findAll('select')).toHaveLength(3)
+    expect(save.mock.calls[0][0]).not.toHaveProperty('gameKind')
+    expect(save.mock.calls[0][0]).not.toHaveProperty('hardcore')
     expect(api.status).toHaveBeenCalled()
     // le message suit la langue que le backend vient de confirmer
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Réglages enregistrés']])

@@ -12,6 +12,7 @@ import TransferView from './components/TransferView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import UpdateBanner from './components/UpdateBanner.vue'
+import GameModePicker from './components/GameModePicker.vue'
 // même résolution que le src du template : '/favicon.svg' au build, son contenu en ligne sous Vitest
 import favicon from '/favicon.svg'
 
@@ -128,7 +129,20 @@ describe('en-tête', () => {
     const w = await open()
     expect(w.find('.stats').exists()).toBe(false)
     expect(w.find('.badge').exists()).toBe(false)
+    expect(w.findComponent(GameModePicker).exists()).toBe(false)
     expect(rescanButton(w).attributes('title')).toBe('Reload saves')
+  })
+
+  it('montre le mode affiché, à choisir depuis tous les onglets, au-dessus des compteurs', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ gameMode: { gameKind: 'expansion', hardcore: true } }))
+    const w = await open()
+    const header = w.get('header.top')
+    const picker = header.findComponent(GameModePicker)
+    expect((picker.get('select.kind').element as HTMLSelectElement).value).toBe('expansion')
+    expect((picker.get('select.hardcore').element as HTMLSelectElement).value).toBe('true')
+    // un bloc à droite des onglets : les sélecteurs, puis les compteurs dessous
+    expect(header.get('.spacer + .mode').element.children[0]).toBe(picker.element)
+    expect(header.get('.mode > .stats').element).toBe(picker.element.nextElementSibling)
   })
 
   it('signale que le jeu est lancé', async () => {
