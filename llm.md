@@ -9,7 +9,7 @@
 > - archives characters in folders invisible to the game;
 > - backs up the saves.
 >
-> The Java backend (then in `backend/`) was removed on 2026-12-10, after the exhaustive comparison gave identical answers. It is still available on the `legacy` branch.
+> The Java backend (then in `backend/`) was removed, after the exhaustive comparison gave identical answers. It is still available on the `legacy` branch.
 
 This file is the index of the technical documentation, to be read first by an LLM.
 
@@ -26,7 +26,7 @@ What the application does and what it will do.
 - [User guide](doc/functional/user-guide.md): with screenshots (`doc/functional/images/user-guide/`): the interface at a glance, what the application does, installation, getting started, usage (search syntax, export, item move, archiving, backups and git, scans), settings, data folder and variables, troubleshooting, known limitations. Summarised by the README.
 - [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits, item move (invariants, refusals and their API codes), required level, strength, dexterity and class, statistics of a wearer. Game rules about items with their source (game tables and columns, save format, outside sources).
 - **Backlog board** ([backlog/](backlog/)): one task per idea, feature, game check or refactoring.
-  - Managed with the `backlog` CLI of Backlog.md since 2026-12-16. It replaced `doc/functional/roadmap.md`, its working files `doc/functional/roadmap/<feature>.md` and `doc/technical/refactoring-backlog.md`.
+  - Managed with the `backlog` CLI of Backlog.md. It replaced `doc/functional/roadmap.md`, its working files `doc/functional/roadmap/<feature>.md` and `doc/technical/refactoring-backlog.md`.
   - Each task has a type (`feature`, `enhancement`, `bug`, `chore`, `docs`, `spike`, `task`, and the project's `refactor` and `game-check`) and domain labels (`backend`, `frontend`, `installer`, `docs`, `game-data`), set in `backlog/config.yml`.
   - Each task has acceptance criteria and a Definition of Done (project defaults in `backlog/config.yml`).
   - One milestone per release: `1.1` to `1.4` published, kept active so that `backlog browser` shows them, `1.5` next.

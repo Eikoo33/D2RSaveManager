@@ -126,7 +126,7 @@ The last three are named potions, but they are not potions for the game: their t
 
 ## Item move
 
-Delivered on 2026-12-13, Backlog task TASK-8.
+Delivered, Backlog task TASK-8.
 
 - **User-visible rules**: `EF-DEP-01` to `EF-DEP-06`, `RG-DEP-01` to `RG-DEP-19`.
 - **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#item-move): one line per module with what it does, and the API code of each refusal.
@@ -597,7 +597,7 @@ flowchart TD
 ### Which git
 
 - The machine's `git` command, or the one named by the variable `D2R_GIT`.
-- It is Git for Windows, installed by the user: the Windows installer does not include it since 2026-12-13.
+- It is Git for Windows, installed by the user: the Windows installer does not include it.
 - It runs with the user's configuration and credentials.
 - It runs without a terminal and detached from the console, so it can never wait for an answer.
 - It is stopped, with its child processes, after 60 seconds (180 seconds for a push).
@@ -806,7 +806,7 @@ The properties of an item are merged into one list, from four origins:
 
 (`EF-OBJ-04`)
 
-The icons come from the statistics of `itemstatcost.txt` since 2026-12-17. Until then, the front end deduced them from the game texts.
+The icons come from the statistics of `itemstatcost.txt`. Formerly, the front end deduced them from the game texts.
 
 **Which items.** Only these, named by their base code or type code:
 
@@ -1268,7 +1268,7 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
 | 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` |
 | otherwise | 0 | |
 
-- Bug fixed on 2026-12-15: every stat had the parameter 0, so the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) counted as Amazon skills, and the `oskill` of Trang-Oul's Avatar counted as the skill 0.
+- Bug fixed: every stat had the parameter 0, so the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) counted as Amazon skills, and the `oskill` of Trang-Oul's Avatar counted as the skill 0.
 - A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.
 
 **Functions whose rows name no stat.** The functions 5, 6 and 7 give the stats the game saves for them in an item (D2R behaviour, as the saved items show them):
@@ -1334,7 +1334,7 @@ This always ends and always gives the same result. Dropping an item can make ano
 
 ### Statistics of a wearer
 
-Character statistics, delivered on 2026-12-13, Backlog task TASK-4.
+Character statistics, delivered, Backlog task TASK-4.
 
 The same active items give the totals of **every** statistic: for each statistic number, the sum of the active items.
 
@@ -2223,7 +2223,7 @@ Source: `itemstatcost.txt`.
 - The game words this statistic "to Fire Skills" whatever its element: its column `descstrpos` in `itemstatcost.txt` names the string `ModStr3i`.
 - Deduced from the game on 2026-12-15: Ilda's Magefist raises her Warmth to 10 and her Fire Mastery to 11, as the game shows them, and Eikar's raises his Ring of Fire.
 - It cannot be checked in the game for cold and lightning: no item of the game gives "+N to Cold Skills" or "+N to Lightning Skills".
-- Bug fixed on 2026-12-15: this statistic was not counted.
+- Bug fixed: this statistic was not counted.
 
 #### Skill without points
 

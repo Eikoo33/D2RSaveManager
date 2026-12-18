@@ -295,8 +295,8 @@ Steps:
    - A taller window for the sheets: 1000 to 1500 px.
    - One Edge profile per screenshot.
    - The former file is deleted first.
-   - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the former sheet tab after a click on another one (2026-12-16).
-   - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the former tab (2026-12-16).
+   - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the former sheet tab after a click on another one.
+   - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the former tab.
 5. **Check and clean up**:
    - look at every screenshot before copying it into `doc/functional/images/user-guide/`;
    - the README shows them too, as a gallery of thumbnails: a new screenshot is added to its table, a removed one taken out of it;
@@ -388,7 +388,7 @@ To run one share locally: `cargo.exe xtask mutants --shard 0/40`, then `cargo.ex
 5. It builds the setup of the Rust binary on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
 6. It publishes the GitHub release, whose note is the file `doc/versions/release-notes/<tag>.md`.
 
-It first ran for version 1.0 on 2026-12-10 (see [windows-installer.md](../installation/windows-installer.md)). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.
+It first ran for version 1.0 (see [windows-installer.md](../installation/windows-installer.md)). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.
 
 ### SHA-256 repository
 

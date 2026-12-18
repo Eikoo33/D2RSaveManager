@@ -10,7 +10,7 @@ Being filled (Backlog task TASK-70): only the sections below are separated so fa
 - **Game running** (`RG-ARC-04`): `GameProcess` reads the Windows process list, through `sysinfo`; the move is made anyway when `force` is used.
 
 ## Archive folders
-- `backup` was kept for the versions set aside by the restores on 2026-12-16; it is an ordinary name again.
+- `backup` was kept for the versions set aside by the restores; it is an ordinary name again.
 
 ## Miscellaneous items
 Feature "hidden consumables". Requirement: `RG-OBJ-01`.

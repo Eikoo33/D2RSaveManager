@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-> What D2R Save Manager does, as the user sees it, established from the code and the documentation of version 0.17 (2026-12-08) and updated for the Rust backend (2026-12-10). The how (crates, binary formats, tests) is in the other documents of [doc/](../../llm.md).
+> What D2R Save Manager does, as the user sees it, established from the code and the documentation of version 0.17 and updated for the Rust backend. The how (crates, binary formats, tests) is in the other documents of [doc/](../../llm.md).
 >
 > Each requirement has an identifier so that it can be referred to: `EF-…` for a functional requirement, `RG-…` for a business rule, `ENF-…` for a non-functional requirement. Identifiers are never renumbered. A requirement that no longer applies stays, marked removed.
 
@@ -25,7 +25,7 @@ Out of scope:
 - playing or communicating with the game;
 - sharing data online.
 
-Only exception, since 2026-12-13: **moving** items between saves and inside a save (section 4.14), which changes only where an item lies. Copying (duplicating) or editing an item stays out of scope.
+Only exception: **moving** items between saves and inside a save (section 4.14), which changes only where an item lies. Copying (duplicating) or editing an item stays out of scope.
 
 ## 2. Actors and context
 
@@ -40,7 +40,7 @@ Delivery:
 
 - a native Windows executable, launched at session logon;
 - installed by a Windows installer (delivered, first release after the merge into `main`, see [windows-installer.md](../installation/windows-installer.md)), or built from the sources;
-- Windows only: the Linux delivery was removed on 2026-12-08.
+- Windows only: the Linux delivery was removed.
 
 The interface is a web application, served on the user's machine by the backend, with a notification-area icon.
 
@@ -130,7 +130,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **EF-PERS-05** Character sheet.
   - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash.
-  - **Tabs**: the sheet always opens on **Overview**. **Skills** and **Quests and Waypoints** were added on 2026-12-15.
+  - **Tabs**: the sheet always opens on **Overview**. **Skills** and **Quests and Waypoints** were added.
 
     | Tab | Content | Requirement |
     |---|---|---|
@@ -523,7 +523,7 @@ The interface is a web application, served on the user's machine by the backend,
 
   A requirement the item does not have is not shown.
 
-- **RG-OBJ-05** Unmet requirements in red (identifier given on 2026-12-13: it was a second `RG-OBJ-03`). On a character's sheet only, a requirement that the wearer does not meet is shown in red, as in the game:
+- **RG-OBJ-05** Unmet requirements in red (identifier given: it was a second `RG-OBJ-03`). On a character's sheet only, a requirement that the wearer does not meet is shown in red, as in the game:
 
   | Items of | Wearer | Checked |
   |---|---|---|
@@ -677,7 +677,7 @@ The interface is a web application, served on the user's machine by the backend,
   | any | `settings.json` > environment variables > defaults |
   | saves folder | `D2R_SAVES_DIR` (environment variable) > `settings.json` > automatic detection |
 
-- **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included, control characters kept). The setting keeps the text as typed. Until 2026-12-10, a Windows path typed under WSL designated `/mnt/<drive>/…`; this was removed with the Windows-only backend.
+- **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included, control characters kept). The setting keeps the text as typed. Formerly, a Windows path typed under WSL designated `/mnt/<drive>/…`; this was removed with the Windows-only backend.
 
 - **EF-ETAT-01** Header:
   - a "Game running" indicator;
@@ -715,13 +715,13 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.12 History of the scans
 
-- **EF-BD-01** *Removed* (2026-12-09): each scan was copied into a database. The application no longer has a database: the content of the scans is kept nowhere, only their history (EF-SCAN-08).
+- **EF-BD-01** *Removed*: each scan was copied into a database. The application no longer has a database: the content of the scans is kept nowhere, only their history (EF-SCAN-08).
 
-- **RG-BD-01** *Removed* (2026-12-09): rewriting of the changed files in the database. Only the detail of the history remains: new, modified, rewritten and removed saves (EF-SCAN-08, RG-LANG-01).
+- **RG-BD-01** *Removed*: rewriting of the changed files in the database. Only the detail of the history remains: new, modified, rewritten and removed saves (EF-SCAN-08, RG-LANG-01).
 
 - **RG-BD-02** Every scan with changes is kept in the history. Among the scans without changes, only those within the last 2,000 scans are kept (history file `history/scans.json` of the data folder).
 
-- **EF-BD-02** *Removed* (2026-12-08): the database console that could be disabled. There is no database any more.
+- **EF-BD-02** *Removed*: the database console that could be disabled. There is no database any more.
 
 ### 4.13 Inventory export
 
@@ -780,7 +780,7 @@ Moving items between saves, and inside one save.
 
 - **Invariants and API codes**: [business-rules.md](business-rules.md) ("Item move").
 - **Rules taken from the game**: its section "Game rules about items".
-- **Working file of the feature** (archived), with its decisions and increments: Backlog task TASK-8, delivered on 2026-12-13.
+- **Working file of the feature** (archived), with its decisions and increments: Backlog task TASK-8, delivered.
 
 The refusals below carry, in parentheses, their API code (the `code` of the error answered by the server).
 
@@ -801,7 +801,7 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **In the item lists** of the character and stash sheets: each movable row (RG-DEP-03) starts with a checkbox ("Select for moving" / "Sélectionner pour le déplacement").
     - The box is hidden at rest, and shown when its row is hovered or holds the keyboard focus.
     - Every box of the list stays visible while one of its items is picked.
-    - Ctrl+click on a movable row picks or unpicks it without showing its card (2026-12-14).
+    - Ctrl+click on a movable row picks or unpicks it without showing its card.
   - **In the Transfer tab**: a click on an item tile picks or unpicks it.
   - **Mark**: a picked item is outlined in gold (row and tile).
   - **Kept**: the picks are kept from one sheet to another, in the order they were made.
@@ -812,7 +812,11 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
     - "Move to…" ("Déplacer vers…");
     - "Add to a list…" ("Ajouter à une liste…", EF-FAV-06).
 
-    It is shown on the character sheet under its tabs, whatever the tab; on the stash sheet under its tab and filter bar; in the Transfer tab above the buffer.
+    Where it is shown:
+
+    - on the character sheet: under its tabs, whatever the tab;
+    - on the stash sheet: under its tab and filter bar;
+    - in the Transfer tab: above the buffer.
 
 - **EF-DEP-03** "Move to…" window, for the picked items.
   - **Owner**: a single list in three groups: active characters (not mules), mules, shared stashes. Archived owners are shown as "Bob (Mules)".
@@ -911,7 +915,13 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Business rule**: "Horadric Cube" in [Game rules about items](business-rules.md#game-rules-about-items-from-the-game-data). **Technical**: [Horadric Cube](../technical/rules-implementation.md#horadric-cube).
 
 - **RG-DEP-02** One per inventory.
-  - **Rule of the game applied**: as in the game, the inventory of a character holds at most one unique of each non-empty group of the `carry1` column of `uniqueitems.txt`: one Gheed's Fortune, one Annihilus, one Hellfire Torch, and one renewed sunder charm whatever its kind (Renewed Cold Rupture, Renewed Flame Rift, Renewed Crack of the Heavens, Renewed Rotting Fissure, Renewed Bone Break, Renewed Black Cleft share one group). The latent sunder charms and the original ones (without "Renewed") are not limited.
+  - **Rule of the game applied**: as in the game, the inventory of a character holds at most one unique of each non-empty group of the `carry1` column of `uniqueitems.txt`:
+    - one Gheed's Fortune;
+    - one Annihilus;
+    - one Hellfire Torch;
+    - one renewed sunder charm, whatever its kind. Renewed Cold Rupture, Renewed Flame Rift, Renewed Crack of the Heavens, Renewed Rotting Fissure, Renewed Bone Break and Renewed Black Cleft share one group.
+
+    The latent sunder charms and the original ones (without "Renewed") are not limited.
   - **Refusal**: moving a limited charm to an inventory that already holds one of its group is refused, before the cells are looked at, with "Only one charm of this kind per inventory: this character already has “<charm>”." ("Un seul charme de ce type par inventaire : ce personnage a déjà « <charme> ».") naming the charm already in the inventory, in the interface language.
   - **Inside its own inventory**: moving it stays allowed (the item leaves its own place first).
   - **Not limited**: the personal stash, the cube and the shared stashes take any number.
@@ -1126,10 +1136,12 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   | a shared stash that does not exist | "Shared stash not found: {name}" / "Coffre partagé introuvable : {name}" | `NOT_FOUND` |
   | an owner or an archive folder that does not exist | not found | `NOT_FOUND` |
 
-- **RG-DEP-18** Hidden items (feature "potion images", extended on 2026-12-14 and 2026-12-15 by the feature "hidden consumables").
+- **RG-DEP-18** Hidden items (feature "potion images", extended by the feature "hidden consumables").
   - **Movable**: a hidden item (RG-OBJ-01) of the inventory, the personal stash, the cube or the equipment of a character, or of a normal tab of a shared stash, is served for the layouts (selectable, with its card). It moves like any item, by drag and drop or "Move to…", with the usual checks (free cells, game running, item changed…).
   - **While the setting hides them**:
-    - it never goes to a shared stash, not even to another tab of its own (`HIDDEN_ITEM_TO_SHARED_STASH`), also for each hidden item of a series, whose other items still move. Message: "This item cannot go to a shared stash while the miscellaneous items are hidden from the lists (see the settings): only to the inventory, the personal stash, the cube or the equipment of a character." / "Cet objet ne peut pas aller dans un coffre partagé tant que les objets divers sont masqués des listes (voir les réglages) : seulement dans l'inventaire, le coffre personnel, le cube ou l'équipement d'un personnage.";
+    - it never goes to a shared stash, not even to another tab of its own (`HIDDEN_ITEM_TO_SHARED_STASH`). This holds for each hidden item of a series, whose other items still move. Message:
+      - English: "This item cannot go to a shared stash while the miscellaneous items are hidden from the lists (see the settings): only to the inventory, the personal stash, the cube or the equipment of a character."
+      - French: "Cet objet ne peut pas aller dans un coffre partagé tant que les objets divers sont masqués des listes (voir les réglages) : seulement dans l'inventaire, le coffre personnel, le cube ou l'équipement d'un personnage."
     - it does not go into the buffer (`HIDDEN_ITEM_NOT_BUFFERABLE`). Message: "This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner." / "Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire.";
     - a reference put in the buffer while they were listed stays there.
   - **With the setting on**, these items are listed and move like any item, to a shared stash and into the buffer.
@@ -1192,7 +1204,7 @@ The refusals below carry, in parentheses, their API code (the `code` of the erro
   - **Folder already there**: the restore is refused (`FILE_EXISTS`).
   - **Never deleted**: the application never deletes a version set aside.
 
-- **RG-RST-05** Withdrawn on 2026-12-17: an archive folder named `backup` no longer blocks a restore (`RG-ARC-05`).
+- **RG-RST-05** Withdrawn: an archive folder named `backup` no longer blocks a restore (`RG-ARC-05`).
 
 - **RG-RST-06** Nothing is overwritten.
   - A file of the character's name left in the target folder once the current character is set aside (a file without its save, for instance) refuses the restore (`FILE_EXISTS`).
@@ -1385,16 +1397,16 @@ API errors are rendered in the interface language.
 - **ENF-04 Robustness**: an unreadable save, or a failing copy or git, stops neither the application nor the processing of the other files. The error is recorded in the history.
 
 - **ENF-05 Operation**:
-  - **Backend**: it starts with the user's session and runs as a single instance per data folder. It stops cleanly on Quit, Ctrl+C or the console closing. Until 2026-12-10, "the Windows service restarts after a crash"; removed with the service.
+  - **Backend**: it starts with the user's session and runs as a single instance per data folder. It stops cleanly on Quit, Ctrl+C or the console closing. Formerly, "the Windows service restarts after a crash"; removed with the service.
   - **Reinstallation**: it keeps the settings made in the interface.
   - **Uninstaller**: it asks whether to keep the data.
-  - **Installation folder**: the installer lets the user choose it, updates included (2026-12-13).
-  - **A version already installed** (2026-12-14), in that folder or another one:
+  - **Installation folder**: the installer lets the user choose it, updates included.
+  - **A version already installed**, in that folder or another one:
     1. the installer names it, its folder and the new version, and says that the data and preferences are kept;
     2. it asks for a confirmation before any action: OK goes on, Cancel cancels the installation;
     3. then that version is uninstalled first, its data kept;
     4. in another folder, its old folder is deleted.
-  - **Git** (2026-12-13): the installer no longer includes git. An information page says that the commit / push of the saves needs Git for Windows installed.
+  - **Git**: the installer no longer includes git. An information page says that the commit / push of the saves needs Git for Windows installed.
 
 - **ENF-06 Accessibility**:
   - keyboard navigation in the lists;

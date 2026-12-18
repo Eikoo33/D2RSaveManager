@@ -229,7 +229,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 #### `mercenary`
 
-`MercenaryInfo`, delivered on 2026-12-13 (mercenary information). It is `null` without a mercenary.
+`MercenaryInfo`, delivered (mercenary information). It is `null` without a mercenary.
 
 | Field | What it gives |
 |---|---|
@@ -243,7 +243,7 @@ The check is `d2r-core` `save_files::validate_folder_name`, which applies these 
 
 Without a variant skill, `variantSkillLevel`, `variantSkillLevelWithItems` and `variantSkillLevelSources` are 0, 0 and `[]`.
 
-`auras` (delivered on 2026-12-16, auras of the mercenary's items) is a list of `MercenaryAura { skill, name, element, level, sources }`:
+`auras` (delivered, auras of the mercenary's items) is a list of `MercenaryAura { skill, name, element, level, sources }`:
 
 | Field | What it gives |
 |---|---|
@@ -480,7 +480,7 @@ Tests:
 
 ### Item move
 
-Delivered on 2026-12-13. Rules: [business-rules.md](../functional/business-rules.md) "Item move"; decisions: the Backlog task TASK-8.
+Delivered. Rules: [business-rules.md](../functional/business-rules.md) "Item move"; decisions: the Backlog task TASK-8.
 
 `POST /items/move/preview` and `POST /items/move` move **one** item:
 

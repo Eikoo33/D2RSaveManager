@@ -15,7 +15,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
 
 | Mark | Feature |
 |---|---|
-| *(item move)* | the item move (Transfer tab, buffer, "Move to…", pick checkboxes), delivered on 2026-12-13 |
+| *(item move)* | the item move (Transfer tab, buffer, "Move to…", pick checkboxes), delivered |
 | *(character statistics)*, or an increment `S…` | the character statistics, delivered with them |
 | *(favourite lists)* | the favourite lists (Backlog task TASK-26) |
 | *(mercenary information)* | the mercenary information |
@@ -106,7 +106,7 @@ Where each one is used:
 - **`--selected`**: the item shown (selected, its card displayed) in a layout.
   - A 2 px outline of its tile (`.sel` of `ItemGrid` and `EquipmentDoll`), over a dark blue background `rgba(24, 40, 78, 0.9)`.
   - It is distinct from the gold of picked items, the cyan of the buffer and of arriving items, the white footprint and the red of unusable items.
-  - It was red until 2026-12-16, which duplicated the unusable red background.
+  - It was red formerly, which duplicated the unusable red background.
 - **`--blue`**: a secondary accent. *(character statistics)* A statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
@@ -137,7 +137,7 @@ Where each one is used:
 They colour:
 
 - the value of a damage line of the mercenary, in the colour of its type (physical damage stays in `--text`);
-- the element of a skill in its detail: "Type" row of `SkillDetails` (the detail of a chosen skill), 2026-12-15.
+- the element of a skill in its detail: "Type" row of `SkillDetails` (the detail of a chosen skill).
 
 They never carry the meaning "raised" of `--blue`.
 
@@ -351,11 +351,11 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
   - an 18 px inbox icon, about 28 px high;
   - grey when the item is not in the buffer;
   - icon and border cyan (`--buffer`) when it is, kept on hover.
-- **A link presented as a button** (`a.button`, global rule of `style.css`, About window, A3 2026-12-13):
+- **A link presented as a button** (`a.button`, global rule of `style.css`, About window, A3):
   - the same frame, hover, focus and `small` variant as `button`;
   - text colour `--text`, not underlined;
   - content inline (gap 6), so that an icon can follow the label.
-- **A button presented as a link** (`button.link`, global rule of `style.css`, S6i 2026-12-15). It is used for the item names of the right column of the Skills tab. It is an exception to "a button that carries text is framed".
+- **A button presented as a link** (`button.link`, global rule of `style.css`, S6i). It is used for the item names of the right column of the Skills tab. It is an exception to "a button that carries text is framed".
   - A real button: keyboard reachable, Enter and Space.
   - Neither frame nor background nor padding.
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
@@ -787,7 +787,7 @@ Which panels appear:
 
 - On the sheet, each column starts from the width of the panel frame (`flex-basis: var(--panel-frame)`). It grows in proportion to its number of cell columns (`flex-grow: cols`), between `cols × 18` px and `cols × max` px wide, plus the frame.
 - Past 18 px the columns wrap to the next line.
-- 64 px Layout cells were tried and dropped, on 2026-12-14: too big, the item list was pushed out of reach.
+- 64 px Layout cells were tried and dropped,: too big, the item list was pushed out of reach.
 - In the Transfer tab, the columns have a fixed width of `cols × 34` px plus the frame, and wrap without shrinking.
 - The Layout columns reach their 34 px width by themselves: the left column of the body has a width of its own.
 - The dolls of the wearer blocks force their ideal width (`width: 100vw` on `.column`, whose `flex-basis` is fixed), so that their `max-content` is the 34 px width.
@@ -863,7 +863,7 @@ Since T1 of the character sheet in tabs, the Character and Mercenary blocks belo
 |---|---|
 | T3 | two rows (below) |
 | T4 | statistics columns of fixed width (below) |
-| X2 (2026-12-14) | the level and experience bar at the top (below) |
+| X2 | the level and experience bar at the top (below) |
 | T5 | each statistics column framed (below) |
 
 **Two rows** (T3):
@@ -925,7 +925,7 @@ The two blocks were stacked, or side by side (3 fr / 2 fr) once the block was 10
 4. **"Level 94"** (13 px).
 5. **Experience bar**, 6 px: a pill, `--panel-2` background, `--border` border, filled in `--gold-dim`. Under it, at 12 px in tabular figures, "Experience: 1,250,000 (50%)". Full bar and "(max level)" at the maximum level.
 
-**Statistics of the mercenary.** Since 2026-12-16, they are laid out as the character's:
+**Statistics of the mercenary.** They are laid out as the character's:
 
 - Statistics (with its defense and damages) next to the doll;
 - then Resistances and Others on a second row;
@@ -982,7 +982,7 @@ How the largest elemental part is chosen:
 - They wrap only on a narrower window, never a horizontal scroll.
 - The block has `contain: inline-size`, so that it takes the width of the body columns without widening them.
 - The mercenary column is absent without a mercenary. The three others then share the width.
-- The mercenary column stacked its three tables until 2026-12-16, when it took the three panels of the character. The stacked mode of `StatsPanel` was then removed.
+- The mercenary column stacked its three tables formerly, then took the three panels of the character. The stacked mode of `StatsPanel` was then removed.
 
 **The three tables.** The character's three tables each take one sub-column. In order: main statistics, resistances, then speeds, find and reductions.
 
@@ -1047,11 +1047,11 @@ The same rows have the same colours in the skill compositions and the skills sum
 
 #### Auras of the mercenary
 
-*(mercenary auras, 2026-12-16)* `MercenaryAuras`. On the Mercenary tab, a framed panel like the statistics panels, titled "Auras" (`.panel-title`).
+*(mercenary auras)* `MercenaryAuras`. On the Mercenary tab, a framed panel like the statistics panels, titled "Auras" (`.panel-title`).
 
 **Place:**
 
-- **below the rows of the doll and the statistics**: since 2026-12-16, below the second row (Resistances and Others), 12 px under them;
+- **below the rows of the doll and the statistics**: below the second row (Resistances and Others), 12 px under them;
 - from the left edge of the doll to the right edge of the statistics panels, and never past it. On a wide tab the free space stays empty on its right. When the statistics wrap under the doll, it is no wider than them;
 - absent when the mercenary has no item aura.
 
@@ -1070,7 +1070,7 @@ The same rows have the same colours in the skill compositions and the skills sum
 
 #### Skills tab
 
-*(skill trees, S6, 2026-12-15)* `SkillTreesPanel`. Labelled "Skills" / "Compétences", between Mercenary and Quests and Waypoints. Not offered for a mule.
+*(skill trees, S6)* `SkillTreesPanel`. Labelled "Skills" / "Compétences", between Mercenary and Quests and Waypoints. Not offered for a mule.
 
 **Weapon-set toggle.** Above the trees, the I / II weapon-set toggle of the equipment doll: the same buttons, the shown set in `--gold` with a `--gold-dim` border, shared with the other tabs.
 
@@ -1182,7 +1182,7 @@ A skill chosen then hidden by the toggle keeps its detail in the right column.
 
 #### Quests tab
 
-*(quests and waypoints, Q5, 2026-12-15)* `QuestsPanel`. Labelled "Quests and Waypoints" / "Quêtes et points de passage" (Q9). It is the longest label of the tab bar, which wraps onto a second line when the column is too narrow, unchanged.
+*(quests and waypoints, Q5)* `QuestsPanel`. Labelled "Quests and Waypoints" / "Quêtes et points de passage" (Q9). It is the longest label of the tab bar, which wraps onto a second line when the column is too narrow, unchanged.
 
 **Two tables**: the quests, then the waypoints.
 
@@ -1600,7 +1600,7 @@ Top → bottom:
 
 #### Restore sub-tab
 
-*(restore from a backup F5, 2026-12-16)* The lists use the page frame of the Settings sub-tab (1180 px at most, centred, padding 20 22 40), which scrolls on its own, without the card.
+*(restore from a backup F5)* The lists use the page frame of the Settings sub-tab (1180 px at most, centred, padding 20 22 40), which scrolls on its own, without the card.
 
 **Dated copies.** One framed list: `--panel` background, `--border` border, radius 8, one `--border` separator per copy.
 

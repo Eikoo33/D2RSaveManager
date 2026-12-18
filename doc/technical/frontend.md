@@ -26,7 +26,7 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 
 ### Character card (`CharacterCard`)
 
-`CharacterCard` is the card of one character. It was extracted from `CharactersView` on 2026-12-16 (increment F3 of the restore from a backup), so that the Restore sub-tab of the Backups tab shows the characters of a backup with the same cards.
+`CharacterCard` is the card of one character. It was extracted from `CharactersView` (increment F3 of the restore from a backup), so that the Restore sub-tab of the Backups tab shows the characters of a backup with the same cards.
 
 | Prop or event | What it is |
 |---|---|
@@ -190,7 +190,7 @@ The mercenary's wearer block (`section.wearer.mercenary`).
 
 ### Skills
 
-(skill trees, S6, 2026-12-15)
+(skill trees, S6)
 
 #### Components of the tab
 
@@ -399,7 +399,7 @@ The site texts follow the interface language (`t`); the game texts follow the it
 
 ### Quests
 
-(quests and waypoints, Q5, 2026-12-15)
+(quests and waypoints, Q5)
 
 `QuestsPanel` has the prop `quests`: `CharacterDetail.quests`, read with the sheet.
 
@@ -538,7 +538,7 @@ The preview has a fixed width of 360 px (300 px below 1200 px of width). The pre
 
 ### Backup mode
 
-(restore from a backup F4, 2026-12-16)
+(restore from a backup F4)
 
 A read-only sheet of a character of a dated backup, shown by the Restore sub-tab of the Backups tab.
 
@@ -683,7 +683,7 @@ Hatched cells:
 - Every panel is framed by the global `.panel` rule of `style.css`: `--panel` background, `--border` border, radius `--radius`, padding 10 × 12.
 - The frame width `--panel-frame`, 26 px, is added to the widths computed from the cells, so that the cells keep their size.
 - The panels are laid out in columns (`.column`). The width of a column comes from the cell columns of its first panel, plus the frame. A panel under the first one takes its share of it, so its cells keep the same size.
-- The columns are [equipment + mercenary] [inventory + cube] [personal stash], on the Overview of the sheet as with `movable` (Transfer tab; T2, 2026-12-14).
+- The columns are [equipment + mercenary] [inventory + cube] [personal stash], on the Overview of the sheet as with `movable` (Transfer tab; T2).
 - For a mule, the full layout has no doll on the sheet. With `movable`, it shows only the mercenary's doll, when it has one.
 - The `:deep(.column)` rule of `CharacterDetail` gives each column its ideal width.
 
@@ -736,7 +736,7 @@ Keyboard:
 
 (mercenary information, M2)
 
-Each wearer has its own tab since T1 (character sheet in tabs, 2026-12-14). These elements were removed then:
+Each wearer has its own tab since T1 (character sheet in tabs). These elements were removed then:
 
 - the collapsible block "Equipment and statistics" and its key `wearers.title`;
 - its fold toggle (key `stats` of the folded groups);
@@ -747,7 +747,7 @@ Each wearer has its own tab since T1 (character sheet in tabs, 2026-12-14). Thes
 
 From top to bottom:
 
-1. the character's level and experience (X2, character sheet in tabs, 2026-12-14), only when `CharacterDetail.experience` is not null:
+1. the character's level and experience (X2, character sheet in tabs), only when `CharacterDetail.experience` is not null:
    - `div.character-xp`, with the flex column, 2 px gap, 13 px font and 460 px maximum width of the mercenary card, 10 px under it;
    - `ExperienceBar` with the level `character.level` and the three numbers of `experience`;
 2. `.wearer.character`, in two rows (T3):
@@ -780,7 +780,7 @@ The columns of the Character tab have a fixed width, left-aligned and never stre
 - The container of the main statistics next to the doll is based on 340 px.
 - The columns wrap one under the other when the tab is narrower, without horizontal scroll.
 - A column shrinks below its width only when the tab itself is narrower.
-- Since the mercenary statistics layout (2026-12-16), the Mercenary tab has the same rows and widths: the rules are shared by both tabs.
+- Since the mercenary statistics layout, the Mercenary tab has the same rows and widths: the rules are shared by both tabs.
 - Inside each block, the doll and the statistics are a wrapping flex: `.stats-columns` is a wrapping flex in both tabs, and `.wearer-body > .stats-columns` is `flex: 0 1 340px`.
 
 #### Mercenary tab
@@ -820,7 +820,7 @@ Prop `mercenary: MercenaryInfo`. From top to bottom:
 
 - It is shared by `MercenaryCard` and the Character tab since X2.
 - It is a fragment: its elements are the direct children of its parent.
-- Its keys `experience.*` serve both (renamed from `mercenary.*`, 2026-12-14).
+- Its keys `experience.*` serve both (renamed from `mercenary.*`).
 
 It renders:
 
@@ -832,7 +832,7 @@ At the maximum level (`nextLevelExperience` null): a full bar and "Experience: {
 
 #### `MercenaryAuras`
 
-(mercenary auras, 2026-12-16)
+(mercenary auras)
 
 | Prop or event | What it is |
 |---|---|
@@ -898,7 +898,7 @@ Width of the panel: it is the row's, never past the right edge of the statistics
 
 The statistics are rendered once the sheet is read, in sub-columns (`.stats-columns`).
 
-- `.stats-columns` is a fixed-width wrapping flex: in both tabs since 2026-12-16, in the Character tab since T4. It wraps on a narrow window.
+- `.stats-columns` is a fixed-width wrapping flex: in both tabs. It wraps on a narrow window.
 - Each sub-column is a framed `.stats-column.panel` with an `h4.panel-title` (T5).
 - Each holds a `StatsPanel` with `only` set to its part.
 
@@ -907,7 +907,7 @@ The statistics are rendered once the sheet is read, in sub-columns (`.stats-colu
 | Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, unused stat and skill points |
 | Resistances | `stats.resistances` | the same; generated from `STAT_ROW` |
 | Others | `stats.others` | the same; generated from `STAT_ROW` |
-| Mercenary (level N), when `mercenaryStats` is not null | `stats.mercenary` | its `base` and `equipped`, without points; laid out as the character's since 2026-12-16 (a `StatsPanel` per part, see [Wearer blocks](#wearer-blocks)) |
+| Mercenary (level N), when `mercenaryStats` is not null | `stats.mercenary` | its `base` and `equipped`, without points; laid out as the character's (a `StatsPanel` per part, see [Wearer blocks](#wearer-blocks)) |
 
 - A `mercenaryStats` key left in `localStorage` by an older version is ignored.
 - The weapon set is the one of the I / II toggle of the character's doll, shared by the Overview and Character tabs. `CharacterLayout` exposes it as `v-model:weapon-set` (`defineModel`, 0 by default). The sheet keeps it in `weaponSet`, also used for the wearer of the preview (see [Preview](#preview)).
@@ -919,7 +919,7 @@ The statistics are rendered once the sheet is read, in sub-columns (`.stats-colu
 | `base` | the values without items |
 | `equipped` | the values with items |
 | `points` (optional) | the unused stat and skill points |
-| `only: 'main' \| 'resistances' \| 'others'` (required) | renders that part alone. The stacked mode without `only` was removed on 2026-12-16, once every caller passed it |
+| `only: 'main' \| 'resistances' \| 'others'` (required) | renders that part alone. The stacked mode without `only` was removed, once every caller passed it |
 | `sources: StatBreakdown` (optional) | the detail by source, see below |
 | `defense`, `damage` (optional) | the mercenary's combat table, see [Defense and damage of the mercenary](#defense-and-damage-of-the-mercenary) |
 
@@ -1568,7 +1568,7 @@ How the card follows the item:
 
 ## Carry-limit warnings
 
-(item move, 9ak, 2026-12-12; `RG-DEP-02`; `CarryConflicts`, key `itemMove.carryConflict`)
+(item move, 9ak; `RG-DEP-02`; `CarryConflicts`, key `itemMove.carryConflict`)
 
 `api.character` returns `inventoryCarryConflicts`, always present:
 
@@ -1593,7 +1593,7 @@ It is text only: no outline of the tiles (style: `ui-design.md`).
 
 ## Tooltips of the item move buttons
 
-(9ai, 2026-12-12; rule in `ui-design.md`)
+(9ai; rule in `ui-design.md`)
 
 Every button of `MoveSelectionBar`, `BufferPanel` and `ItemMoveDialog` has a `title`.
 
@@ -2255,7 +2255,7 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 
 ## Backups tab
 
-(`BackupView`, restore from a backup F2, 2026-12-16)
+(`BackupView`, restore from a backup F2)
 
 `BackupView` is a shell with two sub-tabs (`role="tablist"` / `tab` / `tabpanel`):
 
@@ -2270,7 +2270,7 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 
 ## Restore sub-tab of the Backups tab
 
-(`BackupRestore`, restore from a backup F5, 2026-12-16; `EF-RST-01`, `RG-RST-*`; keys `restore.*`)
+(`BackupRestore`, restore from a backup F5; `EF-RST-01`, `RG-RST-*`; keys `restore.*`)
 
 Three levels in one panel, none remembered:
 
@@ -2544,7 +2544,7 @@ The ✕ hides the banner and stores the version in `localStorage` (`d2r.dismisse
 
 ## Archive badges
 
-(`FolderBadge`, `FolderIcon`; 2026-12-14)
+(`FolderBadge`, `FolderIcon`)
 
 Every badge that names an archive folder is a `FolderBadge`. It renders:
 
@@ -2616,7 +2616,7 @@ The PDF is committed. It is generated again whenever the guide or its screenshot
 
 ## Skill icons
 
-(`skillIcons.ts`, skill trees S5, 2026-12-15)
+(`skillIcons.ts`, skill trees S5)
 
 `skillIcon(skill)` gives the image of a skill from its identifier (the `skill` column of `skills.txt`, or the icon key of the API), lower-cased and without spaces. It returns `undefined` without an image.
 
@@ -2639,7 +2639,7 @@ Used by `MercenaryCard` (variant skill) and the skill trees.
 
 ## Shared helpers
 
-(duplicates reported by `groma lint`, 2026-12-15)
+(duplicates reported by `groma lint`)
 
 A function needed by several components lives in one module of `src/`, never copied into each component.
 
@@ -2804,7 +2804,7 @@ The units of `formatDuration` are the keys `duration.ms` and `duration.s`.
 Nothing else in the front end depends on the language:
 
 - the status icons come from `DescribedItem.badges`;
-- the class abbreviation is the start of the class name sent by the backend (2026-12-17);
+- the class abbreviation is the start of the class name sent by the backend;
 - a language code that is not in the list falls back to English, for the interface and for the items.
 
 ### Adding a language

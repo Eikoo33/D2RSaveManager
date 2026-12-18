@@ -7,7 +7,7 @@ The application is delivered for Windows only.
 - The backend is a native Rust executable, with no runtime to install.
 - It serves the compiled Vue front end itself, on a single port that only listens on `127.0.0.1`.
 
-> **State (2026-12-10)**: the executables, the single instance, the clean stop, the notification-area icon and the installer of the Rust binary are delivered. `release.yml` builds that installer, published since version 1.0 (`D2RSaveManager-setup-1.0.0.exe`).
+> **State**: the executables, the single instance, the clean stop, the notification-area icon and the installer of the Rust binary are delivered. `release.yml` builds that installer, published since version 1.0 (`D2RSaveManager-setup-1.0.0.exe`).
 
 ## Executables
 
@@ -273,7 +273,7 @@ An earlier installation of the former backend (Windows service) is ignored entir
 3. It builds the setup on `windows-latest`: toolchain of `rust-toolchain.toml`, `cargo-about` 0.9.3, Node 22, Inno Setup.
 4. It publishes the release.
 
-Its first run, for version 1.0 on 2026-12-10, checked the parts that only a real tag can check:
+Its first run, for version 1.0, checked the parts that only a real tag can check:
 
 - rc.exe found by `embed-resource`;
 - Inno Setup on the runner;

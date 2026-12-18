@@ -148,7 +148,7 @@ This table gives the last figures validated by the runners, and nothing else: wh
 
 What each change tested, and why, is:
 
-- in the git history: `git log -- doc/development/testing.md` also gives the dated journal kept here until 2026-12-17;
+- in the git history: `git log -- doc/development/testing.md` also gives the dated journal formerly kept here;
 - in the notes of its Backlog task.
 
 ## Test levels
@@ -222,8 +222,8 @@ There is no mocking library. The ports of `d2r-app` have fakes in its `testing` 
 | Eikar | 105 | |
 | Mule-OneHand | 105 | |
 | TotoI | 105 | |
-| Ilda | 105 | added 2026-12-13 with the user's approval: full Tal Rasha set, Anya's scrolls read in the three difficulties, Sandstorm Trek; her statistics checked in the game, in Hell |
-| Valhara | 105 | added 2026-12-15 with the user's approval: Amazon of level 90, +5 to Revive of Eternity with weapon set I, Level 1 Fanaticism Aura When Equipped of Mania with weapon set II, an act 2 mercenary with Pride |
+| Ilda | 105 | added with the user's approval: full Tal Rasha set, Anya's scrolls read in the three difficulties, Sandstorm Trek; her statistics checked in the game, in Hell |
+| Valhara | 105 | added with the user's approval: Amazon of level 90, +5 to Revive of Eternity with weapon set I, Level 1 Fanaticism Aura When Equipped of Mania with weapon set II, an act 2 mercenary with Pride |
 | MuleItemIII | 99 | |
 | MuleItemVI | 98 | |
 | MuleItemV | 97 | |

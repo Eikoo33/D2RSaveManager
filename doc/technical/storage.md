@@ -195,7 +195,7 @@ The changes of the lists, by the routes and by this refresh, are made one at a t
 
 ### Version
 
-The version is still `1` with `lastSeen`, added on 2026-12-17. No conversion is needed either way:
+The version is still `1` with `lastSeen`, added. No conversion is needed either way:
 
 - the field is optional: a file written before it is read with `lastSeen` `null`;
 - an older version of the application ignores it, since an unknown field is ignored.
