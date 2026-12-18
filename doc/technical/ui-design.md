@@ -15,15 +15,13 @@ It is the reference to keep a new screen consistent with the others. The behavio
 
 | Mark | Feature |
 |---|---|
-| *(item move)* | the item move (Transfer tab, buffer, "Move to…", pick checkboxes), delivered |
-| *(character statistics)*, or an increment `S…` | the character statistics, delivered with them |
+| *(item move)* | the item move (Transfer tab, buffer, "Move to…", pick checkboxes) |
+| *(character statistics)* | the character statistics |
 | *(favourite lists)* | the favourite lists (Backlog task TASK-26) |
 | *(mercenary information)* | the mercenary information |
 | *(character sheet in tabs)* | the character sheet split into tabs |
 | *(quests and waypoints)* | the Quests and Waypoints tab |
 | *(skill trees)* | the Skills tab |
-
-The short codes next to a mark (`9w`, `M16`, `T1`, `Q5`, `F2`…) are increments of a feature, kept to find them in the history.
 
 ## 1. Principles
 
@@ -106,7 +104,6 @@ Where each one is used:
 - **`--selected`**: the item shown (selected, its card displayed) in a layout.
   - A 2 px outline of its tile (`.sel` of `ItemGrid` and `EquipmentDoll`), over a dark blue background `rgba(24, 40, 78, 0.9)`.
   - It is distinct from the gold of picked items, the cyan of the buffer and of arriving items, the white footprint and the red of unusable items.
-  - It was red formerly, which duplicated the unusable red background.
 - **`--blue`**: a secondary accent. *(character statistics)* A statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
@@ -124,7 +121,7 @@ Where each one is used:
 
 ### Damage colours
 
-*(mercenary information, M16)* One variable per damage type, as in the game:
+*(mercenary information)* One variable per damage type, as in the game:
 
 | Variable | Value | Damage type |
 |---|---|---|
@@ -167,7 +164,7 @@ The name of a character is in the colour of its class, on the cards and in the t
 |---|---|---|
 | `#ffcc66` | text of a notice or of a `warn` badge | a warning (warnings stay yellow) |
 | `#ffd98a` | text on the yellow banner | a warning |
-| `#ffcc66` | ★ mark of a quest reward still to collect (*quests and waypoints, Q5*) | something to do in the game, never the gold of what is chosen |
+| `#ffcc66` | ★ mark of a quest reward still to collect (*quests and waypoints*) | something to do in the game, never the gold of what is chosen |
 | `#2f7a3a` dashed border, `rgba(24, 92, 38, 0.45)` background | free spots of a mule (dark green, dotted) | free room, distinct from the bright green of sets |
 | `#ffb3ab`, `#ffd5d0` | text on a red background: banner "backend unreachable", error toast | the text stays light |
 | `#9fd49a` | the detected git repository of the Backups settings, the outcome of a restore | a success: a soft green, paler than the green of sets |
@@ -181,12 +178,12 @@ The name of a character is in the colour of its class, on the cards and in the t
 | text | `'Segoe UI', system-ui, …`, 14 px, line height 1.45 |
 | titles (`h1`–`h3`) | serif `Georgia`, weight 600, letter spacing 0.02em |
 | application title | gold, 19 px, next to the 32 px logo |
-| *(favourite lists, TASK-26 F8a)* item names in a list (`.item-name`, global rule of `style.css`) | serif `Georgia`, weight 600 |
+| *(favourite lists, TASK-26)* item names in a list (`.item-name`, global rule of `style.css`) | serif `Georgia`, weight 600 |
 | panel titles (`.panel-title`, global rule of `style.css`) | 11.5 px, upper case, letter spacing 0.08em, `--muted`, 5 px below |
 | keys (`kbd`) | monospace 11.5 px, framed, bottom border 2 px |
 
 - **Item names in a list** are in Georgia 600 so that the colour of the quality reads: a unique is almost white, in a thin stroke. They are used in the rows of the Items tab, the entries of the Favourites sub-tab and of the favourites panel, and the results of the item search.
-- **Panel titles** are global since T5 of the character sheet in tabs. The components only add their layout:
+- **Panel titles** are a global rule of `style.css`. The components only add their layout:
   - `CharacterLayout` (the item layout of an owner): a flex row for the I / II toggle;
   - `BufferPanel` (the buffer of the Transfer tab): no bottom margin in its head row.
 
@@ -199,7 +196,7 @@ The name of a character is in the colour of its class, on the cards and in the t
 - `--panel` background, 1 px `--border` border, radius `--radius` (8 px), padding 10 × 12.
 - Every panel is framed:
   - the equipment, mercenary, inventory, cube and personal stash panels of `CharacterLayout` (character sheet and Transfer tab);
-  - the statistics panels of the Character and Mercenary tabs of the sheet (T5);
+  - the statistics panels of the Character and Mercenary tabs of the sheet;
   - the shared stash tabs of `OwnerPanel` (one owner of the Transfer tab);
   - the buffer panel and the card column of the Transfer tab.
 - The frame takes `--panel-frame` (26 px: 2 × 12 padding + 2 × 1 border) of width. A width set from the content (cells of 34 px, card column of 360 px) adds `--panel-frame`, so that the cells keep their size.
@@ -258,7 +255,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 | *(item move)* Footprint of a dragged item | **white** 2 px frame (`--footprint`), **red** when it would not fit (details below) | every drag and drop: Transfer tab, "Move to…" preview |
 | *(item move)* Buffer panel under a dragged item | frame outlined in **white** (details below) | Transfer tab |
 | *(favourite lists, TASK-26)* Item in a favourite list (button) | the ★ of its row **full and gold** (`--gold`, `.star.on`); hollow ☆ in the muted colour of a `ghost` button otherwise; its tooltip names the lists | lists of the sheets, Items tab |
-| *(favourite lists, TASK-26 F8b)* Item in a favourite list (mark) | **gold** ★ mark (details below) | lists, layouts, Items tab |
+| *(favourite lists, TASK-26)* Item in a favourite list (mark) | **gold** ★ mark (details below) | lists, layouts, Items tab |
 | *(favourite lists)* Entry of a list that holds the item asked by ★ | 1 px **gold** border of its line (`.entry.target`), while the lists are filtered on that item | Favourites sub-tab |
 | *(favourite lists)* Entry not found in the saves | the whole line or tile at 50 % opacity (`.missing`), "Not found" under its name (details below) | Favourites sub-tab, favourites panel |
 
@@ -317,7 +314,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 - in the **bottom right** corner of its image on layout tiles. The buffer mark is top right and ⧉ top left;
 - none on the sheet of a backup (`readOnly`), which shows no buffer mark either.
 
-**Entry not found in the saves.** Under its name, "Not found" is followed by " — last seen: owner · place" when a scan found it before (*TASK-26 F9*).
+**Entry not found in the saves.** Under its name, "Not found" is followed by " — last seen: owner · place" when a scan found it before (*TASK-26*).
 
 ## 5. Buttons and controls
 
@@ -351,11 +348,11 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
   - an 18 px inbox icon, about 28 px high;
   - grey when the item is not in the buffer;
   - icon and border cyan (`--buffer`) when it is, kept on hover.
-- **A link presented as a button** (`a.button`, global rule of `style.css`, About window, A3):
+- **A link presented as a button** (`a.button`, global rule of `style.css`, About window):
   - the same frame, hover, focus and `small` variant as `button`;
   - text colour `--text`, not underlined;
   - content inline (gap 6), so that an icon can follow the label.
-- **A button presented as a link** (`button.link`, global rule of `style.css`, S6i). It is used for the item names of the right column of the Skills tab. It is an exception to "a button that carries text is framed".
+- **A button presented as a link** (`button.link`, global rule of `style.css`). It is used for the item names of the right column of the Skills tab. It is an exception to "a button that carries text is framed".
   - A real button: keyboard reachable, Enter and Space.
   - Neither frame nor background nor padding.
   - The font and colour of its text: muted, or the colour of a set line (set green, or the game's gold for a whole set).
@@ -479,7 +476,7 @@ The page is a column of the window height (`100vh`): header, banner (when needed
 
 #### No content out of reach
 
-*(S18)* Whatever the window height, every region whose content can exceed it is a scroll container with the thin `.scroll` bar (`--border-strong`):
+Whatever the window height, every region whose content can exceed it is a scroll container with the thin `.scroll` bar (`--border-strong`):
 
 - the left menu;
 - the cards area;
@@ -494,7 +491,7 @@ On a sheet, the item list keeps a minimum height (`--list-min-height`, 200 px, `
 | the statistics, the layout and this minimum do not fit | the **whole sheet scrolls** (`.detail.scroll`) and the list keeps its own scroll |
 | tall enough | nothing changes: the list takes the rest of the height, the sheet does not scroll |
 
-#### Header
+#### Header of the application
 
 Left → right, vertically centred, gap 16 (8 between lines), padding 10 × 18, bottom border, brown gradient:
 
@@ -540,20 +537,20 @@ It comes after the red and yellow banners.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
 
-#### Toasts
+#### Place of the toasts
 
 - Fixed at the bottom right, 18 px from both edges.
 - Stacked in a column (gap 8), 440 px wide at most, `z-index: 200`.
 - Each toast is padded 10 × 14, radius 8, with a shadow.
 - They slide up 8 px and fade in 0.2 s.
 
-#### Dialogs
+#### Place of the dialogs
 
 The Settings dialog, the About window and `DialogHost` are mounted at the end of the frame, above everything but the toasts (section 7.6).
 
 ### 7.2 Characters tab (`CharactersView`, `FolderSidebar`)
 
-#### Columns
+#### Columns of the Characters tab
 
 A CSS grid, full height:
 
@@ -569,7 +566,7 @@ There is no breakpoint: the menu stays 240 px and the list stays 300 px whatever
 
 Top → bottom, padding 14 × 10, gap 8, right border, translucent panel background.
 
-- It holds within the tab height. It scrolls on its own (`overflow-y: auto`, thin `.scroll` bar) when its entries exceed the window height (many folders, small window). The page never grows (S18).
+- It holds within the tab height. It scrolls on its own (`overflow-y: auto`, thin `.scroll` bar) when its entries exceed the window height (many folders, small window). The page never grows.
 
 Its content, top → bottom:
 
@@ -645,7 +642,7 @@ States of a card:
 #### Sheet column (`aside.drawer`)
 
 - Full height, left border, near-opaque background.
-- `overflow: hidden`: the sheet scrolls inside itself, as a whole when it does not fit (S18).
+- `overflow: hidden`: the sheet scrolls inside itself, as a whole when it does not fit.
 - It slides in from 30 px on the right with a fade (0.18 s).
 - It holds `CharacterDetail` or `StashDetail`.
 
@@ -656,13 +653,14 @@ States of a card:
 The sheet is a column of the drawer height (padding 16 × 18, gap 10). Top → bottom:
 
 1. **Header** (below).
-2. *(The action bar moved into the **Items** tab with T1 of the character sheet in tabs. See "Tabs" below.)*
-3. The partial-read error line (`.error-text`), when the save was read partially. Then the **carry-limit warnings** (below).
-4. **Files line** (12 px, faint): file names and date.
-5. **Free-space strip** (below).
-6. **Body** (below).
+2. The partial-read error line (`.error-text`), when the save was read partially. Then the **carry-limit warnings** (below).
+3. **Files line** (12 px, faint): file names and date.
+4. **Free-space strip** (below).
+5. **Body** (below).
 
-#### Header
+The action bar is in the **Items** tab (see "Tabs" below).
+
+#### Header of the character sheet
 
 Left → right, aligned to the top, gap 14:
 
@@ -676,7 +674,7 @@ Left → right, aligned to the top, gap 14:
 
 #### Carry-limit warnings
 
-*(item move, 9ak)* `CarryConflicts`, `p.carry-conflict`.
+*(item move)* `CarryConflicts`, `p.carry-conflict`.
 
 - One line per game "carry1" group held several times in the inventory. A "carry1" group is the value of the `carry1` column of the game table `uniqueitems.txt`: the game lets a character carry only one unique of the same group.
 - Warning yellow `#ffcc66`, a 3 px yellow bar on the left, padding-left 10, like the partial-move warning of "Move to…".
@@ -684,7 +682,7 @@ Left → right, aligned to the top, gap 14:
 
 #### Free-space strip (`FreeSpacePanel`)
 
-Mules only. In the **Overview** tab, above the grids, since T1.
+Mules only. In the **Overview** tab, above the grids.
 
 - Full width, framed (radius 8, `--panel-2`), padding 8 × 10, 13 px.
 - First wrapping line: "N free cells of M" in bold, then "Inventory a / b · Stash c / d" (muted).
@@ -695,18 +693,18 @@ Mules only. In the **Overview** tab, above the grids, since T1.
 - A size that fits nowhere is at 45 % opacity.
 - Hovering or focusing a size draws its free spots in the grids.
 
-#### Body
+#### Body of the character sheet
 
-A two-column grid that takes the remaining height, never less than its content (`flex: 1 0 auto`). The **tabs** are on the left. The item list of the Items tab keeps its minimum height (`--list-min-height`, 200 px). Below that, the whole sheet scrolls (S18).
+A two-column grid that takes the remaining height, never less than its content (`flex: 1 0 auto`). The **tabs** are on the left. The item list of the Items tab keeps its minimum height (`--list-min-height`, 200 px). Below that, the whole sheet scrolls.
 
-**Columns** *(mercenary information, M5)*:
+**Columns** *(mercenary information)*:
 
 | Window width | Left column | Card column (right) | Gap |
 |---|---|---|---|
 | 1200 px and more | `minmax(0, 1fr)`: all the width the card column leaves | **360 px** | 32 |
 | **under 1200 px** | the same | 300 px | 20 |
 
-**Left column** *(character sheet in tabs, T1)*, top → bottom:
+**Left column** *(character sheet in tabs)*, top → bottom:
 
 1. the tab bar;
 2. the `MoveSelectionBar` (the bar of the picked items), right under it, whatever the tab;
@@ -714,7 +712,7 @@ A two-column grid that takes the remaining height, never less than its content (
 
 Without a layout (still loading), the list is alone in the left column.
 
-**Card column.** It spans the whole height of the body, its top level with the tab bar. Its content is unchanged: card, size, set, unique panels, sticky.
+**Card column.** It spans the whole height of the body, its top level with the tab bar. Its content: card, size, set, unique panels, sticky (see "Card column of the character sheet").
 
 #### Tabs
 
@@ -722,7 +720,7 @@ In the style of the header navigation tabs (`.tabs`, the active one gold, `.on`)
 
 | Tab (en / fr) | Absent when | Content |
 |---|---|---|
-| Overview / Vue globale | — | free-space strip of a mule, then the layout (T2) |
+| Overview / Vue globale | — | free-space strip of a mule, then the layout |
 | Character / Personnage | — | level and experience bar, doll, statistics |
 | Mercenary / Mercenaire | no mercenary | identity card, doll, statistics |
 | Skills / Compétences | a mule | skill trees (below) |
@@ -733,9 +731,9 @@ In the style of the header navigation tabs (`.tabs`, the active one gold, `.on`)
 - A Mercenary tab that disappears falls back on Overview.
 - An item asked for by another view (`focus`) opens the Items tab to show its row.
 - The selection and the weapon set are shared by the tabs.
-- The collapsible "Equipment and statistics" and "Layout" blocks of before are gone (T1).
+- The statistics and the layout are not collapsible.
 
-**Overview** (T2):
+**Overview**:
 
 - the free-space strip of a mule;
 - then three columns, as the owner layout of the Transfer tab:
@@ -746,7 +744,7 @@ In the style of the header navigation tabs (`.tabs`, the active one gold, `.on`)
 
 **Character**:
 
-- its level and experience bar at the top, as on the mercenary card and at its width (460 px at most). Absent when the experience is unknown (X2);
+- its level and experience bar at the top, as on the mercenary card and at its width (460 px at most). Absent when the experience is unknown;
 - then its doll and its statistics.
 
 **Mercenary**: its identity card, its doll and its statistics. There is no repeated "Character" / "Mercenary" title: the tab names them.
@@ -759,7 +757,7 @@ In the style of the header navigation tabs (`.tabs`, the active one gold, `.on`)
 
 #### Layout panels
 
-`CharacterLayout`, in the Overview tab since T1. The collapsible "Layout" title is gone. The `MoveSelectionBar` *(item move)* is now under the tab bar.
+`CharacterLayout`, in the Overview tab, with no collapsible title. The `MoveSelectionBar` *(item move)* is under the tab bar.
 
 **Panels in columns.** Flex, wrapping, aligned to the top. Gap 12 between rows of columns, 16 between columns, 10 px below.
 
@@ -774,7 +772,7 @@ Which panels appear:
 |---|---|
 | equipment, mercenary | on the sheet, never for a mule (`hide-equipment`) |
 | equipment | in the Transfer tab, never for a mule |
-| mercenary | when the character has a mercenary or mercenary items. In the Transfer tab, a mule's mercenary (when it has one) stays alone in the first column (9al) |
+| mercenary | when the character has a mercenary or mercenary items. In the Transfer tab, a mule's mercenary (when it has one) stays alone in the first column |
 | cube | only for a non-mule character who owns a Horadric Cube (item code `box`), in the inventory or the personal stash |
 
 **Panels inside a column.** Each panel is framed (`.panel`, section 3). Inside a column the panels stack (gap 12).
@@ -787,7 +785,7 @@ Which panels appear:
 
 - On the sheet, each column starts from the width of the panel frame (`flex-basis: var(--panel-frame)`). It grows in proportion to its number of cell columns (`flex-grow: cols`), between `cols × 18` px and `cols × max` px wide, plus the frame.
 - Past 18 px the columns wrap to the next line.
-- 64 px Layout cells were tried and dropped,: too big, the item list was pushed out of reach.
+- Larger cells (64 px) would be too big: they push the item list out of reach.
 - In the Transfer tab, the columns have a fixed width of `cols × 34` px plus the frame, and wrap without shrinking.
 - The Layout columns reach their 34 px width by themselves: the left column of the body has a width of its own.
 - The dolls of the wearer blocks force their ideal width (`width: 100vw` on `.column`, whose `flex-basis` is fixed), so that their `max-content` is the 34 px width.
@@ -830,7 +828,7 @@ Which panels appear:
 
 #### Item list
 
-In the Items tab since T1, under the action bar. It scrolls, with 12 px right padding, so that the scroll bar never touches the buffer button.
+In the Items tab, under the action bar. It scrolls, with 12 px right padding, so that the scroll bar never touches the buffer button.
 
 **Groups** by location:
 
@@ -847,7 +845,7 @@ In the Items tab since T1, under the action bar. It scrolls, with 12 px right pa
    - `ItemBadges` (the status icons) on the right: 45 % of the row at most, wrapping;
 3. the `BufferToggle` *(item move)*.
 
-**States of the row.** The **whole row** carries the states (increment 9w). Checkbox and buffer button are inside the highlighted line.
+**States of the row.** The **whole row** carries the states. Checkbox and buffer button are inside the highlighted line.
 
 | State | Look |
 |---|---|
@@ -857,29 +855,22 @@ In the Items tab since T1, under the action bar. It scrolls, with 12 px right pa
 
 #### Character tab
 
-Since T1 of the character sheet in tabs, the Character and Mercenary blocks below are the content of their tabs, without their block title nor the collapsible "Equipment and statistics" title. Its layout came in steps:
+The Character tab holds, top → bottom, the level and experience bar, then two rows of framed statistics columns. It has no block title: the tab names it.
 
-| Step | Change to the Character tab |
-|---|---|
-| T3 | two rows (below) |
-| T4 | statistics columns of fixed width (below) |
-| X2 | the level and experience bar at the top (below) |
-| T5 | each statistics column framed (below) |
-
-**Two rows** (T3):
+**Two rows**:
 
 1. First row: its doll with the I / II toggle on the left, its main statistics next to it.
 2. Second row, across the whole width of the tab and 12 px below: Resistances and Others side by side. They go one under the other on a narrow tab, never a horizontal scroll.
 
 A mule has no doll and keeps both rows.
 
-**Fixed widths** (T4):
+**Fixed widths**:
 
 - The statistics columns have a fixed width, left-aligned and never stretched, so that the "Base" / "With items" values stay close to their labels on a wide window.
 - A column only shrinks below its width when the tab itself is narrower than it.
-- The Mercenary tab is unchanged.
+- The Mercenary tab uses the same widths.
 
-Widths of the statistics columns (T4), with the gaps of the grid (16 px between columns, 12 px between rows):
+Widths of the statistics columns, with the gaps of the grid (16 px between columns, 12 px between rows):
 
 | Column | Width |
 |---|---|
@@ -887,39 +878,38 @@ Widths of the statistics columns (T4), with the gaps of the grid (16 px between 
 | Resistances | 440 px |
 | Others | 340 px |
 
-**Level and experience bar** (X2). Drawn exactly as on the mercenary card, at the same width (460 px at most):
+**Level and experience bar**. Drawn exactly as on the mercenary card, at the same width (460 px at most):
 
 - "Level 90";
 - the 6 px bar;
 - "Experience: 96,746,406 (28%)";
 - full bar and "(max level)" at level 99.
 
-**Framed statistics** (T5). Each statistics column of the Character and Mercenary tabs is a framed panel exactly like the equipment panel next to it (`.panel`).
+**Framed statistics**. Each statistics column of the Character and Mercenary tabs is a framed panel exactly like the equipment panel next to it (`.panel`).
 
-- Its title is inside the frame, in the panel-title style (11.5 px, upper case, `--muted`), instead of the former small `--faint` 10.5 px subtitle.
+- Its title is inside the frame, in the panel-title style (11.5 px, upper case, `--muted`).
 - It is aligned at the top with the equipment panel.
-- The widths above include the frame. The Mercenary column keeps its width rules.
+- The widths above include the frame.
 
 #### Wearer blocks
 
-*(mercenary information)* This describes the block of before the tabs. The statistics block below became "Equipment and statistics":
+*(mercenary information)* The Character tab and the Mercenary tab each hold one wearer block: the doll and the statistics of their wearer.
 
-- a **Character** block: its doll, then two sub-columns, Statistics with Resistances 12 px below it, then Others (M14, to save room);
-- a **Mercenary** block: identity card, its doll, then its statistics.
-
-The two blocks were stacked, or side by side (3 fr / 2 fr) once the block was 1000 px wide. Inside each block, the doll and the statistics wrap. The Layout block kept only the inventory + cube and the personal stash columns.
+- **First row**: the doll, then the main statistics. They wrap: the doll keeps its ideal width (cells of 34 px) and shrinks down to cells of 18 px before the statistics go under it.
+- **Second row**: Resistances and Others (see "Character tab" above).
+- The Mercenary block starts with the identity card and ends with the Auras panel (below).
 
 #### Mercenary card
 
 `MercenaryCard`, 460 px wide at most, so that the experience bar stays close to its labels. Top → bottom:
 
 1. **Name** in gold (17 px), with the `dead` badge pill when dead, as on the character header.
-2. **"Desert Mercenary · Act 2 · Hell"**: the hire difficulty at its end (M12).
+2. **"Desert Mercenary · Act 2 · Hell"**: the hire difficulty at its end.
 3. **Variant skill**:
    - its icon: 32 px, 1 px `--border` border, radius 4, centred on the line;
-   - the variant name as the tooltip of the icon (M8);
+   - the variant name as the tooltip of the icon;
    - then the level of that skill with its items: "lvl 20", in `--text`, in `--blue` when the items raise it, `help` cursor;
-   - hovering the level opens the detail block of the statistics (`StatSources`), aligned on its left edge, since the level sits near the left of the card (M10);
+   - hovering the level opens the detail block of the statistics (`StatSources`), aligned on its left edge, since the level sits near the left of the card;
    - "Prayer lvl 20" as text when the skill has no image;
    - the line is absent without variant nor level.
 4. **"Level 94"** (13 px).
@@ -932,18 +922,16 @@ The two blocks were stacked, or side by side (3 fr / 2 fr) once the block was 10
 - the same fixed widths (340, 440, 340 px);
 - the Auras panel below both, never past the right edge of the panels above.
 
-The description of the four sub-columns under "Statistics" below dates from before this change: the mercenary sub-column is now in the Mercenary block.
-
 #### Defense and damage of the mercenary
 
-*(M16)* A small table without header (`table.stats.combat`), between its main statistics and its resistances, with the column widths of the statistics.
+*(mercenary information)* A small table without header (`table.stats.combat`), between its main statistics and its resistances, with the column widths of the statistics.
 
 **Rows:**
 
 - "Defense", with Base and With items (blue when raised).
-- **One** "Damage" row, grouped, not separated by type (M17):
+- **One** "Damage" row, grouped, not separated by type:
   - the total of every type, "min–max", spanning both value columns;
-  - in the colour of its largest elemental part (fire, cold, lightning or poison), as the game shows it (M20). Example: Zanarhi's 591–3048 in poison green;
+  - in the colour of its largest elemental part (fire, cold, lightning or poison), as the game shows it. Example: Zanarhi's 591–3048 in poison green;
   - in the normal text colour without an elemental part.
 
 How the largest elemental part is chosen:
@@ -955,44 +943,25 @@ How the largest elemental part is chosen:
 
 **Hovering the defense** opens the detail block of the statistics.
 
-**Hovering the damage** opens the same block, in two value columns with "Min" and "Max" headers (M21):
+**Hovering the damage** opens the same block, in two value columns with "Min" and "Max" headers:
 
 - For each type, a section title row: its name ("Physical damage", "Fire damage", "Poison damage (5 s)": the length of the poison is in its name), its minimum in the Min column and its maximum in the Max column, in the colour of its type (`--dmg-*`).
-- Only the physical section lists its source lines under it: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding. The other types show their title row alone (M21): an item repeated under each type, Insight three times, was confusing.
-- The title rows are semi-bold (M22).
-- The physical source lines are indented 14 px, their label in `--muted`, their values in the normal text colour, so that they read as belonging to it (M22). A set bonus keeps its colour: set green, or the game's gold.
+- Only the physical section lists its source lines under it: base, items, set bonuses, enhanced damage, strength / dexterity bonus, rounding. The other types show their title row alone: an item repeated under each type (Insight three times) would be confusing.
+- The title rows are semi-bold.
+- The physical source lines are indented 14 px, their label in `--muted`, their values in the normal text colour, so that they read as belonging to it. A set bonus keeps its colour: set green, or the game's gold.
 - A final Total of every type.
 
 #### Statistics
 
-*(Since T1, the statistics are in the Character and Mercenary tabs. Nothing is collapsible any more.)*
+*(character statistics)* `StatsPanel` draws the three statistics tables of a wearer, each in its framed column of the Character or Mercenary tab. In order: main statistics, resistances, then speeds, find and reductions (Others).
 
-*(character statistics, S6a, S6c, S6d)* Before the tabs, the statistics were one collapsible "Statistics" block:
-
-- its title styled as the group titles;
-- folded by default for a mule;
-- on the first row of the body, **above the layout** (in the left column only since M5);
-- not sticky.
-
-**Four sub-columns.** Unfolded, the block held **four sub-columns** side by side: Statistics, Resistances, Others, Mercenary (level N).
-
-- Each had a small title: 10.5 px, upper case, `--faint`, letter spacing 0.08 em (the group title, smaller and quieter).
-- Grid `repeat(auto-fit, minmax(230px, 1fr))`, gap 12 px between rows and 16 px between columns, no separator.
-- The four sub-columns stay on **one line down to a block of 968 px** (4 × 230 + 3 × 16), labels wrapping onto two lines. A wrapped mercenary column made the block too tall at 1600 × 1000.
-- They wrap only on a narrower window, never a horizontal scroll.
-- The block has `contain: inline-size`, so that it takes the width of the body columns without widening them.
-- The mercenary column is absent without a mercenary. The three others then share the width.
-- The mercenary column stacked its three tables formerly, then took the three panels of the character. The stacked mode of `StatsPanel` was then removed.
-
-**The three tables.** The character's three tables each take one sub-column. In order: main statistics, resistances, then speeds, find and reductions.
-
-- 12.5 px, tabular figures, full width of their sub-column.
-- The Others table has no "Base" column, its base being always 0 (S17). It shows only the label and the "With items" value, under its own "With items" header. It shows a faint `—` when every row is 0.
+- 12.5 px, tabular figures, full width of their column.
+- The Others table has no "Base" column, its base being always 0. It shows only the label and the "With items" value, under its own "With items" header. It shows a faint `—` when every row is 0.
 
 **Main statistics and Others tables:**
 
 - labels on the left;
-- "Base" (muted) and "With items" columns, right-aligned. The character's Others table has "With items" only. The mercenary's keeps both;
+- "Base" (muted) and "With items" columns, right-aligned. The Others table, of the character and of the mercenary, has "With items" only;
 - headers 11 px, muted;
 - a fixed layout (each value column 24 % of the width), so that their columns line up.
 
@@ -1002,7 +971,7 @@ How the largest elemental part is chosen:
 - each cell reads "with items (base)", `-48 (-100)`, without the percent sign. The base in parentheses is 11 px and muted;
 - padding 2 px on its labels and cells. The narrowest French table is 226 px, with `-110 (-100)` on a line;
 - under each label, on its own line, the maximum resistance, faint, 11 px (`max 75%`);
-- the label may wrap, the cells never do: it stays readable in a narrow sub-column.
+- the label may wrap, the cells never do: it stays readable in a narrow column.
 
 **Colours of a value:**
 
@@ -1016,7 +985,7 @@ For a resistance, the colour applies to the "with items" value only.
 
 #### Detail of a value
 
-*(S10)* `StatSources`. A "with items" value that has a detail by source shows the `help` cursor. Hovering it opens a small floating block right under the value, aligned on its right edge.
+*(character statistics)* `StatSources`. A "with items" value that has a detail by source shows the `help` cursor. Hovering it opens a small floating block right under the value, aligned on its right edge.
 
 **Placement**: absolute in the cell, `z-index: 20`, 2 px below.
 
@@ -1043,7 +1012,7 @@ The same rows have the same colours in the skill compositions and the skills sum
 
 - The block does not take the mouse (`pointer-events: none`), so it never hides the neighbouring values.
 - It disappears when the mouse leaves the value.
-- The application had no hover-tooltip pattern besides the native `title`, which cannot hold a table: this block is the first one.
+- It is a block of its own because the native `title` cannot hold a table.
 
 #### Auras of the mercenary
 
@@ -1070,11 +1039,11 @@ The same rows have the same colours in the skill compositions and the skills sum
 
 #### Skills tab
 
-*(skill trees, S6)* `SkillTreesPanel`. Labelled "Skills" / "Compétences", between Mercenary and Quests and Waypoints. Not offered for a mule.
+*(skill trees)* `SkillTreesPanel`. Labelled "Skills" / "Compétences", between Mercenary and Quests and Waypoints. Not offered for a mule.
 
 **Weapon-set toggle.** Above the trees, the I / II weapon-set toggle of the equipment doll: the same buttons, the shown set in `--gold` with a `--gold-dim` border, shared with the other tabs.
 
-- It is **right-aligned on the right edge of the block of trees** (S6e), above the last tree of the first row, whatever the width. Aligned on the right edge of the tab, it sat far from the trees on a wide window.
+- It is **right-aligned on the right edge of the block of trees**, above the last tree of the first row, whatever the width. So it stays close to the trees on a wide window.
 - The toggle and the trees share a block as wide as the trees (`width: fit-content`).
 - Container queries on the tab cap this block to the width of the trees that fit on one row. Otherwise a block whose trees wrap would take the whole width of the tab:
 
@@ -1098,7 +1067,7 @@ Why rows of 84 px:
 | Row height | Result |
 |---|---|
 | 72 px | a cell's 58 px (40 px icon, 2 px gap, 16 px level square) left only about 14 px of visible arrow down to the next row: too tight |
-| 96 px (S6b) | stretched the trees too far down |
+| 96 px | stretched the trees too far down |
 | 84 px | leaves about 26 px |
 
 #### A skill in a tree
@@ -1112,19 +1081,19 @@ Why rows of 84 px:
 | level 0 in the shown set | dimmed: partly greyed and darkened (`brightness(0.45)`), like an unlearned skill in the game. Never transparent, so that the arrows stay hidden under it |
 | level **only from items** (no point invested, level above 0 in the shown set) | icon **half-dimmed** (`grayscale(0.35) brightness(0.72)`, between the normal icon and the level-0 state); level square **dashed**, blue number kept |
 
-**Arrows** *(S6b)*:
+**Arrows**:
 
 - One straight line (2 px, `--gold-dim`, small arrowhead) from the **centre** of each prerequisite's icon to the **edge** of the skill's icon.
 - Drawn under the icons: the SVG comes first, and the positioned skill cells are painted over it. So the line seems to come out of the prerequisite's icon.
 - The end point is where the centre-to-centre segment enters the 40 px square of the skill's icon, so the head stays visible.
 - A prerequisite on the same row gives a horizontal arrow, one above a vertical arrow, otherwise a diagonal.
-- An arrow towards a skill with no point invested is **grey** (`--faint`, line and arrowhead, S8), even when items give that skill a level. So the arrows leading to skills the character has not learned fade.
+- An arrow towards a skill with no point invested is **grey** (`--faint`, line and arrowhead), even when items give that skill a level. So the arrows leading to skills the character has not learned fade.
 - The colour does not depend on the I / II toggle. An arrow towards a skill with points invested keeps `--gold-dim`.
 
-**Level**, under the icon *(S6b)*:
+**Level**, under the icon:
 
 - 13 px, semi-bold, tabular figures;
-- in a **small square in the interface colours**: opaque `--panel-3` background, 1 px `--gold-dim` frame, 3 px radius, 16 px high and at least 16 px wide, the number centred, 11 px. So the square has the same size for 1 or 2 digits. It replaced a light grey square judged too big and out of the theme;
+- in a **small square in the interface colours**: opaque `--panel-3` background, 1 px `--gold-dim` frame, 3 px radius, 16 px high and at least 16 px wide, the number centred, 11 px. So the square has the same size for 1 or 2 digits;
 - painted over the arrows, so that an arrow passes behind it.
 
 | Level | Shown |
@@ -1140,7 +1109,7 @@ In the list of skills from items, the level keeps `--text` / `--blue`, with no s
 - one line per source: Base for the points invested, each item, an own set bonus in set green, a whole set in the game's gold;
 - then the total.
 
-Where it is anchored (S6b):
+Where it is anchored:
 
 | Column of the skill | Anchor |
 |---|---|
@@ -1148,7 +1117,7 @@ Where it is anchored (S6b):
 | last | the right edge of the level |
 | other | centred under the level |
 
-Centred, it went past the edge of the tab, whose column scrolls and cut it.
+Centred under a skill of the first or last column, it would go past the edge of the tab, whose column scrolls and would cut it.
 
 #### Skills from items
 
@@ -1174,34 +1143,24 @@ A skill chosen then hidden by the toggle keeps its detail in the right column.
 
 #### Chosen skill
 
-*(S6c)*
-
 - The icon of a skill (in a tree or in the frame of skills from items) is a frameless, backgroundless button. The icon is the visual. Hovered, its frame turns `--gold-dim`. It has the focus outline of the buttons.
 - The chosen skill, detailed in the right column, has its icon framed in `--gold` with a 1 px `--gold` halo: the gold accent of a chosen quest. In the list of skills from items, its name is also in `--gold`.
 - Clicking it again, or "Close", gives the column back to the summary of the skills.
 
 #### Quests tab
 
-*(quests and waypoints, Q5)* `QuestsPanel`. Labelled "Quests and Waypoints" / "Quêtes et points de passage" (Q9). It is the longest label of the tab bar, which wraps onto a second line when the column is too narrow, unchanged.
+*(quests and waypoints)* `QuestsPanel`. Labelled "Quests and Waypoints" / "Quêtes et points de passage". It is the longest label of the tab bar, which wraps onto a second line when the column is too narrow.
 
 **Two tables**: the quests, then the waypoints.
 
-- Side by side when the tab is wide enough for both, stacked otherwise (Q7). CSS only, `flex-wrap` on the panel, so it follows the width of the tab, not the window. The tab shares the sheet with the item card.
+- Side by side when the tab is wide enough for both, stacked otherwise. CSS only, `flex-wrap` on the panel, so it follows the width of the tab, not the window. The tab shares the sheet with the item card.
 - Each table is `flex: 1 1 calc(340px + var(--panel-frame))`, at most `620px + var(--panel-frame)` wide, gap 16.
 - Side by side from 748 px of tab: about a 1720 px window with the character list open. Stacked below.
 - Both tables always have the same width.
 
-History of the base width:
-
-| Increments | Base width |
-|---|---|
-| before Q10 | 340 px |
-| Q10 to Q13 | 360 px |
-| from Q13, with the narrower difficulty columns | 340 px |
-
 At the threshold, the name column keeps 148 px, and no quest or waypoint name, French or English, takes more than two lines. At a 1800 px window (tab of about 828 px), the name column has 188 px.
 
-**Frame** (Q10). Each table is framed like the panels of the sheet. The look of `.panel` is rewritten on the `table` itself:
+**Frame**. Each table is framed like the panels of the sheet. The look of `.panel` is rewritten on the `table` itself:
 
 - `--panel` background, 1 px `--border` border, `--radius` radius, padding 10 × 12;
 - `border-collapse: separate` with no spacing, since a collapsed table loses its radius;
@@ -1214,7 +1173,7 @@ At the threshold, the name column keeps 148 px, and no quest or waypoint name, F
 - first header upper case with letter spacing, left aligned;
 - difficulty headers centred.
 
-**Difficulty columns** (Q13). They are 64 px wide each (18 % before Q13):
+**Difficulty columns**. They are 64 px wide each:
 
 - the width of their widest content, the header "Cauchemar" (55 px at 11 px, "Nightmare" 52 px), ahead of the mark "✔ ★" (26 px), plus the padding;
 - a fixed width lines them up from one table to the other;
@@ -1224,8 +1183,8 @@ At the threshold, the name column keeps 148 px, and no quest or waypoint name, F
 
 **Quest row:**
 
-- a 36 px quest icon, 6 px before the name (Q10). It was chosen among 32, 36 and 48 px. It was 24 px before;
-- a name too long for its column wraps onto a second line, never cut (Q13). Before, it was cut with an ellipsis;
+- a 36 px quest icon, 6 px before the name;
+- a name too long for its column wraps onto a second line, never cut;
 - the icon sits in the left padding of the name cell (46 px: 4 + 36 + 6, absolute position, vertically centred), so it stays beside the name on both lines;
 - a quest row is at least 40 px high;
 - then one centred cell per difficulty:
@@ -1245,13 +1204,13 @@ At the threshold, the name column keeps 148 px, and no quest or waypoint name, F
 
 - Hovered rows (not the act titles) take the `--panel-3` background.
 - Quest rows are clickable (pointer cursor, focusable).
-- The chosen quest keeps the `--panel-3` background, with a 2 px `--gold` edge on the left of its first cell (gold: selected, Q11).
+- The chosen quest keeps the `--panel-3` background, with a 2 px `--gold` edge on the left of its first cell (gold: selected).
 
 Without quests read: a muted line.
 
 #### Right column of the Quests tab
 
-*(Q11: summary + detail on click)* `QuestDetails`, instead of the item card.
+*(quests and waypoints)* `QuestDetails`, instead of the item card: a summary, or the detail of the quest clicked.
 
 **Summary** (nothing chosen): two framed panels (`.panel`, gap 10), titled "Rewards to collect" then "Unfinished quests" (panel titles).
 
@@ -1268,7 +1227,7 @@ Without quests read: a muted line.
 3. what the quest gives (13 px);
 4. one row per difficulty: the difficulty (muted, 30 %), then the state in words, then " · " and the reward to collect. Rows are separated by 1 px `--border` rules.
 
-**Legend** *(Q12)*. Below the summary and below the detail alike (gap 10), on the right, a third framed panel (`.panel`), titled "Legend" / "Légende" (panel title, like the summary panels). One line per mark, each mark in its colour of the tables, the label muted:
+**Legend**. Below the summary and below the detail alike (gap 10), on the right, a third framed panel (`.panel`), titled "Legend" / "Légende" (panel title, like the summary panels). One line per mark, each mark in its colour of the tables, the label muted:
 
 | Mark | Colour | Label |
 |---|---|---|
@@ -1283,9 +1242,9 @@ Without quests read: a muted line.
 
 #### Right column of the Skills tab
 
-*(S6c: clicking a skill shows information on its level in the right column)* `SkillDetails` (detail of a skill), `SkillsSummary` (summary). Never the item card on this tab (S6g).
+*(skill trees)* `SkillDetails` (detail of a skill), `SkillsSummary` (summary). Clicking a skill shows information on its level in this column. Never the item card on this tab.
 
-**Summary** (no skill chosen, S6g). It is built like the summary of the quests:
+**Summary** (no skill chosen). It is built like the summary of the quests:
 
 1. The muted invitation "Click a skill to see the detail of its level." (12.5 px).
 2. Two framed panels (`.panel`, gap 10), under panel titles:
@@ -1296,7 +1255,7 @@ A bonus row shows the bonus ("+2 to All Skills", "+1 to Sorceress Skills", "+2 t
 
 | Source | Example | Look | Clickable |
 |---|---|---|---|
-| an item | its name | muted | yes (`button.link`, S6i) |
+| an item | its name | muted | yes (`button.link`) |
 | the own set bonus of an item | "Tal Rasha's Adjudication (set bonus)" | set green | yes |
 | a whole set | "Tal Rasha's Wrappings (3 pieces)" | the game's gold | no |
 
@@ -1326,12 +1285,12 @@ Rows are 12.5 px, separated by 1 px `--border` rules, like the detail of a quest
 4. Last, when the shown set gives a level:
    - a small Georgia `--gold` title, "Level composition, weapon set I" / « Composition du niveau, jeu d'armes I »;
    - the block of the level tooltip (`StatSources`: one line per source, then the total), laid in the column instead of floating;
-   - as wide as its text and aligned left (`width: fit-content`, same padding). Before, it spanned the whole column;
-   - there, unlike in the tooltip, the item names are clickable links (`button.link`, S6i) that open the item in the Items tab. The base and a whole-set bonus stay text.
+   - as wide as its text and aligned left (`width: fit-content`, same padding);
+   - there, unlike in the tooltip, the item names are clickable links (`button.link`) that open the item in the Items tab. The base and a whole-set bonus stay text.
 
 The hover tooltips of the trees stay non-interactive.
 
-#### Card column
+#### Card column of the character sheet
 
 The right column, top → bottom:
 
@@ -1356,7 +1315,7 @@ Same frame as the character sheet (padding 16 × 18, gap 10). Top → bottom:
 3. `MoveSelectionBar` *(item move)*, the partial-read error line, the "modified" line (12 px, faint).
 4. **Body** (below).
 
-#### Body
+#### Body of the stash sheet
 
 A grid of two columns, as on the character sheet, gap 14:
 
@@ -1365,7 +1324,7 @@ A grid of two columns, as on the character sheet, gap 14:
 | 1200 px and more | `minmax(0, 1fr)` | **360 px** |
 | under 1200 px | `minmax(0, 1fr)` | **300 px** |
 
-Its rows are "layout" (natural height), then "rest": the list scrolls, 200 px at least (`--list-min-height`). Below that, the whole sheet scrolls, as on the character sheet (S18).
+Its rows are "layout" (natural height), then "rest": the list scrolls, 200 px at least (`--list-min-height`). Below that, the whole sheet scrolls, as on the character sheet.
 
 What the body shows depends on the tab chosen:
 
@@ -1394,7 +1353,6 @@ The card column (`.preview-column`) holds the sticky card, which scrolls inside 
 **Narrow sheet.**
 
 - Example: the drawer of the Characters tab at a 1440 px window is about 485 px.
-- It is the placement used for all tabs before TASK-51.
 - With the card beside it, the left column would be too narrow (74 px at 485 px), and the grids would run under the card.
 - The one-tab view follows the same threshold, although its single grid (at most 340 px) would fit from about 564 px (190 + 14 + 360). So the placement does not jump when switching between one tab and all tabs. On a narrow sheet, the single grid gets the whole width instead of a squeezed left column.
 
@@ -1427,7 +1385,7 @@ The card column (`.preview-column`) holds the sticky card, which scrolls inside 
 
 ### 7.5 Items tab (`ItemsView`)
 
-#### Columns
+#### Columns of the Items tab
 
 A grid, full height:
 
@@ -1471,13 +1429,13 @@ In the centre. Top → bottom:
 4. the owner (`OwnerLink`, archive-folder badge). Under it (12 px, faint), the location.
 
 - The row is followed on its right by the `BufferToggle` *(item move)*, 16 px from the right edge (as the row's left padding), so that the scroll bar never covers it.
-- Row and button are wrapped in a `div.result`. It carries the bottom rule and the background (hover `--panel-2`, a copy's darker background, selection). So the highlight covers the whole line, button included (increment 9w).
+- Row and button are wrapped in a `div.result`. It carries the bottom rule and the background (hover `--panel-2`, a copy's darker background, selection). So the highlight covers the whole line, button included.
 - **Under 1200 px** the badges column is hidden: `34px · minmax(0, 1.4fr) · minmax(0, 1fr)`.
 - Selected row: a warm background `#2a2118` and a 3 px gold bar on the left, over the whole line (buffer button included).
 
 **Group banner.** Several copies of one unique, set item, runeword… share a banner. It has the same grid:
 
-- a 14 px chevron before the name, drawn in SVG (`.chevron`): a stroked `--faint` "v", 2.5 px stroke, 2 px right margin, turned −90° while closed. *(TASK-26 F8b)* The "▾" character it replaced is missing from Georgia: it fell small on the baseline and read as a comma once turned;
+- a 14 px chevron before the name, drawn in SVG (`.chevron`): a stroked `--faint` "v", 2.5 px stroke, 2 px right margin, turned −90° while closed. *(TASK-26)* It is drawn because the "▾" character is missing from Georgia: it falls small on the baseline and reads as a comma once turned;
 - `BufferMark` and `FavouriteMark`, with `×N`;
 - the badges column is empty;
 - the owner column shows a gold "N copies" badge, and under it the owners on one line (ellipsis, "+N" for the rest);
@@ -1485,7 +1443,7 @@ In the centre. Top → bottom:
 
 An open banner has a `--panel-2` background. Its copies follow, indented (left padding 34), on a darker background.
 
-#### Card column
+#### Card column of the Items tab
 
 On the right: a framed block (radius 8, padding 16, margin 12). It takes the height of its content, at most the column height (`calc(100% − 24px)`), and then scrolls. Top → bottom:
 
@@ -1498,7 +1456,7 @@ Before a choice, the invitation.
 
 ### 7.6 Dialogs (`SettingsDialog`, `AboutDialog`, `DialogHost`, `ItemMoveDialog`)
 
-#### Common frame
+#### Common frame of the dialogs
 
 All four dialogs share:
 
@@ -1524,7 +1482,7 @@ Top → bottom:
 2. the saves folder: label, field, and a hint with the Windows and WSL paths in `code`;
 3. the interface language;
 4. the item language and its hint;
-5. the note that the scan settings moved to the Scans tab;
+5. the note that the scan settings are in the Scans tab and the backup settings in the Backups tab;
 6. the mule pattern: the field is red-bordered when invalid, then the error or the hint;
 7. Cancel / Save.
 
@@ -1559,7 +1517,7 @@ Top → bottom:
 *(item move)* `ItemMoveDialog`. It sits under `DialogHost` (`z-index: 90`), so that the alert of a running game shows above it. Its height is `100vh − 32px` at most, and it scrolls inside. Top → bottom:
 
 1. **Title.**
-2. **The items of the series**, as tiles (9aa), always shown:
+2. **The items of the series**, as tiles, always shown:
    - a grid of columns **220 px** wide at least, stretched to the width (`repeat(auto-fill, minmax(220px, 1fr))`, gap 6). Each tile is as high as its content, aligned to the top;
    - a tile is a clickable `label`: min height 64 px, padding 4 × 6, radius 6, gap 8, pointer cursor, `--panel-3` on hover;
    - in it, the checkbox (gold `accent-color`), then the content of a buffer tile (`ItemTile`): 32 px type icon, name in its quality colour, owner, then container, both muted 12 px;
@@ -1573,7 +1531,7 @@ Top → bottom:
    - an `EquipmentDoll` or an `ItemGrid`, with the items already there and the arriving ones outlined in cyan;
    - or, instead, the error that prevents drawing it;
    - above it, the message of a cancelled rearrangement (`.error-text`);
-   - under it, while a rearrangement exists, the note that the items already there move only on "Move". It is muted, not a warning colour: it informs, it does not alert (9ap).
+   - under it, while a rearrangement exists, the note that the items already there move only on "Move". It is muted, not a warning colour: it informs, it does not alert.
 6. **Partial-move warning**, when only part of the included items can be moved (some refused or warned, at least one movable):
    - yellow text (`#ffcc66`, a warning, not the error red), a 3 px yellow bar on the left, padding-left 10, gap 4;
    - first line: the items that will be moved, "To be moved (1 of 3): Ring". Excluded items are not counted;
@@ -1586,7 +1544,7 @@ Top → bottom:
 
 #### Sub-tabs of the Backups tab
 
-*(restore from a backup F2)* At the top of the tab, a sub-tab bar:
+*(restore from a backup)* At the top of the tab, a sub-tab bar:
 
 | Sub-tab (en / fr) | Content |
 |---|---|
@@ -1600,7 +1558,7 @@ Top → bottom:
 
 #### Restore sub-tab
 
-*(restore from a backup F5)* The lists use the page frame of the Settings sub-tab (1180 px at most, centred, padding 20 22 40), which scrolls on its own, without the card.
+*(restore from a backup)* The lists use the page frame of the Settings sub-tab (1180 px at most, centred, padding 20 22 40), which scrolls on its own, without the card.
 
 **Dated copies.** One framed list: `--panel` background, `--border` border, radius 8, one `--border` separator per copy.
 
@@ -1638,7 +1596,7 @@ On success, two lines 4 px apart, both 16 px, 600, in the success green `#9fd49a
 
 The sheet takes the rest of the height and scrolls in itself, as in the drawer of the Characters tab.
 
-#### Common frame
+#### Common frame of the Backups and Scans pages
 
 Both tabs share one frame:
 
@@ -1723,9 +1681,9 @@ Under the list, one line (gap 16, 8 px above, 12.5 px):
 
 ### 7.8 Transfer tab *(item move)* (`TransferView`, `MoveView`, `BufferPanel`, `FavouritesPanel`, `OwnerPanel`, `FavouritesView`)
 
-#### Sub-tabs
+#### Sub-tabs of the Transfer tab
 
-*(favourite lists, TASK-26 F1)* At the top of the tab, a sub-tab bar:
+*(favourite lists, TASK-26)* At the top of the tab, a sub-tab bar:
 
 | Sub-tab (en / fr) | Content |
 |---|---|
@@ -1737,24 +1695,22 @@ Under the list, one line (gap 16, 8 px above, 12.5 px):
 - The bar stays in place, and only the panel under it scrolls.
 - The last sub-tab chosen is remembered.
 
-#### Width
-
-*(TASK-26 F11 took the ergonomics of the Backups tab. F12 gave Move back the full width.)*
+#### Width of the Transfer tab
 
 | Part | Width |
 |---|---|
 | content of **Favourites** | **centred with a maximum width** of **1180 px** (`--page-width`, the width of the Backups and Scans pages), with 22 px at least on each side, as the Backups pages |
-| content of **Move** | the **whole width** of the window, as before F11 (padding 14 × 18), since it shows two owner layouts side by side plus the buffer and the card column |
-| sub-tab bar | centred on 1180 px on both sub-tabs (F12), like the Backups pages: it lines up with the content of Favourites, not with the full-width content of Move |
+| content of **Move** | the **whole width** of the window (padding 14 × 18), since it shows two owner layouts side by side plus the buffer and the card column |
+| sub-tab bar | centred on 1180 px on both sub-tabs, like the Backups pages: it lines up with the content of Favourites, not with the full-width content of Move |
 
 - The centring widens the side padding of the scroll container (`.centred-page` of `style.css`), so its scroll bar stays at the edge of the window.
 - The columns keep their behaviour on a narrow window: the layouts wrap inside their half.
 
 #### Move sub-tab
 
-The whole tab scrolls: `.move-view`, `height: 100%`, `overflow: auto`, padding 14 × 18, the whole width (F12). It is the scroll container of the tab.
+The whole tab scrolls: `.move-view`, `height: 100%`, `overflow: auto`, padding 14 × 18, the whole width. It is the scroll container of the tab.
 
-It has **two columns** (CSS grid, gap 16, 9r):
+It has **two columns** (CSS grid, gap 16):
 
 - on the left, everything below (`minmax(0, 1fr)`);
 - on the right, the **card column**.
@@ -1769,15 +1725,15 @@ It has **two columns** (CSS grid, gap 16, 9r):
 6. *(favourite lists)* the **favourites panel** (`FavouritesPanel`), across the same width;
 7. the **two owner panels** (`OwnerPanel`):
    - a grid of two equal columns (`minmax(0, 1fr)` each), aligned to the top;
-   - separated by a **vertical rule** (9aj): 1 px `--border-strong` (a neutral border, no meaning) on the left of the right panel;
+   - separated by a **vertical rule**: 1 px `--border-strong` (a neutral border, no meaning) on the left of the right panel;
    - 24 px on each side of the rule: padding right of the left panel, padding left of the right panel;
    - the right panel stretches to the height of the row, so the rule goes down to the bottom of the taller of the two.
 
-#### Card column
+#### Card column of the Transfer tab
 
 `aside.item-card.panel`, framed, with a fixed width of 360 px of content plus the frame: `calc(360px + var(--panel-frame))`. It is the only frame of the tab that shows an item card.
 
-- It ends with its content (`align-self: start`). It used to stretch to the bottom of the tab (TASK-26 F12).
+- It ends with its content (`align-self: start`), not at the bottom of the tab (TASK-26).
 - It stays in view at the top while the tab scrolls: the column itself is `position: sticky; top: 0`.
 - A card taller than the visible height is cut at the bottom until the tab is scrolled to its end.
 
@@ -1814,7 +1770,7 @@ Framed (`.panel`, section 3). Each block takes a line of its own (a flex column,
    - the owner;
    - the place (container).
 
-   Owner and place are muted, 12 px, line height 1.3, so that the three lines hold in the 64 px row (9r);
+   Owner and place are muted, 12 px, line height 1.3, so that the three lines hold in the 64 px row;
 3. ✕ (`ghost`).
 
 Shared pieces:
@@ -1826,7 +1782,7 @@ Shared pieces:
 
 Hovering a tile shows its card in the card column of the tab. No tile is outlined.
 
-**Empty buffer** (9ae):
+**Empty buffer**:
 
 - The head keeps its own line.
 - Under it, the muted invitation is centred, horizontally and vertically, in an area of exactly the height of the tiles: three rows, `--entries-height`, defined once on `.buffer-panel` from `--tile-height` and `--tile-gap`.
@@ -1836,17 +1792,17 @@ Hovering a tile shows its card in the card column of the tab. No tile is outline
 
 Top → bottom (gap 10):
 
-1. **The owner lists** (9af): one per type, on one row (flex, gap 8, sharing the width equally, the usual `select` style):
+1. **The owner lists**: one per type, on one row (flex, gap 8, sharing the width equally, the usual `select` style):
    - active characters, mules, shared stashes. An empty list is not shown;
    - a list on its prompt ("Active character…", "Mule…", "Shared stash…") is muted (`--muted`, its options in `--text`);
    - only the list holding the chosen owner shows it.
-2. For a character, the **carry-limit warnings** (9ak): the same yellow lines as on the character sheet (section 7.3).
+2. For a character, the **carry-limit warnings**: the same yellow lines as on the character sheet (section 7.3).
 3. Then one of:
    - the read error;
    - the character's `CharacterLayout` in `movable` mode: equipment with the mercenary below it, inventory with the cube below it, personal stash. A mule has neither the equipment nor the cube. Fixed column widths of `cols × 34` px plus the panel frame, wrapping;
    - the shared stash tabs: framed panels whose 10 × 10 grid is a fixed **340 px** (`flex: 0 0 calc(340px + var(--panel-frame))`), wrapping (gap 12 × 16), each under its title and count.
 
-**Centring** (9t):
+**Centring**:
 
 - The layout (the character's columns or the stash tabs) is **centred horizontally** in its half, wrapped rows included (`justify-content: safe center`).
 - The owner lists stay above it.
@@ -1855,16 +1811,16 @@ Top → bottom (gap 10):
 
 #### Favourites panel
 
-*(favourite lists, TASK-26 F4)* Framed (`.panel`), a flex column, gap 6.
+*(favourite lists, TASK-26)* Framed (`.panel`), a flex column, gap 6.
 
 - **Collapsed by default** (only its head). Its state is remembered.
-- **Head**, on one line (gap 6): ▸ (collapsed) / ▾ (open), an icon-only `ghost` button (not `small`, F8a), then the title "Favourites" in the panel-title style (no margin).
+- **Head**, on one line (gap 6): ▸ (collapsed) / ▾ (open), an icon-only `ghost` button (not `small`), then the title "Favourites" in the panel-title style (no margin).
 
 **Open**, top → bottom:
 
 1. a bar (gap 8): the list choice (a native `select`, 260 px at most) and the small "Put in the buffer";
 2. the refusal line (error text);
-3. the entries, as tiles **identical to the buffer tiles** (*F14*): the same grid `.tile-grid`, columns of 220 px at least, rows 64 px, gap 6, the same frame, the same `ItemTile` content.
+3. the entries, as tiles **identical to the buffer tiles**: the same grid `.tile-grid`, columns of 220 px at least, rows 64 px, gap 6, the same frame, the same `ItemTile` content.
 
 Differences with the buffer tiles:
 
@@ -1879,13 +1835,13 @@ Differences with the buffer tiles:
 - `×N` in the orange `--duplicate`, 6 px after it, when the item has several copies;
 - then the owner, then the place, each on its line with ellipsis (12 px, muted).
 
-**Without a copy**, the tile is at 50 % opacity and its second line says "Not found". *F9*: "Not found — last seen: owner" when it has a last place, that place on the third line.
+**Without a copy**, the tile is at 50 % opacity and its second line says "Not found", or "Not found — last seen: owner" when it has a last place, that place on the third line.
 
 Hovering a found tile shows its card in the card column. A click does nothing.
 
 #### Favourites sub-tab
 
-*(favourite lists, TASK-26 F2)* The whole sub-tab scrolls: padding 14 at the top and bottom, centred on 1180 px at most (F11).
+*(favourite lists, TASK-26)* The whole sub-tab scrolls: padding 14 at the top and bottom, centred on 1180 px at most.
 
 It has **three columns** (CSS grid, gap 16, aligned to the top):
 
@@ -1893,7 +1849,7 @@ It has **three columns** (CSS grid, gap 16, aligned to the top):
 |---|---|
 | the lists | 240 px |
 | the items of the chosen list | the rest |
-| the card column | 360 px plus the frame, as in Move: it ends with its content and sticks to the top (F12) |
+| the card column | 360 px plus the frame, as in Move: it ends with its content and sticks to the top |
 
 **Lists column**, top → bottom:
 
@@ -1915,10 +1871,10 @@ It has **three columns** (CSS grid, gap 16, aligned to the top):
 | chosen list | drawn as an active tab: gold text, `--border-strong` border, `--panel-3` background |
 | being renamed | the line is a field |
 
-The two tool buttons (*F8a*):
+The two tool buttons:
 
 - `.tools button`: inline-flex, centred, 14 px, line height 1, padding 3 × 6, so both have the same size;
-- the bin is an SVG `svg.bin`, 14 px, stroked in `currentColor`, so it takes the muted colour of the icon buttons. The 🗑 emoji kept its own colours.
+- the bin is an SVG `svg.bin`, 14 px, stroked in `currentColor`, so it takes the muted colour of the icon buttons, which a 🗑 emoji, with its own colours, would not.
 
 **New-list form** (10 px above, gap 6, `align-items: stretch`):
 
@@ -1938,17 +1894,16 @@ The two tool buttons (*F8a*):
 2. a text column:
    - the name in its quality colour (`.item-name`), then `×N` in `--duplicate`;
    - one 12 px muted line per copy, "owner · place". It is written by `recordPlace` of `ownerLabel.ts` (the owner, then the place of an item), so an archived owner is followed by its folder;
-   - "Not found" without a copy (*F9*: "Not found — last seen: owner · place" when it has a last place). The line is then at 50 % opacity;
+   - "Not found" without a copy ("Not found — last seen: owner · place" when it has a last place). The line is then at 50 % opacity;
 3. ✕ (`ghost`), at the end.
 
 The entry of a filtered item has a gold border.
 
 **Item search**: a search field across the width, then one row per result (bottom rule).
 
-- *(TASK-26 F10)* The **whole row is a button** (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Full width, padding 3 × 4, gap 8, left-aligned. Hover `--panel-3` background, focus the gold outline of the buttons.
+- *(TASK-26)* The **whole row is a button** (`button.pick`): no frame nor background of its own, like the item button of the sheet rows. Full width, padding 3 × 4, gap 8, left-aligned. Hover `--panel-3` background, focus the gold outline of the buttons.
 - The row shows the 26 px image, then the name in its quality colour (`.item-name`, ellipsis) over "owner · place" (11.5 px, faint). It is written by `recordPlace`, so an archived owner shows its folder.
-- There is no + any more.
-- *(TASK-26 F13, replacing the menu of the lists of F10)* A click adds the item to the list shown, without a menu.
+- A click adds the item to the list shown, without a menu (TASK-26). The row has no + button.
 
 States of a result row:
 
@@ -1982,13 +1937,13 @@ Leaving a result shows again what was there before.
   |---|---|
   | "Unselect all" | unticks every picked item |
   | "Move to…" | opens `ItemMoveDialog` |
-  | *(favourite lists, TASK-26 F6)* "Add to a list…" | opens the menu of the lists (`FavouriteListMenu`) under it |
+  | *(favourite lists, TASK-26)* "Add to a list…" | opens the menu of the lists (`FavouriteListMenu`) under it |
 
 - That menu has one plain entry per list, with no tick, since the picked items may be in some lists and not others. Then "New list…".
 
 #### Favourite buttons of a row
 
-*(favourite lists, TASK-26 F3)* `FavouriteButtons`. At the right end of a list row, after the buffer button, never shrinking:
+*(favourite lists, TASK-26)* `FavouriteButtons`. At the right end of a list row, after the buffer button, never shrinking:
 
 | Button | Look | Action |
 |---|---|---|
@@ -1996,7 +1951,7 @@ Leaving a result shows again what was there before.
 | + | `ghost` | opens the menu of the lists under it |
 
 - On a compact item both stay, disabled (45 % opacity), their tooltip saying why. So the feature is seen and its absence explained.
-- The item card carries no button: it follows the hover, and changes or disappears when the mouse goes to it. The lists of the item are a read-only box under the card (`ItemFavouriteLists`, below, F10), apart from what the game describes.
+- The item card carries no button: it follows the hover, and changes or disappears when the mouse goes to it. The lists of the item are a read-only box under the card (`ItemFavouriteLists`, below), apart from what the game describes.
 
 #### `ItemTooltip`
 
@@ -2015,14 +1970,14 @@ The item card. A framed block: near-black background, `--border-strong`, radius 
 
 #### `ItemFavouriteLists`
 
-*(favourite lists, TASK-26 F10)* A separate box **under the card** of a read item, wherever one is shown: Items tab, sheets, Transfer › Move and Favourites.
+*(favourite lists, TASK-26)* A separate box **under the card** of a read item, wherever one is shown: Items tab, sheets, Transfer › Move and Favourites.
 
 **Place**, 8 px under the element above it:
 
 | View | After |
 |---|---|
 | Items tab | the `.where` block (owner, location and size lines) |
-| sheets | `ItemSize` (F12) |
+| sheets | `ItemSize` |
 | Transfer | right under the card |
 
 It always comes before `SetPanel` / `UniquePanel`.
@@ -2033,7 +1988,7 @@ It always comes before `SetPanel` / `UniquePanel`.
 
 **Content**: a panel title (11.5 px, upper case, `--muted`), "★ Favourite lists", whose ★ is gold. Then one list name per line, in the order of the lists.
 
-It is read-only: no button, since the card follows the hover. It replaced the muted line "★ In: {lists}" that ended the card.
+It is read-only: no button, since the card follows the hover.
 
 #### `SetPanel` / `UniquePanel`
 
@@ -2061,7 +2016,7 @@ Under the card (12 px above), framed: radius 8, padding 10 × 12, dark backgroun
 | `ItemTypeIcon` | the image of an item type | a framed square of 32 px (26 px `small`); the image at 82 % at most, a pictogram at 62 % |
 | `BufferToggle` *(item move)* | puts an item in or out of the buffer | about 28 px high (18 px icon, padding 4 × 6), never shrinking, at the right end of a list row |
 | `BufferMark` *(item move)* | the item is in the buffer | see below |
-| `FavouriteMark` *(favourite lists, TASK-26 F8b)* | the item is in a favourite list | see below |
+| `FavouriteMark` *(favourite lists, TASK-26)* | the item is in a favourite list | see below |
 
 **`BufferMark`**:
 
@@ -2122,9 +2077,9 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 - **Status icons** of an item (ethereal, sockets, skill tab, resistances with their %, the main stats of a charm…): small coloured pictograms with a value. The backend says which statistics (`DescribedItem.badges`). `itemBadges.ts` holds one drawing per statistic.
 - **Class portraits** on the cards and the sheets, with the class abbreviation when there is no image.
-- **Quest icons** *(quests and waypoints, Q5)*: the game's quest-log icons (`assets/quests/<id>.png`, from diablo2.io).
-  - 36 px (24 px before Q10) before the name of each quest in the Quests tab;
-  - 64 px in the detail of a chosen quest (right column, Q11);
+- **Quest icons** *(quests and waypoints)*: the game's quest-log icons (`assets/quests/<id>.png`, from diablo2.io).
+  - 36 px before the name of each quest in the Quests tab;
+  - 64 px in the detail of a chosen quest (right column);
   - no image for an unknown quest.
 
 ### Accessibility of icons
@@ -2217,7 +2172,7 @@ Every owner name is a link (`OwnerLink`). It opens the sheet, selects the item, 
 - The footprint (section 4) shows where the item would land before the drop.
 - The drop is checked by the server preview. A refused drop, or one with warnings, moves nothing and says why.
 
-### Favourites
+### Favourite lists
 
 *(favourite lists)*
 
@@ -2246,7 +2201,7 @@ Every owner name is a link (`OwnerLink`). It opens the sheet, selects the item, 
 *(item move)*
 
 - Instead of text, the chosen place is drawn with the items already there, and the arriving items outlined in cyan, placed one after the other.
-- An arriving item can be dragged to another cell or slot. So can an item already there (9ap: a rearrangement, moved only on "Move").
+- An arriving item can be dragged to another cell or slot. So can an item already there: a rearrangement, moved only on "Move".
 - Text remains only for warnings and refusals, each under the greyed tile of its item.
 - The items without either are moved even when others cannot be, after a yellow warning that names what will and will not be moved.
 - The items of the series are tiles that a click includes or excludes. All are included at first. The preview follows the included ones only.
