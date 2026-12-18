@@ -10,6 +10,8 @@ const level = ref<LogLevel>('debug')
 const category = ref('')
 const view = ref<LogView | null>(null)
 const error = ref('')
+/** niveau que le backend écrit actuellement (réglage), null tant qu'il n'est pas connu */
+const written = ref<LogLevel | null>(null)
 /** entrées dépliées, par indice dans la réponse */
 const expanded = ref(new Set<number>())
 
@@ -19,6 +21,8 @@ function newestFirst(entries: LogEntry[]) {
 }
 
 async function load() {
+  // le réglage est relu à chaque lecture : un niveau enregistré entre-temps est reflété
+  const settings = api.settings().then((s) => s.logLevel, () => null)
   try {
     view.value = await api.logs({ level: level.value, category: category.value })
     error.value = ''
@@ -26,6 +30,15 @@ async function load() {
     error.value = t('log.loadError', { error: (e as Error).message })
   }
   expanded.value = new Set()
+  written.value = await settings
+}
+
+/** libellé d'une entrée du filtre, marqué si le niveau est moins grave que celui écrit actuellement */
+function levelLabel(l: LogLevel) {
+  const label = t(`log.minLevel.${l}`)
+  return written.value && LOG_LEVELS.indexOf(l) > LOG_LEVELS.indexOf(written.value)
+    ? t('log.notWritten', { label })
+    : label
 }
 
 function toggle(index: number) {
@@ -52,7 +65,7 @@ watch([level, category], load)
       <label>
         <span>{{ t('log.minLevel') }}</span>
         <select v-model="level">
-          <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ t(`log.minLevel.${l}`) }}</option>
+          <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ levelLabel(l) }}</option>
         </select>
       </label>
       <label>
@@ -66,6 +79,7 @@ watch([level, category], load)
       <button type="button" @click="openFolder">{{ t('log.openFolder') }}</button>
     </div>
     <p class="hierarchy faint">{{ t('log.hierarchy') }}</p>
+    <p v-if="written" class="written faint">{{ t('log.writtenLevel', { level: t(`log.level.${written}`) }) }}</p>
     <p v-if="error" class="error-text">{{ error }}</p>
     <p v-else-if="!view" class="empty faint">{{ t('loading') }}</p>
     <p v-else-if="!view.entries.length" class="empty faint">{{ t('log.empty') }}</p>
@@ -136,6 +150,7 @@ watch([level, category], load)
   color: var(--muted);
 }
 .hierarchy,
+.written,
 .empty {
   margin: 0;
 }

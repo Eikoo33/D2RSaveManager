@@ -88,6 +88,8 @@ const messages: Record<Key, string> = {
   'log.minLevel.info': 'Information et plus graves',
   'log.minLevel.debug': 'Débogage et plus graves',
   'log.hierarchy': 'Niveaux, du plus grave au moins grave : Erreur > Avertissement > Information > Débogage.',
+  'log.writtenLevel': 'Niveau écrit actuellement : {level}',
+  'log.notWritten': '{label} (non écrit actuellement)',
   'log.category': 'Catégorie',
   'log.allCategories': 'Toutes les catégories',
   'log.refresh': 'Actualiser',
