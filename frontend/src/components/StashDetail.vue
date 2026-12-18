@@ -15,6 +15,7 @@ import UniquePanel from './UniquePanel.vue'
 import ItemGrid from './ItemGrid.vue'
 import { unservedCells } from '../hiddenItems'
 import { useCollapsedGroups } from '../collapsedGroups'
+import { useListKeys } from '../listKeys'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import { isPicked, prunePicks, togglePick } from '../selection'
 import { followBuffer } from '../moveBuffer'
@@ -265,10 +266,16 @@ const groups = computed(() => {
     })
     .filter((g) => g.items.length > 0)
 })
+
+/** objets sélectionnables des groupes dépliés, dans l'ordre affiché (les piles des onglets spéciaux ne le sont pas) */
+const navigable = () => groups.value.flatMap((g) => (g.special || isCollapsed(g.key) ? [] : g.items))
+const listEl = ref<HTMLElement | null>(null)
+/** flèches haut / bas, écoutées sur toute la fiche, filtre compris */
+const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
 </script>
 
 <template>
-  <section class="detail scroll">
+  <section class="detail scroll" @keydown="onKey">
     <header>
       <div class="title">
         <h2>{{ stash.name }}</h2>
@@ -325,7 +332,7 @@ const groups = computed(() => {
           </section>
         </div>
       </div>
-      <div class="list scroll" :class="{ checking }">
+      <div ref="listEl" class="list scroll" :class="{ checking }">
         <div v-if="loading && !items.length" class="empty">{{ t('loading') }}</div>
         <div v-else-if="groups.length === 0" class="empty">{{ t('detail.noItems') }}</div>
         <div v-for="g in groups" :key="g.key" class="group">
