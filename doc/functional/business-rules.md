@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists; then the rules about items taken from the game (its tables, the save format, outside sources), each with its source. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
+Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
 
 ## Archiving
 
@@ -20,7 +20,8 @@ Rules the code must always respect: lossless archiving, hidden miscellaneous ite
 
 - They are the direct subfolders of the saves folder, with Windows-compatible names.
 - Only an empty folder can be deleted.
-- No other name is reserved: `backup`, once kept for the versions set aside by the restores, is an ordinary name again.
+- No other name is reserved.
+- `backup` is an ordinary name again: it was once kept for the versions set aside by the restores.
 
 ## Miscellaneous items
 
@@ -42,12 +43,12 @@ The codes below are those of the game tables: a **type code** is the `Code` colu
 | `key` | Key | Key, The Black Tower Key | none |
 | `bowq` | Bow Quiver | Arrows | `mboq` (magic quiver of arrows) |
 | `xboq` | Crossbow Quiver | Bolts | `mxbq` (magic quiver of bolts) |
-| `tpot` | Missile Potion | throwing potions (gas, oil, explosive) | none |
+| `tpot` | Missile Potion | throwing potions: Rancid Gas, Choking Gas, Strangling Gas, Oil, Exploding and Fulminating Potions (`weapons.txt`) | none |
 | `play` | Player Body Part | Ear of a player | none |
 
 A magic quiver keeps the base code of the plain one: `aqv` (Arrows) or `cqv` (Bolts).
 
-**Case 2: a real quest item.** Its base code is one of the 14 below: the items that a quest gives and takes back, or that are used once.
+**Case 2: a real quest item.** Its base code is one of these 14:
 
 | Base code | Item |
 |---|---|
@@ -66,7 +67,7 @@ A magic quiver keeps the base code of the plain one: `aqv` (Arrows) or `cqv` (Bo
 | `ice` | Malah's Potion |
 | `tr2` | Scroll of Resistance |
 
-These 14 items have the type `ques` (Quest) in the game. The other items of type `ques` are **not** miscellaneous items, because the player keeps and uses them:
+These 14 items have the type `ques` (Quest) in the game. The other items of type `ques` are **not** miscellaneous items:
 
 | Items | Base codes |
 |---|---|
@@ -127,43 +128,52 @@ The last three are named potions, but they are not potions for the game: their t
 
 Delivered on 2026-12-13, Backlog task TASK-8.
 
-- **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#item-move), one line per module with what it does.
 - **User-visible rules**: `EF-DEP-01` to `EF-DEP-06`, `RG-DEP-01` to `RG-DEP-19`.
+- **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#item-move): one line per module with what it does, and the API code of each refusal.
 
 The whole path of a move, each step detailed in the sections below:
 
 ```mermaid
 flowchart TD
     A[Move or preview asked] --> B{"Checks, in order<br/>(Check order)"}
-    B -- one fails --> R[Refusal with its API code<br/>nothing written]
+    B -- one fails --> R[Refused, with its reason<br/>nothing written]
     B -- all pass --> C{Preview or execution?}
     C -- preview --> P[Destination and warnings returned<br/>nothing written]
     C -- execution --> D{Same fingerprint<br/>as shown?}
-    D -- no --> R2[ITEM_CHANGED<br/>nothing written]
+    D -- no --> R2[Refused: the item changed<br/>since it was shown<br/>nothing written]
     D -- yes --> E[Graft of the bytes, in memory]
     E --> F{Read-back: every list holds<br/>exactly the expected bytes?}
-    F -- no --> R3[MOVE_FAILED<br/>nothing written]
+    F -- no --> R3[The move failed<br/>nothing written]
     F -- yes --> G[Each save copied to .bak<br/>and written to .tmp]
     G --> H{Every .tmp renamed?}
-    H -- yes --> OK[Item moved<br/>library invalidated]
-    H -- no --> R4[IO_ERROR: saves put back<br/>from their .bak, library invalidated]
+    H -- yes --> OK[Item moved<br/>the saves scanned again]
+    H -- no --> R4[Write error: saves put back<br/>from their .bak, the saves scanned again]
 ```
+
+"The saves scanned again": the application drops what it knows of the saves, so the next read scans them again.
 
 ### Item id
 
-An item is named by the identifier the game gives a complete item when it creates it (32 bits, never changed), written in 8 hexadecimal digits, so that its id does not change when it moves.
+The game gives each complete item an identifier when it creates it:
 
-| Case | Id |
+- 32 bits;
+- never changed while the item lives.
+
+The application names an item by this identifier, so the name of an item does not change when it moves. Three cases need more than the identifier:
+
+| Case | The item is named by |
 | --- | --- |
-| several items of the saves of the scan hold the same identifier (a duplicated item) | each copy is `<folder>/<name>#<identifier>` |
-| its own save holds it twice | `<folder>/<name>#<n>` (its order number) |
-| a compact item, which has no identifier | it keeps `<folder>/<name>#<n>` |
+| several items of the scanned saves hold the same identifier (a duplicated item) | its save and its identifier, for each copy |
+| its own save holds it twice | its save and its order number in the save |
+| a compact item, which has no identifier | its save and its order number in the save |
+
+How these names are written: [Implementation, Item id](../technical/rules-implementation.md#item-id).
 
 ### Compact items
 
 (`RG-DEP-19`)
 
-Deduced from the game: the bases with `compactsave` = 1 of `misc.txt`, 109 in version 105, saved with the compact flag, without identifier:
+Deduced from the game: the bases whose column `compactsave` of `misc.txt` is 1 are saved in the short form of the game, with the compact flag and without identifier. There are 109 of them in version 105:
 
 - the 33 runes;
 - the 35 gems and skulls;
@@ -181,125 +191,149 @@ Two rules:
 
 (`EF-DEP-01`, `RG-DEP-13`)
 
-The item leaves its source and appears at its destination, in one write; it never exists twice nor disappears.
+- The item leaves its source and appears at its destination, in one write.
+- It never exists twice.
+- It never disappears.
 
 ### Graft of bytes
 
-Not a full writer.
+The move is not a full writer: it never encodes a save again from what it read. It moves the bytes of the item:
 
-- The bytes of the item (its socketed items included) are cut out of the source list and inserted as they are at the end of the destination list, or, inside one list, left in place.
-- Only bits 35 to 52 of the item change: mode, body slot, column, row, page.
-- Then these are corrected:
-  - the item counts of the lists;
-  - the size and the checksum of a `.d2s`;
-  - the 16-bit size of a tab of a `.d2i`.
+1. The bytes of the item, its socketed items included, are cut out of the source list.
+2. They are inserted as they are at the end of the destination list. Inside one list, they are left in place.
+3. Only bits 35 to 52 of the item change: mode, body slot, column, row, page (see [Where an item lies](#where-an-item-lies)).
+4. Then these are corrected:
+   - the item counts of the lists;
+   - the size and the checksum of a `.d2s`;
+   - the 16-bit size of a tab of a `.d2i`.
+
+Two consequences:
+
 - Nothing re-encodes an item: its unique identifier, its properties and its sockets stay as they are (`RG-DEP-14`).
-- An item on the ground (longer position) is refused by the graft.
+- An item on the ground is refused by the graft: its position is longer, 16 bits per coordinate.
 
 ### Check order
 
-(`MoveService::plan`)
+A move and a preview check, in this order:
 
-1. game running;
-2. source save read;
-3. item found;
-4. source allowed;
-5. destination save read;
-6. Horadric Cube rules;
-7. compact item rule;
-8. hidden item rule;
-9. version;
-10. then the place: no cube, one unique per `carry1` group, size, cell or first free cell, or the equipment rules and their warnings.
+1. the game is not running (`RG-DEP-10`);
+2. the source save can be read (`RG-DEP-16`);
+3. the item is found in it;
+4. the source is a place the move takes (`RG-DEP-03`);
+5. the destination save can be read (`RG-DEP-16`);
+6. the Horadric Cube rules (`RG-DEP-01`);
+7. the compact item rule (`RG-DEP-19`);
+8. the hidden item rule (`RG-DEP-18`);
+9. the two saves have the same version (`RG-DEP-09`);
+10. then the place:
+    - the character has a cube, for a move into the cube (`RG-DEP-04`);
+    - one unique per `carry1` group in an inventory (`RG-DEP-02`). `carry1` is a column of `uniqueitems.txt`: a group of uniques of which an inventory holds one at most (see [One unique per inventory](#one-unique-per-inventory));
+    - the size of the item is known (`RG-DEP-05`);
+    - the chosen cell, or else the first free cell (`RG-DEP-05`);
+    - or, for the equipment, the equipment rules and their warnings (`RG-DEP-06` to `RG-DEP-08`).
 
-The execution then compares the fingerprint (`ITEM_CHANGED`) and only then grafts. A preview writes nothing.
+The execution then checks that the item has not changed since it was shown: it compares its [fingerprint](#fingerprint) (`RG-DEP-11`). Only then does it graft. A preview writes nothing.
 
 ### Game running
 
 (`RG-DEP-10`)
 
-- Every preview, series preview and move is refused (`GAME_RUNNING`, 409), never forced.
-- The buffer routes are allowed: they write no save.
+- While the game runs, every preview, series preview and move is refused.
+- This refusal can never be forced.
+- The actions on the buffer stay allowed: they write no save.
 
 ### Refusals and their API codes
 
-- A refusal gives its reason only, in the interface language: the interface names the item (`RG-DEP-17`).
-- Warnings (class, level, strength, dexterity) never refuse a move by themselves; the interface does not move an item that has some (`RG-DEP-08`).
+- A refusal gives its reason only, in the interface language. The interface names the item in front of it (`RG-DEP-17`).
+- Warnings (class, level, strength, dexterity) never refuse a move by themselves. The interface does not move an item that has some (`RG-DEP-08`).
 - A failed move writes nothing, or puts the saves back (`RG-DEP-13`).
 
-The codes of the refusals are in [rules-implementation.md](../technical/rules-implementation.md#refusals-and-their-api-codes).
+The API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#refusals-and-their-api-codes).
 
 ### All or nothing and read-back
 
 (`RG-DEP-13`)
 
-1. Each rewritten save is read again in memory before anything is written. It must hold, list by list (every tab of a `.d2i`, materials and chronicle included), exactly the expected bytes, otherwise `MOVE_FAILED`.
-2. Then `rewrite_saves` copies each save to `<file name>.bak` (overwriting the previous one) and writes `<file name>.tmp`.
-3. It renames the temporary files only once every copy and temporary file is written.
-4. A failed rename puts the saves already rewritten back from their `.bak`.
+1. Each rewritten save is read again in memory before anything is written. It must hold, list by list, exactly the expected bytes: every tab of a `.d2i`, materials and chronicle included. Otherwise the move fails, and nothing is written.
+2. Each save is copied to `<file name>.bak`, overwriting the previous copy.
+3. Its new content is written to `<file name>.tmp`.
+4. The temporary files are renamed over the saves only once every copy and every temporary file is written.
+5. If a rename fails, the saves already rewritten are put back from their `.bak`.
 
 Also:
 
 - a read-only save is refused;
-- the library is invalidated as soon as the rewrite was attempted, even if it failed.
+- as soon as the rewrite was attempted, even if it failed, the application drops what it knows of the saves: the next read scans them again.
 
 ### One write at a time
 
 (`RG-DEP-13`, `RG-COP-05`)
 
-`SavesWriteLock` is taken by:
+One lock of the writes of the saves is taken by:
 
 - the move;
 - the archiving;
-- the backup copy (around the copy of the files);
-- the git commit (from `add` to `rev-parse`).
+- the backup copy, around the copy of the files;
+- the git commit of the saves, from the staging of the files to the reading of the commit created.
 
-A backup never sees an item twice or not at all between the two renames of a move; a second write waits.
+So a backup never sees an item twice, or not at all, between the two renames of a move. A second write waits.
 
 ### Series
 
 (`RG-DEP-11`, `RG-DEP-12`)
 
-- `POST /api/items/move/preview-series` places each accepted item on a simulated destination for the next ones, in the order received.
+- The preview of a series places each accepted item on a simulated destination, for the next ones, in the order received.
 - A refused item takes no room.
-- The interface then moves the movable items one by one in that same order, finding each again by its `contentHash` after the previous move.
+- The interface then moves the movable items one by one, in that same order.
+- After each move, it finds the next item again by its [fingerprint](#fingerprint).
 
 ### Packing of a series
 
-(increments 9am / 9an)
+(Backlog task TASK-8, increments 9am and 9an)
 
 A choice of the application, not a rule of the game.
 
-**Placing order.** The interface sends the series in its placing order (`ItemMoveDialog` `inPlacingOrder`, choice of the application):
+**Placing order.** The interface sends the series in its placing order:
 
-1. the rearrangements of the destination first: items already there dragged elsewhere in the preview, in the order of the drops (increment 9ap);
+1. the rearrangements of the destination first: items already there, dragged elsewhere in the preview, in the order of the drops (increment 9ap);
 2. then the items with a chosen cell or slot, in the order of the series;
 3. then the others by height descending, then area descending, then the order of the series;
 4. an item without a size (width or height 0 or unknown) last.
 
-**Bounded search.** When an item still gets `NO_ROOM` in a grid, the server runs a bounded search:
+**Bounded search.** When an item still finds no room in a grid, the server runs a bounded search:
 
-- how: depth first over the free cells in the game's order, then "not placed"; deterministic; at most 10 000 placements tried, a few milliseconds;
-- on what: the items of that grid without a chosen cell that come from **another save** than the destination;
-- what keeps its place: the items moved inside the destination save, the chosen cells and the equipment;
-- cells left by an item of the destination save: they count as free to the search when the item comes before every item the search moves (the rearrangements of the destination, sent first by the interface: increment 9ao), otherwise as taken, so that the moves stay valid in the order received, which is the order of execution;
-- result: the search keeps a placement only if it fits strictly more of these items (ties: the first free cells); it is checked again by the sequential rules (cube, `carry1`…) in the order received.
+- **How**: depth first over the free cells, in the game's order. An item it cannot place is "not placed".
+- **Cost**: deterministic, at most 10 000 placements tried, a few milliseconds.
+- **On what**: the items of that grid without a chosen cell that come from **another save** than the destination.
+- **What keeps its place**: the items moved inside the destination save, the chosen cells and the equipment.
+- **Cells left by an item of the destination save**: they count as free to the search when the item comes before every item the search moves. These are the rearrangements of the destination, sent first by the interface (increment 9ao). Otherwise they count as taken, so that the moves stay valid in the order received, which is the order of execution.
+- **Result**: the search keeps a placement only if it fits strictly more of these items. On a tie, the first free cells win.
+- **Check again**: the placement found is checked again by the sequential rules (cube, one unique per `carry1` group…), in the order received.
 
-**Known limit.** A `carry1` charm left out by the search can let a later charm of its group be accepted, on the first free cell, valid only in the order received (very unlikely).
+**Known limit.** A charm of a `carry1` group left out by the search can let a later charm of its group be accepted, on the first free cell. That place is valid only in the order received. This is very unlikely.
 
 ### Buffer
 
 (`RG-DEP-15`)
 
-The buffer holds references only (file, list, byte range, 32-bit identifier, fingerprint, name), kept in `move-buffer.json` of the data folder ([storage.md](../technical/storage.md#move-buffer)).
+The buffer holds references only, never the items. A reference records:
 
-**Adding an item.**
+- the file;
+- the list;
+- the byte range of the item;
+- its 32-bit identifier;
+- its [fingerprint](#fingerprint);
+- its name.
 
-- It reads the file again at the number the last scan gave the item.
-- Before any other check of the item, it refuses one that does not have the game identifier that scan saw (`ITEM_CHANGED`): the save changed since the scan. The item is not looked for elsewhere in the file. From a favourite list, it is reported as not found and the others are added.
-- It refuses the sources the move refuses (`SOURCE_NOT_ALLOWED`).
-- It refuses a duplicate (`ALREADY_IN_BUFFER`, 409): the same identifier in a file of the same name, or without identifier the same place of the same file.
+The references are kept in a file of the data folder ([storage.md](../technical/storage.md#move-buffer)).
 
-**Reading the buffer.** At each read a reference is resolved in its file, then in the file of the same name of the other folders (root, then archive folders by name):
+**Adding an item.** The application reads the file again, at the number the last scan gave the item.
+
+1. **Item changed.** Before any other check of the item, an item that does not have the game identifier the scan saw is refused: the save changed since the scan. The item is not looked for elsewhere in the file. From a favourite list, it is reported as not found, and the others are added.
+2. **Source.** The sources the move refuses are refused (`RG-DEP-03`).
+3. **Duplicate.** An item already in the buffer is refused: the same identifier in a file of the same name, or, without identifier, the same place of the same file.
+
+**Reading the buffer.** At each read, a reference is looked for in its file, then in the file of the same name of the other folders: the root, then the archive folders by name.
 
 ```mermaid
 flowchart TD
@@ -316,20 +350,17 @@ flowchart TD
     C -. candidate file unreadable .-> U[Reference kept, unverified]
 ```
 
-| Reference | How it is looked for |
-| --- | --- |
-| with an identifier | in every list of the file; the first candidate file that holds it decides: found if same fingerprint, modified otherwise |
-| without identifier | the same fingerprint in the same list, its recorded place first |
-
+- **A reference with an identifier** is looked for in every list of the file. The first candidate file that holds it decides: found if the fingerprint is the same, modified otherwise.
+- **A reference without identifier** is found by the same fingerprint in the same list, its recorded place first.
 - Missing or modified references are removed with a message.
-- An unreadable candidate file keeps the reference unverified.
+- An unreadable candidate file keeps the reference, unverified.
 - Socketed items are never looked for alone.
 
 ### Fingerprint
 
 (`RG-DEP-11`, `RG-DEP-15`)
 
-FNV-1a 64-bit of the bytes of the item without its position bits (35 to 52), so an item only moved in the game is not seen as modified.
+The fingerprint of an item is a 64-bit hash of its bytes, its socketed items included, with its position bits (35 to 52) counted as zeros. So an item only moved in the game is not seen as modified.
 
 ## Favourite lists
 
@@ -361,8 +392,8 @@ Source: deduced from the game (the identifier never changes while the item lives
 
 | Item | Why |
 |---|---|
-| a compact item (the `compactsave` bases of `misc.txt`, see [Compact items](#compact-items)) | it has no game identifier, so a list could not find it again |
-| a hidden item: a miscellaneous item (`RG-OBJ-01`) while the setting `showMiscItems` is false | like the buffer |
+| a compact item: a base whose column `compactsave` of `misc.txt` is 1 (see [Compact items](#compact-items)) | it has no game identifier, so a list could not find it again |
+| a hidden item: a miscellaneous item (`RG-OBJ-01`) while the setting "Show miscellaneous items in the item lists" is off | like the buffer |
 
 Source: deduced from the game.
 
@@ -428,7 +459,7 @@ The first copy of each entry, in the order of the list, is added to the current 
 |---|---|---|
 | its copy is already in the buffer | skipped | as already in the buffer |
 | it has no copy | nothing is added | as not found |
-| the buffer refuses its copy (a source the move does not take, `RG-DEP-03`; a save that cannot be read…) | nothing is added | as not found, the reason not detailed |
+| the buffer refuses its copy, for example a source the move does not take (`RG-DEP-03`) or a save that cannot be read | nothing is added | as not found, the reason not detailed |
 | it has several copies | the first one in scan order is added | as first copy only |
 
 Around the action:
@@ -656,9 +687,9 @@ Nothing is written before every check has passed.
 | 3 | the folder name | it breaks the rules of an archive folder name (`RG-ARC-05`) |
 | 4 | the character in the backup | no `.d2s` of its name, case ignored, at that place of the backup |
 | 5 | the saves folder | it is not found |
-| 6 | the characters of that name in the saves | there is more than one (see below) |
-| 7 | the set-aside folder | it already exists (see below) |
-| 8 | the stray files | a file would be overwritten (see below) |
+| 6 | the characters of that name in the saves | there is more than one (see [Where the character is restored](#where-the-character-is-restored)) |
+| 7 | the set-aside folder | it already exists (see [The current character is set aside](#the-current-character-is-set-aside)) |
+| 8 | the stray files | a file would be overwritten (see [No overwriting](#no-overwriting)) |
 
 ### Where the character is restored
 
@@ -746,7 +777,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 
 (`EF-OBJ-01`)
 
-Some properties name a monster: the description functions 22 and 23 of the game, and the statistic 155 "Reanimate as".
+Some properties name a monster: the statistics whose description function (column `descfunc` of `itemstatcost.txt`) is 22 or 23, among them the statistic 155 "Reanimate as".
 
 - The table of the monsters, `monstats.txt`, is not bundled with the application.
 - The description only knows the monsters that game items carry: index 1, "Returned" ("Ranimé" in French), read from the game on 2026-12-08.
@@ -775,7 +806,7 @@ The properties of an item are merged into one list, from four origins:
 
 (`EF-OBJ-04`)
 
-The icons were deduced from the game texts by the front end until 2026-12-17; since then they come from the statistics of `itemstatcost.txt`.
+The icons come from the statistics of `itemstatcost.txt` since 2026-12-17. Until then, the front end deduced them from the game texts.
 
 **Which items.** Only these, named by their base code or type code:
 
@@ -885,7 +916,7 @@ Where the tables come from:
 | Tables | Taken from |
 |---|---|
 | `hireling.txt`, `automagic.txt` | extracted from a copy of the archives of D2R 3.4.95032 |
-| `gems.txt`, `properties.txt`, `experience.txt` | converted from blizzhackers/d2data, MIT, commit `85b25c06` (see [Active items](#active-items) and "Experience of a character") |
+| `gems.txt`, `properties.txt`, `experience.txt` | converted from blizzhackers/d2data, MIT, commit `85b25c06` (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
 
 Each rule gives its source, one of:
 
@@ -979,7 +1010,7 @@ The types of `itemtypes.txt` form a tree: a type derives from the types of its c
 | normal tab of a shared stash | 10 × 10 |
 
 - An item covers `invwidth` × `invheight` cells from its top left cell. Columns and rows are counted from 0.
-- The first free cell is searched column by column from the left, top to bottom in each column (`RG-DEP-05`). The code gives this as the game's order; it was not checked in the game.
+- The first free cell is searched column by column from the left, top to bottom in each column (`RG-DEP-05`). The code gives this as the game's order. It was not checked in the game.
 - Hidden items, never listed, still take their cells (`RG-OBJ-01`, `RG-MULE-01`).
 - An item whose base is unknown or of size 0 takes one cell where it lies, and cannot be moved (a choice of the application).
 - The free room of mules packs each size from the top left corner (`RG-MULE-01`).
@@ -1091,7 +1122,7 @@ An item whose type is restricted to a class (column `Class` of `itemtypes.txt`),
 
 **What the wearer has.** As the game does (D2R behaviour), the requirements are compared with the **effective** strength and dexterity of the wearer:
 
-- its base values. For a character, the points given: statistics 0 and 2 of the `.d2s`. For a mercenary, see "Mercenaries" below;
+- its base values. For a character, the points given: statistics 0 and 2 of the `.d2s`. For a mercenary, see [Mercenaries](#mercenaries);
 - plus the statistics of its active items that it can use (see [Active items](#active-items)). An item whose requirements it does not meet, its own included, does not count;
 - never below 0.
 
@@ -1338,7 +1369,8 @@ A per character level statistic is a statistic whose `op` is 2 in `itemstatcost.
 **Exception: `item_stamina_perlevel` (242)**, `op` 2 towards `maxstamina` in `itemstatcost.txt`, is **not resolved**: it does not raise the maximum stamina, so it gives no part to its detail either.
 
 - Deduced from the game, Ilda's Sandstorm Trek: its card shows "+91 Maximum Stamina (Based on Character Level)" at level 91, and the game shows a maximum stamina of 515, the 483 of the save + 32 for the 32 points of vitality of her items, not 606.
-- One observation, to confirm with another item; seen again in the game on 2026-12-14, still 515.
+- One observation, to confirm with another item.
+- Seen again in the game on 2026-12-14: still 515.
 
 **Not resolved in the totals.**
 
@@ -1378,7 +1410,7 @@ The maximum is the sum of four parts, summed with their fractions, then rounded 
 | Part | Source |
 | --- | --- |
 | the base value | the maximum life, mana and stamina saved with the character; for the mercenary, see [Mercenaries](#mercenaries) |
-| + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted, see above |
+| + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted (see [Per character level stats](#per-character-level-stats)) |
 | + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
 | + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana); none for the stamina |
 
@@ -1406,7 +1438,7 @@ A resistance is computed in this order:
 | Nightmare | Normal's and Nightmare's |
 | Hell | all three |
 
-They are counted in the base values, not in the maximum resistances; never for the mercenary.
+They are counted in the base values, not in the maximum resistances. They never count for the mercenary.
 
 Source: the quest flags of the save (save format).
 
@@ -1415,7 +1447,7 @@ Source: the quest flags of the save (save format).
 - Established on Ilda, whose game shows the three scrolls.
 - On Eikar, confirmed in the game on 2026-12-14 (his Hell resistances match).
 - Lydia's, set the same way, not checked.
-- The game's rule, checked on Ilda: three scrolls: base Normal 10, Nightmare −20, Hell −70; with weapon set I, Hell fire 64, cold, lightning and poison 75, as the game shows.
+- The game's rule, checked on Ilda, who read the three scrolls: base Normal 10, Nightmare −20, Hell −70. With weapon set I: Hell fire 64, cold, lightning and poison 75, as the game shows.
 
 #### Speeds, find and reductions
 
@@ -1456,7 +1488,7 @@ The per level stats are resolved on the values of each source alone (rounded dow
 | Statistic | Parts |
 | --- | --- |
 | Life, mana and stamina | each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down; then a percent part: the percent of the items summed × the base value / 100, rounded down |
-| Resistances, for each difficulty | the base value; Anya's scrolls (+10 per scroll read in that difficulty or a previous one, right after the base, left out at 0; character only); the sources; then the penalty of the difficulty (0, −40, −100); then the cap (down to the maximum resistance, or up to −100) |
+| Resistances, for each difficulty | in order: the base value, Anya's scrolls (character only, +10 per scroll read in that difficulty or a previous one, left out at 0), the sources, the penalty of the difficulty (0, −40, −100), the cap (down to the maximum resistance, or up to −100) |
 | Maximum resistances | the base 75 and the sources, then the cap (down to 95) |
 
 **Rounding and empty parts.**
@@ -1493,11 +1525,11 @@ The physical damage is computed in three steps.
 
 | Part | Value |
 |---|---|
-| `Base`: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)) |
+| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)) |
 | each source, in the order of the detail by source | its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (statistic 218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down |
 | the weapon, added to its own line | its base damage raised by its own enhanced damage, rounded down |
 
-**Hypothesis** on the `Base` part: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`.
+**Hypothesis** on the base part: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`.
 
 The weapon:
 
@@ -1518,11 +1550,11 @@ The base damage of the weapon, in `weapons.txt`:
 
 | Line | Percent | Values of the game |
 |---|---|---|
-| `Strength` | `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down | 100 for the polearms and the spears: 1 % per point |
-| `Dexterity` | `weapons.txt` `DexBonus` × the dexterity / 100 | 75 for the daggers and the javelins, 100 for the bows |
-| `Percent` | the enhanced damage of the sources other than the weapon: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum | for example the runeword Fortitude in an armour |
+| strength | `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down | 100 for the polearms and the spears: 1 % per point |
+| dexterity | `weapons.txt` `DexBonus` × the dexterity / 100 | 75 for the daggers and the javelins, 100 for the bows |
+| percent | the enhanced damage of the sources other than the weapon: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum | for example the runeword Fortitude in an armour |
 
-**Step 3: the damage.** The sum × (100 + the three percents) / 100, rounded down once. A `Rounding` line closes the difference.
+**Step 3: the damage.** The sum × (100 + the three percents) / 100, rounded down once. A rounding line closes the difference.
 
 **Not counted.**
 
@@ -1565,7 +1597,11 @@ To check in the game.
 
 #### Limits
 
-- **not done** (limits of the application): no floor at 0 for the attributes, life, mana and stamina; the damage reduced in percent is not capped at 50; the skills and auras are not counted (`RG-PERS-03`).
+Not done, limits of the application:
+
+- no floor at 0 for the attributes, life, mana and stamina;
+- the damage reduced in percent is not capped at 50;
+- the skills and auras are not counted (`RG-PERS-03`).
 
 ### Experience of a character
 
@@ -1621,7 +1657,7 @@ The level is served with the statistics of the mercenary, for the requirements o
 
 (`RG-DEP-07`)
 
-This is not in the game data. Source: **outside sources** (Maxroll, Amazon Basin, DiabloBytes), validated by the user on 2026-12-11.
+This is not in the game data. Source: **outside sources** (Maxroll, Amazon Basin, DiabloBytes).
 
 | Kind | Right hand | Left hand |
 |---|---|---|
@@ -1658,7 +1694,7 @@ What supports each formula:
 
 - The strength and the dexterity of a mercenary are not read in the save.
 - Without a known experience, a mercenary gets no strength nor dexterity warning.
-- The base damage is the `Base` line of its physical damage (see [Damage of the mercenary](#damage-of-the-mercenary)).
+- The base damage is the base line of its physical damage (see [Damage of the mercenary](#damage-of-the-mercenary)).
 
 ### Mercenary identity
 
@@ -1689,7 +1725,7 @@ Why the number is counted from 0:
 - it follows d2s-rs, where the number 0 is valid;
 - it is the only reading that reaches the last name of a list;
 - the reference saves (act 2, numbers 1, 9, 18) cannot tell it apart from counting from 1;
-- the user confirmed it in the game on 2026-12-14: Ilda's mercenary, shown as Zanarhi, has that name in the game.
+- checked in the game on 2026-12-14: Ilda's mercenary, shown as Zanarhi, has that name in the game.
 
 #### Kind
 
@@ -1776,7 +1812,11 @@ Example: type 12 (act 2, Hell) at level 90: 1027 + 15 × 28 = 1447, + 40 for its
 
 #### With its items
 
-The defense of its type, plus what each source of its items gives. The sources are those of its statistics: each item worn with its runeword, its socketed items and the runes and gems in its sockets; its own set bonuses; each whole set.
+The defense of its type, plus what each source of its items gives. The sources are those of its statistics:
+
+- each item worn, with its runeword, its socketed items and the runes and gems in its sockets;
+- its own set bonuses;
+- each whole set.
 
 | What | What it gives | Source |
 |---|---|---|
@@ -1805,9 +1845,9 @@ The lines add up to the defense with its items:
 
 1. the base line, equal to the base, its base dexterity included;
 2. one line per item, own set bonus or whole set that adds defense, in the order of the statistics;
-3. a `dexterity` line: what the dexterity of its items adds, `floor(dexterity with items / 4) − floor(base dexterity / 4)`.
+3. a dexterity line: what the dexterity of its items adds, `floor(dexterity with items / 4) − floor(base dexterity / 4)`.
 
-A line at 0 is left out, the `dexterity` line included.
+A line at 0 is left out, the dexterity line included.
 
 Example, Ilda's mercenary (level 90), as in the game:
 
@@ -1885,9 +1925,9 @@ The group is read by the row of the unique (its column `*ID`), never by its name
 
 - A hidden item has no pick checkbox nor buffer button (`RG-DEP-03`).
 - The hidden items of the grids and the equipment of a character, and of the normal tabs of a shared stash, are moved from the layouts (`RG-DEP-18`).
-- Their identifier follows the same scheme as every item (see [Item id](#item-id)): a compact one is `<folder>/<name>#<n>`, `n` being its order number in the file, hidden items counted.
+- Their identifier follows the same scheme as every item (see [Item id](#item-id)): a compact one is named by its save and its order number in the file, hidden items counted.
 
-While the setting `showMiscItems` hides them:
+While the setting "Show miscellaneous items in the item lists" is off:
 
 | Action | Result |
 |---|---|
@@ -2180,14 +2220,12 @@ Source: `itemstatcost.txt`.
 - The element is a row of `elemtypes.txt`: 1 fire, 2 lightning, 3 magic, 4 cold, 5 poison…
 - In `properties.txt`, the property is `fireskill`, with `val1` 1. Example of an item: Magefist.
 - A skill has the element of its `EType` (`skills.txt`). Warmth and Fire Mastery are fire skills; Lightning Mastery and Cold Mastery have no element.
-- The game words this statistic "to Fire Skills" whatever its element (`descstrpos` `ModStr3i`).
+- The game words this statistic "to Fire Skills" whatever its element: its column `descstrpos` in `itemstatcost.txt` names the string `ModStr3i`.
 - Deduced from the game on 2026-12-15: Ilda's Magefist raises her Warmth to 10 and her Fire Mastery to 11, as the game shows them, and Eikar's raises his Ring of Fire.
 - It cannot be checked in the game for cold and lightning: no item of the game gives "+N to Cold Skills" or "+N to Lightning Skills".
 - Bug fixed on 2026-12-15: this statistic was not counted.
 
 #### Skill without points
-
-This rule replaces the earlier one, where every bonus applied to every skill of the class whatever its points.
 
 | Skill of the class | Level |
 |---|---|
@@ -2208,7 +2246,7 @@ Examples, as the game shows them:
 
 The lines add up to the level with the items:
 
-1. a `Base` line when points are invested, none for a skill without points;
+1. a base line when points are invested, none for a skill without points;
 2. one line per source that adds levels, its bonuses summed, in the order of the statistics: the worn items by slot, each followed by its own set bonuses, then the charms, then the whole sets.
 
 A line at 0 is left out.
@@ -2224,7 +2262,9 @@ These are the skills that an `item_nonclassskill` of the active items names and 
 
 ### Item auras
 
-(source: `item_aura`, statistic 151 of `itemstatcost.txt`, "Level N <aura> Aura When Equipped"; its parameter is the skill, its value the level; deduced from the game)
+(source: `item_aura`, statistic 151 of `itemstatcost.txt`, "Level N <aura> Aura When Equipped", deduced from the game)
+
+The parameter of the statistic is the skill of the aura, its value the level.
 
 An item aura is an aura that an active item of the character gives when equipped. Examples: Fanaticism on a weapon, and the auras of runewords such as Insight's Meditation, Infinity's Conviction, Dragon's Holy Fire, Doom's Holy Freeze, Beast's Fanaticism.
 

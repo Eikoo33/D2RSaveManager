@@ -15,15 +15,19 @@ Being filled (Backlog task TASK-70): only the sections below are separated so fa
 ## Miscellaneous items
 Feature "hidden consumables". Requirement: `RG-OBJ-01`.
 
-- **Which items**: `d2r-core` `codec_tables` `ItemBase.misc_item`, from `MISC_ITEM_TYPES` and `REAL_QUEST_ITEMS`.
-- **Setting**: `showMiscItems`. Off: `d2r-app` `scan::MiscItems::Hidden`; on: `MiscItems::Listed`.
-- **Hiding**: `scan::is_hidden` keeps them out of `items`, of the search index, of the counts and of the export.
-- **Cells**: exposed in `hiddenCells`.
-- **Served as full records for the layouts only** (`d2r-app` `scan::character_scan`: only the grids and the equipment of the character):
-  - the hidden items of the grids and of the equipment of a character: `CharacterDetail.hiddenItems`;
-  - those of the normal tabs of a shared stash: `StashDetail.hiddenItems` / `hiddenCells`;
-  - those of the belt, of the cursor, stored elsewhere, of a corpse and of the materials tab are not served.
-- **Scan**: the setting is an input of the scan, like the languages: it enters the fingerprint, so a change scans again.
+| Rule | Crate | Module, type or field | What it does |
+|---|---|---|---|
+| Which items | `d2r-core` | `codec_tables` `ItemBase.misc_item` | true for a miscellaneous item, computed from `MISC_ITEM_TYPES` (the eight type codes) and `REAL_QUEST_ITEMS` (the 14 base codes) |
+| Setting | | `showMiscItems` | the setting "Show miscellaneous items in the item lists" |
+| Setting | `d2r-app` | `scan::MiscItems::Hidden` / `MiscItems::Listed` | the setting as the scan reads it: off, on |
+| Hiding | `d2r-app` | `scan::is_hidden` | keeps them out of `items`, of the search index, of the counts and of the export |
+| Cells | | `hiddenCells` of `CharacterDetail` and `StashDetail` | the cells the hidden items take |
+| Served for the layouts | `d2r-app` | `scan::character_scan` | serves the hidden items of the grids and of the equipment of the character only |
+| Served for the layouts | | `CharacterDetail.hiddenItems` | the hidden items of the grids and of the equipment of a character, as full records |
+| Served for the layouts | | `StashDetail.hiddenItems` / `hiddenCells` | those of the normal tabs of a shared stash |
+
+- The hidden items of the belt, of the cursor, stored elsewhere, of a corpse and of the materials tab are not served.
+- The setting is an input of the scan, like the languages: it enters the fingerprint of the scan, so a change scans again.
 
 ## Inventory export
 
@@ -36,13 +40,15 @@ Feature "hidden consumables". Requirement: `RG-OBJ-01`.
 
 ## Item move
 
-The code of the item move is spread over three crates, from the use case down to the bytes of the save:
+The code of the item move is spread over three crates, from the use case down to the bytes of the save, plus the move dialog of the front end:
 
-| Crate | Module | What it does |
+| Crate or folder | Module | What it does |
 |---|---|---|
 | `d2r-app` | `item_move::move_service` | the use case: the preview (is the move possible, with which warnings, nothing written) and the execution (graft, read-back, rewrite) |
-| `d2r-app` | `item_move::buffer` | the buffer of the items to move: add an item, list the references, remove one, empty the buffer |
-| `d2r-app` | `item_move::save_rewrite` | the rewrite of one or two save files, all or nothing, after a `.bak` copy of each |
+| `d2r-app` | `item_move::move_service::series` | the preview of a series (`MoveService::preview_series`), and `repack`, which runs the bounded search of the packing |
+| `d2r-app` | `item_move::buffer` | the buffer of the items to move (`BufferService`): add an item, list the references, remove one, empty the buffer |
+| `d2r-app` | `item_move::save_rewrite` | the rewrite of one or two save files, all or nothing, after a `.bak` copy of each (`rewrite_saves`) |
+| `d2r-app` | `saves_write_lock` | `SavesWriteLock`, the lock of the writes of the saves |
 | `d2r-core` | `placement` | the free space of a grid: whether an item fits on a cell, and the first free place in the game's order; the body slots |
 | `d2r-core` | `move_buffer` | what a reference of the buffer records, and how it finds its item again in the saves |
 | `d2r-core` | `placement::packing::pack` | the bounded search of a place for a series, when an item still gets `NO_ROOM` |
@@ -51,39 +57,110 @@ The code of the item move is spread over three crates, from the use case down to
 | `d2r-save` | `item_position` | the change of the position of an item in its bytes, nothing else |
 | `d2r-save` | `graft` | an item cut out of, or inserted into, a character file (`.d2s`): count of the list, size of the file and checksum corrected |
 | `d2r-save` | `stash_graft` | the same for a tab of a shared stash (`.d2i`): count of the list and size of the tab corrected |
+| `frontend/src/components` | `ItemMoveDialog.vue` | the "Move to…" dialog; `inPlacingOrder` sorts a series in its placing order |
 
 ### Item id
 Backlog task TASK-49.
 
 - The 32 bits are read by `d2r-save` `Item::identifier`.
-- `d2r-app` `item_move::item_key::ItemKey`, `scan::item_keys::ItemKeys`, resolved by the facade through the snapshot.
+- `d2r-app` `item_move::item_key::ItemKey` (the item id of the API) and `scan::item_keys::ItemKeys` (the ids of a scan) give the id, resolved by the facade through the snapshot of the last scan.
+
+How an item id is written in the API (`ItemRecord.id`):
+
+| Case | Id |
+| --- | --- |
+| an identifier held once in the scanned saves | the identifier, in 8 hexadecimal digits: `1a2b3c4d` |
+| several items of the saves of the scan hold the same identifier (a duplicated item) | each copy is `<folder>/<name>#<identifier>` |
+| its own save holds it twice | `<folder>/<name>#<n>` (its order number) |
+| a compact item, which has no identifier | it keeps `<folder>/<name>#<n>` |
+
+The order number `n` counts every item of the file, hidden items included.
 
 ### Compact items
 - Moving out of its own save: `COMPACT_ITEM_STAYS_IN_FILE`, `move_service::check_compact`.
 - Into the buffer: `COMPACT_ITEM_NOT_BUFFERABLE`.
+
+### Check order
+
+The checks are made by `MoveService::plan`, in the order of the business rules. The fingerprint is compared by the execution (`MoveService::execute`), with the `contentHash` sent by the interface.
 
 ### Refusals and their API codes
 Messages in the interface language. Warnings never refuse a move in the API. Details of the contract: [api.md](api.md#item-move).
 
 | Code | Status | Cause | Requirement |
 | --- | --- | --- | --- |
+| `GAME_RUNNING` | 409 | D2R.exe runs: every preview and move, never forced | `RG-DEP-10` |
 | `SOURCE_NOT_ALLOWED` | 409 | belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab | `RG-DEP-03` |
-| `CUBE_LEAVES_CHARACTER`, `CUBE_INTO_ITSELF` | 409 | | `RG-DEP-01` |
-| `HIDDEN_ITEM_TO_SHARED_STASH` and, for the buffer, `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | | `RG-DEP-18` |
-| `COMPACT_ITEM_STAYS_IN_FILE` and, for the buffer, `COMPACT_ITEM_NOT_BUFFERABLE` | 409 | | `RG-DEP-19` |
-| `VERSION_MISMATCH` | 409 | | `RG-DEP-09` |
-| `NO_CUBE` | 409 | | `RG-DEP-04` |
-| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | 409 | | `RG-DEP-02` |
-| `UNKNOWN_SIZE`, `NO_ROOM`, `CELL_REFUSED` | 409 | | `RG-DEP-05` |
-| `EQUIP_REFUSED` | 409 | | `RG-DEP-06`, `RG-DEP-07` |
-| `ITEM_CHANGED` | 409 | | `RG-DEP-11` |
-| `SAVE_UNREADABLE` | 409 | | `RG-DEP-16` |
+| `CUBE_LEAVES_CHARACTER` | 409 | the Horadric Cube goes to another character or to a shared stash | `RG-DEP-01` |
+| `CUBE_INTO_ITSELF` | 409 | the Horadric Cube goes into the cube | `RG-DEP-01` |
+| `HIDDEN_ITEM_TO_SHARED_STASH` | 409 | a hidden item goes to a shared stash | `RG-DEP-18` |
+| `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | a hidden item put in the buffer | `RG-DEP-18` |
+| `COMPACT_ITEM_STAYS_IN_FILE` | 409 | a compact item goes to another save | `RG-DEP-19` |
+| `COMPACT_ITEM_NOT_BUFFERABLE` | 409 | a compact item put in the buffer | `RG-DEP-19` |
+| `VERSION_MISMATCH` | 409 | the two saves are of different versions | `RG-DEP-09` |
+| `NO_CUBE` | 409 | a move into the cube of a character that has none | `RG-DEP-04` |
+| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | 409 | the inventory already holds a unique of the same `carry1` group | `RG-DEP-02` |
+| `UNKNOWN_SIZE` | 409 | the size of the item is unknown | `RG-DEP-05` |
+| `NO_ROOM` | 409 | no free place for the item in the grid | `RG-DEP-05` |
+| `CELL_REFUSED` | 409 | the item does not fit on the chosen cell | `RG-DEP-05` |
+| `EQUIP_REFUSED` | 409 | the slot or the wearer does not take the item | `RG-DEP-06`, `RG-DEP-07` |
+| `ITEM_CHANGED` | 409 | the item changed since it was shown (fingerprint), or, for the buffer, since the last scan (game identifier) | `RG-DEP-11` |
+| `ALREADY_IN_BUFFER` | 409 | the item is already in the buffer | `RG-DEP-15` |
+| `SAVE_UNREADABLE` | 409 | a save cannot be read entirely | `RG-DEP-16` |
 | `NOT_FOUND` | 404 | owner, item, stash tab, archive folder | |
 | `BAD_REQUEST` | 400 | a place the save does not have, a slot for a grid, a cell for a slot, an empty series, a malformed identifier | |
 | `MOVE_FAILED` | 500 | graft impossible or read-back check failed, nothing written | `RG-DEP-13` |
 | `IO_ERROR` | 500 | the rewrite failed; the saves are put back | `RG-DEP-13` |
 
-The codes from `SOURCE_NOT_ALLOWED` to `SAVE_UNREADABLE` are all 409.
+The codes from `GAME_RUNNING` to `SAVE_UNREADABLE` are all 409.
+
+### All or nothing and read-back
+
+| Step | Where |
+|---|---|
+| the read-back of each rewritten save, before any write | `MoveService::execute`; a failure is `MOVE_FAILED` |
+| the `.bak` copies, the `.tmp` files, the renames, the saves put back after a failed rename | `item_move::save_rewrite::rewrite_saves`; a failure is `IO_ERROR` |
+| the snapshot of the saves dropped after the rewrite, even a failed one | the library (`SaveLibrary`) invalidated by `MoveService::execute` |
+
+### One write at a time
+
+`SavesWriteLock` (`d2r-app` `saves_write_lock`) is shared by:
+
+| Writer | Held |
+|---|---|
+| the move | the execution |
+| the archiving | each of its operations |
+| the restore | from its first check to its last write |
+| the backup copy | around the copy of the files |
+| the git commit (`d2r-app` `backup::git_sync`) | from `git add` to `git rev-parse --short HEAD`, which reads the commit created |
+
+### Series
+
+- The preview of a series is the route `POST /api/items/move/preview-series` ([api.md](api.md#item-move)).
+- The interface finds each item of the series again by its `contentHash` after the previous move.
+
+### Packing of a series
+
+| Part | Crate or folder | Module or function |
+|---|---|---|
+| placing order of the series | front end | `ItemMoveDialog` `inPlacingOrder` (sort key `placingKey`) |
+| bounded search | `d2r-core` | `placement::packing::pack`; its limit of 10 000 placements is `STEP_LIMIT` |
+| the search run for a grid where an item got `NO_ROOM`, with the cells of the rearrangements counted as free | `d2r-app` | `move_service::series`, `repack` |
+
+### Buffer
+
+| Rule | In the code and the API |
+|---|---|
+| where the references are kept | `move-buffer.json` of the data folder ([storage.md](storage.md#move-buffer)) |
+| adding an item | `BufferService::add_item`, route `POST /api/buffer` |
+| an item whose save changed since the scan | refusal `ITEM_CHANGED`, checked first |
+| a source the move refuses | refusal `SOURCE_NOT_ALLOWED` |
+| a duplicate | refusal `ALREADY_IN_BUFFER`, 409 |
+| reading the buffer | `BufferService::list`, which reads the saves again, not the snapshot |
+
+### Fingerprint
+
+`d2r-core` `move_buffer::content_hash`: FNV-1a (the Fowler–Noll–Vo hash, variant 1a) on 64 bits, over the bytes of the item (`Item::byte_range`, socketed items included), bits 35 to 52 counted as zeros. Served as `ItemRecord.contentHash` and `MovePreview.contentHash`.
 
 ### Horadric Cube
 Requirement: `RG-DEP-01`. The cube is the base `box`.
