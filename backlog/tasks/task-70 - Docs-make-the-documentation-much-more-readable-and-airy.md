@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-18T07:30:41Z'
+updated_date: '2026-12-18T07:40:04Z'
 labels:
   - docs
 milestone: m-9
@@ -45,12 +45,12 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits (work / merge) | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | orchestrator | Trial: first half of business-rules.md restructured, twelve sections split into business text + doc/technical/rules-implementation.md, RG-OBJ-01, RG-DEP-01, RG-DEP-02 across the three levels | e6b51fa1, acef0dc9, 4887d9cc, fbc78697 / not merged | not run (documents only) | done, to review |
-| 1 | 2 | orchestrator | Review of the trial by the user: game codes explained, modules with their role in the technical document, favourite lists without chained sentences, decision attributions removed | a3e3eb89, 52f26abf, c3c51eba, 9 commits up to dccc86ab / not merged | not run | done, to review |
-| 1 | 3 | orchestrator | Rest of business-rules.md with the rules of the review: backup, git, restore, description of an item, game rules about items, mercenaries, quests, skills, damage of the mercenary | 6958ff6c, c884ce39, fe2d6642, f0e6e00c and the commit between / not merged | not run | done, to review |
-| 2 | 4 | orchestrator | Control pass with the user on business-rules.md and rules-implementation.md: script comparing the words before and after (AC 1), invented wording removed, user messages moved to the functional level where it applies | | | to do |
-| 3 | 5 | to decide | The other documents: functional-specification.md, ui-design.md, frontend.md, architecture.md, CLAUDE.md, api.md, the procedures, development.md and the rest | | | to do |
-| 4 | 6 | orchestrator | Last increment (user request, 2026-12-18): record every writing rule of this task for the future changes of the documentation (three levels, division along the structure, game codes explained, modules with their role and only in technical documents, no chained sentences, no decision attribution, diagrams), in CLAUDE.md and the document of its category | | | to do |
+| 1 | 1 | orchestrator | Trial: first half of business-rules.md restructured, twelve sections split into business text + doc/technical/rules-implementation.md, RG-OBJ-01, RG-DEP-01, RG-DEP-02 across the three levels | e6b51fa1 to fbc78697 / not merged | not run (documents only) | done, to review |
+| 1 | 2 | orchestrator | Review of the trial by the user: game codes explained, modules with their role in the technical document, no chained sentences, decision attributions removed | a3e3eb89 to dccc86ab / not merged | not run | done, to review |
+| 1 | 3 | orchestrator | Rest of business-rules.md with the rules of the review; statistics and properties explained | 6958ff6c to d038a5bc / not merged | not run | done, to review |
+| 2 | 4 | ten agents (general-purpose, Opus), one lot of files each | The whole documentation with the rules: first part of business-rules.md and rules-implementation.md (30f8e604); development, release, testing, installer, README, llm (59e0f859); procedures (1a6ec6e0, c4c5c78f, 0056731c); functional-specification.md (dcea0b1c); ui-design.md (1a67cdfc); api, data-model, configuration, storage (354d5139, fix 56248097); frontend.md (e11a1900); architecture.md, overview.md (082bcfee) | see content / not merged | not run; checked by script: identifiers and headings kept, 26 files, 0 broken link or anchor | done, to review |
+| 3 | 5 | orchestrator | Control pass with the user: passages to move between the three levels (API codes and setting keys in the functional and business documents, game formulas in data-model.md, visual choices in frontend.md), history sentences removed with the attributions, increment labels, long documents (frontend.md, ui-design.md), keywords left unexplained | | | to do |
+| 4 | 6 | orchestrator | Last increment (user request, 2026-12-18): record every writing rule of this task for the future changes of the documentation, in CLAUDE.md and the document of its category | | | to do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
