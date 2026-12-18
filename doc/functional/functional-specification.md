@@ -438,6 +438,12 @@ The interface is a web application, served on the user's machine by the backend,
   Each item type has its icon and its quantity, each subcategory and each tab has its total. Empty stacks are ignored.
 
 - **EF-COF-04** Changing tab deselects the item.
+- **EF-COF-05** Keyboard navigation in the item list of the stash sheet, as on the character sheet (EF-PERS-06):
+  - ↑ / ↓ move through the items of the expanded tabs, in the displayed order, from one tab to the next. With a tab chosen, only its items;
+  - the selection stops at the first and at the last item;
+  - the list scrolls, and the item card and the layout follow;
+  - the stacks of the Runes, Gems and Materials tabs are not walked through: they cannot be selected;
+  - the arrows also work from the filter field, where typing still works.
 
 ### 4.5 Item description
 
