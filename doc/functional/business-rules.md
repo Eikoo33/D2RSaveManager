@@ -28,14 +28,56 @@ Rules the code must always respect: lossless archiving, hidden miscellaneous ite
 
 ### Which items are miscellaneous
 
-An item is a miscellaneous item in two cases:
+An item is a miscellaneous item in two cases: by its type, or because it is one of the real quest items.
 
-- its base type is, or derives from (`itemtypes.txt` `Equiv1` / `Equiv2`, any depth), `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play`;
-- or its base code is one of the 14 real quest items: `bks`, `bkd`, `xyz`, `j34`, `g34`, `bbb`, `tr1`, `mss`, `ass`, `qey`, `qhr`, `qbr`, `ice`, `tr2`.
+The codes below are those of the game tables: a **type code** is the `Code` column of `itemtypes.txt` (a family of items), a **base code** is the `code` column of `misc.txt` or `weapons.txt` (one item).
 
-The other items of type `ques` are not miscellaneous items: cube, keys of Pandemonium, organs, essences, token, standard, shards, materials of the Ancients.
+**Case 1: its type.** The type of the item is one of the eight types below, or derives from one of them. A type derives from another through the `Equiv1` / `Equiv2` columns of `itemtypes.txt`, at any depth: a healing potion has the type `hpot`, whose `Equiv1` is `poti`.
 
-A magic quiver keeps the base code `aqv` / `cqv`.
+| Type code | Name in `itemtypes.txt` | What it covers | Types that derive from it |
+|---|---|---|---|
+| `poti` | Potion | healing, mana, rejuvenation, stamina, antidote and thawing potions | `hpot`, `mpot`, `rpot`, `spot`, `apot`, `wpot` |
+| `book` | Book | Tome of Town Portal, Tome of Identify | none |
+| `scro` | Scroll | Scroll of Town Portal, Scroll of Identify, Scroll of Knowledge | none |
+| `key` | Key | Key, The Black Tower Key | none |
+| `bowq` | Bow Quiver | Arrows | `mboq` (magic quiver of arrows) |
+| `xboq` | Crossbow Quiver | Bolts | `mxbq` (magic quiver of bolts) |
+| `tpot` | Missile Potion | throwing potions (gas, oil, explosive) | none |
+| `play` | Player Body Part | Ear of a player | none |
+
+A magic quiver keeps the base code of the plain one: `aqv` (Arrows) or `cqv` (Bolts).
+
+**Case 2: a real quest item.** Its base code is one of the 14 below: the items that a quest gives and takes back, or that are used once.
+
+| Base code | Item |
+|---|---|
+| `bks` | Scroll of Inifuss |
+| `bkd` | Key to the Cairn Stones |
+| `xyz` | Potion of Life |
+| `j34` | A Jade Figurine |
+| `g34` | The Golden Bird |
+| `bbb` | Lam Esen's Tome |
+| `tr1` | Horadric Scroll |
+| `mss` | Mephisto's Soulstone |
+| `ass` | Book of Skill |
+| `qey` | Khalim's Eye |
+| `qhr` | Khalim's Heart |
+| `qbr` | Khalim's Brain |
+| `ice` | Malah's Potion |
+| `tr2` | Scroll of Resistance |
+
+These 14 items have the type `ques` (Quest) in the game. The other items of type `ques` are **not** miscellaneous items, because the player keeps and uses them:
+
+| Items | Base codes |
+|---|---|
+| Horadric Cube | `box` |
+| keys of Pandemonium (Terror, Hate, Destruction) | `pk1`, `pk2`, `pk3` |
+| organs (Diablo's Horn, Baal's Eye, Mephisto's Brain) | `dhn`, `bey`, `mbr` |
+| essences | `tes`, `ceh`, `bet`, `fed` |
+| Token of Absolution | `toa` |
+| Standard of Heroes | `std` |
+| Worldstone Shards | `xa1` to `xa5` |
+| materials of the Ancients | `ua1` to `ua5`, `um1` to `um6` |
 
 What the application does with them: `RG-OBJ-01` of the [functional specification](functional-specification.md#45-item-description).
 
