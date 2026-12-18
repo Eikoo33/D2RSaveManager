@@ -475,7 +475,7 @@ Around the action:
 
 ### List names
 
-Each list is the file `<name>.json`, so a name follows the Windows rules of a single-level file name:
+Each list is kept as one file named after it ([storage.md](../technical/storage.md#favourite-lists)), so a name follows the Windows rules of a single-level file name:
 
 - trimmed of its Unicode whitespace;
 - 1 to 80 UTF-16 units;
@@ -1952,7 +1952,6 @@ The group is read by the row of the unique (its column `*ID`), never by its name
 
 (see [Miscellaneous items](#miscellaneous-items), `RG-OBJ-01`)
 
-- A hidden item has no pick checkbox nor buffer button (`RG-DEP-03`).
 - The hidden items of the grids and the equipment of a character, and of the normal tabs of a shared stash, are moved from the layouts (`RG-DEP-18`).
 - Their identifier follows the same scheme as every item (see [Item id](#item-id)): a compact one is named by its save and its order number in the file, hidden items counted.
 
