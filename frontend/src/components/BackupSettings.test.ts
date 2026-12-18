@@ -117,7 +117,11 @@ describe('onglet Sauvegardes', () => {
   it('montre le titre, les réglages reçus et les prochaines copies, en anglais', async () => {
     const w = await view({ nextGameAt: NEXT_GAME, nextDailyAt: NEXT_DAILY })
     expect(w.get('h2').text()).toBe('Backup of the saves')
-    expect(w.get('.intro').text()).toMatch(/^Copies every file of the saves folder/)
+    expect(w.get('.intro').text()).toBe(
+      'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and ' +
+        'the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only ' +
+        'new or modified files are copied. Nothing is ever deleted.',
+    )
     expect(stateLines(w)).toEqual([
       'Next backup during the game: 12/08/2026, 09:35 AM',
       'Next daily backup: 12/08/2026, 10:00 PM',
@@ -125,7 +129,7 @@ describe('onglet Sauvegardes', () => {
     // activée, dossier, démarrage, intervalle, quotidienne, heure, minute, git, message, clé
     expect(values(w)).toEqual([true, '/backups', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
     expect(w.get('.field small').text()).toBe(
-      'Absolute path, outside the saves folder. Each backup goes into /backups/20261208.',
+      'Absolute path, outside the saves folder. Each backup goes into /backups/20261208-ROTW.',
     )
     expect(w.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual([undefined, undefined])
     expect(w.find('.time').classes()).not.toContain('off')
@@ -161,7 +165,7 @@ describe('onglet Sauvegardes', () => {
     const noDir = await view({ dir: '' })
     expect(stateLines(noDir)).toEqual(['Automatic backup disabled'])
     expect(runButton(noDir).attributes('disabled')).toBe('')
-    expect(noDir.get('.field code').text()).toBe('…/20261208')
+    expect(noDir.get('.field code').text()).toBe('…/20261208-ROTW')
   })
 
   it("n'affiche rien et grise « Copier maintenant » tant que l'état n'est pas chargé", async () => {
@@ -177,11 +181,28 @@ describe('onglet Sauvegardes', () => {
   it("montre l'exemple du dossier du jour avec le séparateur du chemin saisi", async () => {
     const w = await view({ dir: 'D:\\D2R Backups\\' })
     const code = () => w.get('.field code').text()
-    expect(code()).toBe('D:\\D2R Backups\\20261208')
+    expect(code()).toBe('D:\\D2R Backups\\20261208-ROTW')
     await w.get('input[type="text"]').setValue('E:/copies')
-    expect(code()).toBe('E:/copies\\20261208')
+    expect(code()).toBe('E:/copies\\20261208-ROTW')
     await w.get('input[type="text"]').setValue('/mnt/d/copies//')
-    expect(code()).toBe('/mnt/d/copies/20261208')
+    expect(code()).toBe('/mnt/d/copies/20261208-ROTW')
+  })
+
+  it.each([
+    [{ gameKind: 'warlock', hardcore: false }, '20261208-ROTW'],
+    [{ gameKind: 'warlock', hardcore: true }, '20261208-ROTW-HC'],
+    [{ gameKind: 'expansion', hardcore: false }, '20261208-EXPANSION'],
+    [{ gameKind: 'expansion', hardcore: true }, '20261208-EXPANSION-HC'],
+  ] as const)("l'exemple montre le dossier du mode affiché (%o) : %s", async (gameMode, folder) => {
+    store.status = { language: 'en', gameMode } as Status
+    expect((await view()).get('.field code').text()).toBe(`/backups/${folder}`)
+  })
+
+  it('l\'exemple suit un changement du mode affiché', async () => {
+    const w = await view()
+    store.status = { language: 'en', gameMode: { gameKind: 'expansion', hardcore: true } } as Status
+    await flushPromises()
+    expect(w.get('.field code').text()).toBe('/backups/20261208-EXPANSION-HC')
   })
 
   it('affiche la copie quotidienne désactivée avec ses listes grisées sur 22:00', async () => {
@@ -214,6 +235,11 @@ describe('onglet Sauvegardes', () => {
       nextGameAt: NEXT_GAME,
     })
     expect(w.get('h2').text()).toBe('Copie des sauvegardes')
+    expect(w.get('.intro').text()).toBe(
+      "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du " +
+        'jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, ' +
+        "seuls les fichiers nouveaux ou modifiés sont copiés. Rien n'est jamais supprimé.",
+    )
     expect(stateLines(w)).toEqual(['Prochaine copie pendant le jeu : 08/12/2026 09:35'])
     expect(w.get('.msg-line + small').text()).toBe(
       '{date}, {time} et {trigger} sont remplacés. Vide : message par défaut. ' +

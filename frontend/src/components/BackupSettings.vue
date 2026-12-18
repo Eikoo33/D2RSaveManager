@@ -4,10 +4,11 @@ import { api, instantMs, type BackupOverview, type BackupRun } from '../api'
 import HistoryPager from './HistoryPager.vue'
 import { usePagedHistory } from '../pagedHistory'
 import { usePolling } from '../polling'
-import { toast, toastError } from '../store'
+import { store, toast, toastError } from '../store'
 import { formatBytes, formatDate, formatDuration, formatNumber, t, type Key } from '../i18n'
 
-// Sous-onglet Paramétrage de l'onglet Sauvegardes : copie des sauvegardes dans un dossier daté, réglages et historique.
+// Sous-onglet Paramétrage de l'onglet Sauvegardes : copie des sauvegardes dans un dossier daté par mode, réglages et
+// historique.
 
 // ------------------------------------------------------------------ état
 const overview = ref<BackupOverview | null>(null)
@@ -49,10 +50,18 @@ const dailyMinute = computed({
 const savingBackup = ref(false)
 const runningBackup = ref(false)
 
-/** dossier du jour, pour l'exemple sous le champ */
+/** suffixe du dossier d'un mode (`ROTW`, `EXPANSION-HC`…) : celui du mode affiché, Reign of the Warlock sans statut */
+const modeSuffix = computed(() => {
+  const mode = store.status?.gameMode
+  const kind = mode?.gameKind === 'expansion' ? 'EXPANSION' : 'ROTW'
+  return mode?.hardcore ? `${kind}-HC` : kind
+})
+
+/** dossier du jour du mode affiché (`20261218-ROTW`), pour l'exemple sous le champ */
 const today = computed(() => {
   const d = new Date()
-  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+  const day = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+  return `${day}-${modeSuffix.value}`
 })
 const sep = computed(() => (dir.value.includes('\\') || /^[A-Za-z]:/.test(dir.value) ? '\\' : '/'))
 const example = computed(() => `${dir.value.replace(/[\\/]+$/, '') || '…'}${sep.value}${today.value}`)
