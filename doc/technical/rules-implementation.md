@@ -228,6 +228,43 @@ The result gives the path of the set-aside folder in the field `setAside`.
 | Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
 | Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
 
+### Experience, mercenaries and the other game rules
+
+| Rule | Crate | Module, function or field | What it does |
+|---|---|---|---|
+| Experience of a character | `d2r-core` | `experience` | reads `experience.txt` and gives the experience bounds of a level |
+| Experience of a character | | `CharacterInfo.level`, `CharacterDetail.experience` | the saved level; the experience bounds, null for a level outside 1 to 99 |
+| Mercenaries | `d2r-core` | `mercenaries` | reads `hireling.txt`: type, kind, level |
+| Mercenaries | `d2r-core` | `Mercenaries::attributes` | the base values of a mercenary at its level; its base damage is `MercenaryAttributes.damage` |
+| Mercenaries | | `MercenaryStats.level` | the level served with the statistics |
+| Mercenary identity | `d2r-save` | `character` | reads the mercenary of a `.d2s`: flags, type, name number, experience |
+| Mercenary identity | `d2r-core` | `mercenaries` | turns them into the name, the kind, the act, the difficulty and the variant |
+| Mercenary identity | | `mercenary.kind.rogueScout`, `mercenary.kind.ironWolf` | the backend texts of the two kinds the embedded game strings do not hold |
+| Level of the variant skill | `d2r-core` | `mercenaries::attributes` | the row of the mercenary at its level |
+| Level of the variant skill | `d2r-core` | `statistics::mercenary_variant_skill_level` | the level, base and with items, with its detail |
+| Level of the variant skill | `d2r-core` | `placement::attributes::mercenary_skill_bonuses` | the skill bonuses of the items of the mercenary |
+| Defense of the mercenary | `d2r-core` | `statistics::defense::mercenary_defense` | the defense, base and with items, with its detail; served as `MercenaryStats.defense` |
+| Defense of the mercenary | `d2r-core` | `placement::attributes::mercenary_source_stats` | the statistics of each source of the items of the mercenary |
+| Detail of a level or of the defense | `d2r-core` | `SourceLine` | one line of a detail, the same type as for the statistics |
+| Horadric Cube | | `hasCube`, `NO_CUBE` | the field that says a character has a cube grid; the API code of a move to a cube that is not there |
+| One unique per inventory | `d2r-core` | `placement::limited_charms` | the groups of `carry1` and the check of an inventory |
+| Shared stashes | `d2r-save` | `stash` | reads a `.d2i`; the offset of the size of a tab is `TAB_SIZE_OFFSET` |
+| Shared stashes | `d2r-save` | `item::STACKABLE_V100`, `Item.stack_size` | the codes whose stack size is saved in versions 100 and 101; the stack size read |
+| Read error in an item list | `d2r-save` | `item::read_item_list`, `character::read_items`, `stash::read_d2i` | read an item list, the lists of a `.d2s`, the tabs of a `.d2i` |
+| Read error in an item list | `d2r-save` | `Character.item_error`, `Quality::Unknown` | the error kept with a save; the quality of an item whose quality is unknown |
+
+### Hidden items in the move and the buffer
+
+| Refusal | API code | HTTP | Where it is checked |
+|---|---|---|---|
+| a hidden item moved to a shared stash | `HIDDEN_ITEM_TO_SHARED_STASH` | 409 | `d2r-app` `move_service::check_hidden`, after the Horadric Cube rules and before the version and the place, in the preview, the execution and each item of a series |
+| a potion worn | `EQUIP_REFUSED` | | the equipment check |
+| a hidden item put in the buffer | `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | `BufferService::add_item`, after the check of the source: an item of the belt stays `SOURCE_NOT_ALLOWED` |
+
+- A reference added while the items were listed stays in the buffer because `BufferService::list` reads the saves again, not the snapshot.
+- The setting is read by the facade and passed to the move and the buffer (`MiscItems::of`).
+- An item is recognised by `MiscItems::hides`, the rule of the scan.
+
 ## Active items
 
 ### Which items are active

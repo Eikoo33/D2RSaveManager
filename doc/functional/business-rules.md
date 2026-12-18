@@ -1396,42 +1396,383 @@ Choices of the application:
   - reference values (to check in the game): Ilda's mercenary (desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge): physical 511–2943 (base 63–70, Insight 92–822, strength +356–2051; without the damage of its type, 303–2712), fire 5–30, poison 75 over 5 seconds; Eikar's (level 94, no item): 67–74;
 - **not done** (limits of the application): no floor at 0 for the attributes, life, mana and stamina; the damage reduced in percent is not capped at 50; the skills and auras are not counted (`RG-PERS-03`).
 
-### Other game rules
+### Experience of a character
 
-- **Experience of a character** (`experience.txt`, `d2r-core` `experience`; character sheet in tabs, 2026-12-14): the row `Level` N of the table gives the experience that reaches level N + 1, so the experience that reaches level L is the value of the row L − 1 (0 for level 1, 500 for level 2, 3,520,485,254 for level 99), and the row `MaxLvl` gives the highest level, 99, which has no next level. Every class has the same values (checked by a test on the embedded table): the `Amazon` column is read. The level is the one saved in the `.d2s` (`CharacterInfo.level`), not recomputed from the experience; a level outside 1 to 99, which the game does not write, gives no experience bounds (`CharacterDetail.experience` null). Source: [blizzhackers/d2data](https://github.com/blizzhackers/d2data) `json/experience.json`, commit `85b25c06`, converted with every column (`LICENSE-d2data.txt`).
-- **Mercenaries** (`hireling.txt`, `d2r-core` `mercenaries`): the type of the mercenary saved in the `.d2s` is the `Id` column; only the rows of `Version` 100 (expansion) count; `Class` gives its kind (271 Rogue, Act 1; 338 Desert mercenary, Act 2; 359 Iron Wolf, Act 3; 560 and 561 Barbarian, Act 5) and `equivalentcharclass` the class whose items it may use (`ama` for the Rogue, `bar` for the Barbarian). Its level comes from its experience: the experience needed for level L is `Exp/Lvl × L² × (L + 1)`, with the `Exp/Lvl` of the last row of its type whose `Level` is at most its current level (the first row otherwise), going up one level at a time from level 1, at most 98 (rule of the game as reconstructed by D2MOO, checked in the game on two mercenaries of level 94). What each kind wears is not in the game data: **outside sources** (Maxroll, Amazon Basin, DiabloBytes; validated by the user on 2026-12-11): any helm and body armour; Rogue: a bow in the right hand; Desert mercenary: a spear, polearm or javelin; Iron Wolf: a one-handed sword and a shield; Barbarian: a sword (one- or two-handed), or two one-handed swords; no neck, rings, belt, boots, gloves nor second weapon set; the left hand only for the Iron Wolf (shield) and the Barbarian (sword) (`RG-DEP-07`). Its base strength and dexterity (`RG-DEP-08`): `Str` + `Str/Lvl` × (L − `Level`) / 8 and `Dex` + `Dex/Lvl` × (L − `Level`) / 8, from the row of its level L chosen as for the experience (below its first row, the values of that row); `Str/Lvl` and `Dex/Lvl` counted in eighths and the result **rounded down: a hypothesis of the application**, not checked in the game nor in D2MOO (the table rows are consistent with it for the dexterity, one point above for the strength of some rows: the Rogue gives 76 at level 36 by the formula, 77 in its row); the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity. Its strength and dexterity are not read in the save; without a known experience, no strength nor dexterity warning. Its base life (statistics, `EF-PERS-09`): `HP` + `HP/Lvl` × (L − `Level`), whole points; its base damage (`MercenaryAttributes.damage`, `Base` line of its physical damage, see "Damage of the mercenary" above): `Dmg-Min` and `Dmg-Max`, each + `Dmg/Lvl` × (L − `Level`) / 8, `Dmg/Lvl` counted in eighths and the result rounded down (the rows of the table follow from each other so: the desert mercenary has 24–31 at level 43, 7–14 + 4 × 34 / 8; 67–74 at level 94 in Hell); its base resistances: `ResistFire` + `ResistFire/Lvl` × (L − `Level`) / 4 (the same for `ResistCold`, `ResistLightning`, `ResistPoison`), `…/Lvl` counted in quarters and the result rounded down (the rounding is a **hypothesis**; the rows of the table follow from each other so: the desert mercenary has 86 at level 43, 18 + 8 × 34 / 4); `d2r-core` `Mercenaries::attributes`. Its level is served with its statistics (`MercenaryStats.level`), for the requirements of its items.
-- **Mercenary identity** (mercenary information, 2026-12-13; `d2r-save` `character`, `d2r-core` `mercenaries`; `EF-PERS-10`):
-  - **dead**: bit 16 of the 32-bit flags of the mercenary in the `.d2s` (`0x0001_0000`, as read by d2s-rs);
-  - **name**: the save holds a name number relative to the mercenary's row of `hireling.txt`: the string key is `NameFirst` raised by that number, counted from 0, same prefix and digit width (`merca201` + 1 → `merca202`), bounded by `NameLast`; the text comes from the game's `mercenaries.json` (D2ItemToolkit) in the interface language; `?` outside the list. Counting from 0 follows d2s-rs (number 0 valid) and is the only reading that reaches the last name of a list; the reference saves (act 2, numbers 1, 9, 18) cannot tell it apart from counting from 1, and the user confirmed it in the game on 2026-12-14 (Ilda's mercenary, shown as Zanarhi, has that name in the game);
-  - **kind**: column `Hireling` of the row, in the interface language: the game string `DesertMerc` and `Barbarian` of `ui.json` for the Desert Mercenary and the Barbarian; the strings of the Rogue Scout and the Iron Wolf exist only in the game's `monsters.json`, not embedded: backend texts `mercenary.kind.rogueScout` ("Rogue Scout" / "Éclaireuse rogue", the French game's text) and `mercenary.kind.ironWolf` ("Iron Wolf" / "Loup de fer");
-  - **act** and **difficulty**: columns `Act` and `Difficulty` of the row (the difficulty in which it was hired);
-  - **variant**: the skill of column `Skill2` (Fire Arrow / Cold Arrow, Prayer / Holy Freeze / Might…, Fire Ball / Glaciation / Lightning…, Stun / Iron Skin for the Barbarian), name from `skills.json` in the interface language; `Skill1` is the same for every variant of an act (Inner Sight, Jab, Fire Bolt…), so it does not tell them apart;
-  - **experience of a level**: `Exp/Lvl` × L² × (L + 1), `Exp/Lvl` read on the row of level L − 1 (the rule of the level), 0 up to level 1, none above 98.
-  - **level of the variant skill** (mercenary information, 2026-12-14; `d2r-core` `mercenaries::attributes`, `statistics::mercenary_variant_skill_level`, `placement::attributes::mercenary_skill_bonuses`): 0 without a `Skill2` skill known to `skills.txt`, otherwise:
-    - **base**: `Level2 + floor((L − Level) × LvlPerLvl2 / 32)` on the row of its type (`Id`) whose level step holds its level L (the last row whose `Level` is at most L, otherwise the first: the same row as its experience and attributes), the difference never below 0 (columns `Level2`, `LvlPerLvl2`, `Level` of `hireling.txt`; deduced from the game); e.g. Holy Freeze in Hell (type 34) 16 at every level from 75 (`LvlPerLvl2` 0), Might in Nightmare (type 11) 15 + floor(19 × 8 / 32) = 19 at level 94;
-    - **with its items**: the base plus, over the items it wears (their own stats, runeword and socketed items, the runes and gems in their sockets) and the set bonuses they make active (own and whole set, as for its statistics, `EF-PERS-09`), `item_allskills` (+N to all skills) and `item_nonclassskill` whose parameter is the identifier (`*Id` of `skills.txt`) of that skill ("+N to <skill>"); the bonuses of a class (`item_addclassskills`), of a skill tree (`item_addskill_tab`) and of a single class skill (`item_singleskill`) do not count: a mercenary has no class (deduced from the game); the items of the character never count;
-    - **detail**: the base line, then one line per item, own set bonus or whole set that adds levels, in the order of the statistics (worn items by slot, each followed by its own set bonuses, then the whole sets), a line at 0 left out, adding up to the level with its items (the `SourceLine`s of the statistics).
-- **Defense of the mercenary** (Backlog task TASK-10; `d2r-core` `mercenaries::attributes`, `statistics::defense::mercenary_defense`, `placement::attributes::mercenary_source_stats`; `MercenaryStats.defense`): as the mercenary panel of the game shows it, to be checked against it:
-  - **base**: `Defense + (L − Level) × Def/Lvl` on the row of its type (`Id`) whose level step holds its level L (the same row as its attributes; columns `Defense`, `Def/Lvl`, `Level` of `hireling.txt`; the rows follow from each other so: the desert mercenary has 45 at level 9 + 11 per level, 419 at level 43), plus `floor(dexterity / 4)` of its dexterity without items (its base dexterity); e.g. type 12 (act 2, Hell) at level 90: 1027 + 15 × 28 = 1447, + 40 for its dexterity: 1487;
-  - **with its items**: the type defense plus, for each source of its items as for its statistics (each item worn with its runeword, its socketed items and the runes and gems in its sockets; its own set bonuses; each whole set):
-    - an **armour** (an item with a defense of its own, saved in the item; the ethereal bonus already in it: Ilda's mercenary's ethereal Loricated Mail has 721, above the 496 of the base) gives its defense raised by its enhanced defense, `floor(defense × (100 + item_armor_percent) / 100)`, as its card in the game shows it (`itemstatcost.txt` `item_armor_percent`, `op` 13: a percent of the defense of the item itself); its own set bonuses give what their enhanced defense adds to it (`floor` with all of them, minus the item's value without them);
-    - every source adds its defense (`armorclass`) and its defense per level (`item_armor_perlevel`, `op` 4, `op param` 3: `floor(value × L / 8)`, L the level of the mercenary);
-    - the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) gives nothing: `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`; the whole sets of `sets.txt` give no enhanced defense); `item_armorpercent_perlevel` (`op` 5) is only on a non-spawnable prefix (`magicprefix.txt` "Paradox"), not counted;
-    - `floor(dexterity / 4)` of its dexterity with its items (the dexterity of its statistics with items, item and per-level dexterity included), as for a character: checked in the game (2026-12-14), Ilda's mercenary Zanarhi (level 90, dexterity 166 with its items) shows 2,568 = 2,527 + floor(166 / 4);
-  - **not counted**: the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`), the auras (Defiance…) and the skills (`RG-PERS-03`);
-  - **detail**: the base line (equal to the base, its base dexterity included), then one line per item, own set bonus or whole set that adds defense, in the order of the statistics, a line at 0 left out, then a `dexterity` line, what the dexterity of its items adds, `floor(dexterity with items / 4) − floor(base dexterity / 4)`, left out when 0, adding up to the defense with its items (the `SourceLine`s of the statistics). E.g. Ilda's mercenary (level 90): 1487, + 359 for Andariel's Visage (Demonhead of 155, + 132 %), + 721 for the Loricated Mail of Treachery, + 1 for the dexterity (41 − 40): 2568, as in the game.
-- **Horadric Cube** (code `box`; D2R behaviour): the game opens a cube only from the inventory or the personal stash, so a character has a cube grid only when a `box` lies there (`hasCube`, `NO_CUBE`, `RG-DEP-04`). That the cube stays with its character is a choice of the application, not a rule of the game (`RG-DEP-01`). The cube is not a miscellaneous item (`RG-OBJ-01`): the full export includes it, in "Runes, gems and materials" (`RG-EXP-01`).
-- **One unique per inventory** (`uniqueitems.txt` `carry1`, read as a group number by the unique row `*ID` of the item, never by its name; `d2r-core` `placement::limited_charms`; the column is a group, not a flag): the inventory holds at most one unique of each non-empty group: Gheed's Fortune (`*ID` 359, group 1001), Annihilus (381, group 1002), Hellfire Torch (400, group 1003) and the six renewed sunder charms (`Crafted …` rows: Renewed Cold Rupture 427, Renewed Flame Rift 433, Renewed Crack of the Heavens 434, Renewed Rotting Fissure 435, Renewed Bone Break 436, Renewed Black Cleft 437, all in group 1004); the latent sunder charms (`PreCrafted …`, 426, 428 to 432) and the original ones (401 to 406) have no group. The personal stash, the cube and the shared stashes are not limited (`RG-DEP-02`).
-- **Shared stashes** (save format; `d2r-save` `stash`): a `.d2i` is a sequence of tabs, each with a 64-byte header (its 16-bit size, header included, at offset 16 (`TAB_SIZE_OFFSET`); its type at offset 20: normal, materials of *Reign of the Warlock*, chronicle) and its own version; normal tabs are numbered from 1 among themselves, as in the game; a chronicle tab has no item list. The materials tab holds stacks (a quantity per item: runes, gems, other materials), shown as three tabs by category, empty stacks ignored (`EF-COF-03`); its stacks cannot be moved (`RG-DEP-03`). In versions 100 and 101, a stack size is saved for a fixed list of codes (`d2r-save` `item::STACKABLE_V100`: rejuvenation potions, gems, skulls, runes, the three keys, the organs, the token and the essences); never up to version 99, and from version 102 when a bit of the item announces it (the advanced stack size of the materials tab, `Item.stack_size`).
-- **Hidden items** (see "Miscellaneous items" above, `RG-OBJ-01`): no pick checkbox nor buffer button (`RG-DEP-03`); those of the grids and the equipment of a character and of the normal tabs of a shared stash are moved from the layouts (`RG-DEP-18`):
-  - **identifier**: the same scheme as every item (see "item id" above): a compact one is `<folder>/<name>#<n>`, `n` its order number in the file, hidden items counted;
-  - **destinations**, while the setting `showMiscItems` hides them: the inventory, the personal stash, the cube or the equipment of a character, its own or another; a shared stash is refused, its own included (`HIDDEN_ITEM_TO_SHARED_STASH`, 409, `d2r-app` `move_service::check_hidden`, after the Horadric Cube rules and before the version and the place, in the preview, the execution and each item of a series); a potion is never worn (no body location, `EQUIP_REFUSED`); the belt is never a destination;
-  - **buffer**, while the setting hides them: refused (`HIDDEN_ITEM_NOT_BUFFERABLE`, 409, `BufferService::add_item`, after the check of the source: an item of the belt stays `SOURCE_NOT_ALLOWED`); a reference added while they were listed stays in the buffer (`BufferService::list` reads the saves again, not the snapshot);
-  - the setting is read by the facade and passed to the move and the buffer (`MiscItems::of`); an item is recognised by `MiscItems::hides`, the rule of the scan; with the setting on, nothing is refused for being a miscellaneous item.
-- **Socketed items** (save format): they follow their parent in the list and belong to its bytes; they are described with it (`EF-OBJ-01`), their bonuses added to its properties (see "Properties of an item with its socketed items" above), move with it and are never named nor looked for alone (`RG-DEP-03`, `RG-DEP-15`). The number of sockets is stat 194 (`itemstatcost.txt`).
-- **Identifier and ethereal** (save format): a complete item carries a 32-bit unique identifier (after its number of socketed items), a compact item and an item bought from the player have none; the buffer uses it to find an item again (`RG-DEP-15`). The ethereal flag does not change the required level (`RG-OBJ-02`); it lowers the required strength and dexterity by 10, in the description (`RG-OBJ-03`) as in the move warnings, which use the same values (`RG-DEP-08`).
-- **Read error in an item list** (save format; `d2r-save` `item::read_item_list`, `character::read_items`, `stash::read_d2i`): an item that cannot be read (unknown base or stat, end of the file…) makes its whole list unreadable, the items of that list read before it included, since the next item cannot be found without it. In a `.d2s`, the lists are read in order (character, corpses, mercenary, iron golem): the lists before the error are kept, the failing one and those after it are lost, and the error is kept with the save (`Character.item_error`, a partial read, `EF-SCAN-03`). In a `.d2i`, each tab is read on its own: a tab whose list fails has no items and keeps its error, the other tabs are read. An unknown quality is not an error by itself (`Quality::Unknown`, no data specific to the quality).
-- **Versions** (save format): `.d2s` of versions 97 to 105, `.d2i` tabs with their own version; an item moves only between saves (or tabs) of the same version (`EF-SCAN-02`, `RG-DEP-09`; a choice of the application).
+Source: the table `experience.txt`, converted with every column from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) `json/experience.json`, commit `85b25c06` (`LICENSE-d2data.txt`).
+
+**Reading the table.** The row `Level` N gives the experience that reaches level N + 1. So the experience that reaches level L is the value of the row L − 1:
+
+| Level reached | Experience |
+|---|---|
+| 1 | 0 |
+| 2 | 500 |
+| 99 | 3,520,485,254 |
+
+- The row `MaxLvl` gives the highest level, 99, which has no next level.
+- Every class has the same values (checked by a test on the embedded table): the column `Amazon` is read.
+
+**Level of the character.**
+
+- The level is the one saved in the `.d2s`. It is not recomputed from the experience.
+- A level outside 1 to 99, which the game does not write, gives no experience bounds.
+
+### Mercenaries
+
+Source: the table `hireling.txt`, one row per type of mercenary and per level step.
+
+#### Type and kind
+
+- The type of the mercenary saved in the `.d2s` is the column `Id`.
+- Only the rows whose `Version` is 100 (expansion) count.
+- The column `Class` gives its kind.
+- The column `equivalentcharclass` gives the class whose items it may use.
+
+| `Class` | Kind | Act | Class whose items it may use |
+|---|---|---|---|
+| 271 | Rogue | 1 | `ama` (Amazon) |
+| 338 | Desert mercenary | 2 | — |
+| 359 | Iron Wolf | 3 | — |
+| 560, 561 | Barbarian | 5 | `bar` (Barbarian) |
+
+#### Level
+
+The level of a mercenary comes from its experience.
+
+- The experience needed for level L is `Exp/Lvl × L² × (L + 1)`.
+- `Exp/Lvl` is read on the last row of its type whose `Level` is at most its current level, and on the first row otherwise.
+- The level goes up one level at a time from level 1, at most 98.
+
+Source: the rule of the game as reconstructed by D2MOO, checked in the game on two mercenaries of level 94.
+
+The level is served with the statistics of the mercenary, for the requirements of its items.
+
+#### What each kind wears
+
+(`RG-DEP-07`)
+
+This is not in the game data. Source: **outside sources** (Maxroll, Amazon Basin, DiabloBytes), validated by the user on 2026-12-11.
+
+| Kind | Right hand | Left hand |
+|---|---|---|
+| Rogue | a bow | nothing |
+| Desert mercenary | a spear, a polearm or a javelin | nothing |
+| Iron Wolf | a one-handed sword | a shield |
+| Barbarian | a sword, one- or two-handed | a second one-handed sword, when the first is one-handed |
+
+- Every kind wears any helm and any body armour.
+- No kind wears a neck item, rings, a belt, boots or gloves, nor has a second weapon set.
+
+#### Base values at level L
+
+All the base values are computed on the same row of `hireling.txt`: the row of the level L of the mercenary, chosen as for the experience. Below its first row, the values of that row are taken.
+
+In the formulas, `Level` is the level of that row.
+
+| Value | Formula | Unit of the `…/Lvl` column | Rounding |
+|---|---|---|---|
+| strength (`RG-DEP-08`) | `Str` + `Str/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
+| dexterity (`RG-DEP-08`) | `Dex` + `Dex/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
+| life (`EF-PERS-09`) | `HP` + `HP/Lvl` × (L − `Level`) | whole points | none |
+| minimum and maximum damage | `Dmg-Min` and `Dmg-Max`, each + `Dmg/Lvl` × (L − `Level`) / 8 | eighths | down |
+| each resistance | `ResistFire` + `ResistFire/Lvl` × (L − `Level`) / 4, the same for `ResistCold`, `ResistLightning`, `ResistPoison` | quarters | down: a **hypothesis** |
+
+What supports each formula:
+
+| Value | Evidence |
+|---|---|
+| strength, dexterity | not checked in the game nor in D2MOO. The rows of the table are consistent with the formula for the dexterity, and one point above for the strength of some rows: the Rogue gives 76 at level 36 by the formula, 77 in its row |
+| strength, dexterity | the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity |
+| damage | the rows of the table follow from each other so: the desert mercenary has 24–31 at level 43, that is 7–14 + 4 × 34 / 8, and 67–74 at level 94 in Hell |
+| resistances | the rows of the table follow from each other so: the desert mercenary has 86 at level 43, that is 18 + 8 × 34 / 4 |
+
+- The strength and the dexterity of a mercenary are not read in the save.
+- Without a known experience, a mercenary gets no strength nor dexterity warning.
+- The base damage is the `Base` line of its physical damage (see "Damage of the mercenary" above).
+
+### Mercenary identity
+
+(`EF-PERS-10`)
+
+What the application shows of who the mercenary is.
+
+| Information | Where it comes from |
+|---|---|
+| dead | bit 16 of the 32-bit flags of the mercenary in the `.d2s` (`0x0001_0000`), as read by the library d2s-rs |
+| name | a name number of the save, turned into a text of the game (see below) |
+| kind | the column `Hireling` of its row, in the interface language (see below) |
+| act | the column `Act` of its row |
+| difficulty | the column `Difficulty` of its row: the difficulty in which it was hired |
+| variant | the skill of the column `Skill2` of its row (see below) |
+
+#### Name
+
+The save holds a name number, relative to the mercenary's row of `hireling.txt`.
+
+1. The key of the first name is the column `NameFirst` of the row.
+2. The key is raised by the name number, counted from 0, keeping its prefix and its digit width: `merca201` + 1 → `merca202`.
+3. The key is bounded by the column `NameLast`. Outside the list, the name is `?`.
+4. The text is read in the game's `mercenaries.json` (from D2ItemToolkit), in the interface language.
+
+Why the number is counted from 0:
+
+- it follows d2s-rs, where the number 0 is valid;
+- it is the only reading that reaches the last name of a list;
+- the reference saves (act 2, numbers 1, 9, 18) cannot tell it apart from counting from 1;
+- the user confirmed it in the game on 2026-12-14: Ilda's mercenary, shown as Zanarhi, has that name in the game.
+
+#### Kind
+
+| Kind | Text |
+|---|---|
+| Desert Mercenary | the game string `DesertMerc` of `ui.json` |
+| Barbarian | the game string `Barbarian` of `ui.json` |
+| Rogue Scout | a text of the application: "Rogue Scout" / "Éclaireuse rogue" (the French game's text) |
+| Iron Wolf | a text of the application: "Iron Wolf" / "Loup de fer" |
+
+The strings of the Rogue Scout and of the Iron Wolf exist only in the game's `monsters.json`, which is not embedded.
+
+#### Variant
+
+The variant of a mercenary is the skill of the column `Skill2`, named from `skills.json` in the interface language.
+
+| Kind | Variants |
+|---|---|
+| Rogue | Fire Arrow / Cold Arrow |
+| Desert mercenary | Prayer / Holy Freeze / Might… |
+| Iron Wolf | Fire Ball / Glaciation / Lightning… |
+| Barbarian | Stun / Iron Skin |
+
+The column `Skill1` is the same for every variant of an act (Inner Sight, Jab, Fire Bolt…), so it does not tell them apart.
+
+#### Experience of a level
+
+`Exp/Lvl` × L² × (L + 1), with `Exp/Lvl` read on the row of level L − 1 (the rule of the level).
+
+- 0 up to level 1.
+- None above 98.
+
+#### Level of the variant skill
+
+The level is 0 when the mercenary has no `Skill2` skill known to `skills.txt`. Otherwise:
+
+**Base.** `Level2 + floor((L − Level) × LvlPerLvl2 / 32)`.
+
+- The row is the one of its type (`Id`) whose level step holds its level L: the last row whose `Level` is at most L, otherwise the first. It is the same row as for its experience and its attributes.
+- The difference L − `Level` is never below 0.
+- Source: columns `Level2`, `LvlPerLvl2`, `Level` of `hireling.txt`; deduced from the game.
+
+| Example | Computation | Level |
+|---|---|---|
+| Holy Freeze in Hell (type 34), at every level from 75 | `LvlPerLvl2` is 0 | 16 |
+| Might in Nightmare (type 11), at level 94 | 15 + floor(19 × 8 / 32) | 19 |
+
+**With its items.** The base, plus the bonuses of:
+
+- the items it wears: their own statistics, their runeword, their socketed items, the runes and gems in their sockets;
+- the set bonuses they make active: own and whole set, as for its statistics (`EF-PERS-09`).
+
+| Bonus of an item | Counts? |
+|---|---|
+| `item_allskills`: +N to all skills | yes |
+| `item_nonclassskill` whose parameter is the identifier of that skill (column `*Id` of `skills.txt`): "+N to <skill>" | yes |
+| `item_addclassskills`: the skills of a class | no |
+| `item_addskill_tab`: a skill tree | no |
+| `item_singleskill`: a single class skill | no |
+
+The last three do not count because a mercenary has no class (deduced from the game). The items of the character never count.
+
+**Detail.** The lines add up to the level with its items:
+
+1. the base line;
+2. one line per item, own set bonus or whole set that adds levels, in the order of the statistics: the worn items by slot, each followed by its own set bonuses, then the whole sets.
+
+A line at 0 is left out.
+
+### Defense of the mercenary
+
+(Backlog task TASK-10)
+
+The defense as the mercenary panel of the game shows it, to be checked against it.
+
+#### Base
+
+`Defense + (L − Level) × Def/Lvl`, plus `floor(dexterity / 4)` of its base dexterity (its dexterity without items).
+
+- The row is the one of its type (`Id`) whose level step holds its level L, the same row as its attributes.
+- Source: columns `Defense`, `Def/Lvl`, `Level` of `hireling.txt`. The rows follow from each other so: the desert mercenary has 45 at level 9, + 11 per level, 419 at level 43.
+
+Example: type 12 (act 2, Hell) at level 90: 1027 + 15 × 28 = 1447, + 40 for its dexterity: 1487.
+
+#### With its items
+
+The defense of its type, plus what each source of its items gives. The sources are those of its statistics: each item worn with its runeword, its socketed items and the runes and gems in its sockets; its own set bonuses; each whole set.
+
+| What | What it gives | Source |
+|---|---|---|
+| an **armour**: an item with a defense of its own, saved in the item | its defense raised by its enhanced defense: `floor(defense × (100 + item_armor_percent) / 100)`, as its card in the game shows it | `itemstatcost.txt`, `item_armor_percent`, `op` 13: a percent of the defense of the item itself |
+| the own set bonuses of an armour | what their enhanced defense adds to it: the `floor` with all of them, minus the value of the item without them | |
+| every source | its defense (`armorclass`) | |
+| every source | its defense per level: `floor(value × L / 8)`, L the level of the mercenary | `item_armor_perlevel`, `op` 4, `op param` 3 |
+| the dexterity with its items | `floor(dexterity / 4)`, as for a character. The dexterity is the one of its statistics with items, item and per-level dexterity included | checked in the game |
+
+The ethereal bonus is already in the saved defense of an armour: Ilda's mercenary's ethereal Loricated Mail has 721, above the 496 of the base.
+
+Checked in the game on 2026-12-14: Ilda's mercenary Zanarhi (level 90, dexterity 166 with its items) shows 2,568 = 2,527 + floor(166 / 4).
+
+#### What gives nothing
+
+| Not counted | Why |
+|---|---|
+| the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) | `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`). The whole sets of `sets.txt` give no enhanced defense |
+| `item_armorpercent_perlevel` (`op` 5) | it is only on a prefix that cannot appear (`magicprefix.txt`, "Paradox") |
+| the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`) | `RG-PERS-03` |
+| the auras (Defiance…) and the skills | `RG-PERS-03` |
+
+#### Detail
+
+The lines add up to the defense with its items:
+
+1. the base line, equal to the base, its base dexterity included;
+2. one line per item, own set bonus or whole set that adds defense, in the order of the statistics;
+3. a `dexterity` line: what the dexterity of its items adds, `floor(dexterity with items / 4) − floor(base dexterity / 4)`.
+
+A line at 0 is left out, the `dexterity` line included.
+
+Example, Ilda's mercenary (level 90), as in the game:
+
+| Line | Defense |
+|---|---|
+| base | 1487 |
+| Andariel's Visage (Demonhead of 155, + 132 %) | + 359 |
+| Loricated Mail of Treachery | + 721 |
+| dexterity (41 − 40) | + 1 |
+| **total** | **2568** |
+
+### Horadric Cube
+
+(base code `box`; source: D2R behaviour)
+
+- The game opens a cube only from the inventory or the personal stash. So a character has a cube grid only when a `box` lies there (`RG-DEP-04`).
+- That the cube stays with its character is a choice of the application, not a rule of the game (`RG-DEP-01`).
+- The cube is not a miscellaneous item (`RG-OBJ-01`): the full export includes it, in "Runes, gems and materials" (`RG-EXP-01`).
+
+### One unique per inventory
+
+(`RG-DEP-02`; source: `uniqueitems.txt`, column `carry1`)
+
+The column `carry1` is a group number, not a flag. The inventory holds at most one unique of each non-empty group.
+
+The group is read by the row of the unique (its column `*ID`), never by its name.
+
+| Unique | `*ID` | Group |
+|---|---|---|
+| Gheed's Fortune | 359 | 1001 |
+| Annihilus | 381 | 1002 |
+| Hellfire Torch | 400 | 1003 |
+| Renewed Cold Rupture | 427 | 1004 |
+| Renewed Flame Rift | 433 | 1004 |
+| Renewed Crack of the Heavens | 434 | 1004 |
+| Renewed Rotting Fissure | 435 | 1004 |
+| Renewed Bone Break | 436 | 1004 |
+| Renewed Black Cleft | 437 | 1004 |
+
+- The six renewed sunder charms are the `Crafted …` rows of the table.
+- The latent sunder charms (`PreCrafted …` rows, 426, 428 to 432) and the original ones (401 to 406) have no group.
+- The personal stash, the cube and the shared stashes are not limited.
+
+### Shared stashes
+
+(source: save format)
+
+**Tabs.** A shared stash file (`.d2i`) is a sequence of tabs. Each tab has its own version and a 64-byte header:
+
+| In the header | Where |
+|---|---|
+| the size of the tab, header included, on 16 bits | offset 16 |
+| the type of the tab: normal, materials of *Reign of the Warlock*, chronicle | offset 20 |
+
+- Normal tabs are numbered from 1 among themselves, as in the game.
+- A chronicle tab has no item list.
+
+**Materials tab.**
+
+- It holds stacks: a quantity per item (runes, gems, other materials).
+- It is shown as three tabs by category, empty stacks ignored (`EF-COF-03`).
+- Its stacks cannot be moved (`RG-DEP-03`).
+
+**Stack size, by version of the save.**
+
+| Version | A stack size is saved |
+|---|---|
+| up to 99 | never |
+| 100 and 101 | for a fixed list of codes: rejuvenation potions, gems, skulls, runes, the three keys, the organs, the token and the essences |
+| from 102 | when a bit of the item announces it: the advanced stack size of the materials tab |
+
+### Hidden items
+
+(see [Miscellaneous items](#miscellaneous-items), `RG-OBJ-01`)
+
+- A hidden item has no pick checkbox nor buffer button (`RG-DEP-03`).
+- The hidden items of the grids and the equipment of a character, and of the normal tabs of a shared stash, are moved from the layouts (`RG-DEP-18`).
+- Their identifier follows the same scheme as every item (see [Item id](#item-id)): a compact one is `<folder>/<name>#<n>`, `n` being its order number in the file, hidden items counted.
+
+While the setting `showMiscItems` hides them:
+
+| Action | Result |
+|---|---|
+| move to the inventory, the personal stash, the cube or the equipment of a character, its own or another | allowed |
+| move to a shared stash, its own included | refused |
+| wear a potion | refused: a potion has no body location |
+| move to the belt | never a destination |
+| put in the buffer | refused |
+
+- A reference added to the buffer while the items were listed stays in the buffer.
+- With the setting on, nothing is refused for being a miscellaneous item.
+
+### Socketed items
+
+(source: save format)
+
+- They follow their parent in the list and belong to its bytes.
+- They are described with it (`EF-OBJ-01`), their bonuses added to its properties (see [Properties of an item with its socketed items](#properties-of-an-item-with-its-socketed-items)).
+- They move with it, and are never named nor looked for alone (`RG-DEP-03`, `RG-DEP-15`).
+- The number of sockets is the statistic 194 of `itemstatcost.txt`.
+
+### Identifier and ethereal
+
+(source: save format)
+
+**Identifier.**
+
+- A complete item carries a 32-bit unique identifier, after its number of socketed items.
+- A compact item and an item bought from the player have none.
+- The buffer uses it to find an item again (`RG-DEP-15`).
+
+**Ethereal.**
+
+- The ethereal flag does not change the required level (`RG-OBJ-02`).
+- It lowers the required strength and dexterity by 10, in the description (`RG-OBJ-03`) as in the move warnings, which use the same values (`RG-DEP-08`).
+
+### Read error in an item list
+
+(source: save format)
+
+An item that cannot be read (unknown base or statistic, end of the file…) makes its whole list unreadable, the items of that list read before it included: the next item cannot be found without it.
+
+| File | What is kept | What is lost |
+|---|---|---|
+| a character file (`.d2s`), whose lists are read in order: character, corpses, mercenary, iron golem | the lists before the error; the error is kept with the save, as a partial read (`EF-SCAN-03`) | the failing list and those after it |
+| a shared stash (`.d2i`), whose tabs are each read on their own | the other tabs | the items of the tab whose list fails; the tab keeps its error |
+
+An unknown quality is not an error by itself: the item has no data specific to the quality.
+
+### Versions
+
+(source: save format)
+
+- Character files (`.d2s`) of versions 97 to 105 are read.
+- Each tab of a shared stash (`.d2i`) has its own version.
+- An item moves only between saves, or tabs, of the same version (`EF-SCAN-02`, `RG-DEP-09`; a choice of the application).
 
 ## Quests and waypoints
 
