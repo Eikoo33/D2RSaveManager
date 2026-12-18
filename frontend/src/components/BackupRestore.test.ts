@@ -316,7 +316,7 @@ describe('changement du mode affiché', () => {
   const WARLOCK = { gameKind: 'warlock', hardcore: false } as const
   const LYDIA_WARLOCK = { ...LYDIA, gameKind: 'warlock', level: 12 } as const
 
-  /** le mode affiché passe à Reign of the Warlock (bascule de l'en-tête) ; la copie ne contient plus que `characters` */
+  /** le mode affiché passe à Reign of the Warlock (bascule de l'en-tête) ; la copie ne contient que `characters` */
   async function switchToWarlock(characters: CharacterInfo[]) {
     vi.mocked(api.backupCharacters).mockResolvedValue(characters)
     store.status = { language: 'en', muleRegex: '', gameMode: WARLOCK } as Status

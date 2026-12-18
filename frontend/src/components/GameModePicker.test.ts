@@ -35,7 +35,7 @@ beforeEach(() => {
 })
 
 describe('sélecteurs du mode', () => {
-  it('proposent les deux types de partie gérés (pas le Classique) et softcore / hardcore, avec un libellé accessible', async () => {
+  it('proposent les deux types de partie gérés et softcore / hardcore, avec un libellé accessible', async () => {
     const w = await open()
     expect(options(w, 'select.kind')).toEqual([
       ['expansion', 'Expansion'],

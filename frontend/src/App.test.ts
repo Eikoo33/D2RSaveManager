@@ -169,7 +169,8 @@ describe('en-tête', () => {
     await w.get('select.hardcore').setValue('true')
     expect(w.get('.mode-shown').text()).toBe('Reign of the Warlock · Softcore')
     expect(w.get('.mode-shown').attributes('title')).toBe('Mode de jeu affiché')
-    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr', gameMode: { gameKind: 'expansion', hardcore: false } }))
+    const expansion = { gameKind: 'expansion', hardcore: false } as const
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr', gameMode: expansion }))
     await vi.advanceTimersByTimeAsync(10000)
     expect(w.get('.mode-shown').text()).toBe('Expansion · Softcore')
   })
