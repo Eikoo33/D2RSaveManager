@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T17:47:12Z'
+updated_date: '2026-12-18T18:20:20Z'
 labels:
   - backend
   - frontend
@@ -72,15 +72,25 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 | 1 | 1 | rust-developer A | Mode of a save: kind of game and softcore / hardcore of a character (game version, hardcore flag) and of a shared stash (file name); seven reference saves of the other modes | 2674ab59 / 69a1b5ef | wave 1: GATES OK, 2567 passed, 1 ignored | Done |
 | 1 | 2 | rust-developer A | Settings gameKind and hardcore, read, written, validated; change logged | d55dcfd8 / 69a1b5ef | same run | Done |
 | 1 | 3 | rust-developer A | The scan keeps the saves of the mode shown and tells which modes exist; status, contract, golden files | 4e5592d4 / 69a1b5ef | same run | Done |
-| 2 | 4 | rust-developer B | Moves refused between two modes and with a dead hardcore character: codes, preview, buffer drop, texts, logs | | | In progress |
-| 2 | 5 | rust-developer C | One move buffer per mode; what exists goes to Reign of the Warlock softcore | | | In progress |
-| 2 | 6 | rust-developer D | Favourite lists per mode; what exists goes to Reign of the Warlock softcore | | | In progress |
-| 2 | 7 | rust-developer E | Count of a folder on the mode shown, deletion refused with saves of other modes; homonyms on every mode; Expansion stash no longer labelled legacy | | | In progress |
-| 2 | 8 | frontend-developer | Two selectors and a validation button in the header, always visible; reload of the whole application on a switch | | | In progress |
-| 3 | 9 | frontend-developer | Folder that holds saves of other modes not deletable in the sidebar | | | To do |
-| 3 | 10 | orchestrator | Documents, user guide, screenshots, PDF, groma, check on a copy of the user's saves | | | To do |
+| 2 | 4 | rust-developer B | Moves refused between two modes and with a dead hardcore character: codes, preview, buffer drop, texts, logs | a19ace9b, b0be6a0b / cc2bac6c | wave 2 integrated: GATES OK, 2622 passed, 1 ignored | Done |
+| 2 | 5 | rust-developer C | One move buffer per mode; what exists goes to Reign of the Warlock softcore | 936c805f, 25499088 / cc2bac6c | GATES OK, 2577 passed, 1 ignored; then the integrated run | Done |
+| 2 | 6 | rust-developer D | Favourite lists per mode; what exists goes to Reign of the Warlock softcore | d2ac76be / e9056a39 | GATES OK, 2572 passed, 1 ignored | Done |
+| 2 | 7 | rust-developer E | Count of a folder on the mode shown, deletion refused with saves of other modes; homonyms on every mode; Expansion stash no longer labelled legacy | fb954c39, e7d3f5dd, 572d6162, 2417a16e / cc2bac6c | the integrated run | Done |
+| 2 | 8 | frontend-developer | Two selectors and a validation button in the header, always visible; reload of the whole application on a switch | a32bc8ea, 8af747ac, e912fcea, 47a36a8b / 6271397a | 85 files, 1508 tests, gate without any gap, build green | Done |
+| 2 | 9 | rust-developer | Lock of the mode (setting gameModeLocked, change refused while locked, logged) | 6ee24d2b / cc2bac6c | the integrated run | Done |
+| 2 | 10 | rust-developer | Personal stash of a Classic character 6 x 4, size served by the sheet | a958ff72 / cc2bac6c | the integrated run | Done |
+| 2 | 11 | rust-developer | Shared stash of an archive folder ignored by the scan, logged once | f9d8e094 / cc2bac6c | the integrated run (on f9d8e094) | Done |
+| 3 | 12 | frontend-developer | French labels Softcore / Hardcore | aed41be8 / 32d7bfa4 | round 2 on 99869ab3: 86 files, 1535 tests, gate 96 files without any gap, build green | Done |
+| 3 | 13 | frontend-developer | Mode shown written in full in the header | cfdab869 / 32d7bfa4 | same run | Done |
+| 3 | 14 | frontend-developer | Lock of the mode in the Settings window; selectors and button hidden while locked | b22c7f04 / 32d7bfa4 | same run | Done |
+| 3 | 15 | frontend-developer | Folder that holds saves of other modes not deletable in the sidebar | ae841724 / 32d7bfa4 | same run | Done |
+| 3 | 16 | frontend-developer | Hardcore banner on the card and the sheet, HC pill removed | 09fb8d78 / 32d7bfa4 | same run | Done |
+| 3 | 17 | frontend-developer | Classic mode: personal stash drawn from the size served, no shared stash | dbec636f / 32d7bfa4 | same run | Done |
+| 3 | 18 | frontend-developer | Transfer tab: shared stash chosen with a button | 99869ab3 / 32d7bfa4 | same run | Done |
+| 4 | 19 | orchestrator | Documents of the backend and of the interface, procedure new-game-mode.md | eca22389, e3469862, fb7275de | none needed (documents) | Done |
+| 4 | 20 | orchestrator | User guide screenshots and PDF, groma, check on a copy of the user's saves, final runners on the merged result | | | To do |
 
-Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardcore'; WARN 'Unknown game kind ignored' at start); Move refused (code) for the two new refusals (INFO, move).
+Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardcore'; WARN 'Unknown game kind ignored' at start); 'Game mode locked' / 'Game mode unlocked' (INFO, settings); Move refused (code) for the two new refusals (INFO, move); shared stash ignored in an archive folder (WARN, once).
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
