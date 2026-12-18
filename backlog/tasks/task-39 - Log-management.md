@@ -4,7 +4,7 @@ title: Log management
 status: In Progress
 assignee: []
 created_date: '2026-12-16T19:02:15Z'
-updated_date: '2026-12-18T12:39:34Z'
+updated_date: '2026-12-18T12:41:22Z'
 labels:
   - backend
   - frontend
@@ -59,16 +59,17 @@ Questions to settle:
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits (work / merge) | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | rust-developer | Log level: setting `logLevel`, applied without a restart | | | In progress |
-| 1 | 2 | rust-developer (same agent, after 1) | Property `d2r.log.max-files` | | | To do |
-| 1 | 3 | rust-developer (same agent, after 2) | Folder of the user written `%USERPROFILE%` in every line | | | To do |
-| 1 | 4 | rust-developer | git commands logged, URL of the remote without credentials | | | In progress |
-| 1 | 5 | rust-developer | One DEBUG line per HTTP request | | | In progress |
-| 1 | 6 | rust-developer | Item moves and refusals logged | | | In progress |
-| 1 | 7 | frontend-developer | Settings window in two tabs (Settings, Log), the Log tab empty for now | | | In progress |
-| 2 | 8 | rust-developer | Routes: last lines of the log, open the logs folder; entry of the tray menu | | | To do |
-| 3 | 9 | frontend-developer | Log level in the Settings tab; Log tab: last lines, filter, refresh, open the folder | | | To do |
-| 4 | 10 | orchestrator | Documents, user guide, screenshots, PDF | | | To do |
+| 1 | 1 | rust-developer A | Format of a line: compact date, aligned level, category in brackets, continuation lines indented | | | In progress |
+| 1 | 2 | rust-developer A (after 1) | Log level: setting `logLevel`, applied without a restart | | | To do |
+| 1 | 3 | rust-developer A (after 2) | Property `d2r.log.max-files` | | | To do |
+| 1 | 4 | rust-developer A (after 3) | Folder of the user written `%USERPROFILE%` in every line | | | To do |
+| 1 | 5 | rust-developer B | git commands logged, URL of the remote without credentials | | | In progress |
+| 1 | 6 | rust-developer C | One DEBUG line per HTTP request | | | In progress |
+| 1 | 7 | rust-developer D | Item moves and refusals logged | | | In progress |
+| 1 | 8 | frontend-developer | Settings window in two tabs (Settings, Log) | | | In progress |
+| 1 | 9 | frontend-developer (after 8) | Log level in the Settings tab; Log tab: table, filters, refresh, open the folder | | | To do |
+| 2 | 10 | rust-developer | Routes GET /api/logs and POST /api/logs/open-folder; entry of the tray menu | | | To do |
+| 3 | 11 | orchestrator | Documents, user guide, screenshots, PDF | | | To do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -85,4 +86,10 @@ Questions to settle:
 | 2026-12-18 | The folder of the Windows user is masked (%USERPROFILE%); no secret, the git URL without credentials | user |
 | 2026-12-18 | Release 1.6, text lines as today | user |
 | 2026-12-18 | HTTP requests at DEBUG only; the number of files kept is a start-up property like the size, not a setting of the window; the Settings tab comes first and opens by default | orchestrator |
+
+| 2026-12-18 | Format of a line: local date and time without offset, level aligned, a short category in brackets instead of the Rust module, the message: `2026-12-18 13:20:56.508 INFO  [scan]    Scan (SCHEDULED): …` | user |
+| 2026-12-18 | An output of several lines: the first line carries the date and the level, the next ones are indented by four spaces | user |
+| 2026-12-18 | The message stays a short English sentence; the existing messages are not rewritten | user |
+| 2026-12-18 | The Log tab is a table: time, level (coloured), category (a filter), message; the continuation lines folded under their event | user |
+| 2026-12-18 | Contract: GET /api/logs (lines 1 to 1000, 200 by default; level; category; out of range refused in 400) answers entries (time, level, category, message, details) and the categories; POST /api/logs/open-folder answers 204 | orchestrator |
 <!-- SECTION:NOTES:END -->
