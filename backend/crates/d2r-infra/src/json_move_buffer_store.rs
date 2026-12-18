@@ -1,41 +1,68 @@
-//! The file of the move buffer (`MoveBufferStore` port): `move-buffer.json` of the data
-//! folder, `{"version":1,"references":[…]}`, each reference written as its folder, its file,
-//! its list (`character`, `mercenary`, or `stashTab` and its `tab`), the `start` and `end` of
-//! its bytes, its identifier (`null` without one), its hash (16 lower case hexadecimal digits)
-//! and the name of its item.
+//! The files of the move buffer (`MoveBufferStore` port): one file per game mode in the data
+//! folder, `move-buffer-<kind>.json`, `-hardcore` before `.json` for hardcore (`<kind>` being
+//! `classic`, `expansion` or `warlock`), each `{"version":1,"references":[…]}`, each reference
+//! written as its folder, its file, its list (`character`, `mercenary`, or `stashTab` and its
+//! `tab`), the `start` and `end` of its bytes, its identifier (`null` without one), its hash
+//! (16 lower case hexadecimal digits) and the name of its item.
+//!
+//! `move-buffer.json`, the single buffer from before the game modes, in the same format, is
+//! read as the buffer of Reign of the Warlock softcore while that mode has no file of its own;
+//! the first write of that mode replaces it.
 
 use std::fmt;
+use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
 use d2r_app::item_move::buffer_store::MoveBufferStore;
+use d2r_core::game_mode::GameMode;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 use serde::de::{self, Deserializer, Visitor};
 use serde::{Deserialize, Serialize, Serializer};
 
 use crate::versioned_json::{load, save};
 
-/// File of the move buffer, in the data folder.
-const FILE: &str = "move-buffer.json";
+/// File of the single buffer from before the game modes, in the data folder.
+const LEGACY_FILE: &str = "move-buffer.json";
 
-/// The move buffer of a data folder.
+/// The move buffers of a data folder, one per game mode.
 #[derive(Clone, Debug)]
 pub struct JsonMoveBufferStore {
-    file: PathBuf,
+    data_dir: PathBuf,
 }
 
 impl JsonMoveBufferStore {
-    /// The move buffer of the data folder `data_dir` (`JsonSettingsStore::data_dir`).
+    /// The move buffers of the data folder `data_dir` (`JsonSettingsStore::data_dir`).
     pub fn new(data_dir: &Path) -> Self {
         JsonMoveBufferStore {
-            file: data_dir.join(FILE),
+            data_dir: data_dir.to_owned(),
         }
+    }
+
+    /// The file of the buffer of `mode`.
+    fn file(&self, mode: GameMode) -> PathBuf {
+        let hardcore = if mode.hardcore { "-hardcore" } else { "" };
+        self.data_dir.join(format!(
+            "move-buffer-{}{hardcore}.json",
+            mode.game_kind.key()
+        ))
+    }
+
+    /// The file from before the game modes, when it holds the buffer of `mode`: Reign of the
+    /// Warlock softcore.
+    fn legacy_file(&self, mode: GameMode) -> Option<PathBuf> {
+        (mode == GameMode::default()).then(|| self.data_dir.join(LEGACY_FILE))
     }
 }
 
 impl MoveBufferStore for JsonMoveBufferStore {
-    fn load(&self) -> Result<Option<Vec<ItemReference>>, String> {
-        let content: Option<Content> = load(&self.file)?;
+    fn load(&self, mode: GameMode) -> Result<Option<Vec<ItemReference>>, String> {
+        let file = self.file(mode);
+        let file = match self.legacy_file(mode) {
+            Some(legacy) if !file.is_file() => legacy,
+            _ => file,
+        };
+        let content: Option<Content> = load(&file)?;
         Ok(content.map(|content| {
             content
                 .references
@@ -45,11 +72,17 @@ impl MoveBufferStore for JsonMoveBufferStore {
         }))
     }
 
-    fn save(&self, references: &[ItemReference]) -> io::Result<()> {
+    fn save(&self, mode: GameMode, references: &[ItemReference]) -> io::Result<()> {
         let content = Content {
             references: references.iter().map(StoredReference::from).collect(),
         };
-        save(&self.file, &content)
+        save(&self.file(mode), &content)?;
+        if let Some(legacy) = self.legacy_file(mode) {
+            // replaced by the file just written, which is read first: an old file that
+            // cannot be removed is no longer read
+            let _ = fs::remove_file(legacy);
+        }
+        Ok(())
     }
 }
 
@@ -164,6 +197,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_app::item_move::buffer_store::MoveBufferStore;
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
     use tempfile::TempDir;
 
@@ -234,49 +268,161 @@ mod tests {
         r#"]}"#
     );
 
+    /// Reign of the Warlock, softcore: the mode of the buffer of the tests.
+    const WARLOCK: GameMode = GameMode::new(GameKind::Warlock, false);
+
+    /// The file of the buffer of Reign of the Warlock softcore.
     fn file(dir: &TempDir) -> PathBuf {
+        dir.path().join("move-buffer-warlock.json")
+    }
+
+    /// The file of the buffer from before the game modes.
+    fn legacy(dir: &TempDir) -> PathBuf {
         dir.path().join("move-buffer.json")
+    }
+
+    /// The names of the files of `dir`, sorted.
+    fn names(dir: &TempDir) -> Vec<String> {
+        let mut names: Vec<String> = fs::read_dir(dir.path())
+            .expect("listed")
+            .map(|entry| {
+                entry
+                    .expect("entry")
+                    .file_name()
+                    .into_string()
+                    .expect("a name")
+            })
+            .collect();
+        names.sort();
+        names
     }
 
     #[test]
     fn an_absent_file_is_no_buffer() {
         let dir = TempDir::new().expect("temporary folder");
-        assert_eq!(JsonMoveBufferStore::new(dir.path()).load(), Ok(None));
+        assert_eq!(JsonMoveBufferStore::new(dir.path()).load(WARLOCK), Ok(None));
     }
 
     #[test]
     fn the_references_are_written_with_the_version_first_and_read_back() {
         let dir = TempDir::new().expect("temporary folder");
         let store = JsonMoveBufferStore::new(dir.path());
-        store.save(&references()).expect("written");
+        store.save(WARLOCK, &references()).expect("written");
         assert_eq!(fs::read_to_string(file(&dir)).expect("read"), WRITTEN);
-        assert_eq!(store.load(), Ok(Some(references())));
-        let names: Vec<_> = fs::read_dir(dir.path())
-            .expect("listed")
-            .map(|entry| entry.expect("entry").file_name())
-            .collect();
-        assert_eq!(names, ["move-buffer.json"]);
+        assert_eq!(store.load(WARLOCK), Ok(Some(references())));
+        assert_eq!(names(&dir), ["move-buffer-warlock.json"]);
+    }
+
+    #[test]
+    fn each_mode_has_its_own_file_written_without_touching_the_others() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonMoveBufferStore::new(dir.path());
+        for (index, mode) in GameMode::ALL.into_iter().enumerate() {
+            store
+                .save(mode, &references()[..index % 4])
+                .expect("written");
+        }
+        assert_eq!(
+            names(&dir),
+            [
+                "move-buffer-classic-hardcore.json",
+                "move-buffer-classic.json",
+                "move-buffer-expansion-hardcore.json",
+                "move-buffer-expansion.json",
+                "move-buffer-warlock-hardcore.json",
+                "move-buffer-warlock.json",
+            ]
+        );
+        for (index, mode) in GameMode::ALL.into_iter().enumerate() {
+            let expected = references()[..index % 4].to_vec();
+            assert_eq!(store.load(mode), Ok(Some(expected)), "{mode}");
+        }
+        let hardcore = GameMode::new(GameKind::Expansion, true);
+        store.save(hardcore, &[]).expect("written");
+        assert_eq!(store.load(hardcore), Ok(Some(Vec::new())));
+        let warlock_hardcore = GameMode::new(GameKind::Warlock, true);
+        assert_eq!(
+            store.load(warlock_hardcore),
+            Ok(Some(references()[..1].to_vec()))
+        );
+        let softcore = GameMode::new(GameKind::Expansion, false);
+        assert_eq!(store.load(softcore), Ok(Some(references()[..2].to_vec())));
+    }
+
+    #[test]
+    fn the_buffer_from_before_the_modes_is_that_of_reign_of_the_warlock_softcore() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::write(legacy(&dir), WRITTEN).expect("written");
+        let store = JsonMoveBufferStore::new(dir.path());
+        assert_eq!(store.load(WARLOCK), Ok(Some(references())));
+        for mode in GameMode::ALL.into_iter().filter(|mode| *mode != WARLOCK) {
+            assert_eq!(store.load(mode), Ok(None), "{mode}");
+            store.save(mode, &[]).expect("written");
+        }
+        // the writes of the other modes leave it in place
+        assert_eq!(store.load(WARLOCK), Ok(Some(references())));
+        assert!(legacy(&dir).is_file());
+    }
+
+    #[test]
+    fn the_buffer_from_before_the_modes_is_replaced_by_the_first_write_of_its_mode() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::write(legacy(&dir), WRITTEN).expect("written");
+        let store = JsonMoveBufferStore::new(dir.path());
+        store.save(WARLOCK, &references()[..1]).expect("written");
+        assert_eq!(names(&dir), ["move-buffer-warlock.json"]);
+        assert_eq!(store.load(WARLOCK), Ok(Some(references()[..1].to_vec())));
+    }
+
+    #[test]
+    fn the_file_of_the_mode_is_read_rather_than_the_buffer_from_before_the_modes() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::write(legacy(&dir), WRITTEN).expect("written");
+        fs::write(file(&dir), r#"{"version":1,"references":[]}"#).expect("written");
+        let store = JsonMoveBufferStore::new(dir.path());
+        assert_eq!(store.load(WARLOCK), Ok(Some(Vec::new())));
+    }
+
+    #[test]
+    fn a_failed_write_keeps_the_buffer_from_before_the_modes() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::write(legacy(&dir), WRITTEN).expect("written");
+        fs::create_dir_all(file(&dir)).expect("a folder in the way");
+        let store = JsonMoveBufferStore::new(dir.path());
+        assert!(store.save(WARLOCK, &[]).is_err());
+        assert_eq!(fs::read_to_string(legacy(&dir)).expect("read"), WRITTEN);
+    }
+
+    #[test]
+    fn an_unreadable_buffer_from_before_the_modes_says_so_with_its_path() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::write(legacy(&dir), "[1]").expect("written");
+        let store = JsonMoveBufferStore::new(dir.path());
+        assert_eq!(
+            store.load(WARLOCK),
+            Err(format!("{}: not a JSON object", legacy(&dir).display()))
+        );
     }
 
     #[test]
     fn an_empty_buffer_replaces_the_file() {
         let dir = TempDir::new().expect("temporary folder");
         let store = JsonMoveBufferStore::new(dir.path());
-        store.save(&references()).expect("written");
-        store.save(&[]).expect("written");
+        store.save(WARLOCK, &references()).expect("written");
+        store.save(WARLOCK, &[]).expect("written");
         assert_eq!(
             fs::read_to_string(file(&dir)).expect("read"),
             r#"{"version":1,"references":[]}"#
         );
-        assert_eq!(store.load(), Ok(Some(Vec::new())));
+        assert_eq!(store.load(WARLOCK), Ok(Some(Vec::new())));
     }
 
     #[test]
     fn the_data_folder_is_created_when_absent() {
         let dir = TempDir::new().expect("temporary folder");
         let store = JsonMoveBufferStore::new(&dir.path().join("data"));
-        store.save(&references()).expect("written");
-        assert_eq!(store.load(), Ok(Some(references())));
+        store.save(WARLOCK, &references()).expect("written");
+        assert_eq!(store.load(WARLOCK), Ok(Some(references())));
     }
 
     /// The reason why a buffer holding `content` cannot be read, without its path.
@@ -284,7 +430,7 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         fs::write(file(&dir), content).expect("written");
         let reason = JsonMoveBufferStore::new(dir.path())
-            .load()
+            .load(WARLOCK)
             .expect_err("unreadable");
         let prefix = format!("{}: ", file(&dir).display());
         assert!(reason.starts_with(&prefix), "{reason}");
@@ -345,7 +491,7 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         fs::write(dir.path().join("data"), "").expect("a file in the way");
         let store = JsonMoveBufferStore::new(&dir.path().join("data"));
-        assert!(store.save(&references()).is_err());
+        assert!(store.save(WARLOCK, &references()).is_err());
     }
 
     #[test]
@@ -353,8 +499,8 @@ mod tests {
         let dir = TempDir::new().expect("temporary folder");
         fs::create_dir_all(file(&dir)).expect("a folder in the way");
         let store = JsonMoveBufferStore::new(dir.path());
-        assert!(store.save(&references()).is_err());
-        assert!(!dir.path().join("move-buffer.json.tmp").exists());
+        assert!(store.save(WARLOCK, &references()).is_err());
+        assert!(!dir.path().join("move-buffer-warlock.json.tmp").exists());
         assert!(file(&dir).is_dir());
     }
 }

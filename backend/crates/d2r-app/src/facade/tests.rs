@@ -69,6 +69,7 @@ const COPIES: &str = "C:\\D2R\\copies";
 const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
 const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
 const STASH: &[u8] = include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+const EXPANSION_HARDCORE: &[u8] = include_bytes!("../../../../testdata/saves/TestExpensionHC.d2s");
 
 /// The game, running or not as the test says; its clones share it.
 #[derive(Clone, Default)]
@@ -1080,6 +1081,81 @@ fn a_reference_is_removed_from_the_buffer_and_the_buffer_is_emptied() {
 
     assert_eq!(fixture.buffer.references(), Some(vec![]));
     assert_eq!(facade.list_buffer().entries, []);
+}
+
+/// Chooses the mode of kind `game_kind`, hardcore or not, in the settings of `facade`.
+fn choose_mode(facade: &Facade, game_kind: GameKind, hardcore: bool) {
+    facade
+        .update_settings(&SettingsUpdate {
+            game_kind: Some(game_kind),
+            hardcore: Some(hardcore),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+}
+
+#[test]
+fn the_buffer_of_the_mode_shown_is_used_and_those_of_the_other_modes_are_kept() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\TestExpensionHC.d2s", EXPANSION_HARDCORE)
+        // the reference stash, of the Expansion hardcore by its name
+        .with_file("C:\\D2R\\saves\\SharedStashHardCoreV2.d2i", STASH);
+    let facade = fixture.facade();
+    let grip = facade.add_to_buffer(&venom_grip()).unwrap();
+    let expansion_hardcore = GameMode::new(GameKind::Expansion, true);
+
+    choose_mode(&facade, GameKind::Expansion, true);
+
+    assert_eq!(facade.list_buffer().entries, []);
+    assert_eq!(
+        facade.remove_from_buffer(&grip),
+        Err(BufferError::NotInBuffer)
+    );
+    // Lydia's item is not among the saves of the mode shown
+    assert_eq!(
+        facade.add_to_buffer(&venom_grip()),
+        Err(BufferError::NoSuchItem)
+    );
+    let item = facade
+        .snapshot(&scan_settings(&facade))
+        .items
+        .iter()
+        .find_map(|indexed| {
+            let key = ItemKey::parse(&indexed.record.id)?;
+            facade.add_to_buffer(&key).ok()
+        })
+        .expect("an item of the hardcore shared stash added");
+    assert_eq!(
+        fixture.buffer.references_of(expansion_hardcore),
+        Some(vec![item.clone()])
+    );
+    assert_eq!(facade.list_buffer().entries.len(), 1);
+    facade.clear_buffer().unwrap();
+    assert_eq!(
+        fixture.buffer.references_of(expansion_hardcore),
+        Some(vec![])
+    );
+    assert_eq!(fixture.buffer.references(), Some(vec![grip.clone()]));
+
+    // a mode chosen without saves shows the mode of the saves, and its buffer
+    choose_mode(&facade, GameKind::Classic, false);
+
+    let listing = facade.list_buffer();
+    assert_eq!(
+        listing
+            .entries
+            .iter()
+            .map(|entry| &entry.reference)
+            .collect::<Vec<_>>(),
+        [&grip]
+    );
+    facade.remove_from_buffer(&grip).unwrap();
+    assert_eq!(fixture.buffer.references(), Some(vec![]));
+    let classic = GameMode::new(GameKind::Classic, false);
+    assert_eq!(fixture.buffer.references_of(classic), None);
 }
 
 /// The names of the lists of `view`, in its order.

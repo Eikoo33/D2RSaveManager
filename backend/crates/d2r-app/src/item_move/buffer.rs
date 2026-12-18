@@ -9,6 +9,7 @@ use std::{iter, slice};
 
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{
     AlreadyInBuffer, Candidate, ItemPlace, ItemReference, MoveBuffer, Resolution, SaveFile,
@@ -197,8 +198,9 @@ pub struct UnverifiedReference {
     pub file: SaveFile,
 }
 
-/// The use cases of the buffer, on the saves of `saves_dir` read through `saves`, the buffer
-/// being kept through `buffer`.
+/// The use cases of the buffer of the game mode `mode`, on the saves of `saves_dir` read
+/// through `saves`, the buffers being kept through `buffer`: the buffers of the other modes
+/// are neither read nor written.
 pub struct BufferService<'a> {
     /// The save files.
     pub saves: &'a dyn SaveStore,
@@ -208,6 +210,8 @@ pub struct BufferService<'a> {
     pub saves_dir: &'a Path,
     /// Whether the miscellaneous items are hidden or listed.
     pub misc_items: MiscItems,
+    /// The game mode whose buffer is used.
+    pub mode: GameMode,
 }
 
 impl BufferService<'_> {
@@ -278,7 +282,8 @@ impl BufferService<'_> {
     /// the item and where it lies as the logs name them ([`move_log::item_at`]); refused if
     /// the item of its number no longer has the game identifier the scan saw on it (checked
     /// first, as the other refusals would be about another item), if the move would not take
-    /// it from where it lies, if it is compact, or if the settings hide it.
+    /// it from where it lies, if it is compact, or if the settings hide it; a save of another
+    /// game mode holds no item for this buffer.
     fn reference(
         &self,
         scanned: &ScannedItem,
@@ -297,6 +302,10 @@ impl BufferService<'_> {
         };
         let bytes = self.saves.read(&path).map_err(BufferError::Store)?;
         let save = ReadSave::read(&file.name, &bytes).map_err(BufferError::Format)?;
+        // the save of another mode is not among the saves shown
+        if !save.is_of_mode(&file.name, self.mode) {
+            return Err(BufferError::NoSuchItem);
+        }
         let numbered = save.numbered();
         let found = numbered.get(item.number).ok_or(BufferError::NoSuchItem)?;
         if scanned
@@ -328,7 +337,8 @@ impl BufferService<'_> {
     /// same name of the root and of the archive folders: a reference whose item is missing or
     /// modified is removed, and the buffer rewritten only then (a failed write is logged). A
     /// reference is kept unverified when a file searched before its item is found cannot be
-    /// read whole. The items found are named by `keys`, those of the last scan.
+    /// read whole; a save of another game mode is not searched. The items found are named by
+    /// `keys`, those of the last scan.
     pub fn list(&self, language: Language, keys: &ItemKeys) -> BufferListing {
         let folders = self.folders();
         let mut listing = BufferListing::default();
@@ -358,7 +368,7 @@ impl BufferService<'_> {
             }
         }
         if !listing.removed.is_empty()
-            && let Err(error) = self.buffer.save(&kept)
+            && let Err(error) = self.buffer.save(self.mode, &kept)
         {
             tracing::warn!("Cannot write the move buffer: {error}");
         }
@@ -385,7 +395,7 @@ impl BufferService<'_> {
     /// The buffer kept; an unreadable buffer is logged and starts empty, a reference already
     /// there is left out.
     fn load(&self) -> MoveBuffer {
-        let references = self.buffer.load().unwrap_or_else(|reason| {
+        let references = self.buffer.load(self.mode).unwrap_or_else(|reason| {
             tracing::warn!("The move buffer cannot be read, it starts empty: {reason}");
             None
         });
@@ -399,7 +409,7 @@ impl BufferService<'_> {
     /// Writes `references` as the buffer.
     fn save(&self, references: &[ItemReference]) -> Result<(), BufferError> {
         self.buffer
-            .save(references)
+            .save(self.mode, references)
             .map_err(|error| BufferError::Unwritable(error.to_string()))
     }
 
@@ -449,6 +459,9 @@ impl BufferService<'_> {
             let Some((bytes, save)) = read else {
                 return Check::Unverified(file);
             };
+            if !save.is_of_mode(&file.name, self.mode) {
+                continue;
+            }
             let candidate = Candidate {
                 file: &file,
                 bytes: &bytes,
@@ -505,6 +518,18 @@ impl ReadSave {
             Ok(ReadSave::Stash(read_d2i(bytes)))
         } else {
             read_d2s(bytes).map(|character| ReadSave::Character(Box::new(character)))
+        }
+    }
+
+    /// Whether this save, of the file `name`, is of the game mode `mode`, as the scan sees it:
+    /// a character of no known kind of game is of every mode.
+    fn is_of_mode(&self, name: &str, mode: GameMode) -> bool {
+        match self {
+            ReadSave::Character(character) => {
+                GameMode::of_character(character.game_version, character.hardcore)
+                    .is_none_or(|own| own == mode)
+            }
+            ReadSave::Stash(_) => GameMode::of_shared_stash(name) == mode,
         }
     }
 
@@ -583,6 +608,7 @@ mod tests {
 
     use d2r_core::describe::described_item::DescribedItem;
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use d2r_core::move_buffer::{ItemList, ItemReference, SaveFile};
     use d2r_core::scan_labels::Location;
@@ -679,6 +705,7 @@ mod tests {
             buffer,
             saves_dir: Path::new(SAVES),
             misc_items,
+            mode: GameMode::default(),
         }
     }
 
@@ -892,7 +919,7 @@ mod tests {
     fn an_item_is_added_by_its_identifier_in_the_api_named_in_the_language_of_the_items() {
         let saves = store(
             &["Archive"],
-            &[("Lydia.d2s", LYDIA), ("Archive/Stash.d2i", STASH)],
+            &[("Lydia.d2s", LYDIA), ("Archive/ModernStash.d2i", STASH)],
         );
         let buffer = FakeMoveBufferStore::default();
         let service = service(&saves, &buffer);
@@ -902,14 +929,14 @@ mod tests {
         );
         // the 62nd item of the stash is the first one of its third tab
         let charge = reference(
-            file("Archive", "Stash.d2i"),
+            file("Archive", "ModernStash.d2i"),
             STASH,
             ItemList::StashTab(2),
             0,
             "Fulgurance sacrée de Bul-Kathos",
         );
         assert_eq!(
-            service.add_item(&unchecked("Archive/Stash.d2i#62"), Language::Fr),
+            service.add_item(&unchecked("Archive/ModernStash.d2i#62"), Language::Fr),
             Ok(charge.clone())
         );
         assert_eq!(buffer.references(), Some(vec![venom_grip(""), charge]));
@@ -1425,11 +1452,11 @@ mod tests {
     fn references_found_in_their_file_are_listed_and_the_buffer_is_not_rewritten() {
         let saves = store(
             &["Archive"],
-            &[("Lydia.d2s", LYDIA), ("Archive/Stash.d2i", STASH)],
+            &[("Lydia.d2s", LYDIA), ("Archive/ModernStash.d2i", STASH)],
         );
         let charge = sacred_charge("Archive");
         let charge = ItemReference {
-            file: file("Archive", "Stash.d2i"),
+            file: file("Archive", "ModernStash.d2i"),
             ..charge
         };
         let buffer =
@@ -1446,8 +1473,8 @@ mod tests {
                     ),
                     entry_in(
                         &charge,
-                        file("Archive", "Stash.d2i"),
-                        sacred_charge_listed("Archive", "Stash.d2i"),
+                        file("Archive", "ModernStash.d2i"),
+                        sacred_charge_listed("Archive", "ModernStash.d2i"),
                     ),
                 ],
                 removed: Vec::new(),
@@ -1992,6 +2019,154 @@ mod tests {
             ErrorChain(&format).to_string(),
             "the save cannot be read: invalid Huffman code"
         );
+    }
+
+    // ------------------------------------------------------------------ game modes
+
+    #[test]
+    fn each_action_uses_the_buffer_of_its_game_mode_and_leaves_the_others_untouched() {
+        let hardcore = GameMode::new(GameKind::Warlock, true);
+        let saves = store(&[], &[("Lydia.d2s", LYDIA), (STASH_NAME, STASH)]);
+        let mut changed = venom_grip("");
+        changed.hash ^= 1;
+        let buffer = FakeMoveBufferStore::default()
+            .with_references(vec![changed])
+            .with_references_of(hardcore, vec![sacred_charge("")]);
+        let service = service(&saves, &buffer);
+
+        // the listing reads, and rewrites, the buffer of its mode only
+        let listing = service.list(Language::En, &ItemKeys::default());
+        assert_eq!(listing.entries, []);
+        assert_eq!(listing.removed, modified(""));
+        assert_eq!(buffer.references(), Some(Vec::new()));
+        // a reference held by the buffer of another mode is not in this one
+        assert_eq!(
+            service.remove(&sacred_charge("")),
+            Err(BufferError::NotInBuffer)
+        );
+        assert_eq!(
+            service.add_item(&unchecked("/Lydia#0"), Language::En),
+            Ok(venom_grip(""))
+        );
+        assert_eq!(
+            service.add_item(&unchecked(&format!("/{STASH_NAME}#62")), Language::En),
+            Ok(sacred_charge(""))
+        );
+        assert_eq!(
+            buffer.references(),
+            Some(vec![venom_grip(""), sacred_charge("")])
+        );
+        assert_eq!(service.remove(&venom_grip("")), Ok(()));
+        assert_eq!(buffer.references(), Some(vec![sacred_charge("")]));
+        assert_eq!(service.clear(), Ok(()));
+        assert_eq!(buffer.references(), Some(Vec::new()));
+
+        assert_eq!(
+            buffer.references_of(hardcore),
+            Some(vec![sacred_charge("")])
+        );
+        let classic = GameMode::new(GameKind::Classic, false);
+        assert_eq!(buffer.references_of(classic), None);
+    }
+
+    const EXPANSION_HARDCORE: &[u8] =
+        include_bytes!("../../../../testdata/saves/TestExpensionHC.d2s");
+    /// A shared stash of the Expansion hardcore, by its name.
+    const HARDCORE_STASH_NAME: &str = "SharedStashHardCoreV2.d2i";
+
+    /// The saves of two modes: Lydia and the shared stash of Reign of the Warlock softcore;
+    /// a character of the Expansion hardcore, and the reference stash under the name of a
+    /// shared stash of the Expansion hardcore.
+    fn saves_of_two_modes() -> FakeStore {
+        store(
+            &[],
+            &[
+                ("Lydia.d2s", LYDIA),
+                (STASH_NAME, STASH),
+                ("TestExpensionHC.d2s", EXPANSION_HARDCORE),
+                (HARDCORE_STASH_NAME, STASH),
+            ],
+        )
+    }
+
+    /// The buffer of the Expansion hardcore over `saves`.
+    fn expansion_hardcore<'a>(
+        saves: &'a FakeStore,
+        buffer: &'a FakeMoveBufferStore,
+    ) -> BufferService<'a> {
+        BufferService {
+            mode: GameMode::new(GameKind::Expansion, true),
+            ..service(saves, buffer)
+        }
+    }
+
+    #[test]
+    fn an_item_of_a_save_of_another_mode_is_not_added_to_the_buffer() {
+        let saves = saves_of_two_modes();
+        let buffer = FakeMoveBufferStore::default();
+        let service = expansion_hardcore(&saves, &buffer);
+        for id in ["/Lydia#0".to_owned(), format!("/{STASH_NAME}#62")] {
+            assert_eq!(
+                service.add_item(&unchecked(&id), Language::En),
+                Err(BufferError::NoSuchItem),
+                "{id}"
+            );
+        }
+        // the items of the saves of its mode are taken as any other: the first item of the
+        // hardcore character is a potion of its belt
+        assert_eq!(
+            service.add_item(&unchecked("/TestExpensionHC#0"), Language::En),
+            Err(BufferError::SourceNotAllowed(RefusedSource::Mode(
+                Mode::Belt
+            )))
+        );
+        assert_eq!(buffer.writes(), 0);
+        let added = service.add_item(
+            &unchecked(&format!("/{HARDCORE_STASH_NAME}#62")),
+            Language::En,
+        );
+        let charge = ItemReference {
+            file: file("", HARDCORE_STASH_NAME),
+            ..sacred_charge("")
+        };
+        assert_eq!(added, Ok(charge.clone()));
+        assert_eq!(service.mode, GameMode::new(GameKind::Expansion, true));
+        assert_eq!(buffer.references_of(service.mode), Some(vec![charge]));
+        assert_eq!(buffer.references(), None);
+    }
+
+    #[test]
+    fn a_save_of_another_mode_is_not_searched_for_the_item_of_a_reference() {
+        let saves = saves_of_two_modes();
+        let charge = ItemReference {
+            file: file("", HARDCORE_STASH_NAME),
+            ..sacred_charge("")
+        };
+        let buffer = FakeMoveBufferStore::default().with_references_of(
+            GameMode::new(GameKind::Expansion, true),
+            vec![venom_grip(""), sacred_charge(""), charge.clone()],
+        );
+        let service = expansion_hardcore(&saves, &buffer);
+
+        let listing = service.list(Language::En, &ItemKeys::default());
+
+        let missing = |name: &str| RemovedReference {
+            name: name.to_owned(),
+            reason: RemovalReason::Missing,
+        };
+        assert_eq!(
+            listing.removed,
+            [missing("Venom Grip"), missing("Bul-Kathos' Sacred Charge")]
+        );
+        assert_eq!(
+            listing.entries,
+            [entry_in(
+                &charge,
+                file("", HARDCORE_STASH_NAME),
+                sacred_charge_listed("", HARDCORE_STASH_NAME),
+            )]
+        );
+        assert_eq!(buffer.references_of(service.mode), Some(vec![charge]));
     }
 
     #[test]
