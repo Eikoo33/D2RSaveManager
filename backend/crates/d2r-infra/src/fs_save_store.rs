@@ -16,9 +16,7 @@ pub struct FsSaveStore;
 
 impl SaveStore for FsSaveStore {
     fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
-        fs::read_dir(folder)
-            .and_then(|entries| entries.map(|entry| entry.map(|e| e.path())).collect())
-            .map_err(|error| unlistable(folder, &error))
+        read_folder(folder, DirEntry::path)
     }
 
     /// The kind of an entry comes with the listing (`DirEntry::file_type`, no query of its own
@@ -26,13 +24,7 @@ impl SaveStore for FsSaveStore {
     /// which follows the links like [`is_regular_file`](SaveStore::is_regular_file) and
     /// [`is_directory`](SaveStore::is_directory).
     fn list_with_kinds(&self, folder: &Path) -> Result<Vec<ListedEntry>, SaveStoreError> {
-        fs::read_dir(folder)
-            .and_then(|entries| {
-                entries
-                    .map(|entry| entry.map(|e| listed_entry(&e)))
-                    .collect()
-            })
-            .map_err(|error| unlistable(folder, &error))
+        read_folder(folder, listed_entry)
     }
 
     fn is_regular_file(&self, path: &Path) -> bool {
@@ -132,6 +124,17 @@ impl SaveRewriter for FsSaveStore {
     fn delete_file(&self, file: &Path) -> Result<(), SaveStoreError> {
         fs::remove_file(file).map_err(|error| unwritable(file, &error))
     }
+}
+
+/// What `each` makes of every entry of `folder`, in no particular order; `folder` is unlistable
+/// when it cannot be read, or one of its entries cannot.
+fn read_folder<T>(
+    folder: &Path,
+    mut each: impl FnMut(&DirEntry) -> T,
+) -> Result<Vec<T>, SaveStoreError> {
+    fs::read_dir(folder)
+        .and_then(|entries| entries.map(|entry| entry.map(|e| each(&e))).collect())
+        .map_err(|error| unlistable(folder, &error))
 }
 
 /// `entry` of a listing and its kind, following the links.

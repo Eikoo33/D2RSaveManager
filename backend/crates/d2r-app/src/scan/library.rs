@@ -274,7 +274,7 @@ mod tests {
     use tracing::Level;
 
     use super::{SaveLibrary, ScanRun, ScanSettings, ScanTrigger};
-    use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
+    use crate::save_store::{EntryKind, FileMetadata, ListedEntry, SaveStore, SaveStoreError};
     use crate::scan::parse_cache::CacheStats;
     use crate::scan::{Languages, MiscItems};
     use crate::settings::{AppSettings, ConfiguredSettings, Settings};
@@ -550,6 +550,10 @@ mod tests {
             self.0.lock().expect("store").list(folder)
         }
 
+        fn list_with_kinds(&self, folder: &Path) -> Result<Vec<ListedEntry>, SaveStoreError> {
+            self.0.lock().expect("store").list_with_kinds(folder)
+        }
+
         fn is_regular_file(&self, path: &Path) -> bool {
             self.0.lock().expect("store").is_regular_file(path)
         }
@@ -565,6 +569,19 @@ mod tests {
         fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError> {
             self.0.lock().expect("store").read(path)
         }
+    }
+
+    #[test]
+    fn the_changing_store_lists_with_their_kinds_the_entries_of_the_store_it_holds_now() {
+        let store = Changing::new(FakeStore::new(&["Azula.d2s"], &[]));
+        store.replace(FakeStore::new(&[], &["Mules"]));
+        assert_eq!(
+            store.list_with_kinds(Path::new(SAVES)),
+            Ok(vec![ListedEntry {
+                path: saves("Mules"),
+                kind: EntryKind::Folder,
+            }])
+        );
     }
 
     #[test]

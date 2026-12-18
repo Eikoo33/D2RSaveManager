@@ -12,7 +12,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use d2r_app::save_store::{FileMetadata, SaveStore, SaveStoreError};
+use d2r_app::save_store::{EntryKind, FileMetadata, ListedEntry, SaveStore, SaveStoreError};
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::{SaveLibrary, ScanSettings};
 use d2r_app::scan::read_queries::{character, characters, set_info, stash, unique_info};
@@ -63,11 +63,25 @@ impl MemoryStore {
 impl SaveStore for MemoryStore {
     fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
         Ok(self
-            .files
-            .keys()
-            .chain(&self.folders)
-            .filter(|path| path.parent() == Some(folder))
-            .cloned()
+            .list_with_kinds(folder)?
+            .into_iter()
+            .map(|entry| entry.path)
+            .collect())
+    }
+
+    fn list_with_kinds(&self, folder: &Path) -> Result<Vec<ListedEntry>, SaveStoreError> {
+        let files = self.files.keys().map(|file| (file, EntryKind::File));
+        let folders = self
+            .folders
+            .iter()
+            .map(|folder| (folder, EntryKind::Folder));
+        Ok(files
+            .chain(folders)
+            .filter(|(path, _)| path.parent() == Some(folder))
+            .map(|(path, kind)| ListedEntry {
+                path: path.clone(),
+                kind,
+            })
             .collect())
     }
 

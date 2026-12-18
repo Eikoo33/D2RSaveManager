@@ -6,7 +6,7 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
+use crate::save_store::{EntryKind, FileMetadata, ListedEntry, SaveStore, SaveStoreError};
 use crate::time::timestamp::Timestamp;
 
 /// Root of the fake store, always a folder.
@@ -101,6 +101,16 @@ impl FakeStore {
 
 impl SaveStore for FakeStore {
     fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
+        Ok(self
+            .list_with_kinds(folder)?
+            .into_iter()
+            .map(|entry| entry.path)
+            .collect())
+    }
+
+    /// The kinds come with the listing, none of them asked: files, then folders, then broken
+    /// entries (neither).
+    fn list_with_kinds(&self, folder: &Path) -> Result<Vec<ListedEntry>, SaveStoreError> {
         if !self.directories.iter().any(|d| d == folder)
             || self.unlistable.iter().any(|d| d == folder)
         {
@@ -109,14 +119,17 @@ impl SaveStore for FakeStore {
                 reason: "absent".to_string(),
             });
         }
-        Ok(self
-            .files
-            .iter()
-            .map(|f| &f.path)
-            .chain(&self.directories)
-            .chain(&self.broken)
-            .filter(|p| p.parent() == Some(folder))
-            .cloned()
+        let files = self.files.iter().map(|f| (&f.path, EntryKind::File));
+        let directories = self.directories.iter().map(|d| (d, EntryKind::Folder));
+        let broken = self.broken.iter().map(|b| (b, EntryKind::Other));
+        Ok(files
+            .chain(directories)
+            .chain(broken)
+            .filter(|(path, _)| path.parent() == Some(folder))
+            .map(|(path, kind)| ListedEntry {
+                path: path.clone(),
+                kind,
+            })
             .collect())
     }
 
@@ -191,16 +204,26 @@ impl GatedStore {
         *self.gate.lock().expect("gate") = Some(Gate { reached, released });
         (reached_rx, release)
     }
-}
 
-impl SaveStore for GatedStore {
-    fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
+    /// Stops at the gate, if armed, until the test releases it; disarms it.
+    fn pass_gate(&self) {
         let gate = self.gate.lock().expect("gate").take();
         if let Some(gate) = gate {
             gate.reached.send(()).expect("test waiting");
             let _ = gate.released.recv_timeout(WAIT);
         }
+    }
+}
+
+impl SaveStore for GatedStore {
+    fn list(&self, folder: &Path) -> Result<Vec<PathBuf>, SaveStoreError> {
+        self.pass_gate();
         self.store.list(folder)
+    }
+
+    fn list_with_kinds(&self, folder: &Path) -> Result<Vec<ListedEntry>, SaveStoreError> {
+        self.pass_gate();
+        self.store.list_with_kinds(folder)
     }
 
     fn is_regular_file(&self, path: &Path) -> bool {
@@ -217,5 +240,62 @@ impl SaveStore for GatedStore {
 
     fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError> {
         self.store.read(path)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::{Path, PathBuf};
+    use std::thread;
+
+    use super::{FakeStore, GatedStore, SAVES, WAIT, saves};
+    use crate::save_store::{EntryKind, ListedEntry, SaveStore, SaveStoreError};
+
+    #[test]
+    fn the_fake_store_lists_each_entry_with_its_kind_without_asking_it() {
+        let store = FakeStore::new(&["Azula.d2s"], &["Mules"]).with_broken("Gone.d2s");
+        let mut listed = store.list_with_kinds(Path::new(SAVES)).expect("listed");
+        listed.sort_by(|a, b| a.path.cmp(&b.path));
+        let entry = |relative: &str, kind| ListedEntry {
+            path: saves(relative),
+            kind,
+        };
+        assert_eq!(
+            listed,
+            [
+                entry("Azula.d2s", EntryKind::File),
+                entry("Gone.d2s", EntryKind::Other),
+                entry("Mules", EntryKind::Folder),
+            ]
+        );
+        assert_eq!(store.queries(), Vec::<PathBuf>::new());
+        assert_eq!(
+            store.list_with_kinds(&saves("Absent")),
+            Err(SaveStoreError::Unlistable {
+                folder: saves("Absent"),
+                reason: "absent".to_owned(),
+            })
+        );
+    }
+
+    #[test]
+    fn a_listing_with_kinds_is_stopped_by_the_gate_too() {
+        let gated = GatedStore::new(FakeStore::new(&["Azula.d2s"], &[]));
+        let (reached, release) = gated.arm();
+        let listing = thread::spawn({
+            let gated = gated.clone();
+            move || gated.list_with_kinds(Path::new(SAVES))
+        });
+        reached
+            .recv_timeout(WAIT)
+            .expect("listing reached the gate");
+        release.send(()).expect("listing waiting");
+        assert_eq!(
+            listing.join().expect("listing"),
+            Ok(vec![ListedEntry {
+                path: saves("Azula.d2s"),
+                kind: EntryKind::File,
+            }])
+        );
     }
 }
