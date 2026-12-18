@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T18:20:20Z'
+updated_date: '2026-12-18T18:26:16Z'
 labels:
   - backend
   - frontend
@@ -137,4 +137,12 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | One button per shared stash of the mode shown: the one of the saves folder first, then those of the archive folders if any, so that no stash becomes unreachable from the Transfer tab | orchestrator |
 
 | 2026-12-18 | A shared stash lying in an archive folder is ignored by the application (not listed, not searched, not an owner of a move) and a line of the log says so; this replaces the orchestrator's choice of one button per archived stash in the Transfer tab | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | Groma finding changed_favourites + add_favourite of facade.rs: factorised, not accepted | user |
+| 2026-12-18 | Groma finding list_buffer + remove_from_buffer + clear_buffer (+ restore_character) of facade.rs: factorised, not accepted | user |
+| 2026-12-18 | Dead code removed: folder and archived of a shared stash (StashInfo, StashView, contract, golden files, front end), and the folder parameter of stash_scan | user |
+| 2026-12-18 | Procedure doc/procedures/new-game-mode.md written, kept up to date with the code like the other procedures | user request, orchestrator |
+| 2026-12-18 | Not merged into main yet: the user has feedback to give first | user |
 <!-- SECTION:NOTES:END -->
