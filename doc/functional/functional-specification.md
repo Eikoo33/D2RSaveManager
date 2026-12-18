@@ -2,11 +2,14 @@
 
 [← Index](../../llm.md)
 
-> What D2R Save Manager does, as the user sees it, established from the code and the documentation of version 0.17 (2026-12-08) and updated for the Rust backend (2026-12-10). The how (crates, binary formats, tests) is in the other documents of [doc/](../../llm.md). Each requirement has an identifier (`EF-…` functional, `RG-…` business rule, `ENF-…` non-functional) so that it can be referred to; identifiers are never renumbered, a requirement that no longer applies stays, marked removed.
+> What D2R Save Manager does, as the user sees it, established from the code and the documentation of version 0.17 and updated for the Rust backend. The how (crates, binary formats, tests) is in the other documents of [doc/](../../llm.md).
+>
+> Each requirement has an identifier so that it can be referred to: `EF-…` for a functional requirement, `RG-…` for a business rule, `ENF-…` for a non-functional requirement. Identifiers are never renumbered. A requirement that no longer applies stays, marked removed.
 
 ## 1. Purpose and scope
 
 D2R Save Manager is a **local** manager for the saves of *Diablo II: Resurrected* (D2R). It lets you:
+
 - browse characters and shared stashes, with their items described as in the game;
 - put characters away in archive folders, invisible to the game, and put them back in play;
 - search for an item across all saves;
@@ -16,18 +19,30 @@ D2R Save Manager is a **local** manager for the saves of *Diablo II: Resurrected
 - keep named lists of favourite items and put a whole list in the move buffer (section 4.16);
 - see the statistics of a character and of its mercenary, base and with their items, and the requirements of an item (sections 4.2 and 4.5).
 
-Out of scope: modifying the content of a save (items, statistics, gold), playing or communicating with the game, sharing data online. Only exception (since 2026-12-13): **moving** items between saves and inside a save (section 4.14), which changes only where an item lies; copying (duplicating) or editing an item stays out of scope.
+Out of scope:
+
+- modifying the content of a save (items, statistics, gold);
+- playing or communicating with the game;
+- sharing data online.
+
+Only exception: **moving** items between saves and inside a save (section 4.14), which changes only where an item lies. Copying (duplicating) or editing an item stays out of scope.
 
 ## 2. Actors and context
 
 | Actor | Role |
 |---|---|
 | Player | sole user: browses, organises, searches and configures the application from their browser |
-| D2R game | writes the `.d2s` (characters) and `.d2i` (shared stashes); its presence (`D2R.exe`) conditions archiving and triggers scans and copies |
+| D2R game | writes the `.d2s` (characters) and `.d2i` (shared stashes); its presence (`D2R.exe`, the game process) conditions archiving and triggers scans and copies |
 | Internal schedulers | trigger the automatic scan, the live scan and the copies |
 | Git (optional) | versions and pushes the saves folder after a copy; Git for Windows installed by the user, not included in the installer |
 
-Delivery: a native Windows executable launched at session logon, installed by a Windows installer (delivered, first release after the merge into `main`, see [windows-installer.md](../installation/windows-installer.md)), or built from the sources. Windows only: the Linux delivery was removed on 2026-12-08. The interface is a web application, served on the user's machine by the backend, with a notification-area icon.
+Delivery:
+
+- a native Windows executable, launched at session logon;
+- installed by a Windows installer (see [windows-installer.md](../installation/windows-installer.md)), or built from the sources;
+- Windows only: there is no Linux delivery.
+
+The interface is a web application, served on the user's machine by the backend, with a notification-area icon.
 
 ## 3. Glossary
 
@@ -40,7 +55,7 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 | Shared stash | `.d2i` file, common to the characters of a mode (softcore / hardcore), in tabs |
 | Materials tab | tab of the modern stash (*Reign of the Warlock*) made of stacks: runes, gems, materials |
 | Scan | reading the saves, describing the items, updating the index and the scan history |
-| Copy (backup) | duplication of the saves folder into `<copies folder>/AAAAMMJJ` |
+| Copy (backup) | duplication of the saves folder into `<copies folder>/YYYYMMDD` (the date of the day: year, month, day) |
 | Copies (of an item) | several items of the same unique, the same set piece or the same runeword |
 
 ## 4. Functional requirements
@@ -48,74 +63,380 @@ Delivery: a native Windows executable launched at session logon, installed by a 
 ### 4.1 Reading the saves (scan)
 
 - **EF-SCAN-01** The system reads all the `.d2s` and `.d2i` at the root of the saves folder and in its direct, non-hidden subfolders.
-- **EF-SCAN-02** Supported formats: `.d2s` of versions 97 to 105 (D2R 1.0 to *Reign of the Warlock*), `.d2i` with normal tabs and the modern materials tab.
-- **EF-SCAN-03** An unreadable save does not interrupt the scan: it is reported (error per file) and the others are read. A save whose items cannot all be read is read partially: in a `.d2s`, an item that cannot be read loses its whole item list and the lists after it (character, corpses, mercenary, iron golem, in that order), the lists before it are kept; in a `.d2i`, only the tab of that item loses its items. Its card carries a "⚠ partial read" badge and its sheet the error (rules in [business-rules.md](business-rules.md), "Read error in an item list").
-- **EF-SCAN-04** A scan takes place at startup, then every N minutes (`scanIntervalMinutes`, 0 to 1,440, 10 by default, 0 = disabled), and on demand (⟳ button or "Scan now").
-- **EF-SCAN-05** Live scan: as long as `D2R.exe` is running, the system checks every `liveScanSeconds` seconds (0 to 3,600, 2 by default, 0 = disabled) the date and size of the saves, and only rereads those that changed. A save written by the game appears in the interface within a few seconds.
+
+- **EF-SCAN-02** Supported formats:
+  - `.d2s` of versions 97 to 105 (D2R 1.0 to *Reign of the Warlock*);
+  - `.d2i` with normal tabs and the modern materials tab.
+
+- **EF-SCAN-03** An unreadable save does not interrupt the scan.
+  - **Unreadable save**: it is reported (error per file) and the others are read.
+  - **Save whose items cannot all be read**: it is read partially:
+
+    | File | What is lost | What is kept |
+    |---|---|---|
+    | `.d2s` | the item list of the unreadable item, and the lists after it (in this order: character, corpses, mercenary, iron golem) | the lists before it |
+    | `.d2i` | the items of the tab of the unreadable item | the other tabs |
+
+  - **Shown**: its card carries a "⚠ partial read" badge, and its sheet shows the error.
+  - **Rules**: [business-rules.md](business-rules.md), "Read error in an item list".
+
+- **EF-SCAN-04** A scan takes place:
+  - at startup;
+  - then every N minutes: setting "Automatic scan every … minutes" of the Scans tab ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)), 0 to 1,440, 10 by default, 0 = disabled;
+  - on demand: ⟳ button or "Scan now".
+
+- **EF-SCAN-05** Live scan: as long as `D2R.exe` is running, the system checks the date and size of the saves, and only rereads those that changed.
+  - The check runs every N seconds: setting "Continuous scan while the game is running, every … seconds" of the Scans tab ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)), 0 to 3,600, 2 by default, 0 = disabled.
+  - A save written by the game appears in the interface within a few seconds.
+
 - **EF-SCAN-06** An unchanged save (date, size) is not reread: it is taken from an in-memory cache. The cache does not survive a restart: every save is read again at start-up (about 40 ms for 91 files).
+
 - **EF-SCAN-07** When a scan detects a change, the interface reloads by itself (revision number).
-- **EF-SCAN-08** Each scan is recorded in the history: trigger, content read (characters, stashes, items), files new, modified or rewritten and files removed since the previous scan, errors, duration, and the detail per file (added, modified, rewritten, removed, unreadable).
+
+- **EF-SCAN-08** Each scan is recorded in the history, with:
+  - its trigger;
+  - the content read: characters, stashes, items;
+  - the files new, modified or rewritten, and the files removed since the previous scan;
+  - the errors;
+  - its duration;
+  - the detail per file: added, modified, rewritten, removed, unreadable.
 
 ### 4.2 Characters
 
-- **EF-PERS-01** List of characters as cards: class portrait, name in the class colour, level, Hardcore (and dead), Ladder, *Reign of the Warlock* and Mule badges, a "⚠ partial read" badge (EF-SCAN-03), number of items, date of the save; an orange "⧉ n copies" badge when the name is also in another folder (`RG-ARC-06`).
-- **EF-PERS-02** Filters by class and by name; sorting by name, level or date last played.
-- **EF-PERS-03** Left menu: *Active characters* (with the *Played characters* and *Mules* views, and their counts), *Shared stash*, then each archive folder. The menu collapses, and its choices are remembered in the browser.
-- **EF-PERS-04** Multiple selection (checkbox, Shift+click for a range, "Select all" on the displayed cards, "Unselect all"). The checkboxes are hidden at rest: a box appears when its card is hovered or holds the keyboard focus, and every box stays visible while at least one card is ticked. Ctrl+click on a card ticks or unticks it without opening it; Shift+click on a card extends the range like its checkbox (user decisions, 2026-12-12 and 2026-12-14, feature "Checkboxes shown on hover").
-- **EF-PERS-05** Character sheet: portrait, name, level, badges, gold carried and gold in the personal stash, then:
-  - tabs (character sheet in tabs, user decisions 2026-12-14; **Skills** and **Quests and Waypoints** added on 2026-12-15, see `RG-SKL-01` and `RG-QUE-01`), the sheet always opening on **Overview**: **Overview**, the dolls and the grids of the layout, every item at once; **Character**, its equipment doll and its statistics (`EF-PERS-08`); **Mercenary**, its card, its doll and its statistics (`EF-PERS-09`, `EF-PERS-10`; no tab without a mercenary); **Items**, the "Archive to…" / "Move to…" bar, the filter and the list below. The layout of the Overview tab reproduces the game layout, in three columns as in the Transfer tab (the dolls, the mercenary's under the character's; the inventory and the cube; the personal stash): equipment doll with a toggle for weapon sets I / II, mercenary doll (if the character has one), 10 × 4 inventory with the 3 × 4 Horadric Cube right below it (only if the character owns a cube, in its inventory or its personal stash, and never for a mule), 10 × 10 personal stash, each item at its real size and position, hidden items (RG-OBJ-01) drawn with their image (a quiver on the doll, in its weapon set), selectable with their card and movable, never counted (RG-DEP-18). An item that does not count because its wearer cannot use it (`RG-PERS-01`: an equipped item of the weapon set displayed, a charm of the inventory, an item of the mercenary) is drawn on a red background, as in the game (user's request, 2026-12-14), in the Overview, Character and Mercenary tabs, never in the Transfer tab;
-  - in the Items tab, the list of items by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem), in collapsible groups that are remembered (belt collapsed by default, and equipment for a mule), with a local filter;
-  - the preview of the selected item (§ 4.5), in a column on the right of the whole sheet, next to the tabs and whatever the tab (user decisions, 2026-12-14); it stays at the top of the visible part when the sheet scrolls;
-  - the files associated with the character.
-- **EF-PERS-06** Keyboard navigation in the Items tab of the sheet: ↑ / ↓ move through the items of the expanded groups; the list scrolls, the preview and the layout follow.
-- **EF-PERS-07** An open sheet reduces the list of cards to a single column; closing it restores the grid.
-- **EF-PERS-08** Statistics of the character (user decisions 2026-12-12): the sheet shows the statistics of the character in two columns, **base** (the values of the save, without items) and **with its items** (the items counted by `RG-PERS-01`):
-  - attributes: strength, dexterity, vitality, energy, unused stat points and unused skill points;
-  - maximum life, mana and stamina (`RG-PERS-04`);
-  - fire, cold, lightning and poison resistances, for the three difficulties side by side (one column each for Normal, Nightmare and Hell, each value "with its items (base)"), with the maximum resistance by each label (`RG-PERS-02`);
-  - speeds and find: increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced. Their base is always 0: in the "Others" sub-column of the character, they show only the "with its items" column (user decision 2026-12-13); the mercenary's keep both columns (`EF-PERS-09`).
+- **EF-PERS-01** List of characters as cards. Each card shows:
+  - the class portrait;
+  - the name in the class colour;
+  - the level;
+  - the badges Hardcore (and dead), Ladder, *Reign of the Warlock* and Mule;
+  - a "⚠ partial read" badge (EF-SCAN-03);
+  - the number of items;
+  - the date of the save;
+  - an orange "⧉ n copies" badge when the name is also in another folder (`RG-ARC-06`).
 
-  The "with its items" column follows the weapon set displayed (toggle I / II of the equipment doll, `EF-PERS-05`): switching the set switches the values. Hovering a value of this column shows its detail by source (`RG-PERS-05`).
+- **EF-PERS-02** Filters by class and by name. Sorting by name, level or date last played.
 
-  Placement (user decisions 2026-12-13, then 2026-12-14 for the tabs): in the **Character** tab of the sheet (`EF-PERS-05`; user decision 2026-12-14: its equipment doll and its statistics on a first row, then its resistances and its others side by side across the width, one under the other on a narrow window), the mercenary's in the **Mercenary** tab; formerly a single collapsible "Equipment and statistics" block above the layout, grouped by wearer: a **Character** block (its equipment doll, then two sub-columns: statistics (attributes, life, mana, stamina) with the resistances below them, then others (speeds, find, reductions); user decision 2026-12-14) and a **Mercenary** block (`EF-PERS-09`, `EF-PERS-10`, absent without a mercenary), side by side on a wide window, stacked on a narrow one; the Layout block keeps the inventory, the cube and the personal stash, as before (cells of 34 px at most; 64 px cells were tried and dropped, user decision 2026-12-14). Since the tabs, nothing of it is collapsible.
-- **EF-PERS-09** Statistics of the mercenary (user decision 2026-12-12): when the character has a mercenary whose type and experience are known, the sheet also shows its statistics, base (the values of its type at its level, `hireling.txt`: life, strength, dexterity, resistances) and with the items it wears (no second weapon set); it has no vitality, energy, mana, stamina nor unused points. It also shows its **defense** (base and with its items) and its **damage** on one line, the total of every type (physical, fire, cold, lightning, poison over its duration, magic), in the colour of its largest elemental part (fire, cold, lightning or poison), as in the game; hovering the defense shows its composition source by source; hovering the damage shows each type in the game's colour of the type with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"), the physical damage with its sources (base, items, strength…), and the total; the damage line itself is written as one value when its minimum equals its maximum (user request 2026-12-14; rules in [business-rules.md](business-rules.md)). Its statistics are laid out as the character's (user request, 2026-12-16, replacing the three tables stacked in one panel): under its identity card, its equipment doll then a **Statistics** panel (with its defense and its damage) on a first row, then **Resistances** and **Others** side by side on a second row, one under the other on a narrow window (`EF-PERS-08`), then its Auras panel (`EF-PERS-11`); it has no collapse toggle of its own.
-- **EF-PERS-10** Identity of the mercenary (user decisions 2026-12-13): the Mercenary block starts with a card: its name (the game's name lists), its kind, act and the difficulty it was hired in on one line ("Desert Mercenary · Act 2 · Nightmare"; user decision 2026-12-14), then its variant (the icon of its variant skill, its name shown on hover, then the level of that skill with its items ("lvl 20", in blue when its items raise it; hovering it shows its detail, `RG-PERS-05`); the name as text when the skill has no image; line omitted when there is neither variant nor skill level; user decisions 2026-12-14), a "Dead" badge when it is dead, its level and an experience bar with its experience and the percent reached towards the next level ("max level" at level 98). Texts in the interface language. Rules in [business-rules.md](business-rules.md) ("Mercenary identity").
-- **EF-PERS-11** Auras of the mercenary's items (user decisions 2026-12-16; Backlog task TASK-9): on the **Mercenary** tab, below the rows of its doll and its statistics, never past the right edge of the statistics panels (user requests, 2026-12-16), an **Auras** panel lists the auras the items it wears give when equipped (Infinity's Conviction, Insight's Meditation, Doom's Holy Freeze…): per aura its icon, its name (item language) and its level, then the items that give it, each a link that selects the item on the doll and shows its card; the levels of a same aura given by several items add up (`RG-SKL-02`); an item whose requirements it does not meet gives none (`RG-PERS-01`); its own aura (the variant of an act 2 mercenary) stays in its card (`EF-PERS-10`); no panel when it has no item aura. A click on the icon of an aura (or on its name without an image; Enter / Space) chooses it, highlighted in gold, and shows its **detail** in the right column instead of an item card, like the Skills tab (`RG-SKL-03`; user request, 2026-12-16): icon, name, "Aura given by an item", its type (element of its damage in its game colour, none without one), "Level" and the "Level composition" (one line per item, its name a link that selects the item on the doll and shows its card), no weapon-set rows; "Close" or a click on the chosen aura again goes back to the usual column ("Click an item…"); choosing an item clears the aura, and the choice is forgotten when leaving the tab or changing character. Rules in [business-rules.md](business-rules.md) ("Item auras of the mercenary").
-- **RG-PERS-01** Items counted in the statistics "with its items" (user decisions 2026-12-12): the active items of `RG-DEP-08`, as in the game: for the character, the items it wears and the charms of its inventory, with the weapon set displayed (set I: the hands of slots 4 and 5; set II: those of slots 11 and 12), the own set bonuses and those of the whole set by the pieces active in that set, the runeword bonuses, the runes, gems and jewels in sockets, and the "per character level" bonuses resolved at its level; for the mercenary, the items it wears only. Only the items the wearer can use count (user decision, 2026-12-14, checked in the game): an item whose level, class, strength or dexterity the wearer does not meet (its strength and dexterity counted without the item's own bonus) gives nothing, not even as a piece of its set; dropping one can make another one drop. The detail is in [business-rules.md](business-rules.md) ("Active items", "Statistics of a wearer", "Mercenaries").
-- **RG-PERS-02** Resistances (user decision 2026-12-12): each resistance is shown for Normal, Nightmare and Hell, with the penalty of the difficulty (0, −40, −100) applied to the base value plus the items; the base value of the character counts Anya's scrolls (user decision 2026-12-13): each scroll of resistance of Anya's quest ("Prison of Ice", act 5) read gives +10 to every resistance in the difficulty it was read in and in the next ones (user decision 2026-12-13, "Anya's scrolls by difficulty"): Normal counts Normal's scroll, Nightmare Normal's and Nightmare's, Hell all three (the mercenary gets nothing from them); the result is capped at 75 % plus the maximum resistance given by the items for that element, never above 95 %, and never below −100 %.
-- **RG-PERS-03** Skills and auras are not counted (user decision 2026-12-12; limit of the application, see § 7): passive skills (Barbarian's Natural Resistance, masteries…), auras (Paladin, act 2 mercenary) and their bonuses are left out of the statistics; the Backlog task TASK-27 records them for later.
-- **RG-PERS-04** Life, mana and stamina: the base maxima are those of the save; with the items, the life, mana and stamina bonuses of the items are added (not the stamina "based on character level", which the game does not add to the maximum stamina), and the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class (`charstats.txt`), as the game does; for the mercenary, the base life is that of its type and level (`hireling.txt`). The exact formula is in [business-rules.md](business-rules.md) ("Statistics of a wearer").
-- **RG-PERS-05** Detail by source (user decisions 2026-12-13: "détail par objet", "infobulle au survol"): hovering a value "with its items" of the statistics of the character (weapon set displayed) or of its mercenary, a resistance cell included, shows its detail, one line per source, the lines adding up to the value: the base value, for a resistance of the character the "Anya's quest" line (+10 per scroll read in that difficulty or a previous one, left out at 0), each active item by its name in the item language (its own stats, those of its runeword and of what is in its sockets), right after it its own set bonuses ("<item> (set bonus)", set green), then each whole set ("<set> (N pieces)", in the game's gold, the colour the game gives to the bonuses of a whole set, `ÿc4`; user request 2026-12-15), then for life, mana and stamina the percent of the maximum and a rounding line, for a resistance the penalty of the difficulty and the cap; a line at 0 is left out, a "Total" line closes the detail; a value without any line shows none. The whole line (name and value) of a charm source is coloured (user decisions 2026-12-15): a charm (small, large or grand charm, any quality) in dark blue, the Hellfire Torch in orange, Annihilus in yellow. The level of the mercenary's variant skill (`EF-PERS-10`, user request 2026-12-14) shows the same detail: its base level, then each item and set bonus that adds levels (+ all skills, + that skill), a "Total" line. The detail of the computation is in [business-rules.md](business-rules.md) ("Statistics of a wearer").
-- **RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13; user decisions 2026-12-15: a **Quests and Waypoints** tab of the character sheet ("Quêtes et points de passage" in French; name of Q9, user request 2026-12-15), not for mules, one row per quest grouped by act, each with its icon, then the waypoints, one column per difficulty, Normal, Nightmare, Hell; rules chosen by the orchestrator, 2026-12-15, to be confirmed in the game): in each difficulty, a quest is **done** when the save marks it completed or its requirements met, **started** when the save holds anything else for it, **not started** otherwise; a reward not collected yet is shown: Charsi's imbue (Tools of the Trade), Larzuk's socket (Siege on Harrogath), Anya's personalization of an item (Betrayal of Harrogath; user decision, 2026-12-15, to be confirmed in the game), Anya's scroll of resistance not read (Prison of Ice, done), or a reward to collect from the quest giver for any other quest whose requirements are met. The bits of the save are in [business-rules.md](business-rules.md) ("Quests and waypoints").
-- **RG-QUE-02** Summary and detail of the quests (feature "Quests and waypoints" in progress; user decision 2026-12-15 "summary + detail on click"): on the **Quests and Waypoints** tab, the column on the right of the sheet (the item card elsewhere) shows by default a **summary**: the rewards to collect (quest and reward, per difficulty), then the unfinished quests (started or not started, per difficulty); a difficulty never started is summed up in one line ("27 quests not started"), and a part with nothing to show says so ("All rewards have been collected", "All quests are completed"). A click on a quest row, or Enter / Space on it, selects it and shows its **detail** there: its icon, name and act, what the quest gives and who gives it (deduced from the game, to be checked by the user; list in [business-rules.md](business-rules.md), "What each quest gives"), and its state and reward in each difficulty in words; the "← Summary" button, or a click on the chosen row again, goes back to the summary. The choice is forgotten when leaving the tab or changing character.
-- **RG-SKL-01** Skill trees (feature "Skill trees", Backlog task TASK-15; user decisions 2026-12-15): a **Skills** tab of the character sheet (« Compétences » in French), between **Mercenary** and **Quests and Waypoints**, not for mules, shows the three skill trees of the class as in the game: each tree a grid of 6 rows × 3 columns with the icon of each skill at its place and an arrow from each prerequisite (from the centre of its icon), grey when the skill it leads to has no point invested, even when items give it a level (user requests, 2026-12-15); the trees side by side, the third below the first two on a narrow window; the weapon set toggle I / II above the right edge of the trees, shared with the other tabs. Under each icon, the level of the skill in a small square: in the normal colour when it equals the points invested, in **blue** when items raise it; no square at level 0, and a skill at level 0 dimmed, like an unlearned skill in the game. A skill whose level comes only from items, no point invested, shows its level in a dashed square and its icon half-dimmed (user decision, 2026-12-15). The skills that items give outside the class (Teleport of Enigma on a Barbarian) are shown in a frame below the trees, like a tree ("Skills from items"): icon, level square, name (user request, 2026-12-15); only those with a level for the weapon set displayed, the frame hidden when none has one (user request, 2026-12-15); an aura given by an item ("Level 1 Fanaticism Aura When Equipped") is shown there too, at the level written on the item, with the mention "Aura" under its name (user request, 2026-12-15). Hovering a level shows its composition, one line per source (`RG-SKL-02`). The texts of the tab that come from the game (tree and skill names, the element of a skill, the item names and set-bonus lines of the compositions) follow the item language; its name, the weapon set toggle, the Close button, the summary titles and labels and the detail labels (Type, Required level, Prerequisites, Points invested, Level with each weapon set, the composition heading, "Given by items"; user request, 2026-12-15) follow the interface language.
-- **RG-SKL-02** Level of a skill (user decisions 2026-12-15, "objets utilisables, par source"): with the weapon set displayed, the points invested plus the skill bonuses of the items the character can use, the same items and set bonuses as its statistics (`RG-PERS-01`): + all skills, + skills of its class, + skills of a tree of its class, + skills of an element of any class (Magefist's "+1 to Fire Skills"; user report 2026-12-15), + a single skill, + a skill of any class, the partial and full set bonuses included (the "+3 to Sorceress Skill Levels" of the full Tal Rasha's Wrappings; user report 2026-12-15); a skill without points is only raised when at least one bonus names it (a single skill or a skill of any class), its level then the sum of every bonus that applies to it (all skills, skills of its class, of its tree and of its element included); with no bonus naming it, it stays at 0 (user decision, 2026-12-15). The composition lists the points invested ("Base"), then each item or set bonus that adds levels, adding up to the level; the line of a charm is coloured as in the detail of a statistic (`RG-PERS-05`; user decision 2026-12-15), an own set bonus in set green and a whole set in the game's gold (user request 2026-12-15). An aura an active item gives when equipped ("Level 1 Fanaticism Aura When Equipped") is listed among the skills from items, even for a skill of the class, at the level of the item alone (no skill bonus raises it); the levels of a same aura given by several items add up, its composition one line per item (user decision, 2026-12-16, replacing "the highest is kept" of 2026-12-15). Rules and sources: [business-rules.md](business-rules.md), "Skills".
-- **RG-SKL-03** Summary and detail of the skills (user decisions 2026-12-15): on the **Skills** tab, the column on the right of the sheet (the item card elsewhere) never shows an item card; by default it shows a **summary**: the points invested per tree and in total, then the skill bonuses of the items for the weapon set displayed (an item aura worded as in the game, "Level 1 Fanaticism Aura When Equipped"; user request, 2026-12-15), one line per bonus with the item or set that gives it (listed even when no point is invested in the skills they would raise; user decision, 2026-12-15), or a line saying there is none; the line of a bonus given by a charm is coloured as in the detail of a statistic (`RG-PERS-05`; user decision 2026-12-15), an own set bonus in set green and a whole set in the game's gold (user request 2026-12-15). A click on a skill icon (or Enter / Space) shows its **detail** there: icon, name and tree (or "Given by items", or "Aura given by an item" for an item aura, without points invested; user request, 2026-12-15), its type, the element of its damage (fire, cold, lightning, poison or magic, in the game colour of that damage; no type for a skill without such damage; user decision 2026-12-15), required level and prerequisites, points invested, level with weapon sets I and II (the displayed one highlighted) and the composition of the displayed level; "Close", or a click on the chosen skill again, goes back to the summary; the choice is forgotten when leaving the tab or changing character. In the summary and in the composition, the name of an item is a link: a click opens the **Items** tab with that item selected and its card shown (as the rows of the set and unique panels); a whole-set bonus is not a link.
+- **EF-PERS-03** Left menu:
+  - *Active characters*, with the *Played characters* and *Mules* views, and their counts;
+  - *Shared stash*;
+  - then each archive folder.
+
+  The menu collapses, and its choices are remembered in the browser.
+
+- **EF-PERS-04** Multiple selection (feature "Checkboxes shown on hover").
+  - **Ways to select**: checkbox, Shift+click for a range, "Select all" on the displayed cards, "Unselect all".
+  - **Checkboxes hidden at rest**: a box appears when its card is hovered or holds the keyboard focus. Every box stays visible while at least one card is ticked.
+  - **Ctrl+click** on a card ticks or unticks it without opening it.
+  - **Shift+click** on a card extends the range like its checkbox.
+
+- **EF-PERS-05** Character sheet.
+  - **Header**: portrait, name, level, badges, gold carried and gold in the personal stash.
+  - **Tabs**: the sheet always opens on **Overview**.
+
+    | Tab | Content | Requirement |
+    |---|---|---|
+    | **Overview** | the dolls and the grids of the layout, every item at once | below |
+    | **Character** | its equipment doll and its statistics | `EF-PERS-08` |
+    | **Mercenary** | its card, its doll and its statistics; no tab without a mercenary | `EF-PERS-09`, `EF-PERS-10` |
+    | **Skills** | the skill trees | `RG-SKL-01` |
+    | **Quests and Waypoints** | quests and waypoints per difficulty | `RG-QUE-01` |
+    | **Items** | the "Archive to…" / "Move to…" bar, the filter and the list below | below |
+
+  - **Layout of the Overview tab**: it reproduces the game layout, in three columns as in the Transfer tab:
+    1. the dolls, the mercenary's under the character's;
+    2. the inventory and the cube;
+    3. the personal stash.
+
+    It holds:
+    - the equipment doll, with a toggle for weapon sets I / II;
+    - the mercenary doll, if the character has one;
+    - the 10 × 4 inventory, with the 3 × 4 Horadric Cube right below it, only if the character owns a cube (in its inventory or its personal stash), and never for a mule;
+    - the 10 × 10 personal stash;
+    - each item at its real size and position.
+  - **Hidden items** (RG-OBJ-01) in the layout: drawn with their image (a quiver on the doll, in its weapon set), selectable with their card and movable, never counted (RG-DEP-18).
+  - **Items that do not count**: an item that does not count because its wearer cannot use it (`RG-PERS-01`) is drawn on a red background, as in the game. This covers an equipped item of the weapon set displayed, a charm of the inventory, an item of the mercenary. The red background is shown in the Overview, Character and Mercenary tabs, never in the Transfer tab.
+  - **List of the Items tab**: the items by location (equipment, mercenary, inventory, belt, cube, stash, corpse, golem), with a local filter. They are in collapsible groups that are remembered: the belt is collapsed by default, and the equipment for a mule.
+  - **Preview of the selected item** (§ 4.5): in a column on the right of the whole sheet, next to the tabs and whatever the tab. It stays at the top of the visible part when the sheet scrolls.
+  - **Files**: the files associated with the character.
+
+- **EF-PERS-06** Keyboard navigation in the Items tab of the sheet: ↑ / ↓ move through the items of the expanded groups. The list scrolls, and the preview and the layout follow.
+
+- **EF-PERS-07** An open sheet reduces the list of cards to a single column. Closing it restores the grid.
+
+- **EF-PERS-08** Statistics of the character, in two columns:
+
+  | Column | Values |
+  |---|---|
+  | **Base** | the values of the save, without items |
+  | **With its items** | with the items counted by `RG-PERS-01` |
+
+  - **Statistics shown**:
+
+    | Group | Statistics |
+    |---|---|
+    | Attributes | strength, dexterity, vitality, energy, unused stat points, unused skill points |
+    | Maxima | maximum life, mana and stamina (`RG-PERS-04`) |
+    | Resistances | fire, cold, lightning and poison, for the three difficulties side by side (`RG-PERS-02`) |
+    | Speeds and find ("Others") | increased attack speed, faster cast rate, faster hit recovery, faster run/walk, faster block rate, magic find, gold find, damage reduced, damage reduced %, magic damage reduced |
+
+  - **Resistances**: one column each for Normal, Nightmare and Hell, each value written "with its items (base)". The maximum resistance is shown by each label.
+  - **Speeds and find**: their base is always 0. In the "Others" sub-column of the character, they show only the "with its items" column. The mercenary's keep both columns (`EF-PERS-09`).
+  - **Weapon set**: the "with its items" column follows the weapon set displayed (toggle I / II of the equipment doll, `EF-PERS-05`). Switching the set switches the values.
+  - **Detail**: hovering a value of the "with its items" column shows its detail by source (`RG-PERS-05`).
+  - **Placement**: in the **Character** tab of the sheet (`EF-PERS-05`):
+    1. its equipment doll and its statistics, on a first row;
+    2. then its resistances and its others, side by side across the width, one under the other on a narrow window.
+
+    The mercenary's are in the **Mercenary** tab. Nothing of it is collapsible.
+
+- **EF-PERS-09** Statistics of the mercenary, when the character has a mercenary whose type and experience are known.
+  - **Base**: the values of its type at its level, from the game's table of mercenaries: life, strength, dexterity, resistances ([Base values at level L](business-rules.md#base-values-at-level-l)).
+  - **With its items**: the items it wears. It has no second weapon set.
+  - **Not shown**: it has no vitality, energy, mana, stamina nor unused points.
+  - **Defense**: base and with its items. Hovering it shows its composition, source by source.
+  - **Damage**: on one line, the total of every type (physical, fire, cold, lightning, poison over its duration, magic).
+    - It is written in the colour of its largest elemental part (fire, cold, lightning or poison), as in the game.
+    - The line is written as one value when its minimum equals its maximum.
+    - Hovering it shows each type in the game's colour of the type, with its minimum and maximum in two columns ("Physical damage", "Fire damage", "Poison damage (5 s)"), the physical damage with its sources (base, items, strength…), and the total.
+    - Rules in [business-rules.md](business-rules.md).
+  - **Layout**, as the character's (`EF-PERS-08`):
+    1. its identity card;
+    2. a first row: its equipment doll, then a **Statistics** panel, with its defense and its damage;
+    3. a second row: **Resistances** and **Others** side by side, one under the other on a narrow window;
+    4. its Auras panel (`EF-PERS-11`).
+
+    It has no collapse toggle of its own.
+
+- **EF-PERS-10** Identity of the mercenary: the Mercenary block starts with a card. Texts are in the interface language.
+  - **Name**: from the game's name lists.
+  - **Kind, act and difficulty it was hired in**, on one line: "Desert Mercenary · Act 2 · Nightmare".
+  - **Variant**:
+    - the icon of its variant skill, its name shown on hover;
+    - then the level of that skill with its items ("lvl 20"), in blue when its items raise it. Hovering it shows its detail (`RG-PERS-05`);
+    - the name as text when the skill has no image;
+    - the line is omitted when there is neither variant nor skill level.
+  - **"Dead" badge**, when it is dead.
+  - **Level and experience bar**: its experience and the percent reached towards the next level ("max level" at level 98).
+  - **Rules**: [business-rules.md](business-rules.md) ("Mercenary identity").
+
+- **EF-PERS-11** Auras of the mercenary's items (Backlog task TASK-9).
+  - **Where**: on the **Mercenary** tab, an **Auras** panel below the rows of its doll and its statistics, never past the right edge of the statistics panels.
+  - **What**: the auras the items it wears give when equipped (Infinity's Conviction, Insight's Meditation, Doom's Holy Freeze…). Per aura:
+    - its icon;
+    - its name, in the item language;
+    - its level;
+    - the items that give it, each a link that selects the item on the doll and shows its card.
+  - **Levels**: the levels of a same aura given by several items add up (`RG-SKL-02`).
+  - **Requirements**: an item whose requirements it does not meet gives none (`RG-PERS-01`).
+  - **Its own aura** (the variant of an act 2 mercenary) stays in its card (`EF-PERS-10`).
+  - **No panel** when it has no item aura.
+  - **Detail of an aura**: a click on the icon of an aura (or on its name without an image; Enter / Space) chooses it, highlighted in gold. Its detail then shows in the right column instead of an item card, like the Skills tab (`RG-SKL-03`):
+    - icon and name;
+    - "Aura given by an item";
+    - its type: the element of its damage in its game colour, none without one;
+    - "Level" and the "Level composition": one line per item, its name a link that selects the item on the doll and shows its card;
+    - no weapon-set rows.
+  - **Back to the usual column** ("Click an item…"): "Close", or a click on the chosen aura again.
+  - **Forgotten**: choosing an item clears the aura. The choice is forgotten when leaving the tab or changing character.
+  - **Rules**: [business-rules.md](business-rules.md) ("Item auras of the mercenary").
+
+- **RG-PERS-01** Items counted in the statistics "with its items": the active items of `RG-DEP-08`, as in the game.
+  - **For the character**:
+    - the items it wears, with the weapon set displayed: set I is the hands of slots 4 and 5, set II those of slots 11 and 12;
+    - the charms of its inventory;
+    - the own set bonuses, and those of the whole set by the pieces active in that set;
+    - the runeword bonuses;
+    - the runes, gems and jewels in sockets;
+    - the "per character level" bonuses, resolved at its level.
+  - **For the mercenary**: the items it wears only.
+  - **Only usable items count** (checked in the game): an item whose level, class, strength or dexterity the wearer does not meet gives nothing, not even as a piece of its set.
+    - Its strength and dexterity are counted without the item's own bonus.
+    - Dropping one item can make another one drop.
+  - **Detail**: [business-rules.md](business-rules.md) ("Active items", "Statistics of a wearer", "Mercenaries").
+
+- **RG-PERS-02** Resistances.
+  - **Per difficulty**: each resistance is shown for Normal, Nightmare and Hell, with the penalty of the difficulty applied to the base value plus the items:
+
+    | Difficulty | Penalty | Anya's scrolls counted |
+    |---|---|---|
+    | Normal | 0 | Normal's |
+    | Nightmare | −40 | Normal's and Nightmare's |
+    | Hell | −100 | all three |
+
+  - **Anya's scrolls**: the base value of the character counts them. Each scroll of resistance of Anya's quest ("Prison of Ice", act 5) that was read gives +10 to every resistance, in the difficulty it was read in and in the next ones. The mercenary gets nothing from them.
+  - **Caps**: the result is capped at 75 % plus the maximum resistance given by the items for that element, never above 95 %, and never below −100 %.
+
+- **RG-PERS-03** Skills and auras are not counted (limit of the application, see § 7). Passive skills (Barbarian's Natural Resistance, masteries…), auras (Paladin, act 2 mercenary) and their bonuses are left out of the statistics. The Backlog task TASK-27 records them for later.
+
+- **RG-PERS-04** Life, mana and stamina.
+  - **Base**: the maxima of the save.
+  - **With the items**:
+    - the life, mana and stamina bonuses of the items are added;
+    - not the stamina "based on character level", which the game does not add to the maximum stamina;
+    - the vitality and energy given by the items are turned into life, mana and stamina by the rates of the class, as the game does ([Life, mana and stamina](business-rules.md#life-mana-and-stamina)).
+  - **For the mercenary**: the base life is that of its type and level ([Mercenaries](business-rules.md#mercenaries)).
+  - **Exact formula**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
+
+- **RG-PERS-05** Detail by source: hovering a value "with its items" shows its detail, one line per source, the lines adding up to the value.
+  - **Where**: the statistics of the character (weapon set displayed) or of its mercenary, a resistance cell included.
+  - **Lines, in this order**:
+    1. the base value;
+    2. for a resistance of the character, the "Anya's quest" line: +10 per scroll read in that difficulty or a previous one;
+    3. each active item, by its name in the item language: its own stats, those of its runeword and of what is in its sockets;
+    4. right after the item, its own set bonuses: "<item> (set bonus)", in set green;
+    5. then each whole set: "<set> (N pieces)", in the game's gold, the colour the game gives to the bonuses of a whole set (colour code `ÿc4` in the game texts);
+    6. for life, mana and stamina, the percent of the maximum, then a rounding line;
+    7. for a resistance, the penalty of the difficulty and the cap;
+    8. a "Total" line closes the detail.
+  - **Left out**: a line at 0 (the "Anya's quest" line included). A value without any line shows no detail.
+  - **Charm sources**: the whole line (name and value) is coloured:
+
+    | Source | Colour |
+    |---|---|
+    | a charm (small, large or grand charm, any quality) | dark blue |
+    | the Hellfire Torch | orange |
+    | Annihilus | yellow |
+
+  - **Level of the mercenary's variant skill** (`EF-PERS-10`): the same detail: its base level, then each item and set bonus that adds levels (+ all skills, + that skill), and a "Total" line.
+  - **Computation**: [business-rules.md](business-rules.md) ("Statistics of a wearer").
+
+- **RG-QUE-01** State and reward of a quest (feature "Quests and waypoints", Backlog task TASK-13). The rules of the states and rewards are to be confirmed in the game.
+  - **Tab**: **Quests and Waypoints** of the character sheet ("Quêtes et points de passage" in French), not for mules:
+    - one row per quest, grouped by act, each with its icon;
+    - then the waypoints;
+    - one column per difficulty: Normal, Nightmare, Hell.
+  - **State**, in each difficulty:
+
+    | State | When |
+    |---|---|
+    | **done** | the save marks it completed, or its requirements met |
+    | **started** | the save holds anything else for it |
+    | **not started** | otherwise |
+
+  - **Reward not collected yet**, shown:
+    - Charsi's imbue (Tools of the Trade);
+    - Larzuk's socket (Siege on Harrogath);
+    - Anya's personalization of an item (Betrayal of Harrogath; to be confirmed in the game);
+    - Anya's scroll of resistance not read (Prison of Ice, done);
+    - a reward to collect from the quest giver, for any other quest whose requirements are met.
+  - **Bits of the save**: [business-rules.md](business-rules.md) ("Quests and waypoints").
+
+- **RG-QUE-02** Summary and detail of the quests, on the **Quests and Waypoints** tab, in the column on the right of the sheet (the item card elsewhere).
+  - **Summary**, shown by default:
+    - the rewards to collect: quest and reward, per difficulty;
+    - then the unfinished quests: started or not started, per difficulty;
+    - a difficulty never started is summed up in one line ("27 quests not started");
+    - a part with nothing to show says so ("All rewards have been collected", "All quests are completed").
+  - **Detail**: a click on a quest row, or Enter / Space on it, selects it and shows there:
+    - its icon, name and act;
+    - what the quest gives and who gives it (deduced from the game, to be checked by the user; list in [business-rules.md](business-rules.md), "What each quest gives");
+    - its state and reward in each difficulty, in words.
+  - **Back to the summary**: the "← Summary" button, or a click on the chosen row again.
+  - **Forgotten**: the choice is forgotten when leaving the tab or changing character.
+
+- **RG-SKL-01** Skill trees (feature "Skill trees", Backlog task TASK-15).
+  - **Tab**: **Skills** of the character sheet (« Compétences » in French), between **Mercenary** and **Quests and Waypoints**, not for mules. It shows the three skill trees of the class as in the game.
+  - **A tree**: a grid of 6 rows × 3 columns, with the icon of each skill at its place.
+    - An arrow comes from each prerequisite, from the centre of its icon.
+    - The arrow is grey when the skill it leads to has no point invested, even when items give it a level.
+  - **Layout**: the trees side by side, the third below the first two on a narrow window. The weapon set toggle I / II is above the right edge of the trees, shared with the other tabs.
+  - **Level square**, under each icon:
+
+    | Level of the skill | Shown |
+    |---|---|
+    | equal to the points invested | square in the normal colour |
+    | raised by items | square in **blue** |
+    | from items only, no point invested | dashed square, icon half-dimmed |
+    | 0 | no square, skill dimmed, like an unlearned skill in the game |
+
+  - **Skills from items**: the skills that items give outside the class (Teleport of Enigma on a Barbarian) are shown in a frame below the trees, like a tree ("Skills from items").
+    - Each shows its icon, level square and name.
+    - Only those with a level for the weapon set displayed. The frame is hidden when none has one.
+    - An aura given by an item ("Level 1 Fanaticism Aura When Equipped") is shown there too, at the level written on the item, with the mention "Aura" under its name.
+  - **Hover**: hovering a level shows its composition, one line per source (`RG-SKL-02`).
+  - **Languages of the tab**:
+
+    | Language | Texts |
+    |---|---|
+    | item language | the texts that come from the game: tree and skill names, the element of a skill, the item names and set-bonus lines of the compositions |
+    | interface language | the tab name, the weapon set toggle, the Close button, the summary titles and labels, the detail labels (Type, Required level, Prerequisites, Points invested, Level with each weapon set, the composition heading, "Given by items") |
+
+- **RG-SKL-02** Level of a skill: with the weapon set displayed, the points invested plus the skill bonuses of the items the character can use. These are the same items and set bonuses as its statistics (`RG-PERS-01`).
+  - **Bonuses counted**, the partial and full set bonuses included (the "+3 to Sorceress Skill Levels" of the full Tal Rasha's Wrappings):
+    - + all skills;
+    - + skills of its class;
+    - + skills of a tree of its class;
+    - + skills of an element, of any class (Magefist's "+1 to Fire Skills");
+    - + a single skill;
+    - + a skill of any class.
+  - **A skill without points** is only raised when at least one bonus names it (a single skill, or a skill of any class). Its level is then the sum of every bonus that applies to it: all skills, skills of its class, of its tree and of its element included. With no bonus naming it, it stays at 0.
+  - **Composition**: the points invested ("Base"), then each item or set bonus that adds levels, adding up to the level.
+    - The line of a charm is coloured as in the detail of a statistic (`RG-PERS-05`).
+    - An own set bonus is in set green, a whole set in the game's gold.
+  - **Aura from an item**: an aura that an active item gives when equipped ("Level 1 Fanaticism Aura When Equipped") is listed among the skills from items, even for a skill of the class.
+    - Its level is the level of the item alone: no skill bonus raises it.
+    - The levels of a same aura given by several items add up, its composition one line per item.
+  - **Rules and sources**: [business-rules.md](business-rules.md), "Skills".
+
+- **RG-SKL-03** Summary and detail of the skills, on the **Skills** tab, in the column on the right of the sheet (the item card elsewhere). This column never shows an item card there.
+  - **Summary**, shown by default:
+    - the points invested per tree and in total;
+    - then the skill bonuses of the items for the weapon set displayed, one line per bonus with the item or set that gives it, or a line saying there is none;
+    - an item aura is worded as in the game: "Level 1 Fanaticism Aura When Equipped";
+    - a bonus is listed even when no point is invested in the skills it would raise;
+    - the line of a bonus given by a charm is coloured as in the detail of a statistic (`RG-PERS-05`), an own set bonus in set green and a whole set in the game's gold.
+  - **Detail**: a click on a skill icon (or Enter / Space) shows there:
+    - icon, name and tree, or "Given by items", or "Aura given by an item" for an item aura (without points invested);
+    - its type: the element of its damage (fire, cold, lightning, poison or magic), in the game colour of that damage. No type for a skill without such damage;
+    - required level and prerequisites;
+    - points invested;
+    - level with weapon sets I and II, the displayed one highlighted;
+    - the composition of the displayed level.
+  - **Back to the summary**: "Close", or a click on the chosen skill again.
+  - **Forgotten**: the choice is forgotten when leaving the tab or changing character.
+  - **Item links**: in the summary and in the composition, the name of an item is a link. A click opens the **Items** tab with that item selected and its card shown, as the rows of the set and unique panels. A whole-set bonus is not a link.
 
 ### 4.3 Mules and free room
 
-- **EF-MULE-01** A character is a mule if its name matches the `muleRegex` pattern (case-insensitive regular expression, `^(Mule|Toto)` by default). An empty pattern means there are no mules.
+- **EF-MULE-01** A character is a mule if its name matches the mule pattern: setting "Mule pattern" of ⚙ Settings ([settings](../technical/configuration.md#settings-editable-in-the-interface-settingsjson)), a case-insensitive regular expression, `^(Mule|Toto)` by default. An empty pattern means there are no mules.
+
 - **EF-MULE-02** A mule's sheet hides the equipment and the mercenary, and shows a free-room banner:
   - the number of free cells out of 140 (inventory out of 40, personal stash out of 100);
   - the number of items of each common size (1×1, 1×2, 1×3, 2×1, 2×2, 2×3, 2×4) that can still be stored.
+
 - **EF-MULE-03** When hovering over a size, the counted spots are drawn in the layout (dark green, dotted).
+
 - **EF-MULE-04** Room search: the "Room for" selector keeps only the mules of the current folder where the chosen size still fits, from the most free to the least free, with an "N free spots" badge.
-- **RG-MULE-01** The computation takes into account the real size and position of each item. Hidden items (RG-OBJ-01), not listed, still occupy their cells. Each size is counted on its own, by packing from the top-left corner.
+
+- **RG-MULE-01** The computation takes into account the real size and position of each item.
+  - Hidden items (RG-OBJ-01), not listed, still occupy their cells.
+  - Each size is counted on its own, by packing from the top-left corner.
 
 ### 4.4 Shared stashes
 
-- **EF-COF-01** The *Shared stash* view lists all the `.d2i`, including those in archive folders (flagged by a badge). Each card gives, as pills hidden when zero: runes, gems, materials (a stack counts for its quantity), uniques, sets, runewords and gold.
+- **EF-COF-01** The *Shared stash* view lists all the `.d2i`, including those in archive folders (flagged by a badge). Each card gives, as pills hidden when zero:
+  - runes, gems, materials (a stack counts for its quantity);
+  - uniques, sets, runewords;
+  - gold.
+
 - **EF-COF-02** The content of a stash is displayed:
   - by tab, numbered as in the game, empty ones included, with a filter per tab and a search;
-  - with a collapsible "Layout" block: 10 × 10 grids of the normal tabs, all side by side or the chosen tab larger;
-  - with the card of the selected item in a column on the right (none on the Runes, Gems and Materials tabs), placed according to the width of the sheet, the same rule whether all tabs or one tab is shown: when the sheet is wide enough for two layout grids beside the card column, the card column runs from the top of the "Layout" block down the whole sheet, beside the layout and the list; on a narrower sheet, the "Layout" block takes the whole width above, and the list and the card column sit side by side below it;
+  - with a collapsible "Layout" block: the 10 × 10 grids of the normal tabs, all side by side or the chosen tab larger;
+  - with the card of the selected item in a column on the right (none on the Runes, Gems and Materials tabs), placed according to the width of the sheet, the same rule whether all tabs or one tab is shown:
+
+    | Width of the sheet | Card column |
+    |---|---|
+    | enough for two layout grids beside the card column | runs from the top of the "Layout" block down the whole sheet, beside the layout and the list |
+    | narrower | the "Layout" block takes the whole width above; the list and the card column sit side by side below it |
+
   - with, in the header, the stash's total gold (sum of the tabs).
+
 - **EF-COF-03** The materials tab is presented as three tabs:
   - **Runes**, from El to Zod;
   - **Gems**, by stone then by quality;
   - **Materials**, by subcategory: keys, organs, essences and token, shards, statues.
 
   Each item type has its icon and its quantity, each subcategory and each tab has its total. Empty stacks are ignored.
+
 - **EF-COF-04** Changing tab deselects the item.
 
 ### 4.5 Item description
@@ -126,110 +447,298 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   - defence, durability, quantity, required level (`RG-OBJ-02`);
   - properties (with those of the gems, runes and jewels in its sockets, identical properties summed, as in the game), set bonuses;
   - socketed items (with the runes of a runeword in socket order), ethereal, number of sockets.
-- **RG-OBJ-02** The the required level is the game's own: magic, the highest of its prefix, suffix and automagic affix; rare, of its affixes and its automagic affix; crafted, its highest affix + 10 + 3 per affix, at most 98; unique and set, the level of their row; then the highest with the base, each socketed item (same rule) and each skill carried (its level; +6 for a skill of any class), plus the stat "required level +x", at least 0. An affix counts its general level, never the lower level of its own class. Identification and ethereal change nothing; an unknown affix is ignored.
-- **RG-OBJ-03** The required strength and dexterity are the game's: the requirement of the base, changed by the "Requirements ±x%" of the item, of its runeword and of the jewels in its sockets (truncated toward 0), then 10 less for an ethereal item, at least 0, then the highest with its socketed items; no requirement when 0. The required class is the class the type of the base is restricted to (Amazon bows, spears and javelins, sorceress orbs, necromancer heads, paladin shields, barbarian helms, druid pelts, assassin claws, warlock items…), named in the item language. The API describes them with each item (`DescribedItem.strengthReq`, `dexterityReq`, `requiredClass`); the card of the item shows them (`EF-OBJ-05`).
+
+- **RG-OBJ-02** The required level is the game's own.
+  - **Level of the item itself**, by quality:
+
+    | Quality | Required level |
+    |---|---|
+    | magic | the highest of its prefix, suffix and automagic affix |
+    | rare | the highest of its affixes and its automagic affix |
+    | crafted | its highest affix + 10 + 3 per affix, at most 98 |
+    | unique, set | the level of their row |
+
+  - **Then the highest** of this level and of:
+    - the base;
+    - each socketed item (same rule);
+    - each skill carried: its level, +6 for a skill of any class.
+  - **Then**, plus the stat "required level +x", at least 0.
+  - **Affixes**: an affix counts its general level, never the lower level of its own class. An unknown affix is ignored.
+  - **No effect**: identification and ethereal change nothing.
+
+- **RG-OBJ-03** The required strength, dexterity and class are the game's.
+  - **Strength and dexterity**:
+    1. the requirement of the base;
+    2. changed by the "Requirements ±x%" of the item, of its runeword and of the jewels in its sockets (truncated toward 0);
+    3. then 10 less for an ethereal item, at least 0;
+    4. then the highest with its socketed items.
+
+    No requirement when 0.
+  - **Class**: the class the type of the base is restricted to (Amazon bows, spears and javelins, sorceress orbs, necromancer heads, paladin shields, barbarian helms, druid pelts, assassin claws, warlock items…), named in the item language.
+  - **Shown**: the card of the item shows them (`EF-OBJ-05`). Fields of the API: [data-model.md](../technical/data-model.md).
+
 - **EF-OBJ-02** Below the sheet: the item's size in the inventory, and:
   - for a set piece, a box that lists all the pieces of the set, the number owned and, for each piece, its holders and location (archives included);
   - for a unique, a box that lists all its copies and their holders, the current copy highlighted.
+
 - **EF-OBJ-03** Items have their game image when it exists:
   - for charms, rings, amulets and jewels, the image variant assigned by the game;
   - for uniques and set pieces that do not have the image of their base, their own image.
 
   Otherwise the item has a pictogram of its type, tinted according to quality.
-- **EF-OBJ-04** Status icons in the lists: ethereal, sockets (hovering shows the number of filled sockets), skills of a grand charm, resistances, damage, speeds, life and mana leech, life, mana, gold found, magic find… for charms, jewels, rings and amulets, the same in every item language.
-- **RG-OBJ-01** Miscellaneous items (user decisions, 2026-12-14, feature "hidden consumables"): potions, tomes, scrolls, keys, arrows and bolts (magic quivers included), throwing potions, ears and the real quest items (Scroll of Inifuss, Key to the Cairn Stones, Potion of Life, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Malah's Potion, Scroll of Resistance) are, by default, not listed, searched nor counted, anywhere: no row in the lists of a sheet or of a shared stash nor in the Items tab, not in the item counts. The other quest items stay listed (Horadric Cube, keys of Terror, Hate and Destruction, organs, essences, Token of Absolution, Standard of Heroes, Worldstone shards, materials of the Ancients). Their cells remain occupied (RG-MULE-01). Those of the inventory, the personal stash, the cube and the equipment of a character, and of the normal tabs of a shared stash, are served for the layouts only; those of the belt, of the cursor, stored elsewhere, of a corpse and of the materials tab are not served. The setting "Show miscellaneous items in the item lists" (`showMiscItems`, off by default) lists them all like any item, potions included; changing it scans the saves again.
-- **EF-OBJ-05** Requirements on the item card (user decision 2026-12-12): the card of an item shows every requirement to equip it, in the game's order: the required class (for a class item), then the required dexterity, the required strength (`RG-OBJ-04`) and the required level (`RG-OBJ-02`); a requirement the item does not have is not shown.
-- **RG-OBJ-05** Unmet requirements in red (identifier given on 2026-12-13: it was a second `RG-OBJ-03`) (user decision 2026-12-12): on a character's sheet only, a requirement that the wearer does not meet is shown in red, as in the game:
-  - for the items of the character, the wearer is the character: its level, its class, and its strength and dexterity with its items for the weapon set displayed (`EF-PERS-08`, `RG-PERS-01`);
-  - for the items of the mercenary, the wearer is the mercenary: its level and its strength and dexterity with its items (`EF-PERS-09`); the class is not checked.
+
+- **EF-OBJ-04** Status icons in the lists, for charms, jewels, rings and amulets, the same in every item language:
+  - ethereal;
+  - sockets (hovering shows the number of filled sockets);
+  - skills of a grand charm;
+  - resistances, damage, speeds;
+  - life and mana leech, life, mana;
+  - gold found, magic find…
+
+- **RG-OBJ-01** Miscellaneous items are hidden by default.
+  - **Which items**: potions, tomes, scrolls, keys, arrows and bolts (magic quivers included), throwing potions, ears and the real quest items (Scroll of Inifuss, Key to the Cairn Stones, Potion of Life, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Malah's Potion, Scroll of Resistance).
+  - **Not concerned**: the other quest items stay listed (Horadric Cube, keys of Terror, Hate and Destruction, organs, essences, Token of Absolution, Standard of Heroes, Worldstone shards, materials of the Ancients).
+  - **By default** they are not listed, searched nor counted, anywhere: no row in the lists of a sheet or of a shared stash nor in the Items tab, not in the item counts, not in the export.
+  - **Their cells** remain occupied, so that the free room stays right (RG-MULE-01).
+  - **In the layouts**, they are served for the layouts only:
+
+    | Hidden items | Drawn |
+    | --- | --- |
+    | of the inventory, the personal stash, the cube and the equipment of a character | yes |
+    | of the normal tabs of a shared stash | yes |
+    | of the belt, of the cursor, stored elsewhere, of a corpse, of the materials tab | no |
+
+  - **Setting** "Show miscellaneous items in the item lists" (off by default): it lists them all like any item, potions included; nothing is hidden then. Changing it scans the saves again.
+  - **Business rule**: [Which items are miscellaneous](business-rules.md#which-items-are-miscellaneous). **Technical**: [Miscellaneous items](../technical/rules-implementation.md#miscellaneous-items).
+
+- **EF-OBJ-05** Requirements on the item card: the card of an item shows every requirement to equip it, in the game's order:
+  1. the required class, for a class item;
+  2. the required dexterity;
+  3. the required strength (`RG-OBJ-04`);
+  4. the required level (`RG-OBJ-02`).
+
+  A requirement the item does not have is not shown.
+
+- **RG-OBJ-05** Unmet requirements in red. On a character's sheet only, a requirement that the wearer does not meet is shown in red, as in the game:
+
+  | Items of | Wearer | Checked |
+  |---|---|---|
+  | the character | the character | its level, its class, its strength and dexterity with its items for the weapon set displayed (`EF-PERS-08`, `RG-PERS-01`) |
+  | the mercenary | the mercenary | its level, its strength and dexterity with its items (`EF-PERS-09`); the class is not checked |
 
   Elsewhere (search results, shared stashes, Transfer tab), no requirement is red.
-- **RG-OBJ-04** Required strength and dexterity (the game's rule): those of the base (`reqstr`, `reqdex`), with the "requirements −x %" of the item, of its runeword and of the jewels in its sockets applied (truncated toward 0), then 10 less for an ethereal item (user decision 2026-12-12: this order is a hypothesis to check in the game, see the Backlog task TASK-30), at least 0; the highest of this value and of the requirements of its socketed items. The detail is in [business-rules.md](business-rules.md) ("Requirements"). The strength and dexterity warnings of the move compare with these values (`RG-DEP-08`).
+
+- **RG-OBJ-04** Required strength and dexterity (the game's rule).
+  1. Those of the base, from the game's tables of the bases.
+  2. The "requirements −x %" of the item, of its runeword and of the jewels in its sockets applied (truncated toward 0).
+  3. Then 10 less for an ethereal item. This order is a hypothesis to check in the game, see the Backlog task TASK-30.
+  4. At least 0.
+  5. The highest of this value and of the requirements of its socketed items.
+
+  The detail is in [Required strength and dexterity](business-rules.md#required-strength-and-dexterity). The strength and dexterity warnings of the move compare with these values (`RG-DEP-08`).
 
 ### 4.6 Item search (Items tab)
 
 - **EF-RECH-01** The search covers all the items of all saves: active and archived characters, mercenaries, shared stashes.
-- **EF-RECH-02** Full-text search on the name, the base, the code, the category and the quality, the properties and set bonuses, the socketed items, and the owner, its location, its class and its archive folder, in the item language. Accents and capitals are ignored, and a word finds the words that start with it. Syntax:
 
-  | Example | Meaning |
-  |---|---|
-  | `fire resist` | both terms (AND) |
-  | `ber\|jah` | one or the other (OR) |
-  | `ring -magic` | excludes "magic" |
-  | `"faster run/walk"` | exact phrase |
-- **EF-RECH-03** Faceted filters, with the number of items for each value: quality, type (with the Small / Large / Grand Charm sub-filters), location (all, active, archived), ethereal, in the move buffer only, minimum number of sockets, owner. A button resets the filters, and search examples are offered.
-- **EF-RECH-04** Sorting by name, quality, owner or required level; paginated results.
+- **EF-RECH-02** Full-text search, in the item language.
+  - **Searched**: the name, the base, the code, the category and the quality, the properties and set bonuses, the socketed items, and the owner, its location, its class and its archive folder.
+  - **Matching**: accents and capitals are ignored, and a word finds the words that start with it.
+  - **Syntax**:
+
+    | Example | Meaning |
+    |---|---|
+    | `fire resist` | both terms (AND) |
+    | `ber\|jah` | one or the other (OR) |
+    | `ring -magic` | excludes "magic" |
+    | `"faster run/walk"` | exact phrase |
+
+- **EF-RECH-03** Faceted filters, with the number of items for each value:
+  - quality;
+  - type, with the Small / Large / Grand Charm sub-filters;
+  - location: all, active, archived;
+  - ethereal;
+  - in the move buffer only;
+  - minimum number of sockets;
+  - owner.
+
+  A button resets the filters, and search examples are offered.
+
+- **EF-RECH-04** Sorting by name, quality, owner or required level. The results are paginated.
+
 - **EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The banner expands to each copy.
+
 - **EF-RECH-06** Keyboard navigation (↑ / ↓) and preview of the selected item.
 
 ### 4.7 Navigation between views
 
 - **EF-NAV-01** Every character or stash name is a link. It opens the Characters tab on the right folder, scrolls the card into view and opens the sheet.
+
 - **EF-NAV-02** From an item (result, preview, set / unique box), the link also selects the item, expands its location or opens the stash tab.
 
 ### 4.8 Archiving characters
 
 - **EF-ARC-01** Create, rename and delete archive folders from the interface. Deletion is only possible for an empty folder.
+
 - **EF-ARC-02** Move one or more characters to an archive folder, by drag and drop or through the "Move to…" menu, optionally creating the target folder. Put them back in play the same way, to *Active characters*.
+
 - **RG-ARC-01** A character `Name` is all its files: `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… They are moved together. The `.fltr` loot filters stay in place.
-- **RG-ARC-02** No file is ever overwritten: a name conflict blocks the whole operation. File names are compared regardless of case, as Windows does. The message names the folder where the character already is (user decision, 2026-12-17, Backlog task TASK-50): a save of the name in the target folder gives "{name} is already in the folder “{folder}”: move cancelled." / "{name} est déjà dans le dossier « {folder} » : déplacement annulé." ("…already in the active characters…" / "…déjà dans les personnages actifs…" for the active folder); another file of the character gives "The folder “{folder}” already contains {file}: move of {name} cancelled." / "Le dossier « {folder} » contient déjà {file} : déplacement de {name} annulé." ("The active characters folder…" / "Le dossier des personnages actifs…").
+
+- **RG-ARC-02** No file is ever overwritten: a name conflict blocks the whole operation (Backlog task TASK-50).
+  - **Names**: file names are compared regardless of case, as Windows does.
+  - **Message**: it names the folder where the character already is:
+
+    | Conflict | Message (en / fr) |
+    |---|---|
+    | a save of the name in the target folder | "{name} is already in the folder “{folder}”: move cancelled." / "{name} est déjà dans le dossier « {folder} » : déplacement annulé." |
+    | the same, for the active folder | "…already in the active characters…" / "…déjà dans les personnages actifs…" |
+    | another file of the character | "The folder “{folder}” already contains {file}: move of {name} cancelled." / "Le dossier « {folder} » contient déjà {file} : déplacement de {name} annulé." |
+    | the same, for the active folder | "The active characters folder…" / "Le dossier des personnages actifs…" |
+
 - **RG-ARC-03** All checks take place before the first move. If an error occurs during the move, the files already moved go back to their place.
+
 - **RG-ARC-04** The move is refused if `D2R.exe` is running. The interface then offers to force it.
-- **RG-ARC-05** Folder names are validated to stay compatible with Windows. No other name is reserved: a folder `backup` is an archive folder like any other (user decision, 2026-12-17).
-- **RG-ARC-06** One copy of a character at a time (user decision, 2026-12-17, Backlog task TASK-50): no operation of the application puts a second save of a name in another folder. A move moves the files and is refused toward a folder that already holds the name (RG-ARC-02); a restore goes into the folder where the character is and is refused when the name is in several folders (RG-RST-02, RG-RST-03). Copies made outside the application are signalled: the card of each copy (names compared regardless of case) and the header of its sheet carry an orange badge "⧉ {n} copies" / "⧉ {n} exemplaires", whose tooltip names the other folders ("Also in: Active characters, Mules" / "Aussi dans : Personnages actifs, Mules"). A character copied then renamed is not detected by its name; its items carry the duplicated identifier mark (RG-DEP-19).
+
+- **RG-ARC-05** Folder names are validated to stay compatible with Windows. No other name is reserved: a folder `backup` is an archive folder like any other.
+
+- **RG-ARC-06** One copy of a character at a time (Backlog task TASK-50): no operation of the application puts a second save of a name in another folder.
+  - **A move** moves the files, and is refused toward a folder that already holds the name (RG-ARC-02).
+  - **A restore** goes into the folder where the character is, and is refused when the name is in several folders (RG-RST-02, RG-RST-03).
+  - **Copies made outside the application** are signalled: the card of each copy (names compared regardless of case) and the header of its sheet carry an orange badge "⧉ {n} copies" / "⧉ {n} exemplaires". Its tooltip names the other folders ("Also in: Active characters, Mules" / "Aussi dans : Personnages actifs, Mules").
+  - **A character copied then renamed** is not detected by its name. Its items carry the duplicated identifier mark (RG-DEP-19).
 
 ### 4.9 Copying the saves (Backups tab)
 
-- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, into `<copies folder>/AAAAMMJJ` (local date of the day).
+- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, into `<copies folder>/YYYYMMDD` (local date of the day).
+
 - **EF-COP-02** Triggers, only if automatic copy is enabled and a folder is chosen:
   - at application startup;
   - during play: when D2R starts, every N minutes (30 by default, 0 = none) and when it closes;
   - every day at a fixed time (22:00 by default, empty = none).
 
   The manual copy ("Back up now") works even when disabled.
-- **EF-COP-03** The tab shows the next copy (during play, daily) or "disabled", and the paginated history of the copies: date, trigger, dated folder ("new folder"), files copied and size, up-to-date files, failures, duration, git result. A row expands to the list of files copied and the git message.
+
+- **EF-COP-03** The tab shows:
+  - the next copy (during play, daily) or "disabled";
+  - the paginated history of the copies: date, trigger, dated folder ("new folder"), files copied and size, up-to-date files, failures, duration, git result.
+
+  A row expands to the list of files copied and the git message.
+
 - **RG-COP-01** Only the files missing from the copy, or whose size or date differs (tolerance of one second), are copied. The original date is kept.
+
 - **RG-COP-02** Nothing is ever deleted, neither in the saves nor in the copies.
+
 - **RG-COP-03** Safe writing: copy to a temporary file then rename, and no truncated file. The failure of one file is noted without stopping the others.
-- **RG-COP-04** The copies folder is absolute and never inside the saves folder. This is refused at save time, then checked at each copy. Two copies never overlap.
+  - **Temporary file that cannot be deleted**: when the copy or the rename of a file fails and its temporary file cannot be deleted, the failure reason of the file says so, in the interface language:
+    - English: "<file>: <reason>; temporary file not deleted: <file>.d2rtmp (<reason>)"
+    - French: "<fichier> : <raison> ; fichier temporaire non supprimé : <fichier>.d2rtmp (<raison>)"
+
+- **RG-COP-04** The copies folder is absolute and never inside the saves folder.
+  - This is refused at save time, then checked at each copy.
+  - Two copies never overlap.
+
 - **RG-COP-05** The safety copies (`*.bak`) and the temporary files (`*.tmp`) that the item move leaves in the saves folder are neither copied nor committed to git, whatever the case of their extension. The `.gitignore` of the saves repository is not touched.
-- **RG-COP-06** The versions set aside by a restore are outside the saves folder (`RG-RST-04`): they are neither copied nor committed to git (user decisions, 2026-12-16 and 2026-12-17).
-- **EF-GIT-01** Git option, active only with automatic copy: after each copy, even a failed one, if the saves folder is in a git repository, its changes (and only its own, without the files of `RG-COP-05`) are committed. They are then pushed if the branch tracks a remote branch. A failed push is retried at the next copy.
+
+- **RG-COP-06** The versions set aside by a restore are outside the saves folder (`RG-RST-04`): they are neither copied nor committed to git.
+
+- **EF-GIT-01** Git option, active only with automatic copy.
+  - **Commit**: after each copy, even a failed one, if the saves folder is in a git repository, its changes are committed: only its own, without the files of `RG-COP-05`.
+  - **Push**: they are then pushed if the branch tracks a remote branch. A failed push is retried at the next copy.
+  - **Missing SSH key**: when the SSH key set in the settings does not exist, git is not launched and the git result is an error:
+    - English: "SSH key not found: <path>"
+    - French: "clé SSH introuvable : <chemin>"
+
 - **EF-GIT-02** The tab shows the detected repository (root, branch, remote branch or "commit only"), "not in a git repository" or "git not found". The git checkbox can only be ticked if a repository is found.
-- **EF-GIT-03** Configurable commit message (`{date}`, `{time}`, `{trigger}`, a line of at most 200 characters, live preview, "Default message" button). The default message is in the interface language (served by the backend as `defaultGitMessage`); changing the language, or loading settings saved with the default of another language, replaces it with the default of the current language, a custom message is kept. The Backups tab shows the stored message as it changes (periodic refresh, return to the tab, after a backup) as long as the user has not modified the field; a message being typed is never overwritten. A private SSH key can be given for the push.
+
+- **EF-GIT-03** Configurable commit message.
+  - **Content**: a line of at most 200 characters, with the parameters `{date}`, `{time}` and `{trigger}`.
+  - **Editing**: a live preview and a "Default message" button.
+  - **Default message**: in the interface language, served by the backend ([api.md](../technical/api.md#backup)). Changing the language, or loading settings saved with the default of another language, replaces it with the default of the current language. A custom message is kept.
+  - **Refresh**: the Backups tab shows the stored message as it changes (periodic refresh, return to the tab, after a backup) as long as the user has not modified the field. A message being typed is never overwritten.
+  - **SSH key**: a private SSH key can be given for the push.
+
 - **RG-GIT-01** Result of a git copy: nothing to commit, commit, pushed, push failed, or error (a missing SSH key is one). An error after "Back up now" is also shown as a notification.
 
 ### 4.10 Settings and status
 
-- **EF-REG-01** ⚙ Settings: saves folder, interface language, item language, mule pattern (refused if invalid), "Show miscellaneous items in the item lists" / "Afficher les objets divers dans les listes d'objets" (unticked by default, with its hint; RG-OBJ-01). The Scans tab holds the scan interval and the live scan; the Backups tab holds the copy settings.
-- **EF-REG-02** Settings apply without a restart and are saved in `settings.json`.
-- **RG-REG-01** Priority: `settings.json` > environment variables > defaults. For the saves folder: `D2R_SAVES_DIR` > `settings.json` > automatic detection.
-- **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included, control characters kept); the setting keeps the text as typed. (Until 2026-12-10, a Windows path typed under WSL designated `/mnt/<drive>/…`; removed with the Windows-only backend.)
-- **EF-ETAT-01** Header: "Game running" indicator, ⟳ button (date of the last and next scan on hover). A banner is shown if the backend is unreachable or the saves folder is not found.
-- **EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is always in English, whatever the languages of the interface (user decision, 2026-12-17); the French tooltip says so ("Guide utilisateur (PDF, en anglais)").
-- **EF-ETAT-03** About (user decision, 2026-12-13): the ⓘ button of the header, next to ⚙, opens an "About" window: the name of the application, its version (that of the status), its licence (Apache-2.0), links to the GitHub repository, to its releases and to its issues to report a problem or ask a question (user request, 2026-12-14; opened in a new tab), and a sentence saying that the third-party components and their licences are listed in the repository. It closes with its "Close" button, Escape or a click outside.
-- **EF-ETAT-04** New version (user decisions, 2026-12-15): when the page loads, the browser asks GitHub for the latest published release of the application (`releases/latest`, never a prerelease); when it is strictly greater than the version of the status, a turquoise banner under the header says "Version {version} is available." with a "Download" link to its release page. A ✕ closes it for that version (remembered in the browser), it comes back for the next one. Without internet access or on a GitHub error, nothing is shown. A beta version (`0.9.0-beta`) never checks.
+- **EF-REG-01** ⚙ Settings:
+  - saves folder;
+  - interface language;
+  - item language;
+  - mule pattern (refused if invalid);
+  - "Show miscellaneous items in the item lists" / "Afficher les objets divers dans les listes d'objets" (unticked by default, with its hint; RG-OBJ-01).
+
+  The Scans tab holds the scan interval and the live scan. The Backups tab holds the copy settings.
+
+- **EF-REG-02** Settings apply without a restart and are saved in the settings file of the data folder ([storage.md](../technical/storage.md#data-folder)).
+
+- **RG-REG-01** Priority of the sources of a setting:
+
+  | Setting | Priority, highest first |
+  |---|---|
+  | any | the saved settings > environment variables > defaults |
+  | saves folder | its environment variable > the saved settings > automatic detection |
+
+  Variables and properties: [configuration.md](../technical/configuration.md#priority).
+
+- **RG-REG-02** A typed path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included, control characters kept). The setting keeps the text as typed.
+
+- **EF-ETAT-01** Header:
+  - a "Game running" indicator;
+  - the ⟳ button, with the date of the last and next scan on hover.
+
+  A banner is shown if the backend is unreachable or the saves folder is not found.
+
+- **EF-ETAT-02** Header: a "?" button, next to ⚙, downloads the user guide as a PDF (`D2R-Save-Manager-user-guide.pdf`). The guide is always in English, whatever the languages of the interface. The French tooltip says so ("Guide utilisateur (PDF, en anglais)").
+
+- **EF-ETAT-03** About: the ⓘ button of the header, next to ⚙, opens an "About" window with:
+  - the name of the application;
+  - its version (that of the status);
+  - its licence (Apache-2.0);
+  - links to the GitHub repository, to its releases and to its issues, to report a problem or ask a question (opened in a new tab);
+  - a sentence saying that the third-party components and their licences are listed in the repository.
+
+  It closes with its "Close" button, Escape or a click outside.
+
+- **EF-ETAT-04** New version.
+  - **Check**: when the page loads, the browser asks GitHub for the latest published release of the application, never a prerelease (the request: [frontend.md](../technical/frontend.md#new-version)).
+  - **Banner**: when it is strictly greater than the version of the status, a turquoise banner under the header says "Version {version} is available." with a "Download" link to its release page.
+  - **Closing**: a ✕ closes it for that version (remembered in the browser). It comes back for the next one.
+  - **Nothing shown** without internet access or on a GitHub error.
+  - **Beta**: a beta version (`0.9.0-beta`) never checks.
 
 ### 4.11 Languages
 
 - **EF-LANG-01** Two independent settings, English or French:
-  - the **interface language** (English by default, user decision of 2026-12-17): texts, locations, tabs, classes, errors;
+  - the **interface language** (English by default): texts, locations, tabs, classes, errors;
   - the **item language** (English by default, like the game): names, types, properties, set bonuses, labels of an item's sheet and searched text.
-- **RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access: the items are described again, and that scan counts every save as rewritten in the history (likewise after a new version of the application or without a history file).
-- **RG-LANG-02** Only languages written in the Latin alphabet will be offered, Germanic ones included (user decision, 2026-12-17): French, Spanish, Italian, English, German, Dutch…; no Cyrillic, Greek, Arabic, Hebrew, Chinese, Japanese or Korean. The search, by start of word and regardless of accents, is designed for them.
+
+- **RG-LANG-01** Changing the saves folder or a language triggers a scan at the next access: the items are described again. That scan counts every save as rewritten in the history. The same happens after a new version of the application, or without a history file.
+
+- **RG-LANG-02** Only languages written in the Latin alphabet will be offered, Germanic ones included: French, Spanish, Italian, English, German, Dutch… No Cyrillic, Greek, Arabic, Hebrew, Chinese, Japanese or Korean. The search, by start of word and regardless of accents, is designed for them.
 
 ### 4.12 History of the scans
 
-- **EF-BD-01** *Removed* (user decision, 2026-12-09): each scan was copied into a database. The application no longer has a database: the content of the scans is kept nowhere, only their history (EF-SCAN-08).
-- **RG-BD-01** *Removed* (user decision, 2026-12-09): rewriting of the changed files in the database. Only the detail of the history remains: new, modified, rewritten and removed saves (EF-SCAN-08, RG-LANG-01).
-- **RG-BD-02** Every scan with changes is kept in the history; among the scans without changes, only those within the last 2,000 scans are kept (history file `history/scans.json`).
-- **EF-BD-02** *Removed* (user decision, 2026-12-08): the database console that could be disabled. There is no database any more.
+- **EF-BD-01** *Removed*: each scan was copied into a database. The content of the scans is kept nowhere, only their history (EF-SCAN-08).
+
+- **RG-BD-01** *Removed*: rewriting of the changed files in the database.
+
+- **RG-BD-02** Every scan with changes is kept in the history. Among the scans without changes, only those within the last 2,000 scans are kept. The history is kept in the data folder ([storage.md](../technical/storage.md#history-files)).
+
+- **EF-BD-02** *Removed*: the database console that could be disabled.
 
 ### 4.13 Inventory export
 
-- **EF-EXP-01** The **Full export** button of the Items tab (`Export complet` in French) downloads the whole inventory in a chosen format: CSV (one file per sheet, in a zip), JSON or Excel (`.xlsx`). The file is built by the backend and named after the inventory in the interface language, with the local day of the export: `d2r-inventaire-2026-12-11.xlsx`, `d2r-inventory-2026-12-11.zip`.
-- **RG-EXP-01** The export holds every indexed item, whatever the search and the filters shown in the Items tab, the items of the archived characters included. It follows the setting of the miscellaneous items (RG-OBJ-01, user decisions, 2026-12-14 and 2026-12-15): while they are hidden, they are not exported; once listed, they are exported (in "Runes, gems and materials"), except the potions and the throwing potions, which are never exported. The Horadric Cube, the three keys of the Pandemonium and the other uber materials are exported.
-- **RG-EXP-02** The items are split into sheets, one tab of the workbook or one CSV file each, in this order; a sheet with no items is left out. The first rule that matches wins:
+- **EF-EXP-01** The **Full export** button of the Items tab (`Export complet` in French) downloads the whole inventory.
+  - **Formats**: CSV (one file per sheet, in a zip), JSON or Excel (`.xlsx`).
+  - **File**: built by the backend, named after the inventory in the interface language, with the local day of the export: `d2r-inventaire-2026-12-11.xlsx`, `d2r-inventory-2026-12-11.zip`.
+
+- **RG-EXP-01** The export holds every indexed item, whatever the search and the filters shown in the Items tab, the items of the archived characters included.
+  - **Miscellaneous items** (RG-OBJ-01): it follows their setting. While they are hidden, they are not exported. Once listed, they are exported, in "Runes, gems and materials".
+  - **Never exported**: the potions and the throwing potions.
+  - **Exported**: the Horadric Cube, the three keys of the Pandemonium and the other uber materials.
+
+- **RG-EXP-02** The items are split into sheets, one tab of the workbook or one CSV file each, in this order. A sheet with no items is left out. The first rule that matches wins:
 
   | Sheet (en / fr) | Items |
   |---|---|
@@ -245,87 +754,617 @@ Delivery: a native Windows executable launched at session logon, installed by a 
   | Runes, gems and materials / Runes, gemmes et matériaux | runes, gems and the miscellaneous items without a real quality (keys of the Pandemonium, essences, tokens, organs…) |
 
   A runeword is recognised first, then a charm, then the quality.
-- **RG-EXP-03** The CSV files and the workbook have the same 14 columns: name, quality, base type, category; owner, folder, archived, location; item level, required level, defense, sockets, ethereal; properties. A value the item does not have gives an empty cell (no required level, no defense, no socket); archived and ethereal read yes / no. The Properties cell joins with ` | ` the properties of the item (those of its runeword and the bonuses of its socketed gems, runes and jewels included, `EF-OBJ-01`), then its set bonuses, then its socketed gems and jewels (not the runes of a runeword): `<name>: <properties joined by ", ">`, or the name alone for a gem, which has no property line of its own.
-- **RG-EXP-04** The names of the sheets, the column headers, the yes / no and the location are in the interface language; the texts of the items (name, base, quality, category, properties) are in the item language (RG-LANG-01).
-- **EF-EXP-02** The CSV files follow RFC 4180 (separator `,`, `\r\n`), in UTF-8 with a BOM so that Excel reads the accents. In the workbook, the headers are in bold, a cell holding only digits is a number, and the creation date is the instant of the export.
+
+- **RG-EXP-03** The CSV files and the workbook have the same 14 columns.
+  - **Columns**, in this order:
+    1. name, quality, base type, category;
+    2. owner, folder, archived, location;
+    3. item level, required level, defense, sockets, ethereal;
+    4. properties.
+  - **Empty cell**: for a value the item does not have (no required level, no defense, no socket).
+  - **Archived and ethereal** read yes / no.
+  - **Properties cell**: joins with ` | `:
+    1. the properties of the item, those of its runeword and the bonuses of its socketed gems, runes and jewels included (`EF-OBJ-01`);
+    2. then its set bonuses;
+    3. then its socketed gems and jewels (not the runes of a runeword), as `<name>: <properties joined by ", ">`, or the name alone for a gem, which has no property line of its own.
+
+- **RG-EXP-04** Languages of the export (RG-LANG-01):
+  - in the interface language: the names of the sheets, the column headers, the yes / no and the location;
+  - in the item language: the texts of the items (name, base, quality, category, properties).
+
+- **EF-EXP-02** File formats.
+  - **CSV**: follows RFC 4180 (separator `,`, `\r\n` line endings), in UTF-8 with a BOM so that Excel reads the accents.
+  - **Workbook**: the headers are in bold, a cell holding only digits is a number, and the creation date is the instant of the export.
+
 - **EF-EXP-03** The JSON file is an array of sheets `{ sheet, label, items }`, holding the complete items as the search returns them.
 
 ### 4.14 Item move
 
-Moving items between saves, and inside one save: the invariants and the API codes are in [business-rules.md](business-rules.md) ("Item move"), the rules taken from the game in its section "Game rules about items"; the archived working file of the feature, with its decisions and increments, is Backlog task TASK-8 (delivered on 2026-12-13).
+Moving items between saves, and inside one save.
 
-- **EF-DEP-01** One or more items are **moved** (never copied: the item leaves its source, it never exists twice, user decision 2026-12-11) from a character, active or archived (equipment, mercenary, inventory, personal stash, Horadric Cube), or from a normal tab of a shared stash, to one of these places of any character or shared stash, the same save included (between the inventory, the personal stash and the cube of a character, or between two tabs of a stash). Three ways: the "Move to…" window (EF-DEP-03), drag and drop in the Transfer tab (EF-DEP-04), and the move buffer, which keeps items aside to drop them later (EF-DEP-05). The moved item is never modified: only its place changes (RG-DEP-14).
-- **EF-DEP-02** Picking the items to move: in the item lists of the character and stash sheets, each movable row (RG-DEP-03) starts with a checkbox ("Select for moving" / "Sélectionner pour le déplacement"), hidden at rest and shown when its row is hovered or holds the keyboard focus, every box of the list staying visible while one of its items is picked; Ctrl+click on a movable row picks or unpicks it without showing its card (2026-12-14); in the Transfer tab, a click on an item tile picks or unpicks it. A picked item is outlined in gold (row and tile). The picks are kept from one sheet to another, in the order they were made; when a sheet is read again and a picked item of that owner is no longer there, the whole selection is emptied (a compact item, or a copy of a duplicated item, is named by its order number in its file, which a write may change; RG-DEP-19). While at least one item is picked, the pick bar shows the count ("N items selected" / "N objets sélectionnés"), "Unselect all" ("Tout décocher"), "Move to…" ("Déplacer vers…") and "Add to a list…" ("Ajouter à une liste…", EF-FAV-06): on the character sheet under its tabs, whatever the tab, on the stash sheet under its tab and filter bar, in the Transfer tab above the buffer.
-- **EF-DEP-03** "Move to…" window, for the picked items:
-  - owner: a single list in three groups, active characters (not mules), mules, shared stashes, archived owners shown as "Bob (Mules)"; then the place, among those the owner has (RG-DEP-04); changing the owner empties the place;
-  - the items of the series are always shown as tiles (image, name in its quality colour, owner and container), all **included** at opening; a click on a tile excludes it or includes it again. An excluded item is not moved and stays picked, and gives back to the others the cell or the slot it took;
-  - as soon as a place is chosen, a **preview of the series** (RG-DEP-12) draws only that place (its grid, or the equipment doll of the character or of the mercenary, weapon set II when an arriving slot is 11 or 12) with the items already there and the arriving items at their cells or slots of arrival, outlined in cyan; an arriving item can be dragged to another cell or slot of the preview, the preview is then asked again with that choice and the next items are placed after it; the real moves use the cell or slot of each item's preview, so that each item lands where shown;
-  - **rearranging the destination** (user decisions, 2026-12-13): an item already at the place can also be dragged to another cell or slot of the preview, to make room. It is not a tile of the series; it moves only when the series is moved with "Move", **before** the arriving items, in the order of the drops (an item dropped again goes last); dropped back on its own place, its rearrangement is cancelled. While a rearrangement exists, a muted note says "Rearranged: the items already there move only when you confirm with “Move”." / "Réorganisation : les objets déjà présents ne seront déplacés qu'en validant avec « Déplacer ».". A rearrangement that the server refuses or warns about is cancelled at once, with "{name}: {message}" in error text above the preview (warnings joined by ", "), cleared at the next drop. The application never moves an item already there by itself. The rearrangements are cleared when the place or the owner changes; including or excluding a tile keeps them; an excluded item of the series that is at the place can be rearranged, and including it again drops its rearrangement. The final toast counts only the arriving items;
-  - a refused item, or one with warnings (RG-DEP-08), keeps its tile greyed with its reason under it (the server message; or one line per warning);
-  - the "Move" button ("Déplacer") is available as soon as at least one included item is accepted without warning; only those items move. While some included items will not move, a warning (warm colour) says "To be moved ({n} of {total}): {names}" / "À déplacer ({n} sur {total}) : {names}" and "Not moved (left in place, still selected): the greyed tiles, reason underneath." / "Non déplacés (laissés en place, toujours sélectionnés) : les tuiles grisées, raison dessous.";
-  - the movable items are moved one by one in the order of the picks; a moved item leaves the selection; a refusal during the moves stops the series ("Move stopped. {refusal}" / "Déplacement arrêté. {refusal}", the refusal naming the item: "{name}: {message}"), the items moved before it stay moved; at the end, a toast ("{name} moved to {owner}" / "Objet déplacé vers {owner} : {name}", "{n} items moved to {owner}" / "{n} objets déplacés vers {owner}", or "{n} of {total} items moved to {owner}" / "Objets déplacés vers {owner} : {n} sur {total}") and the window closes;
-  - every button of the window, of the pick bar and of the buffer panel has a tooltip saying what it does; that of "Move" says why it is unavailable.
-- **EF-DEP-04** Transfer tab ("Transfer" / "Transfert", after Items), sub-tab **Move** ("Move" / "Déplacer", EF-FAV-01): a help line ("Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”." / "Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».") then the pick bar, the buffer panel, the Favourites panel (EF-FAV-04) and two owner panels side by side, separated by a vertical rule, each empty at opening. Each owner panel has three lists on one row (active characters, mules, shared stashes; an empty list is not shown) that choose its owner, then shows its layout: for a character, the equipment with the mercenary below it, the inventory with the cube below it, the personal stash (RG-DEP-04); for a shared stash, one 10 × 10 grid per normal tab, empty ones included. An item is dragged onto a cell (the hovered cell is its top left cell) or a slot of either panel, from a panel or from the buffer; while dragging, the cells it would take are outlined in white, in red when it would not fit (outside the grid, over another item or the cells of a hidden item; on a doll, a slot taken or a slot that does not take this kind of item); this is a local check only, the server decides at the drop. Each drop is previewed by the server: accepted without warning, the item moves ("{name} moved to {owner}"); with warnings it does not move and "{name} not moved:" / "Objet non déplacé : {name}" lists them; a refusal shows the server message naming the item. A drop exactly on the item's own place (same owner, place and cell, or slot of the same weapon set) does nothing. After a move, the panels are read again without emptying the grids first, and the item is not moved on screen before the answer (no optimistic move). A column on the right shows the card of the last hovered item (a tile of a layout, of the buffer or of the Favourites panel), with "Hover an item to see its card" / "Survolez un objet pour voir sa fiche" until one is.
-- **EF-DEP-05** Move buffer ("tampon" in French), to collect items from several saves and drop them later: an item is put in it with the buffer button at the end of its row (sheets and results of the Items tab; it toggles: on an item already in the buffer it takes it out) or by dropping it on the buffer panel of the Transfer tab; the item stays in its save until it is dropped (RG-DEP-15). An item in the buffer carries a cyan buffer mark on its image and after its name ("In the buffer" / "Dans le tampon"; `×N` on the banner of a group of copies); an item of a favourite list carries a gold ★ next to it (EF-FAV-03). The buffer panel ("Buffer (N)" / "Tampon (N)") shows its entries as tiles (image, name, owner, container), three rows high, scrolling past that, the same size when empty ("Drag an item here to put it in the buffer." / "Glissez un objet ici pour le mettre dans le tampon."); its frame is outlined in white while an item of a layout is dragged over it. An entry dragged onto a cell or a slot is moved like any item, then leaves the buffer; ✕ takes an entry out; "Empty the buffer" ("Vider le tampon"), after a confirmation ("The items stay in their saves." / "Les objets restent dans leurs sauvegardes."), takes them all out. Putting an item in the buffer, or taking it out, never changes the picks. The buffer actions work while the game runs (RG-DEP-10).
-- **EF-DEP-06** Search of the buffer: the option "In the buffer only" / "Dans le tampon uniquement" of the Items tab keeps only the items of the move buffer; it combines with the text and the other filters, the sort, the pages and the counts apply as usual, "Reset filters" clears it, and while it is on the results are read again when an item enters or leaves the buffer.
-- **RG-DEP-01** The Horadric Cube stays with its character (user request, 2026-12-12): it moves only between the inventory and the personal stash of its character, or inside one of them. A move to another character (archived or not) or to a shared stash is refused with the message "The Horadric Cube cannot leave its character: only its inventory or its personal stash." ("Le Cube horadrique ne peut pas quitter son personnage : seulement son inventaire ou son coffre personnel."), a move into the cube with "The Horadric Cube cannot be put into itself." ("Le Cube horadrique ne peut pas être placé dans lui-même."); the cube is not worn, so the equipment and the mercenary refuse it too. These refusals apply to every way of moving (drag and drop, "Move to…", from the move buffer) and to each item of a series, whose other items still move.
-- **RG-DEP-02** One per inventory (user request and decisions, 2026-12-12): as in the game, the inventory of a character holds at most one unique of each group of the `carry1` column of `uniqueitems.txt`: one Gheed's Fortune, one Annihilus, one Hellfire Torch, and one renewed sunder charm whatever its kind (Renewed Cold Rupture, Renewed Flame Rift, Renewed Crack of the Heavens, Renewed Rotting Fissure, Renewed Bone Break, Renewed Black Cleft share one group). The latent sunder charms and the original ones (without "Renewed") are not limited. Moving a limited charm to an inventory that already holds one of its group is refused with "Only one charm of this kind per inventory: this character already has “<charm>”." ("Un seul charme de ce type par inventaire : ce personnage a déjà « <charme> ».") naming the charm already in the inventory, in the interface language. Moving it inside its own inventory stays allowed; the personal stash, the cube and the shared stashes take any number. In a series, a charm put into the inventory by an earlier item counts, and one taken out of it by an earlier item no longer does. An inventory that already holds several uniques of one group (a state the application never produces, left by the game or an older tool; user decision, 2026-12-12) is reported with a warning on the character sheet and in the Transfer tab, naming the items concerned; nothing is changed in the save.
-- **RG-DEP-03** Movable items (user decisions, 2026-12-11): an item moves only from the equipment, the inventory, the personal stash or the Horadric Cube of a character, from its mercenary, or from a normal tab of a shared stash; only these items have a pick checkbox and a buffer button. Refused (`SOURCE_NOT_ALLOWED`), with their message: an item of the belt, held by the cursor, on the ground or stored elsewhere ("An item moves only from the inventory, the personal stash, the cube, the equipment or a tab of a shared stash." / "Un objet ne se déplace que depuis l'inventaire, le coffre personnel, le cube, l'équipement ou un onglet d'un coffre partagé."), an item of a corpse ("An item of a corpse cannot be moved." / "Un objet d'un cadavre ne peut pas être déplacé."), the item of the iron golem ("The item of the iron golem cannot be moved." / "L'objet du golem de fer ne peut pas être déplacé."), a stack of the materials tab ("A stack of the materials tab cannot be moved." / "Une pile de l'onglet des matériaux ne peut pas être déplacée."). The chronicle tab holds no item. A socketed item moves only with the item it is socketed in. Hidden items (RG-OBJ-01) have no row, hence no pick checkbox nor buffer button: they move from the layouts (RG-DEP-18).
-- **RG-DEP-04** Destinations: the inventory, the personal stash, the cube, the equipment and the mercenary of a character, a normal tab of a shared stash; never the belt, the cursor, the ground, a corpse, the materials tab or the chronicle. Places offered by "Move to…": Inventory, Personal stash, Horadric Cube **only for a character that has a cube** in its inventory or its personal stash **and is not a mule** (user decision 2026-12-12, as in the Transfer tab; the server refuses the cube of a character without one: "The character has no Horadric Cube." / "Le personnage n'a pas de Cube horadrique.", `NO_CUBE`, user decision 2026-12-11: the item would be invisible in the game), Equipment **except for a mule**, Mercenary **only for a character that has a mercenary**; for a shared stash, its normal tabs ("Tab N"). In the Transfer tab, the places are the panels of the owner's layout: the equipment except for a mule (user decision 2026-12-12, as in "Move to…") and, when it has one, the mercenary (shown for a mule too), the inventory, the cube only when the character owns one and is not a mule, the personal stash; the normal tabs of a stash. A tab number the stash does not have is refused ("The shared stash has no tab {number}." / "Le coffre partagé n'a pas d'onglet {number}.").
-- **RG-DEP-05** Place in a grid (inventory 10 × 4, personal stash 10 × 10, cube 3 × 4, shared stash tab 10 × 10): the cell chosen by dragging, which is the top left cell of the item, or else the **first free cell**, column by column from the left, top to bottom in each column (in a series, the items are packed: RG-DEP-12). The item takes the size of its base in the game tables; the cells of the hidden items count as taken; inside its own save, the moved item first leaves its own cells. Refusals: "From this cell, the item would go beyond the grid." / "Depuis cette case, l'objet dépasserait de la grille." and "The item would cover a taken cell." / "L'objet recouvrirait une case occupée." (`CELL_REFUSED`), "Not enough room for this item at this place." / "Pas assez de place pour cet objet à cet endroit." (`NO_ROOM`), an item whose size is unknown "The size of this item is unknown: it cannot be placed in a grid." / "La taille de cet objet est inconnue : il ne peut pas être placé dans une grille." (`UNKNOWN_SIZE`).
-- **RG-DEP-06** Equipping the character (rules of the game, blocking, `EQUIP_REFUSED`): the slot must accept the type of the item ("This slot does not take this item, which goes on: {slots}." / "Cet emplacement n'accepte pas cet objet, qui va sur : {slots}."; an item that goes on no slot: "This item cannot be equipped." / "Cet objet ne peut pas être équipé.") and be free ("This slot already holds an item." / "Cet emplacement contient déjà un objet."); a two-handed weapon needs the other hand of its weapon set free, except for its quiver, and a barbarian holds a one-or-two-handed sword in one hand ("A two-handed weapon needs the other hand free." / "Une arme à deux mains demande l'autre main libre."); two weapons only for a barbarian, two claws only for an assassin ("Only a barbarian holds two weapons, and only an assassin two claws." / "Seul un barbare tient deux armes, et seule une assassine deux griffes."); arrows only with a bow, bolts only with a crossbow ("Arrows go with a bow, bolts with a crossbow." / "Les flèches vont avec un arc, les carreaux avec une arbalète."); the second weapon set (slots 11 and 12) only for an expansion character ("The second weapon set needs a Lord of Destruction character." / "Le second jeu d'armes demande un personnage de Lord of Destruction."). In "Move to…" the server chooses the slot: the first slot, in the order of the slot numbers (1 to 12), that takes the item by all these rules, the slots taken by the earlier items of the series counting as taken; when none does, the item is refused with the refusal of the first slot that takes its type. A slot chosen by dragging is checked as it is.
-- **RG-DEP-07** Equipping the mercenary (user validation, 2026-12-11, from Maxroll, Amazon Basin and DiabloBytes; blocking, `EQUIP_REFUSED`): every mercenary takes any helm (circlets included) and any body armour; the Rogue (Act 1) a bow in its right hand, Amazon bows included, no crossbow nor quiver; the Desert mercenary (Act 2) a spear, polearm or javelin, no Amazon spear nor Amazon javelin; the Iron Wolf (Act 3) a one-handed sword and a shield, not a class shield (paladin, necromancer); the Barbarian (Act 5) a sword, one- or two-handed, in its right hand, or a one-handed sword in each hand, and the barbarian helms. Druid pelts and the items of another class than the mercenary's equivalent class are refused ("Reserved for the {class} class." / "Réservé à la classe {class}."); a mercenary has no neck, ring, belt, boots, gloves nor second weapon set ("The mercenary does not use this slot." / "Le mercenaire n'utilise pas cet emplacement."); an item type it takes nowhere: "The mercenary cannot use this item." / "Le mercenaire ne peut pas utiliser cet objet."; a two-handed weapon needs its other hand free; no mercenary: "The character has no mercenary." / "Le personnage n'a pas de mercenaire.".
-- **RG-DEP-08** Warnings when equipping, in this order: the class ("Reserved for the {class} class." / "Réservé à la classe {class}."), the level ("Requires level {required}; the character is level {actual}." / "Demande le niveau {required} ; le personnage est au niveau {actual}.", against the complete required level of the item, `RG-OBJ-02`), the strength ("Requires {required} strength; the character has {actual} (base {base})." / "Demande {required} en force ; le personnage en a {actual} (base {base}).") and the dexterity ("Requires {required} dexterity; the character has {actual} (base {base})." / "Demande {required} en dextérité ; le personnage en a {actual} (base {base})."); none after a refusal. The strength and the dexterity required are the complete requirements of the item, those of its card (`RG-OBJ-04`: requirement percent, ethereal, socketed items; user decision, 2026-12-12). As in the game, they are compared with the **effective** strength and dexterity of the wearer (user requests, 2026-12-12), the warning giving the effective value and the base value: for the character, its points given plus the bonuses of its **active items**: the items it wears on slots 1 to 10 and the charms of its inventory; the other weapon set (slots 11 and 12), the charms of its personal stash or cube and the items of its mercenary do not count. The weapons in use are taken to be those of slots 4 and 5 (hypothesis: the game exchanges the two weapon sets in the save when they are switched, and the active-set field of the save only tells which tab, I or II, is shown; not checked in the game). For the mercenary, the level ("Requires level {required}; the mercenary is level {actual}." / "Demande le niveau {required} ; le mercenaire est au niveau {actual}.", against its level computed from its experience), then the strength and the dexterity ("Requires {required} strength; the mercenary has {actual} (base {base})." / "Demande {required} en force ; le mercenaire en a {actual} (base {base}).", and the same for the dexterity), against the values of its type and level plus the bonuses of the items it wears only (neither the charms nor the items of the character); none of these warnings when its experience is unknown. An active item gives its own strength and dexterity, "+all attributes", the bonuses per character level, those of its runeword, those of the jewels in its sockets, those of the runes and gems in its sockets (by the kind of item: weapon, shield, or helm and body armour; Fal +10 strength, Ko +10 dexterity) and, for a set item, its own set bonuses (shown in green on the item) that the active pieces of its set unlock: by their number (most sets) or, for Civerb's Ward, by the other pieces worn; the bonuses of the whole set come too, its partial bonuses by the number of pieces worn and its full set bonuses with every piece; only the active items count as pieces worn, each piece once, and the mercenary counts only its own pieces. The moved item never counts for its own requirement; an item that a move takes out of the active items (a charm leaving the inventory) no longer counts, and in a series each item is checked with the state left by the items before it. An active item counts only if the wearer can use it (user decision, 2026-12-14, as in the game): its level, its class and its strength and dexterity, the latter with the other items counted and never with its own bonus; an item that does not count (a red item in the game) raises nothing (`RG-PERS-01`). The server answers warnings without refusing the move; the interface does not move an item with warnings (user decision, 2026-12-11): its tile is greyed in "Move to…", a drop in the Transfer tab moves nothing.
-- **RG-DEP-09** Versions: the source save and the destination save (for a shared stash, the destination tab) must be of the same version, otherwise the move is refused: "The two saves are of different versions ({source} and {destination}): the item cannot go from one to the other." / "Les deux sauvegardes sont de versions différentes ({source} et {destination}) : l'objet ne peut pas passer de l'une à l'autre." (`VERSION_MISMATCH`).
-- **RG-DEP-10** Game running (user decision, 2026-12-11): while `D2R.exe` runs, every preview and every move is refused (`GAME_RUNNING`), with no way to force it, unlike archiving (RG-ARC-04): the interface opens an alert with a single button, "Diablo II: Resurrected is running" / "Diablo II: Resurrected est lancé", "Quit the game before moving items: the move cannot be forced while the game is running." / "Quittez le jeu avant de déplacer des objets : le déplacement ne peut pas être forcé pendant que le jeu tourne."; in "Move to…", "Move" can be pressed again once the game is closed. Putting an item in the buffer, taking it out and emptying the buffer are allowed (they write no save); dropping an item from the buffer is a move, so refused.
-- **RG-DEP-11** Item changed since it was shown: the move carries the fingerprint of the item as it was last read (its bytes without its position); if the item no longer has it, the move is refused and nothing is written: "The item changed since it was shown: rescan the saves, then try again." / "L'objet a changé depuis son affichage : relancez un scan, puis réessayez." (`ITEM_CHANGED`). An item only moved in the game keeps its fingerprint. During a series, the identifiers are recomputed after each move: before each item after the first, the source is read again and the item is found by its fingerprint (identical items are interchangeable); an item no longer there stops the series ("the item is no longer in {owner}" / "l'objet n'est plus dans {owner}").
-- **RG-DEP-12** Series: the items of "Move to…" are previewed in their order on a simulated destination, each **accepted** item (warnings included) taking its cells or its slot for the next ones, as the real moves will; a refused item takes no room and does not stop the others (partial move, user request 2026-12-12: the movable items move, the refused or warned ones stay in place and stay picked). The same rule counts the limited uniques of RG-DEP-02 placed or taken out by earlier items. **Packing** (user decisions, 2026-12-13): the items are placed in this order: those whose cell or slot was chosen by dragging first, then the largest first (height, then area, then the order of the picks); the order of the tiles in the window does not change, and the moves are made in the placing order. If an item still finds no room in a grid, the application looks for other cells for the items coming from another save until every item fits (or as many as possible); an item already placed by dragging never moves. Example: a 2 × 3 and a 2 × 4 picked in that order, with one 2 × 4 room and one 2 × 3 room left: both go in.
-- **RG-DEP-13** Writing, all or nothing (user decisions, 2026-12-11): a move rewrites one save (inside one file) or two (source then destination); before a save is rewritten, it is copied next to itself as `<file name>.bak` (only the last copy is kept: each move overwrites it); the new content is written to `<file name>.tmp` then renamed over the save; each rewritten save is read back first and must hold exactly the expected items, otherwise nothing is written. A failure leaves the saves as they were: "The move failed; no save was changed." / "Le déplacement a échoué ; aucune sauvegarde n'a été modifiée." (`MOVE_FAILED`), "The saves could not be rewritten; no save was changed." / "Les sauvegardes n'ont pas pu être réécrites ; aucune sauvegarde n'a été modifiée." (`IO_ERROR`); if a rename fails and the saves already rewritten cannot be put back, the message names their safety copies: "The move was interrupted and some saves keep their new content; their original is in their safety copy: {files}" / "Le déplacement a été interrompu et des sauvegardes gardent leur nouveau contenu ; leur original est dans leur copie de sécurité : {files}". An item is never lost nor doubled. One write of the saves at a time (move, archiving, backup copy and git commit wait for each other). The `.bak` and `.tmp` files are neither backed up nor committed (RG-COP-05). After a move, the next scan sees the item at its new place.
-- **RG-DEP-14** The moved item is never modified (user decision, 2026-12-11): its bytes are moved as they are, its socketed items and its unique identifier included; only its position changes (mode, page, column, row, body slot).
-- **RG-DEP-15** Buffer (user decisions, 2026-12-11): the buffer holds **references**, not items: an item put in the buffer stays in its save until it is dropped, and nothing is lost if the buffer is. The buffer refuses what the move refuses as a source (RG-DEP-03, `SOURCE_NOT_ALLOWED`), a hidden item while the setting hides them (RG-DEP-18, `HIDDEN_ITEM_NOT_BUFFERABLE`) and the same item twice ("The item is already in the buffer." / "L'objet est déjà dans le tampon.", `ALREADY_IN_BUFFER`). An item whose save changed since the last scan, another item being at its place, is refused with the message of the move (RG-DEP-11, `ITEM_CHANGED`); in a favourite list put in the buffer, it is counted as not found. At each read, each reference is looked for in its save, then in the save of the same name of the other archive folders (the character may have been archived since): a reference whose item is no longer there is removed ("Removed from the buffer: {name}. The item is no longer in the saves." / "Retiré du tampon : {name}. L'objet n'est plus dans les sauvegardes."), so is one whose item was modified ("… The item was modified in its save." / "… L'objet a été modifié dans sa sauvegarde."); a reference whose save cannot be read (locked by the game, read error) is kept, unverified ("Not checked: {name} ({file} cannot be read), kept in the buffer." / "Non vérifié : {name} ({file} ne peut pas être lu), gardé dans le tampon.") and cannot be dragged, but can be removed. These messages stay until closed. A change of saves folder makes every reference missing. Identical items without identifier are interchangeable. After a successful drop, the reference leaves the buffer. The buffer is kept in the data folder (`move-buffer.json`).
-- **RG-DEP-16** Unreadable saves: a source or destination save that cannot be read entirely is refused ("The save {file} cannot be read entirely: {reason}" / "La sauvegarde {file} ne peut pas être lue entièrement : {reason}", `SAVE_UNREADABLE`); a shared stash with a read error in any tab is refused whole. An owner, an item or an archive folder that does not exist is not found ("Item not found in the save." / "Objet introuvable dans la sauvegarde.", "Shared stash not found: {name}" / "Coffre partagé introuvable : {name}"; `NOT_FOUND`).
-- **RG-DEP-18** Hidden items (user decisions, 2026-12-13, feature "potion images", extended on 2026-12-14 and 2026-12-15, feature "hidden consumables"): a hidden item (RG-OBJ-01) of the inventory, the personal stash, the cube or the equipment of a character, or of a normal tab of a shared stash, is served for the layouts (selectable, with its card) and moves like any item, by drag and drop or "Move to…", with the usual checks (free cells, game running, item changed…). While the setting hides them, it never goes to a shared stash, not even to another tab of its own: "This item cannot go to a shared stash while the miscellaneous items are hidden from the lists (see the settings): only to the inventory, the personal stash, the cube or the equipment of a character." / "Cet objet ne peut pas aller dans un coffre partagé tant que les objets divers sont masqués des listes (voir les réglages) : seulement dans l'inventaire, le coffre personnel, le cube ou l'équipement d'un personnage." (`HIDDEN_ITEM_TO_SHARED_STASH`, also for each hidden item of a series, whose other items still move), and it does not go into the buffer: "This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner." / "Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire." (`HIDDEN_ITEM_NOT_BUFFERABLE`); a reference put in the buffer while they were listed stays there. With the setting on, these items are listed and move like any item, to a shared stash and into the buffer. A potion is never worn (the equipment and the mercenary refuse it, RG-DEP-06); the items of the belt stay out of reach (RG-DEP-03). In the interface, a hidden item is drawn in the layouts with its image (the pictogram of its category for the few items without a game image), has no row, no pick checkbox and no buffer button; it is picked for "Move to…" by a click on its tile in the Transfer tab; a refusal is shown like any refused move; the cells of a hidden item that is not served are hatched ("Miscellaneous item (not listed)" / "Objet divers (non listé)").
-- **RG-DEP-19** Compact items (user decisions, 2026-12-16, Backlog task TASK-49): an item the game saves without identifier (runes, gems and skulls, the healing, mana, stamina, antidote, thawing and rejuvenation potions, elixir, scrolls of town portal and identify, the quest items of the acts (Scroll of Inifuss, Key to the Cairn Stones, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Scroll of Resistance; not the Potion of Life nor Malah's Potion), gold, torch, ear) moves only inside its own save: between the inventory, the personal stash, the cube and the equipment of its character, or between the tabs of its shared stash. Any other destination is refused, and so is the buffer: "The item cannot be moved out of its character." / "L'objet n'est pas déplaçable hors du personnage." (`COMPACT_ITEM_STAYS_IN_FILE`, `COMPACT_ITEM_NOT_BUFFERABLE`), also for each such item of a series, whose other items still move; a socketed rune or gem moves with its item. Such an item has no buffer button. Every other item is named by its game identifier, which does not change when it moves; an item whose identifier is held by several items (duplicated item) carries an orange ⧉ mark ("Duplicated identifier: another item has the same game identifier (duplicated item)." / "Identifiant en double : un autre objet porte le même identifiant du jeu (objet dupliqué).") on its row, its tiles and its buffer tile, and stays movable.
-- **RG-DEP-17** Messages: the server gives the reason only; the interface names the item in front of it ("{name}: {message}" / "{name} : {message}", user decision 2026-12-11). Every message is in the interface language; the names of the items in the item language.
+- **Invariants**: [Item move](business-rules.md#item-move).
+- **Rules taken from the game**: [Game rules about items](business-rules.md#game-rules-about-items-from-the-game-data).
+- **Decisions and increments**: Backlog task TASK-8.
+- **Codes of the API** of each refusal: [api.md](../technical/api.md#item-move).
+
+- **EF-DEP-01** One or more items are **moved**, never copied: the item leaves its source, it never exists twice.
+  - **From**: a character, active or archived (equipment, mercenary, inventory, personal stash, Horadric Cube), or a normal tab of a shared stash.
+  - **To**: one of these places of any character or shared stash, the same save included: between the inventory, the personal stash and the cube of a character, or between two tabs of a stash.
+  - **Three ways**:
+
+    | Way | Requirement |
+    |---|---|
+    | the "Move to…" window | EF-DEP-03 |
+    | drag and drop in the Transfer tab | EF-DEP-04 |
+    | the move buffer, which keeps items aside to drop them later | EF-DEP-05 |
+
+  - **The moved item is never modified**: only its place changes (RG-DEP-14).
+
+- **EF-DEP-02** Picking the items to move.
+  - **In the item lists** of the character and stash sheets: each movable row (RG-DEP-03) starts with a checkbox ("Select for moving" / "Sélectionner pour le déplacement").
+    - The box is hidden at rest, and shown when its row is hovered or holds the keyboard focus.
+    - Every box of the list stays visible while one of its items is picked.
+    - Ctrl+click on a movable row picks or unpicks it without showing its card.
+  - **In the Transfer tab**: a click on an item tile picks or unpicks it.
+  - **Mark**: a picked item is outlined in gold (row and tile).
+  - **Kept**: the picks are kept from one sheet to another, in the order they were made.
+  - **Emptied**: when a sheet is read again and a picked item of that owner is no longer there, the whole selection is emptied. A compact item, or a copy of a duplicated item, is named by its order number in its file, which a write may change (RG-DEP-19).
+  - **Pick bar**, while at least one item is picked:
+    - the count ("N items selected" / "N objets sélectionnés");
+    - "Unselect all" ("Tout décocher");
+    - "Move to…" ("Déplacer vers…");
+    - "Add to a list…" ("Ajouter à une liste…", EF-FAV-06).
+
+    Where it is shown:
+
+    - on the character sheet: under its tabs, whatever the tab;
+    - on the stash sheet: under its tab and filter bar;
+    - in the Transfer tab: above the buffer.
+
+- **EF-DEP-03** "Move to…" window, for the picked items.
+  - **Owner**: a single list in three groups: active characters (not mules), mules, shared stashes. Archived owners are shown as "Bob (Mules)".
+  - **Place**: then the place, among those the owner has (RG-DEP-04). Changing the owner empties the place.
+  - **Tiles of the series**: the items of the series are always shown as tiles (image, name in its quality colour, owner and container), all **included** at opening.
+    - A click on a tile excludes it, or includes it again.
+    - An excluded item is not moved and stays picked. It gives back to the others the cell or the slot it took.
+  - **Preview of the series** (RG-DEP-12), as soon as a place is chosen:
+    - it draws only that place: its grid, or the equipment doll of the character or of the mercenary (weapon set II when an arriving slot is 11 or 12);
+    - it shows the items already there, and the arriving items at their cells or slots of arrival, outlined in cyan;
+    - an arriving item can be dragged to another cell or slot of the preview: the preview is then asked again with that choice, and the next items are placed after it;
+    - the real moves use the cell or slot of each item's preview, so that each item lands where shown.
+  - **Rearranging the destination**: an item already at the place can also be dragged to another cell or slot of the preview, to make room.
+    - It is not a tile of the series. It moves only when the series is moved with "Move", **before** the arriving items, in the order of the drops (an item dropped again goes last).
+    - Dropped back on its own place, its rearrangement is cancelled.
+    - While a rearrangement exists, a muted note says "Rearranged: the items already there move only when you confirm with “Move”." / "Réorganisation : les objets déjà présents ne seront déplacés qu'en validant avec « Déplacer ».".
+    - A rearrangement that the server refuses or warns about is cancelled at once, with "{name}: {message}" in error text above the preview (warnings joined by ", "), cleared at the next drop.
+    - The application never moves an item already there by itself.
+    - The rearrangements are cleared when the place or the owner changes. Including or excluding a tile keeps them.
+    - An excluded item of the series that is at the place can be rearranged. Including it again drops its rearrangement.
+    - The final toast counts only the arriving items.
+  - **Refused or warned items** (RG-DEP-08): the tile stays greyed, with its reason under it: the server message, or one line per warning.
+  - **"Move" button** ("Déplacer"): available as soon as at least one included item is accepted without warning. Only those items move. While some included items will not move, a warning (warm colour) says:
+    - "To be moved ({n} of {total}): {names}" / "À déplacer ({n} sur {total}) : {names}";
+    - "Not moved (left in place, still selected): the greyed tiles, reason underneath." / "Non déplacés (laissés en place, toujours sélectionnés) : les tuiles grisées, raison dessous.".
+  - **Moves**: the movable items are moved one by one, in the order of the picks. A moved item leaves the selection.
+  - **Refusal during the moves**: it stops the series ("Move stopped. {refusal}" / "Déplacement arrêté. {refusal}", the refusal naming the item: "{name}: {message}"). The items moved before it stay moved.
+  - **End**: a toast, then the window closes:
+
+    | Moved | Toast (en / fr) |
+    |---|---|
+    | one item | "{name} moved to {owner}" / "Objet déplacé vers {owner} : {name}" |
+    | all of several | "{n} items moved to {owner}" / "{n} objets déplacés vers {owner}" |
+    | part of them | "{n} of {total} items moved to {owner}" / "Objets déplacés vers {owner} : {n} sur {total}" |
+
+  - **Tooltips**: every button of the window, of the pick bar and of the buffer panel has a tooltip saying what it does. That of "Move" says why it is unavailable.
+
+- **EF-DEP-04** Transfer tab ("Transfer" / "Transfert", after Items), sub-tab **Move** ("Move" / "Déplacer", EF-FAV-01).
+  - **Content, top to bottom**:
+    1. a help line: "Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”." / "Glissez un objet sur une case ou un emplacement pour le déplacer ; cliquez sur un objet pour le choisir pour « Déplacer vers… ».";
+    2. the pick bar;
+    3. the buffer panel;
+    4. the Favourites panel (EF-FAV-04);
+    5. two owner panels side by side, separated by a vertical rule, each empty at opening.
+  - **Owner panel**: three lists on one row choose its owner: active characters, mules, shared stashes (an empty list is not shown). It then shows its layout:
+    - for a character: the equipment with the mercenary below it, the inventory with the cube below it, the personal stash (RG-DEP-04);
+    - for a shared stash: one 10 × 10 grid per normal tab, empty ones included.
+  - **Dragging**: an item is dragged onto a cell (the hovered cell is its top left cell) or a slot of either panel, from a panel or from the buffer.
+    - While dragging, the cells it would take are outlined in white.
+    - They are outlined in red when it would not fit: outside the grid, over another item or the cells of a hidden item; on a doll, a slot taken or a slot that does not take this kind of item.
+    - This is a local check only: the server decides at the drop.
+  - **Drop**: each drop is previewed by the server:
+
+    | Answer of the server | Result |
+    |---|---|
+    | accepted without warning | the item moves ("{name} moved to {owner}") |
+    | with warnings | it does not move; "{name} not moved:" / "Objet non déplacé : {name}" lists them |
+    | refusal | the server message, naming the item |
+
+  - **Same place**: a drop exactly on the item's own place (same owner, place and cell, or slot of the same weapon set) does nothing.
+  - **After a move**: the panels are read again without emptying the grids first. The item is not moved on screen before the answer (no optimistic move).
+  - **Card column**, on the right: the card of the last hovered item (a tile of a layout, of the buffer or of the Favourites panel), with "Hover an item to see its card" / "Survolez un objet pour voir sa fiche" until one is.
+
+- **EF-DEP-05** Move buffer ("tampon" in French), to collect items from several saves and drop them later.
+  - **Putting an item in it**: with the buffer button at the end of its row (sheets and results of the Items tab), or by dropping it on the buffer panel of the Transfer tab. The button toggles: on an item already in the buffer, it takes it out.
+  - **The item stays in its save** until it is dropped (RG-DEP-15).
+  - **Marks**:
+    - an item in the buffer carries a cyan buffer mark on its image and after its name ("In the buffer" / "Dans le tampon"). The banner of a group of copies shows `×N`;
+    - an item of a favourite list carries a gold ★ next to it (EF-FAV-03).
+  - **Buffer panel** ("Buffer (N)" / "Tampon (N)"):
+    - its entries as tiles (image, name, owner, container), three rows high, scrolling past that;
+    - the same size when empty: "Drag an item here to put it in the buffer." / "Glissez un objet ici pour le mettre dans le tampon.";
+    - its frame is outlined in white while an item of a layout is dragged over it.
+  - **Dropping an entry** onto a cell or a slot moves it like any item. It then leaves the buffer.
+  - **Taking out**: ✕ takes an entry out. "Empty the buffer" ("Vider le tampon"), after a confirmation ("The items stay in their saves." / "Les objets restent dans leurs sauvegardes."), takes them all out.
+  - **Picks**: putting an item in the buffer, or taking it out, never changes the picks.
+  - **Game running**: the buffer actions work while the game runs (RG-DEP-10).
+
+- **EF-DEP-06** Search of the buffer: the option "In the buffer only" / "Dans le tampon uniquement" of the Items tab keeps only the items of the move buffer.
+  - It combines with the text and the other filters. The sort, the pages and the counts apply as usual.
+  - "Reset filters" clears it.
+  - While it is on, the results are read again when an item enters or leaves the buffer.
+
+- **RG-DEP-01** The Horadric Cube stays with its character.
+
+  | Move of the cube | Result | Message |
+  | --- | --- | --- |
+  | between the inventory and the personal stash of its character, or inside one of them | allowed: it moves only there | |
+  | to another character (archived or not) or to a shared stash | refused | "The Horadric Cube cannot leave its character: only its inventory or its personal stash." ("Le Cube horadrique ne peut pas quitter son personnage : seulement son inventaire ou son coffre personnel.") |
+  | into the cube | refused | "The Horadric Cube cannot be put into itself." ("Le Cube horadrique ne peut pas être placé dans lui-même.") |
+  | to the equipment or the mercenary | refused too: the cube is not worn | |
+  | into the move buffer | allowed: the cube may still be put there, and a move out of the buffer is checked as any move | |
+
+  - **When**: these refusals come before the checks of the version and of the place.
+  - **Where**: they apply to every way of moving (preview, execution, preview of a series, hence drag and drop, "Move to…", from the move buffer) and to each item of a series, whose other items still move.
+  - **Business rule**: "Horadric Cube" in [Game rules about items](business-rules.md#game-rules-about-items-from-the-game-data). **Technical**: [Horadric Cube](../technical/rules-implementation.md#horadric-cube).
+
+- **RG-DEP-02** One per inventory.
+  - **Rule of the game applied**: as in the game, the inventory of a character holds at most one unique of each group of limited uniques ([One unique per inventory](business-rules.md#one-unique-per-inventory)):
+    - one Gheed's Fortune;
+    - one Annihilus;
+    - one Hellfire Torch;
+    - one renewed sunder charm, whatever its kind. Renewed Cold Rupture, Renewed Flame Rift, Renewed Crack of the Heavens, Renewed Rotting Fissure, Renewed Bone Break and Renewed Black Cleft share one group.
+
+    The latent sunder charms and the original ones (without "Renewed") are not limited.
+  - **Refusal**: moving a limited charm to an inventory that already holds one of its group is refused, before the cells are looked at, with "Only one charm of this kind per inventory: this character already has “<charm>”." ("Un seul charme de ce type par inventaire : ce personnage a déjà « <charme> ».") naming the charm already in the inventory, in the interface language.
+  - **Inside its own inventory**: moving it stays allowed (the item leaves its own place first).
+  - **Not limited**: the personal stash, the cube and the shared stashes take any number.
+  - **In a series**: a charm put into the inventory by an earlier item counts, and one taken out of it by an earlier item no longer does.
+  - **An inventory that already holds several uniques of one group** (a state that neither the game nor the application produces, left by an older tool) is reported, not corrected: a warning on the character sheet and in the Transfer tab names the items concerned, and nothing is changed in the save. Only the character's own inventory counts, not its stash, its cube or its mercenary.
+  - **Business rule**: "One unique per inventory" in [Game rules about items](business-rules.md#game-rules-about-items-from-the-game-data). **Technical**: [one unique per group per inventory](../technical/rules-implementation.md#one-unique-per-carry1-group-per-inventory).
+
+- **RG-DEP-03** Movable items.
+  - **Allowed sources**: the equipment, the inventory, the personal stash or the Horadric Cube of a character, its mercenary, or a normal tab of a shared stash. Only these items have a pick checkbox and a buffer button.
+  - **Refused sources**:
+
+    | Item | Message (en / fr) |
+    |---|---|
+    | of the belt, held by the cursor, on the ground or stored elsewhere | "An item moves only from the inventory, the personal stash, the cube, the equipment or a tab of a shared stash." / "Un objet ne se déplace que depuis l'inventaire, le coffre personnel, le cube, l'équipement ou un onglet d'un coffre partagé." |
+    | of a corpse | "An item of a corpse cannot be moved." / "Un objet d'un cadavre ne peut pas être déplacé." |
+    | of the iron golem | "The item of the iron golem cannot be moved." / "L'objet du golem de fer ne peut pas être déplacé." |
+    | a stack of the materials tab | "A stack of the materials tab cannot be moved." / "Une pile de l'onglet des matériaux ne peut pas être déplacée." |
+
+  - **Chronicle tab**: it holds no item.
+  - **Socketed item**: it moves only with the item it is socketed in.
+  - **Hidden items** (RG-OBJ-01): they have no row, hence no pick checkbox nor buffer button. They move from the layouts (RG-DEP-18).
+
+- **RG-DEP-04** Destinations.
+  - **Allowed**: the inventory, the personal stash, the cube, the equipment and the mercenary of a character; a normal tab of a shared stash.
+  - **Never**: the belt, the cursor, the ground, a corpse, the materials tab or the chronicle.
+  - **Places offered**:
+
+    | Place | "Move to…" | Transfer tab (panels of the owner's layout) |
+    |---|---|---|
+    | Inventory | yes | yes |
+    | Personal stash | yes | yes |
+    | Horadric Cube | **only for a character that has a cube** in its inventory or its personal stash **and is not a mule** | the same |
+    | Equipment | **except for a mule** | the same |
+    | Mercenary | **only for a character that has a mercenary** | when it has one, shown for a mule too |
+    | Tabs of a shared stash | its normal tabs ("Tab N") | its normal tabs |
+
+  - **Cube of a character without one**: the server refuses it, because the item would be invisible in the game: "The character has no Horadric Cube." / "Le personnage n'a pas de Cube horadrique.".
+  - **Unknown tab**: a tab number the stash does not have is refused: "The shared stash has no tab {number}." / "Le coffre partagé n'a pas d'onglet {number}.".
+
+- **RG-DEP-05** Place in a grid: inventory 10 × 4, personal stash 10 × 10, cube 3 × 4, shared stash tab 10 × 10.
+  - **Cell**: the cell chosen by dragging, which is the top left cell of the item. Otherwise the **first free cell**, column by column from the left, top to bottom in each column. In a series, the items are packed (RG-DEP-12).
+  - **Size**: the item takes the size of its base in the game tables.
+  - **Taken cells**: the cells of the hidden items count as taken. Inside its own save, the moved item first leaves its own cells.
+  - **Refusals**:
+
+    | Case | Message (en / fr) |
+    |---|---|
+    | the item goes beyond the grid | "From this cell, the item would go beyond the grid." / "Depuis cette case, l'objet dépasserait de la grille." |
+    | the item covers a taken cell | "The item would cover a taken cell." / "L'objet recouvrirait une case occupée." |
+    | no room | "Not enough room for this item at this place." / "Pas assez de place pour cet objet à cet endroit." |
+    | size of the item unknown | "The size of this item is unknown: it cannot be placed in a grid." / "La taille de cet objet est inconnue : il ne peut pas être placé dans une grille." |
+
+- **RG-DEP-06** Equipping the character: rules of the game, blocking.
+
+  | Rule | Message when broken (en / fr) |
+  |---|---|
+  | the slot must accept the type of the item | "This slot does not take this item, which goes on: {slots}." / "Cet emplacement n'accepte pas cet objet, qui va sur : {slots}." |
+  | the item must go on some slot | "This item cannot be equipped." / "Cet objet ne peut pas être équipé." |
+  | the slot must be free | "This slot already holds an item." / "Cet emplacement contient déjà un objet." |
+  | a two-handed weapon needs the other hand of its weapon set free, except for its quiver; a barbarian holds a one-or-two-handed sword in one hand | "A two-handed weapon needs the other hand free." / "Une arme à deux mains demande l'autre main libre." |
+  | two weapons only for a barbarian, two claws only for an assassin | "Only a barbarian holds two weapons, and only an assassin two claws." / "Seul un barbare tient deux armes, et seule une assassine deux griffes." |
+  | arrows only with a bow, bolts only with a crossbow | "Arrows go with a bow, bolts with a crossbow." / "Les flèches vont avec un arc, les carreaux avec une arbalète." |
+  | the second weapon set (slots 11 and 12) only for an expansion character | "The second weapon set needs a Lord of Destruction character." / "Le second jeu d'armes demande un personnage de Lord of Destruction." |
+
+  - **Slot chosen by "Move to…"**: the server chooses the first slot, in the order of the slot numbers (1 to 12), that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused with the refusal of the first slot that takes its type.
+  - **Slot chosen by dragging**: it is checked as it is.
+
+- **RG-DEP-07** Equipping the mercenary: blocking. Sources: Maxroll, Amazon Basin and DiabloBytes.
+  - **Every mercenary** takes any helm (circlets included) and any body armour.
+  - **Per mercenary**:
+
+    | Mercenary | Takes | Does not take |
+    |---|---|---|
+    | Rogue (Act 1) | a bow in its right hand, Amazon bows included | crossbow, quiver |
+    | Desert mercenary (Act 2) | a spear, polearm or javelin | Amazon spear, Amazon javelin |
+    | Iron Wolf (Act 3) | a one-handed sword and a shield | a class shield (paladin, necromancer) |
+    | Barbarian (Act 5) | a sword, one- or two-handed, in its right hand, or a one-handed sword in each hand; the barbarian helms | |
+
+  - **Two-handed weapon**: it needs its other hand free.
+
+  - **Refusals**:
+
+    | Case | Message (en / fr) |
+    |---|---|
+    | druid pelts, and the items of another class than the mercenary's equivalent class | "Reserved for the {class} class." / "Réservé à la classe {class}." |
+    | neck, ring, belt, boots, gloves or second weapon set: a mercenary has none | "The mercenary does not use this slot." / "Le mercenaire n'utilise pas cet emplacement." |
+    | an item type it takes nowhere | "The mercenary cannot use this item." / "Le mercenaire ne peut pas utiliser cet objet." |
+    | no mercenary | "The character has no mercenary." / "Le personnage n'a pas de mercenaire." |
+
+- **RG-DEP-08** Warnings when equipping. None comes after a refusal.
+  - **For the character**, in this order:
+
+    | Warning | Message (en / fr) |
+    |---|---|
+    | class | "Reserved for the {class} class." / "Réservé à la classe {class}." |
+    | level, against the complete required level of the item (`RG-OBJ-02`) | "Requires level {required}; the character is level {actual}." / "Demande le niveau {required} ; le personnage est au niveau {actual}." |
+    | strength | "Requires {required} strength; the character has {actual} (base {base})." / "Demande {required} en force ; le personnage en a {actual} (base {base})." |
+    | dexterity | "Requires {required} dexterity; the character has {actual} (base {base})." / "Demande {required} en dextérité ; le personnage en a {actual} (base {base})." |
+
+  - **For the mercenary**, in this order. None of these warnings when its experience is unknown.
+
+    | Warning | Message (en / fr) |
+    |---|---|
+    | level, against its level computed from its experience | "Requires level {required}; the mercenary is level {actual}." / "Demande le niveau {required} ; le mercenaire est au niveau {actual}." |
+    | strength | "Requires {required} strength; the mercenary has {actual} (base {base})." / "Demande {required} en force ; le mercenaire en a {actual} (base {base})." |
+    | dexterity | the same, for the dexterity |
+
+  - **Required strength and dexterity**: the complete requirements of the item, those of its card (`RG-OBJ-04`: requirement percent, ethereal, socketed items).
+  - **Compared with the effective values**: as in the game, with the **effective** strength and dexterity of the wearer. The warning gives the effective value and the base value.
+    - Character: its points given, plus the bonuses of its **active items**.
+    - Mercenary: the values of its type and level, plus the bonuses of the items it wears only (neither the charms nor the items of the character).
+  - **Active items of the character**: the items it wears on slots 1 to 10 and the charms of its inventory. They do not include the other weapon set (slots 11 and 12), the charms of its personal stash or cube, nor the items of its mercenary.
+  - **Weapons in use**: taken to be those of slots 4 and 5. This is a hypothesis, not checked in the game: the game exchanges the two weapon sets in the save when they are switched, and the active-set field of the save only tells which tab, I or II, is shown.
+  - **What an active item gives**:
+    - its own strength and dexterity, and "+all attributes";
+    - the bonuses per character level;
+    - those of its runeword;
+    - those of the jewels in its sockets;
+    - those of the runes and gems in its sockets, by the kind of item: weapon, shield, or helm and body armour (Fal +10 strength, Ko +10 dexterity);
+    - for a set item, its own set bonuses (shown in green on the item) that the active pieces of its set unlock: by their number (most sets) or, for Civerb's Ward, by the other pieces worn;
+    - the bonuses of the whole set: its partial bonuses by the number of pieces worn, its full set bonuses with every piece.
+  - **Pieces worn**: only the active items count as pieces worn, each piece once. The mercenary counts only its own pieces.
+  - **The moved item** never counts for its own requirement.
+  - **Leaving the active items**: an item that a move takes out of the active items (a charm leaving the inventory) no longer counts. In a series, each item is checked with the state left by the items before it.
+  - **Usable items only**, as in the game: an active item counts only if the wearer can use it: its level, its class, and its strength and dexterity, the latter with the other items counted and never with its own bonus. An item that does not count (a red item in the game) raises nothing (`RG-PERS-01`).
+  - **Answer**: the server answers warnings without refusing the move. The interface does not move an item with warnings: its tile is greyed in "Move to…", and a drop in the Transfer tab moves nothing.
+
+- **RG-DEP-09** Versions: the source save and the destination save (for a shared stash, the destination tab) must be of the same version.
+  - **Otherwise** the move is refused.
+  - **Message**: "The two saves are of different versions ({source} and {destination}): the item cannot go from one to the other." / "Les deux sauvegardes sont de versions différentes ({source} et {destination}) : l'objet ne peut pas passer de l'une à l'autre.".
+
+- **RG-DEP-10** Game running.
+  - **Refused**: while `D2R.exe` runs, every preview and every move is refused, with no way to force it, unlike archiving (RG-ARC-04).
+  - **Alert**: the interface opens an alert with a single button:
+    - title: "Diablo II: Resurrected is running" / "Diablo II: Resurrected est lancé";
+    - text: "Quit the game before moving items: the move cannot be forced while the game is running." / "Quittez le jeu avant de déplacer des objets : le déplacement ne peut pas être forcé pendant que le jeu tourne.".
+  - **In "Move to…"**: "Move" can be pressed again once the game is closed.
+  - **Buffer**: putting an item in the buffer, taking it out and emptying the buffer are allowed: they write no save. Dropping an item from the buffer is a move, so it is refused.
+
+- **RG-DEP-11** Item changed since it was shown.
+  - **Fingerprint**: the move carries the fingerprint of the item as it was last read, which does not depend on where the item lies ([Fingerprint](business-rules.md#fingerprint)).
+  - **Refusal**: if the item no longer has it, the move is refused and nothing is written: "The item changed since it was shown: rescan the saves, then try again." / "L'objet a changé depuis son affichage : relancez un scan, puis réessayez.".
+  - **Moved in the game**: an item only moved in the game keeps its fingerprint.
+  - **During a series**: the identifiers are recomputed after each move. Before each item after the first, the source is read again and the item is found by its fingerprint (identical items are interchangeable). An item no longer there stops the series ("the item is no longer in {owner}" / "l'objet n'est plus dans {owner}").
+
+- **RG-DEP-12** Series: the items of "Move to…" are previewed in their order on a simulated destination.
+  - **Room taken**: each **accepted** item (warnings included) takes its cells or its slot for the next ones, as the real moves will.
+  - **Partial move**: a refused item takes no room and does not stop the others. The movable items move; the refused or warned ones stay in place and stay picked.
+  - **Limited uniques**: the same rule counts the limited uniques of RG-DEP-02 placed or taken out by earlier items.
+  - **Packing**: the items are placed in this order:
+    1. those whose cell or slot was chosen by dragging;
+    2. then the largest first: height, then area, then the order of the picks.
+
+    The order of the tiles in the window does not change, and the moves are made in the placing order.
+  - **No room left**: if an item still finds no room in a grid, the application looks for other cells for the items coming from another save, until every item fits (or as many as possible). An item already placed by dragging never moves.
+  - **Example**: a 2 × 3 and a 2 × 4 picked in that order, with one 2 × 4 room and one 2 × 3 room left: both go in.
+
+- **RG-DEP-13** Writing, all or nothing.
+  - **Saves rewritten**: one (a move inside one file) or two (source then destination).
+  - **Steps**, for each save:
+    1. before it is rewritten, it is copied next to itself as `<file name>.bak` (only the last copy is kept: each move overwrites it);
+    2. its new content is written to `<file name>.tmp`;
+    3. the `.tmp` is renamed over the save.
+  - **Check**: each rewritten save is read back first and must hold exactly the expected items, otherwise nothing is written.
+  - **Failures**, which leave the saves as they were:
+
+    | Failure | Message (en / fr) |
+    |---|---|
+    | the move fails | "The move failed; no save was changed." / "Le déplacement a échoué ; aucune sauvegarde n'a été modifiée." |
+    | the saves cannot be rewritten | "The saves could not be rewritten; no save was changed." / "Les sauvegardes n'ont pas pu être réécrites ; aucune sauvegarde n'a été modifiée." |
+
+  - **Interrupted rename**: if a rename fails and the saves already rewritten cannot be put back, the message names their safety copies: "The move was interrupted and some saves keep their new content; their original is in their safety copy: {files}" / "Le déplacement a été interrompu et des sauvegardes gardent leur nouveau contenu ; leur original est dans leur copie de sécurité : {files}".
+  - **Guarantee**: an item is never lost nor doubled.
+  - **One write at a time**: move, archiving, backup copy and git commit wait for each other.
+  - **Backups**: the `.bak` and `.tmp` files are neither backed up nor committed (RG-COP-05).
+  - **After a move**, the next scan sees the item at its new place.
+
+- **RG-DEP-14** The moved item is never modified: it is moved as it is, its socketed items and its unique identifier included. Only its place changes ([Graft of bytes](business-rules.md#graft-of-bytes)).
+
+- **RG-DEP-15** Buffer: the buffer holds **references**, not items. An item put in the buffer stays in its save until it is dropped, and nothing is lost if the buffer is.
+  - **Refused**:
+
+    | Item | Message |
+    |---|---|
+    | what the move refuses as a source (RG-DEP-03) | the message of the move |
+    | a hidden item while the setting hides them (RG-DEP-18) | see RG-DEP-18 |
+    | the same item twice | "The item is already in the buffer." / "L'objet est déjà dans le tampon." |
+    | an item whose save changed since the last scan, another item being at its place | the message of the move (RG-DEP-11) |
+
+    In a favourite list put in the buffer, an item changed since the last scan is counted as not found.
+  - **At each read**, each reference is looked for in its save, then in the save of the same name of the other archive folders (the character may have been archived since):
+
+    | Reference | Result | Message (en / fr) |
+    |---|---|---|
+    | its item is no longer there | removed | "Removed from the buffer: {name}. The item is no longer in the saves." / "Retiré du tampon : {name}. L'objet n'est plus dans les sauvegardes." |
+    | its item was modified | removed | "… The item was modified in its save." / "… L'objet a été modifié dans sa sauvegarde." |
+    | its save cannot be read (locked by the game, read error) | kept, unverified; cannot be dragged, but can be removed | "Not checked: {name} ({file} cannot be read), kept in the buffer." / "Non vérifié : {name} ({file} ne peut pas être lu), gardé dans le tampon." |
+
+    These messages stay until closed.
+  - **Change of saves folder**: it makes every reference missing.
+  - **Identical items without identifier** are interchangeable.
+  - **After a successful drop**, the reference leaves the buffer.
+  - **Stored** in the data folder ([storage.md](../technical/storage.md#move-buffer)).
+
+- **RG-DEP-16** Unreadable saves and missing owners.
+
+  | Case | Message (en / fr) |
+  |---|---|
+  | a source or destination save that cannot be read entirely | "The save {file} cannot be read entirely: {reason}" / "La sauvegarde {file} ne peut pas être lue entièrement : {reason}" |
+  | a shared stash with a read error in any tab | refused whole, as above |
+  | an item that does not exist | "Item not found in the save." / "Objet introuvable dans la sauvegarde." |
+  | a shared stash that does not exist | "Shared stash not found: {name}" / "Coffre partagé introuvable : {name}" |
+  | an owner or an archive folder that does not exist | not found |
+
+- **RG-DEP-18** Hidden items (features "potion images" and "hidden consumables").
+  - **Movable**: a hidden item (RG-OBJ-01) of the inventory, the personal stash, the cube or the equipment of a character, or of a normal tab of a shared stash, is served for the layouts (selectable, with its card). It moves like any item, by drag and drop or "Move to…", with the usual checks (free cells, game running, item changed…).
+  - **While the setting hides them**:
+    - it never goes to a shared stash, not even to another tab of its own. This holds for each hidden item of a series, whose other items still move. Message:
+      - English: "This item cannot go to a shared stash while the miscellaneous items are hidden from the lists (see the settings): only to the inventory, the personal stash, the cube or the equipment of a character."
+      - French: "Cet objet ne peut pas aller dans un coffre partagé tant que les objets divers sont masqués des listes (voir les réglages) : seulement dans l'inventaire, le coffre personnel, le cube ou l'équipement d'un personnage."
+    - it does not go into the buffer. Message: "This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner." / "Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire.";
+    - a reference put in the buffer while they were listed stays there.
+  - **With the setting on**, these items are listed and move like any item, to a shared stash and into the buffer.
+  - **Potions**: a potion is never worn: the equipment and the mercenary refuse it (RG-DEP-06).
+  - **Belt**: the items of the belt stay out of reach (RG-DEP-03).
+  - **In the interface**:
+    - a hidden item is drawn in the layouts with its image (the pictogram of its category for the few items without a game image);
+    - it has no row, no pick checkbox and no buffer button;
+    - it is picked for "Move to…" by a click on its tile in the Transfer tab;
+    - a refusal is shown like any refused move;
+    - the cells of a hidden item that is not served are hatched ("Miscellaneous item (not listed)" / "Objet divers (non listé)").
+
+- **RG-DEP-19** Compact items (Backlog task TASK-49): an item the game saves without identifier.
+  - **Which items**:
+    - runes, gems and skulls;
+    - the healing, mana, stamina, antidote, thawing and rejuvenation potions, elixir;
+    - scrolls of town portal and identify;
+    - the quest items of the acts: Scroll of Inifuss, Key to the Cairn Stones, Jade Figurine, Golden Bird, Lam Esen's Tome, Horadric Scroll, Mephisto's Soulstone, Book of Skill, Khalim's Eye, Heart and Brain, Scroll of Resistance (not the Potion of Life nor Malah's Potion);
+    - gold, torch, ear.
+  - **Where it moves**: only inside its own save: between the inventory, the personal stash, the cube and the equipment of its character, or between the tabs of its shared stash.
+  - **Refused**: any other destination, and the buffer: "The item cannot be moved out of its character." / "L'objet n'est pas déplaçable hors du personnage.". Also for each such item of a series, whose other items still move.
+  - **Socketed**: a socketed rune or gem moves with its item.
+  - **No buffer button** on such an item.
+  - **Other items** are named by their game identifier, which does not change when they move.
+  - **Duplicated item**: an item whose identifier is held by several items carries an orange ⧉ mark ("Duplicated identifier: another item has the same game identifier (duplicated item)." / "Identifiant en double : un autre objet porte le même identifiant du jeu (objet dupliqué).") on its row, its tiles and its buffer tile. It stays movable.
+
+- **RG-DEP-17** Messages: the server gives the reason only. The interface names the item in front of it ("{name}: {message}" / "{name} : {message}"). Every message is in the interface language; the names of the items in the item language.
 
 ### 4.15 Restore from a backup
 
-- **EF-RST-01** A character of a dated backup (`<copies folder>/AAAAMMJJ`, EF-COP-01), active or archived in it, can be restored into the saves: all its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
-- **EF-RST-02** The **Backups** tab has two sub-tabs: **Settings** (shown first and opened by default: the copy and git settings, the next copy, the history of the copies, git) and **Restore**. Restore lists the dated backups, newest first, with their number of characters; a backup shows its characters as cards, grouped by folder (active, then archive folders); a character opens its sheet **read-only** (every tab, the items and their detail; no move, no buffer, no buffer nor favourite mark on its rows and tiles, no box of the favourite lists under the card of an item, owners without links) under a banner naming the backup, with a **Restore** button that asks for a confirmation (the current character set aside, not deleted) and then shows where the character was restored and the full path of the folder where the current one was set aside, or the reason of a refusal. What is typed and not saved in Settings is kept while switching sub-tabs.
-- **RG-RST-01** The restore is refused while `D2R.exe` is running, and cannot be forced (`GAME_RUNNING`).
-- **RG-RST-02** Where the restored character goes, "in its place": if a character of that name exists in the saves (active, or in an archive folder), into the folder where it is; otherwise into the folder it had in the backup (active, or its archive folder, created if missing).
-- **RG-RST-03** Several characters of that name in the saves (active and archived, or in two archive folders): the restore is refused, the message naming their folders ("Several characters are named {name} ({folders}): keep only one before restoring." / "Plusieurs personnages s'appellent {name} ({folders}) : n'en gardez qu'un avant de restaurer.", `FILE_EXISTS`).
-- **RG-RST-04** The current character is never overwritten: its files are set aside, outside the saves folder, in `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\` (local date and time of the restore; the data folder is the one of `settings.json`, in the Windows profile of the user by default), from where the user can put it back by hand (user decision, 2026-12-17). They are copied there, each copy is compared with its original, and only then are the originals deleted: the two folders may be on different drives. If that folder already exists, the restore is refused (`FILE_EXISTS`). The application never deletes a version set aside.
-- **RG-RST-05** Withdrawn on 2026-12-17: an archive folder named `backup` no longer blocks a restore (`RG-ARC-05`).
-- **RG-RST-06** Nothing is overwritten: a file of the character's name left in the target folder once the current character is set aside (a file without its save, for instance) refuses the restore (`FILE_EXISTS`). The files are copied with their original date, through a temporary file then a rename (RG-COP-03); the backup itself is never modified (RG-COP-02).
-- **RG-RST-07** All or nothing: every check takes place before the first write; if a write fails, the files already restored are removed, the current character is put back and the folders created are removed ("Restore interrupted ({reason}), files put back" / "Restauration interrompue ({reason}), fichiers remis en place", `IO_ERROR`). If a file of the current character cannot be put back, its set-aside copy is kept and the message gives its folder; a set-aside copy that differs from its original cancels the restore before anything is deleted (`IO_ERROR`). An unknown day of backup, or a character absent from the place asked in the backup, is not found (`NOT_FOUND`); an invalid folder name is refused (`BAD_REQUEST`).
+- **EF-RST-01** A character of a dated backup (`<copies folder>/YYYYMMDD`, EF-COP-01), active or archived in it, can be restored into the saves: all its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
+
+- **EF-RST-02** The **Backups** tab has two sub-tabs.
+  - **Settings**, shown first and opened by default: the copy and git settings, the next copy, the history of the copies, git.
+  - **Restore**: the dated backups, newest first, with their number of characters.
+    - A backup shows its characters as cards, grouped by folder: active, then archive folders.
+    - A character opens its sheet **read-only**, under a banner naming the backup: every tab, the items and their detail; no move, no buffer, no buffer nor favourite mark on its rows and tiles, no box of the favourite lists under the card of an item, owners without links.
+    - A **Restore** button asks for a confirmation (the current character set aside, not deleted). It then shows where the character was restored and the full path of the folder where the current one was set aside, or the reason of a refusal.
+  - What is typed and not saved in Settings is kept while switching sub-tabs.
+
+- **RG-RST-01** The restore is refused while `D2R.exe` is running, and cannot be forced.
+
+- **RG-RST-02** Where the restored character goes, "in its place":
+
+  | Character of that name in the saves | Restored into |
+  |---|---|
+  | exists (active, or in an archive folder) | the folder where it is |
+  | none | the folder it had in the backup: active, or its archive folder, created if missing |
+
+- **RG-RST-03** Several characters of that name in the saves (active and archived, or in two archive folders): the restore is refused, the message naming their folders: "Several characters are named {name} ({folders}): keep only one before restoring." / "Plusieurs personnages s'appellent {name} ({folders}) : n'en gardez qu'un avant de restaurer.".
+
+- **RG-RST-04** The current character is never overwritten: its files are set aside, outside the saves folder.
+  - **Where**: `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`: local date and time of the restore. The data folder is the folder of the settings of the application, in the Windows profile of the user by default ([storage.md](../technical/storage.md#data-folder)). The user can put the character back by hand from there.
+  - **How**:
+    1. the files are copied there;
+    2. each copy is compared with its original;
+    3. only then are the originals deleted.
+
+    The two folders may be on different drives.
+  - **Folder already there**: the restore is refused.
+  - **Never deleted**: the application never deletes a version set aside.
+
+- **RG-RST-05** *Withdrawn*: an archive folder named `backup` blocked a restore (`RG-ARC-05`).
+
+- **RG-RST-06** Nothing is overwritten.
+  - A file of the character's name left in the target folder once the current character is set aside (a file without its save, for instance) refuses the restore.
+  - The files are copied with their original date, through a temporary file then a rename (RG-COP-03).
+  - The backup itself is never modified (RG-COP-02).
+
+- **RG-RST-07** All or nothing: every check takes place before the first write.
+  - **A write fails**: the files already restored are removed, the current character is put back and the folders created are removed: "Restore interrupted ({reason}), files put back" / "Restauration interrompue ({reason}), fichiers remis en place".
+  - **A file of the current character cannot be put back**: its set-aside copy is kept, and the message gives its folder.
+  - **A set-aside copy differs from its original**: the restore is cancelled before anything is deleted.
+  - **Not found**: an unknown day of backup, or a character absent from the place asked in the backup.
+  - **Invalid folder name**: refused.
 
 ### 4.16 Favourite lists
 
-Named lists of favourite items (a set to gather, the gear of a build, the items of a runeword), each one put in the move buffer in one action so that its items are ready to be moved (Backlog task TASK-26; user decisions of 2026-12-16 and 2026-12-17). The rules and their sources are in [business-rules.md](business-rules.md) ("Favourite lists"); routes in [api.md](../technical/api.md#favourite-lists), files in [storage.md](../technical/storage.md#favourite-lists).
+Named lists of favourite items (a set to gather, the gear of a build, the items of a runeword). Each one is put in the move buffer in one action, so that its items are ready to be moved (Backlog task TASK-26).
 
-- **EF-FAV-01** The Transfer tab has two sub-tabs, **Move** ("Move" / "Déplacer", shown by default: the screen of EF-DEP-04) and **Favourites** ("Favourites" / "Favoris"); the last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its hovered card. The sub-tab bar and the Favourites sub-tab are centred on the page width, like the Backups tab (user decision, 2026-12-17); Move takes the full width.
-- **EF-FAV-02** The Favourites sub-tab ("Favourite lists" / "Listes de favoris") has three columns:
-  - the **lists**, sorted by name regardless of case, each with its number of items; a click chooses a list (the first one shown when none is chosen); ✎ ("Rename" / "Renommer") turns the name into a field (Enter renames, Escape cancels, an empty or unchanged name cancels, a refusal keeps the field open); 🗑 ("Delete the list" / "Supprimer la liste") asks "Delete the list?" / "Supprimer la liste ?", "The list {name} is deleted; its items stay in their saves." / "La liste {name} est supprimée ; ses objets restent dans leurs sauvegardes."; under the lists, a field "Name of the new list" / "Nom de la nouvelle liste" and the button "New list" / "Nouvelle liste" (disabled while the field is blank), the new list being chosen; without any list, "No favourite list yet." / "Aucune liste de favoris pour le moment.";
-  - the **items of the chosen list**, in the order they were added: image and name in the colour of its quality, then the owner and place of each copy ("Bob (Mules) · Inventory"); `×N` and the duplicate mark when its identifier is held by several items (RG-FAV-05); greyed with "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}" when it has no copy, `{place}` being the owner and place where a scan last found it ("Bob (Mules) · Equipment — Head", the equipment slot named like the doll), or "Not found" / "Introuvable" alone when no scan ever found it (RG-FAV-03); ✕ ("Remove from the list" / "Retirer de la liste") removes it; "This list is empty." / "Cette liste est vide." without items. "Put in the buffer" / "Mettre dans le tampon" (disabled when no item of the list is found) puts the list in the buffer (EF-FAV-05). Under the items, "Add items" / "Ajouter des objets": a search field on the engine of the Items tab (syntax of EF-RECH-02), which searches nothing while blank and shows the first 20 results, one copy per row (image, name, owner · place, an archived owner followed by its archive folder as in "Bob (Mules) · Inventory"). The whole row is the control (user decisions, 2026-12-17, TASK-26 F10; it replaced a + at the end of the row): a click, or Enter / Space on the focused row, adds the item directly to the list shown (TASK-26 F13, user decision 2026-12-17, replacing the menu of the lists of F10), its tooltip "Add to a favourite list" / "Ajouter à une liste de favoris"; a refusal is an error toast with the message of the server. A result already in the shown list (one of its items has this copy) is marked "✓ Already in the list" / "✓ Déjà dans la liste" at the end of its row (also its tooltip), without being greyed, and its click does nothing. An item may be in any number of lists, so a result in other lists only is neither marked nor greyed; only a compact item is greyed (row disabled, its tooltip "Cannot be a favourite" / "Ne peut pas être un favori", RG-FAV-02). Hovering a result, or focusing it with the keyboard, shows its card in the card column (with the box of its lists, EF-FAV-03); leaving it shows again what was shown before;
-  - the **card** of the hovered search result, otherwise of the first copy of the last hovered item that has one, with "Hover an item to see its card" / "Survolez un objet pour voir sa fiche" until then.
-  A refusal of the server is shown in the column of the action (the lists, or the items), until the next action.
-- **EF-FAV-03** Two buttons at the end of each item row of the character and stash sheets and of the results of the Items tab, after the buffer button (not on the read-only sheet of a backup):
-  - **★**: hollow (☆) when the item is in no list, full and gold when it is in at least one (its copy is a copy of an entry); its tooltip says "In no favourite list" / "Dans aucune liste de favoris" or "In: {lists}" / "Dans : {lists}"; a click opens Transfer › Favourites showing only the lists that hold the item ("Lists of this item" / "Listes de cet objet", ✕ "Show every list" / "Montrer toutes les listes" shows them all again; "This item is in no list." / "Cet objet n’est dans aucune liste." when none does), the entries of the item outlined;
-  - **+** ("Add to a favourite list" / "Ajouter à une liste de favoris"): a menu under the button with one checkbox per list, ticked when the item is in it (ticking adds it, unticking removes its entry), then "New list…" / "Nouvelle liste…", which shows a field and "Create" / "Créer" (the list is created, then the item added to it). The menu closes with Escape, a click elsewhere and after each action; a refusal is an error toast with the message of the server.
-  On a compact item both buttons stay visible but disabled, their tooltip saying "Cannot be a favourite" / "Ne peut pas être un favori" (RG-FAV-02). Clicking them never picks the row.
-  An item in at least one list also carries a small **gold ★ mark** (tooltip and label "In: {lists}" / "Dans : {lists}"), like the buffer mark: on its image in the layouts (inventory, stashes, cube, equipment), in the bottom right corner (the buffer mark top right, the duplicate mark top left), and after its name on the rows of the sheets and of the Items tab, after the buffer mark; on the banner of a group of copies it counts the copies in a list (`★×N`). The read-only sheet of a backup carries neither the buffer mark nor the ★ mark (EF-RST-02).
-  Under the **card** of an item in at least one list, after its owner, location and size lines where the view shows them (user decision, 2026-12-17, TASK-26 F12), wherever a card of a read item is shown (Items tab, character and stash sheets, Transfer › Move and Transfer › Favourites), a separate framed box titled "★ Favourite lists" / "★ Listes de favoris" names every list that holds it, one per line, in the order of the lists; it is read-only and follows the card (user decision, 2026-12-17, TASK-26 F10; it replaced a line "★ In: {lists}" at the end of the card). No box for an item in no list.
-- **EF-FAV-04** The **Favourites panel** ("Favourites" / "Favoris"), under the buffer panel of Transfer › Move, collapsed by default and opened or collapsed by ▸ / ▾ ("Show the favourite lists" / "Afficher les listes de favoris", "Hide the favourite lists" / "Masquer les listes de favoris"), its state remembered. Open: "No favourite list yet." without any list; otherwise a choice of list ("Favourite list" / "Liste de favoris"; the last one chosen is remembered, the first list when it no longer exists), its items as tiles laid out like the buffer tiles (user decision, 2026-12-17: image, name in the colour of its quality, `×N`, then under the name the owner of its first copy, an archived owner followed by its folder ("Bob (Mules)"), and its place on the line below; without copy the tile is greyed, "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}" naming the owner where it was last seen, its place below, or "Not found" / "Introuvable" alone without a last place) and "Put in the buffer" (disabled when no item of the list is found). Hovering a found item shows the card of its first copy in the card column. A refusal of "Put in the buffer" stays shown in the panel until another list is chosen or the next put.
-- **EF-FAV-05** "Put in the buffer" of a list (sub-tab or panel) adds its found items to the buffer and shows it; a toast sums up the outcome, each part only when it names items: "Put in the buffer: {names}." / "Mis dans le tampon : {names}.", "Already in the buffer: {names}." / "Déjà dans le tampon : {names}.", "Not found: {names}." / "Introuvables : {names}.", "First copy only (duplicated identifier): {names}." / "Premier exemplaire seulement (identifiant en double) : {names}."; a success toast when at least one item entered the buffer, an information toast otherwise (RG-FAV-06).
-- **EF-FAV-06** "Add to a list…" / "Ajouter à une liste…" in the pick bar ("Add the selected items to a favourite list" / "Ajouter les objets sélectionnés à une liste de favoris") opens a menu under it: one entry per list (without ticks), then "New list…" / "Nouvelle liste…", which shows a field and "Create" / "Créer". The list chosen, or created, receives the picked items one by one: a compact item (RG-FAV-02) and an item already in the list are skipped. A toast then sums up, each part only when it names items: "Added to {list}: {names}." / "Ajouté à {list} : {names}.", "Already in the list: {names}." / "Déjà dans la liste : {names}.", "Cannot be a favourite: {names}." / "Ne peut pas être un favori : {names}."; a success toast when at least one item was added, an information toast otherwise. A refusal of the server is an error toast with its message and stops the series, the items already added staying in the list. The menu closes with Escape, a click elsewhere and after each choice; the picks stay. Under the item card, the read-only box of the lists that hold the item (EF-FAV-03; the card follows the hover, so the box carries no button, user decision 2026-12-17). A failure to read the lists is an error toast with the message of the server.
-- **RG-FAV-01** An entry of a list is a precise item, named by its game identifier (TASK-49): it stays the same entry wherever the item is moved. A list keeps, with the identifier, the name, base, quality, image and size of the item and where it was last seen (owner, archive folder, place); each scan of the saves takes them again from the first copy of the item (in the item language of the moment), so the list always knows where the item is. An entry is only a reference to the item: the same item may be in any number of lists, found with its copies in each of them, and removing it from one list leaves it in the others (TASK-26 B8).
-- **RG-FAV-02** Compact items (no game identifier: runes, gems, potions…) cannot be favourites ("This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items)." / "Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts).", `COMPACT_ITEM_NOT_FAVOURITE`); nor hidden items while the setting hides them (RG-OBJ-01: "This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings)." / "Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages).", `HIDDEN_ITEM_NOT_FAVOURITE`). Adding an item already in the list changes nothing.
-- **RG-FAV-03** An item no longer in the saves (traded, destroyed, or hidden by the setting) stays in its list, greyed "Not found", with its name, its image and the last place it was seen in (unknown for an entry no scan found since it was kept); only ✕ removes it. The copies are those of the last scan: an item moved since is found again at the next scan.
-- **RG-FAV-04** List names follow the Windows rules of a file name (each list is a file `favourites/<name>.json` of the data folder): trimmed, 1 to 80 characters, no `<>:"/\|?*`, no leading or trailing dot, not a name reserved by Windows (`CON`, `NUL`, `COM1`…); `backup` is allowed. They are unique regardless of case ("A list named “{name}” already exists." / "Une liste nommée « {name} » existe déjà.", `FAVOURITE_LIST_EXISTS`); a rename may change the case only. Refusals: "Empty list name" / "Nom de liste vide", "Invalid list name: “{name}”" / "Nom de liste invalide : « {name} »", "Name reserved by Windows: “{name}”" / "Nom réservé par Windows : « {name} »".
-- **RG-FAV-05** An identifier held by several items (duplicated item) shows every copy (`×N`); putting the list in the buffer takes the first copy, in the order of the scan, and says so (EF-FAV-05).
-- **RG-FAV-06** Putting a list in the buffer adds its found items to the current buffer (never replaces it), skips those already in it, reports the others (not found, or refused by the buffer as a source the move does not take, RG-DEP-03) and leaves the list unchanged. It writes no save, so it is allowed while D2R runs.
-- **RG-FAV-07** A list file that cannot be read is skipped (logged), never deleted nor overwritten, and its name stays taken; the other lists are shown. The lists survive a restart of the application.
+- **Rules and their sources**: [business-rules.md](business-rules.md) ("Favourite lists").
+- **Routes**: [api.md](../technical/api.md#favourite-lists).
+- **Files**: [storage.md](../technical/storage.md#favourite-lists).
+
+- **EF-FAV-01** The Transfer tab has two sub-tabs:
+  - **Move** ("Move" / "Déplacer"), shown by default: the screen of EF-DEP-04, which takes the full width;
+  - **Favourites** ("Favourites" / "Favoris").
+
+  The last one chosen is remembered. Moving from one to the other keeps the owners chosen in Move and its hovered card. The sub-tab bar and the Favourites sub-tab are centred on the page width, like the Backups tab.
+
+- **EF-FAV-02** The Favourites sub-tab ("Favourite lists" / "Listes de favoris") has three columns. A refusal of the server is shown in the column of the action (the lists, or the items), until the next action.
+  - **The lists**, sorted by name regardless of case, each with its number of items.
+    - A click chooses a list. The first one is shown when none is chosen.
+    - ✎ ("Rename" / "Renommer") turns the name into a field: Enter renames, Escape cancels, an empty or unchanged name cancels, a refusal keeps the field open.
+    - 🗑 ("Delete the list" / "Supprimer la liste") asks "Delete the list?" / "Supprimer la liste ?", "The list {name} is deleted; its items stay in their saves." / "La liste {name} est supprimée ; ses objets restent dans leurs sauvegardes.".
+    - Under the lists: a field "Name of the new list" / "Nom de la nouvelle liste" and the button "New list" / "Nouvelle liste", disabled while the field is blank. The new list is chosen.
+    - Without any list: "No favourite list yet." / "Aucune liste de favoris pour le moment.".
+  - **The items of the chosen list**, in the order they were added:
+    - image and name in the colour of its quality, then the owner and place of each copy ("Bob (Mules) · Inventory");
+    - `×N` and the duplicate mark when its identifier is held by several items (RG-FAV-05);
+    - an item without copy is greyed, with "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}". `{place}` is the owner and place where a scan last found it ("Bob (Mules) · Equipment — Head", the equipment slot named like the doll). It shows "Not found" / "Introuvable" alone when no scan ever found it (RG-FAV-03);
+    - ✕ ("Remove from the list" / "Retirer de la liste") removes it;
+    - "This list is empty." / "Cette liste est vide." without items;
+    - "Put in the buffer" / "Mettre dans le tampon" puts the list in the buffer (EF-FAV-05). It is disabled when no item of the list is found.
+  - **"Add items"** / "Ajouter des objets", under the items: a search field on the engine of the Items tab (syntax of EF-RECH-02).
+    - It searches nothing while blank, and shows the first 20 results, one copy per row: image, name, owner · place, an archived owner followed by its archive folder as in "Bob (Mules) · Inventory".
+    - The whole row is the control (TASK-26): a click, or Enter / Space on the focused row, adds the item directly to the list shown. Its tooltip: "Add to a favourite list" / "Ajouter à une liste de favoris".
+    - A refusal is an error toast with the message of the server.
+    - A result already in the shown list (one of its items has this copy) is marked "✓ Already in the list" / "✓ Déjà dans la liste" at the end of its row, also its tooltip. It is not greyed, and its click does nothing.
+    - An item may be in any number of lists, so a result in other lists only is neither marked nor greyed.
+    - Only a compact item is greyed: row disabled, its tooltip "Cannot be a favourite" / "Ne peut pas être un favori" (RG-FAV-02).
+    - Hovering a result, or focusing it with the keyboard, shows its card in the card column, with the box of its lists (EF-FAV-03). Leaving it shows again what was shown before.
+  - **The card** of the hovered search result, otherwise of the first copy of the last hovered item that has one, with "Hover an item to see its card" / "Survolez un objet pour voir sa fiche" until then.
+
+- **EF-FAV-03** Favourites on the item rows, marks and card box.
+  - **Two buttons** at the end of each item row of the character and stash sheets and of the results of the Items tab, after the buffer button (not on the read-only sheet of a backup):
+
+    | Button | Shown | Click |
+    |---|---|---|
+    | **★** | hollow (☆) when the item is in no list; full and gold when it is in at least one (its copy is a copy of an entry). Tooltip: "In no favourite list" / "Dans aucune liste de favoris", or "In: {lists}" / "Dans : {lists}" | opens Transfer › Favourites showing only the lists that hold the item, its entries outlined |
+    | **+** ("Add to a favourite list" / "Ajouter à une liste de favoris") | always | opens a menu under the button |
+
+  - **Lists of the item** (after a click on ★): titled "Lists of this item" / "Listes de cet objet". ✕ "Show every list" / "Montrer toutes les listes" shows them all again. "This item is in no list." / "Cet objet n’est dans aucune liste." when none does.
+  - **Menu of +**:
+    - one checkbox per list, ticked when the item is in it: ticking adds it, unticking removes its entry;
+    - then "New list…" / "Nouvelle liste…", which shows a field and "Create" / "Créer": the list is created, then the item added to it;
+    - the menu closes with Escape, a click elsewhere and after each action;
+    - a refusal is an error toast with the message of the server.
+  - **Compact item**: both buttons stay visible but disabled, their tooltip saying "Cannot be a favourite" / "Ne peut pas être un favori" (RG-FAV-02).
+  - **Picks**: clicking them never picks the row.
+  - **Gold ★ mark**: an item in at least one list carries a small gold ★ mark (tooltip and label "In: {lists}" / "Dans : {lists}"), like the buffer mark:
+    - on its image in the layouts (inventory, stashes, cube, equipment), in the bottom right corner (the buffer mark is top right, the duplicate mark top left);
+    - after its name on the rows of the sheets and of the Items tab, after the buffer mark;
+    - on the banner of a group of copies, it counts the copies in a list (`★×N`).
+
+    The read-only sheet of a backup carries neither the buffer mark nor the ★ mark (EF-RST-02).
+  - **Box under the card** (TASK-26): under the **card** of an item in at least one list, a separate framed box titled "★ Favourite lists" / "★ Listes de favoris" names every list that holds it, one per line, in the order of the lists.
+    - It comes after the owner, location and size lines, where the view shows them.
+    - It is shown wherever a card of a read item is shown: Items tab, character and stash sheets, Transfer › Move and Transfer › Favourites.
+    - It is read-only and follows the card.
+    - No box for an item in no list.
+
+- **EF-FAV-04** The **Favourites panel** ("Favourites" / "Favoris"), under the buffer panel of Transfer › Move.
+  - **Collapsed** by default, opened or collapsed by ▸ / ▾ ("Show the favourite lists" / "Afficher les listes de favoris", "Hide the favourite lists" / "Masquer les listes de favoris"). Its state is remembered.
+  - **Open, without any list**: "No favourite list yet.".
+  - **Open, otherwise**:
+    - a choice of list ("Favourite list" / "Liste de favoris"): the last one chosen is remembered, the first list when it no longer exists;
+    - its items as tiles, laid out like the buffer tiles: image, name in the colour of its quality, `×N`, then under the name the owner of its first copy (an archived owner followed by its folder, "Bob (Mules)"), and its place on the line below;
+    - without copy, the tile is greyed, with "Not found — last seen: {place}" / "Introuvable — vu en dernier : {place}" naming the owner where it was last seen, its place below. Without a last place, it shows "Not found" / "Introuvable" alone;
+    - "Put in the buffer", disabled when no item of the list is found.
+  - **Hover**: hovering a found item shows the card of its first copy in the card column.
+  - **Refusal** of "Put in the buffer": it stays shown in the panel until another list is chosen or the next put.
+
+- **EF-FAV-05** "Put in the buffer" of a list (sub-tab or panel) adds its found items to the buffer and shows it (RG-FAV-06). A toast sums up the outcome, each part only when it names items:
+
+  | Part | Message (en / fr) |
+  |---|---|
+  | added | "Put in the buffer: {names}." / "Mis dans le tampon : {names}." |
+  | already there | "Already in the buffer: {names}." / "Déjà dans le tampon : {names}." |
+  | not found | "Not found: {names}." / "Introuvables : {names}." |
+  | duplicated | "First copy only (duplicated identifier): {names}." / "Premier exemplaire seulement (identifiant en double) : {names}." |
+
+  It is a success toast when at least one item entered the buffer, an information toast otherwise.
+
+- **EF-FAV-06** "Add to a list…" / "Ajouter à une liste…" in the pick bar ("Add the selected items to a favourite list" / "Ajouter les objets sélectionnés à une liste de favoris").
+  - **Menu**, under the button: one entry per list (without ticks), then "New list…" / "Nouvelle liste…", which shows a field and "Create" / "Créer". The menu closes with Escape, a click elsewhere and after each choice. The picks stay.
+  - **Adding**: the list chosen, or created, receives the picked items one by one. A compact item (RG-FAV-02) and an item already in the list are skipped.
+  - **Toast**, each part only when it names items:
+
+    | Part | Message (en / fr) |
+    |---|---|
+    | added | "Added to {list}: {names}." / "Ajouté à {list} : {names}." |
+    | already there | "Already in the list: {names}." / "Déjà dans la liste : {names}." |
+    | compact | "Cannot be a favourite: {names}." / "Ne peut pas être un favori : {names}." |
+
+    It is a success toast when at least one item was added, an information toast otherwise.
+  - **Refusal of the server**: an error toast with its message. It stops the series; the items already added stay in the list.
+  - **Under the item card**: the read-only box of the lists that hold the item (EF-FAV-03). The card follows the hover, so the box carries no button.
+  - **Failure to read the lists**: an error toast with the message of the server.
+
+- **RG-FAV-01** An entry of a list is a precise item, named by its game identifier (TASK-49): it stays the same entry wherever the item is moved.
+  - **Kept with the identifier**: the name, base, quality, image and size of the item, and where it was last seen (owner, archive folder, place).
+  - **Refreshed**: each scan of the saves takes them again from the first copy of the item, in the item language of the moment. So the list always knows where the item is.
+  - **Only a reference**: the same item may be in any number of lists, found with its copies in each of them. Removing it from one list leaves it in the others (TASK-26).
+
+- **RG-FAV-02** What cannot be a favourite. Adding an item already in the list changes nothing.
+
+  | Item | Message (en / fr) |
+  |---|---|
+  | compact item (no game identifier: runes, gems, potions…) | "This item cannot be a favourite: it has no identifier of its own in the game (runes, gems and other compact items)." / "Cet objet ne peut pas être un favori : il n'a pas d'identifiant propre dans le jeu (runes, gemmes et autres objets compacts)." |
+  | hidden item while the setting hides them (RG-OBJ-01) | "This item cannot be a favourite while the miscellaneous items are hidden from the lists (see the settings)." / "Cet objet ne peut pas être un favori tant que les objets divers sont masqués des listes (voir les réglages)." |
+
+- **RG-FAV-03** An item no longer in the saves (traded, destroyed, or hidden by the setting) stays in its list.
+  - It is greyed "Not found", with its name, its image and the last place it was seen in (unknown for an entry no scan found since it was kept).
+  - Only ✕ removes it.
+  - The copies are those of the last scan: an item moved since is found again at the next scan.
+
+- **RG-FAV-04** List names follow the Windows rules of a file name: each list is kept as a file named after it in the data folder ([storage.md](../technical/storage.md#favourite-lists)).
+  - **Rules**:
+    - trimmed;
+    - 1 to 80 characters;
+    - no `<>:"/\|?*`;
+    - no leading or trailing dot;
+    - not a name reserved by Windows (`CON`, `NUL`, `COM1`…); `backup` is allowed.
+  - **Unique** regardless of case: "A list named “{name}” already exists." / "Une liste nommée « {name} » existe déjà.". A rename may change the case only.
+  - **Refusals**:
+    - "Empty list name" / "Nom de liste vide";
+    - "Invalid list name: “{name}”" / "Nom de liste invalide : « {name} »";
+    - "Name reserved by Windows: “{name}”" / "Nom réservé par Windows : « {name} »".
+
+- **RG-FAV-05** An identifier held by several items (duplicated item) shows every copy (`×N`). Putting the list in the buffer takes the first copy, in the order of the scan, and says so (EF-FAV-05).
+
+- **RG-FAV-06** Putting a list in the buffer:
+  - adds its found items to the current buffer, never replaces it;
+  - skips those already in it;
+  - reports the others: not found, or refused by the buffer as a source the move does not take (RG-DEP-03);
+  - leaves the list unchanged;
+  - writes no save, so it is allowed while D2R runs.
+
+- **RG-FAV-07** A list file that cannot be read is skipped (logged), never deleted nor overwritten, and its name stays taken. The other lists are shown. The lists survive a restart of the application.
 
 ## 5. Interface: screens
 
@@ -339,44 +1378,54 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 | ⚙ Settings (dialogue) | folder, languages, mule pattern, miscellaneous items | 4.10, 4.11 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
 
-The histories of the Backups and Scans tabs are paginated: 20, 50 or 100 per page, size remembered. They refresh every 5 s as long as the tab is displayed. API errors are rendered in the interface language.
+The histories of the Backups and Scans tabs:
+
+- are paginated: 20, 50 or 100 per page, size remembered;
+- refresh every 5 s as long as the tab is displayed.
+
+API errors are rendered in the interface language.
 
 ## 6. Non-functional requirements
 
-- **ENF-01 Integrity of the saves**: the application never modifies the content of a save; it reads, moves (archiving) and copies (backup). Only exception, the item move (section 4.14, user decision 2026-12-11): it rewrites only the item lists of the saves concerned (the bytes of the moved item are moved unchanged, only its position changes, and the counts, sizes and checksum that depend on them are corrected; RG-DEP-14), all or nothing, after a safety copy and a read-back check of the result (RG-DEP-13).
+- **ENF-01 Integrity of the saves**: the application never modifies the content of a save. It reads, moves (archiving) and copies (backup).
+  - **Only exception**: the item move (section 4.14). It rewrites only the item lists of the saves concerned:
+    - the bytes of the moved item are moved unchanged, only its position changes (RG-DEP-14);
+    - the counts, the size and the integrity check of the save that depend on them are corrected ([Graft of bytes](business-rules.md#graft-of-bytes));
+    - all or nothing, after a safety copy and a read-back check of the result (RG-DEP-13).
+
 - **ENF-02 Security**: the server only listens on `127.0.0.1`. The application has no authentication and no remote access.
+
 - **ENF-03 Responsiveness**: the interface reflects a save written by the game within 2 to 4 seconds during a game. A scan without changes rereads no save.
-- **ENF-04 Robustness**: an unreadable save, or a failing copy or git, stops neither the application nor the processing of the other files; the error is recorded in the history.
+
+- **ENF-04 Robustness**: an unreadable save, or a failing copy or git, stops neither the application nor the processing of the other files. The error is recorded in the history.
+
 - **ENF-05 Operation**:
-  - the backend starts with the user's session and runs as a single instance per data folder; it stops cleanly on Quit, Ctrl+C or the console closing (until 2026-12-10: "the Windows service restarts after a crash", removed with the service);
-  - a reinstallation keeps the settings made in the interface;
-  - the uninstaller asks whether to keep the data.
-  - the installer lets the user choose the installation folder, updates included (2026-12-13); when a version is installed, in that folder or another one, the installer names it, its folder and the new version, says that the data and preferences are kept, and asks for a confirmation before any action (OK goes on, Cancel cancels the installation; 2026-12-14); then that version is uninstalled first, its data kept, and, in another folder, its old folder deleted (2026-12-14);
-  - the installer no longer includes git: an information page says that the commit / push of the saves needs Git for Windows installed (2026-12-13).
+  - **Backend**: it starts with the user's session and runs as a single instance per data folder. It stops cleanly on Quit, Ctrl+C or the console closing.
+  - **Reinstallation**: it keeps the settings made in the interface.
+  - **Uninstaller**: it asks whether to keep the data.
+  - **Installation folder**: the installer lets the user choose it, updates included.
+  - **A version already installed**, in that folder or another one:
+    1. the installer names it, its folder and the new version, and says that the data and preferences are kept;
+    2. it asks for a confirmation before any action: OK goes on, Cancel cancels the installation;
+    3. then that version is uninstalled first, its data kept;
+    4. in another folder, its old folder is deleted.
+  - **Git**: the installer does not include git. An information page says that the commit / push of the saves needs Git for Windows installed.
+
 - **ENF-06 Accessibility**:
   - keyboard navigation in the lists;
   - dropdown lists operable with the keyboard;
   - error text contrast of at least 5.7:1.
-- **ENF-07 Quality**: 100% line and branch coverage, mutation tests on the backend (parsers, code that writes to disk, domain and use cases; see [testing.md](../development/testing.md)).
+
+- **ENF-07 Quality**: 100% line and branch coverage, and mutation tests on the backend: parsers, code that writes to disk, domain and use cases (see [testing.md](../development/testing.md)).
+
 - **ENF-08 Reference volume**: validated on 89 characters and 3,412 items, with no read error.
 
 ## 7. Known limitations
 
 - The statistics of a character and of its mercenary leave out passive skills and auras (`RG-PERS-03`).
-- The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items; another one would display as `#<index>`.
-- The backend runs while the user's session is open; when the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
+- The monster names of properties ("Reanimate as: …") are only known for the monsters carried by game items. Another one would display as `#<index>`.
+- The backend runs while the user's session is open. When the session closes, Windows stops it without notice: a backup in progress may stay partial (each file stays whole).
 
 ## 8. API mapping
 
-Each function of the interface goes through a REST route (details: [api.md](../technical/api.md), types: [data-model.md](../technical/data-model.md)):
-
-| Function | Routes |
-|---|---|
-| Status, settings, scan | `GET /api/status`, `GET/PUT /api/settings`, `POST /api/rescan`, `GET /api/scans` |
-| Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` |
-| Stashes | `GET /api/stashes`, `GET /api/stash` |
-| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` |
-| Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) |
-| Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` |
-| Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` |
-| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore` |
+Each function of the interface goes through REST routes: [Routes by function of the interface](../technical/api.md#routes-by-function-of-the-interface) in api.md.

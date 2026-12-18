@@ -2,18 +2,100 @@
 
 [← Index](../../llm.md)
 
-Manual procedure for a patch or an expansion of Diablo II: Resurrected that adds a **character class** (a ninth one after the Warlock of *Reign of the Warlock*), **skills** to an existing class, a **skill tree** (a fourth tree, or a tree that changes place), class-specific item types ("(X Only)" items, class skill properties) or a **mercenary type**. Symptoms today: the save of a character of the new class is read, but its card shows a "?" abbreviation instead of a portrait, its name is gold, its class is named "?", its Skills tab shows three empty trees titled "?" and its statistics ignore its vitality and energy rates; a new skill of an existing class is missing from its tree; an item giving "+N to <new class> Skill Levels" may stop the scan (see [What happens today](#what-happens-today-with-an-unknown-class-skill-or-mercenary)). For the general steps of a patch (spot the problem, work on a copy, get the tables from their sources), follow [game-data-update.md](game-data-update.md) first; this file only covers what is specific to classes and skills.
+Manual procedure for a patch or an expansion of Diablo II: Resurrected that adds one of these:
 
-When the patch also changes the save layout (a new header field, a longer skills section with a new marker), see [new-save-format.md](new-save-format.md); a new class-specific base or item family is [new-item-type.md](new-item-type.md); a new interface or game language is [new-language.md](new-language.md).
+- a **character class** (a ninth one after the Warlock of *Reign of the Warlock*);
+- **skills** to an existing class;
+- a **skill tree**: a fourth tree, or a tree that changes place;
+- class-specific item types: "(X Only)" items, class skill properties;
+- a **mercenary type**.
+
+**Symptoms today.** The save of a character of the new class is read, but:
+
+- its card shows a "?" abbreviation instead of a portrait;
+- its name is gold;
+- its class is named "?";
+- its Skills tab shows three empty trees titled "?";
+- its statistics ignore its vitality and energy rates.
+
+Also:
+
+- a new skill of an existing class is missing from its tree;
+- an item giving "+N to <new class> Skill Levels" may stop the scan (see [What happens today](#what-happens-today-with-an-unknown-class-skill-or-mercenary)).
+
+**Related procedures.**
+
+| Topic | Procedure |
+|---|---|
+| General steps of a patch: spot the problem, work on a copy, get the tables from their sources. Follow it first | [game-data-update.md](game-data-update.md) |
+| The patch also changes the save layout: a new header field, a longer skills section with a new marker | [new-save-format.md](new-save-format.md) |
+| A new class-specific base or item family | [new-item-type.md](new-item-type.md) |
+| A new interface or game language | [new-language.md](new-language.md) |
+
+This file only covers what is specific to classes and skills.
 
 ## Where a class and its skills live
+
+### Codes and columns named in this file
+
+The class codes (three letters, used by `skills.txt`, `itemtypes.txt`, `properties.txt` and `CLASS_CODES`), in the order of their identifier:
+
+| Identifier | Code | Class |
+|---|---|---|
+| 0 | `ama` | Amazon |
+| 1 | `sor` | Sorceress |
+| 2 | `nec` | Necromancer |
+| 3 | `pal` | Paladin |
+| 4 | `bar` | Barbarian |
+| 5 | `dru` | Druid |
+| 6 | `ass` | Assassin |
+| 7 | `war` | Warlock |
+
+`xyz` and `Xy` in the examples below stand for the code and the abbreviation of the new class.
+
+The columns of the game tables read for a class:
+
+| Table | Column | What it holds |
+|---|---|---|
+| `skills.txt` | `skill` | the skill's name in the table (also the source of its icon key) |
+| `skills.txt` | `*Id` | the skill identifier |
+| `skills.txt` | `charclass` | the class code of the skill |
+| `skills.txt` | `skilldesc` | the link to its row of `skilldesc.txt` |
+| `skills.txt` | `reqlevel` | the required character level |
+| `skills.txt` | `reqskill1`–`3` | the prerequisite skills |
+| `skills.txt` | `EType` | the damage element |
+| `skilldesc.txt` | `SkillPage` | the tree of the skill, 1 to 3 |
+| `skilldesc.txt` | `SkillRow`, `SkillColumn` | its row and column in the tree |
+| `skilldesc.txt` | `str name` | the key of its name |
+| `charstats.txt` | `StrAllSkills` | the key of the "+n to <class> Skill Levels" modifier |
+| `charstats.txt` | `StrSkillTab1`–`3` | the keys of the "+n to <tab> Skills" modifiers |
+| `charstats.txt` | `StrClassOnly` | the key of the "(<class> Only)" suffix |
+| `charstats.txt` | `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` | the rates of life and stamina per vitality point, of mana per energy point |
+| `charstats.txt` | `Expansion` | a separator row, not a class |
+| `properties.txt` | `code`, `val1`, `func1`, `stat1` | a property: its code, its parameter (the class id for a class skill property), its function (21) and its statistic |
+| `hireling.txt` | `Id`, `Class`, `equivalentcharclass`, `Version` | the mercenary row: identifier, monster class, equivalent character class, game version (100 = the expansion) |
+| `itemtypes.txt` (codec) | `Class` | the class code of a class-only item type |
+| `itemtypes.txt` (codec) | `StaffMods` | the class whose skills a magic item of the type rolls (`scep` → `pal`) |
+| `itemstatcost.txt` (codec) | `Save Param Bits` | the width of the parameter of a statistic in an item |
+| `itemstatcost.txt` (codec) | `descfunc` | the description function of a statistic ("function 13" below) |
+
+The item statistics of a class:
+
+| Stat id | Name | Text in the game | `descfunc` | `Save Param Bits` |
+|---|---|---|---|---|
+| 83 | `item_addclassskills` | "+N to <class> Skill Levels" | 13 | 3: at most 8 classes |
+| 188 | `item_addskill_tab` | "+N to <tree> Skills (<class> Only)" | 14 | 16 |
+| 107 | `item_singleskill` | "+N to <skill> (<class> Only)" | 27 | 9: skill ids up to 511 |
+| 97 | `item_nonclassskill` | "+N to <skill>", with no class | 28 | 9 |
+
+### Sources and readers
 
 | Data | Source | Read by |
 |---|---|---|
 | Class identifier (0 Amazon … 7 Warlock) | byte of the character section of the `.d2s` header | `backend/crates/d2r-save/src/character.rs`, `read_character_section` (`character.class_id = reader.read_u8()?`) |
-| Points invested in each skill | skills section (`if` marker, `0x6669`) of the `.d2s`: one byte per skill of the class, their number given by a header byte (`skill_count`, 30 in the game) | `character.rs`, `read_skills`; `Character.skills: [u8; CLASS_SKILL_COUNT]` (30) |
-| Base attributes, unused points, life / mana / stamina | `gf` stats section of the `.d2s`, widths from `itemstatcost.txt` of the codec | `character.rs`, `read_stats` |
-| Class codes (`ama` … `war`) | hard-coded, order of the identifiers | `backend/crates/d2r-core/src/skills_and_classes.rs`, `CLASS_CODES` |
+| Points invested in each skill | skills section of the `.d2s`, after the `if` marker (`0x6669`): one byte per skill of the class. Their number is given by a header byte (`skill_count`, 30 in the game) | `character.rs`, `read_skills`; `Character.skills: [u8; CLASS_SKILL_COUNT]` (30) |
+| Base attributes, unused points, life / mana / stamina | stats section of the `.d2s`, after the `gf` marker; widths from `itemstatcost.txt` of the codec | `character.rs`, `read_stats` |
+| Class codes (`ama` … `war`) | hard-coded, in the order of the identifiers | `backend/crates/d2r-core/src/skills_and_classes.rs`, `CLASS_CODES` |
 | Class name | `ui.json` of the strings (`Amazon` … `Warlock`) | `skills_and_classes.rs`, `CLASS_KEYS`, `class_name` |
 | Tree names | `skills.json` of the strings (`SkillCategoryAm1` …) | `skills_and_classes.rs`, `TREE_KEYS`, `tree_name` |
 | Skills: id, class, required level, prerequisites, element | `backend/crates/d2r-core/donnees/excel/skills.txt` (`skill`, `*Id`, `charclass`, `skilldesc`, `reqlevel`, `reqskill1`–`3`, `EType`) | `skills_and_classes.rs`, `parse_skills` |
@@ -21,13 +103,25 @@ When the patch also changes the save layout (a new header field, a longer skills
 | Class rates and modifier keys | `donnees/excel/charstats.txt` (`StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly`, `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`) | `parse_classes` → `ClassDef`; the `Expansion` separator row is skipped |
 | Class skill properties of items (`ama` … `war` codes) | `donnees/excel/properties.txt` (function 21, `val1` = class id, stat `item_addclassskills`) | `backend/crates/d2r-core/src/properties.rs` |
 | Class-only item types | `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt`, column `Class` (`amaz` → `ama`, `grim` → `war`…) | `backend/crates/d2r-core/src/placement/equipment.rs`, `EquipmentTypes::class_id`, `required_class_id` |
-| Width of the class parameter of item stats | `codec/105/itemstatcost.txt`, `Save Param Bits` (3 for `item_addclassskills`, stat 83: at most 8 classes; 16 for `item_addskill_tab`, 188; 9 for `item_singleskill` / `item_nonclassskill`, 107 / 97: skill ids up to 511) | `backend/crates/d2r-save/src/item.rs` through `CodecTables` |
+| Width of the class parameter of item stats | `codec/105/itemstatcost.txt`, `Save Param Bits` (table above) | `backend/crates/d2r-save/src/item.rs` through `CodecTables` |
 | Mercenary types | `donnees/excel/hireling.txt` (`Id`, `Class` = monster class, `equivalentcharclass`, `Version` 100) and names in `mercenaries.json` | `backend/crates/d2r-core/src/mercenaries.rs` |
 | Class portrait, colour | `frontend/src/classIcons.ts`, `frontend/src/assets/classes/<class>.webp` | `CharacterCard.vue`, `CharacterDetail.vue`, `itemBadges.ts` |
 | Skill icons | `frontend/src/assets/skills/<key>.png` | `frontend/src/skillIcons.ts` |
 | Class name in the Skills summary | `frontend/src/components/SkillsSummary.vue` (`CLASSES`) and i18n keys `skills.class.<name>` | `SkillsSummary.vue`, `bonusText` |
 
-The order of the classes is the same everywhere: identifier in the save = index in `CLASS_CODES` = index in `CLASS_KEYS` / `TREE_KEYS` = row of `charstats.txt` without `Expansion` = `val1` of the class property of `properties.txt` = index in `CLASS_COLOR`, `CLASS_FILES` (front) and `CLASSES` (`SkillsSummary.vue`). A new class is always appended at the end.
+In `itemtypes.txt`, `amaz` is the Amazon-only type and `grim` the Grimoire, a Warlock-only shield type.
+
+### One order everywhere
+
+The order of the classes is the same everywhere. The identifier in the save is also:
+
+- the index in `CLASS_CODES`;
+- the index in `CLASS_KEYS` / `TREE_KEYS`;
+- the row of `charstats.txt` without `Expansion`;
+- the `val1` of the class property of `properties.txt`;
+- the index in `CLASS_COLOR`, `CLASS_FILES` (front) and `CLASSES` (`SkillsSummary.vue`).
+
+A new class is always appended at the end.
 
 ## Impact by layer
 
@@ -35,16 +129,32 @@ The order of the classes is the same everywhere: identifier in the save = index 
 
 | Crate | What changes | Files |
 |---|---|---|
-| `d2r-save` | Nothing for a class (the identifier is a byte, any value is kept). For a class with **more than 30 skills**: `CLASS_SKILL_COUNT`. Codec tables when the patch widens the class parameter of stat 83 or adds stats | `src/character.rs`, `donnees/codec/105/itemstatcost.txt`, `itemtypes.txt` |
-| `d2r-core` | Class arrays, game tables, tree mapping, description of class modifiers, class-specific hand rules, mercenary kinds | `src/skills_and_classes.rs`, `donnees/excel/*.txt`, `donnees/strings/*.json`, `src/describe/stat.rs`, `src/placement/equipment.rs`, `src/mercenaries.rs`, `src/statistics/skills.rs` |
-| `d2r-app` | Nothing for a new class or new skills of a 3-tree class (the DTOs carry the identifier, names and lists built by `d2r-core`). A **fourth tree** needs `SkillTrees::new` (`(1..=3)`). A new mercenary kind may need a text | `src/models/skills.rs`, `d2r-core/translations/en.json` / `fr.json` |
-| `d2r-infra`, `d2r-http`, `d2r-server` | Nothing | — |
+| `d2r-save` | nothing for a class: the identifier is a byte, any value is kept | — |
+| `d2r-save` | a class with **more than 30 skills**: `CLASS_SKILL_COUNT` | `src/character.rs` |
+| `d2r-save` | the codec tables, when the patch widens the class parameter of stat 83 or adds stats | `donnees/codec/105/itemstatcost.txt`, `itemtypes.txt` |
+| `d2r-core` | class arrays, game tables, tree mapping, description of class modifiers, class-specific hand rules, mercenary kinds | `src/skills_and_classes.rs`, `donnees/excel/*.txt`, `donnees/strings/*.json`, `src/describe/stat.rs`, `src/placement/equipment.rs`, `src/mercenaries.rs`, `src/statistics/skills.rs` |
+| `d2r-app` | nothing for a new class or new skills of a 3-tree class: the DTOs carry the identifier, names and lists built by `d2r-core` | — |
+| `d2r-app` | a **fourth tree** needs `SkillTrees::new` (`(1..=3)`) | `src/models/skills.rs` |
+| `d2r-app` | a new mercenary kind may need a text | `d2r-core/translations/en.json` / `fr.json` |
+| `d2r-infra`, `d2r-http`, `d2r-server` | nothing | — |
+
+What the files of `d2r-core` do:
+
+| File | What it does |
+|---|---|
+| `src/skills_and_classes.rs` | class codes, class and tree names, skills of each class |
+| `src/describe/stat.rs` | the text of the item statistics, class modifiers included |
+| `src/placement/equipment.rs` | where an item can be equipped, class restrictions, hand rules, mercenary slots |
+| `src/mercenaries.rs` | the mercenary types and identity |
+| `src/statistics/skills.rs` | the skill levels of a character with its items |
 
 ### Front / back interface
 
-- `CharacterInfo.classId` is an `int32` from -1 to 255 in the contract (`doc/technical/openapi.yaml`, schema `CharacterInfo`), `className` a string: a new class value needs **no contract change**.
+- `CharacterInfo.classId` is an `int32` from -1 to 255 in the contract (`doc/technical/openapi.yaml`, schema `CharacterInfo`). `className` is a string. A new class value needs **no contract change**.
 - `SkillTrees.trees` is an array: a fourth tree needs no schema change either, only new golden responses.
-- New golden files only if a reference save of the new class is added (with the user's approval) or if the tables change the output of existing saves (`describe/stats/*.json` gets the new class texts when you add cases; see [Contract and golden files](#contract-and-golden-files)).
+- New golden files are needed only:
+  - if a reference save of the new class is added (with the user's approval);
+  - or if the tables change the output of existing saves. `describe/stats/*.json` gets the new class texts when you add cases. See [Contract and golden files](#contract-and-golden-files).
 
 ### Front internal
 
@@ -61,60 +171,142 @@ The order of the classes is the same everywhere: identifier in the save = index 
 
 Found by reading the code (not by a run).
 
-**Backend**
+The backend cases come first, by topic, then the front end.
+
+### Unknown class
 
 | Case | Code | Result |
 |---|---|---|
-| Class identifier 8 or more in a save | `character.rs`, `read_character_section` keeps any byte | The save is read normally; nothing refuses it |
-| Class name | `skills_and_classes.rs` `class_name`: `CLASS_KEYS.get(..)` → `"?"` | `CharacterInfo.className` is `"?"`, also in the "Reserved for the ? class." texts of the move (`d2r-app/src/models/item_move.rs`, `reserved_for_class`) and in the searched text of its items (`owner_class`, `d2r-app/src/scan/search_index.rs`, `search_text`) |
-| Tree names | `skills_and_classes.rs` `tree_name` → `"?"` | |
-| Skills of the class | `class_skill_ids` (`skills_and_classes.rs`) filters `skills.txt` on `charclass`; a code missing from `CLASS_CODES` gives the skill class `-1` (`parse_skills`) | Empty list: `SkillTrees::new` (`d2r-app/src/models/skills.rs`) still builds **three trees named "?" with no skill**; the points invested are ignored; `bonuses` keeps only `allSkills` (other kinds need the class or its skills) |
-| Vitality / energy rates | `statistics.rs`, `class.map_or(Rates::default(), …)` | Life, mana and stamina with items get nothing from the vitality and energy of the items (test `a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy`) |
-| Hands rules | `equipment.rs` `class_code` → `None` | Two weapons refused (`TwoWeaponsNotAllowed`), a `1or2handed` sword takes both hands |
-| Class-only item type of the new class (code unknown to `CLASS_CODES`) | `equipment.rs` `EquipmentTypes::class_id` → `None` | The item is treated as usable by every class: no "(X Only)" line on its card (`DescribedItem.requiredClass` null), no class warning in the move, and its stats count for every character |
-| `item_addclassskills` (stat 83, "+N to <class> Skill Levels") whose parameter is a class missing from `charstats.txt` | `describe/stat.rs`: `.class_def(layer).expect("class of the parameter")` | **Panic**. Today the parameter is 3 bits wide (`Save Param Bits` of stat 83), so it is always 0–7 and the 8 classes exist; with a ninth class the game must widen it, and an updated codec without the new `charstats.txt` row would panic while describing that item. Nothing around the describer catches a panic (no `catch_unwind` in the scan): the scan of that save fails. Not checked by a run |
-| `item_addskill_tab` (188) of an unknown class or tab | `stat.rs` `skill_tab_text` → `None` | The property has no line on the card (golden `describe/stats`: layers 3, 11, 19… give `lines: []`) |
+| Class identifier 8 or more in a save | `character.rs`, `read_character_section` keeps any byte | the save is read normally; nothing refuses it |
+| Class name | `skills_and_classes.rs` `class_name`: `CLASS_KEYS.get(..)` → `"?"` | `CharacterInfo.className` is `"?"` (see below) |
+| Tree names | `skills_and_classes.rs` `tree_name` → `"?"` | the trees are titled "?" |
+| Skills of the class | `class_skill_ids` (`skills_and_classes.rs`) filters `skills.txt` on `charclass`. A code missing from `CLASS_CODES` gives the skill class `-1` (`parse_skills`) | an empty list (see below) |
+| Vitality / energy rates | `statistics.rs`, `class.map_or(Rates::default(), …)` | life, mana and stamina with items get nothing from the vitality and energy of the items (test `a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy`) |
+| Hands rules | `equipment.rs` `class_code` → `None` | two weapons refused (`TwoWeaponsNotAllowed`); a `1or2handed` sword (a two-handed sword a barbarian holds in one hand, column of `weapons.txt`) takes both hands |
+
+Where the `"?"` class name appears:
+
+- in `CharacterInfo.className`;
+- in the "Reserved for the ? class." texts of the move (`d2r-app/src/models/item_move.rs`, `reserved_for_class`);
+- in the searched text of its items (`owner_class`, `d2r-app/src/scan/search_index.rs`, `search_text`).
+
+What the empty skill list gives:
+
+- `SkillTrees::new` (`d2r-app/src/models/skills.rs`) still builds **three trees named "?" with no skill**;
+- the points invested are ignored;
+- `bonuses` keeps only `allSkills`: the other kinds need the class or its skills.
+
+### Class items and class statistics
+
+| Case | Code | Result |
+|---|---|---|
+| Class-only item type of the new class (code unknown to `CLASS_CODES`) | `equipment.rs` `EquipmentTypes::class_id` → `None` | the item is treated as usable by every class: no "(X Only)" line on its card (`DescribedItem.requiredClass` null), no class warning in the move, and its stats count for every character |
+| `item_addclassskills` (stat 83) whose parameter is a class missing from `charstats.txt` | `describe/stat.rs`: `.class_def(layer).expect("class of the parameter")` | **Panic** (details below) |
+| `item_addskill_tab` (188) of an unknown class or tab | `stat.rs` `skill_tab_text` → `None` | the property has no line on the card (golden `describe/stats`: layers 3, 11, 19… give `lines: []`) |
 | `item_singleskill` (107) of an unknown skill | `stat.rs` `class_skill_text`, `skill_name` | "+N to #512" without "(X Only)" |
-| Unknown skill elsewhere (`skill_name` of `skills_and_classes.rs`, `skill_icon`) | | Named `"?"`, empty icon key: the front shows the name instead of an icon |
-| Class with **more than 30 skills** | `character.rs`, `read_skills` reads `min(skill_count, 30)` bytes and skips the rest; `statistics/skills.rs`, `character_skills` zips the tree with the 30 points | The skills after the 30th (by identifier) are **silently missing** from the tree and from the levels |
-| A skill whose `SkillPage` is 4 | `models/skills.rs`, `SkillTrees::new` builds pages 1 to 3 only | The skill is missing from the Skills tab (its level is still computed) |
-| A tab parameter of a class `c` and tab `t` | `statistics/skills.rs`, `character_skills`: tab = `8 × class + page − 1` | Correct for any class while a class has at most 8 tabs |
-| Skill identifier above 511 | `itemstatcost.txt` `Save Param Bits` 9 for stats 97 and 107 | Cannot be saved in an item by the game with these widths: a codec change, see [new-save-format.md](new-save-format.md) |
-| New mercenary type: unknown `Class` in `hireling.txt` | `mercenaries.rs` `kind` → `None`, the row is skipped (`Mercenaries::parse`, `mercenaries.rs`) | `Mercenaries::mercenary` → `None`: no identity (`CharacterDetail.mercenary` null), no mercenary statistics, and the move refuses to equip it (`EquipRefusal::UnknownMercenary`, `equipment.rs`, `check_mercenary_equip`). An `equivalentcharclass` missing from `CLASS_CODES` gives `class_id: None` (`mercenaries.rs`): every class-only item refused (`ClassRestricted`) |
-| New game version byte (4 or more) | `d2r-core/src/scan_labels.rs` `game_version_label` → `""` | No label; on saves before 104 a value outside 1–3 is replaced by 1 or 2 (`character.rs`, end of `read_character_section`) |
+| Unknown skill elsewhere | `skill_name` of `skills_and_classes.rs`, `skill_icon` | named `"?"`, empty icon key: the front shows the name instead of an icon |
+| A tab parameter of a class `c` and tab `t` | `statistics/skills.rs`, `character_skills`: tab = `8 × class + page − 1` | correct for any class while a class has at most 8 tabs |
+| Skill identifier above 511 | `itemstatcost.txt` `Save Param Bits` 9 for stats 97 and 107 | cannot be saved in an item by the game with these widths: a codec change, see [new-save-format.md](new-save-format.md) |
 
-**Front end**
+The panic of stat 83, not checked by a run:
+
+- today the parameter is 3 bits wide (`Save Param Bits` of stat 83), so it is always 0–7, and the 8 classes exist;
+- with a ninth class the game must widen it;
+- an updated codec without the new `charstats.txt` row would then panic while describing that item;
+- nothing around the describer catches a panic (no `catch_unwind` in the scan): the scan of that save fails.
+
+### More skills or trees
 
 | Case | Code | Result |
 |---|---|---|
-| Portrait | `CharacterCard.vue`, `CharacterDetail.vue`: `CLASS_IMAGE[classId]` undefined | Falls back to the first two letters of `className`: **"?"** for a class the backend does not know |
-| Colour | `classIcons.ts` `classColor` → `var(--gold)`; `CLASS_COLOR[classId]` (portrait border / abbreviation colour) → `undefined`, no inline colour | Name in gold, "?" in the default text colour |
-| Class filter of the Characters list | `CharactersView.vue`, `classes`, built from `classId` / `className` of the characters | An entry "?" with its count; works |
+| Class with **more than 30 skills** | `character.rs`, `read_skills` reads `min(skill_count, 30)` bytes and skips the rest; `statistics/skills.rs`, `character_skills` zips the tree with the 30 points | the skills after the 30th (by identifier) are **silently missing** from the tree and from the levels |
+| A skill whose `SkillPage` is 4 | `models/skills.rs`, `SkillTrees::new` builds pages 1 to 3 only | the skill is missing from the Skills tab; its level is still computed |
+
+### Game version byte
+
+| Case | Code | Result |
+|---|---|---|
+| New game version byte (4 or more) | `d2r-core/src/scan_labels.rs` `game_version_label` → `""` | no label. On saves before 104, a value outside 1–3 is replaced by 1 or 2 (`character.rs`, end of `read_character_section`) |
+
+### New mercenary type
+
+Case: an unknown `Class` in `hireling.txt`.
+
+- `mercenaries.rs` `kind` → `None`: the row is skipped (`Mercenaries::parse`, `mercenaries.rs`).
+- `Mercenaries::mercenary` → `None`: no identity (`CharacterDetail.mercenary` null), no mercenary statistics.
+- The move refuses to equip it (`EquipRefusal::UnknownMercenary`, `equipment.rs`, `check_mercenary_equip`).
+- An `equivalentcharclass` missing from `CLASS_CODES` gives `class_id: None` (`mercenaries.rs`): every class-only item is refused (`ClassRestricted`).
+
+### Front end
+
+| Case | Code | Result |
+|---|---|---|
+| Portrait | `CharacterCard.vue`, `CharacterDetail.vue`: `CLASS_IMAGE[classId]` undefined | falls back to the first two letters of `className`: **"?"** for a class the backend does not know |
+| Colour | `classIcons.ts` `classColor` → `var(--gold)`; `CLASS_COLOR[classId]` (portrait border / abbreviation colour) → `undefined`, no inline colour | name in gold, "?" in the default text colour |
+| Class filter of the Characters list | `CharactersView.vue`, `classes`, built from `classId` / `className` of the characters | an entry "?" with its count; works |
 | Skills summary | `SkillsSummary.vue`, `CLASSES[classId]` undefined | "+N to class skills" (`skills.bonus.anyClassSkills`) instead of the class name |
-| Grand charm badge "+1 to … Skills (X Only)" | `itemBadges.ts`, `skillTab`: `CLASS_IMAGE[classId]` undefined | No class icon, the class stays in the text |
-| Skill icon | `skillIcons.ts` → `undefined` | The skill name is written instead (`SkillTreesPanel.vue`, `SkillDetails.vue`) |
-| Prerequisite in another tree | `SkillTreesPanel.vue`, `arrows`: `tree.skills.find(...)` | the arrow is left out, the rest of the panel renders. The game has none today; the backend (`parse_skills`) does not filter `requires` to the same tree |
-| Skill at row 7 or column 4 | `SkillTreesPanel.vue`, `WIDTH = 3 * COLUMN`, `HEIGHT = 6 * ROW` | Drawn outside the grid of its tree |
+| Grand charm badge "+1 to … Skills (X Only)" | `itemBadges.ts`, `skillTab`: `CLASS_IMAGE[classId]` undefined | no class icon, the class stays in the text |
+| Skill icon | `skillIcons.ts` → `undefined` | the skill name is written instead (`SkillTreesPanel.vue`, `SkillDetails.vue`) |
+| Prerequisite in another tree | `SkillTreesPanel.vue`, `arrows`: `tree.skills.find(...)` | the arrow is left out, the rest of the panel renders |
+| Skill at row 7 or column 4 | `SkillTreesPanel.vue`, `WIDTH = 3 * COLUMN`, `HEIGHT = 6 * ROW` | drawn outside the grid of its tree |
+
+The game has no prerequisite in another tree today. The backend (`parse_skills`) does not filter `requires` to the same tree.
 
 ## Step by step
 
-The project is in strict TDD: each step starts with a failing test, then the minimal code, then a refactor ([Running the tests](game-data-update.md#running-the-tests)). Work on a `feature/<short-name>` branch. Coverage stays at 100% lines and branches.
+Work rules:
+
+- strict TDD: each step starts with a failing test, then the minimal code, then a refactor ([Running the tests](game-data-update.md#running-the-tests));
+- work on a `feature/<short-name>` branch;
+- coverage stays at 100% lines and branches.
+
+```mermaid
+flowchart LR
+    S1["1. Data and save"] --> S2["2. Game tables"] --> S3["3. Class arrays"] --> S4["4. Class modifiers"]
+    S4 --> S5["5. Skills of the character"] --> S6["6. Class items"] --> S7["7. Statistics"]
+    S7 --> S8["8. Fourth tree, if any"] --> S9["9. Mercenary, if any"] --> S10["10. Front end"]
+```
 
 ### 1. Get the data and a save
 
-1. From the sources of [game-data-update.md](game-data-update.md#sources-of-the-game-tables), get for the game version of the patch: `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`, `hireling.txt` (if mercenaries changed), `itemtypes.txt` and `itemstatcost.txt` of the codec, and the strings `skills.json`, `ui.json`, `item-modifiers.json`, `mercenaries.json`.
-2. Note for the new class: its row in `charstats.txt` (after `Warlock`), its code (`charclass` of `skills.txt`, three letters), its `StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly` keys, the keys of its name (`ui.json`) and of its trees (`SkillCategory<Xx><n>` of `skills.json`), its skill identifiers, and whether `Save Param Bits` of `item_addclassskills` (stat 83) went from 3 to more.
-3. Make a save of the new class with the game (ideally with points in each tree and an item with "+N to <class> Skill Levels" and "+N to <tree> Skills"). It goes into `backend/testdata/saves/` only with the user's approval; otherwise tests build their input in memory.
+1. **Get the tables.** From the sources of [game-data-update.md](game-data-update.md#sources-of-the-game-tables), get for the game version of the patch:
+   - `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`;
+   - `hireling.txt`, if mercenaries changed;
+   - `itemtypes.txt` and `itemstatcost.txt` of the codec;
+   - the strings `skills.json`, `ui.json`, `item-modifiers.json`, `mercenaries.json`.
+2. **Note for the new class:**
+   - its row in `charstats.txt` (after `Warlock`);
+   - its code (`charclass` of `skills.txt`, three letters);
+   - its `StrAllSkills`, `StrSkillTab1`–`3`, `StrClassOnly` keys;
+   - the key of its name (`ui.json`) and of its trees (`SkillCategory<Xx><n>` of `skills.json`);
+   - its skill identifiers;
+   - whether `Save Param Bits` of `item_addclassskills` (stat 83) went from 3 to more.
+3. **Make a save** of the new class with the game.
+   - Ideally with points in each tree and an item with "+N to <class> Skill Levels" and "+N to <tree> Skills".
+   - It goes into `backend/testdata/saves/` only with the user's approval. Otherwise tests build their input in memory.
 
 ### 2. Game tables (`d2r-core`, `d2r-save`)
 
-Replace, keeping the format (these `.txt` files are whole game files: copy them as they are, tab-separated, CRLF; the strings keep only `id`, `Key`, `enUS`, `frFR`; compare first and report the differences to the user, see [game-data-update.md](game-data-update.md#comparing-a-new-table-with-the-embedded-one) and [Converting the source data](game-data-update.md#converting-the-source-data)):
+Format rules:
 
-- `backend/crates/d2r-core/donnees/excel/skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt` (the new class property, e.g. `xyz  8  21  item_addclassskills`), `hireling.txt` if needed;
-- `backend/crates/d2r-core/donnees/strings/skills.json`, `ui.json`, `item-modifiers.json` (the `StrAllSkills` / `StrSkillTab*` / `StrClassOnly` keys must be there: `StringTable::get` returns the **key itself** when it is missing, `string_table.rs`, so a missing string shows as `StrSklTabItem25` on the card);
-- `backend/crates/d2r-save/donnees/codec/105/itemtypes.txt` and `itemstatcost.txt` (class-only types, wider parameters).
+- these `.txt` files are whole game files: copy them as they are, tab-separated, CRLF;
+- the strings keep only `id`, `Key`, `enUS`, `frFR`;
+- compare first and report the differences to the user: see [game-data-update.md](game-data-update.md#comparing-a-new-table-with-the-embedded-one) and [Converting the source data](game-data-update.md#converting-the-source-data).
 
-Tests first: `classes_of_the_game` in `skills_and_classes.rs` (extend `(-1..=8)` to the new bound and assert the `ClassDef` of the new class: its keys and rates), and a test of `properties.rs` for the new class property (layer = its id).
+Files to replace:
+
+| Folder | Files | Note |
+|---|---|---|
+| `backend/crates/d2r-core/donnees/excel/` | `skills.txt`, `skilldesc.txt`, `charstats.txt`, `properties.txt`; `hireling.txt` if needed | `properties.txt` gets the new class property, e.g. `xyz  8  21  item_addclassskills` (`code`, `val1` = class id, `func1` = 21, `stat1`) |
+| `backend/crates/d2r-core/donnees/strings/` | `skills.json`, `ui.json`, `item-modifiers.json` | the `StrAllSkills` / `StrSkillTab*` / `StrClassOnly` keys must be there (see below) |
+| `backend/crates/d2r-save/donnees/codec/105/` | `itemtypes.txt`, `itemstatcost.txt` | class-only types, wider parameters |
+
+A missing string shows as its key: `StringTable::get` (`string_table.rs`) returns the **key itself** when it is missing, so the card shows `StrSklTabItem25`.
+
+**Tests first:**
+
+- `classes_of_the_game` in `skills_and_classes.rs`: extend `(-1..=8)` to the new bound, and assert the `ClassDef` of the new class (its keys and rates);
+- a test of `properties.rs` for the new class property (layer = its id).
 
 ### 3. Class arrays (`d2r-core/src/skills_and_classes.rs`)
 
@@ -130,105 +322,225 @@ const TREE_KEYS: [[&str; 3]; 9] = [
 ];
 ```
 
-`TREE_KEYS` maps the pages (`SkillPage` 1 to 3) to the string keys, and the order is **not** the same for every class: the seven classes of D2 use `SkillCategory<Cl>(4 − p)`, the Warlock `SkillCategoryWa<p>` (`business-rules.md`, "Skills"). Find the right order for the new class from its skills: page `p` must be the tree whose tab title names the skills that `skilldesc.txt` puts on that page, and the same tree that `StrSkillTab<p>` of `charstats.txt` names (both are checked by `the_tab_of_a_tab_bonus_is_the_tree_of_its_page_for_every_class` in `statistics/skills.rs`, see step 5).
+| Array | What it holds |
+|---|---|
+| `CLASS_CODES` | the class codes, by identifier |
+| `CLASS_KEYS` | the key of each class name in `ui.json` |
+| `TREE_KEYS` | for each class, the keys of the names of its pages (`SkillPage` 1 to 3) in `skills.json` |
 
-Tests first, in the `tests` module of `skills_and_classes.rs`:
+**The tree order is not the same for every class** (`business-rules.md`, "Skills"):
 
-- `a_class_is_named_by_the_strings_of_the_game_and_an_unknown_class_by_a_question_mark`: the new id gives its name in `En` and `Fr`, the next id `"?"`;
-- `the_trees_of_a_class_are_named_in_the_order_of_their_pages_by_the_strings_of_the_game`: the three tree names of the new class; move the "unknown class" assertion to the next id;
-- `the_skills_of_a_class_in_the_order_of_the_save_are_sorted_by_identifier` and a game-table test: `class_skill_ids(<new id>)` has the expected count and range.
+- the seven classes of D2 use `SkillCategory<Cl>(4 − p)`;
+- the Warlock uses `SkillCategoryWa<p>`.
 
-Every other place that reads `CLASS_CODES` follows automatically: `parse_skills` (class of a skill), `equipment.rs` `class_code` / `EquipmentTypes::class_id` (class-only types), `mercenaries.rs` `class_id` (equivalent class).
+Find the right order for the new class from its skills:
+
+- page `p` must be the tree whose tab title names the skills that `skilldesc.txt` puts on that page;
+- it must be the same tree that `StrSkillTab<p>` of `charstats.txt` names.
+
+Both are checked by `the_tab_of_a_tab_bonus_is_the_tree_of_its_page_for_every_class` in `statistics/skills.rs` (see step 5).
+
+**Tests first**, in the `tests` module of `skills_and_classes.rs`:
+
+| Test | What to check |
+|---|---|
+| `a_class_is_named_by_the_strings_of_the_game_and_an_unknown_class_by_a_question_mark` | the new id gives its name in `En` and `Fr`, the next id `"?"` |
+| `the_trees_of_a_class_are_named_in_the_order_of_their_pages_by_the_strings_of_the_game` | the three tree names of the new class; move the "unknown class" assertion to the next id |
+| `the_skills_of_a_class_in_the_order_of_the_save_are_sorted_by_identifier` and a game-table test | `class_skill_ids(<new id>)` has the expected count and range |
+
+Every other place that reads `CLASS_CODES` follows automatically:
+
+| Function | File | What it takes from `CLASS_CODES` |
+|---|---|---|
+| `parse_skills` | `skills_and_classes.rs` | the class of a skill |
+| `class_code` / `EquipmentTypes::class_id` | `equipment.rs` | the class of class-only types |
+| `class_id` | `mercenaries.rs` | the equivalent class of a mercenary |
 
 ### 4. Description of class modifiers (`d2r-core/src/describe/stat.rs`)
 
-- Function 13 (`item_addclassskills`): the comment "the parameter (3 bits) always names one of the 8 classes" and the `expect` hold only while every class reachable by the parameter has a `charstats.txt` row. With the new row they still hold; update the comment to the new count. If you prefer the item not to be able to stop a scan, return `None` instead of `expect` (a behaviour change: ask the user, then test it).
-- Functions 14 (`skill_tab_text`) and 27 (`class_skill_text`) need nothing: they read `class_def`.
-- Tests first: the golden `backend/testdata/golden/describe/stats/en.json` and `fr.json` hold the cases of stat 83 (layers 0 to 7) and stat 188 (layers `8 × class + tab`). Add by hand the cases of the new class (stat 83 layer 8 value 7; stat 188 layers 64, 65, 66 and 67 for a ninth class), then regenerate (see [Contract and golden files](#contract-and-golden-files)): the update mode writes their `lines`; check them against the game ("+7 to <Class> Skill Levels", "+7 to <Tree> Skills (<Class> Only)").
+The functions below are the `descfunc` values of `itemstatcost.txt` (see [Codes and columns named in this file](#codes-and-columns-named-in-this-file)).
+
+- **Function 13** (`item_addclassskills`):
+  - the comment "the parameter (3 bits) always names one of the 8 classes" and the `expect` hold only while every class reachable by the parameter has a `charstats.txt` row;
+  - with the new row they still hold: update the comment to the new count;
+  - if you prefer the item not to be able to stop a scan, return `None` instead of `expect`. This is a behaviour change: ask the user, then test it.
+- **Functions 14** (`skill_tab_text`) **and 27** (`class_skill_text`) need nothing: they read `class_def`.
+- **Tests first.** The golden `backend/testdata/golden/describe/stats/en.json` and `fr.json` hold the cases of stat 83 (layers 0 to 7) and stat 188 (layers `8 × class + tab`).
+  1. Add by hand the cases of the new class: stat 83 layer 8 value 7; stat 188 layers 64, 65, 66 and 67 for a ninth class.
+  2. Regenerate (see [Contract and golden files](#contract-and-golden-files)): the update mode writes their `lines`.
+  3. Check them against the game: "+7 to <Class> Skill Levels", "+7 to <Tree> Skills (<Class> Only)".
 
 ### 5. Skills of the character (`d2r-save`, `d2r-core/src/statistics/skills.rs`)
 
-- New skills of an existing class: if the class still has 30 skills, nothing but the tables. If it has more, raise `CLASS_SKILL_COUNT` in `backend/crates/d2r-save/src/character.rs` (it sizes `Character.skills`, and `read_skills` keeps that many bytes); the rustdoc of `Character.skills`, of `CLASS_SKILL_COUNT` and of `read_skills` says "30": update them. Tests first, in `character.rs` `tests`: `reads_the_points_invested_in_each_skill_of_the_class` and `keeps_the_skills_of_the_class_and_skips_the_bytes_beyond_them` with the new count (the test builder writes `skills.len()` as the header count). If classes get **different** counts, `Character.skills` must become a `Vec<u8>` of `skill_count` bytes: a model change that also touches `golden/parse/` and every test that builds a `Character`.
-- `character_skills` (`statistics/skills.rs`) zips the class tree with `character.skills` in identifier order: the bytes of the save follow the skills sorted by `*Id` (`business-rules.md`, "Order of the skills in a save"). Check this order with the new save (the points of a known skill at the right place).
-- Tab of a tree: `8 × class + page − 1` (`statistics/skills.rs`): valid for the new class. Tests first: in `backend/crates/d2r-core/tests/skill_levels_reference_saves.rs` (or the `tests` module of `statistics/skills.rs` with an in-memory character), a character of the new class with points in one skill of each tree and items with stat 83 (layer = new id), 188 (each tab) and 107 (one of its skills): each raises the expected skills. The test `the_tab_of_a_tab_bonus_is_the_tree_of_its_page_for_every_class` (`statistics/skills.rs`) checks, for every class and tab listed in its `TABS` table, that the game's text of the bonus names the tree `tree_name` gives page `tab + 1` and that the skills of that page are the ones raised: add the three rows of the new class (class id, tab, text, tree name, first skill id of the tree). This is the test that validates the `TREE_KEYS` order.
+**New skills of an existing class.**
+
+- If the class still has 30 skills: nothing but the tables.
+- If it has more:
+  - raise `CLASS_SKILL_COUNT` in `backend/crates/d2r-save/src/character.rs`. It sizes `Character.skills`, and `read_skills` keeps that many bytes;
+  - the rustdoc of `Character.skills`, of `CLASS_SKILL_COUNT` and of `read_skills` says "30": update them;
+  - tests first, in `character.rs` `tests`: `reads_the_points_invested_in_each_skill_of_the_class` and `keeps_the_skills_of_the_class_and_skips_the_bytes_beyond_them` with the new count (the test builder writes `skills.len()` as the header count).
+- If classes get **different** counts, `Character.skills` must become a `Vec<u8>` of `skill_count` bytes. This is a model change that also touches `golden/parse/` and every test that builds a `Character`.
+
+**Order of the points.** `character_skills` (`statistics/skills.rs`) zips the class tree with `character.skills` in identifier order: the bytes of the save follow the skills sorted by `*Id` (`business-rules.md`, "Order of the skills in a save"). Check this order with the new save: the points of a known skill are at the right place.
+
+**Tab of a tree**: `8 × class + page − 1` (`statistics/skills.rs`). It is valid for the new class.
+
+**Tests first:**
+
+1. In `backend/crates/d2r-core/tests/skill_levels_reference_saves.rs`, or in the `tests` module of `statistics/skills.rs` with an in-memory character: a character of the new class with points in one skill of each tree, and items with stat 83 (layer = new id), 188 (each tab) and 107 (one of its skills). Each raises the expected skills.
+2. The test `the_tab_of_a_tab_bonus_is_the_tree_of_its_page_for_every_class` (`statistics/skills.rs`) checks, for every class and tab listed in its `TABS` table:
+   - that the game's text of the bonus names the tree that `tree_name` gives page `tab + 1`;
+   - that the skills of that page are the ones raised.
+
+   Add the three rows of the new class (class id, tab, text, tree name, first skill id of the tree). This is the test that validates the `TREE_KEYS` order.
 
 ### 6. Class-specific items and rules (`d2r-core/src/placement/equipment.rs`)
 
-- Class-only item types come from the `Class` column of `itemtypes.txt` (codec): nothing to code once the code is in `CLASS_CODES`. Tests first: in `equipment.rs` `tests`, an item of the new class type gives `EquipWarning::Class { required_class_id: <new id> }` for another class and no warning for the new class; `required_class_id("<type>")` gives the new id. The description gets `requiredClass` automatically (`describe/described_item.rs`, `describe_item`).
-- Hand rules: `check_hands` and `in_both_hands` (`equipment.rs`) name the barbarian (two weapons, `1or2handed` swords in one hand) and the assassin (two claws). If the new class has such a rule (from the game: try it), add a constant next to `BARBARIAN` / `ASSASSIN` and a case in `check_hands`, with its test and a line in `business-rules.md`.
-- Magic class items roll their skills as ordinary stats (`StaffMods` of `itemtypes.txt`): nothing to do.
+**Class-only item types** come from the `Class` column of `itemtypes.txt` (codec): nothing to code once the code is in `CLASS_CODES`.
+
+- Tests first, in `equipment.rs` `tests`:
+  - an item of the new class type gives `EquipWarning::Class { required_class_id: <new id> }` for another class, and no warning for the new class;
+  - `required_class_id("<type>")` gives the new id.
+- The description gets `requiredClass` automatically (`describe/described_item.rs`, `describe_item`).
+
+**Hand rules.** `check_hands` and `in_both_hands` (`equipment.rs`) name two classes:
+
+- the barbarian: two weapons, `1or2handed` swords in one hand;
+- the assassin: two claws.
+
+If the new class has such a rule (from the game: try it), add a constant next to `BARBARIAN` / `ASSASSIN` and a case in `check_hands`, with its test and a line in `business-rules.md`.
+
+**Magic class items** roll their skills as ordinary stats (`StaffMods` of `itemtypes.txt`): nothing to do.
 
 ### 7. Character statistics (`d2r-core/src/statistics.rs`)
 
-Nothing to code: `character_base` reads `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` of the class through `class_def`. Test first: in `statistics.rs` `tests`, a character of the new class with vitality and energy from an item gets the rates of its `charstats.txt` row (model: the assassin test near `a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy`, whose "unknown" id must move past the new class; it uses `class_id: 9`, still unknown with nine classes, `class_id: 8` would not be).
+Nothing to code: `character_base` reads `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` of the class through `class_def`.
+
+**Test first**, in `statistics.rs` `tests`: a character of the new class with vitality and energy from an item gets the rates of its `charstats.txt` row.
+
+- Model: the assassin test near `a_class_unknown_to_the_game_gets_nothing_from_vitality_and_energy`.
+- The "unknown" id of that test must move past the new class. It uses `class_id: 9`, still unknown with nine classes. `class_id: 8` would not be.
 
 ### 8. A fourth tree, or a bigger grid (only if the game does it)
 
-- `d2r-core`: `TREE_KEYS` becomes `[[&str; 4]; N]` (or a per-class slice); `ClassDef.skill_tabs` and `parse_classes` read `StrSkillTab4`; `SkillTreeCell.page` doc ("1 to 3").
-- `d2r-app/src/models/skills.rs`: `SkillTrees::new` builds `(1..=3)` pages: take the number of pages of the class instead. Doc comments of `SkillTrees.trees`, `SkillTree`, `SkillCell.row` / `column` ("1 to 6", "1 to 3").
-- `statistics/skills.rs`: `SkillBonusKind::Tree { page }`, `u8::try_from(stat.layer - 8 * class_id)` filtered to 0..=2: widen.
-- Front: `SkillTreesPanel.vue` (`WIDTH`, `HEIGHT`, `.trees` layout and its CSS), `SkillsSummary.vue` (one line per tree already comes from the data), `ui-design.md`.
-- Tests: `models/skills.rs` `tests` (`trees_of`), `SkillTreesPanel.test.ts`, `SkillsSummary.test.ts`; golden API responses of a character of that class.
+| Where | What to change |
+|---|---|
+| `d2r-core` | `TREE_KEYS` becomes `[[&str; 4]; N]` (or a per-class slice); `ClassDef.skill_tabs` and `parse_classes` read `StrSkillTab4`; the `SkillTreeCell.page` doc ("1 to 3") |
+| `d2r-app/src/models/skills.rs` | `SkillTrees::new` builds `(1..=3)` pages: take the number of pages of the class instead. Doc comments of `SkillTrees.trees`, `SkillTree`, `SkillCell.row` / `column` ("1 to 6", "1 to 3") |
+| `statistics/skills.rs` | `SkillBonusKind::Tree { page }`: `u8::try_from(stat.layer - 8 * class_id)` filtered to 0..=2: widen |
+| Front | `SkillTreesPanel.vue` (`WIDTH`, `HEIGHT`, `.trees` layout and its CSS); `SkillsSummary.vue` (one line per tree already comes from the data); `ui-design.md` |
+| Tests | `models/skills.rs` `tests` (`trees_of`), `SkillTreesPanel.test.ts`, `SkillsSummary.test.ts`; golden API responses of a character of that class |
 
 ### 9. Mercenary types (`d2r-core/src/mercenaries.rs`, `placement/equipment.rs`)
 
 Only if the patch adds a mercenary whose monster class (`Class` of `hireling.txt`) is new:
 
-1. `MercenaryKind`: a new variant; `kind()` (`mercenaries.rs`): its monster class code(s); `kind_name()`: its name, a string of the game if `ui.json` has it, otherwise a backend text `mercenary.kind.<name>` in `backend/crates/d2r-core/translations/en.json` **and** `fr.json` (sorted keys, same parameters; the four tests of `d2r_core::translations` check it);
-2. `equipment.rs`: `mercenary_slots()`, its slots and families, and `MERCENARY_FAMILIES` if it takes a new family;
-3. names: `NameFirst` / `NameLast` keys in `donnees/strings/mercenaries.json`;
-4. tests first: `mercenaries.rs` `tests` (parse of the new rows, `identity`, `level`, `attributes`), `equipment.rs` `tests` (what it takes on each slot, `MercenaryCannotUse` otherwise), `backend/crates/d2r-core/tests/mercenary_level_reference_saves.rs` if a reference save has one;
-5. front: `MercenaryCard.vue` shows `kind` as served; its variant skill icon comes from `assets/skills/` (`skillIcon(variantSkill)`).
+1. **Kind**, in `mercenaries.rs`:
+   - `MercenaryKind`: a new variant;
+   - `kind()`: its monster class code(s);
+   - `kind_name()`: its name, a string of the game if `ui.json` has it;
+   - otherwise a backend text `mercenary.kind.<name>` in `backend/crates/d2r-core/translations/en.json` **and** `fr.json`, with sorted keys and the same parameters. The four tests of `d2r_core::translations` check it.
+2. **Slots**, in `equipment.rs`: `mercenary_slots()`, its slots and families, and `MERCENARY_FAMILIES` if it takes a new family.
+3. **Names**: `NameFirst` / `NameLast` keys in `donnees/strings/mercenaries.json`.
+4. **Tests first**:
+   - `mercenaries.rs` `tests`: parse of the new rows, `identity`, `level`, `attributes`;
+   - `equipment.rs` `tests`: what it takes on each slot, `MercenaryCannotUse` otherwise;
+   - `backend/crates/d2r-core/tests/mercenary_level_reference_saves.rs`, if a reference save has one.
+5. **Front**: `MercenaryCard.vue` shows `kind` as served. Its variant skill icon comes from `assets/skills/` (`skillIcon(variantSkill)`).
 
 ### 10. Front end
 
 In order, each with its test first (`frontend/src/**/<module>.test.ts`, Vitest):
 
-1. `frontend/src/classIcons.ts`: append to `CLASS_COLOR` (and its comment listing the tints) and `CLASS_FILES`. Update the header comment ("Index des classes du jeu…"). Tests in `classIcons.test.ts`: the colour of the new id, `classColor(<next id>)` still `var(--gold)` (the test uses `8` as unknown: move it), the list of image files.
-2. Portrait: `frontend/src/assets/classes/<name>.webp` (100 × 100, the name of `CLASS_FILES`), and its source in `assets/classes/README.md` (the list of names too).
-3. `frontend/src/components/SkillsSummary.vue`, `CLASSES`: append the key; `locales/en.ts` and `locales/fr.ts`: `skills.class.<name>` (en defines the key, fr is typed `Record<Key, string>`: vue-tsc fails without it; the parity test of `i18n.test.ts` checks it again). Test in `SkillsSummary.test.ts`: a `classSkills` bonus of the new class is "+N to <Class> Skills".
-4. Skill icons: one image per skill in `frontend/src/assets/skills/`, named by the `icon` key the backend gives (`SkillTreeCell.icon`: the `skill` column of `skills.txt` in lower case, keeping only ASCII letters and digits, `skills_and_classes.rs` `icon_key`), square; update the count and the source in `assets/skills/README.md`. Test in `skillIcons.test.ts`: the icon of one new skill exists.
-5. Check the Characters list (card portrait and colour, filter by class), the sheet header, the Skills tab and the tooltip of a class-only item ("(<Class> Only)" in the item language, red when the wearer is of another class: `ItemTooltip.vue`).
+1. **Colour and portrait file**, in `frontend/src/classIcons.ts`:
+   - append to `CLASS_COLOR` (and its comment listing the tints) and to `CLASS_FILES`;
+   - update the header comment ("Index des classes du jeu…");
+   - tests in `classIcons.test.ts`:
+     - the colour of the new id;
+     - `classColor(<next id>)` still `var(--gold)` (the test uses `8` as unknown: move it);
+     - the list of image files.
+2. **Portrait**: `frontend/src/assets/classes/<name>.webp` (100 × 100, the name of `CLASS_FILES`), and its source in `assets/classes/README.md` (the list of names too).
+3. **Skills summary**:
+   - `frontend/src/components/SkillsSummary.vue`, `CLASSES`: append the key;
+   - `locales/en.ts` and `locales/fr.ts`: `skills.class.<name>`. `en` defines the key. `fr` is typed `Record<Key, string>`, so vue-tsc fails without it. The parity test of `i18n.test.ts` checks it again;
+   - test in `SkillsSummary.test.ts`: a `classSkills` bonus of the new class is "+N to <Class> Skills".
+4. **Skill icons**: one square image per skill in `frontend/src/assets/skills/`.
+   - Named by the `icon` key the backend gives (`SkillTreeCell.icon`): the `skill` column of `skills.txt` in lower case, keeping only ASCII letters and digits (`skills_and_classes.rs` `icon_key`).
+   - Update the count and the source in `assets/skills/README.md`.
+   - Test in `skillIcons.test.ts`: the icon of one new skill exists.
+5. **Check**:
+   - the Characters list: card portrait and colour, filter by class;
+   - the sheet header;
+   - the Skills tab;
+   - the tooltip of a class-only item: "(<Class> Only)" in the item language, red when the wearer is of another class (`ItemTooltip.vue`).
 
-The class name shown in the list and in the sheet comes from the backend (`className`, interface language); the names in the Skills tab follow the item language (`tItem`), as do the tree and skill names served by the backend (`SkillNames` in `languages.items`).
+Languages of the names:
+
+- the class name shown in the list and in the sheet comes from the backend (`className`, interface language);
+- the names in the Skills tab follow the item language (`tItem`), as do the tree and skill names served by the backend (`SkillNames` in `languages.items`).
 
 ## Contract and golden files
 
-- No contract change for a new class or new skills. If you add a field (a fourth tree count, a new mercenary field), change `doc/technical/openapi.yaml` **and** `backend/testdata/openapi.yaml` the same way, then `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`.
-- Regenerate the golden files after an intended change of the output (new tables, new cases of `describe/stats`, a new reference save): [Golden files](game-data-update.md#golden-files). In the diff, only the new class texts, the new skills and the new save may appear. A new reference save needs its name in the request index (`API_REQUESTS` of `d2r-replay`, a request file holding only its `request`) for `/api/character`, and its `parse/` and `describe/` files are written by the update mode. Details: [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md).
-- Updating `skills.txt`, `charstats.txt` or the strings may change existing golden files (a renamed skill, a reworded modifier): each such difference is reported to the user before the commit.
+- **Contract.** No contract change for a new class or new skills. If you add a field (a fourth tree count, a new mercenary field):
+  1. change `doc/technical/openapi.yaml` **and** `backend/testdata/openapi.yaml` the same way;
+  2. check them:
+     ```bash
+     cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml
+     ```
+- **Golden files.** Regenerate them after an intended change of the output (new tables, new cases of `describe/stats`, a new reference save): [Golden files](game-data-update.md#golden-files).
+  - In the diff, only the new class texts, the new skills and the new save may appear.
+  - A new reference save needs its name in the request index for `/api/character`: `API_REQUESTS` of `d2r-replay`, a request file holding only its `request`. Its `parse/` and `describe/` files are written by the update mode. Details: [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md).
+- **Changed golden files.** Updating `skills.txt`, `charstats.txt` or the strings may change existing golden files (a renamed skill, a reworded modifier). Each such difference is reported to the user before the commit.
 
 ## Checks
 
 1. The tests: [Running the tests](game-data-update.md#running-the-tests).
 2. The application on a **copy** of the saves: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves).
-3. Compare with the game, for the character of the new class: class name and portrait, level, the three trees (names, every skill at its row and column, the prerequisite arrows), the points invested and the levels with items for weapon sets I and II, the life / mana / stamina with items (rates), the card of an item with "+N to <Class> Skill Levels", "+N to <Tree> Skills (<Class> Only)" and "+N to <Skill> (<Class> Only)", a class-only item on another class (warning in the move preview, red line on the card), and in the item search the owner class name. For a character of another class, check that nothing changed.
+3. Compare with the game, for the character of the new class:
+   - class name and portrait, level;
+   - the three trees: names, every skill at its row and column, the prerequisite arrows;
+   - the points invested, and the levels with items for weapon sets I and II;
+   - the life / mana / stamina with items (rates);
+   - the card of an item with "+N to <Class> Skill Levels", "+N to <Tree> Skills (<Class> Only)" and "+N to <Skill> (<Class> Only)";
+   - a class-only item on another class: warning in the move preview, red line on the card;
+   - in the item search, the owner class name.
+4. For a character of another class, check that nothing changed.
 
 ## Documents to update
 
-- `doc/functional/business-rules.md`, "Skills": the list of classes of `CLASS_CODES`, the skill identifiers of the new class in "Order of the skills in a save", its `SkillCategory` order in "Names", any new hand rule in "Game rules about items"; with the source of each rule.
-- `doc/functional/functional-specification.md`: `EF-PERS-01` (portraits and colours), `RG-SKL-01` if the trees change shape; the user guide's limits if a class is partly supported.
-- `doc/technical/architecture.md`: the `d2r-save` row (`CLASS_SKILL_COUNT` if changed) and the `skills_and_classes` / `mercenaries` descriptions.
-- `doc/technical/frontend.md` (`classIcons.ts`, skill icons) and `doc/technical/ui-design.md` ("Character classes": the new colour).
-- `doc/technical/data-model.md`, `api.md` and both `openapi.yaml` only if a DTO changed.
-- `doc/functional/user-guide.md` and its screenshots / PDF if the cards or the Skills tab look different (`npm run user-guide:pdf`); the README if the supported game version changes.
-- `doc/procedures/game-data-update.md`: the sources' commits and the game version, as for any table refresh; this file if a step turned out different.
-- `CLAUDE.md` only if a convention changes (the class list in "Icons" or a new pitfall).
+| Document | What to write |
+|---|---|
+| `doc/functional/business-rules.md`, "Skills" | the list of classes of `CLASS_CODES`; the skill identifiers of the new class in "Order of the skills in a save"; its `SkillCategory` order in "Names"; any new hand rule in "Game rules about items"; the source of each rule |
+| `doc/functional/functional-specification.md` | `EF-PERS-01` (portraits and colours); `RG-SKL-01` if the trees change shape; the user guide's limits if a class is partly supported |
+| `doc/technical/architecture.md` | the `d2r-save` row (`CLASS_SKILL_COUNT` if changed) and the `skills_and_classes` / `mercenaries` descriptions |
+| `doc/technical/frontend.md` | `classIcons.ts`, skill icons |
+| `doc/technical/ui-design.md` | "Character classes": the new colour |
+| `doc/technical/data-model.md`, `api.md` and both `openapi.yaml` | only if a DTO changed |
+| `doc/functional/user-guide.md` | its screenshots / PDF if the cards or the Skills tab look different (`npm run user-guide:pdf`) |
+| `README.md` | if the supported game version changes |
+| `doc/procedures/game-data-update.md` | the sources' commits and the game version, as for any table refresh |
+| this file | if a step turned out different |
+| `CLAUDE.md` | only if a convention changes (the class list in "Icons" or a new pitfall) |
 
 ## Pitfalls
 
-- **One order everywhere**: the class identifier indexes `CLASS_CODES`, `CLASS_KEYS`, `TREE_KEYS`, `charstats.txt` (without `Expansion`), `properties.txt` `val1`, and five front-end arrays. Appending everywhere at the end keeps them aligned; inserting does not.
+- **One order everywhere**: the class identifier indexes `CLASS_CODES`, `CLASS_KEYS`, `TREE_KEYS`, `charstats.txt` (without `Expansion`), `properties.txt` `val1`, and five front-end arrays. Appending everywhere at the end keeps them aligned. Inserting does not.
 - **Tree order differs by class** (`TREE_KEYS`): never assume `SkillCategory<Xx><p>`.
-- **The "unknown class" value of the tests** (`8` in `classIcons.test.ts`, `skills_and_classes.rs` tests, `classes_of_the_game`) becomes a real class: move these assertions to the next free id.
-- **A missing string is shown as its key** (`StringTable::get`): check every new key exists in `enUS` and `frFR`.
-- **Two languages**: `className` and the move warnings are in the interface language (`languages.ui`); tree, skill names and item cards in the item language (`languages.items`, `tItem` on the front). Do not mix them up.
-- **Skills in save order** = sorted by `*Id`, not by tree or by `skilldesc.txt` order.
+- **The "unknown class" value of the tests** becomes a real class: `8` in `classIcons.test.ts`, in the `skills_and_classes.rs` tests and in `classes_of_the_game`. Move these assertions to the next free id.
+- **A missing string is shown as its key** (`StringTable::get`): check that every new key exists in `enUS` and `frFR`.
+- **Two languages.**
+  - `className` and the move warnings are in the interface language (`languages.ui`).
+  - Tree names, skill names and item cards are in the item language (`languages.items`, `tItem` on the front).
+  - Do not mix them up.
+- **Skills in save order** = sorted by `*Id`, not by tree nor by `skilldesc.txt` order.
 - **Prerequisite outside the tree**: `SkillTreesPanel.vue` leaves its arrow out without a message. If the game ever has one, decide how to show it.
 - **Mercenary kinds** decide what a mercenary wears (`mercenary_slots`): a new kind without slots is refused everything.
 - **Backend texts** (`mercenary.kind.*`) go into `en.json` and `fr.json`, sorted, each key used as a literal in `crates/*/src`.
-- Rust lints: `CLASS_CODES` stays `pub(crate)` (`unreachable_pub`); no truncating `as` when turning an index into a class id (`clippy::cast_possible_truncation`: the code uses `(0..).zip(CLASS_CODES)`, keep that pattern).
-- Golden JSON written by a test: keys in their alphabetical place.
-- Reference saves: a new save is added only with the user's approval and never modified afterwards.
+- **Rust lints.**
+  - `CLASS_CODES` stays `pub(crate)` (`unreachable_pub`).
+  - No truncating `as` when turning an index into a class id (`clippy::cast_possible_truncation`). The code uses `(0..).zip(CLASS_CODES)`: keep that pattern.
+- **Golden JSON** written by a test: keys in their alphabetical place.
+- **Reference saves**: a new save is added only with the user's approval, and never modified afterwards.
 
 ## Checklist
 

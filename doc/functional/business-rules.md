@@ -2,172 +2,2366 @@
 
 [← Index](../../llm.md)
 
-Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists; then the rules about items taken from the game (its tables, the save format, outside sources), each with its source. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
+Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
 
-- **Archiving**:
-  - a character `Name` is the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… They are moved together (`RG-ARC-01`) ;
-  - the `.fltr` files stay in place (`RG-ARC-01`) ;
-  - no overwriting: a name conflict blocks the whole operation (`RG-ARC-02`) ;
-  - all checks take place before the first move, with rollback on error (`RG-ARC-03`) ;
-  - the move is refused if D2R.exe is running (`GameProcess`: the Windows process list, through `sysinfo`), unless `force` is used (`RG-ARC-04`).
-- **Archive folders**: direct subfolders of the saves folder, with Windows-compatible names; only an empty folder can be deleted (`EF-ARC-01`, `RG-ARC-05`). No other name is reserved: `backup`, kept for the versions set aside by the restores on 2026-12-16, is an ordinary name again (user decision, 2026-12-17).
-- **Miscellaneous items** (`RG-OBJ-01`, user decisions, 2026-12-14): an item is a miscellaneous item when its base type is, or derives from (`itemtypes.txt` `Equiv1` / `Equiv2`, any depth), `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play`, or when its base code is one of the 14 real quest items `bks`, `bkd`, `xyz`, `j34`, `g34`, `bbb`, `tr1`, `mss`, `ass`, `qey`, `qhr`, `qbr`, `ice`, `tr2` (`d2r-core` `codec_tables` `ItemBase.misc_item`, from `MISC_ITEM_TYPES` and `REAL_QUEST_ITEMS`; the other items of type `ques` are not: cube, keys of Pandemonium, organs, essences, token, standard, shards, materials of the Ancients). A magic quiver keeps the base code `aqv` / `cqv`. While the setting `showMiscItems` is off (`d2r-app` `scan::MiscItems::Hidden`), the scan hides them (`scan::is_hidden`): out of `items`, of the search index, of the counts and of the export; their cells in the grids are exposed in `hiddenCells` so that the free-space calculation stays correct (`RG-MULE-01`); the hidden items of the grids and of the equipment of a character (`CharacterDetail.hiddenItems`) and of the normal tabs of a shared stash (`StashDetail.hiddenItems` / `hiddenCells`) are served as full records for the layouts only; those of the belt, of the cursor, stored elsewhere, of a corpse and of the materials tab are not served (`d2r-app` `scan::character_scan`: only the grids and the equipment of the character). With the setting on (`MiscItems::Listed`), nothing is hidden. The setting is an input of the scan, like the languages: it enters the fingerprint, so a change scans again.
-- **Inventory export** (`d2r-app` `export`): every indexed item, archived owners included, whatever the search (`RG-EXP-01`). The export reads the items of the snapshot, so the hidden items (`RG-OBJ-01`) are left out while the setting `showMiscItems` hides them; `Sheet::of` gives the sheet of an item, or none for the potions (category `Potion`) and the throwing potions (`ItemBase.throwing_potion`, a type descending from `tpot`), never exported whatever the setting (user decision, 2026-12-15); the other miscellaneous items, the Horadric Cube included, fall into "Runes, gems and materials" by their category (a magic or rare quiver into the sheet of its quality); the quest potions (`xyz`, `ice`, type `ques`) and the Elixir (`elx`) are not potions for the game: they are exported as materials. A runeword is recognised first, then a charm (category), then the quality (`RG-EXP-02`). The rows have 14 columns, in the interface language for the labels and in the item language for the item texts (`RG-EXP-03`, `RG-EXP-04`). An unknown format is refused before any scan.
-- **Item move** (delivered on 2026-12-13, Backlog task TASK-8; `d2r-app` `item_move` (`move_service`, `buffer`, `save_rewrite`), `d2r-core` `placement`, `move_buffer`, `d2r-save` `item_position`, `graft`, `stash_graft`; user-visible rules: `EF-DEP-01` to `EF-DEP-06`, `RG-DEP-01` to `RG-DEP-19`):
-  - **item id** (Backlog task TASK-49, user decisions 2026-12-16): an item is named by the identifier the game gives a complete item when it creates it (the 32 bits read by `d2r-save` `Item::identifier`, never changed), written in 8 hexadecimal digits, so that its id does not change when it moves; when several items of the saves of the scan hold the same identifier (a duplicated item), each copy is `<folder>/<name>#<identifier>`, and, when its own save holds it twice, `<folder>/<name>#<n>` (its order number); a compact item has no identifier and keeps `<folder>/<name>#<n>` (`d2r-app` `item_move::item_key::ItemKey`, `scan::item_keys::ItemKeys`, resolved by the facade through the snapshot);
-  - **compact items** (deduced from the game: the bases with `compactsave` = 1 of `misc.txt`, 109 in version 105: the 33 runes, the 35 gems and skulls, the healing, mana, stamina, antidote, thawing and rejuvenation potions, the elixir, the scrolls of town portal and identify, the 12 quest items of `misc.txt` (scroll of Inifuss, key to the Cairn stones, jade figurine, golden bird, Lam Esen's tome, Horadric scroll, Mephisto's soulstone, book of skill, Khalim's eye, heart and brain, scroll of resistance), gold, the torch and the ear; saved with the compact flag, without identifier): they move only inside their own save (`COMPACT_ITEM_STAYS_IN_FILE`, `move_service::check_compact`) and never go into the buffer (`COMPACT_ITEM_NOT_BUFFERABLE`); user decision 2026-12-16, `RG-DEP-19`;
-  - a **move, never a copy**: the item leaves its source and appears at its destination, in one write; it never exists twice nor disappears (`EF-DEP-01`, `RG-DEP-13`);
-  - **graft of bytes**, not a full writer (user decision, 2026-12-11): the bytes of the item (its socketed items included) are cut out of the source list and inserted as they are at the end of the destination list, or, inside one list, left in place; only bits 35 to 52 of the item change (mode, body slot, column, row, page); then the item counts of the lists, the size and the checksum of a `.d2s`, the 16-bit size of a tab of a `.d2i` are corrected. Nothing re-encodes an item: its unique identifier, its properties and its sockets stay as they are (`RG-DEP-14`). An item on the ground (longer position) is refused by the graft;
-  - **check order** (`MoveService::plan`): game running, source save read, item found, source allowed, destination save read, Horadric Cube rules, compact item rule, hidden item rule, version, then the place (no cube, one unique per `carry1` group, size, cell or first free cell, or the equipment rules and their warnings); the execution then compares the fingerprint (`ITEM_CHANGED`) and only then grafts. A preview writes nothing;
-  - **game running**: every preview, series preview and move is refused (`GAME_RUNNING`, 409), never forced (`RG-DEP-10`); the buffer routes are allowed (they write no save);
-  - **refusals and their API codes** (messages in the interface language, the reason only: the interface names the item, `RG-DEP-17`): `SOURCE_NOT_ALLOWED` (belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab; `RG-DEP-03`), `CUBE_LEAVES_CHARACTER` and `CUBE_INTO_ITSELF` (`RG-DEP-01`), `HIDDEN_ITEM_TO_SHARED_STASH` and, for the buffer, `HIDDEN_ITEM_NOT_BUFFERABLE` (`RG-DEP-18`), `COMPACT_ITEM_STAYS_IN_FILE` and, for the buffer, `COMPACT_ITEM_NOT_BUFFERABLE` (`RG-DEP-19`), `VERSION_MISMATCH` (`RG-DEP-09`), `NO_CUBE` (`RG-DEP-04`), `UNIQUE_CHARM_ALREADY_IN_INVENTORY` (`RG-DEP-02`), `UNKNOWN_SIZE`, `NO_ROOM`, `CELL_REFUSED` (`RG-DEP-05`), `EQUIP_REFUSED` (`RG-DEP-06`, `RG-DEP-07`), `ITEM_CHANGED` (`RG-DEP-11`), `SAVE_UNREADABLE` (`RG-DEP-16`), all 409; `NOT_FOUND` (404: owner, item, stash tab, archive folder); `BAD_REQUEST` (400: a place the save does not have, a slot for a grid, a cell for a slot, an empty series, a malformed identifier); `MOVE_FAILED` (500: graft impossible or read-back check failed, nothing written) and `IO_ERROR` (500: the rewrite failed; the saves are put back) (`RG-DEP-13`). Warnings (class, level, strength, dexterity) never refuse a move in the API; the interface does not move an item that has some (`RG-DEP-08`). Details of the contract: [api.md](../technical/api.md#item-move);
-  - **all or nothing and read-back**: each rewritten save is read again in memory before anything is written and must hold, list by list (every tab of a `.d2i`, materials and chronicle included), exactly the expected bytes, otherwise `MOVE_FAILED`; then `rewrite_saves` copies each save to `<file name>.bak` (overwriting the previous one), writes `<file name>.tmp`, and renames the temporary files only once every copy and temporary file is written; a failed rename puts the saves already rewritten back from their `.bak` (`RG-DEP-13`). A read-only save is refused. The library is invalidated as soon as the rewrite was attempted, even if it failed;
-  - **one write at a time**: `SavesWriteLock`, taken by the move, the archiving, the backup copy (around the copy of the files) and the git commit (from `add` to `rev-parse`): a backup never sees an item twice or not at all between the two renames of a move; a second write waits (`RG-DEP-13`, `RG-COP-05`);
-  - **series**: `POST /api/items/move/preview-series` places each accepted item on a simulated destination for the next ones, in the order received; a refused item takes no room; the interface then moves the movable items one by one in that same order, finding each again by its `contentHash` after the previous move (`RG-DEP-11`, `RG-DEP-12`);
-  - **packing of a series** (user decisions, 2026-12-13; increments 9am / 9an): the interface sends the series in its **placing order**: the rearrangements of the destination first (items already there dragged elsewhere in the preview, in the order of the drops; increment 9ap), then the items with a chosen cell or slot, in the order of the series, then the others by height descending, then area descending, then the order of the series; an item without a size (width or height 0 or unknown) last (`ItemMoveDialog` `inPlacingOrder`, choice of the application). When an item still gets `NO_ROOM` in a grid, the server runs a **bounded search** (`d2r-core` `placement::packing::pack`: depth first over the free cells in the game's order, then "not placed"; deterministic; at most 10 000 placements tried, a few milliseconds) over the items of that grid without a chosen cell that come from **another save** than the destination; the items moved inside the destination save, the chosen cells and the equipment keep their place; the cells an item of the destination save leaves count as free to the search when it comes before every item the search moves (the rearrangements of the destination, sent first by the interface: increment 9ao), otherwise as taken, so that the moves stay valid in the order received, which is the order of execution. The search keeps a placement only if it fits strictly more of these items (ties: the first free cells); the result is checked again by the sequential rules (cube, `carry1`…) in the order received. A choice of the application, not a rule of the game. Known limit: a `carry1` charm left out by the search can let a later charm of its group be accepted, on the first free cell, valid only in the order received (very unlikely);
-  - the **Horadric Cube** (`box`) stays with its character: it moves only between the inventory and the personal stash of its character (or within one of them); a move to another character, archived or not, or to a shared stash is refused (`CUBE_LEAVES_CHARACTER`), and so is a move into the cube (`CUBE_INTO_ITSELF`); the equipment and the mercenary already refuse it (the cube is not worn, `EQUIP_REFUSED`). These refusals come before the checks of the version and of the place, in every path of the move (preview, execution, preview of a series, hence drag and drop and "Move to…"); the cube may still be put in the move buffer, and a move out of the buffer is checked as any move (`RG-DEP-01`);
-  - **one unique per `carry1` group per inventory**: the inventory of a character holds at most one unique per non-empty `carry1` group of the game's `uniqueitems.txt` (groups listed in [Game rules about items](#game-rules-about-items-from-the-game-data)). A move of a limited unique to an inventory that already holds one of its group is refused (`UNIQUE_CHARM_ALREADY_IN_INVENTORY`, the message naming the charm already held), before the cells; a move inside the same inventory is allowed (the item leaves its own place first); the personal stash, the cube and the shared stashes are not limited; in a series, a charm placed in the inventory by an earlier item counts, and one moved out of it by an earlier item no longer does (`RG-DEP-02`). An inventory that already holds several uniques of one group (a state the application does not produce: left by the game or an older tool) is reported, not corrected: `GET /api/character` gives `inventoryCarryConflicts`, one entry per group held more than once with the `ItemRecord.id` of its items in their order in the save, empty when there is none (`d2r-core` `placement::limited_charms::inventory_conflicts`; only the character's own inventory counts, not its stash, its cube or its mercenary); the character sheet and the Transfer tab show a warning from it (`RG-DEP-02`);
-  - **buffer**: references only (`d2r_core::move_buffer::ItemReference`: file, list, byte range, 32-bit identifier, fingerprint, name), kept in `move-buffer.json` of the data folder ([storage.md](../technical/storage.md#move-buffer)); adding reads the file again at the number the last scan gave the item and refuses, before any other check of the item, one that does not have the game identifier that scan saw (`ITEM_CHANGED`: the save changed since the scan; the item is not looked for elsewhere in the file; from a favourite list, it is reported as not found and the others are added); it refuses the sources the move refuses (`SOURCE_NOT_ALLOWED`) and a duplicate (`ALREADY_IN_BUFFER`, 409: the same identifier in a file of the same name, or without identifier the same place of the same file); at each read a reference is resolved in its file, then in the file of the same name of the other folders (root, then archive folders by name): with an identifier, it is looked for in every list of the file, the first candidate file that holds it decides (found if same fingerprint, modified otherwise); without identifier, the same fingerprint in the same list, its recorded place first; missing or modified references are removed with a message, an unreadable candidate file keeps the reference unverified; socketed items are never looked for alone (`RG-DEP-15`);
-  - **fingerprint** (`contentHash`, `d2r_core::move_buffer::content_hash`): FNV-1a 64-bit of the bytes of the item without its position bits (35 to 52), so an item only moved in the game is not seen as modified (`RG-DEP-11`, `RG-DEP-15`).
-- **Favourite lists** (Backlog task TASK-26, user decisions 2026-12-16 and 2026-12-17; `d2r-app` `favourites` (`favourites_service`, `favourite_items`), `d2r-infra` `json_favourites_store`; user-visible rules: `EF-FAV-01` to `EF-FAV-06`, `RG-FAV-01` to `RG-FAV-07`):
-  - **an entry is a game identifier** (user decision, 2026-12-16): a list holds precise items, each entry keyed by the 32-bit identifier the game gives a complete item when it creates it (TASK-49, see "item id" above), in 8 lower-case hexadecimal digits; never by a place, a file or a description to match. An item moved, in the game or by the application, stays the same entry; an item traded away or destroyed is not found any more but stays in its list (`RG-FAV-03`). An entry is only a reference: the same identifier may be in any number of lists (user decision, 2026-12-17), each list seeing the same copies and refreshed alike, and removing it from one list leaves it in the others. Source: deduced from the game (the identifier never changes while the item lives);
-  - **compact items cannot be favourites** (`COMPACT_ITEM_NOT_FAVOURITE`, user decision 2026-12-16): without a game identifier (the `compactsave` bases of `misc.txt`, see "compact items" above), a list could not find the item again. Source: deduced from the game;
-  - **hidden items cannot be favourites** (`HIDDEN_ITEM_NOT_FAVOURITE`, user decision 2026-12-17, like the buffer): a miscellaneous item (`RG-OBJ-01`) while `showMiscItems` is false is refused; the list is looked for first (an unknown list is not found whatever the item), then the item is checked in the order: known in the last scan (among the listed and the hidden items served to the layouts), compact, hidden. An entry added while the setting was true stays in its list; while the setting hides it, it has no copy (the copies are the **listed** items only) and is shown as not found;
-  - **the entry keeps a snapshot** (user decision, 2026-12-17): name, base name, quality, base code, category, image variant, unique and set item ids and inventory size of the item, as the scan described it, so that an entry without copy is still shown by its name and its image. Adding an identifier already in the list changes nothing;
-  - **snapshot and last location refreshed after each scan** (user decisions, 2026-12-17: "update the favourite, we must always know where the item is", then "update the favourites after each scan"): each scan of the saves (start, timer, game running, manual, after an archiving, a move or a change of settings; `RecordedScans::after_each_scan`, after the scan is recorded in the history) takes again, for every entry that has a copy, its snapshot from its **first copy** in scan order, in the item language of the scan, and its **last known location** (`lastSeen`: owner kind, identifier and name, archive folder, location key, cell or slot) from where that copy lies; an entry without copy keeps both as they are (`lastSeen` absent until a scan finds it). Only a list whose entries changed is written; a failed write is logged and does not fail the scan, the next scan trying again. The answered lists show the same refresh, computed on the snapshot of the request;
-  - **copies through the last scan**: the copies of an entry are the listed items of the snapshot of the last scan that hold its identifier, in the order of the scan (the order of the indexed items of the snapshot: the active saves before those of the archive folders); none = not found, several = a duplicated identifier (`ItemRecord.duplicateId`), each copy shown. Nothing is resolved from the saves at the request: an item moved since the last scan is found again once the saves are scanned;
-  - **put in the buffer** (user decisions, 2026-12-16): the first copy of each entry, in the order of the list, is added to the current buffer in one write, after what it holds (`BufferService::add_items`); a copy already in the buffer is skipped (`alreadyInBuffer`); a copy that the buffer refuses (a source the move does not take, `RG-DEP-03`; a save that cannot be read…) is reported with the entries without copy (`notFound`), the reason not detailed; an entry with several copies takes the first one in scan order and is reported (`firstCopyOnly`); the list itself is never changed; allowed while D2R runs (no save is written). Only a failure to write the buffer fails the whole action, and then nothing is added;
-  - **list names** (user decisions, 2026-12-17): the Windows rules of a single-level file name (`d2r_core::save_files::validate_windows_name`: trimmed of its Unicode whitespace, 1 to 80 UTF-16 units, no character Windows forbids (`<>:"/\|?*` and the control characters), no leading or trailing dot, not a device name `CON`, `PRN`, `AUX`, `NUL`, `COM0`–`COM9`, `LPT0`–`LPT9`), since each list is the file `<name>.json`; unlike an archive folder, `backup` is accepted (it reserves nothing here). Names are unique **regardless of case** (Unicode lower case), the names of the list files that cannot be read included (such a file is never overwritten); a rename may change the case only. Lists are sorted by name regardless of case;
-  - **a list is found regardless of case** by every action (`Runes`, `runes`); a deleted list deletes its file only, never an item of the saves; an entry is removed by its identifier, compared regardless of ASCII case (`F4A3BC82` removes `f4a3bc82`).
-- **Mules**: a character whose name matches `muleRegex` (case-insensitive, `^(Mule|Toto)` by default; empty = no mules) (`EF-MULE-01`).
-- **Saves backup** (`d2r-app` `backup`):
-  - the whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD` (today's local date); hidden folders (`.git`…) are ignored (`EF-COP-01`) ;
-  - a file is copied only if it is missing from the backup, or if its size or date differs (one-second tolerance); the original date is kept (`RG-COP-01`) ;
-  - nothing is ever deleted: a file that has disappeared from the saves stays in the day's backup (`RG-COP-02`) ;
-  - the safety copies (`*.bak`) and the temporary files (`*.tmp`) of the item move are left out, whatever the case of their extension (`d2r-app` `backup::is_left_out`, applied by `FsBackupTarget`): neither copied nor committed (`RG-COP-05`) ;
-  - the versions set aside by a restore are in the data folder, outside the saves: neither copied nor committed (`RG-COP-06`, `RG-RST-04`) ;
-  - copy to `<file>.d2rtmp` then rename: no truncated file; if the copy or the rename fails, the `.d2rtmp` is deleted, and if it cannot be, the failure reason says so, in the interface language ("<file>: <reason>; temporary file not deleted: <file>.d2rtmp (<reason>)", in French "<fichier> : <raison> ; fichier temporaire non supprimé : <fichier>.d2rtmp (<raison>)") (`RG-COP-03`) ;
-  - an entered path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace (no-break spaces included; control characters are kept), and the setting keeps the text as entered (`RG-REG-02`) ;
-  - the backup folder is absolute and never inside the saves folder (the scan would see archive folders there): refused when saving, and checked again at every backup (`RG-COP-04`) ;
-  - backups do not overlap (`BackupService` holds a lock during a backup) (`RG-COP-04`) ;
-  - triggers: startup (`backupOnStartup`), game (`GAME_START` at launch, `GAME` every N minutes, `GAME_STOP` at close; checked every 15 s, only if N > 0), daily (`DAILY`, at `backupDailyTime`, local time, always kept as `HH:mm`: a time typed `7:05`, in the interface, in `settings.json` or in the configuration, becomes `07:05`), `MANUAL` (button, even with backups disabled). Nothing automatic while `backupEnabled` is false or the folder is empty (`EF-COP-02`).
-  - git (`backupGit`, `d2r-app` `git_sync`): only if automatic backup is enabled (`Backup::git_active` = `backupEnabled && backupGit`, `MANUAL` included); after each backup, even if it failed, if the saves folder is in a git repository (`git rev-parse --show-toplevel`, the folder may be a subfolder of the repository): `git add --all -- . ":(exclude,icase)*.bak" ":(exclude,icase)*.tmp"` then, if there are staged changes in that folder (`git diff --cached --quiet` with the same paths), `git commit -m <message> -m "D2R Save Manager (<trigger>)" -- . ":(exclude,icase)*.bak" ":(exclude,icase)*.tmp"` (only that folder is committed, without the safety copies and temporary files of the item move, `RG-COP-05`; the `.gitignore` and the configuration of the repository are never touched, and a `.bak` already tracked keeps its last committed version); then `git push` if the branch tracks a remote branch and has commits ahead (`@{u}..HEAD`), which retries a push that failed. The machine's `git` command, or the one of `D2R_GIT` (Git for Windows, installed by the user: the Windows installer does not include it since 2026-12-13), with its configuration and credentials, without a terminal (`GIT_TERMINAL_PROMPT=0`, closed input, `LC_ALL=C`), detached from the console, stopped with its child processes after 60 s (push: 180 s). Every call receives `-c safe.directory=*` (the saves folder may belong to another account: otherwise "dubious ownership") and `-c core.autocrlf=false` (Git for Windows enables `autocrlf` by default in its system configuration; the save files are never transformed). Fallback identity: if `git config user.email` returns nothing in the repository, the commit is made with `-c user.name=D2R Save Manager -c user.email=d2r-save-manager@localhost`; otherwise the configured identity is kept. SSH key (`backupGitSshKey`, path used as typed): empty = the machine's ssh, and the push then runs with `GIT_SSH_COMMAND=ssh -o BatchMode=yes`, so that a passphrase or an unknown host key makes it fail at once instead of waiting for the time limit, unless the user chose their own ssh (`GIT_SSH_COMMAND` in the backend's environment, or `core.sshCommand` of the repository, asked just before the push; user decision 2026-12-10); when set, every git process receives `GIT_SSH_COMMAND=ssh -i '<key>' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile='<data folder>/known_hosts'` (paths with `/`, between apostrophes, inner apostrophe written `'\''`); if the key file does not exist, the result is `ERROR` "SSH key not found: <path>" ("clé SSH introuvable : <chemin>" in French) without launching git. Message: template `backupGitMessage` (`{date}` dd/MM/yyyy, `{time}` HH:mm:ss, local time, `{trigger}` label of the trigger in the interface language), by default the message of the interface language (`D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French, `git.defaultMessage` of the translation files); empty = default; when the interface language changes, a message still equal to the default of the former language becomes the default of the new one, and on loading the settings a message equal to the default of another language becomes the default of the current one (in memory: `settings.json` follows at its next write); a custom message is never touched; `GET /api/backup` serves the default of the interface language as `defaultGitMessage`; a single line of at most 200 characters, otherwise refused. Result in the backup record: `NOTHING`, `COMMITTED` (no remote branch), `PUSHED`, `ERROR` (with the commit if it was created); a failed commit or push does not mark the backup itself as failed, it is logged (WARN `Git (<trigger>): <message>`) (`EF-GIT-01`, `EF-GIT-03`, `RG-GIT-01`).
-- **Restore from a backup** (user decisions, 2026-12-16; Backlog task TASK-14; `d2r-app` `backup::restore` (`RestoreService`), errors `backup::restore_error::RestoreError`; `EF-RST-01`, `RG-RST-01` to `RG-RST-07`, `RG-RST-05` withdrawn):
-  - one character of a dated backup (`<copies folder>/AAAAMMJJ`), all its files (`RG-ARC-01`: the regular files of its name with a character extension, `.d2s` among them), at the top of the backup or in one of its archive folders; the shared stash is not restored (`EF-RST-01`);
-  - **check order**, nothing written before every check passed: `D2R.exe` running (`GAME_RUNNING`, never forced, `RG-RST-01`); the day (`BackupNotFound`, `NOT_FOUND`: eight ASCII digits forming a valid date, and its folder exists), the folder name (`BAD_REQUEST`, the rules of `RG-ARC-05`), the character at that place of the backup (a `.d2s` of its name, case ignored; `NOT_FOUND`); the saves folder (`NOT_FOUND`); the characters of that name in the saves; the set-aside folder; the stray files (user decision, 2026-12-16);
-  - **characters of that name** in the saves: a `.d2s` regular file whose base name equals the name regardless of case (the comparison of the archiving), at the top of the saves and in each archive folder (`is_archive_folder`). More than one: refused, the message naming their folders, the active characters first, then the archive folders by name (`FILE_EXISTS`, the code of a name conflict, like an active homonym of the archiving; `RG-RST-03`). Exactly one: the target folder is where it is. None: the folder the character had in the backup, created if missing (choice of the orchestrator, 2026-12-16, to confirm by use; `RG-RST-02`);
-  - **the current character set aside**: all its files go into `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\` (user decision, 2026-12-17), at the local date and time of the restore (the clock of the machine), the folders created if missing; `<Name>` is the name asked. They are copied, then each copy is read again and compared with its original (`SetAsideCopyDiffers`, `IO_ERROR`, nothing changed), and only then are the originals deleted: never a rename, since the data folder and the saves may be on different drives. That folder already there refuses the restore (`FILE_EXISTS`). The result gives its full path (`setAside`: `C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`). Nothing deletes these versions, except the user (or the uninstaller, when the user accepts the deletion of the data) (`RG-RST-04`);
-  - **no overwriting**: a file of the target folder named like a file of the backup and not one of the current character's (a key file left without its save, a folder of that name) refuses the restore before any write (`FILE_EXISTS`); the copy itself never overwrites (`SaveWriter::copy_new_file`: `<to>.tmp` then a rename, the original date kept). The backup is only read (`RG-RST-06`, `RG-COP-02`);
-  - **writes**, in this order: the target folder (if missing), the set-aside folders (if missing), the copies of the current files into them, their check, the deletion of the originals, then the copies of the files of the backup; **all or nothing**: if a write fails, every write done is undone, the last first (restored files deleted, originals put back, set-aside copies and folders created deleted); what cannot be undone is logged as an error and the rest is still undone; the error is then `IO_ERROR` ("Restore interrupted ({reason}), files put back"). A set-aside copy is deleted by the undo only if its original is back with the same content; otherwise it is kept and the error says where (`InterruptedSetAsideKept`, `IO_ERROR`) (`RG-RST-07`);
-  - one write of the saves at a time: the restore holds the `SavesWriteLock` from its first check to its last write; the library of the saves is invalidated once a write was attempted (success or failure), never after a refusal; one info log line per restore (`<Name> restored from the backup <day> into <folder or (active)>[, the current one set aside in <path>]`).
-- **Settings priority order**: `settings.json` wins over environment variables, which win over defaults. For the saves folder only, `D2R_SAVES_DIR` wins over `settings.json`, which wins over the automatic detection of `Saved Games/Diablo II Resurrected` (`RG-REG-01`).
-- **Monster names** (description functions 22 and 23, stat 155 "Reanimate as"): `monstats.txt` is not bundled; the description (`d2r-core` `describe::stat`) only knows the monsters that game items carry (index 1: "Returned" / "Ranimé", read from the game on 2026-12-08). An unknown index is displayed as `#<index>`. The texts stay those of the game's language files ("Reanimate as", lower case), even if a website displays something else (`EF-OBJ-01`).
-- **Properties of an item with its socketed items** (`EF-OBJ-01`; `d2r-core` `describe::described_item`, D2R behaviour; user decision, 2026-12-14): the properties of an item are those of the item, of its runeword, of the complete items in its sockets (jewels: their saved stats) and of the runes and gems in its sockets (`gems.txt`, by the kind of the item: weapon, shield, other; the same rule as the statistics, see "Active items" below), merged into one list, identical stats summed (a Harlequin Crest at 50 % magic find with a Perfect Topaz shows 74 %; a runeword shows the bonuses of its runes). Each socketed item is still described on its own (a jewel keeps its own properties). The search and the export use these properties.
-- **Status icons of the statistics** (`EF-OBJ-04`; `d2r-core` `describe::badges`, field `DescribedItem.badges`; deduced from the game texts by the front end until 2026-12-17, from the statistics of `itemstatcost.txt` since):
-  - only on charms (`cm1`, `cm2`, `cm3`), jewels (`jew`, `cjw`), rings (`rin`) and amulets (`amu`); the skill tab (stat 188) only on a grand charm (`cm3`);
-  - one icon per statistic, the first line of each; a line with a negative number shows none, nor does a statistic per level;
-  - the value is the one of the property line, so it counts the socketed items like the line; resistances that the game groups into one line ("All Resistances") give one icon, as do equal minimum and maximum enhanced damage (different ones give none); minimum and maximum damage described in one line ("Adds 1-2 damage") give none; poison damage gives the total over its duration, or a range;
-  - order: skill tab, then the statistics in the order of `BadgeStat`, then the resistances in the order of the properties.
-- **Required level** (`d2r-core` `describe::required_level`, rule of `ITEMS_GetRequiredLevel` as reconstructed by D2MOO; tables `magicprefix.txt`, `magicsuffix.txt`, `automagic.txt` (row = saved number − 1), `skills.txt` `reqlevel`): the required level is the game's own: magic, the highest of its prefix, suffix and automagic affix; rare, of its affixes and its automagic affix; crafted, its highest affix + 10 + 3 per affix, at most 98; unique and set, the level of their row; then the highest with the base, each socketed item (same rule) and each skill carried (its level; +6 for a skill of any class; **known limit**: the game adds these 6 levels only when the skill is not of the wearer's class, so an item of the wearer's own class can be counted as unusable by up to 6 levels too many in the statistics, see "Active items"), plus the stat "required level +x", at least 0. An affix counts its general level, never the lower level of its own class (`RG-OBJ-02`).
-- **Required strength and dexterity** (`d2r-core` `describe::required_attributes`, `DescribedItem.strengthReq` / `dexterityReq`; `weapons.txt` / `armor.txt` / `misc.txt` `reqstr`, `reqdex`; `itemstatcost.txt` stat 91 `item_req_percent`; choice of the orchestrator, 2026-12-12, following the game): the requirement of the base, plus `requirement × percent / 100` truncated toward 0 (the C integer division of the game: the Reaper's Toll, a Thresher of 152 / 118 at −25 %, requires 114 strength and 89 dexterity, as the game shows), the percent being the sum of the stat 91 of the item, of its runeword and of the items in its sockets (a socketed jewel "Requirements -15%" lowers its holder: its stats join those of its holder, D2R behaviour); then 10 less for an ethereal item, **after** the percent (deduced from the game: an ethereal Reaper's Toll requires 104 / 79, not 107 / 81; not checked in D2MOO); at least 0; then the highest with the requirements of its socketed items (same rule; no socketable item of the game has one). 0 is shown as no requirement (`RG-OBJ-03`). The strength and dexterity warnings of the move use the same values (`RG-DEP-08`, see "Requirements" below).
-- **Required class** (`itemtypes.txt` `Class` of the type of the base, through `CLASS_CODES`; `d2r-core` `placement::equipment::required_class_id`, `DescribedItem.requiredClass`): the class identifier (as `CharacterInfo.classId`) and its name in the item language, from the strings of the game (`Amazon` … `Warlock` of `ui.json`, `skills_and_classes::class_name`); none for a type without a class (`RG-OBJ-03`).
+## Archiving
+
+| Rule | Requirement |
+| --- | --- |
+| A character `Name` is the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.ctlo`, `.map`, `.ma0`, `.ma1`… They are moved together. | `RG-ARC-01` |
+| The `.fltr` files stay in place. | `RG-ARC-01` |
+| No overwriting: a name conflict blocks the whole operation. | `RG-ARC-02` |
+| All checks take place before the first move, with rollback on error. | `RG-ARC-03` |
+| The move is refused if D2R.exe is running, unless the user forces it. | `RG-ARC-04` |
+
+## Archive folders
+
+(`EF-ARC-01`, `RG-ARC-05`)
+
+- They are the direct subfolders of the saves folder, with Windows-compatible names.
+- Only an empty folder can be deleted.
+- No name is reserved: `backup` is an ordinary name.
+
+## Miscellaneous items
+
+(`RG-OBJ-01`)
+
+### Which items are miscellaneous
+
+An item is a miscellaneous item in two cases: by its type, or because it is one of the real quest items.
+
+The codes below are those of the game tables: a **type code** is the `Code` column of `itemtypes.txt` (a family of items), a **base code** is the `code` column of `misc.txt` or `weapons.txt` (one item).
+
+**Case 1: its type.** The type of the item is one of the eight types below, or derives from one of them. A type derives from another through the `Equiv1` / `Equiv2` columns of `itemtypes.txt`, at any depth: a healing potion has the type `hpot`, whose `Equiv1` is `poti`.
+
+| Type code | Name in `itemtypes.txt` | What it covers | Types that derive from it |
+|---|---|---|---|
+| `poti` | Potion | healing, mana, rejuvenation, stamina, antidote and thawing potions | `hpot`, `mpot`, `rpot`, `spot`, `apot`, `wpot` |
+| `book` | Book | Tome of Town Portal, Tome of Identify | none |
+| `scro` | Scroll | Scroll of Town Portal, Scroll of Identify, Scroll of Knowledge | none |
+| `key` | Key | Key, The Black Tower Key | none |
+| `bowq` | Bow Quiver | Arrows | `mboq` (magic quiver of arrows) |
+| `xboq` | Crossbow Quiver | Bolts | `mxbq` (magic quiver of bolts) |
+| `tpot` | Missile Potion | throwing potions: Rancid Gas, Choking Gas, Strangling Gas, Oil, Exploding and Fulminating Potions (`weapons.txt`) | none |
+| `play` | Player Body Part | Ear of a player | none |
+
+A magic quiver keeps the base code of the plain one: `aqv` (Arrows) or `cqv` (Bolts).
+
+**Case 2: a real quest item.** Its base code is one of these 14:
+
+| Base code | Item |
+|---|---|
+| `bks` | Scroll of Inifuss |
+| `bkd` | Key to the Cairn Stones |
+| `xyz` | Potion of Life |
+| `j34` | A Jade Figurine |
+| `g34` | The Golden Bird |
+| `bbb` | Lam Esen's Tome |
+| `tr1` | Horadric Scroll |
+| `mss` | Mephisto's Soulstone |
+| `ass` | Book of Skill |
+| `qey` | Khalim's Eye |
+| `qhr` | Khalim's Heart |
+| `qbr` | Khalim's Brain |
+| `ice` | Malah's Potion |
+| `tr2` | Scroll of Resistance |
+
+These 14 items have the type `ques` (Quest) in the game. The other items of type `ques` are **not** miscellaneous items:
+
+| Items | Base codes |
+|---|---|
+| Horadric Cube | `box` |
+| keys of Pandemonium (Terror, Hate, Destruction) | `pk1`, `pk2`, `pk3` |
+| organs (Diablo's Horn, Baal's Eye, Mephisto's Brain) | `dhn`, `bey`, `mbr` |
+| essences | `tes`, `ceh`, `bet`, `fed` |
+| Token of Absolution | `toa` |
+| Standard of Heroes | `std` |
+| Worldstone Shards | `xa1` to `xa5` |
+| materials of the Ancients | `ua1` to `ua5`, `um1` to `um6` |
+
+What the application does with them: `RG-OBJ-01` of the [functional specification](functional-specification.md#45-item-description).
+
+## Inventory export
+
+### What is exported
+
+(`RG-EXP-01`)
+
+Every indexed item is exported, archived owners included, whatever the search.
+
+### What is left out
+
+| Items | Left out |
+|---|---|
+| the hidden items (`RG-OBJ-01`) | while the setting hides them |
+| the potions | always, whatever the setting |
+| the throwing potions: the items whose type is, or derives from, `tpot` (Missile Potion in `itemtypes.txt`) | always, whatever the setting |
+
+### Where the other miscellaneous items go
+
+| Item | Code | Sheet |
+|---|---|---|
+| the Horadric Cube | base code `box` | "Runes, gems and materials", by its category |
+| the other miscellaneous items | | "Runes, gems and materials", by their category |
+| a magic or rare quiver | base codes `aqv` (Arrows), `cqv` (Bolts) | the sheet of its quality |
+| Potion of Life | base code `xyz`, type `ques` (Quest) | materials |
+| Malah's Potion | base code `ice`, type `ques` (Quest) | materials |
+| Elixir | base code `elx`, type `elix` (Elixir) | materials |
+
+The last three are named potions, but they are not potions for the game: their type is not `poti` (Potion) nor one that derives from it.
+
+### Order of recognition
+
+(`RG-EXP-02`)
+
+1. A runeword is recognised first.
+2. Then a charm, by its category.
+3. Then the quality.
+
+### Rows and format
+
+- **Rows** (`RG-EXP-03`, `RG-EXP-04`): 14 columns, in the interface language for the labels and in the item language for the item texts.
+- **Format**: an unknown format is refused before any scan.
+
+## Item move
+
+(Backlog task TASK-8)
+
+- **User-visible rules**: `EF-DEP-01` to `EF-DEP-06`, `RG-DEP-01` to `RG-DEP-19`.
+- **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#item-move): one line per module with what it does, and the API code of each refusal.
+
+The whole path of a move, each step detailed in the sections below:
+
+```mermaid
+flowchart TD
+    A[Move or preview asked] --> B{"Checks, in order<br/>(Check order)"}
+    B -- one fails --> R[Refused, with its reason<br/>nothing written]
+    B -- all pass --> C{Preview or execution?}
+    C -- preview --> P[Destination and warnings returned<br/>nothing written]
+    C -- execution --> D{Same fingerprint<br/>as shown?}
+    D -- no --> R2[Refused: the item changed<br/>since it was shown<br/>nothing written]
+    D -- yes --> E[Graft of the bytes, in memory]
+    E --> F{Read-back: every list holds<br/>exactly the expected bytes?}
+    F -- no --> R3[The move failed<br/>nothing written]
+    F -- yes --> G[Each save copied to .bak<br/>and written to .tmp]
+    G --> H{Every .tmp renamed?}
+    H -- yes --> OK[Item moved<br/>the saves scanned again]
+    H -- no --> R4[Write error: saves put back<br/>from their .bak, the saves scanned again]
+```
+
+"The saves scanned again": the application drops what it knows of the saves, so the next read scans them again.
+
+### Item id
+
+The game gives each complete item an identifier when it creates it:
+
+- 32 bits;
+- never changed while the item lives.
+
+The application names an item by this identifier, so the name of an item does not change when it moves. Three cases need more than the identifier:
+
+| Case | The item is named by |
+| --- | --- |
+| several items of the scanned saves hold the same identifier (a duplicated item) | its save and its identifier, for each copy |
+| its own save holds it twice | its save and its order number in the save |
+| a compact item, which has no identifier | its save and its order number in the save |
+
+How these names are written: [Implementation, Item id](../technical/rules-implementation.md#item-id).
+
+### Compact items
+
+(`RG-DEP-19`)
+
+Deduced from the game: the bases whose column `compactsave` of `misc.txt` is 1 are saved in the short form of the game, with the compact flag and without identifier. There are 109 of them in version 105:
+
+- the 33 runes;
+- the 35 gems and skulls;
+- the healing, mana, stamina, antidote, thawing and rejuvenation potions, the elixir;
+- the scrolls of town portal and identify;
+- the 12 quest items of `misc.txt`: scroll of Inifuss, key to the Cairn stones, jade figurine, golden bird, Lam Esen's tome, Horadric scroll, Mephisto's soulstone, book of skill, Khalim's eye, heart and brain, scroll of resistance;
+- gold, the torch and the ear.
+
+Two rules:
+
+- they move only inside their own save;
+- they never go into the buffer.
+
+### A move, never a copy
+
+(`EF-DEP-01`, `RG-DEP-13`)
+
+- The item leaves its source and appears at its destination, in one write.
+- It never exists twice.
+- It never disappears.
+
+### Graft of bytes
+
+The move is not a full writer: it never encodes a save again from what it read. It moves the bytes of the item:
+
+1. The bytes of the item, its socketed items included, are cut out of the source list.
+2. They are inserted as they are at the end of the destination list. Inside one list, they are left in place.
+3. Only bits 35 to 52 of the item change: mode, body slot, column, row, page (see [Where an item lies](#where-an-item-lies)).
+4. Then these are corrected:
+   - the item counts of the lists;
+   - the size and the checksum of a `.d2s`;
+   - the 16-bit size of a tab of a `.d2i`.
+
+Two consequences:
+
+- Nothing re-encodes an item: its unique identifier, its properties and its sockets stay as they are (`RG-DEP-14`).
+- An item on the ground is refused by the graft: its position is longer, 16 bits per coordinate.
+
+### Check order
+
+A move and a preview check, in this order:
+
+1. the game is not running (`RG-DEP-10`);
+2. the source save can be read (`RG-DEP-16`);
+3. the item is found in it;
+4. the source is a place the move takes (`RG-DEP-03`);
+5. the destination save can be read (`RG-DEP-16`);
+6. the Horadric Cube rules (`RG-DEP-01`);
+7. the compact item rule (`RG-DEP-19`);
+8. the hidden item rule (`RG-DEP-18`);
+9. the two saves have the same version (`RG-DEP-09`);
+10. then the place:
+    - the character has a cube, for a move into the cube (`RG-DEP-04`);
+    - one unique per `carry1` group in an inventory (`RG-DEP-02`). `carry1` is a column of `uniqueitems.txt`: a group of uniques of which an inventory holds one at most (see [One unique per inventory](#one-unique-per-inventory));
+    - the size of the item is known (`RG-DEP-05`);
+    - the chosen cell, or else the first free cell (`RG-DEP-05`);
+    - or, for the equipment, the equipment rules and their warnings (`RG-DEP-06` to `RG-DEP-08`).
+
+The execution then checks that the item has not changed since it was shown: it compares its [fingerprint](#fingerprint) (`RG-DEP-11`). Only then does it graft. A preview writes nothing.
+
+### Game running
+
+(`RG-DEP-10`)
+
+- While the game runs, every preview, series preview and move is refused.
+- This refusal can never be forced.
+- The actions on the buffer stay allowed: they write no save.
+
+### Refusals and their API codes
+
+- A refusal gives its reason only, in the interface language. The interface names the item in front of it (`RG-DEP-17`).
+- Warnings (class, level, strength, dexterity) never refuse a move by themselves. The interface does not move an item that has some (`RG-DEP-08`).
+- A failed move writes nothing, or puts the saves back (`RG-DEP-13`).
+
+The API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#refusals-and-their-api-codes).
+
+### All or nothing and read-back
+
+(`RG-DEP-13`)
+
+1. Each rewritten save is read again in memory before anything is written. It must hold, list by list, exactly the expected bytes: every tab of a `.d2i`, materials and chronicle included. Otherwise the move fails, and nothing is written.
+2. Each save is copied to `<file name>.bak`, overwriting the previous copy.
+3. Its new content is written to `<file name>.tmp`.
+4. The temporary files are renamed over the saves only once every copy and every temporary file is written.
+5. If a rename fails, the saves already rewritten are put back from their `.bak`.
+
+Also:
+
+- a read-only save is refused;
+- as soon as the rewrite was attempted, even if it failed, the application drops what it knows of the saves: the next read scans them again.
+
+### One write at a time
+
+(`RG-DEP-13`, `RG-COP-05`)
+
+One lock of the writes of the saves is taken by:
+
+- the move;
+- the archiving;
+- the backup copy, around the copy of the files;
+- the git commit of the saves, from the staging of the files to the reading of the commit created.
+
+So a backup never sees an item twice, or not at all, between the two renames of a move. A second write waits.
+
+### Series
+
+(`RG-DEP-11`, `RG-DEP-12`)
+
+- The preview of a series places each accepted item on a simulated destination, for the next ones, in the order received.
+- A refused item takes no room.
+- The interface then moves the movable items one by one, in that same order.
+- After each move, it finds the next item again by its [fingerprint](#fingerprint).
+- An item of the destination save first leaves its own cells.
+
+**Limited uniques in a series** (`RG-DEP-02`, see [One unique per inventory](#one-unique-per-inventory)):
+
+- a limited unique placed in the inventory by an earlier item of the series counts for the next ones: a second Gheed's Fortune, or a second renewed sunder charm, is refused;
+- one moved out of the inventory by an earlier item no longer counts.
+
+### Packing of a series
+
+(Backlog task TASK-8)
+
+A choice of the application, not a rule of the game.
+
+**Placing order.** The interface sends the series in its placing order:
+
+1. the rearrangements of the destination first: items already there, dragged elsewhere in the preview, in the order of the drops;
+2. then the items with a chosen cell or slot, in the order of the series;
+3. then the others by height descending, then area descending, then the order of the series;
+4. an item without a size (width or height 0 or unknown) last.
+
+**Bounded search.** When an item still finds no room in a grid, the server runs a bounded search:
+
+- **How**: depth first over the free cells, in the game's order. An item it cannot place is "not placed".
+- **Cost**: deterministic, at most 10 000 placements tried, a few milliseconds.
+- **On what**: the items of that grid without a chosen cell that come from **another save** than the destination.
+- **What keeps its place**: the items moved inside the destination save, the chosen cells and the equipment.
+- **Cells left by an item of the destination save**: they count as free to the search when the item comes before every item the search moves. These are the rearrangements of the destination, sent first by the interface. Otherwise they count as taken, so that the moves stay valid in the order received, which is the order of execution.
+- **Result**: the search keeps a placement only if it fits strictly more of these items. On a tie, the first free cells win.
+- **Check again**: the placement found is checked again by the sequential rules (cube, one unique per `carry1` group…), in the order received.
+
+**Known limit.** A charm of a `carry1` group left out by the search can let a later charm of its group be accepted, on the first free cell. That place is valid only in the order received. This is very unlikely.
+
+### Buffer
+
+(`RG-DEP-15`)
+
+The buffer holds references only, never the items. A reference records:
+
+- the file;
+- the list;
+- the byte range of the item;
+- its 32-bit identifier;
+- its [fingerprint](#fingerprint);
+- its name.
+
+The references are kept in a file of the data folder ([storage.md](../technical/storage.md#move-buffer)).
+
+**Adding an item.** The application reads the file again, at the number the last scan gave the item.
+
+1. **Item changed.** Before any other check of the item, an item that does not have the game identifier the scan saw is refused: the save changed since the scan. The item is not looked for elsewhere in the file. From a favourite list, it is reported as not found, and the others are added.
+2. **Source.** The sources the move refuses are refused (`RG-DEP-03`).
+3. **Duplicate.** An item already in the buffer is refused: the same identifier in a file of the same name, or, without identifier, the same place of the same file.
+
+**Reading the buffer.** At each read, a reference is looked for in its file, then in the file of the same name of the other folders: the root, then the archive folders by name.
+
+```mermaid
+flowchart TD
+    A[Reference of the buffer] --> B{Does it have<br/>a game identifier?}
+    B -- yes --> C[Look in every list of its file,<br/>then of the file of the same name<br/>in the other folders]
+    C --> D{A candidate file<br/>holds the identifier?}
+    D -- "yes: the first one decides" --> E{Same fingerprint?}
+    E -- yes --> F[Found]
+    E -- no --> G[Modified: removed with a message]
+    D -- no --> H[Missing: removed with a message]
+    B -- no --> I[Look for the same fingerprint in the same list,<br/>its recorded place first]
+    I -- found --> F
+    I -- not found --> H
+    C -. candidate file unreadable .-> U[Reference kept, unverified]
+```
+
+- **A reference with an identifier** is looked for in every list of the file. The first candidate file that holds it decides: found if the fingerprint is the same, modified otherwise.
+- **A reference without identifier** is found by the same fingerprint in the same list, its recorded place first.
+- Missing or modified references are removed with a message.
+- An unreadable candidate file keeps the reference, unverified.
+- Socketed items are never looked for alone.
+
+### Fingerprint
+
+(`RG-DEP-11`, `RG-DEP-15`)
+
+The fingerprint of an item is a 64-bit hash of its bytes, its socketed items included, with its position bits (35 to 52) counted as zeros. So an item only moved in the game is not seen as modified.
+
+## Favourite lists
+
+(Backlog task TASK-26)
+
+A favourite list is a named list of precise items, kept by the application.
+
+- **User-visible rules**: `EF-FAV-01` to `EF-FAV-06`, `RG-FAV-01` to `RG-FAV-07`.
+- **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#favourite-lists).
+
+### An entry is a game identifier
+
+Each entry of a list is keyed by the 32-bit identifier the game gives a complete item when it creates it (TASK-49, see [Item id](#item-id)). It is never a place, a file or a description to match. How the identifier is written: [Implementation, Favourite lists](../technical/rules-implementation.md#favourite-lists).
+
+What follows from it:
+
+- an item moved, in the game or by the application, stays the same entry;
+- an item traded away or destroyed is not found any more, but stays in its list (`RG-FAV-03`).
+
+An entry is only a reference:
+
+- the same identifier may be in any number of lists;
+- each list sees the same copies and is refreshed alike;
+- removing it from one list leaves it in the others.
+
+Source: deduced from the game (the identifier never changes while the item lives).
+
+### Items that cannot be favourites
+
+| Item | Why |
+|---|---|
+| a compact item: a base whose column `compactsave` of `misc.txt` is 1 (see [Compact items](#compact-items)) | it has no game identifier, so a list could not find it again |
+| a hidden item: a miscellaneous item (`RG-OBJ-01`) while the setting "Show miscellaneous items in the item lists" is off | like the buffer |
+
+Source: deduced from the game.
+
+The checks are made in this order:
+
+1. the list is looked for (an unknown list is not found, whatever the item);
+2. the item is known in the last scan, among the listed items and the hidden items served to the layouts;
+3. the item is not compact;
+4. the item is not hidden.
+
+An entry added while the setting was on stays in its list. While the setting hides it, it has no copy (the copies are the **listed** items only) and it is shown as not found.
+
+### The entry keeps a snapshot
+
+An entry keeps what the scan described of its item, so that an entry without copy is still shown by its name and its image:
+
+- name and base name;
+- quality;
+- base code;
+- category;
+- image variant;
+- unique and set item ids;
+- inventory size.
+
+Adding an identifier already in the list changes nothing.
+
+### Copies of an entry
+
+The copies of an entry are the listed items of the last scan that hold its identifier.
+
+| Copies found | Meaning |
+|---|---|
+| none | the entry is not found |
+| one | the item |
+| several | a duplicated identifier: each copy is shown |
+
+The copies are in the order of the scan: the active saves before those of the archive folders.
+
+Nothing is resolved from the saves at the request: an item moved since the last scan is found again once the saves are scanned.
+
+### Refresh after each scan
+
+**When.** After each scan of the saves, once the scan is recorded in the history: at start, on the timer, while the game runs, on a manual scan, after an archiving, after a move, after a change of settings.
+
+**What.** For every entry that has a copy, the scan takes again from its **first copy** in scan order:
+
+- its snapshot, in the item language of the scan;
+- its **last known location**: owner kind, identifier and name, archive folder, location key, cell or slot.
+
+An entry without copy keeps both as they are. Its last known location stays absent until a scan finds it.
+
+**Writing.**
+
+- Only a list whose entries changed is written.
+- A failed write is logged and does not fail the scan: the next scan tries again.
+- The lists answered to a request show the same refresh, computed on the snapshot of the request.
+
+### A list put in the buffer
+
+The first copy of each entry, in the order of the list, is added to the current buffer, after what it already holds, in one write.
+
+| Case of an entry | What happens | Reported |
+|---|---|---|
+| its copy is already in the buffer | skipped | as already in the buffer |
+| it has no copy | nothing is added | as not found |
+| the buffer refuses its copy, for example a source the move does not take (`RG-DEP-03`) or a save that cannot be read | nothing is added | as not found, the reason not detailed |
+| it has several copies | the first one in scan order is added | as first copy only |
+
+Around the action:
+
+- the list itself is never changed;
+- it is allowed while D2R runs, because no save is written;
+- only a failure to write the buffer fails the whole action, and then nothing is added.
+
+### List names
+
+Each list is kept as one file named after it ([storage.md](../technical/storage.md#favourite-lists)), so a name follows the Windows rules of a single-level file name:
+
+- trimmed of its Unicode whitespace;
+- 1 to 80 UTF-16 units;
+- no character Windows forbids: `<>:"/\|?*` and the control characters;
+- no leading or trailing dot;
+- not a device name: `CON`, `PRN`, `AUX`, `NUL`, `COM0`–`COM9`, `LPT0`–`LPT9`.
+
+Unlike an archive folder, `backup` is accepted (it reserves nothing here).
+
+Names and case:
+
+- names are unique **regardless of case** (Unicode lower case), the names of the list files that cannot be read included (such a file is never overwritten);
+- a rename may change the case only;
+- lists are sorted by name regardless of case;
+- every action finds a list regardless of case (`Runes`, `runes`).
+
+### Deleting a list, removing an entry
+
+- A deleted list deletes its file only, never an item of the saves.
+- An entry is removed by its identifier (how it is compared: [Implementation, Favourite lists](../technical/rules-implementation.md#favourite-lists)).
+
+## Mules
+
+A mule is a character whose name matches the mule pattern, a regular expression set in the settings (`EF-MULE-01`):
+
+- the comparison ignores the case;
+- the default pattern is `^(Mule|Toto)`;
+- an empty pattern means no mules.
+
+## Saves backup
+
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#saves-backup).
+
+### What is copied
+
+- The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD`, today's local date (`EF-COP-01`).
+- A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
+- The copy keeps the original date of the file (`RG-COP-01`).
+- Nothing is ever deleted: a file that has disappeared from the saves stays in the day's backup (`RG-COP-02`).
+
+### What is left out
+
+Neither copied by the backup nor committed by git:
+
+| Left out | Requirement |
+|---|---|
+| hidden folders (`.git`…) | `EF-COP-01` |
+| the safety copies (`*.bak`) and the temporary files (`*.tmp`) of the item move, whatever the case of their extension | `RG-COP-05` |
+| the versions set aside by a restore: they are in the data folder, outside the saves | `RG-COP-06`, `RG-RST-04` |
+
+### No truncated file
+
+(`RG-COP-03`)
+
+1. The file is copied to `<file>.d2rtmp`.
+2. The `.d2rtmp` is renamed to the file.
+
+If the copy or the rename fails, the `.d2rtmp` is deleted. If it cannot be deleted, the failure reason of the file says so, with the name of the `.d2rtmp` and why it could not be deleted (message: [functional specification](functional-specification.md#49-copying-the-saves-backups-tab)).
+
+### Folders and paths
+
+- An entered path (saves folder, backup folder, SSH key) is used as typed, trimmed of the Unicode whitespace: no-break spaces are removed, control characters are kept. The setting keeps the text as entered (`RG-REG-02`).
+- The backup folder is absolute and never inside the saves folder, because the scan would see archive folders there. It is refused when the settings are saved, and checked again at every backup (`RG-COP-04`).
+- Backups do not overlap (`RG-COP-04`).
+
+### Triggers
+
+(`EF-COP-02`)
+
+| Trigger | When |
+|---|---|
+| startup | when the application starts, if the setting of the backup at startup is on |
+| launch of the game | when the game is launched |
+| during the game | every N minutes while the game runs, only if N > 0 |
+| close of the game | when the game is closed |
+| daily | every day at the time of the setting of the daily backup, local time |
+| manual | the button of the interface, even with the backups disabled |
+
+- Whether the game runs is checked every 15 seconds.
+- The daily time is always kept as `HH:mm`: a time typed `7:05`, in the interface, in the settings file or in the configuration, becomes `07:05`.
+- Nothing automatic happens while the automatic backup is disabled or the backup folder is empty.
+
+The codes of the triggers and the setting keys: [Implementation, Saves backup](../technical/rules-implementation.md#saves-backup).
+
+## Git of the saves
+
+(`EF-GIT-01`, `EF-GIT-03`, `RG-GIT-01`)
+
+After a backup, the application can commit the saves folder into the user's git repository and push it.
+
+The commands, the options and the environment given to git: [Implementation of the business rules](../technical/rules-implementation.md#git-of-the-saves).
+
+### When it runs
+
+All of these must be true:
+
+- the automatic backup is enabled and the git setting is on. This holds for a manual backup too;
+- a backup has just ended, even if it failed;
+- the saves folder is in a git repository. It may be a subfolder of the repository.
+
+### What it does
+
+```mermaid
+flowchart TD
+    A[Backup ended] --> B{Saves folder in<br/>a git repository?}
+    B -- no --> N[Nothing]
+    B -- yes --> C[Stage the saves folder<br/>without *.bak and *.tmp]
+    C --> D{Staged changes<br/>in that folder?}
+    D -- yes --> E[Commit that folder only]
+    D -- no --> F
+    E --> F{Branch tracks a remote branch<br/>and has commits ahead?}
+    F -- yes --> G[Push]
+    F -- no --> H[End]
+```
+
+- Only the saves folder is committed, without the safety copies and the temporary files of the item move (`RG-COP-05`).
+- The `.gitignore` and the configuration of the repository are never touched.
+- A `.bak` already tracked keeps its last committed version.
+- Because the push looks at the commits ahead, a push that failed is tried again after the next backup.
+
+### Which git
+
+- The machine's `git` command, or the one named by an environment variable (its name: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves)).
+- It is Git for Windows, installed by the user: the Windows installer does not include it.
+- It runs with the user's configuration and credentials.
+- It runs without a terminal and detached from the console, so it can never wait for an answer.
+- It is stopped, with its child processes, after 60 seconds (180 seconds for a push).
+- The save files are never transformed (no line-ending conversion), and a saves folder that belongs to another Windows account is accepted.
+
+### Author of the commit
+
+| `git config user.email` in the repository | Author |
+|---|---|
+| returns a value | the configured identity |
+| returns nothing | `D2R Save Manager`, `d2r-save-manager@localhost` |
+
+### SSH key
+
+The setting of the SSH key is a path, used as typed.
+
+| Setting | SSH used | Effect |
+|---|---|---|
+| empty | the machine's ssh, in batch mode | a passphrase or an unknown host key makes the push fail at once, instead of waiting for the time limit |
+| empty, and the user chose their own ssh command, in the environment of the application or in the configuration of the repository | the user's ssh, unchanged | the user's choice is checked just before the push |
+| a key file | ssh with that key only, in batch mode; a new host is accepted and remembered in `<data folder>/known_hosts` | every git process uses it |
+| a key file that does not exist | git is not launched | the result is an error that names the missing key |
+
+The variable and the git setting of the user's own ssh command, and the command given to git: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves). The message of a missing key: [functional specification](functional-specification.md#49-copying-the-saves-backups-tab).
+
+### Commit message
+
+The message comes from the template of the setting of the commit message.
+
+| Placeholder | Replaced by |
+|---|---|
+| `{date}` | the local date, dd/MM/yyyy |
+| `{time}` | the local time, HH:mm:ss |
+| `{trigger}` | the label of the trigger, in the interface language |
+
+The default message is the one of the interface language:
+
+| Language | Default |
+|---|---|
+| English | `D2R backup of {date} at {time} ({trigger})` |
+| French | `Sauvegarde D2R du {date} à {time} ({trigger})` |
+
+Rules of the template:
+
+- an empty template means the default;
+- it is a single line of at most 200 characters, otherwise it is refused;
+- a custom message is never touched;
+- when the interface language changes, a message still equal to the default of the former language becomes the default of the new one;
+- when the settings are loaded, a message equal to the default of another language becomes the default of the current one. This is done in memory: the settings file follows at its next write.
+
+The commit carries a second paragraph that names the application and the trigger (its exact text: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves)).
+
+### Result
+
+The result is written in the backup record:
+
+| Result | Meaning |
+|---|---|
+| nothing | nothing was committed nor pushed |
+| committed | committed, and the branch tracks no remote branch |
+| pushed | pushed |
+| error | a commit or a push failed; the commit is given if it was created |
+
+A failed commit or push does not mark the backup itself as failed. It is logged as a warning.
+
+The codes of the results and the line of the log: [Implementation, Git of the saves](../technical/rules-implementation.md#git-of-the-saves).
+
+## Restore from a backup
+
+(Backlog task TASK-14; `EF-RST-01`, `RG-RST-01` to `RG-RST-07`, `RG-RST-05` withdrawn)
+
+Where the code is, and the API code of each refusal: [Implementation of the business rules](../technical/rules-implementation.md#restore-from-a-backup).
+
+### What is restored
+
+(`EF-RST-01`)
+
+- One character of a dated backup (`<backup folder>/YYYYMMDD`), with all its files (`RG-ARC-01`): the regular files of its name with a character extension, `.d2s` among them.
+- The character is taken at the top of the backup or in one of its archive folders.
+- The shared stash is not restored.
+- The backup is only read (`RG-RST-06`, `RG-COP-02`).
+
+### Check order
+
+Nothing is written before every check has passed.
+
+| # | Check | Refused when |
+|---|---|---|
+| 1 | the game | `D2R.exe` runs; never forced (`RG-RST-01`) |
+| 2 | the day | it is not eight ASCII digits forming a valid date, or its folder does not exist |
+| 3 | the folder name | it breaks the rules of an archive folder name (`RG-ARC-05`) |
+| 4 | the character in the backup | no `.d2s` of its name, case ignored, at that place of the backup |
+| 5 | the saves folder | it is not found |
+| 6 | the characters of that name in the saves | there is more than one (see [Where the character is restored](#where-the-character-is-restored)) |
+| 7 | the set-aside folder | it already exists (see [The current character is set aside](#the-current-character-is-set-aside)) |
+| 8 | the stray files | a file would be overwritten (see [No overwriting](#no-overwriting)) |
+
+### Where the character is restored
+
+The application looks for the characters of that name in the saves: a `.d2s` regular file whose base name equals the name regardless of case (the comparison of the archiving), at the top of the saves and in each archive folder.
+
+| Found | What happens | Requirement |
+|---|---|---|
+| more than one | refused as a name conflict, like an active homonym of the archiving. The message names their folders: the active characters first, then the archive folders by name | `RG-RST-03` |
+| exactly one | the target folder is the folder where it is | `RG-RST-02` |
+| none | the target folder is the folder the character had in the backup, created if missing (to confirm by use) | `RG-RST-02` |
+
+### The current character is set aside
+
+(`RG-RST-04`)
+
+All the files of the current character go into `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`:
+
+- the date and the time are the local ones of the restore (the clock of the machine);
+- `<Name>` is the name asked;
+- the folders are created if missing;
+- if that folder is already there, the restore is refused.
+
+The files are moved in three steps, never by a rename, since the data folder and the saves may be on different drives:
+
+1. each file is copied;
+2. each copy is read again and compared with its original. A difference stops the restore, nothing changed;
+3. only then are the originals deleted.
+
+The result gives the full path of the folder, for example `C:\Users\player\.d2r-save-manager\set-aside\20261216\Lydia-143012`.
+
+Nothing deletes these versions, except the user, or the uninstaller when the user accepts the deletion of the data.
+
+### No overwriting
+
+(`RG-RST-06`)
+
+- The restore is refused, before any write, when a file of the target folder is named like a file of the backup and is not one of the current character's. Examples: a key file left without its save, a folder of that name.
+- The copy itself never overwrites: it writes `<to>.tmp`, then renames it, keeping the original date.
+
+### Writes, all or nothing
+
+(`RG-RST-07`)
+
+The writes are made in this order:
+
+1. the target folder, if missing;
+2. the set-aside folders, if missing;
+3. the copies of the current files into them;
+4. the check of these copies;
+5. the deletion of the originals;
+6. the copies of the files of the backup.
+
+If a write fails, every write already done is undone, the last first:
+
+- the restored files are deleted;
+- the originals are put back;
+- the set-aside copies and the folders created are deleted.
+
+What cannot be undone is logged as an error, and the rest is still undone. The error then says that the restore was interrupted and the files put back (message: [functional specification](functional-specification.md#415-restore-from-a-backup)).
+
+A set-aside copy is deleted by the undo only if its original is back with the same content. Otherwise it is kept, and the error says where.
+
+### One write of the saves at a time
+
+- The restore holds the lock of the writes of the saves from its first check to its last write.
+- The library of the saves is invalidated once a write was attempted, success or failure. It is never invalidated after a refusal.
+- One information line is logged per restore (its text: [Implementation, Restore from a backup](../technical/rules-implementation.md#restore-from-a-backup)).
+
+## Settings priority order
+
+(`RG-REG-01`)
+
+| Setting | Priority, the first that has a value wins |
+|---|---|
+| every setting but the saves folder | 1. the settings file 2. environment variables 3. defaults |
+| the saves folder | 1. its environment variable 2. the settings file 3. the automatic detection of `Saved Games/Diablo II Resurrected` |
+
+The name of the settings file and of the variable: [Implementation, Settings priority order](../technical/rules-implementation.md#settings-priority-order).
+
+## Description of an item
+
+Rules of what the application shows of an item: its properties, its icons and what it requires.
+
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#description-of-an-item).
+
+### Monster names
+
+(`EF-OBJ-01`)
+
+Some properties name a monster: the statistics whose description function (column `descfunc` of `itemstatcost.txt`) is 22 or 23, among them the statistic 155 "Reanimate as".
+
+- The table of the monsters, `monstats.txt`, is not bundled with the application.
+- The description only knows the monsters that game items carry: index 1, "Returned" ("Ranimé" in French), read from the game on 2026-12-08.
+- An unknown index is displayed as `#<index>`.
+- The texts stay those of the game's language files ("Reanimate as", lower case), even if a website displays something else.
+
+### Properties of an item with its socketed items
+
+(`EF-OBJ-01`; source: D2R behaviour)
+
+The properties of an item are merged into one list, from four origins:
+
+| Origin | What is taken |
+|---|---|
+| the item itself | its own properties |
+| its runeword | the properties of the runeword |
+| the complete items in its sockets (jewels) | their saved statistics |
+| the runes and gems in its sockets | their bonuses in `gems.txt`, chosen by the kind of the item: weapon, shield or other. It is the same rule as the statistics (see [Active items](#active-items)) |
+
+- Identical statistics are summed. Example: a Harlequin Crest at 50 % magic find with a Perfect Topaz shows 74 %.
+- A runeword shows the bonuses of its runes.
+- Each socketed item is still described on its own: a jewel keeps its own properties.
+- The search and the export use these merged properties.
+
+### Status icons of the statistics
+
+(`EF-OBJ-04`)
+
+The icons come from the statistics of `itemstatcost.txt`.
+
+**Which items.** Only these, named by their base code or type code:
+
+| Items | Codes |
+|---|---|
+| charms: small, large, grand | `cm1`, `cm2`, `cm3` |
+| jewels | `jew`, `cjw` |
+| rings | `rin` |
+| amulets | `amu` |
+
+The icon of a skill tab (statistic 188) is shown only on a grand charm (`cm3`).
+
+**Which statistics.**
+
+- One icon per statistic: the first line of each.
+- A line with a negative number shows no icon.
+- A statistic per level shows no icon.
+
+**Which value.** The value is the one of the property line, so it counts the socketed items like the line does.
+
+| Case | Icon |
+|---|---|
+| resistances that the game groups into one line ("All Resistances") | one icon |
+| minimum and maximum enhanced damage that are equal | one icon |
+| minimum and maximum enhanced damage that differ | none |
+| minimum and maximum damage described in one line ("Adds 1-2 damage") | none |
+| poison damage | the total over its duration, or a range |
+
+**Order.** The skill tab first, then the statistics in a fixed order, then the resistances in the order of the properties.
+
+### Required level
+
+(`RG-OBJ-02`)
+
+The required level is the game's own. Source: the rule of the game function `ITEMS_GetRequiredLevel`, as reconstructed by the project D2MOO.
+
+**Step 1: the level of the item, by its quality.**
+
+| Quality | Level |
+|---|---|
+| magic | the highest of its prefix, its suffix and its automagic affix |
+| rare | the highest of its affixes and its automagic affix |
+| crafted | its highest affix + 10 + 3 per affix, at most 98 |
+| unique, set | the level of its row in the table of the uniques or of the set items |
+
+The affixes are read in `magicprefix.txt`, `magicsuffix.txt` and `automagic.txt` (the row is the saved number − 1). An affix counts its general level, never the lower level of its own class.
+
+**Step 2: the highest of that level and of:**
+
+- the level of the base;
+- the required level of each socketed item, by the same rule;
+- the level of each skill the item carries (`skills.txt`, column `reqlevel`), raised by 6 for a skill of any class.
+
+**Step 3: the statistic "required level +x" is added.** The result is at least 0.
+
+**Known limit.** The game adds the 6 levels of a skill only when the skill is not of the wearer's class. The application always adds them. So an item of the wearer's own class can be counted as unusable by up to 6 levels too many in the statistics (see [Active items](#active-items)).
+
+### Required strength and dexterity
+
+(`RG-OBJ-03`; source: following the game)
+
+The same computation gives the required strength and the required dexterity.
+
+| Step | Computation | Source |
+|---|---|---|
+| 1 | the requirement of the base | `weapons.txt` / `armor.txt` / `misc.txt`, columns `reqstr`, `reqdex` |
+| 2 | plus `requirement × percent / 100`, truncated toward 0 (the C integer division of the game) | `itemstatcost.txt`, statistic 91 `item_req_percent` |
+| 3 | 10 less for an ethereal item, **after** the percent | deduced from the game; not checked in D2MOO |
+| 4 | at least 0 | |
+| 5 | the highest with the requirements of its socketed items, by the same rule | no socketable item of the game has one |
+
+The percent of step 2 is the sum of the statistic 91 of the item, of its runeword and of the items in its sockets. A socketed jewel "Requirements -15%" lowers its holder: its statistics join those of its holder (D2R behaviour).
+
+Examples checked against the game:
+
+| Item | Base | Percent | Ethereal | Required |
+|---|---|---|---|---|
+| The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | no | 114 strength, 89 dexterity, as the game shows |
+| The Reaper's Toll (a Thresher) | 152 strength, 118 dexterity | −25 % | yes | 104 / 79, not 107 / 81 |
+
+- 0 is shown as no requirement.
+- The strength and dexterity warnings of the move use the same values (`RG-DEP-08`, see [Requirements](#requirements)).
+
+### Required class
+
+(`RG-OBJ-03`)
+
+The required class of an item is the class its type is restricted to: the column `Class` of `itemtypes.txt`, on the type of its base.
+
+- The application gives the identifier of the class and its name in the item language, from the strings of the game (`Amazon` … `Warlock`).
+- A type without a class gives no required class.
 
 ## Game rules about items (from the game data)
 
-Rules about items that the application takes from the game: from its data tables (embedded in the binary, `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`; `hireling.txt` and `automagic.txt` extracted from a copy of the archives of D2R 3.4.95032; `gems.txt`, `properties.txt` and `experience.txt` converted from blizzhackers/d2data, MIT, commit `85b25c06`, see "Active items" and "Experience of a character"), from the save format (established on the reference saves of `backend/testdata/saves/`), or from outside sources when the data hold no rule. Each rule gives its source: a table and its columns, "save format", "D2R behaviour" (what the game does, not written in a table) or "outside sources". A rule that is a decision of the application, not of the game, says so.
+Rules about items that the application takes from the game.
 
-- **Item bases** (`weapons.txt`, `armor.txt`, `misc.txt`, read in this order, the first row of a code wins; `d2r-core` `codec_tables`, `d2r-save` `codec_tables`): the type of an item (`type`), its name (`namestr`), its tier (`normcode` / `ubercode` / `ultracode`: normal, exceptional, elite), its required level (`levelreq`), strength and dexterity (`reqstr`, `reqdex`; empty, negative or invalid = 0), two-handed (`2handed`) and held in one hand by a barbarian (`1or2handed`), its size in a grid (`invwidth` × `invheight`, `DescribedItem.invWidth` / `invHeight`), whether a quantity is saved (`stackable`), quest items (`quest`, `questdiffcheck`).
-- **Item types** (`itemtypes.txt`, tree by `Equiv1` / `Equiv2`): the category of an item is the first of `rune`, `gem`, `jewl`, `char`, `ring`, `amul`, `helm`, `tors`, `shld`, `glov`, `boot`, `belt`, `weap`, `poti`, `misc` its type descends from (`misc` otherwise); the families used by the rules below are the descendants of a type (`weap` weapons, `h2h` claws, `bow`, `xbow`, `bowq` arrows, `xboq` bolts, `misl` arrows and bolts, `char` charms, `scro` / `book` scrolls and tomes, and the mercenary families `helm`, `tors`, `bow`, `spea`, `pole`, `swor`, `shld`); `Class` restricts a type to a class (a code of `CLASS_CODES`, the order of the class identifiers of the saves: `ama`, `sor`, `nec`, `pal`, `bar`, `dru`, `ass`, `war`; Amazon bows, spears and javelins, voodoo heads, auric shields, primal helms, pelts, claws…).
-- **Grids** (D2R behaviour; `d2r-core` `placement::Grid`): inventory 10 × 4, personal stash 10 × 10, Horadric Cube 3 × 4, normal tab of a shared stash 10 × 10. An item covers `invwidth` × `invheight` cells from its top left cell (column, row from 0); the first free cell is searched column by column from the left, top to bottom in each column (`RG-DEP-05`; given in the code as the game's order, not checked in the game). Hidden items, never listed, still take their cells (`RG-OBJ-01`, `RG-MULE-01`); an item whose base is unknown or of size 0 takes one cell where it lies, and cannot be moved (`UNKNOWN_SIZE`; a choice of the application). The free room of mules packs each size from the top left corner (`RG-MULE-01`).
-- **Where an item lies** (save format; `d2r-save` `item`, `d2r-core` `scan_labels::character_location`): mode on 3 bits (0 stored, 1 equipped, 2 belt, 3 ground, 4 cursor, 5 to 7 other); a stored item is placed by its page (0 inventory, 3 cube, 4 personal stash, anything else "other") and its column and row; an equipped item by its body slot (1 to 12), the game writing its column equal to its slot, row 0 and no page, and a stored item with body slot 0; the position is bits 35 to 52 of every item in every version 97 to 105 and every format (complete, compact, ear), except on the ground (16-bit coordinates). The lists of a `.d2s` (each after `JM` and a 16-bit count of its top-level items): the character, its corpses, its mercenary (only for an expansion character that has one) and its iron golem; the items of a list are contiguous and each one starts and ends on a byte boundary, its socketed items following it. Size of a `.d2s`: `u32` at offset 8; checksum: `u32` at offset 12, over the whole file with its own four bytes counted as zero, rotating the sum one bit to the left then adding each byte. The values of `location` and the slot numbers: [data-model.md](../technical/data-model.md#itemrecord).
-- **Equipment slots** (`itemtypes.txt` `BodyLoc1`, `BodyLoc2`; `d2r-core` `placement::equipment`): the slots that take a type are those whose code is in `BodyLoc1` or `BodyLoc2`: `head` 1, `neck` 2, `tors` 3, `rarm` 4 and 11, `larm` 5 and 12, `rrin` 6, `lrin` 7, `belt` 8, `feet` 9, `glov` 10 (`DescribedItem.equipSlots`); so a shield goes in either hand, a ring on either ring slot. Slots 11 and 12 are the hands of the second weapon set, which only an expansion (Lord of Destruction) character has (D2R behaviour) (`RG-DEP-06`).
-- **Hands** (D2R behaviour, with the columns above; `check_hands`): a two-handed weapon (`2handed`) needs the other hand of its weapon set free, except for its quiver, but a barbarian holds a `1or2handed` sword in one hand; two weapons (both `weap`) only for a barbarian, two claws (both `h2h`) only for an assassin, a claw and another weapon never; arrows (`bowq`) only with a bow (`bow`), bolts (`xboq`) only with a crossbow (`xbow`): these two pairs are written in the code (`placement::equipment` `EquipmentTypes.quivers`, the descendants of each type in `itemtypes.txt`), the same pairs as the `Shoots` / `Quiver` columns of `itemtypes.txt`, which are not read. An item of the other hand whose base is unknown does not block (a choice of the application) (`RG-DEP-06`).
-- **Class items** (`itemtypes.txt` `Class`, compared through `CLASS_CODES`, the class codes in the order of the class identifiers of the saves): an item of a class type equipped on another class is a warning for a character, a refusal for a mercenary unless it is its equivalent class (`RG-DEP-07`, `RG-DEP-08`).
-- **Requirements** (`RG-DEP-08`): the required level is the game's complete rule (`RG-OBJ-02`, see "Required level" above); the strength and dexterity requirements of the warnings are the complete requirements of the item, the values of its description (`DescribedItem.strengthReq` / `dexterityReq`: requirement percent, then 10 less when ethereal, the highest with its socketed items; see "Required strength and dexterity" above; user decision, 2026-12-12; `check_equip` computes them from the item by `describe::required_attributes`, the single place of the rule), and the `required` field of the warnings carries that value. They are compared, as the game does (D2R behaviour), with the **effective** strength and dexterity of the wearer (user requests, 2026-12-12; `d2r-core` `placement::attributes`, read by `check_equip`; `EquipWarning::Strength` / `Dexterity` and `MoveWarning` give `actual`, the effective value, and `base`): its base values (character: stats 0 and 2 of the `.d2s`, the points given; mercenary: see "Mercenaries" below) plus the stats of its active items that it can use (see "Active items" below: an item whose requirements it does not meet, its own included, does not count), never below 0. The moved item is out of the save checked (it left its place, or comes from another file), so it never counts for itself; in a series each item is checked on the save left by the previous ones. The class, level, strength and dexterity do not refuse a move in the API, they are warnings (user decision, 2026-12-11); the interface does not move an item with warnings.
-- **Active items** (save format and `itemstatcost.txt`; D2R behaviour; `d2r-core` `placement::attributes`): the items whose stats a wearer receives. Character: the items worn on slots 1 to 10 and the charms (category `char`) stored in its inventory (page 0); not the other weapon set (slots 11 and 12), not the charms of its personal stash or its cube, not the items of its mercenary (choices of the orchestrator, 2026-12-12, following the game). **Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5, the game exchanging the two sets when they are switched; the active-set field of the `.d2s` header (offset 16) is not read, as it would only tell which tab, I or II, is shown. Mercenary: the items it wears. The stats counted on an active item: its own (`stats`), its runeword's (`runeword_stats`) and those of the complete items in its sockets (jewels); strength (stat 0) and dexterity (2), "+all attributes" being saved as these stats; and `item_strength_perlevel` / `item_dexterity_perlevel` (220, 221, `op param` 3): the values of the active items added, × the level of the wearer / 8, rounded down. The own set bonuses of a set item (`setitems.txt` `aprop1a` to `aprop5b`, saved with the item as one list per bit of a 5-bit mask, `Item.set_bonus_mask` / `set_bonus_stats`; save format) count when the active pieces unlock them, by `setitems.txt` `add func` (D2R behaviour, as the game data guide describes the column): 2, the list `n` with `n + 1` pieces of its set worn (95 rows); 1, the list `n` with the `n`-th other piece of its set worn, in the order of their `*ID` (Civerb's Ward only: the Icon, then the Cudgel; this mapping of a list to a piece is a **hypothesis**, consistent with the item's description in the game); 0 or empty, never (45 rows). The pieces worn are the set items (`*ID` of `setitems.txt`, set by `set`) among the active items, each piece once: a piece in the other weapon set, in a grid or worn twice counts once or not at all. The runes and gems in sockets (compact items without stats) give the properties of their row of `gems.txt` (`code`), in the columns of the kind of the item whose socket they fill (D2R behaviour): `weaponMod1Code` to `weaponMod3Code` for a weapon (category `weap`), `shieldMod1Code` to `shieldMod3Code` for a shield (`shld`), `helmMod1Code` to `helmMod3Code` otherwise (helms and body armours), each with its `…Param`, `…Min` and `…Max` (Fal `r19` +10 strength, Ko `r18` +10 dexterity in every kind; no gem gives strength or dexterity). The bonuses of the whole set (`sets.txt`, row `index` = `set` of the pieces) come with the number of distinct pieces of that set among the active items: `PCode2a` to `PCode5b` (with `PParam…`, `PMin…`, `PMax…`) with 2 to 5 pieces, `FCode1` to `FCode8` (`FParam…`, `FMin…`, `FMax…`) when every piece of the set (`setitems.txt` rows of the same `set`) is worn; the mercenary counts only its own pieces. A property code becomes stats through `properties.txt` (`code`; `func1` to `func7`, `stat1` to `stat7`, the stat found by its name, `Stat` of `itemstatcost.txt`): each stat takes the value of the property (its minimum: the tables read give a fixed value, but for a range of damage), its maximum for the function 16 (a maximum damage: `dmg-fire` of Ral, 5 to 30, gives `firemindam` 5 and `firemaxdam` 30), or its parameter for the function 17 (a value per character level: `str/lvl`, `dex/lvl`; the length of `dmg-pois`, `dmg-cold`); its **parameter** (the layer of the stat) is the `val1` to `val7` of the row for the function 21 (`item_addclassskills` of `ama` 0 … `sor` 1 … `war` 7, `item_elemskill` of `fireskill` 1), the parameter of the property for the functions 10 (`skilltab`, `item_addskill_tab`) and 22 (`oskill` `item_nonclassskill`, `aura`), 0 otherwise (bug fixed on 2026-12-15: every stat had the parameter 0, so the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings, `FCode2` `sor`, counted as Amazon skills, and the `oskill` of Trang-Oul's Avatar as skill 0); a parameter of `sets.txt` that is not a number names a skill by its `skill` in `skills.txt` (`PParam2b` `Fire Ball` of Trang-Oul's Avatar: 47), otherwise it is 0 (`state` `fullsetgeneric`); the functions 5, 6 and 7, whose rows name no stat, give the stats the game saves for them in an item (D2R behaviour, as the saved items show them): 5 (`dmg-min`, Sol) `mindamage`, `secondary_mindamage` and `item_throw_mindamage`, 6 (`dmg-max`, Ith) the three maximum damages, 7 (`dmg%`, Ohm) `item_maxdamage_percent` and `item_mindamage_percent`; `str` gives strength, `dex` dexterity, `all-stats` strength, energy, dexterity and vitality. **Source of `gems.txt` and `properties.txt`** (user decision, 2026-12-12: the tables taken from the internet; the source chosen by the orchestrator): converted from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), `json/gems.json` and `json/properties.json` at commit `85b25c06` (2026-11-14, "Updated for new patch"), keeping only the columns read, not from the game archives of 3.4.95032 like the other tables. Compared with our tables extracted from the game: `hireling` identical; `uniqueitems`, `setitems` and `sets` identical on the identifiers, codes, `carry1`, `add func` and `set`, and different only on the rows that d2data marks for the ladder seasons 15 and 16 (27 uniques, 8 set items, 2 sets: other properties or values, none of strength or dexterity), so d2data holds a later state or the ladder variant. **Known limit**: `gems.txt` and `properties.txt` could not be compared with the game version 3.4.95032 (no copy extracted from it). **An item counts only if its wearer can use it** (D2R behaviour, user decision of 2026-12-14, checked in the game on Eikar: his Ondal's Wisdom and Sandstorm Trek, beyond him, give nothing, and his statistics with weapon set I then match the game's exactly; `d2r-core` `placement::attributes`, the single place that decides the items counted, so every statistic, the detail by source, the defense, damage and skill level of the mercenary and the effective strength and dexterity of the move warnings follow it): its **complete required level** (`RG-OBJ-02`, `DescribedItem.level_req`, `describe` `item_required_level`) at most the level of the wearer; its **class** (`itemtypes.txt` `Class`) that of the character, and for a mercenary its equivalent class (`hireling.txt`: the rogue the amazon, the barbarian the barbarian, none for the others), the class rule of the move, which refuses a mercenary any other class item (a decision of the application: the game does not let a mercenary wear such an item, so one found on it does not count); its **complete required strength and dexterity** (`describe::required_attributes`, the values of its card) at most the base strength and dexterity of the wearer raised by the stats of the **other** items counted, never by the item's own bonus. Every active item counts at first; the items whose level or class is not met are dropped, then, in rounds, every item whose strength or dexterity is not met with the other items still counted is dropped together with the others of the round, and the remaining items are checked again, until a round drops none (a fixed point, deterministic; dropping an item can make another one drop: an item whose strength came from a dropped one). A dropped item gives nothing: neither its stats, its runeword, its sockets, its own set bonuses, nor is it a worn piece of its set (the set bonuses count the pieces counted only); a mercenary's dropped weapon gives no base damage. The charms follow the same rule (a grand charm above the level of the character does not count). An item of an unknown base (which the reading refuses) never counts.
-- **Statistics of a wearer** (character statistics, delivered on 2026-12-13, Backlog task TASK-4; `d2r-core` `placement::attributes`, `character_totals` / `mercenary_totals`): the same active items give the totals of **every** stat (`StatTotals`, stat identifier → sum of the active items). For the statistics, the character has two **weapon sets** (user decision, 2026-12-12: the set displayed is the active one): set I counts slots 1 to 10 (hands 4 and 5), set II the same slots with the hands of slots 11 and 12 instead of 4 and 5; the charms of the inventory count in both; the set pieces are counted on the active items of the set chosen (a set weapon of the other set is no piece, for the own and the whole-set bonuses). The equipment warnings keep set I. The mercenary has no second set. The per character level stats (`itemstatcost.txt` `op` 2, read in the codec tables) are resolved into the stat named by `op stat1`: the values of the active items added, × the level of the wearer / 2^`op param`, rounded down, each per level stat on its own (`op param` 3, eighths, for life 216, mana 217, strength 220, dexterity 221, energy 222, vitality 223, resistances 230 to 233, gold find 239, magic find 240; 1, halves, for attack rating 224, 225, 245, 246); the per level stat itself then gives 0. Except **`item_stamina_perlevel` (242)**, `op` 2 towards `maxstamina` in `itemstatcost.txt`, which is **not resolved**: it does not raise the maximum stamina, so it gives no part to its detail either (deduced from the game, Ilda's Sandstorm Trek: its card shows "+91 Maximum Stamina (Based on Character Level)" at level 91, and the game shows a maximum stamina of 515, the 483 of the save + 32 for the 32 points of vitality of her items, not 606; one observation, to confirm with another item; seen again in the game on 2026-12-14, still 515). Not resolved in the totals: `op` 4 and 5 (defence and damage per level, 214, 215, 218, 219; the defense and the damage of the mercenary resolve 214 and 218 themselves, see "Defense of the mercenary" and "damage of the mercenary" below), the stats by time (`op` 6, 7) and `op` 8, 9 (vitality and energy turned into life, mana and stamina by class, done by the statistics themselves). Values are the item values as saved (life +X, not the ×256 of the character's `maxhp`). The statistics themselves (`d2r-core` `statistics`, `character_statistics` / `mercenary_statistics`; served as `CharacterDetail.stats` / `mercenaryStats`, `EF-PERS-08`, `EF-PERS-09`) are computed from the base values and these totals:
-  - **attributes**: strength, dexterity, vitality and energy are the base values (the save for the character, see "Mercenaries" below for its mercenary) plus the stats 0, 2, 3 and 1 of the active items;
-  - **life, mana and stamina** (`RG-PERS-04`): the maximum is the base value (the save: `max_life`, `max_mana`, `max_stamina`; the mercenary: see "Mercenaries") + the flat bonus of the items (`maxhp`, `maxmana`, `maxstamina`; the stamina per level `item_stamina_perlevel` not counted, see above) + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters (`charstats.txt` `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic`) + the percent of the items (`item_maxhp_percent`, `item_maxmana_percent`; none for the stamina) of the **base value only**; the parts are summed with their fractions, then rounded down once. The percent on the base value only comes from `itemstatcost.txt` `op` 11 (a percentage of the base stat of the wearer), checked in the game on 2026-12-14 (Eikar's Arachnid Mesh, 5 %: mana 325, as the game shows). The vitality and the energy of its items give the mercenary no life nor mana (choice of the orchestrator, 2026-12-12; its mana, stamina, vitality and energy are not shown);
-  - **resistances** (`RG-PERS-02`): base (0 for the character, the values of its type for the mercenary) + **Anya's scrolls** (character only: +10 to fire, cold, lightning and poison per scroll of resistance of the quest "Prison of Ice" (act 5) read, counted **by difficulty**: the column of a difficulty counts the scrolls read in that difficulty and in the ones before it (Normal: Normal's scroll; Nightmare: Normal's and Nightmare's; Hell: all three), so up to +10 / +20 / +30; source: the quest flags of the save, `Character.anya_scrolls` (save format, `d2r-save` `read_quests`: after the `Woo!` marker of the `.d2s`, a version (4 bytes) and a size (2 bytes), then 96 bytes of quest data per difficulty; the 16-bit word of "Prison of Ice" (act 5, quest 3) at offset 74 of each (`Character.quests[difficulty][23]`), the scroll read being its bit 7 (`0x0080`, a flag of this quest, not bit 0 "completed"); same layout in versions 97 to 105; established on Ilda, whose game shows the three scrolls; on Eikar, whose bits 7 to 10 are all set, confirmed in the game on 2026-12-14 (his Hell resistances match); Lydia's, set the same way, not checked), and the game's rule, user decisions of 2026-12-13 ("Anya's scrolls", then "Anya's scrolls by difficulty") checked on Ilda (three scrolls: base Normal 10, Nightmare −20, Hell −70; with weapon set I, Hell fire 64, cold, lightning and poison 75, as the game shows); counted in the base values, not in the maximum resistances; never for the mercenary) + the resistances of the items (`fireresist`, `coldresist`, `lightresist`, `poisonresist`), minus the penalty of the difficulty (0 in Normal, 40 in Nightmare, 100 in Hell; also for the mercenary), capped at the maximum resistance min(75 + the maximum resistance of the items (`maxfireresist`…), 95), and never below −100;
-  - **speeds, find and reductions**: the totals of the items as they are: `item_fasterattackrate`, `item_fastercastrate`, `item_fastergethitrate`, `item_fastermovevelocity`, `item_fasterblockrate`, `item_magicbonus`, `item_goldbonus`, `normal_damage_reduction`, `damageresist` (percent), `magic_damage_reduction`;
-  - **detail by source** (`RG-PERS-05`; `d2r-core` `statistics::character_breakdown` / `mercenary_breakdown`, `Breakdown`; decisions of 2026-12-13 "Detail by source" and "Detail of a derived value" of Backlog task TASK-4): each statistic with items (each weapon set of the character, and the mercenary) is split into parts (`Contribution { source, value }`) that add up exactly to its value, in this order: the base value (`Base`); each active item (`Item`, by its index in `Character.items` or `merc_items`: its own stats, those of its runeword and of the items in its sockets, the properties of the runes and gems there), the worn items by their slot, then the charms of the inventory in the order of the save, a set item that has active own set bonuses followed by them (`OwnSetBonus`, a part of their own); then each whole set, by its first active piece (`SetBonus`: its key in `sets.txt` and its number of active pieces, the partial and full bonuses together). The per level stats are resolved on the values of each source alone (rounded down). Life, mana and stamina: each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down; then `Percent`: the percent of the items summed × the base value / 100, rounded down. Resistances, for each difficulty: the base value, Anya's scrolls (`Quest`, +10 per scroll read in that difficulty or a previous one, right after the base, left out at 0; character only) and the sources, then `Penalty` (0, −40, −100), then `Cap` (down to the maximum resistance, or up to −100). Maximum resistances: the base 75 and the sources, then `Cap` (down to 95). A `Rounding` part closes the sources (before the penalty of a resistance): the difference between the value and the sum of the parts, when the parts rounded down on their own do not add up to it (per level stats, quarters, percent). A part of 0 is left out (a base of 0 too); a statistic that is `None` (vitality, energy, mana and stamina of the mercenary) has no detail. The totals and the values themselves are unchanged: the raw stats of every source are summed, then the per level stats resolved once (choices of the S8 developer and of the orchestrator: the order of the parts as above, the own set bonuses of an item right after it; the whole sets in the order of their first piece; the maximum resistances detailed too). Served as `equippedSources` of `CharacterStats` / `MercenaryStats` (one line per part, the item named as the describer names it and the set by its name, in the item language; the maximum resistances not served);
-  - **damage of the mercenary** (defense and damage of the mercenary, M15, 2026-12-14; `d2r-core` `statistics::damage::mercenary_damage`; served as `MercenaryStats.damage`): its damages with the items it wears, one per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic, each with its parts (`DamagePart { source, min, max }`, adding up to its minimum and to its maximum, a part at 0 on both left out); the auras and the skills are not counted (`RG-PERS-03`). Every rule below is **deduced from the game** (D2 mechanics as the community documents them: Arreat Summit, Amazon Basin) unless a table is named, and is to be checked against the mercenary panel of the game:
-    - **physical**: the sum of the damage of its type (`Base`: `hireling.txt` `Dmg-Min`, `Dmg-Max` raised by `Dmg/Lvl` eighths per level, see "Mercenaries"; **hypothesis**: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`), then of each source (the order of the detail by source): its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down; the weapon adds to its line its base damage raised by its own enhanced damage (`item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum, those of its source: its stats, its runeword, its socketed items and runes), rounded down. The base damage of the weapon: `weapons.txt` `2handmindam` / `2handmaxdam` for a weapon of both hands (`2handed`), `mindam` / `maxdam` otherwise and for a sword a barbarian holds in one hand (`1or2handed`: the mercenary of act 5 holds a two-handed sword in one hand); half more for an ethereal weapon, rounded down, before its enhanced damage. The weapon is the weapon (category `weap`) the mercenary wears on a hand (slot 4 or 5), if it can use it (see "Active items"; otherwise no weapon); none, no attribute bonus. Then the sum is raised by a percent: the strength bonus (`Strength`: `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down; 100 for the polearms and spears, 1 % per point), the dexterity bonus (`Dexterity`: `DexBonus` × the dexterity / 100; 75 for the daggers and javelins, 100 for the bows) and the enhanced damage of the sources other than the weapon (`Percent`: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum, as the runeword Fortitude in an armour); each of these lines is its percent of the sum, rounded down; the damage is the sum × (100 + the three percents) / 100, rounded down once, a `Rounding` line closing the difference. Not counted: `item_maxdamage_percent_perlevel` (219), the damage by time, the minimum raised to the maximum + 1 when it exceeds it, the `secondary_*` damages (the same values as the primary ones in the saved items);
-    - **fire, cold, lightning and magic**: the sum of `firemindam` / `firemaxdam`, `coldmindam` / `coldmaxdam`, `lightmindam` / `lightmaxdam`, `magicmindam` / `magicmaxdam` of the sources (their per level maximums, `op` 2, resolved as for the other stats), one line per source; no percent;
-    - **poison**: per source, its damage per frame in 256ths (`poisonmindam`, `poisonmaxdam`) over its length (`poisonlength`, in frames), as its item card shows it: `value × length / 256`, rounded half up (Tal in a weapon: 75 over 5 seconds); the damage is the sum of the sources, and its length (`seconds`) the average of the lengths of the sources that have one, in seconds of 25 frames, rounded down (**hypothesis**: "the damages add up, the lengths are averaged");
-    - reference values (to check in the game): Ilda's mercenary (desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge): physical 511–2943 (base 63–70, Insight 92–822, strength +356–2051; without the damage of its type, 303–2712), fire 5–30, poison 75 over 5 seconds; Eikar's (level 94, no item): 67–74;
-  - **not done** (limits of the application): no floor at 0 for the attributes, life, mana and stamina; the damage reduced in percent is not capped at 50; the skills and auras are not counted (`RG-PERS-03`).
-- **Experience of a character** (`experience.txt`, `d2r-core` `experience`; character sheet in tabs, 2026-12-14): the row `Level` N of the table gives the experience that reaches level N + 1, so the experience that reaches level L is the value of the row L − 1 (0 for level 1, 500 for level 2, 3,520,485,254 for level 99), and the row `MaxLvl` gives the highest level, 99, which has no next level. Every class has the same values (checked by a test on the embedded table): the `Amazon` column is read. The level is the one saved in the `.d2s` (`CharacterInfo.level`), not recomputed from the experience; a level outside 1 to 99, which the game does not write, gives no experience bounds (`CharacterDetail.experience` null). Source: [blizzhackers/d2data](https://github.com/blizzhackers/d2data) `json/experience.json`, commit `85b25c06`, converted with every column (`LICENSE-d2data.txt`).
-- **Mercenaries** (`hireling.txt`, `d2r-core` `mercenaries`): the type of the mercenary saved in the `.d2s` is the `Id` column; only the rows of `Version` 100 (expansion) count; `Class` gives its kind (271 Rogue, Act 1; 338 Desert mercenary, Act 2; 359 Iron Wolf, Act 3; 560 and 561 Barbarian, Act 5) and `equivalentcharclass` the class whose items it may use (`ama` for the Rogue, `bar` for the Barbarian). Its level comes from its experience: the experience needed for level L is `Exp/Lvl × L² × (L + 1)`, with the `Exp/Lvl` of the last row of its type whose `Level` is at most its current level (the first row otherwise), going up one level at a time from level 1, at most 98 (rule of the game as reconstructed by D2MOO, checked in the game on two mercenaries of level 94). What each kind wears is not in the game data: **outside sources** (Maxroll, Amazon Basin, DiabloBytes; validated by the user on 2026-12-11): any helm and body armour; Rogue: a bow in the right hand; Desert mercenary: a spear, polearm or javelin; Iron Wolf: a one-handed sword and a shield; Barbarian: a sword (one- or two-handed), or two one-handed swords; no neck, rings, belt, boots, gloves nor second weapon set; the left hand only for the Iron Wolf (shield) and the Barbarian (sword) (`RG-DEP-07`). Its base strength and dexterity (`RG-DEP-08`): `Str` + `Str/Lvl` × (L − `Level`) / 8 and `Dex` + `Dex/Lvl` × (L − `Level`) / 8, from the row of its level L chosen as for the experience (below its first row, the values of that row); `Str/Lvl` and `Dex/Lvl` counted in eighths and the result **rounded down: a hypothesis of the application**, not checked in the game nor in D2MOO (the table rows are consistent with it for the dexterity, one point above for the strength of some rows: the Rogue gives 76 at level 36 by the formula, 77 in its row); the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity. Its strength and dexterity are not read in the save; without a known experience, no strength nor dexterity warning. Its base life (statistics, `EF-PERS-09`): `HP` + `HP/Lvl` × (L − `Level`), whole points; its base damage (`MercenaryAttributes.damage`, `Base` line of its physical damage, see "Damage of the mercenary" above): `Dmg-Min` and `Dmg-Max`, each + `Dmg/Lvl` × (L − `Level`) / 8, `Dmg/Lvl` counted in eighths and the result rounded down (the rows of the table follow from each other so: the desert mercenary has 24–31 at level 43, 7–14 + 4 × 34 / 8; 67–74 at level 94 in Hell); its base resistances: `ResistFire` + `ResistFire/Lvl` × (L − `Level`) / 4 (the same for `ResistCold`, `ResistLightning`, `ResistPoison`), `…/Lvl` counted in quarters and the result rounded down (the rounding is a **hypothesis**; the rows of the table follow from each other so: the desert mercenary has 86 at level 43, 18 + 8 × 34 / 4); `d2r-core` `Mercenaries::attributes`. Its level is served with its statistics (`MercenaryStats.level`), for the requirements of its items.
-- **Mercenary identity** (mercenary information, 2026-12-13; `d2r-save` `character`, `d2r-core` `mercenaries`; `EF-PERS-10`):
-  - **dead**: bit 16 of the 32-bit flags of the mercenary in the `.d2s` (`0x0001_0000`, as read by d2s-rs);
-  - **name**: the save holds a name number relative to the mercenary's row of `hireling.txt`: the string key is `NameFirst` raised by that number, counted from 0, same prefix and digit width (`merca201` + 1 → `merca202`), bounded by `NameLast`; the text comes from the game's `mercenaries.json` (D2ItemToolkit) in the interface language; `?` outside the list. Counting from 0 follows d2s-rs (number 0 valid) and is the only reading that reaches the last name of a list; the reference saves (act 2, numbers 1, 9, 18) cannot tell it apart from counting from 1, and the user confirmed it in the game on 2026-12-14 (Ilda's mercenary, shown as Zanarhi, has that name in the game);
-  - **kind**: column `Hireling` of the row, in the interface language: the game string `DesertMerc` and `Barbarian` of `ui.json` for the Desert Mercenary and the Barbarian; the strings of the Rogue Scout and the Iron Wolf exist only in the game's `monsters.json`, not embedded: backend texts `mercenary.kind.rogueScout` ("Rogue Scout" / "Éclaireuse rogue", the French game's text) and `mercenary.kind.ironWolf` ("Iron Wolf" / "Loup de fer");
-  - **act** and **difficulty**: columns `Act` and `Difficulty` of the row (the difficulty in which it was hired);
-  - **variant**: the skill of column `Skill2` (Fire Arrow / Cold Arrow, Prayer / Holy Freeze / Might…, Fire Ball / Glaciation / Lightning…, Stun / Iron Skin for the Barbarian), name from `skills.json` in the interface language; `Skill1` is the same for every variant of an act (Inner Sight, Jab, Fire Bolt…), so it does not tell them apart (developer's finding, 2026-12-13);
-  - **experience of a level**: `Exp/Lvl` × L² × (L + 1), `Exp/Lvl` read on the row of level L − 1 (the rule of the level), 0 up to level 1, none above 98.
-  - **level of the variant skill** (mercenary information, 2026-12-14; `d2r-core` `mercenaries::attributes`, `statistics::mercenary_variant_skill_level`, `placement::attributes::mercenary_skill_bonuses`): 0 without a `Skill2` skill known to `skills.txt`, otherwise:
-    - **base**: `Level2 + floor((L − Level) × LvlPerLvl2 / 32)` on the row of its type (`Id`) whose level step holds its level L (the last row whose `Level` is at most L, otherwise the first: the same row as its experience and attributes), the difference never below 0 (columns `Level2`, `LvlPerLvl2`, `Level` of `hireling.txt`; deduced from the game, orchestrator choice); e.g. Holy Freeze in Hell (type 34) 16 at every level from 75 (`LvlPerLvl2` 0), Might in Nightmare (type 11) 15 + floor(19 × 8 / 32) = 19 at level 94;
-    - **with its items**: the base plus, over the items it wears (their own stats, runeword and socketed items, the runes and gems in their sockets) and the set bonuses they make active (own and whole set, as for its statistics, `EF-PERS-09`), `item_allskills` (+N to all skills) and `item_nonclassskill` whose parameter is the identifier (`*Id` of `skills.txt`) of that skill ("+N to <skill>"); the bonuses of a class (`item_addclassskills`), of a skill tree (`item_addskill_tab`) and of a single class skill (`item_singleskill`) do not count: a mercenary has no class (deduced from the game, orchestrator choice); the items of the character never count;
-    - **detail**: the base line, then one line per item, own set bonus or whole set that adds levels, in the order of the statistics (worn items by slot, each followed by its own set bonuses, then the whole sets), a line at 0 left out, adding up to the level with its items (the `SourceLine`s of the statistics).
-- **Defense of the mercenary** (mercenary information, 2026-12-14, decision "Defense and damage of the mercenary" of Backlog task TASK-10; `d2r-core` `mercenaries::attributes`, `statistics::defense::mercenary_defense`, `placement::attributes::mercenary_source_stats`; `MercenaryStats.defense`): as the mercenary panel of the game shows it, to be checked against it:
-  - **base**: `Defense + (L − Level) × Def/Lvl` on the row of its type (`Id`) whose level step holds its level L (the same row as its attributes; columns `Defense`, `Def/Lvl`, `Level` of `hireling.txt`; the rows follow from each other so: the desert mercenary has 45 at level 9 + 11 per level, 419 at level 43), plus `floor(dexterity / 4)` of its dexterity without items (its base dexterity); e.g. type 12 (act 2, Hell) at level 90: 1027 + 15 × 28 = 1447, + 40 for its dexterity: 1487;
-  - **with its items**: the type defense plus, for each source of its items as for its statistics (each item worn with its runeword, its socketed items and the runes and gems in its sockets; its own set bonuses; each whole set):
-    - an **armour** (an item with a defense of its own, saved in the item; the ethereal bonus already in it: Ilda's mercenary's ethereal Loricated Mail has 721, above the 496 of the base) gives its defense raised by its enhanced defense, `floor(defense × (100 + item_armor_percent) / 100)`, as its card in the game shows it (`itemstatcost.txt` `item_armor_percent`, `op` 13: a percent of the defense of the item itself); its own set bonuses give what their enhanced defense adds to it (`floor` with all of them, minus the item's value without them);
-    - every source adds its defense (`armorclass`) and its defense per level (`item_armor_perlevel`, `op` 4, `op param` 3: `floor(value × L / 8)`, L the level of the mercenary);
-    - the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) gives nothing: `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`; the whole sets of `sets.txt` give no enhanced defense); `item_armorpercent_perlevel` (`op` 5) is only on a non-spawnable prefix (`magicprefix.txt` "Paradox"), not counted;
-    - `floor(dexterity / 4)` of its dexterity with its items (the dexterity of its statistics with items, item and per-level dexterity included), as for a character: checked in the game (2026-12-14), Ilda's mercenary Zanarhi (level 90, dexterity 166 with its items) shows 2,568 = 2,527 + floor(166 / 4);
-  - **not counted**: the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`), the auras (Defiance…) and the skills (`RG-PERS-03`);
-  - **detail**: the base line (equal to the base, its base dexterity included), then one line per item, own set bonus or whole set that adds defense, in the order of the statistics, a line at 0 left out, then a `dexterity` line, what the dexterity of its items adds, `floor(dexterity with items / 4) − floor(base dexterity / 4)`, left out when 0, adding up to the defense with its items (the `SourceLine`s of the statistics). E.g. Ilda's mercenary (level 90): 1487, + 359 for Andariel's Visage (Demonhead of 155, + 132 %), + 721 for the Loricated Mail of Treachery, + 1 for the dexterity (41 − 40): 2568, as in the game.
-- **Horadric Cube** (code `box`; D2R behaviour): the game opens a cube only from the inventory or the personal stash, so a character has a cube grid only when a `box` lies there (`hasCube`, `NO_CUBE`, `RG-DEP-04`). That the cube stays with its character is a decision of the user, not a rule of the game (`RG-DEP-01`). The cube is not a miscellaneous item (`RG-OBJ-01`): the full export includes it, in "Runes, gems and materials" (`RG-EXP-01`).
-- **One unique per inventory** (`uniqueitems.txt` `carry1`, read as a group number by the unique row `*ID` of the item, never by its name; `d2r-core` `placement::limited_charms`; user decision, 2026-12-12: the column is a group, not a flag): the inventory holds at most one unique of each non-empty group: Gheed's Fortune (`*ID` 359, group 1001), Annihilus (381, group 1002), Hellfire Torch (400, group 1003) and the six renewed sunder charms (`Crafted …` rows: Renewed Cold Rupture 427, Renewed Flame Rift 433, Renewed Crack of the Heavens 434, Renewed Rotting Fissure 435, Renewed Bone Break 436, Renewed Black Cleft 437, all in group 1004); the latent sunder charms (`PreCrafted …`, 426, 428 to 432) and the original ones (401 to 406) have no group. The personal stash, the cube and the shared stashes are not limited (`RG-DEP-02`).
-- **Shared stashes** (save format; `d2r-save` `stash`): a `.d2i` is a sequence of tabs, each with a 64-byte header (its 16-bit size, header included, at offset 16 (`TAB_SIZE_OFFSET`); its type at offset 20: normal, materials of *Reign of the Warlock*, chronicle) and its own version; normal tabs are numbered from 1 among themselves, as in the game; a chronicle tab has no item list. The materials tab holds stacks (a quantity per item: runes, gems, other materials), shown as three tabs by category, empty stacks ignored (`EF-COF-03`); its stacks cannot be moved (`RG-DEP-03`). In versions 100 and 101, a stack size is saved for a fixed list of codes (`d2r-save` `item::STACKABLE_V100`: rejuvenation potions, gems, skulls, runes, the three keys, the organs, the token and the essences); never up to version 99, and from version 102 when a bit of the item announces it (the advanced stack size of the materials tab, `Item.stack_size`).
-- **Hidden items** (see "Miscellaneous items" above, `RG-OBJ-01`): no pick checkbox nor buffer button (`RG-DEP-03`); those of the grids and the equipment of a character and of the normal tabs of a shared stash are moved from the layouts (user decisions, 2026-12-13 and 2026-12-14, `RG-DEP-18`):
-  - **identifier**: the same scheme as every item (see "item id" above): a compact one is `<folder>/<name>#<n>`, `n` its order number in the file, hidden items counted;
-  - **destinations**, while the setting `showMiscItems` hides them: the inventory, the personal stash, the cube or the equipment of a character, its own or another; a shared stash is refused, its own included (`HIDDEN_ITEM_TO_SHARED_STASH`, 409, `d2r-app` `move_service::check_hidden`, after the Horadric Cube rules and before the version and the place, in the preview, the execution and each item of a series; user decision, 2026-12-14); a potion is never worn (no body location, `EQUIP_REFUSED`); the belt is never a destination;
-  - **buffer**, while the setting hides them: refused (`HIDDEN_ITEM_NOT_BUFFERABLE`, 409, `BufferService::add_item`, after the check of the source: an item of the belt stays `SOURCE_NOT_ALLOWED`); a reference added while they were listed stays in the buffer (`BufferService::list` reads the saves again, not the snapshot);
-  - the setting is read by the facade and passed to the move and the buffer (`MiscItems::of`); an item is recognised by `MiscItems::hides`, the rule of the scan; with the setting on, nothing is refused for being a miscellaneous item.
-- **Socketed items** (save format): they follow their parent in the list and belong to its bytes; they are described with it (`EF-OBJ-01`), their bonuses added to its properties (see "Properties of an item with its socketed items" above), move with it and are never named nor looked for alone (`RG-DEP-03`, `RG-DEP-15`). The number of sockets is stat 194 (`itemstatcost.txt`).
-- **Identifier and ethereal** (save format): a complete item carries a 32-bit unique identifier (after its number of socketed items), a compact item and an item bought from the player have none; the buffer uses it to find an item again (`RG-DEP-15`). The ethereal flag does not change the required level (`RG-OBJ-02`); it lowers the required strength and dexterity by 10, in the description (`RG-OBJ-03`) as in the move warnings, which use the same values (`RG-DEP-08`).
-- **Read error in an item list** (save format; `d2r-save` `item::read_item_list`, `character::read_items`, `stash::read_d2i`): an item that cannot be read (unknown base or stat, end of the file…) makes its whole list unreadable, the items of that list read before it included, since the next item cannot be found without it. In a `.d2s`, the lists are read in order (character, corpses, mercenary, iron golem): the lists before the error are kept, the failing one and those after it are lost, and the error is kept with the save (`Character.item_error`, a partial read, `EF-SCAN-03`). In a `.d2i`, each tab is read on its own: a tab whose list fails has no items and keeps its error, the other tabs are read. An unknown quality is not an error by itself (`Quality::Unknown`, no data specific to the quality).
-- **Versions** (save format): `.d2s` of versions 97 to 105, `.d2i` tabs with their own version; an item moves only between saves (or tabs) of the same version (`EF-SCAN-02`, `RG-DEP-09`; a choice of the application, user decision 2026-12-11).
+### Where the rules come from
+
+| Origin | Detail |
+|---|---|
+| the data tables of the game | embedded in the application |
+| the save format | established on reference saves, copies of real saves |
+| outside sources | when the data hold no rule |
+
+Where the tables and the reference saves are in the repository: [Implementation, Game rules about items](../technical/rules-implementation.md#game-rules-about-items).
+
+Where the tables come from:
+
+| Tables | Taken from |
+|---|---|
+| `hireling.txt`, `automagic.txt` | extracted from a copy of the archives of D2R 3.4.95032 |
+| `gems.txt`, `properties.txt`, `experience.txt` | converted from blizzhackers/d2data, MIT, commit `85b25c06` (see [Active items](#active-items) and [Experience of a character](#experience-of-a-character)) |
+
+Each rule gives its source, one of:
+
+- a table and its columns;
+- "save format";
+- "D2R behaviour": what the game does, not written in a table;
+- "outside sources".
+
+A rule that is a choice of the application, not of the game, says so.
+
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#game-rules-about-items).
+
+### Item bases
+
+A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing Potion. Each base has a row in `weapons.txt`, `armor.txt` or `misc.txt`. The three tables are read in this order, and the first row of a code wins.
+
+| What the base gives | Column |
+|---|---|
+| the type of the item | `type` |
+| its name | `namestr` |
+| its tier: normal, exceptional, elite | `normcode` / `ubercode` / `ultracode` |
+| its required level | `levelreq` |
+| its required strength and dexterity (empty, negative or invalid = 0) | `reqstr`, `reqdex` |
+| two-handed | `2handed` |
+| held in one hand by a barbarian | `1or2handed` |
+| its size in a grid, width × height | `invwidth` × `invheight` |
+| whether a quantity is saved | `stackable` |
+| quest item | `quest`, `questdiffcheck` |
+
+### Item types
+
+The types of `itemtypes.txt` form a tree: a type derives from the types of its columns `Equiv1` and `Equiv2`.
+
+**Category of an item.** It is the first type of this list that the type of the item descends from, and `misc` otherwise:
+
+| Order | Type code | Category |
+|---|---|---|
+| 1 | `rune` | rune |
+| 2 | `gem` | gem |
+| 3 | `jewl` | jewel |
+| 4 | `char` | charm |
+| 5 | `ring` | ring |
+| 6 | `amul` | amulet |
+| 7 | `helm` | helm |
+| 8 | `tors` | body armour |
+| 9 | `shld` | shield |
+| 10 | `glov` | gloves |
+| 11 | `boot` | boots |
+| 12 | `belt` | belt |
+| 13 | `weap` | weapon |
+| 14 | `poti` | potion |
+| 15 | `misc` | miscellaneous |
+
+**Families.** The rules below name families of items. A family is a type and all its descendants:
+
+| Type code | Family |
+|---|---|
+| `weap` | weapons |
+| `h2h` | claws |
+| `bow` | bows |
+| `xbow` | crossbows |
+| `bowq` | arrows |
+| `xboq` | bolts |
+| `misl` | arrows and bolts |
+| `char` | charms |
+| `scro` / `book` | scrolls and tomes |
+| `helm`, `tors`, `bow`, `spea`, `pole`, `swor`, `shld` | the families a mercenary can wear: helms, body armours, bows, spears, polearms, swords, shields |
+
+**Class of a type.** The column `Class` restricts a type to a class: Amazon bows, spears and javelins, voodoo heads, auric shields, primal helms, pelts, claws… The class codes, in the order of the class identifiers of the saves:
+
+| Identifier | Code | Class |
+|---|---|---|
+| 0 | `ama` | Amazon |
+| 1 | `sor` | Sorceress |
+| 2 | `nec` | Necromancer |
+| 3 | `pal` | Paladin |
+| 4 | `bar` | Barbarian |
+| 5 | `dru` | Druid |
+| 6 | `ass` | Assassin |
+| 7 | `war` | Warlock |
+
+### Grids
+
+(source: D2R behaviour)
+
+| Grid | Columns × rows |
+|---|---|
+| inventory | 10 × 4 |
+| personal stash | 10 × 10 |
+| Horadric Cube | 3 × 4 |
+| normal tab of a shared stash | 10 × 10 |
+
+- An item covers `invwidth` × `invheight` cells from its top left cell. Columns and rows are counted from 0.
+- The first free cell is searched column by column from the left, top to bottom in each column (`RG-DEP-05`). The code gives this as the game's order. It was not checked in the game.
+- Hidden items, never listed, still take their cells (`RG-OBJ-01`, `RG-MULE-01`).
+- An item whose base is unknown or of size 0 takes one cell where it lies, and cannot be moved (a choice of the application).
+- The free room of mules packs each size from the top left corner (`RG-MULE-01`).
+
+### Where an item lies
+
+(source: save format)
+
+**Mode.** Each item has a mode, on 3 bits:
+
+| Mode | Meaning |
+|---|---|
+| 0 | stored |
+| 1 | equipped |
+| 2 | in the belt |
+| 3 | on the ground |
+| 4 | on the cursor |
+| 5 to 7 | other |
+
+**A stored item** is placed by its page, its column and its row:
+
+| Page | Place |
+|---|---|
+| 0 | inventory |
+| 3 | Horadric Cube |
+| 4 | personal stash |
+| anything else | "other" |
+
+**An equipped item** is placed by its body slot, 1 to 12. The game writes its column equal to its slot, row 0 and no page. A stored item has the body slot 0.
+
+**Bits of the position.** The position is bits 35 to 52 of every item, in every version 97 to 105 and every format (complete, compact, ear), except on the ground, where the coordinates take 16 bits each.
+
+**Item lists of a character file (`.d2s`).** Each list starts with the letters `JM` and a 16-bit count of its top-level items. In order:
+
+1. the character;
+2. its corpses;
+3. its mercenary, only for an expansion character that has one;
+4. its iron golem.
+
+The items of a list are contiguous. Each one starts and ends on a byte boundary, and its socketed items follow it.
+
+**Size and checksum of a `.d2s`.**
+
+| Field | Where | Value |
+|---|---|---|
+| size | 32 bits at offset 8 | the size of the file |
+| checksum | 32 bits at offset 12 | computed over the whole file, its own four bytes counted as zero: for each byte, the sum is rotated one bit to the left, then the byte is added |
+
+The values of `location` and the slot numbers served by the API: [data-model.md](../technical/data-model.md#itemrecord).
+
+### Equipment slots
+
+(`RG-DEP-06`)
+
+The slots that take a type are those whose code is in the columns `BodyLoc1` or `BodyLoc2` of `itemtypes.txt`:
+
+| Code | Slot | Number |
+|---|---|---|
+| `head` | head | 1 |
+| `neck` | neck | 2 |
+| `tors` | torso | 3 |
+| `rarm` | right hand | 4, and 11 for the second weapon set |
+| `larm` | left hand | 5, and 12 for the second weapon set |
+| `rrin` | right ring | 6 |
+| `lrin` | left ring | 7 |
+| `belt` | belt | 8 |
+| `feet` | feet | 9 |
+| `glov` | gloves | 10 |
+
+- So a shield goes in either hand, and a ring on either ring slot.
+- Slots 11 and 12 are the hands of the second weapon set, which only an expansion (Lord of Destruction) character has (D2R behaviour).
+
+**First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
+
+1. the slots are tried in the order of their numbers, 1 to 12, on the simulated destination of the series: the slots taken by the earlier items of the series count as taken;
+2. each slot is checked with every equipment rule:
+   - the body locations of the item type;
+   - the slot is free;
+   - the two-handed weapons and the other hand;
+   - two weapons;
+   - the quivers;
+   - slots 11 and 12 for an expansion character only;
+   - the slots and item types of the mercenary, and the class items it refuses.
+
+When no slot is both free and accepted, the item is refused:
+
+- with the refusal of the first slot that takes its type: a slot taken, the other hand, a class item of the mercenary…;
+- or else with the refusal every slot gives: an item that goes on no slot, a mercenary that uses none of this type, no mercenary.
+
+### Hands
+
+(`RG-DEP-06`; source: D2R behaviour, with the columns of the bases and the types above)
+
+| Case | Rule |
+|---|---|
+| a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver |
+| a sword that is `1or2handed` | a barbarian holds it in one hand |
+| two weapons (both of the family `weap`) | only for a barbarian |
+| two claws (both of the family `h2h`) | only for an assassin |
+| a claw and another weapon | never |
+| arrows (`bowq`) | only with a bow (`bow`) |
+| bolts (`xboq`) | only with a crossbow (`xbow`) |
+
+- The two pairs quiver / weapon are written in the code. They are the same pairs as the columns `Shoots` / `Quiver` of `itemtypes.txt`, which are not read.
+- An item of the other hand whose base is unknown does not block (a choice of the application).
+
+### Class items
+
+(`RG-DEP-07`, `RG-DEP-08`)
+
+An item whose type is restricted to a class (column `Class` of `itemtypes.txt`), equipped on another class:
+
+| Wearer | Result |
+|---|---|
+| a character | a warning |
+| a mercenary | a refusal, unless the class is its equivalent class |
+
+### Requirements
+
+(`RG-DEP-08`)
+
+**What an item requires.**
+
+- The required level is the game's complete rule (`RG-OBJ-02`, see [Required level](#required-level)).
+- The required strength and dexterity are the complete requirements of the item, the values of its description: the percent, then 10 less when ethereal, then the highest with its socketed items (see [Required strength and dexterity](#required-strength-and-dexterity)). The rule is written in a single place, and the warnings carry that value.
+
+**What the wearer has.** As the game does (D2R behaviour), the requirements are compared with the **effective** strength and dexterity of the wearer:
+
+- its base values. For a character, the points given: statistics 0 and 2 of the `.d2s`. For a mercenary, see [Mercenaries](#mercenaries);
+- plus the statistics of its active items that it can use (see [Active items](#active-items)). An item whose requirements it does not meet, its own included, does not count;
+- never below 0.
+
+A warning gives both the effective value and the base value.
+
+**The moved item.**
+
+- It is out of the save that is checked: it left its place, or comes from another file. So it never counts for itself.
+- In a series, each item is checked on the save left by the previous ones.
+
+**Warnings, not refusals.** The class, the level, the strength and the dexterity do not refuse a move: they are warnings. The interface does not move an item with warnings.
+
+### Active items
+
+The active items are the items whose stats a wearer receives.
+
+Sources: save format and `itemstatcost.txt`; D2R behaviour.
+
+**Words used in this section and the next.**
+
+| Word | Meaning |
+|---|---|
+| statistic (stat) | one numbered value an item gives, a row of `itemstatcost.txt`: for example statistic 0 `strength`, statistic 39 `fireresist`. An item saves its statistics |
+| parameter of a statistic | what the statistic applies to, when it needs it: a skill, a class, a skill tree, an element |
+| property | what the tables of the uniques, sets, runes and gems name instead of a statistic: a code of `properties.txt`, such as `str` (strength) or `dmg-fire` (fire damage). A property becomes one or several statistics |
+| per level statistic | a statistic whose value grows with the level of the wearer |
+| `op`, `op param`, `op stat1` | three columns of `itemstatcost.txt`: how a statistic is computed from another value, with which divisor, and towards which statistic |
+| source | what gives statistics to a wearer: an item, the own set bonuses of a set item, or a whole set |
+
+```mermaid
+flowchart TD
+    A[Items of the wearer] --> B[Active items:<br/>worn items, and inventory charms for a character]
+    B --> C{Can the wearer use it?<br/>level, class, strength, dexterity}
+    C -- no --> D[Dropped: gives nothing]
+    C -- yes --> E[Counted item]
+    E --> F[Its own stats, its runeword,<br/>the jewels, runes and gems in its sockets]
+    E --> G[Its own set bonuses,<br/>by the pieces counted]
+    E --> H[Bonuses of the whole set,<br/>by the pieces counted]
+    F --> T[Totals of the wearer]
+    G --> T
+    H --> T
+```
+
+#### Which items are active
+
+| Wearer | Active | Not active |
+| --- | --- | --- |
+| Character | the items worn on slots 1 to 10, and the charms (category `char`) stored in its inventory (page 0) | the other weapon set (slots 11 and 12), the charms of its personal stash or its cube, the items of its mercenary |
+| Mercenary | the items it wears | |
+
+This follows the game.
+
+**Hypothesis** (not checked in the game): the save keeps the weapons in use on slots 4 and 5, the game exchanging the two sets when they are switched. The active-set field of the `.d2s` header (offset 16) is not read, as it would only tell which tab, I or II, is shown.
+
+#### The stats counted on an active item
+
+Three groups of statistics are read on an active item:
+
+- its own statistics;
+- those of its runeword;
+- those of the complete items in its sockets (jewels).
+
+For the strength and the dexterity of the wearer:
+
+| Statistic | Number | What it gives |
+|---|---|---|
+| `strength` | 0 | strength. "+all attributes" is saved as this statistic too |
+| `dexterity` | 2 | dexterity. "+all attributes" is saved as this statistic too |
+| `item_strength_perlevel` | 220 | strength per level of the wearer: the values of the active items added, × the level of the wearer / 8, rounded down (`op param` 3) |
+| `item_dexterity_perlevel` | 221 | dexterity per level of the wearer, computed the same way |
+
+#### Own set bonuses of a set item
+
+A set item has bonuses of its own, which it gives when enough other pieces of its set are worn. Example: Civerb's Ward gives more when the Icon is worn.
+
+- In the tables: the columns `aprop1a` to `aprop5b` of `setitems.txt`, five bonuses of two properties each.
+- In the save: one list of statistics per bonus, announced by a 5-bit mask, one bit per list (save format).
+
+They count when the active pieces unlock them, by `setitems.txt` `add func` (D2R behaviour, as the game data guide describes the column):
+
+| `add func` | The list `n` counts | Rows |
+| --- | --- | --- |
+| 2 | with `n + 1` pieces of its set worn | 95 |
+| 1 | with the `n`-th other piece of its set worn, in the order of their `*ID` | Civerb's Ward only: the Icon, then the Cudgel |
+| 0 or empty | never | 45 |
+
+For `add func` 1, this mapping of a list to a piece is a **hypothesis**, consistent with the item's description in the game.
+
+The pieces worn are the set items (found by the column `*ID` of `setitems.txt`, their set by the column `set`) among the active items, each piece once: a piece in the other weapon set, in a grid or worn twice counts once or not at all.
+
+#### Runes and gems in sockets
+
+The runes and gems in sockets are compact items: they save no statistic. They give the properties of their row of `gems.txt` (found by its column `code`), in the columns of the kind of the item whose socket they fill (D2R behaviour):
+
+| Item whose socket they fill | Columns of `gems.txt` |
+| --- | --- |
+| a weapon (category `weap`) | `weaponMod1Code` to `weaponMod3Code` |
+| a shield (`shld`) | `shieldMod1Code` to `shieldMod3Code` |
+| otherwise (helms and body armours) | `helmMod1Code` to `helmMod3Code` |
+
+Each property comes with three more columns: its parameter (`…Param`), its minimum (`…Min`) and its maximum (`…Max`).
+
+Examples: the rune Fal (base code `r19`) gives +10 strength and the rune Ko (`r18`) +10 dexterity, in every kind of item. No gem gives strength or dexterity.
+
+#### Bonuses of the whole set
+
+Source: `sets.txt`. The row of a set is the one whose column `index` equals the column `set` of its pieces in `setitems.txt`.
+
+They come with the number of distinct pieces of that set among the active items:
+
+| Pieces | Columns of `sets.txt` |
+| --- | --- |
+| 2 to 5 pieces: the partial bonuses | the properties `PCode2a` to `PCode5b`, each with its parameter, minimum and maximum (`PParam…`, `PMin…`, `PMax…`) |
+| every piece of the set (the rows of `setitems.txt` of the same `set`) is worn: the full bonuses | the properties `FCode1` to `FCode8` (`FParam…`, `FMin…`, `FMax…`) |
+
+The mercenary counts only its own pieces.
+
+#### From a property code to stats
+
+The uniques, the sets, the runes and the gems name properties, not statistics. A property becomes statistics through its row of `properties.txt`:
+
+| Column of `properties.txt` | What it holds |
+|---|---|
+| `code` | the code of the property, by which its row is found |
+| `stat1` to `stat7` | up to seven statistics the property gives, each named as in the column `Stat` of `itemstatcost.txt` |
+| `func1` to `func7` | for each of them, the number of a function of the game: how the value and the parameter of the statistic are taken from the property |
+| `val1` to `val7` | for each of them, a fixed value used by some functions |
+
+**Value of each stat.**
+
+| Function | The stat takes | Example |
+| --- | --- | --- |
+| in general | the value of the property (its minimum: the tables read give a fixed value, but for a range of damage) | |
+| 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
+| 17 | its parameter (a value per character level) | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
+
+**Parameter of each stat** (called the layer of the stat in the save).
+
+| Function | Parameter | Example |
+| --- | --- | --- |
+| 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
+| 10 | the parameter of the property | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
+| 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` gives `item_aura` |
+| otherwise | 0 | |
+
+- Example: the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) gives `item_addclassskills` with the parameter 1, the Sorceress.
+- A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.
+
+**Functions whose rows name no stat.** The functions 5, 6 and 7 give the stats the game saves for them in an item (D2R behaviour, as the saved items show them):
+
+| Function | Property, rune | Stats |
+| --- | --- | --- |
+| 5 | `dmg-min` (minimum damage), given by the rune Sol | the three minimum damages: `mindamage`, `secondary_mindamage` and `item_throw_mindamage` |
+| 6 | `dmg-max` (maximum damage), given by the rune Ith | the three maximum damages |
+| 7 | `dmg%` (enhanced damage), given by the rune Ohm | `item_maxdamage_percent` and `item_mindamage_percent` |
+
+**Attribute properties.**
+
+| Property | Gives |
+|---|---|
+| `str` | strength |
+| `dex` | dexterity |
+| `all-stats` | strength, energy, dexterity and vitality |
+
+#### Source of `gems.txt` and `properties.txt`
+
+- **Where they come from**: converted from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) (MIT, `LICENSE-d2data.txt`), `json/gems.json` and `json/properties.json` at commit `85b25c06` (2026-11-14, "Updated for new patch"), keeping only the columns read, not from the game archives of 3.4.95032 like the other tables.
+- **Compared with our tables extracted from the game**:
+  - `hireling`: identical;
+  - `uniqueitems`, `setitems` and `sets`: identical on the identifiers, codes, `carry1`, `add func` and `set`, and different only on the rows that d2data marks for the ladder seasons 15 and 16 (27 uniques, 8 set items, 2 sets: other properties or values, none of strength or dexterity);
+  - so d2data holds a later state or the ladder variant.
+- **Known limit**: `gems.txt` and `properties.txt` could not be compared with the game version 3.4.95032 (no copy extracted from it).
+
+#### An item counts only if its wearer can use it
+
+D2R behaviour, checked in the game on Eikar: his Ondal's Wisdom and Sandstorm Trek, beyond him, give nothing, and his statistics with weapon set I then match the game's exactly.
+
+Every statistic, the detail by source, the defense, damage and skill level of the mercenary and the effective strength and dexterity of the move warnings follow this rule.
+
+**The three conditions.**
+
+| Requirement of the item | Condition | Source in the game |
+| --- | --- | --- |
+| its **complete required level** (`RG-OBJ-02`) | at most the level of the wearer | |
+| its **class** | that of the character, and for a mercenary its equivalent class | `itemtypes.txt` `Class`; `hireling.txt`: the rogue the amazon, the barbarian the barbarian, none for the others |
+| its **complete required strength and dexterity** (the values of its card) | at most the base strength and dexterity of the wearer raised by the stats of the **other** items counted, never by the item's own bonus | |
+
+The class condition is the class rule of the move, which refuses a mercenary any other class item (a decision of the application: the game does not let a mercenary wear such an item, so one found on it does not count).
+
+**How the items are dropped.**
+
+1. Every active item counts at first.
+2. The items whose level or class is not met are dropped.
+3. Then, in rounds, every item whose strength or dexterity is not met with the other items still counted is dropped together with the others of the round.
+4. The remaining items are checked again, until a round drops none.
+
+This always ends and always gives the same result. Dropping an item can make another one drop: an item whose strength came from a dropped one.
+
+**A dropped item gives nothing.**
+
+- neither its stats, its runeword, its sockets, its own set bonuses;
+- nor is it a worn piece of its set (the set bonuses count the pieces counted only);
+- a mercenary's dropped weapon gives no base damage.
+
+**Other cases.**
+
+- The charms follow the same rule (a grand charm above the level of the character does not count).
+- An item of an unknown base (which the reading refuses) never counts.
+
+### Statistics of a wearer
+
+Character statistics (Backlog task TASK-4).
+
+The same active items give the totals of **every** statistic: for each statistic number, the sum of the active items.
+
+#### Weapon sets
+
+For the statistics, the character has two **weapon sets**: the set displayed is the active one.
+
+| Weapon set | Slots counted |
+| --- | --- |
+| I | slots 1 to 10 (hands 4 and 5) |
+| II | the same slots with the hands of slots 11 and 12 instead of 4 and 5 |
+
+- The charms of the inventory count in both.
+- The set pieces are counted on the active items of the set chosen (a set weapon of the other set is no piece, for the own and the whole-set bonuses).
+- The equipment warnings keep set I.
+- The mercenary has no second set.
+
+#### Per character level stats
+
+A per character level statistic is a statistic whose `op` is 2 in `itemstatcost.txt`. It is resolved into the statistic named by its column `op stat1`:
+
+1. the values of the active items are added;
+2. the sum is multiplied by the level of the wearer and divided by 2^`op param`, rounded down;
+3. each per level statistic is resolved on its own;
+4. the per level statistic itself then gives 0.
+
+| `op param` | Unit | Stats |
+| --- | --- | --- |
+| 3 | eighths | life 216, mana 217, strength 220, dexterity 221, energy 222, vitality 223, resistances 230 to 233, gold find 239, magic find 240 |
+| 1 | halves | attack rating 224, 225, 245, 246 |
+
+**Exception: `item_stamina_perlevel` (242)**, `op` 2 towards `maxstamina` in `itemstatcost.txt`, is **not resolved**: it does not raise the maximum stamina, so it gives no part to its detail either.
+
+- Deduced from the game, Ilda's Sandstorm Trek: its card shows "+91 Maximum Stamina (Based on Character Level)" at level 91, and the game shows a maximum stamina of 515, the 483 of the save + 32 for the 32 points of vitality of her items, not 606.
+- One observation, to confirm with another item.
+- Seen again in the game on 2026-12-14: still 515.
+
+**Not resolved in the totals.**
+
+| `op` | Stats | Why |
+| --- | --- | --- |
+| 4 and 5 | defence and damage per level, 214, 215, 218, 219 | the defense and the damage of the mercenary resolve 214 and 218 themselves, see [Defense of the mercenary](#defense-of-the-mercenary) and [Damage of the mercenary](#damage-of-the-mercenary) |
+| 6, 7 | the stats by time | |
+| 8, 9 | vitality and energy turned into life, mana and stamina by class | done by the statistics themselves |
+
+Values are the item values as saved (life +X, not the ×256 of the character's `maxhp`).
+
+#### The statistics themselves
+
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#statistics-of-a-wearer).
+
+They are computed from the base values and these totals.
+
+#### Attributes
+
+Each attribute is its base value plus the statistic of the active items:
+
+| Attribute | Statistic of the items |
+|---|---|
+| strength | 0 `strength` |
+| energy | 1 `energy` |
+| dexterity | 2 `dexterity` |
+| vitality | 3 `vitality` |
+
+The base values come from the save for the character, and from [Mercenaries](#mercenaries) for its mercenary.
+
+#### Life, mana and stamina
+
+(`RG-PERS-04`)
+
+The maximum is the sum of four parts, summed with their fractions, then rounded down once:
+
+| Part | Source |
+| --- | --- |
+| the base value | the maximum life, mana and stamina saved with the character; for the mercenary, see [Mercenaries](#mercenaries) |
+| + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted (see [Per character level stats](#per-character-level-stats)) |
+| + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
+| + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana); none for the stamina |
+
+- The percent on the base value only comes from `itemstatcost.txt` `op` 11 (a percentage of the base stat of the wearer), checked in the game on 2026-12-14 (Eikar's Arachnid Mesh, 5 %: mana 325, as the game shows).
+- The vitality and the energy of its items give the mercenary no life nor mana (its mana, stamina, vitality and energy are not shown).
+
+#### Resistances
+
+(`RG-PERS-02`)
+
+A resistance is computed in this order:
+
+1. the base: 0 for the character, the values of its type for the mercenary;
+2. + **Anya's scrolls** (character only, see below);
+3. + the resistances of the items: the statistics `fireresist` (fire), `coldresist` (cold), `lightresist` (lightning), `poisonresist` (poison);
+4. minus the penalty of the difficulty: 0 in Normal, 40 in Nightmare, 100 in Hell; also for the mercenary;
+5. capped at the maximum resistance: 75 + the maximum resistance of the items (the statistics `maxfireresist`, `maxcoldresist`, `maxlightresist`, `maxpoisonresist`), at most 95;
+6. and never below −100.
+
+**Anya's scrolls.** Character only: +10 to fire, cold, lightning and poison per scroll of resistance of the quest "Prison of Ice" (act 5) read, counted **by difficulty**. The column of a difficulty counts the scrolls read in that difficulty and in the ones before it, so up to +10 / +20 / +30:
+
+| Column | Scrolls counted |
+| --- | --- |
+| Normal | Normal's scroll |
+| Nightmare | Normal's and Nightmare's |
+| Hell | all three |
+
+They are counted in the base values, not in the maximum resistances. They never count for the mercenary.
+
+Source: the quest flags of the save (save format).
+
+**How it was checked in the game.**
+
+- Established on Ilda, whose game shows the three scrolls.
+- On Eikar, confirmed in the game on 2026-12-14 (his Hell resistances match).
+- Lydia's, set the same way, not checked.
+- The game's rule, checked on Ilda, who read the three scrolls: base Normal 10, Nightmare −20, Hell −70. With weapon set I: Hell fire 64, cold, lightning and poison 75, as the game shows.
+
+#### Speeds, find and reductions
+
+These statistics are the totals of the active items, with no other computation:
+
+| Group | Statistic of `itemstatcost.txt` | Its text on an item, in the game | Unit |
+|---|---|---|---|
+| speeds | `item_fasterattackrate` | "+N% Increased Attack Speed" | percent |
+| speeds | `item_fastercastrate` | "+N% Faster Cast Rate" | percent |
+| speeds | `item_fastergethitrate` | "+N% Faster Hit Recovery" | percent |
+| speeds | `item_fastermovevelocity` | "+N% Faster Run/Walk" | percent |
+| speeds | `item_fasterblockrate` | "+N% Faster Block Rate" | percent |
+| find (magic find) | `item_magicbonus` | "N% Better Chance of Getting Magic Items" | percent |
+| find (gold find) | `item_goldbonus` | "N% Extra Gold from Monsters" | percent |
+| reductions | `normal_damage_reduction` | "Damage Reduced by N" | points |
+| reductions | `damageresist` | "Physical Damage Received Reduced by N%" | percent |
+| reductions | `magic_damage_reduction` | "Magic Damage Reduced by N" | points |
+
+The texts are the strings of the game named by the column `descstrpos` of each statistic in `itemstatcost.txt` (`ModStr4m`, `ModStr4v`, `ModStr4p`, `ModStr4s`, `ModStr4y`, `ModStr1x`, `ModStr1w`, `ModStr2u`, `ModStr2uPercent`, `ModStr2t`, in the order of the table), in `item-modifiers.json`.
+
+#### Detail by source
+
+(`RG-PERS-05`; "Detail by source" and "Detail of a derived value" of Backlog task TASK-4)
+
+Each statistic with items (each weapon set of the character, and the mercenary) is split into parts that add up exactly to its value. A part is a source and a value.
+
+**Order of the parts.**
+
+1. the base value;
+2. each active item. Its part holds its own statistics, those of its runeword and of the items in its sockets, and the properties of the runes and gems there:
+   - the worn items by their slot;
+   - then the charms of the inventory in the order of the save;
+   - a set item that has active own set bonuses is followed by them, as a part of their own;
+3. then each whole set, by its first active piece. Its part holds the partial and the full bonuses together.
+
+The per level stats are resolved on the values of each source alone (rounded down).
+
+**Parts by kind of statistic.**
+
+| Statistic | Parts |
+| --- | --- |
+| Life, mana and stamina | each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down; then a percent part: the percent of the items summed × the base value / 100, rounded down |
+| Resistances, for each difficulty | in order: the base value, Anya's scrolls (character only, +10 per scroll read in that difficulty or a previous one, left out at 0), the sources, the penalty of the difficulty (0, −40, −100), the cap (down to the maximum resistance, or up to −100) |
+| Maximum resistances | the base 75 and the sources, then the cap (down to 95) |
+
+**Rounding and empty parts.**
+
+- A rounding part closes the sources (before the penalty of a resistance): the difference between the value and the sum of the parts, when the parts rounded down on their own do not add up to it (per level stats, quarters, percent).
+- A part of 0 is left out (a base of 0 too).
+- A statistic that has no value (vitality, energy, mana and stamina of the mercenary) has no detail.
+
+**The totals and the values themselves are unchanged**: the raw stats of every source are summed, then the per level stats resolved once.
+
+Choices of the application:
+
+- the order of the parts as above, the own set bonuses of an item right after it;
+- the whole sets in the order of their first piece;
+- the maximum resistances detailed too.
+
+**What is shown.** One line per part, the item named as its description names it and the set by its name, in the item language. The maximum resistances are not shown.
+
+#### Damage of the mercenary
+
+The damages of the mercenary with the items it wears.
+
+- One damage per kind that is not 0, in the order: physical, fire, cold, lightning, poison, magic.
+- Each damage has its parts, adding up to its minimum and to its maximum. A part at 0 on both is left out.
+- The auras and the skills are not counted (`RG-PERS-03`).
+
+Every rule below is **deduced from the game** (D2 mechanics as the community documents them: Arreat Summit, Amazon Basin) unless a table is named, and is to be checked against the mercenary panel of the game.
+
+##### Physical damage
+
+The physical damage is computed in three steps.
+
+**Step 1: the sum of the parts.**
+
+| Part | Value |
+|---|---|
+| the base: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)) |
+| each source, in the order of the detail by source | its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (statistic 218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down |
+| the weapon, added to its own line | its base damage raised by its own enhanced damage, rounded down |
+
+**Hypothesis** on the base part: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`.
+
+The weapon:
+
+- it is the weapon (category `weap`) the mercenary wears on a hand (slot 4 or 5), if it can use it (see [Active items](#active-items)). Otherwise there is no weapon;
+- without a weapon, there is no attribute bonus;
+- its own enhanced damage is `item_mindamage_percent` on the minimum and `item_maxdamage_percent` on the maximum, those of its source: its statistics, its runeword, its socketed items and runes;
+- an ethereal weapon has half more base damage, rounded down, before its enhanced damage.
+
+The base damage of the weapon, in `weapons.txt`:
+
+| Weapon | Columns |
+|---|---|
+| held in both hands (`2handed`) | `2handmindam` / `2handmaxdam` |
+| any other | `mindam` / `maxdam` |
+| a sword a barbarian holds in one hand (`1or2handed`): the mercenary of act 5 holds a two-handed sword in one hand | `mindam` / `maxdam` |
+
+**Step 2: three percents.** Each of these lines is its percent of the sum, rounded down.
+
+| Line | Percent | Values of the game |
+|---|---|---|
+| strength | `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down | 100 for the polearms and the spears: 1 % per point |
+| dexterity | `weapons.txt` `DexBonus` × the dexterity / 100 | 75 for the daggers and the javelins, 100 for the bows |
+| percent | the enhanced damage of the sources other than the weapon: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum | for example the runeword Fortitude in an armour |
+
+**Step 3: the damage.** The sum × (100 + the three percents) / 100, rounded down once. A rounding line closes the difference.
+
+**Not counted.**
+
+- `item_maxdamage_percent_perlevel` (statistic 219).
+- The damage by time.
+- The minimum raised to the maximum + 1 when it exceeds it.
+- The `secondary_*` damages: they hold the same values as the primary ones in the saved items.
+
+##### Fire, cold, lightning and magic damage
+
+The sum over the sources, one line per source, with no percent:
+
+| Kind | Statistics |
+|---|---|
+| fire | `firemindam` / `firemaxdam` |
+| cold | `coldmindam` / `coldmaxdam` |
+| lightning | `lightmindam` / `lightmaxdam` |
+| magic | `magicmindam` / `magicmaxdam` |
+
+Their per level maximums (`op` 2) are resolved as for the other statistics.
+
+##### Poison damage
+
+- Per source: its damage per frame, in 256ths (`poisonmindam`, `poisonmaxdam`), over its length in frames (`poisonlength`), as its item card shows it: `value × length / 256`, rounded half up. Example: a Tal rune in a weapon gives 75 over 5 seconds.
+- The damage is the sum of the sources.
+- Its length is the average of the lengths of the sources that have one, in seconds of 25 frames, rounded down.
+
+**Hypothesis**: "the damages add up, the lengths are averaged".
+
+##### Reference values
+
+To check in the game.
+
+| Mercenary | Kind | Damage |
+|---|---|---|
+| Ilda's: desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge | physical | 511–2943: base 63–70, Insight 92–822, strength +356–2051. Without the damage of its type: 303–2712 |
+| | fire | 5–30 |
+| | poison | 75 over 5 seconds |
+| Eikar's: level 94, no item | physical | 67–74 |
+
+#### Limits
+
+Not done, limits of the application:
+
+- no floor at 0 for the attributes, life, mana and stamina;
+- the damage reduced in percent is not capped at 50;
+- the skills and auras are not counted (`RG-PERS-03`).
+
+### Experience of a character
+
+Source: the table `experience.txt`, converted with every column from [blizzhackers/d2data](https://github.com/blizzhackers/d2data) `json/experience.json`, commit `85b25c06` (`LICENSE-d2data.txt`).
+
+**Reading the table.** The row `Level` N gives the experience that reaches level N + 1. So the experience that reaches level L is the value of the row L − 1:
+
+| Level reached | Experience |
+|---|---|
+| 1 | 0 |
+| 2 | 500 |
+| 99 | 3,520,485,254 |
+
+- The row `MaxLvl` gives the highest level, 99, which has no next level.
+- Every class has the same values (checked by a test on the embedded table): the column `Amazon` is read.
+
+**Level of the character.**
+
+- The level is the one saved in the `.d2s`. It is not recomputed from the experience.
+- A level outside 1 to 99, which the game does not write, gives no experience bounds.
+
+### Mercenaries
+
+Source: the table `hireling.txt`, one row per type of mercenary and per level step.
+
+#### Type and kind
+
+- The type of the mercenary saved in the `.d2s` is the column `Id`.
+- Only the rows whose `Version` is 100 (expansion) count.
+- The column `Class` gives its kind.
+- The column `equivalentcharclass` gives the class whose items it may use.
+
+| `Class` | Kind | Act | Class whose items it may use |
+|---|---|---|---|
+| 271 | Rogue | 1 | `ama` (Amazon) |
+| 338 | Desert mercenary | 2 | — |
+| 359 | Iron Wolf | 3 | — |
+| 560, 561 | Barbarian | 5 | `bar` (Barbarian) |
+
+#### Level
+
+The level of a mercenary comes from its experience.
+
+- The experience needed for level L is `Exp/Lvl × L² × (L + 1)`.
+- `Exp/Lvl` is read on the last row of its type whose `Level` is at most its current level, and on the first row otherwise.
+- The level goes up one level at a time from level 1, at most 98.
+
+Source: the rule of the game as reconstructed by D2MOO, checked in the game on two mercenaries of level 94.
+
+The level is served with the statistics of the mercenary, for the requirements of its items.
+
+#### What each kind wears
+
+(`RG-DEP-07`)
+
+This is not in the game data. Source: **outside sources** (Maxroll, Amazon Basin, DiabloBytes).
+
+| Kind | Right hand | Left hand |
+|---|---|---|
+| Rogue | a bow | nothing |
+| Desert mercenary | a spear, a polearm or a javelin | nothing |
+| Iron Wolf | a one-handed sword | a shield |
+| Barbarian | a sword, one- or two-handed | a second one-handed sword, when the first is one-handed |
+
+- Every kind wears any helm and any body armour.
+- No kind wears a neck item, rings, a belt, boots or gloves, nor has a second weapon set.
+
+#### Base values at level L
+
+All the base values are computed on the same row of `hireling.txt`: the row of the level L of the mercenary, chosen as for the experience. Below its first row, the values of that row are taken.
+
+In the formulas, `Level` is the level of that row.
+
+| Value | Formula | Unit of the `…/Lvl` column | Rounding |
+|---|---|---|---|
+| strength (`RG-DEP-08`) | `Str` + `Str/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
+| dexterity (`RG-DEP-08`) | `Dex` + `Dex/Lvl` × (L − `Level`) / 8 | eighths | down: a **hypothesis of the application** |
+| life (`EF-PERS-09`) | `HP` + `HP/Lvl` × (L − `Level`) | whole points | none |
+| minimum and maximum damage | `Dmg-Min` and `Dmg-Max`, each + `Dmg/Lvl` × (L − `Level`) / 8 | eighths | down |
+| each resistance | `ResistFire` + `ResistFire/Lvl` × (L − `Level`) / 4, the same for `ResistCold`, `ResistLightning`, `ResistPoison` | quarters | down: a **hypothesis** |
+
+What supports each formula:
+
+| Value | Evidence |
+|---|---|
+| strength, dexterity | not checked in the game nor in D2MOO. The rows of the table are consistent with the formula for the dexterity, and one point above for the strength of some rows: the Rogue gives 76 at level 36 by the formula, 77 in its row |
+| strength, dexterity | the mercenaries of Eikar and Lydia (types 34 and 11, level 94) have 206 strength and 167 dexterity |
+| damage | the rows of the table follow from each other so: the desert mercenary has 24–31 at level 43, that is 7–14 + 4 × 34 / 8, and 67–74 at level 94 in Hell |
+| resistances | the rows of the table follow from each other so: the desert mercenary has 86 at level 43, that is 18 + 8 × 34 / 4 |
+
+- The strength and the dexterity of a mercenary are not read in the save.
+- Without a known experience, a mercenary gets no strength nor dexterity warning.
+- The base damage is the base line of its physical damage (see [Damage of the mercenary](#damage-of-the-mercenary)).
+
+### Mercenary identity
+
+(`EF-PERS-10`)
+
+What the application shows of who the mercenary is.
+
+| Information | Where it comes from |
+|---|---|
+| dead | bit 16 of the 32-bit flags of the mercenary in the `.d2s` (`0x0001_0000`), as read by the library d2s-rs |
+| name | a name number of the save, turned into a text of the game (see below) |
+| kind | the column `Hireling` of its row, in the interface language (see below) |
+| act | the column `Act` of its row |
+| difficulty | the column `Difficulty` of its row: the difficulty in which it was hired |
+| variant | the skill of the column `Skill2` of its row (see below) |
+
+#### Name
+
+The save holds a name number, relative to the mercenary's row of `hireling.txt`.
+
+1. The key of the first name is the column `NameFirst` of the row.
+2. The key is raised by the name number, counted from 0, keeping its prefix and its digit width: `merca201` + 1 → `merca202`.
+3. The key is bounded by the column `NameLast`. Outside the list, the name is `?`.
+4. The text is read in the game's `mercenaries.json` (from D2ItemToolkit), in the interface language.
+
+Why the number is counted from 0:
+
+- it follows d2s-rs, where the number 0 is valid;
+- it is the only reading that reaches the last name of a list;
+- the reference saves (act 2, numbers 1, 9, 18) cannot tell it apart from counting from 1;
+- checked in the game on 2026-12-14: Ilda's mercenary, shown as Zanarhi, has that name in the game.
+
+#### Kind
+
+| Kind | Text |
+|---|---|
+| Desert Mercenary | the game string `DesertMerc` of `ui.json` |
+| Barbarian | the game string `Barbarian` of `ui.json` |
+| Rogue Scout | a text of the application: "Rogue Scout" / "Éclaireuse rogue" (the French game's text) |
+| Iron Wolf | a text of the application: "Iron Wolf" / "Loup de fer" |
+
+The strings of the Rogue Scout and of the Iron Wolf exist only in the game's `monsters.json`, which is not embedded.
+
+#### Variant
+
+The variant of a mercenary is the skill of the column `Skill2`, named from `skills.json` in the interface language.
+
+| Kind | Variants |
+|---|---|
+| Rogue | Fire Arrow / Cold Arrow |
+| Desert mercenary | Prayer / Defiance / Blessed Aim / Thorns / Holy Freeze / Might |
+| Iron Wolf | Fire Ball / Chilling Armor / Lightning |
+| Barbarian | Stun / Iron Skin |
+
+The column `Skill1` is the same for every variant of the Rogue (Inner Sight) and of the desert mercenary (Jab), so it does not tell them apart.
+
+#### Experience of a level
+
+`Exp/Lvl` × L² × (L + 1), with `Exp/Lvl` read on the row of level L − 1 (the rule of the level).
+
+- 0 up to level 1.
+- None above 98.
+
+#### Level of the variant skill
+
+The level is 0 when the mercenary has no `Skill2` skill known to `skills.txt`. Otherwise:
+
+**Base.** `Level2 + floor((L − Level) × LvlPerLvl2 / 32)`.
+
+- The row is the one of its type (`Id`) whose level step holds its level L: the last row whose `Level` is at most L, otherwise the first. It is the same row as for its experience and its attributes.
+- The difference L − `Level` is never below 0.
+- Source: columns `Level2`, `LvlPerLvl2`, `Level` of `hireling.txt`; deduced from the game.
+
+| Example | Computation | Level |
+|---|---|---|
+| Holy Freeze in Hell (type 34), at every level from 75 | `LvlPerLvl2` is 0 | 16 |
+| Might in Nightmare (type 11), at level 94 | 15 + floor(19 × 8 / 32) | 19 |
+
+**With its items.** The base, plus the bonuses of:
+
+- the items it wears: their own statistics, their runeword, their socketed items, the runes and gems in their sockets;
+- the set bonuses they make active: own and whole set, as for its statistics (`EF-PERS-09`).
+
+| Bonus of an item | Counts? |
+|---|---|
+| `item_allskills`: +N to all skills | yes |
+| `item_nonclassskill` whose parameter is the identifier of that skill (column `*Id` of `skills.txt`): "+N to <skill>" | yes |
+| `item_addclassskills`: the skills of a class | no |
+| `item_addskill_tab`: a skill tree | no |
+| `item_singleskill`: a single class skill | no |
+
+The last three do not count because a mercenary has no class (deduced from the game). The items of the character never count.
+
+**Detail.** The lines add up to the level with its items:
+
+1. the base line;
+2. one line per item, own set bonus or whole set that adds levels, in the order of the statistics: the worn items by slot, each followed by its own set bonuses, then the whole sets.
+
+A line at 0 is left out.
+
+### Defense of the mercenary
+
+(Backlog task TASK-10)
+
+The defense as the mercenary panel of the game shows it, to be checked against it.
+
+#### Base
+
+`Defense + (L − Level) × Def/Lvl`, plus `floor(dexterity / 4)` of its base dexterity (its dexterity without items).
+
+- The row is the one of its type (`Id`) whose level step holds its level L, the same row as its attributes.
+- Source: columns `Defense`, `Def/Lvl`, `Level` of `hireling.txt`. The rows follow from each other so: the desert mercenary has 45 at level 9, + 11 per level, 419 at level 43.
+
+Example: type 12 (act 2, Hell) at level 90: 1027 + 15 × 28 = 1447, + 40 for its dexterity: 1487.
+
+#### With its items
+
+The defense of its type, plus what each source of its items gives. The sources are those of its statistics:
+
+- each item worn, with its runeword, its socketed items and the runes and gems in its sockets;
+- its own set bonuses;
+- each whole set.
+
+| What | What it gives | Source |
+|---|---|---|
+| an **armour**: an item with a defense of its own, saved in the item | its defense raised by its enhanced defense: `floor(defense × (100 + item_armor_percent) / 100)`, as its card in the game shows it | `itemstatcost.txt`, `item_armor_percent`, `op` 13: a percent of the defense of the item itself |
+| the own set bonuses of an armour | what their enhanced defense adds to it: the `floor` with all of them, minus the value of the item without them | |
+| every source | its defense (`armorclass`) | |
+| every source | its defense per level: `floor(value × L / 8)`, L the level of the mercenary | `item_armor_perlevel`, `op` 4, `op param` 3 |
+| the dexterity with its items | `floor(dexterity / 4)`, as for a character. The dexterity is the one of its statistics with items, item and per-level dexterity included | checked in the game |
+
+The ethereal bonus is already in the saved defense of an armour: Ilda's mercenary's ethereal Loricated Mail has 721, above the 496 of the base.
+
+Checked in the game on 2026-12-14: Ilda's mercenary Zanarhi (level 90, dexterity 166 with its items) shows 2,568 = 2,527 + floor(166 / 4).
+
+#### What gives nothing
+
+| Not counted | Why |
+|---|---|
+| the enhanced defense of an item without a defense of its own (a weapon, a ring, an amulet) | `op` 13 enhances the item that carries it, not the wearer (`itemstatcost.txt`). The whole sets of `sets.txt` give no enhanced defense |
+| `item_armorpercent_perlevel` (`op` 5) | it is only on a prefix that cannot appear (`magicprefix.txt`, "Paradox") |
+| the defense against melee or missiles (`armorclass_vs_hth`, `armorclass_vs_missile`) | `RG-PERS-03` |
+| the auras (Defiance…) and the skills | `RG-PERS-03` |
+
+#### Detail
+
+The lines add up to the defense with its items:
+
+1. the base line, equal to the base, its base dexterity included;
+2. one line per item, own set bonus or whole set that adds defense, in the order of the statistics;
+3. a dexterity line: what the dexterity of its items adds, `floor(dexterity with items / 4) − floor(base dexterity / 4)`.
+
+A line at 0 is left out, the dexterity line included.
+
+Example, Ilda's mercenary (level 90), as in the game:
+
+| Line | Defense |
+|---|---|
+| base | 1487 |
+| Andariel's Visage (Demonhead of 155, + 132 %) | + 359 |
+| Loricated Mail of Treachery | + 721 |
+| dexterity (41 − 40) | + 1 |
+| **total** | **2568** |
+
+### Horadric Cube
+
+(base code `box`; source: D2R behaviour)
+
+- The game opens a cube only from the inventory or the personal stash. So a character has a cube grid only when a `box` lies there (`RG-DEP-04`).
+- That the cube stays with its character is a choice of the application, not a rule of the game (`RG-DEP-01`).
+- The cube is not a miscellaneous item (`RG-OBJ-01`): the full export includes it, in "Runes, gems and materials" (`RG-EXP-01`).
+
+### One unique per inventory
+
+(`RG-DEP-02`; source: `uniqueitems.txt`, column `carry1`)
+
+The column `carry1` is a group number, not a flag. The inventory holds at most one unique of each non-empty group.
+
+The group is read by the row of the unique (its column `*ID`), never by its name.
+
+| Unique | `*ID` | Group |
+|---|---|---|
+| Gheed's Fortune | 359 | 1001 |
+| Annihilus | 381 | 1002 |
+| Hellfire Torch | 400 | 1003 |
+| Renewed Cold Rupture | 427 | 1004 |
+| Renewed Flame Rift | 433 | 1004 |
+| Renewed Crack of the Heavens | 434 | 1004 |
+| Renewed Rotting Fissure | 435 | 1004 |
+| Renewed Bone Break | 436 | 1004 |
+| Renewed Black Cleft | 437 | 1004 |
+
+- The six renewed sunder charms are the `Crafted …` rows of the table.
+- The latent sunder charms (`PreCrafted …` rows, 426, 428 to 432) and the original ones (401 to 406) have no group.
+- The personal stash, the cube and the shared stashes are not limited.
+
+### Shared stashes
+
+(source: save format)
+
+**Tabs.** A shared stash file (`.d2i`) is a sequence of tabs. Each tab has its own version and a 64-byte header:
+
+| In the header | Where |
+|---|---|
+| the size of the tab, header included, on 16 bits | offset 16 |
+| the type of the tab: normal, materials of *Reign of the Warlock*, chronicle | offset 20 |
+
+- Normal tabs are numbered from 1 among themselves, as in the game.
+- A chronicle tab has no item list.
+
+**Materials tab.**
+
+- It holds stacks: a quantity per item (runes, gems, other materials).
+- It is shown as three tabs by category, empty stacks ignored (`EF-COF-03`).
+- Its stacks cannot be moved (`RG-DEP-03`).
+
+**Stack size, by version of the save.**
+
+| Version | A stack size is saved |
+|---|---|
+| up to 99 | never |
+| 100 and 101 | for a fixed list of codes: rejuvenation potions, gems, skulls, runes, the three keys, the organs, the token and the essences |
+| from 102 | when a bit of the item announces it: the advanced stack size of the materials tab |
+
+### Hidden items
+
+(see [Miscellaneous items](#miscellaneous-items), `RG-OBJ-01`)
+
+- The hidden items of the grids and the equipment of a character, and of the normal tabs of a shared stash, are moved from the layouts (`RG-DEP-18`).
+- Their identifier follows the same scheme as every item (see [Item id](#item-id)): a compact one is named by its save and its order number in the file, hidden items counted.
+
+While the setting "Show miscellaneous items in the item lists" is off:
+
+| Action | Result |
+|---|---|
+| move to the inventory, the personal stash, the cube or the equipment of a character, its own or another | allowed |
+| move to a shared stash, its own included | refused |
+| wear a potion | refused: a potion has no body location |
+| move to the belt | never a destination |
+| put in the buffer | refused |
+
+- A reference added to the buffer while the items were listed stays in the buffer.
+- With the setting on, nothing is refused for being a miscellaneous item.
+
+### Socketed items
+
+(source: save format)
+
+- They follow their parent in the list and belong to its bytes.
+- They are described with it (`EF-OBJ-01`), their bonuses added to its properties (see [Properties of an item with its socketed items](#properties-of-an-item-with-its-socketed-items)).
+- They move with it, and are never named nor looked for alone (`RG-DEP-03`, `RG-DEP-15`).
+- The number of sockets is the statistic 194 of `itemstatcost.txt`.
+
+### Identifier and ethereal
+
+(source: save format)
+
+**Identifier.**
+
+- A complete item carries a 32-bit unique identifier, after its number of socketed items.
+- A compact item and an item bought from the player have none.
+- The buffer uses it to find an item again (`RG-DEP-15`).
+
+**Ethereal.**
+
+- The ethereal flag does not change the required level (`RG-OBJ-02`).
+- It lowers the required strength and dexterity by 10, in the description (`RG-OBJ-03`) as in the move warnings, which use the same values (`RG-DEP-08`).
+
+### Read error in an item list
+
+(source: save format)
+
+An item that cannot be read (unknown base or statistic, end of the file…) makes its whole list unreadable, the items of that list read before it included: the next item cannot be found without it.
+
+| File | What is kept | What is lost |
+|---|---|---|
+| a character file (`.d2s`), whose lists are read in order: character, corpses, mercenary, iron golem | the lists before the error; the error is kept with the save, as a partial read (`EF-SCAN-03`) | the failing list and those after it |
+| a shared stash (`.d2i`), whose tabs are each read on their own | the other tabs | the items of the tab whose list fails; the tab keeps its error |
+
+An unknown quality is not an error by itself: the item has no data specific to the quality.
+
+### Versions
+
+(source: save format)
+
+- Character files (`.d2s`) of versions 97 to 105 are read.
+- Each tab of a shared stash (`.d2i`) has its own version.
+- An item moves only between saves, or tabs, of the same version (`EF-SCAN-02`, `RG-DEP-09`; a choice of the application).
 
 ## Quests and waypoints
 
-Rules of the quests of a character, taken from the save format (feature "Quests and waypoints", Backlog task TASK-13). Source of the bits: the d2s library ([dschu012/d2s](https://github.com/dschu012/d2s), `src/d2/types.ts` and `src/d2/versions/default_header.ts`, `_readQuest`).
+Rules of the quests of a character, taken from the save format (feature "Quests and waypoints", Backlog task TASK-13).
 
-- **Quest word** (save format; `d2r-core` `quest_status`): each quest of each difficulty is a little-endian 16-bit word of the quests section; the 27 quests are numbered 0 to 26 in save order (act I 0 to 5, act II 6 to 11, act III 12 to 17, act IV 18 to 20: The Fallen Angel, Terror's End, Hell's Forge; act V 21 to 26: Siege on Harrogath, Rescue on Mount Arreat, Prison of Ice, Betrayal of Harrogath, Rite of Passage, Eve of Destruction). Bits used: 0 completed (reward received, `COMPLETED`), 1 requirements met (reward not collected yet, `REQUIREMENTS_MET`), 2 quest received (`RECEIVED`), 12 closed (`CLOSED`), 13 done in the current game (`DONE_IN_CURRENT_GAME`); for Prison of Ice, bit 7: Anya's scroll of resistance read (`SCROLL_READ`). The other bits are not interpreted.
-- **Quest state** (`RG-QUE-01`; orchestrator choice, 2026-12-15, to be confirmed in the game; `quest_status::quest_status`, `QuestState`): `done` if bit 0 or bit 1 is set; otherwise `started` if the word is not 0; `notStarted` if the word is 0.
-- **Reward not collected yet** (`RG-QUE-01`; orchestrator choice, 2026-12-15, to be confirmed in the game; `QuestReward`): a quest whose bit 1 is set and bit 0 clear has a reward to collect: `imbue` for Tools of the Trade (quest 2, Charsi's imbue), `socket` for Siege on Harrogath (quest 21, Larzuk's socket), `personalize` for Betrayal of Harrogath (quest 24, Anya personalizes an item; user decision, 2026-12-15, after Eikar's word `0x801E` in Nightmare and Hell; to be confirmed in the game), `pending` for any other quest; Prison of Ice (quest 23) completed (bit 0) with bit 7 clear: `scroll` (Anya's scroll of resistance not read); no reward otherwise. Akara's respecialisation is not shown (no source).
-- **What each quest gives** (`RG-QUE-02`; orchestrator choice, 2026-12-15, **deduced from the game, to be checked by the user**; front end texts `quests.rewardOf.<id>`, shown in the detail of a chosen quest): act I: Den of Evil, Akara: one skill point; Sisters' Burial Grounds, Kashya: a free Rogue mercenary; Tools of the Trade, Charsi imbues an item; The Search for Cain, Cain identifies items for free; The Forgotten Tower, the Countess's treasure (runes); Sisters to the Slaughter, access to Act II. Act II: Radament's Lair, a Book of Skill: one skill point; The Horadric Staff, opens Tal Rasha's Tomb; Tainted Sun, Arcane Sanctuary, The Summoner: no reward (story); The Seven Tombs, access to Act III. Act III: Lam Esen's Tome (Alkor): five stat points; Khalim's Will, opens the Durance of Hate; Blade of the Old Religion: Ormus, a magic ring, and Asheara, a free Iron Wolf mercenary; The Golden Bird, the Potion of Life (Alkor): +20 life; The Blackened Temple, no reward (story); The Guardian, access to Act IV. Act IV: The Fallen Angel, Tyrael: two skill points; Terror's End, access to Act V; Hell's Forge, gems and runes from the Hellforge. Act V: Siege on Harrogath, Larzuk adds sockets to an item; Rescue on Mount Arreat, Qual-Kehk: runes and free Barbarian mercenaries; Prison of Ice, Anya's scroll of resistance: +10 to all resistances; Betrayal of Harrogath, Anya personalizes an item; Rite of Passage, experience; Eve of Destruction, completes the difficulty.
-- **Waypoints** (save format; `d2r-core` `quest_names`, `d2r-app` `QuestAct::all`): 39 bits per difficulty, from bit 0 (Rogue Encampment) to bit 38 (Worldstone Keep Level 2), a set bit being an active waypoint; nine per act, three in act IV (`waypoint_act`). The API serves them grouped by act with the quests of the act (`CharacterDetail.quests`), in bit order.
+Source of the bits: the d2s library ([dschu012/d2s](https://github.com/dschu012/d2s), `src/d2/types.ts` and `src/d2/versions/default_header.ts`, `_readQuest`).
+
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#quests-and-waypoints).
+
+### Quest word
+
+(source: save format)
+
+Each quest of each difficulty is a little-endian 16-bit word of the quests section of the save.
+
+**Numbers.** The 27 quests are numbered 0 to 26, in save order:
+
+| Act | Numbers | Quests named in the rules below |
+|---|---|---|
+| I | 0 to 5 | 2 Tools of the Trade |
+| II | 6 to 11 | |
+| III | 12 to 17 | |
+| IV | 18 to 20 | 18 The Fallen Angel, 19 Terror's End, 20 Hell's Forge |
+| V | 21 to 26 | 21 Siege on Harrogath, 22 Rescue on Mount Arreat, 23 Prison of Ice, 24 Betrayal of Harrogath, 25 Rite of Passage, 26 Eve of Destruction |
+
+**Bits used.** The other bits are not interpreted.
+
+| Bit | Meaning |
+|---|---|
+| 0 | completed: the reward is received |
+| 1 | requirements met: the reward is not collected yet |
+| 2 | quest received |
+| 7 | for Prison of Ice only: Anya's scroll of resistance is read |
+| 12 | closed |
+| 13 | done in the current game |
+
+### Quest state
+
+(`RG-QUE-01`; to be confirmed in the game)
+
+| Word | State |
+|---|---|
+| bit 0 or bit 1 is set | done |
+| otherwise, the word is not 0 | started |
+| the word is 0 | not started |
+
+### Reward not collected yet
+
+(`RG-QUE-01`; to be confirmed in the game)
+
+A quest whose bit 1 is set and bit 0 clear has a reward to collect:
+
+| Quest | Reward to collect |
+|---|---|
+| Tools of the Trade (quest 2) | Charsi's imbue |
+| Siege on Harrogath (quest 21) | Larzuk's socket |
+| Betrayal of Harrogath (quest 24) | Anya personalizes an item. Found after Eikar's word `0x801E` in Nightmare and Hell; to be confirmed in the game |
+| any other quest | a pending reward, not named |
+
+One more case: Prison of Ice (quest 23) completed (bit 0) with bit 7 clear has Anya's scroll of resistance still to read.
+
+Otherwise, no reward. Akara's respecialisation is not shown (no source).
+
+### What each quest gives
+
+(`RG-QUE-02`; **deduced from the game, to be checked by the user**)
+
+Shown in the detail of a chosen quest.
+
+| Act | Quest | What it gives |
+|---|---|---|
+| I | Den of Evil | Akara: one skill point |
+| I | Sisters' Burial Grounds | Kashya: a free Rogue mercenary |
+| I | Tools of the Trade | Charsi imbues an item |
+| I | The Search for Cain | Cain identifies items for free |
+| I | The Forgotten Tower | the Countess's treasure (runes) |
+| I | Sisters to the Slaughter | access to Act II |
+| II | Radament's Lair | a Book of Skill: one skill point |
+| II | The Horadric Staff | opens Tal Rasha's Tomb |
+| II | Tainted Sun | no reward (story) |
+| II | Arcane Sanctuary | no reward (story) |
+| II | The Summoner | no reward (story) |
+| II | The Seven Tombs | access to Act III |
+| III | Lam Esen's Tome | Alkor: five stat points |
+| III | Khalim's Will | opens the Durance of Hate |
+| III | Blade of the Old Religion | Ormus, a magic ring, and Asheara, a free Iron Wolf mercenary |
+| III | The Golden Bird | the Potion of Life (Alkor): +20 life |
+| III | The Blackened Temple | no reward (story) |
+| III | The Guardian | access to Act IV |
+| IV | The Fallen Angel | Tyrael: two skill points |
+| IV | Terror's End | access to Act V |
+| IV | Hell's Forge | gems and runes from the Hellforge |
+| V | Siege on Harrogath | Larzuk adds sockets to an item |
+| V | Rescue on Mount Arreat | Qual-Kehk: runes and free Barbarian mercenaries |
+| V | Prison of Ice | Anya's scroll of resistance: +10 to all resistances |
+| V | Betrayal of Harrogath | Anya personalizes an item |
+| V | Rite of Passage | experience |
+| V | Eve of Destruction | completes the difficulty |
+
+### Waypoints
+
+(source: save format)
+
+- Each difficulty has 39 bits, from bit 0 (Rogue Encampment) to bit 38 (Worldstone Keep Level 2).
+- A set bit is an active waypoint.
+- Each act has nine waypoints, except act IV, which has three.
+- The waypoints are shown grouped by act, with the quests of the act, in bit order.
 
 ## Skills
 
 Rules of the skills of a character, taken from the game data (feature "Skill trees", Backlog task TASK-15).
 
-- **Layout of the skill trees** (`skilldesc.txt` `SkillPage`, `SkillRow`, `SkillColumn`, through the `skilldesc` column of `skills.txt`; `skills.txt` `reqskill1` to `reqskill3` and `reqlevel`; `d2r-core` `skills_and_classes::class_skill_tree`, `SkillTreeCell`): each class (`charclass` of `skills.txt`, the 8 classes of `CLASS_CODES`, Warlock included) has 30 skills, each in one of its 3 trees (`SkillPage` 1 to 3), on a grid of 6 rows (`SkillRow`) × 3 columns (`SkillColumn`), one skill per cell; its prerequisites are the skills named (`skill` column) in `reqskill1` to `reqskill3`, in that order, always in the same tree, on a row above or on the same row (Skeleton Mastery after Raise Skeleton, Demonic Mastery after Summon Goatman); a name the table does not know is left out; the level required to learn it is `reqlevel`.
-- **Order of the skills in a save** (save format, `d2r-core` `skills_and_classes::class_skill_ids`): the 30 skills of a class sorted by identifier (`*Id` of `skills.txt`), the order of the 30 bytes of the skills section of a `.d2s`; the identifiers of each class are consecutive (Amazon 6 to 35, Sorceress 36 to 65, Necromancer 66 to 95, Paladin 96 to 125, Barbarian 126 to 155, Druid 221 to 250, Assassin 251 to 280, Warlock 373 to 402).
-- **Names** (`skills_and_classes::skill_name`, `tree_name`): a skill is named by the `str name` of its `skilldesc.txt` row in the strings of the game; the trees of a class by the keys `SkillCategory<Cl><n>` of `skills.json` (the titles of the skill tree tabs), in the item language, like an item card (user decision, 2026-12-15: the game texts of the Skills tab follow the item language; the titles and labels of its summary and of its skill detail follow the interface language, user requests 2026-12-15), mapped to the pages by their skills (deduced from the game): page `p` is `SkillCategory<Cl>(4 − p)` for the seven classes of D2 (Amazon page 1 `SkillCategoryAm3`, Bow and Crossbow) and `SkillCategoryWa<p>` for the Warlock (page 1 Demon); the same order as the `StrSkillTab1` to `StrSkillTab3` modifiers of `charstats.txt`. An unknown skill, class or page is named `?`.
-- **Icon of a skill** (`SkillTreeCell.icon`, files of `frontend/src/assets/skills/`): its `skill` name in lower case, without what is not an ASCII letter or digit (`Holy Freeze` → `holyfreeze`).
-- **Damage element of a skill** (`skills.txt` `EType`; `d2r-core` `skills_and_classes::SkillElement`, `skill_element`; `SkillCell.element`, `ItemSkillLine.element`; user decision, 2026-12-15): for every skill, of the 8 classes (Warlock included) and outside them, the code `fire` is fire, `cold` cold, `ltng` lightning, `pois` poison and `mag` magic (Fire Bolt fire, Frost Nova and Holy Freeze cold, Nova lightning, Poison Javelin poison, Blessed Hammer and Bone Spear magic); an empty `EType` (Teleport, Bash) or a code that is no damage element gives none: the only other code of the table is `stun` (Stun, Mind Blast, Goatman Stun). An unknown skill has none.
-- **Level of a skill of the class** (`d2r-core` `statistics::skills::character_skills`, `CharacterSkills.class`, one `CharacterSkill { skill_id, level: SkillLevel }` per skill in the order of the save; user decisions of 2026-12-15, see the working file): for a weapon set I or II, the **points invested** (`Character.skills`, the `base` of `SkillLevel`) plus the skill bonuses of the **active items the character can use**, the same items and set bonuses as its statistics (see "Active items": worn on slots 1 to 10 with the hands of the weapon set, charms of the inventory, an item it cannot use giving nothing; own set bonuses and whole sets included; `placement::attributes::character_source_stats`, the raw stats of each source). The bonuses (`itemstatcost.txt`):
-  - `item_allskills` (stat 127): every skill;
-  - `item_addclassskills` (83) whose parameter is the class of the character (`charclass` order of `CLASS_CODES`);
-  - `item_addskill_tab` (188) whose parameter is the class × 8 + the tab, the tab 0 to 2 being the tree 1 to 3 (`SkillPage` of `skilldesc.txt`, the order of `StrSkillTab1` to `StrSkillTab3` of `charstats.txt`; checked on the reference saves: Lydia's "+1 to Bow and Crossbow Skills" grand charms, tab 0, raise her tree 1, Fire Arrow 20 → 25 with her +1 amulet; and for every class and tab by a test: the text the game gives the stat, through `StrSkillTab<tab + 1>`, names the tree that `tree_name` gives page tab + 1, and the first skill of that tree in the game is raised, e.g. Sorceress tab 0 "+1 to Fire Skills" the Fire Spells tree with Fire Bolt, Necromancer tab 0 "+1 to Curses" with Amplify Damage, Warlock tab 0 "+1 to Demon Skills" with Summon Goatman);
-  - `item_elemskill` (126, "+N to Fire Skills", Magefist; `fireskill` of `properties.txt`, `val1` 1) whose parameter is an element (its row in `elemtypes.txt`: 1 fire, 2 lightning, 3 magic, 4 cold, 5 poison…): every skill whose `EType` (`skills.txt`) is that element, of any class (Warmth and Fire Mastery are fire skills, Lightning Mastery and Cold Mastery have no element; deduced from the game, 2026-12-15: Ilda's Magefist raises her Warmth to 10 and her Fire Mastery to 11 as the game shows them, and Eikar's his Ring of Fire); the game words this stat "to Fire Skills" whatever its element (`descstrpos` `ModStr3i`); bug fixed on 2026-12-15: this stat was not counted (cannot be checked in the game for cold and lightning: no item of the game gives "+N to Cold Skills" or "+N to Lightning Skills", user, 2026-12-15);
-  - `item_singleskill` (107, "+N to <skill> (<class> Only)") and `item_nonclassskill` (97, "+N to <skill>") whose parameter is the identifier of the skill;
-  - **skill without points** (user decision, 2026-12-15, replacing the earlier rule that every bonus applied to every skill of the class whatever its points): a skill of the class without points invested (`base` 0) is only raised when at least one active bonus **names** it, an `item_singleskill` or `item_nonclassskill` whose parameter is that skill; its level is then the sum of every bonus that applies to it, the named ones plus `item_allskills`, `item_addclassskills`, `item_addskill_tab` of its tree and `item_elemskill` of its element, each source listed in its detail (Ilda's Tal Rasha's Lidless Eye, +2 to Fire Mastery and Cold Mastery, raises them although she has no point there, with weapon set I: Fire Mastery 0 → 11 with her +2 Sorceress skills amulet, the +1 Sorceress skills set bonus of the Lidless Eye, Spirit's +2 to all skills, Magefist's +1 to Fire Skills and the +3 to Sorceress skills of the full Tal Rasha's Wrappings; Cold Mastery, of no element, 0 → 10, as the game shows them). With no bonus naming it, it stays at level 0 without sources, whatever the other bonuses (Lydia's Guided Arrow, without points, stays at 0 despite her +1 all skills amulet and four +1 Bow and Crossbow grand charms; Eikar's Abyss stays at 0). A skill with points invested gets every bonus that applies to it
-  - **detail** (`SkillLevel.detail`): a `Base` line when points are invested (none for a skill without points), then one line per source that adds levels, its bonuses summed, in the order of the statistics (worn items by slot, each followed by its own set bonuses, then the charms, then the whole sets), a line at 0 left out, adding up to the level with the items (`with_items`).
-- **Skills from items outside the class** (`CharacterSkills.items`; user decision, 2026-12-15): every skill an `item_nonclassskill` of the active items names that is not a skill of the class of the character (Teleport of Enigma on a Barbarian), with no points (`base` 0), named by these bonuses (see "skill without points"), its level the sum of these bonuses, of the `item_allskills` (user decision, 2026-12-15) and of the `item_elemskill` of its element (a Fire Ball of Trang-Oul's Avatar with Magefist), its detail one line per source as above; only those whose level is above 0, sorted by identifier.
-- **Item auras** (`item_aura`, stat 151 of `itemstatcost.txt`, "Level N <aura> Aura When Equipped", its parameter the skill, its value the level; `CharacterSkills.auras`, `ItemSkillLine.aura`; orchestrator decisions, 2026-12-15, deduced from the game): the auras the active items of the character give when equipped (Fanaticism on a weapon, the auras of runewords such as Insight's Meditation, Infinity's Conviction, Dragon's Holy Fire, Doom's Holy Freeze, Beast's Fanaticism), for a weapon set I or II, with the same active items as the levels (an item it cannot use gives none; the items of the mercenary are the mercenary's, never the character's: the Concentration of Valhara's mercenary's Pride is not hers):
-  - **level**: the value of the stat alone; the `item_allskills`, `item_addclassskills`, `item_addskill_tab`, `item_elemskill` and the skill bonuses do not raise an item aura (cannot be checked in the game yet: no item of the game gives both, user, 2026-12-15);
-  - **same aura from several items: the levels add up** (user decision, 2026-12-16, replacing "only the highest is kept" of 2026-12-15): the level of the aura is the sum of the levels of every active item that gives it, its detail one line per item, in the order of the statistics; a level at 0 is left out;
-  - **listed apart**: an item aura is a line of its own among the skills from items (`aura` true), even when the skill is a skill of the class (a Paladin with an Insight: his Meditation and the aura of the item are two things) or is also given as a skill by an `item_nonclassskill` (the skill line first, then the aura line); sorted by identifier. Reference save: Valhara's Mania, in the hand of weapon set II, Level 1 Fanaticism Aura When Equipped: Fanaticism at level 1 with set II only.
-- **Item auras of the mercenary** (`d2r_core::statistics::skills::mercenary_item_auras`, `MercenaryInfo.auras`; user decisions, 2026-12-16): the auras the items the mercenary wears give when equipped, by the same rules (level of the stat alone, levels of a same aura summed, one detail line per item), with the items that count for its statistics (an item whose requirements it does not meet gives none, `RG-PERS-01`); its own aura (the variant of an act 2 mercenary) is not one of them. Reference save: the Concentration 20 of Valhara's mercenary's Pride.
-- **Skill bonuses of the items** (`CharacterSkills.bonuses`, `SkillTrees.bonuses`; the summary of the Skills tab while no skill is chosen, user decision, 2026-12-15): for a weapon set I or II, the skill bonuses of the same active items and set bonuses as the levels, one line per source (an item, the own set bonuses of a set item, a whole set with its active pieces, named as the lines of the detail), kind and target:
-  - **kinds**, in this order: `allSkills` (`item_allskills`), `classSkills` (`item_addclassskills` whose parameter is the class of the character), `tree` (`item_addskill_tab` of the class of the character and of a tab 0 to 2, the target its tree), `elementSkills` (`item_elemskill`, listed when a skill of the class or a skill from items outside the class has that element, the target the text of the game without its value, "to Fire Skills" / « aux compétences de Feu »), `skill` (`item_singleskill` of a skill of the class, the target the skill), `otherSkill` (`item_nonclassskill`, any skill, of the class or not, the target the skill), `aura` (`item_aura`, the target the skill, the value the level of the aura; one line per item, even when another item gives the same aura with a higher level: the summary says what each item gives);
-  - **not listed**: the bonuses that count for no skill of the character, whatever its points: class skills or a tab of another class, an element none of its skills has (Magefist on a Barbarian), `item_singleskill` of a skill of another class (orchestrator choice: the levels never count them); an item it cannot use gives none;
-  - **listed without points** (developer choice, 2026-12-15): an `allSkills`, `classSkills`, `tree` or `skill` bonus is listed even when the skills of the character it targets have no point invested and no bonus naming them, so that it raises none of them (see "skill without points"): the summary says what the items give;
-  - **sum**: the stats of a same source, kind and target are summed (an item giving the same bonus twice, a runeword and its runes); a line at 0 is left out; two copies of the same item are two lines;
-  - **order**: by kind in the order above, then by value from the highest, then by the name of the source, then by the name of the target (names in the item language).
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#skills).
+
+### Layout of the skill trees
+
+Each of the 8 classes, Warlock included, has 30 skills. The class of a skill is the column `charclass` of `skills.txt`.
+
+| What | Where it comes from |
+|---|---|
+| the tree of a skill, 1 to 3 | `skilldesc.txt`, column `SkillPage` |
+| its row, on a grid of 6 rows | `skilldesc.txt`, column `SkillRow` |
+| its column, on a grid of 3 columns | `skilldesc.txt`, column `SkillColumn` |
+| its prerequisites | `skills.txt`, columns `reqskill1` to `reqskill3`, in that order |
+| the level required to learn it | `skills.txt`, column `reqlevel` |
+
+The row of `skilldesc.txt` is found through the column `skilldesc` of `skills.txt`.
+
+- A cell holds one skill.
+- A prerequisite is a skill named by its column `skill`. It is always in the same tree, on a row above or on the same row. Examples: Skeleton Mastery after Raise Skeleton, Demonic Mastery after Summon Goatman.
+- A prerequisite whose name the table does not know is left out.
+
+### Order of the skills in a save
+
+(source: save format)
+
+The skills section of a `.d2s` holds 30 bytes, one per skill of the class, sorted by the identifier of the skill (column `*Id` of `skills.txt`).
+
+The identifiers of each class are consecutive:
+
+| Class | Identifiers |
+|---|---|
+| Amazon | 6 to 35 |
+| Sorceress | 36 to 65 |
+| Necromancer | 66 to 95 |
+| Paladin | 96 to 125 |
+| Barbarian | 126 to 155 |
+| Druid | 221 to 250 |
+| Assassin | 251 to 280 |
+| Warlock | 373 to 402 |
+
+### Names
+
+**A skill** is named by the column `str name` of its `skilldesc.txt` row, in the strings of the game.
+
+**The trees of a class** are named by the keys `SkillCategory<Cl><n>` of `skills.json`: the titles of the skill tree tabs of the game. The key of a page `p` (deduced from the game, by the skills of each page):
+
+| Classes | Key of page `p` | Example |
+|---|---|---|
+| the seven classes of Diablo II | `SkillCategory<Cl>(4 − p)` | Amazon, page 1: `SkillCategoryAm3`, Bow and Crossbow |
+| the Warlock | `SkillCategoryWa<p>` | page 1: Demon |
+
+It is the same order as the modifiers `StrSkillTab1` to `StrSkillTab3` of `charstats.txt`.
+
+**Language.**
+
+- The game texts of the Skills tab (skill and tree names) follow the item language, like an item card.
+- The titles and labels of its summary and of its skill detail follow the interface language.
+
+An unknown skill, class or page is named `?`.
+
+### Icon of a skill
+
+The file of the icon is the `skill` name in lower case, without what is not an ASCII letter or digit: `Holy Freeze` → `holyfreeze`.
+
+### Damage element of a skill
+
+(source: `skills.txt`, column `EType`)
+
+The rule holds for every skill, of the 8 classes (Warlock included) and outside them.
+
+| `EType` | Element | Examples |
+|---|---|---|
+| `fire` | fire | Fire Bolt |
+| `cold` | cold | Frost Nova, Holy Freeze |
+| `ltng` | lightning | Nova |
+| `pois` | poison | Poison Javelin |
+| `mag` | magic | Blessed Hammer, Bone Spear |
+| empty | none | Teleport, Bash |
+| a code that is no damage element | none | `stun`, the only other code of the table: Stun, Mind Blast, Goatman Stun |
+
+An unknown skill has no element.
+
+### Level of a skill of the class
+
+For a weapon set I or II, the level of a skill is:
+
+- the **points invested**, read in the save;
+- plus the skill bonuses of the **active items the character can use**.
+
+The items are the same items and set bonuses as for its statistics (see [Active items](#active-items)):
+
+- worn on slots 1 to 10, with the hands of the weapon set;
+- the charms of the inventory;
+- the own set bonuses and the whole sets;
+- an item it cannot use gives nothing.
+
+#### The bonuses
+
+Source: `itemstatcost.txt`.
+
+| Statistic | Number | What it is | Raises |
+|---|---|---|---|
+| `item_allskills` | 127 | +N to all skills | every skill |
+| `item_addclassskills` | 83 | +N to the skills of a class | every skill, when its parameter is the class of the character |
+| `item_addskill_tab` | 188 | +N to a skill tree | the skills of one tree. Its parameter is the class × 8 + the tab; the tab 0 to 2 is the tree 1 to 3 |
+| `item_elemskill` | 126 | "+N to Fire Skills" | every skill of one element, of any class. Its parameter is the element |
+| `item_singleskill` | 107 | "+N to <skill> (<class> Only)" | one skill. Its parameter is the identifier of the skill |
+| `item_nonclassskill` | 97 | "+N to <skill>" | one skill. Its parameter is the identifier of the skill |
+
+**About the tab of `item_addskill_tab`.** The tree is the column `SkillPage` of `skilldesc.txt`, in the order of `StrSkillTab1` to `StrSkillTab3` of `charstats.txt`. Checked two ways:
+
+- on the reference saves: Lydia's "+1 to Bow and Crossbow Skills" grand charms, tab 0, raise her tree 1. Her Fire Arrow goes from 20 to 25 with her +1 amulet;
+- for every class and tab, by a test: the text the game gives the statistic, through `StrSkillTab<tab + 1>`, names the tree of page tab + 1, and the first skill of that tree in the game is raised.
+
+| Class, tab 0 | Text | Tree | Skill raised |
+|---|---|---|---|
+| Sorceress | "+1 to Fire Skills" | Fire Spells | Fire Bolt |
+| Necromancer | "+1 to Curses" | Curses | Amplify Damage |
+| Warlock | "+1 to Demon Skills" | Demon | Summon Goatman |
+
+**About the element of `item_elemskill`.**
+
+- The element is a row of `elemtypes.txt`: 1 fire, 2 lightning, 3 magic, 4 cold, 5 poison…
+- In `properties.txt`, the property is `fireskill`, with `val1` 1. Example of an item: Magefist.
+- A skill has the element of its `EType` (`skills.txt`). Warmth and Fire Mastery are fire skills; Lightning Mastery and Cold Mastery have no element.
+- The game words this statistic "to Fire Skills" whatever its element: its column `descstrpos` in `itemstatcost.txt` names the string `ModStr3i`.
+- Deduced from the game on 2026-12-15: Ilda's Magefist raises her Warmth to 10 and her Fire Mastery to 11, as the game shows them, and Eikar's raises his Ring of Fire.
+- It cannot be checked in the game for cold and lightning: no item of the game gives "+N to Cold Skills" or "+N to Lightning Skills".
+
+#### Skill without points
+
+| Skill of the class | Level |
+|---|---|
+| with points invested | the points, plus every bonus that applies to it |
+| without points, and at least one active bonus **names** it (an `item_singleskill` or `item_nonclassskill` whose parameter is that skill) | the sum of every bonus that applies to it: the named ones, plus `item_allskills`, `item_addclassskills`, `item_addskill_tab` of its tree and `item_elemskill` of its element. Each source is listed in its detail |
+| without points, and no bonus names it | 0, without sources, whatever the other bonuses |
+
+Examples, as the game shows them:
+
+| Character | Skill, without points | Bonuses | Level |
+|---|---|---|---|
+| Ilda, weapon set I | Fire Mastery, named by Tal Rasha's Lidless Eye (+2 to Fire Mastery and Cold Mastery) | her +2 Sorceress skills amulet, the +1 Sorceress skills set bonus of the Lidless Eye, Spirit's +2 to all skills, Magefist's +1 to Fire Skills, the +3 to Sorceress skills of the full Tal Rasha's Wrappings | 0 → 11 |
+| Ilda, weapon set I | Cold Mastery, of no element, named by the same Lidless Eye | the same, without Magefist's, since the skill has no element | 0 → 10 |
+| Lydia | Guided Arrow, named by nothing | her +1 all skills amulet and four +1 Bow and Crossbow grand charms do not count | stays at 0 |
+| Eikar | Abyss, named by nothing | | stays at 0 |
+
+#### Detail of a level
+
+The lines add up to the level with the items:
+
+1. a base line when points are invested, none for a skill without points;
+2. one line per source that adds levels, its bonuses summed, in the order of the statistics: the worn items by slot, each followed by its own set bonuses, then the charms, then the whole sets.
+
+A line at 0 is left out.
+
+### Skills from items outside the class
+
+These are the skills that an `item_nonclassskill` of the active items names and that are not skills of the class of the character. Example: Teleport of Enigma on a Barbarian.
+
+- They have no points. They are named by these bonuses (see [Skill without points](#skill-without-points)).
+- Their level is the sum of these bonuses, of the `item_allskills` and of the `item_elemskill` of their element. Example: a Fire Ball of Trang-Oul's Avatar with Magefist.
+- Their detail has one line per source, as above.
+- Only those whose level is above 0 are listed, sorted by identifier.
+
+### Item auras
+
+(source: `item_aura`, statistic 151 of `itemstatcost.txt`, "Level N <aura> Aura When Equipped", deduced from the game)
+
+The parameter of the statistic is the skill of the aura, its value the level.
+
+An item aura is an aura that an active item of the character gives when equipped. Examples: Fanaticism on a weapon, and the auras of runewords such as Insight's Meditation, Infinity's Conviction, Dragon's Holy Fire, Doom's Holy Freeze, Beast's Fanaticism.
+
+**Which items.** For a weapon set I or II, the same active items as for the levels:
+
+- an item the character cannot use gives none;
+- the items of the mercenary are the mercenary's, never the character's: the Concentration of Valhara's mercenary's Pride is not hers.
+
+**Level.**
+
+- The level is the value of the statistic alone.
+- `item_allskills`, `item_addclassskills`, `item_addskill_tab`, `item_elemskill` and the skill bonuses do not raise an item aura. It cannot be checked in the game yet: no item of the game gives both.
+- The same aura from several items: the levels add up. The detail has one line per item, in the order of the statistics. A level at 0 is left out.
+
+**Listed apart.** An item aura is a line of its own among the skills from items, sorted by identifier, even when:
+
+- the skill is a skill of the class. A Paladin with an Insight: his Meditation and the aura of the item are two things;
+- the skill is also given as a skill by an `item_nonclassskill`. The skill line comes first, then the aura line.
+
+Reference save: Valhara's Mania, in the hand of weapon set II, "Level 1 Fanaticism Aura When Equipped": Fanaticism at level 1 with set II only.
+
+### Item auras of the mercenary
+
+The auras that the items the mercenary wears give when equipped, by the same rules:
+
+- the level is the one of the statistic alone;
+- the levels of a same aura are summed;
+- the detail has one line per item.
+
+The items are those that count for its statistics: an item whose requirements it does not meet gives none (`RG-PERS-01`).
+
+Its own aura, the variant of an act 2 mercenary, is not one of them.
+
+Reference save: the Concentration 20 of Valhara's mercenary's Pride.
+
+### Skill bonuses of the items
+
+The summary of the Skills tab, shown while no skill is chosen.
+
+For a weapon set I or II, it lists the skill bonuses of the same active items and set bonuses as the levels. Each line has a source, a kind and a target.
+
+**Sources.** One line per source, named as the lines of the detail: an item, the own set bonuses of a set item, or a whole set with its active pieces.
+
+**Kinds**, in this order:
+
+| # | Kind | Statistic | Target |
+|---|---|---|---|
+| 1 | all skills | `item_allskills` | |
+| 2 | class skills | `item_addclassskills` whose parameter is the class of the character | |
+| 3 | tree | `item_addskill_tab` of the class of the character and of a tab 0 to 2 | its tree |
+| 4 | element skills | `item_elemskill`, listed when a skill of the class, or a skill from items outside the class, has that element | the text of the game without its value: "to Fire Skills" / « aux compétences de Feu » |
+| 5 | skill | `item_singleskill` of a skill of the class | the skill |
+| 6 | other skill | `item_nonclassskill`, any skill, of the class or not | the skill |
+| 7 | aura | `item_aura` | the skill; the value is the level of the aura |
+
+An aura has one line per item, even when another item gives the same aura with a higher level: the summary says what each item gives.
+
+**Not listed.** The bonuses that count for no skill of the character, whatever its points:
+
+- the class skills or a tab of another class;
+- an element none of its skills has (Magefist on a Barbarian);
+- an `item_singleskill` of a skill of another class (the levels never count them);
+- anything from an item it cannot use.
+
+**Listed without points.** A bonus of the kinds all skills, class skills, tree or skill is listed even when the skills it targets have no point invested and no bonus naming them, so that it raises none of them (see [Skill without points](#skill-without-points)): the summary says what the items give.
+
+**Sum.**
+
+- The statistics of a same source, kind and target are summed: an item giving the same bonus twice, a runeword and its runes.
+- A line at 0 is left out.
+- Two copies of the same item are two lines.
+
+**Order.** By kind in the order above, then by value from the highest, then by the name of the source, then by the name of the target. Names are in the item language.

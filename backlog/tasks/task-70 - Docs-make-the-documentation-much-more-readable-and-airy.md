@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-18T00:04:12Z'
+updated_date: '2026-12-18T08:18:14Z'
 labels:
   - docs
 milestone: m-9
@@ -40,6 +40,19 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 - [ ] #6 frontend/public/user-guide.pdf regenerated if user-guide.md changes
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits (work / merge) | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | orchestrator | Trial on business-rules.md, then the rules of the user's review applied to it; doc/technical/rules-implementation.md created | e6b51fa1 to d038a5bc / not merged | not run (documents only) | done |
+| 2 | 2 | ten agents (general-purpose, Opus), one lot of files each | The whole documentation with the rules (24 files; CLAUDE.md, the user guide, doc/archive, doc/versions and openapi.yaml untouched) | 30f8e604 to 082bcfee, fix 56248097 / not merged | not run; script: identifiers and headings kept, 0 broken link | done |
+| 3 | 3 | orchestrator | Control pass, checks: words, numbers and code names before / after compared for each document (AC 1), links and anchors, dates of history removed | d9b5a763 / not merged | not run | done |
+| 3 | 4 | five agents (general-purpose, Opus) | Control pass, decisions of the user: increment labels and history removed; each passage in the document of its level (functional specification without API code, field, key nor file name; business rules without key, code nor path; game formulas of data-model.md and visual choices of frontend.md linked); explanations checked in the game tables | 29cfec79, 0b2d5ea8, f1231071, 588e9df2, c5bf4ff0, 54e9d40b, dfa0b335 / not merged | not run; script: 26 files, 0 broken link, openapi.yaml copies identical, no code changed | done, to review by the user (AC 6) |
+| 4 | 5 | orchestrator | Writing rules recorded: doc/development/documentation.md, llm.md, CLAUDE.md | see git log / not merged | not run | done |
+| 5 | 6 | runners | Before the merge: cargo xtask verify, npm run test:coverage, npm run build on the merged result; groma scan and lint after the merge | | | to do, on the user's word that the task is finished |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -48,13 +61,46 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 | 2026-12-18 | The user guide (doc/functional/user-guide.md, its screenshots and its PDF) is out of the scope for now | user |
 | 2026-12-18 | The criterion is a relevant division that eases reading (a list, a table, several sub-paragraphs…), not a length of paragraph | user |
 | 2026-12-18 | No loss of data: every fact, value, identifier, date and source of the documents is kept; only the layout changes | user |
-
 | 2026-12-18 | Explanatory diagrams are welcome wherever they help (Mermaid, rendered by GitHub) | user |
 | 2026-12-18 | A trial on the first part of business-rules.md (branch feature/readable-docs) is shown to the user before the rest is done | user |
-
 | 2026-12-18 | Three levels of documents: business (the rule of the game or of the domain, true without the application, with its source in the game and what was checked in the game) > functional (what the application does with it: EF / RG / ENF requirements, screens, messages, refusals; it links the business rule and the technical section) > technical (code, API codes, DTO fields, byte layouts, decisions and their date) | user |
 | 2026-12-18 | The technical details of the rules go to a new document doc/technical/rules-implementation.md, with the titles of the business rules | user |
 | 2026-12-18 | The API refusal codes are technical only: the functional level names the refusal and its message | user |
 
-State on 2026-12-18 (end of day): trial on branch feature/readable-docs (worktree D2RSaveManager-wt/readable), commits e6b51fa1, acef0dc9, 4887d9cc, fbc78697; not merged, not pushed. Done: first half of business-rules.md restructured; twelve sections split into business text + doc/technical/rules-implementation.md (indexed in llm.md); RG-OBJ-01, RG-DEP-01, RG-DEP-02 redistributed across the three levels. Waiting: the user's validation of the three-level split before treating the rest (temporary headings 'Other rules', 'Other statistics', 'Other game rules' still in place).
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | Every game code (type, item, column) is named and explained where it first appears | user |
+| 2026-12-18 | A module, function or type is never cited without what it does, and it is cited in the technical document, not in the business document (tables crate / module / role) | user |
+| 2026-12-18 | No long sentence chained with semicolons: a list, a table of cases or numbered steps | user |
+| 2026-12-18 | The attributions of decisions (user decision, orchestrator or developer choice, their dates, quoted requests) are removed from the documents: this replaces "every date is kept" and "decisions and their date" of the technical level for these mentions | user |
+| 2026-12-18 | The rest is treated with these rules without waiting; a control pass is made afterwards with the user | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The whole documentation is taken up again with the rules of the review, ten agents in parallel, one lot of files each | user |
+| 2026-12-18 | CLAUDE.md is not restructured and keeps its attributions; it only receives the writing rules of the documentation at the end of the task (increment 6) | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The dates of history (delivery, change, former state) are removed; the dates of a check in the game or in the code, of a measurement and of a source commit are kept | user |
+| 2026-12-18 | The increment labels of the development (S6, T1, Q5, 9ak, F5, M19…) are removed; the feature name and the Backlog task id stay | user |
+| 2026-12-18 | Every passage at the wrong level moves to the document of its level and leaves a link: API codes, DTO fields and setting keys out of the functional and business documents, section 8 API mapping, game formulas repeated in data-model.md, visual choices in frontend.md | user |
+| 2026-12-18 | The whole history is removed: the documentation describes the current state; the requirements marked Removed or Withdrawn keep their line so that their identifier is not reused | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The dated backup folder is written YYYYMMDD everywhere (AAAAMMJJ removed) | user |
+| 2026-12-18 | The design reasons kept in ui-design.md (a former trial reworded as the reason of the current choice: larger cells of 64 px would be too big, the chevron and the bin drawn in SVG) stay | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | business-rules.md, Hidden items: the bullet about the pick checkbox and the buffer button is removed (it is in RG-DEP-03 and RG-DEP-18 of the functional specification) | user |
+| 2026-12-18 | business-rules.md, List names: the reason stays in words (each list is kept as one file named after it), the file name itself only in storage.md | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | An inventory with two uniques of one group is left by an older tool only: the game does not produce it (RG-DEP-02 aligned on api.md and the code) | user |
+| 2026-12-18 | frontend.md and ui-design.md get a table of contents, and their big parts their own file: frontend-character-sheet.md, frontend-item-move.md, ui-design-character-sheet.md | user |
+
+| 2026-12-18 | Meaning of `set1…7` of properties.txt checked on the web (community D2R Data Guide) and written in game-data-update.md with its source | user |
 <!-- SECTION:NOTES:END -->

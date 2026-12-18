@@ -1,0 +1,1052 @@
+# Front end: character sheet
+
+[← Index](../../llm.md)
+
+The character sheet of the web application: its components, their props and events. It is a part of [frontend.md](frontend.md), which describes the rest of the front end. Its visual design is in [ui-design-character-sheet.md](ui-design-character-sheet.md).
+
+## Contents
+
+- [Character sheet](#character-sheet)
+  - [Header of the sheet](#header-of-the-sheet)
+  - [Tabs of the sheet](#tabs-of-the-sheet)
+  - [Panels](#panels)
+    - [Overview](#overview)
+    - [Character](#character)
+    - [Mercenary](#mercenary)
+  - [Skills](#skills)
+    - [Components of the tab](#components-of-the-tab)
+    - [Weapon-set toggle](#weapon-set-toggle)
+    - [Trees](#trees)
+    - [Arrows](#arrows)
+    - [Level square](#level-square)
+    - [Skills from items](#skills-from-items)
+    - [Selection of a skill](#selection-of-a-skill)
+    - [Right column on the Skills tab](#right-column-on-the-skills-tab)
+    - [`SkillsSummary`](#skillssummary)
+    - [`SkillDetails`](#skilldetails)
+    - [Clickable items](#clickable-items)
+    - [Language](#language)
+  - [Quests](#quests)
+    - [Two tables](#two-tables)
+    - [Selection of a quest](#selection-of-a-quest)
+    - [Right column on the Quests tab](#right-column-on-the-quests-tab)
+  - [Items](#items)
+  - [Selection and width of the columns](#selection-and-width-of-the-columns)
+    - [Shared state of the tabs](#shared-state-of-the-tabs)
+    - [Scrolling](#scrolling)
+    - [Widths](#widths)
+  - [Backup mode](#backup-mode)
+    - [Reading](#reading)
+    - [What stays and what goes](#what-stays-and-what-goes)
+    - [Layouts and panels](#layouts-and-panels)
+    - [Selection and buffer untouched](#selection-and-buffer-untouched)
+  - [Free-space strip](#free-space-strip)
+  - [Layouts](#layouts)
+    - [Panels of a layout](#panels-of-a-layout)
+    - [Grid sizes repeated in the front end](#grid-sizes-repeated-in-the-front-end)
+    - [Hidden items](#hidden-items)
+    - [Counts in the panel titles](#counts-in-the-panel-titles)
+    - [Centred pages](#centred-pages)
+    - [Frames and columns](#frames-and-columns)
+    - [Parts](#parts)
+    - [Unusable items](#unusable-items)
+  - [List of items by location](#list-of-items-by-location)
+  - [Wearer blocks](#wearer-blocks)
+    - [Character tab](#character-tab)
+    - [Stat panels](#stat-panels)
+    - [Widths of the stat columns](#widths-of-the-stat-columns)
+    - [Mercenary tab](#mercenary-tab)
+    - [`MercenaryCard`](#mercenarycard)
+    - [`ExperienceBar`](#experiencebar)
+    - [`MercenaryAuras`](#mercenaryauras)
+    - [`SkillDetails` for an aura](#skilldetails-for-an-aura)
+  - [Statistics](#statistics)
+    - [Columns](#columns)
+    - [`StatsPanel`](#statspanel)
+    - [Formats and labels](#formats-and-labels)
+    - [Detail by source](#detail-by-source)
+    - [Charm sources](#charm-sources)
+  - [Defense and damage of the mercenary](#defense-and-damage-of-the-mercenary)
+    - [Lines of `StatSources`](#lines-of-statsources)
+  - [Preview](#preview)
+    - [`ItemTooltip`](#itemtooltip)
+    - [Requirements not met](#requirements-not-met)
+
+## Character sheet
+
+(`CharacterDetail`, `EF-PERS-05`, `EF-PERS-06`)
+
+### Header of the sheet
+
+From left to right, then top to bottom:
+
+1. the class portrait at 76 px, at the top left (`CLASS_IMAGE`, `classColor` border; the first two letters of the class name when there is no image);
+2. the name in the class colour;
+3. the level;
+4. the status badges: Mule, Hardcore, dead, Ladder, Archived in …. The `.badges` line is rendered only if one of them is shown;
+5. on a separate line below (`.badges.gold`, 6 px under the status badges), two gold pills, numbers through `formatNumber`:
+   - "Gold on character" (`detail.goldCharacter`);
+   - "Gold in personal stash" (`detail.goldStash`).
+
+Under the header come, in order:
+
+1. the partial-read line;
+2. `CarryConflicts`: a warning, one line per "one per inventory" group of the game that the inventory holds several times, with the names of its items; nothing without conflict (see [Carry-limit warnings](frontend.md#carry-limit-warnings));
+3. the files line;
+4. the body (`.body`): a grid of two columns, the tabs on the left (`.tabs-column`), the item preview on the right, which stays visible when scrolling.
+
+### Tabs of the sheet
+
+(character sheet in tabs)
+
+The tab bar is a `div.tabs` with `role="tablist"`. Each tab is a button with `role="tab"` and `aria-selected`; the shown one has the class `on`. Its style is the one of the tabs of the application header, copied from `App.vue`.
+
+| Tab (en / fr) | i18n key | Shown when |
+|---|---|---|
+| Overview / Vue globale | `detail.tab.overview` | always |
+| Character / Personnage | `detail.tab.character` | always |
+| Mercenary / Mercenaire | `detail.tab.mercenary` | the character has a mercenary block (`showMercenary`: `mercenary`, `mercenaryStats`, `hasMercenary` or mercenary items); hidden otherwise, not disabled |
+| Skills / Compétences | `detail.tab.skills` | not a mule (`isMule`); skill trees |
+| Quests and Waypoints / Quêtes et points de passage | `detail.tab.quests` | not a mule (`isMule`); quests and waypoints |
+| Items / Objets | `detail.tab.items` | always |
+
+Under the tab bar come `MoveSelectionBar` (the bar of the move selection, see [Selection of the items to move](frontend.md#selection-of-the-items-to-move)), then one panel (`div.tab-panel`, `role="tabpanel"`).
+
+Which tab is shown:
+
+- the chosen tab (`tab`) is not remembered: it is Overview when the sheet opens and whenever the character id changes. A reload of the same character keeps it;
+- the shown tab (`shownTab`) is Overview when the chosen tab is no longer offered: Mercenary of a character that has none any more, Skills or Quests of a character that has become a mule.
+
+While the sheet is read, every tab but Items shows "Loading…" (`loading`).
+
+### Panels
+
+#### Overview
+
+1. For a mule, the free-space strip (`FreeSpacePanel`) comes first.
+2. Then one whole `CharacterLayout`, with no `part` and no `movable`. It receives `hidden`, `hidden-items`, `has-mercenary`, `highlight`, `v-model:weapon-set`, `selected-id` and `@select`.
+
+The layout has three columns, as the owner layout of the Transfer tab:
+
+| Column | Content |
+|---|---|
+| 1 | the character's doll, with its I / II toggle, and the mercenary's doll right below it |
+| 2 | the inventory, with the Horadric Cube right below it |
+| 3 | the personal stash |
+
+- The mercenary's doll is shown only when the character has a mercenary or mercenary items.
+- The cube is shown only when the character owns one.
+- A mule has no doll at all: only the inventory and personal stash columns.
+- The columns stand on one row (no empty band between dolls and grids).
+- Cells measure from 18 to 34 px, the same size in every column.
+
+#### Character
+
+The character's wearer block (`section.wearer.character`), rendered once `stats` is read. See [Wearer blocks](#wearer-blocks).
+
+#### Mercenary
+
+The mercenary's wearer block (`section.wearer.mercenary`).
+
+### Skills
+
+(skill trees)
+
+#### Components of the tab
+
+| Component | Props and events | What it does |
+|---|---|---|
+| `SkillTreesPanel` | `skills`: `CharacterDetail.skills`, read with the sheet; `v-model:weapon-set`: the `weaponSet` of the sheet, shared with the other tabs; `selectedId`; event `select` | draws the weapon-set toggle, the three trees and the frame of the skills from items |
+| `SkillsSummary` | `skills`, `weaponSet`, `classId` (`character.classId`); event `pick` | right column when no skill is chosen |
+| `SkillDetails` | `skill`: the `SkillCell` or `ItemSkillLine`; `tree`: its `SkillTree`, `null` for a skill from items; `weaponSet`: the set shown; events `back`, `pick` | right column for the chosen skill |
+| `StatSources` | the source lines (`sources[weaponSet]` here) and the `total`; `pickable`; `itemTexts` | the composition of a level, in a tooltip or laid in the column |
+
+#### Weapon-set toggle
+
+- Above the trees stands the I / II toggle of the weapon set (`.swap`). Its buttons and titles are those of the equipment doll (`layout.weaponSet`).
+- It is right-aligned with the trees: the toggle and the trees share a `.trees-block` as wide as the trees.
+- The width of `.trees-block` is capped by `@container skill-trees` queries to the trees of the first row (see [ui-design.md, Skills tab](ui-design-character-sheet.md#skills-tab)).
+- The list of skills from items stays outside `.trees-block`.
+
+#### Trees
+
+- The three trees (`skills.trees`) stand side by side and wrap (`flex-wrap`).
+- Each tree is a framed `.panel` titled with the tree name.
+- Its grid is fixed: 3 columns of 64 px × 6 rows of 84 px.
+  - The row height is the `ROW` constant, passed to the CSS as the `--row` variable of `.grid`, so that the arrows and the grid share one row height.
+  - Why 84 px: [ui-design.md, Skills tab](ui-design-character-sheet.md#skills-tab).
+- Each skill is placed by `grid-area: row / column`.
+- Its icon measures 40 px (`skillIcon(icon)`, the skill name as `alt` and `title`).
+- Without an image, the name is written in the same frame (`.no-image`).
+- The icon is dimmed (`.unlearned`) when the level is 0 for the weapon set shown.
+
+#### Arrows
+
+- An SVG of the size of the grid draws the arrows, under the skill cells.
+- One arrow (`line.arrow`, arrowhead `marker`) goes from the centre of the icon of each prerequisite (`requires`) to the point where the centre-to-centre segment enters the skill's icon.
+- An arrow whose target skill has no point invested gets `.inactive` (grey, `--faint`) and the tree's second marker, `skill-arrow-<k>-inactive`, with a grey head. "No point invested" means `base` 0, even with a level from items, whatever the weapon set shown.
+- A prerequisite that is not in the tree has no arrow (TASK-55).
+
+#### Level square
+
+Under each icon, the level `levels[weaponSet]` is written in a small square, in the interface colours, over the arrows.
+
+| Case | Display |
+|---|---|
+| level 0 | nothing |
+| level above `base` | `.raised` (blue) |
+| `base` 0 and level above 0 | `.from-items` on the cell: icon half-dimmed, level square dashed |
+
+- Hovering or focusing the square (`tabindex="0"`) shows `StatSources` with `sources[weaponSet]` and the level as total, one at a time.
+- The tooltip is anchored left in column 1 (`.anchor-left`), right in column 3 (`.anchor-right`), centred otherwise.
+- The level square keeps its own focus and tooltip, outside the selection button.
+
+#### Skills from items
+
+The frame `section.item-skills.panel` "Skills from items" / « Compétences des objets » (`skills.fromItems`) stands under the trees, inside `.trees-block`.
+
+- It lists the computed `itemSkills`: the skills of `skills.itemSkills` whose `levels[weaponSet]` is above 0.
+- A skill given only by an item of the other set is not shown.
+- The frame disappears when no skill is left. Switching the set updates it.
+- Its cells `.skill.item-skill` form a grid `.cells` of 64 px columns: 10, 6 or 3 per row by container query.
+- The tooltip is anchored by `:nth-child` on the first and last cell of a row.
+- Each cell holds, in order:
+  1. the `button.pick` icon;
+  2. the `.level` square, always `.raised`, with the same tooltip. The cell is always `.from-items`, since an `ItemSkillLine` has no points;
+  3. the `.name`.
+
+An item aura is a cell of the same frame:
+
+- it is an `ItemSkillLine` whose `aura` is true, from the game stat `item_aura` (the aura that an item gives when equipped);
+- its level is the one written on the item: "Level 1 Fanaticism Aura When Equipped" is shown as an out-of-class skill;
+- its cell has the class `item-aura` and, under its name, the mention `span.aura` `skills.aura` ("Aura" / « Aura », interface language).
+
+The same skill id may come twice (the skill from items, then the aura). Each cell has its own key, tooltip and selection.
+
+#### Selection of a skill
+
+`SkillTreesPanel` has the prop `selectedId` and the event `select`.
+
+- The icon of each tree skill (learned or not), and the icon of each skill from items, are wrapped in a real `button.pick` (`type="button"`, `aria-pressed`). Enter and Space work natively.
+- A click emits `select` with the selection key of the skill, or `null` on the skill already chosen.
+- The chosen cell (`.skill`) or line (`.item-skill`) has the class `selected`.
+
+The selection key is `skillKey(skill)` of `skillKeys.ts`:
+
+| Skill | Key |
+|---|---|
+| tree skill | `tree-<id>` |
+| skill from items | `item-<id>` |
+| item aura | `aura-<id>` |
+
+So a skill and the aura of the same id, or a tree skill and an item aura of its class, are chosen apart. The `v-for` keys and the hovered tooltip of the frame use this key too.
+
+`CharacterDetail` keeps the key (`selectedSkill`):
+
+- it is reset by the same watcher on `shownTab` as `selectedQuest`: leaving the tab or changing character forgets it;
+- `chosenSkill` looks it up by `skillKey` in the skills of the sheet just read (the trees first, then `itemSkills`), so a reload follows it;
+- a key no longer present gives the column back to the summary;
+- a chosen skill from items hidden by a switch of weapon set stays detailed (it is still in `itemSkills`), and is shown chosen again in the frame when its set comes back.
+
+#### Right column on the Skills tab
+
+| Case | Right column |
+|---|---|
+| a chosen skill is found | `SkillDetails` |
+| otherwise | `SkillsSummary`; never the card of the item chosen before, which the other tabs show again |
+
+- "Close" in `SkillDetails` goes back to the summary.
+- The empty-column invitation `detail.pick` is kept by the other tabs.
+
+#### `SkillsSummary`
+
+From top to bottom:
+
+1. the invitation `skills.detail.pick` ("Click a skill to see the detail of its level." / « Cliquez sur une compétence pour voir le détail de son niveau. », `p.hint`);
+2. a framed panel `.points`, titled `skills.summary.points` ("Points invested"), holding `table.points`:
+   - one row per tree: its name and the sum of the `base` of its skills;
+   - then `tr.total` (`skills.summary.total`) with their sum;
+3. a framed panel `.bonuses`, titled `skills.summary.bonuses` ("Skill bonuses from items, weapon set {set}", `{set}` = I / II), holding `table.bonuses`:
+   - one row per `SkillBonus` of `skills.bonuses[weaponSet]`, in the order received;
+   - each row gives the bonus worded by kind, then its source;
+   - without bonus, the muted line `skills.summary.noBonus` ("No skill bonus from items.", `.none`) replaces the table.
+
+Wording of a bonus, by kind:
+
+| Key | Text | Use |
+|---|---|---|
+| `skills.bonus.allSkills` | "+{value} to All Skills" | all skills |
+| `skills.bonus.classSkills` | "+{value} to {cls} Skills" | `{cls}` is the class of the character, from `skills.class.<class>` (`amazon` … `warlock`, by `classId`) |
+| `skills.bonus.anyClassSkills` | "+{value} to class skills" | a class id outside the eight |
+| `skills.bonus.tree`, `skills.bonus.skill`, `skills.bonus.otherSkill` | "+{value} to {target}" | |
+| `skills.bonus.elementSkills` | "+{value} {target}" | kind `elementSkills` (see below) |
+| `skills.bonus.aura` | "Level {value} {target} Aura When Equipped" / « Aura {target} de niveau {value} quand équipé » | kind `aura` (see below) |
+
+- Kind `elementSkills` comes from the game stat `item_elemskill`, which raises every skill of a damage element. Its `target` is the game text without the value, e.g. "to Fire Skills" / « aux compétences de Feu ».
+- Kind `aura` gives one row per item that gives an aura. Its `target` is the skill name and its `value` the aura level. This is the game wording.
+
+Source of a bonus:
+
+- it uses the keys of the statistics detail: `stats.source.item` / `ownSetBonus` / `setBonus`, with `{name}` and `{pieces}`;
+- an own set bonus row is `.q-set`;
+- a whole set row is `.q-set-bonus`, in the game's gold (`ÿc4`, the colour code of the game texts);
+- the source of a bonus with an `itemId` (an item, or the own set bonus of an item) is a `button.link` that emits `pick` with that id;
+- a whole-set bonus (`itemId` null) stays plain text.
+
+#### `SkillDetails`
+
+From top to bottom:
+
+1. the framed button `skills.detail.close`, which emits `back`;
+2. the icon at 64 px (`skillIcon`, or the name written in the frame, `.no-image`), next to the name (`h4`) and its origin (`.origin`):
+   - a tree skill: the tree name;
+   - a skill from items: `skills.detail.fromItems`;
+   - an item aura: `skills.detail.aura`, "Aura given by an item" / « Aura donnée par un objet », interface language;
+3. `table.facts`, with these rows in order:
+
+   | Row | Key | Shown when |
+   |---|---|---|
+   | type of damage | `skills.detail.element` ("Type" / « Type ») | `element` is not null, for any skill, of a tree or from items |
+   | required level | `skills.detail.requiredLevel` | tree skill |
+   | prerequisites | `skills.detail.requires`: the names of `requires`, comma separated | tree skill with prerequisites |
+   | points invested | `skills.detail.base` | tree skill |
+   | level, one `tr.level` per weapon set | `skills.detail.level`, `{set}` = I / II; the shown set is `.shown` | always |
+
+   The value of the type row is `skills.element.<element>`: "Fire" / « Feu », "Cold" / « Froid », "Lightning" / « Foudre », "Poison" / « Poison », "Magic" / « Magique ». It is a `td.damage.<element>`, a global class of `style.css` with the `--dmg-*` colour.
+
+   An aura, like any skill from items, has no "Points invested" row;
+4. when the level of the shown set is not 0, `.composition`:
+   - the title `skills.detail.composition`;
+   - `StatSources` (`sources[weaponSet]`, the level as total), the component of the tooltip, laid in the column (`position: static`, no shadow, `pointer-events: auto`);
+   - with its prop `pickable`, the name of an item line is a `button.link`, and `SkillDetails` re-emits its `pick`.
+
+#### Clickable items
+
+- `SourceLine.itemId` and `SkillBonus.itemId` carry the `ItemRecord.id` of the item for the sources `item` and `ownSetBonus`. They are null for `setBonus` and `base`.
+- `CharacterDetail` handles the `pick` of `SkillsSummary` and `SkillDetails` with `showItem(itemId)`. This is the path shared with the `focus` prop (an item asked by another screen):
+  1. the Items tab opens;
+  2. the filter is cleared;
+  3. the item's group opens;
+  4. the item is selected and scrolled into view.
+- An id absent from the list does nothing.
+- The tooltips of the trees and of the list of skills from items leave `pickable` off: their compositions stay plain text.
+
+#### Language
+
+The site texts follow the interface language (`t`); the game texts follow the item language (`tItem`).
+
+| Text | Language |
+|---|---|
+| the title `skills.fromItems` | item |
+| the game texts of `SkillsSummary`: `skills.bonus.*`, `skills.class.*`, the source labels | item |
+| the invitation of `SkillsSummary` and its titles and labels `skills.summary.*` (points, total, bonuses, noBonus) | interface |
+| the element value of `SkillDetails` (`skills.element.*`) | item |
+| the compositions, of the tooltips and of the detail | item: `StatSources` with its prop `itemTexts`, which renders all its labels with `tItem` instead of `t` |
+| the tab name, the I / II weapon-set toggle, the mention `skills.aura` of an item aura, "Close" (`skills.detail.close`), the invitation `skills.detail.pick` at the top of the summary | interface: they belong to the site |
+| every label of `SkillDetails`: `skills.detail.fromItems`, `skills.detail.aura`, `element`, `requiredLevel`, `requires`, `base`, `level` and the heading `composition` | interface |
+| the skill, tree and prerequisite names, the element value and the composition lines | item |
+
+- The Statistics tab and the mercenary card leave `itemTexts` off.
+- The skill and tree names come from the backend.
+
+### Quests
+
+(quests and waypoints)
+
+`QuestsPanel` has the prop `quests`: `CharacterDetail.quests`, read with the sheet.
+
+#### Two tables
+
+- `table.quests` and `table.waypoints` stand side by side when the panel is wide enough, stacked otherwise (`flex-wrap`).
+- Each is framed like a `.panel`. The frame is written on the `table` in the scoped style (see [ui-design.md, Quests tab](ui-design-character-sheet.md#quests-tab)).
+- Both have the style of the statistics tables:
+  - `table-layout: fixed`;
+  - three difficulty columns of 64 px in both, headed `stats.normal` / `stats.nightmare` / `stats.hell`;
+  - names wrap onto a second line rather than being cut. The quest icon is absolutely positioned in the left padding of `th.name`.
+
+`table.quests` (first header `quests.quest`):
+
+- one `tbody` per act. Its first row `tr.act` is the act title (`quests.act`, Roman numeral: "Act I" / "Acte I");
+- then one row per quest:
+  1. its icon (`img.quest-icon`, `alt` = the name), 36 px;
+  2. its name;
+  3. one cell per difficulty, holding the state mark and, when `reward` is set, the reward mark.
+
+The quest icon comes from `questIcon(id)` of `questIcons.ts`, built like `skillIcons.ts`. The images are `src/assets/quests/<id>.png`, named after the API id `a1q1` … `a5q6` (act 1 quest 1 … act 5 quest 6). An unknown id has no image.
+
+| Mark | Element | Meaning |
+|---|---|---|
+| ✔ | `span.state.<state>` | done |
+| ◐ | `span.state.<state>` | started |
+| nothing | | not started |
+| ★ | `span.reward` | a reward to collect |
+
+- The state mark has `role="img"`, and `title` and `aria-label` in words (`quests.state.*`).
+- The reward mark has `title` and `aria-label` `quests.reward.pending` / `imbue` / `socket` / `scroll` / `personalize`. The last one is Anya's personalization.
+
+`table.waypoints` (first header `quests.waypoints`) is grouped by act the same way. An active waypoint has a cell ✔ (`title` / `aria-label` `quests.waypoint.active` / `inactive`).
+
+Empty `quests` (sections not read) gives the muted line `quests.none` "Quests unreadable for this character".
+
+#### Selection of a quest
+
+`QuestsPanel` has the prop `selectedId` and the event `select`.
+
+- Each quest row (`tr`, not the act titles nor the waypoints) has `tabindex="0"` and `aria-selected`. The chosen quest has the class `selected`.
+- A click, Enter or Space (default scrolling prevented) emits `select` with its id, or `null` on the quest already chosen (back to the summary).
+- `CharacterDetail` keeps the id (`selectedQuest`), reset by a watcher on `shownTab`. Leaving the tab forgets it, and so does a change of character (the sheet goes back to the Overview).
+
+#### Right column on the Quests tab
+
+`QuestDetails` (props `quests`, `selectedId`; event `back`) replaces the item card (`ItemTooltip`…, or the invitation `detail.pick`).
+
+| Case | Right column |
+|---|---|
+| no quests read | the same muted `quests.none`; no legend |
+| no quest chosen, or an id absent from `quests` | the summary, then the legend |
+| a quest chosen | its detail, then the legend |
+
+The `.column` wraps the summary or detail and the legend: flex column, gap 10.
+
+**Summary**:
+
+1. a `.rewards` panel (`quests.summary.rewards`):
+   - one `.difficulty` block per difficulty that has some rewards (`h5` `stats.*`);
+   - one line per quest whose `reward` is set: ★, its name, and under it the reward label `quests.reward.*`;
+   - otherwise the muted `quests.summary.noReward`;
+2. an `.unfinished` panel (`quests.summary.unfinished`):
+   - per difficulty, the quests whose state is not `done`, with their mark and name. The mark is a `span.state` (`role="img"`, `title` / `aria-label` `quests.state.*`): ◐ started, ○ not started;
+   - otherwise `quests.summary.allDone`;
+   - a difficulty where **no quest is started nor done** (never played, typically Hell) holds a single muted line `quests.summary.untouched` "{count} quests not started" instead of 27 lines.
+
+**Detail** (`.quest-detail`):
+
+1. the framed small button `quests.summary.back` "← Summary", which emits `back`;
+2. the icon at 64 px;
+3. the name;
+4. the act (`quests.act`);
+5. what the quest gives and who gives it (`quests.rewardOf.<id>`, one key per quest `a1q1` … `a5q6`, see `business-rules.md`);
+6. one table row per difficulty: `stats.*`, and the state in words followed by the reward to collect (`Completed · Charsi’s imbue available`).
+
+**Legend** (`.legend` panel), below the summary or the detail, in both modes:
+
+- title `quests.legend` "Legend" / "Légende";
+- one `li` per mark: the mark (`span`, `aria-hidden="true"`, with the classes of the tables), then its label.
+
+| Mark | Classes | Label |
+|---|---|---|
+| ✔ | `state done` | `quests.legend.done` "Completed (waypoint: activated)" / "Terminée (point de passage : activé)" |
+| ◐ | `state started` | `quests.state.started` (existing key) |
+| ○ | `state notStarted` | `quests.state.notStarted` (existing key) |
+| ★ | `reward` | `quests.reward.pending` (existing key) |
+
+### Items
+
+The Items tab (`.tab-panel.items`) holds, from top to bottom:
+
+1. the action bar (`.actions`):
+   - "Restore to the game", for an archived character;
+   - `MoveMenu`;
+   - the filter `input.filter`;
+2. the list (`.list`).
+
+The up / down arrows are listened to on this panel only (`@keydown="onKey"`).
+
+### Selection and width of the columns
+
+#### Shared state of the tabs
+
+- The selected item (`selected`) is shared by every tab. Selecting an item in a doll, the grids or the list shows its preview in the right column, and the selection survives a tab change.
+- An item asked for by another screen (`focus`) switches to the Items tab.
+- The weapon set (`weaponSet`) is shared by the two dolls of the character (Overview and Character).
+
+#### Scrolling
+
+| Element | Behaviour |
+|---|---|
+| the list (`.list.scroll`) | scrolls inside itself; takes the rest of the height of the Items tab, 200 px at least (`flex: 1 0 var(--list-min-height)`, `contain: size`) |
+| the whole sheet (`section.detail.scroll`) | scrolls when a tab does not fit in the window |
+| the preview column (`.preview-column`, `contain: size`) | spans the whole height of the body |
+| the preview (`.preview`) | sticks to the top of the visible part (`position: sticky`, `max-height: min(100%, 100cqh)`); scrolls inside itself when the item is longer |
+
+#### Widths
+
+- The left column takes all the width the preview leaves (`minmax(0, 1fr)`).
+- The Layout grids keep cells from 18 to 34 px like every part (`MIN_CELL_PX` / `MAX_CELL_PX` of `CharacterLayout`).
+  - Their columns grow by themselves to their maximum width, the left column having a width of its own.
+- The dolls of the wearer blocks keep their 34 px ideal width through the `.wearer-doll :deep(.column)` rule of `CharacterDetail`.
+
+On a narrower screen, the layout shrinks:
+
+1. the cells shrink down to 18 px;
+2. then the panels wrap.
+
+The preview has a fixed width of 360 px (300 px below 1200 px of width). The preview of the Items tab has the same width; it is a framed block that only takes the height of its content.
+
+### Backup mode
+
+(restore from a backup)
+
+A read-only sheet of a character of a dated backup, shown by the Restore sub-tab of the Backups tab.
+
+#### Reading
+
+- The optional prop `backupDay` is a dated folder of the copies (`YYYYMMDD`, year, month, day).
+- With it, the sheet is read with `api.backupCharacter(backupDay, character.folder, character.name)` instead of `api.character`.
+- Without `backupDay`, the sheet is unchanged.
+
+#### What stays and what goes
+
+The sheet is then read-only, decided once at set-up (`readOnly`).
+
+| Stays | Goes |
+|---|---|
+| every tab | the "Restore to the game" button and `MoveMenu` (the filter stays) |
+| selecting an item: list, dolls, grids (Ctrl+click only selects it) | the selection checkbox, and its empty `.pick` cell |
+| the item card, size, and the Skills / mercenary details | `MoveSelectionBar` |
+| | `BufferToggle` and `BufferMark` |
+| | the favourite buttons (`ItemFavourites`, TASK-26) and `FavouriteMark` |
+| | the favourite lists box under the card (`ItemFavouriteLists`, TASK-56) |
+
+#### Layouts and panels
+
+- The sheet passes `readOnly` to its layouts: `CharacterLayout`, which hands it to `ItemGrid` and `EquipmentDoll`, and the mercenary's `EquipmentDoll`.
+- So their tiles carry neither `BufferMark` nor `FavouriteMark` (TASK-26).
+- `SetPanel` / `UniquePanel` show without navigation. Their prop `readOnly` (passed `true`) renders the owners, who are those of the current saves, as plain text: `OwnerLink` with `plain` shows the name and the detail, with no `.owner-link`, no `role`, `tabindex`, `title`, click nor Enter.
+- The set members and the copies are still listed.
+- The layouts of the sheet are never `movable`, in either mode.
+
+#### Selection and buffer untouched
+
+The move selection (`selection.ts`) and the buffer (`moveBuffer.ts`) are never touched:
+
+- no `prunePicks` after the read, since an item of the backup can have the id of an item of the live character;
+- no `isPicked` (`.row.picked`, `.list.checking`);
+- no `followBuffer`: the buffer is not read;
+- no `followFavourites`: the favourite lists are not read.
+
+### Free-space strip
+
+(`EF-MULE-02`, `EF-MULE-03`, `RG-MULE-01`)
+
+The free-space strip of a mule is `FreeSpacePanel`, computed by `freeSpace.ts`.
+
+- Each item size is drawn cell by cell.
+- When a size is hovered (or focused), its spots (`fits[].spots`) are sent by the `highlight` event to `CharacterLayout`.
+- `CharacterLayout` draws them in `ItemGrid` (`highlight` prop), in dark green, dotted, distinct from the green of sets.
+
+### Layouts
+
+The layouts are drawn by `CharacterLayout`, in the Overview, Character and Mercenary tabs. Each item is drawn at its real size and position.
+
+#### Panels of a layout
+
+| Panel | Size | Shown when |
+|---|---|---|
+| equipment doll (`EquipmentDoll`) | 8×7 grid, with an I / II toggle for the weapon sets | not a mule |
+| mercenary doll (`EquipmentDoll`) | 6×5: weapon, head, torso, left hand; full doll if an item is elsewhere | the character has a mercenary (`hasMercenary`) or mercenary items, except for a mule |
+| inventory | 10×4 | always |
+| Horadric Cube | 3×4, right below the inventory | see below |
+| personal stash | 10×10 | always |
+
+- Panels have 18 to 34 px per cell, and wrap if the column is narrow.
+- In `EquipmentDoll`, each item keeps its inventory size `invWidth × invHeight`, capped to that of the slot and centred (`tileSize`).
+- `CharacterLayout` takes the required `name` of the character. The cube panel is shown only if an item of code `box` (the Horadric Cube) is among the items (inventory or personal stash) and the name is not a mule's (`isMule`), as in every view.
+
+#### Grid sizes repeated in the front end
+
+The grid sizes are defined once in the backend (`d2r-core` `placement::Grid`) but are not served. The front end repeats them in five places, to change together:
+
+| File | Where |
+|---|---|
+| `CharacterLayout.vue` | `grid('inventory', …, 10, 4)`, `grid('cube', …, 3, 4)` and `grid('stash', …, 10, 10)` |
+| `StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` |
+| `OwnerPanel.vue` | `STASH_COLS` / `STASH_ROWS` |
+| `ItemMoveDialog.vue` | `GRID_SIZES` |
+| `freeSpace.ts` | `GRIDS` |
+
+#### Hidden items
+
+(features "potion images" and "hidden consumables", `RG-OBJ-01`, `RG-DEP-18`)
+
+`CharacterLayout` takes `hiddenItems` (`CharacterDetail.hiddenItems`). They are the miscellaneous items hidden by the `showMiscItems` setting: potions, tomes, scrolls, keys, quivers, throwing potions, ears and real quest items. `CharacterDetail`, `OwnerPanel` and `ItemMoveDialog` read them.
+
+Each one is drawn as an item tile, with its image (`itemTypeIcon`: `assets/bases/index.json`). Without a game image, the tile shows the pictogram of its category. These have no game image:
+
+| Code | Item |
+|---|---|
+| `elx` | the Elixir |
+| `bkd` | the Key to the Cairn Stones |
+| `g34` | The Golden Bird |
+| `luv` | The Black Tower Key |
+| `0sc` | the Scroll of Knowledge |
+
+Where they are drawn:
+
+- those of the grids, in their grid;
+- those of the equipment (a quiver in a hand: slots 5 / 12, or 4 / 11), on the character's doll, for the weapon set they belong to. A hidden item in slot 11 or 12 shows the I / II toggle;
+- with the red background of `unusable` when listed there;
+- the Character tab passes them too, for its doll.
+
+What can be done with them:
+
+- they are selectable: their card shows on the sheet, and when hovered in the Transfer tab;
+- they are draggable and pickable for "Move to…" like any tile;
+- a pick kept across tabs survives the reread of its owner: `prunePicks` receives items and hidden items;
+- `ItemMoveDialog` finds a picked hidden item again among the hidden items of the reread sheet or stash;
+- dropping a hidden item on the buffer panel, a shared stash or a doll shows the backend refusal like any refused drop.
+
+What they never get:
+
+- a row in the list;
+- a pick checkbox;
+- a buffer button (`BufferToggle` is only on the rows);
+- a place in a count (panel titles, equipment count included).
+
+Hatched cells:
+
+- a hidden cell that is the cell of a served hidden item is not hatched (`hiddenItems.ts` `unservedCells`: compares location, x and y);
+- the other hidden cells stay hatched (title `layout.hidden`, "Miscellaneous item (not listed)" / "Objet divers (non listé)") and count as taken.
+
+#### Counts in the panel titles
+
+- Each panel title shows the number of items it holds, "(N)" (`span.faint`): equipment, mercenary, inventory, cube and personal stash.
+- The equipment counts every equipped item, both weapon sets included, whichever set is shown.
+- Hidden items are never counted.
+
+#### Centred pages
+
+(TASK-26)
+
+`style.css` defines `--page-width` (1180 px) and the class `.centred-page`.
+
+- `.centred-page` centres the content of an element on `--page-width` by widening its left and right padding: `max(22px, calc((100% - max) / 2 + 22px))`.
+- The element keeps its full width, so a scroll container keeps its scroll bar at the edge of the window.
+- A sub-tab bar with the same class lines up with the content below it.
+- It is used by the Transfer tab. The Backups and Scans pages keep their own `max-width: 1180px` frame.
+
+#### Frames and columns
+
+- Every panel is framed by the global `.panel` rule of `style.css`, and the frame width `--panel-frame` is added to the widths computed from the cells: see [ui-design.md, Panels](ui-design.md#panels).
+- The panels are laid out in columns (`.column`). The width of a column comes from the cell columns of its first panel, plus the frame. A panel under the first one takes its share of it, so its cells keep the same size.
+- The columns are [equipment + mercenary] [inventory + cube] [personal stash], on the Overview of the sheet as with `movable` (Transfer tab).
+- For a mule, the full layout has no doll on the sheet. With `movable`, it shows only the mercenary's doll, when it has one.
+- The `:deep(.column)` rule of `CharacterDetail` gives each column its ideal width.
+
+#### Parts
+
+(mercenary information)
+
+The optional prop `part: 'equipment' | 'mercenary'` renders one part only.
+
+| `part` | Renders | Used by |
+|---|---|---|
+| `equipment` | the character's doll; none for a mule | Character tab |
+| `mercenary` | the mercenary's doll, titled "Equipment (N)" (`layout.equipment`), inside the Mercenary block; nothing without a mercenary | Mercenary tab |
+| none | everything | Overview of the sheet, Transfer tab, `OwnerPanel`, `ItemMoveDialog` |
+
+- The sheet mounts one instance at a time and relays its `select` event.
+
+#### Unusable items
+
+(feature "unusable items")
+
+`CharacterLayout` takes two lists:
+
+| Prop | Source | Goes to |
+|---|---|---|
+| `unusable` | `CharacterStats.unusableItems`, one list of item ids per weapon set | the list of the weapon set shown goes, as the `unusable` prop, to the character's doll and to the grids (only inventory charms can be in it) |
+| `mercenaryUnusable` | `MercenaryStats.unusableItems` | the mercenary's doll |
+
+- `ItemGrid` and `EquipmentDoll` give these tiles the class `unusable`: red background `--unusable-bg`, see `ui-design.md`.
+- Only `CharacterDetail` passes them (its three tabs). The Transfer tab, `OwnerPanel` and `ItemMoveDialog` never do.
+
+### List of items by location
+
+The Items tab lists the items by location, in collapsible groups.
+
+- The belt is collapsed by default, and so is the equipment for a mule.
+- The state of the groups is kept in `localStorage`, key `d2r.collapsedGroups`, or `d2r.collapsedGroups.mule` for a mule.
+
+Keyboard:
+
+- the up / down arrows (`onKey`, on the panel of the Items tab, including from the filter) walk through the items of the expanded groups in the displayed order (`navigable`);
+- the walk is bounded to the first and the last item;
+- ↓ with no selection takes the first item;
+- the `.item.sel` row of the `listEl` list is brought into view by `scrollIntoView({ block: 'nearest' })` after `nextTick`;
+- the preview and the layout follow the selection;
+- arrows pressed in the "Move to…" list (`<select>` of `MoveMenu`) are left to it.
+
+### Wearer blocks
+
+(mercenary information)
+
+Each wearer has its own tab (character sheet in tabs).
+
+#### Character tab
+
+From top to bottom:
+
+1. the character's level and experience (character sheet in tabs), only when `CharacterDetail.experience` is not null:
+   - `div.character-xp`, with the flex column, 2 px gap, 13 px font and 460 px maximum width of the mercenary card, 10 px under it;
+   - `ExperienceBar` with the level `character.level` and the three numbers of `experience`;
+2. `.wearer.character`, in two rows:
+   - first row, `.wearer-body`: the character's doll and its I / II toggle on the left, then its main statistics next to it (one `.stats-column.stats-main`, title "Statistics", `StatsPanel only="main"`);
+   - second row, across the whole width of the tab and 12 px under the first: `div.stats-columns.stats-row`, with Resistances and Others side by side. They come from `STAT_ROW`, each a `.stats-column` with its title and `StatsPanel`, plus the class of its part, `stats-resistances` / `stats-others`.
+
+For a mule: no doll, and the same two rows.
+
+#### Stat panels
+
+- Every stat column of the Character and Mercenary tabs is a `.stats-column.panel` (global `.panel` frame of `style.css`).
+- Its title is inside it, as its first child: `h4.panel-title`, the global `.panel-title` rule of `style.css`, with margin and weight reset for an `h4`.
+- The widths include the frame (`box-sizing: border-box`).
+- Look and alignment: [ui-design.md, Character tab](ui-design-character-sheet.md#character-tab).
+
+#### Widths of the stat columns
+
+- `.character .stats-columns` is a wrapping flex. Each column is `flex: 0 1 <width>`, its width set by its class `stats-main`, `stats-resistances` or `stats-others`.
+- The widths, and why they are fixed: [ui-design.md, Character tab](ui-design-character-sheet.md#character-tab).
+- The container of the main statistics next to the doll is based on 340 px.
+- The columns wrap one under the other when the tab is narrower, without horizontal scroll.
+- A column shrinks below its width only when the tab itself is narrower.
+- The Mercenary tab has the same rows and widths: the rules are shared by both tabs.
+- Inside each block, the doll and the statistics are a wrapping flex: `.stats-columns` is a wrapping flex in both tabs, and `.wearer-body > .stats-columns` is `flex: 0 1 340px`.
+
+#### Mercenary tab
+
+Shown when the character has a mercenary (`mercenary`, `mercenaryStats`, `hasMercenary` or mercenary items). It holds `.wearer.mercenary`, from top to bottom:
+
+1. `MercenaryCard`, when `mercenary` is not null;
+2. `div.merc-body`, with the rows of the Character tab:
+   - the `.wearer-body`, with its doll and `.stats-column.panel.stats-main` (`stats.main`, `StatsPanel only="main"`). This panel is the only one given `defense` and `damage`, for the combat table;
+   - then `div.stats-columns.stats-row` with Resistances and Others (`STAT_ROW`, `StatsPanel :only`), from `mercenaryStats.base`, `.equipped` and `.equippedSources`: a single weapon set;
+   - then `MercenaryAuras`.
+
+No doll for a mule.
+
+#### `MercenaryCard`
+
+Prop `mercenary: MercenaryInfo`. From top to bottom:
+
+1. the name (gold title, 17 px);
+2. the `badge dead` pill when the mercenary is dead;
+3. "{kind} · Act {act} · {difficulty}" (`.merc-kind`, `mercenary.kindLine`). The hire difficulty is worded through `stats.normal` / `stats.nightmare` / `stats.hell`;
+4. the variant line (`.merc-hire`), not rendered when there is neither variant nor skill level:
+   - the icon of the variant skill (`img.skill-icon`, 32 px, `skillIcon(variantSkill)` of `skillIcons.ts`, the variant name as `title` and `alt`);
+   - without an image, the variant name as text ("Jab lvl 20"); the variant is omitted when empty;
+   - then the level of the variant skill with its items (`span.skill-level.detailed`, `chars.level` "lvl 20", `--text`). It is `raised`, in `--blue`, when above `variantSkillLevel`, and hidden at 0;
+   - hovering the level opens `StatSources` over `variantSkillLevelSources`, with the `mouseenter` / `mouseleave` of `StatsPanel`. It opens to the right: `.skill-level :deep(.sources) { right: auto; left: 0 }`;
+5. "Level {n}" (`experience.level`), then its `ExperienceBar`.
+
+#### `ExperienceBar`
+
+| Prop | What it is |
+|---|---|
+| `level` | the level |
+| `experience` | the experience points |
+| `levelExperience` | the experience at the start of the level |
+| `nextLevelExperience: number \| null` | the experience of the next level; null at the maximum level |
+
+- It is shared by `MercenaryCard` and the Character tab.
+- It is a fragment: its elements are the direct children of its parent.
+- Its keys `experience.*` serve both.
+
+It renders:
+
+1. "Level {n}" (`.xp-level`, `experience.level`);
+2. a `role="progressbar"` bar (`.xp-bar` / `.xp-fill`, `experience.bar`) from `levelExperience` to `nextLevelExperience`, percent rounded down;
+3. "Experience: {xp} ({percent}%)" (`.xp-text`, `experience.text`, `formatNumber`).
+
+At the maximum level (`nextLevelExperience` null): a full bar and "Experience: {xp} (max level)" (`experience.max`).
+
+#### `MercenaryAuras`
+
+(mercenary auras)
+
+| Prop or event | What it is |
+|---|---|
+| prop `auras: MercenaryAura[]` | the auras of the mercenary |
+| prop `selectedId?: string \| null` | the `skill` of the chosen aura, highlighted `.selected` |
+| event `pick: [itemId]` | a source of an aura was clicked |
+| event `select: [skill: string \| null]` | an aura was chosen; `null` on the chosen aura again |
+
+Placement:
+
+- rendered by the Mercenary tab inside `.wearer.mercenary`, right after `.wearer-body`, both wrapped in `div.merc-body` (`.merc-auras-row`, 12 px above);
+- only when `mercenary` is not null;
+- nothing is rendered when `auras` is empty.
+
+Content: a framed `div.panel.merc-auras`, titled `h4.panel-title` (`mercenary.auras`, "Auras" in both languages), then one `.aura` per aura, in the order of the API:
+
+1. `.aura-head`:
+   - the icon `skillIcon(aura.skill)`, the aura name as `alt`, or the name alone without an image;
+   - the name, in the item language as served;
+   - the level `chars.level`, in `--blue`;
+2. `.aura-sources`, indented 38 px under the name: one `button.link` per source, comma-separated. A click emits `pick` with its `itemId`.
+
+`CharacterDetail` answers `pick` with `selectItem(itemId)`: the item is selected on the mercenary doll and its card is shown in the right column. The tab is unchanged.
+
+Selection of an aura:
+
+- the icon (or the name without an image) is a `button.pick` with `aria-pressed`;
+- `CharacterDetail` keeps `selectedAura`. It is cleared by the watch of `shownTab`, so on leaving the tab or changing character;
+- `chooseAura` clears the selected item; `selectMercenaryItem` / `selectItem` clear the aura;
+- `chosenAura` reads it back from the reloaded sheet. When it is gone, the usual column comes back;
+- on the Mercenary tab, `.preview` shows `SkillDetails` instead of the item card.
+
+Width of the panel:
+
+- `.merc-body` has an explicit width per tier of the tab (widths, tiers and known limit: [ui-design.md, Auras of the mercenary](ui-design-character-sheet.md#auras-of-the-mercenary)).
+- `.mercenary` is the `merc-wearer` inline-size container.
+- The rule under 586 px is a second `@container merc-wearer (width < 586px)` rule, after the first, so that it wins.
+
+#### `SkillDetails` for an aura
+
+`SkillDetails` accepts a `MercenaryAura` as `skill`, recognised by `'skill' in s`. Then `tree` and `weaponSet` are optional, `null` and `0` by default.
+
+- the icon comes from `skill`;
+- the origin is `skills.detail.aura`;
+- the Type row shows when `element` is not null;
+- one level row (`skills.detail.levelNoSet`, "Level" / « Niveau »);
+- the composition (`skills.detail.compositionNoSet`, "Level composition" / « Composition du niveau », `StatSources` `pickable`);
+- no weapon-set nor tree rows.
+
+### Statistics
+
+(character statistics; in the Character and Mercenary tabs, not collapsible)
+
+#### Columns
+
+The statistics are rendered once the sheet is read, in sub-columns (`.stats-columns`).
+
+- `.stats-columns` is a fixed-width wrapping flex: in both tabs. It wraps on a narrow window.
+- Each sub-column is a framed `.stats-column.panel` with an `h4.panel-title`.
+- Each holds a `StatsPanel` with `only` set to its part.
+
+| Column | Key | Data |
+|---|---|---|
+| Statistics | `stats.main` | `CharacterDetail.stats`: `base`, `equipped[weaponSet]`, unused stat and skill points |
+| Resistances | `stats.resistances` | the same; generated from `STAT_ROW` |
+| Others | `stats.others` | the same; generated from `STAT_ROW` |
+| Mercenary (level N), when `mercenaryStats` is not null | `stats.mercenary` | its `base` and `equipped`, without points; laid out as the character's (a `StatsPanel` per part, see [Wearer blocks](#wearer-blocks)) |
+
+- A `mercenaryStats` key left in `localStorage` by an older version is ignored.
+- The weapon set is the one of the I / II toggle of the character's doll, shared by the Overview and Character tabs. `CharacterLayout` exposes it as `v-model:weapon-set` (`defineModel`, 0 by default). The sheet keeps it in `weaponSet`, also used for the wearer of the preview (see [Preview](#preview)).
+
+#### `StatsPanel`
+
+| Prop | What it is |
+|---|---|
+| `base` | the values without items |
+| `equipped` | the values with items |
+| `points` (optional) | the unused stat and skill points |
+| `only: 'main' \| 'resistances' \| 'others'` (required) | renders that part alone |
+| `sources: StatBreakdown` (optional) | the detail by source, see below |
+| `defense`, `damage` (optional) | the mercenary's combat table, see [Defense and damage of the mercenary](#defense-and-damage-of-the-mercenary) |
+
+Main table: "Base" / "With items" (`stats.base`, `stats.equipped`). Its rows are in the order of the game's character screen:
+
+1. Strength, Dexterity, Vitality, Energy. A row whose value is null is hidden: vitality, energy, mana and stamina of a mercenary;
+2. Stat points remaining, Skill points remaining (only with `points`);
+3. Stamina, Life, Mana.
+
+Resistances: the four resistances in their own table (`table.resistances`).
+
+- One column per difficulty Normal / Nightmare / Hell (`stats.normal`, `stats.nightmare`, `stats.hell`).
+- Each cell is "with items (base)", e.g. `52 (0)`, `12 (-40)`, `-48 (-100)`, numbers through `formatNumber`, without the percent sign.
+- Each label has its maximum under it, faint (`stats.max`, "max 75%").
+
+Others: a last table, aligned on the first, with these rows:
+
+- increased attack speed;
+- faster cast rate;
+- faster hit recovery;
+- faster run/walk;
+- faster block rate;
+- magic find;
+- gold find;
+- damage reduced;
+- damage reduced (%);
+- magic damage reduced.
+
+| Case | Display |
+|---|---|
+| a row of this group is 0 both in base and with items | **the row is hidden** |
+| every row is hidden | the table is replaced by a faint dash `—` (`p.none`) |
+| `only: 'others'` (the "Others" panel of the Character and Mercenary tabs) | no "Base" column, since its base is always 0. Its own header has only "With items" (`stats.equipped`) over the values, still coloured `raised` / `lowered` against the base and detailed on hover |
+
+#### Formats and labels
+
+- Percentages go through `stats.percent` (`{n}%`, `{n} %` in French), numbers through `formatNumber`.
+- Labels are interface texts (`t()`, keys `stats.*`), French as in the French game: Force, Dextérité, Vitalité, Énergie, Points de stat. restants, Endurance, Vie, Mana, Résistance au feu / au froid / à la foudre / au poison, Cauchemar, Enfer.
+
+The "With items" value (the cell, or the value before the parentheses of a resistance) gets a class (colours in `ui-design.md`):
+
+| Class | When |
+|---|---|
+| `raised` | value above the base |
+| `lowered` | value below the base |
+| `capped` | a resistance at its maximum |
+
+The base in parentheses keeps the class `base` only.
+
+#### Detail by source
+
+`StatsPanel` takes an optional `sources: StatBreakdown`. The types `SourceKind`, `SourceLine` and `StatBreakdown` are in `api.ts`.
+
+- `CharacterDetail` passes `stats.equippedSources[weaponSet]` to the three character columns.
+- It passes `mercenaryStats.equippedSources` to the mercenary column.
+
+Each "With items" value whose list of lines is not empty has the class `detailed`. These values are a cell of the main and other tables, and `resistances.<element>[difficulty]` for each resistance cell.
+
+Hovering a `detailed` value (`mouseenter` / `mouseleave`, one value at a time, `hovered` key `<stat>` or `<element>.<difficulty>`) renders `StatSources` (`div.sources`, `role="tooltip"`, inside the cell):
+
+1. one row per `SourceLine`, in the order received: label, then value;
+2. a total row (`tr.total`, `stats.source.total`), equal to the value.
+
+A value with an empty list, the unused points and every value without `sources` show no tooltip.
+
+Labels of the lines are `stats.source.<kind>`, with `{name}` / `{pieces}`:
+
+| Kind | English | French |
+|---|---|---|
+| `base` | "Base" | |
+| `quest` | "Anya’s quest" | "Quête d’Anya" |
+| `item` | the name as received | the name as received |
+| `ownSetBonus` | "{name} (set bonus)" | "{name} (bonus de set)" |
+| `setBonus` | "{name} ({pieces} pieces)" | "{name} ({pieces} pièces)" |
+| `percent` | "% of the maximum" | "% du maximum" |
+| `rounding` | "Rounding" | "Arrondi" |
+| `penalty` | "Difficulty penalty" | "Pénalité de difficulté" |
+| `cap` | "Cap" | "Plafond" |
+
+- `quest` is for resistances only: +10 per scroll of Anya's quest read, right after the base.
+- Item and set names are shown as received, already in the item language.
+
+Values:
+
+- through `formatNumber`, with `+` before a positive part;
+- the base and the total unsigned;
+- for a percent statistic (speeds, find, damage reduced %), each value through `stats.percent`;
+- resistances without the sign, as in their table.
+
+Colours of the rows:
+
+- `ownSetBonus` rows carry the global class `q-set` (set green);
+- `setBonus` rows carry `q-set-bonus` (`--q-set-bonus`, the game's gold `ÿc4`, in which the game writes the bonuses of a whole set).
+
+With the prop `pickable` (only the right column of the Skills tab), the label of a line with an `itemId` is a `button.link`, and a click emits `pick` with that id. Without it (statistics, mercenary card, tree tooltips), every label is text.
+
+#### Charm sources
+
+`charmTones.ts` gives the colour of a source by the `itemId` of its line. `charmTone(item)` returns:
+
+| Item | Tone |
+|---|---|
+| an item of category `char` (small, large or grand charm, any quality) | `charm` |
+| the unique 400 (Hellfire Torch) | `torch` |
+| the unique 381 (Annihilus) | `annihilus` |
+| anything else | null |
+
+The uniques are identified by `*ID` of `uniqueitems.txt`, the `DescribedItem.uniqueId`, never by the name, which depends on the language.
+
+How the tone reaches the compositions:
+
+1. `CharacterDetail` calls `provideSourceTones(items)`: a Vue `provide` of a resolver over the items of the sheet, the mercenary's included;
+2. `StatSources` and `SkillsSummary` read it with `useSourceTone()` (`inject`; no class without a provider);
+3. so every composition under the sheet (statistics, mercenary, skill tooltips and detail, skills summary) gets it without a prop through its parents;
+4. the row (`tr`) of the line gets the global class `tone-charm` / `tone-torch` / `tone-annihilus` (`style.css`: `--charm`, `--q-crafted`, `--q-rare`), colouring its label and its value.
+
+- A damage part (`DamageSourceLine`, no `itemId`), the base and a whole-set bonus get no tone.
+- In `SkillsSummary`, the muted source cell takes the colour of the row, as for a set bonus.
+
+### Defense and damage of the mercenary
+
+(mercenary information)
+
+`StatsPanel` takes two optional props, passed by `CharacterDetail` to the mercenary only:
+
+- `defense` (`MercenaryStats.defense`);
+- `damage` (`MercenaryStats.damage`).
+
+They draw `table.stats.combat`, between the main table and the resistances:
+
+| Row | Content |
+|---|---|
+| "Defense" (`stats.defense`) | base and with items, `raised` / `lowered`; hover → `StatSources` with `enhanced="defense"` |
+| "Damage" (`stats.damage.total` "Damage" / "Dégâts") | the sum of the minimums and maximums of every `DamageLine`, poison with its total; `colspan="2"`, `detailed`; none without damage |
+
+- The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
+- The Damage row has the classes `damage <kind>` of its largest elemental part:
+  - the elements are fire, cold, lightning or poison, compared by `(min + max)`;
+  - on a tie, the first of that order;
+  - none without an elemental part.
+- The `.damage.*` colour rules are global in `style.css`, shared with `StatSources`.
+
+#### Lines of `StatSources`
+
+`StatSources` accepts:
+
+- `SourceLine` or `DamageSourceLine` lines;
+- or `damage: DamageLine[]`, one section per type;
+- and a `total` that is a number or `{ min, max }`. The second switches it to two value columns ("Min" / "Max" headers, `stats.source.min` / `max`).
+
+Each damage section:
+
+1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)";
+2. its minimum and its maximum, in the Min and Max columns, each in its own `td.damage.<kind>` coloured by `--dmg-*`, through `formatNumber`. Both are shown even when equal;
+3. its sources, for the physical section only. The elemental and magic sections show their title alone.
+
+Style of the sections:
+
+- the section titles are semi-bold (600);
+- the physical source rows carry `tr.sub`: their label is indented 14 px and in `--muted`. A set bonus keeps its colour, `q-set` or `q-set-bonus`;
+- values are in the text colour;
+- a tooltip without `damage` has neither.
+
+`enhanced` labels:
+
+- a `percent` line "Enhanced defense" / "Enhanced damage" (`stats.source.enhanced.*`);
+- `strength` / `dexterity` lines `stats.source.strength` / `dexterity`.
+
+### Preview
+
+The preview of the selected item is made of:
+
+| Component | What it shows |
+|---|---|
+| `ItemTooltip` | the card of the item |
+| `ItemSize` | the size of the item in the inventory, under its card |
+| `SetPanel` | the items of the set of the item, and who owns them (characters and stashes, active and archived) |
+| `UniquePanel` | every copy of the unique item, and where they are (characters and stashes, active and archived) |
+
+#### `ItemTooltip`
+
+- The item image is above the name, at 28 px per cell, or a pictogram.
+- After defense, durability and quantity come the requirements, in the game's order, each shown only when set and non-zero, in the item language:
+  1. class restriction `tip.classOnly`, "(Amazon Only)" / "(Amazone uniquement)", from `DescribedItem.requiredClass.name`;
+  2. `tip.dexterityReq`;
+  3. `tip.strengthReq`;
+  4. `tip.levelReq`.
+
+#### Requirements not met
+
+`ItemTooltip` has the optional prop `wearer: Wearer` (`{ level, strength, dexterity, classId? }`, a type exported by the component).
+
+| Case | Display |
+|---|---|
+| a requirement the wearer does not meet | the class `unmet`, drawn in the game's red `--red` |
+| no `wearer` | nothing is red |
+| a wearer without class (`classId` null or absent: the mercenary) | the class requirement is never red |
+
+Only the preview of the character sheet passes a wearer (`CharacterDetail`, computed `wearer` of the selected item):
+
+| Selected item | Wearer |
+|---|---|
+| an item of the character | `{ level: character.level, strength / dexterity: stats.equipped[weaponSet], classId: character.classId }` |
+| an item of the mercenary (`location: 'mercenary'`) | `{ level, strength / dexterity of mercenaryStats.equipped, classId: null }`; no wearer when `mercenaryStats` is null |
+| anywhere else (Items tab, shared stash, Transfer tab, buffer) | none |
+
+- `weaponSet` is the weapon set shown by the layout. `CharacterLayout` exposes its I / II toggle as `v-model:weapon-set` (`defineModel`, local when unbound).
+- The data come from `CharacterDetail.stats` / `mercenaryStats` of `GET /api/character`. The types `CharacterDetail`, `StatValues`, `CharacterStats` and `MercenaryStats` are in `api.ts`.

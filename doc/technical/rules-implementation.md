@@ -1,0 +1,498 @@
+# Implementation of the business rules
+
+[← Index](../../llm.md)
+
+Where each rule of [business-rules.md](../functional/business-rules.md) is realised: crates, modules, functions, types, fields and codes of the API. The rule itself, its source in the game and what was checked in the game stay in the business rules. The sections carry the titles of the business rules.
+
+## Archiving
+- **Game running** (`RG-ARC-04`): `GameProcess` reads the Windows process list, through `sysinfo`; the move is made anyway when `force` is used.
+
+## Archive folders
+
+| Crate | Module or function | What it does |
+|---|---|---|
+| `d2r-core` | `save_files::validate_folder_name` | checks the name of an archive folder: a Windows-compatible name, none reserved |
+| `d2r-app` | `archive` `ArchiveService::create_folder` / `delete_folder` | create an archive folder; delete it, only when empty |
+
+## Miscellaneous items
+Feature "hidden consumables". Requirement: `RG-OBJ-01`.
+
+| Rule | Crate | Module, type or field | What it does |
+|---|---|---|---|
+| Which items | `d2r-core` | `codec_tables` `ItemBase.misc_item` | true for a miscellaneous item, computed from `MISC_ITEM_TYPES` (the eight type codes) and `REAL_QUEST_ITEMS` (the 14 base codes) |
+| Setting | | `showMiscItems` | the setting "Show miscellaneous items in the item lists" |
+| Setting | `d2r-app` | `scan::MiscItems::Hidden` / `MiscItems::Listed` | the setting as the scan reads it: off, on |
+| Hiding | `d2r-app` | `scan::is_hidden` | keeps them out of `items`, of the search index, of the counts and of the export |
+| Cells | | `hiddenCells` of `CharacterDetail` and `StashDetail` | the cells the hidden items take |
+| Served for the layouts | `d2r-app` | `scan::character_scan` | serves the hidden items of the grids and of the equipment of the character only |
+| Served for the layouts | | `CharacterDetail.hiddenItems` | the hidden items of the grids and of the equipment of a character, as full records |
+| Served for the layouts | | `StashDetail.hiddenItems` / `hiddenCells` | those of the normal tabs of a shared stash |
+
+- The hidden items of the belt, of the cursor, stored elsewhere, of a corpse and of the materials tab are not served.
+- The setting is an input of the scan, like the languages: it enters the fingerprint of the scan, so a change scans again.
+
+## Inventory export
+
+| Crate | Module | What it does |
+|---|---|---|
+| `d2r-app` | `export` | the export of the inventory: every indexed item, sorted into sheets |
+
+- The export reads the items of the snapshot, so the hidden items are left out while the setting `showMiscItems` hides them.
+- `Sheet::of` gives the sheet of an item, or none for the potions (category `Potion`) and the throwing potions (`ItemBase.throwing_potion`), never exported.
+
+## Item move
+
+The code of the item move is spread over three crates, from the use case down to the bytes of the save, plus the move dialog of the front end:
+
+| Crate or folder | Module | What it does |
+|---|---|---|
+| `d2r-app` | `item_move::move_service` | the use case: the preview (is the move possible, with which warnings, nothing written) and the execution (graft, read-back, rewrite) |
+| `d2r-app` | `item_move::move_service::series` | the preview of a series (`MoveService::preview_series`), and `repack`, which runs the bounded search of the packing |
+| `d2r-app` | `item_move::buffer` | the buffer of the items to move (`BufferService`): add an item, list the references, remove one, empty the buffer |
+| `d2r-app` | `item_move::save_rewrite` | the rewrite of one or two save files, all or nothing, after a `.bak` copy of each (`rewrite_saves`) |
+| `d2r-app` | `saves_write_lock` | `SavesWriteLock`, the lock of the writes of the saves |
+| `d2r-core` | `placement` | the free space of a grid: whether an item fits on a cell, and the first free place in the game's order; the body slots |
+| `d2r-core` | `move_buffer` | what a reference of the buffer records, and how it finds its item again in the saves |
+| `d2r-core` | `placement::packing::pack` | the bounded search of a place for a series, when an item still gets `NO_ROOM` |
+| `d2r-core` | `move_buffer::ItemReference` | a reference of the buffer: file, list, byte range, 32-bit identifier, fingerprint, name |
+| `d2r-core` | `move_buffer::content_hash` | the fingerprint of an item, served as `contentHash` |
+| `d2r-save` | `item_position` | the change of the position of an item in its bytes, nothing else |
+| `d2r-save` | `graft` | an item cut out of, or inserted into, a character file (`.d2s`): count of the list, size of the file and checksum corrected |
+| `d2r-save` | `stash_graft` | the same for a tab of a shared stash (`.d2i`): count of the list and size of the tab corrected |
+| `frontend/src/components` | `ItemMoveDialog.vue` | the "Move to…" dialog; `inPlacingOrder` sorts a series in its placing order |
+
+### Item id
+Backlog task TASK-49.
+
+- The 32 bits are read by `d2r-save` `Item::identifier`.
+- `d2r-app` `item_move::item_key::ItemKey` (the item id of the API) and `scan::item_keys::ItemKeys` (the ids of a scan) give the id, resolved by the facade through the snapshot of the last scan.
+
+How an item id is written in the API (`ItemRecord.id`):
+
+| Case | Id |
+| --- | --- |
+| an identifier held once in the scanned saves | the identifier, in 8 hexadecimal digits: `1a2b3c4d` |
+| several items of the saves of the scan hold the same identifier (a duplicated item) | each copy is `<folder>/<name>#<identifier>` |
+| its own save holds it twice | `<folder>/<name>#<n>` (its order number) |
+| a compact item, which has no identifier | it keeps `<folder>/<name>#<n>` |
+
+The order number `n` counts every item of the file, hidden items included.
+
+### Compact items
+- Moving out of its own save: `COMPACT_ITEM_STAYS_IN_FILE`, `move_service::check_compact`.
+- Into the buffer: `COMPACT_ITEM_NOT_BUFFERABLE`.
+
+### Check order
+
+The checks are made by `MoveService::plan`, in the order of the business rules. The fingerprint is compared by the execution (`MoveService::execute`), with the `contentHash` sent by the interface.
+
+### Refusals and their API codes
+Messages in the interface language. Warnings never refuse a move in the API. Details of the contract: [api.md](api.md#item-move).
+
+| Code | Status | Cause | Requirement |
+| --- | --- | --- | --- |
+| `GAME_RUNNING` | 409 | D2R.exe runs: every preview and move, never forced | `RG-DEP-10` |
+| `SOURCE_NOT_ALLOWED` | 409 | belt, cursor, ground, stored elsewhere, corpse, iron golem, stack of the materials tab | `RG-DEP-03` |
+| `CUBE_LEAVES_CHARACTER` | 409 | the Horadric Cube goes to another character or to a shared stash | `RG-DEP-01` |
+| `CUBE_INTO_ITSELF` | 409 | the Horadric Cube goes into the cube | `RG-DEP-01` |
+| `HIDDEN_ITEM_TO_SHARED_STASH` | 409 | a hidden item goes to a shared stash | `RG-DEP-18` |
+| `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | a hidden item put in the buffer | `RG-DEP-18` |
+| `COMPACT_ITEM_STAYS_IN_FILE` | 409 | a compact item goes to another save | `RG-DEP-19` |
+| `COMPACT_ITEM_NOT_BUFFERABLE` | 409 | a compact item put in the buffer | `RG-DEP-19` |
+| `VERSION_MISMATCH` | 409 | the two saves are of different versions | `RG-DEP-09` |
+| `NO_CUBE` | 409 | a move into the cube of a character that has none | `RG-DEP-04` |
+| `UNIQUE_CHARM_ALREADY_IN_INVENTORY` | 409 | the inventory already holds a unique of the same `carry1` group | `RG-DEP-02` |
+| `UNKNOWN_SIZE` | 409 | the size of the item is unknown | `RG-DEP-05` |
+| `NO_ROOM` | 409 | no free place for the item in the grid | `RG-DEP-05` |
+| `CELL_REFUSED` | 409 | the item does not fit on the chosen cell | `RG-DEP-05` |
+| `EQUIP_REFUSED` | 409 | the slot or the wearer does not take the item | `RG-DEP-06`, `RG-DEP-07` |
+| `ITEM_CHANGED` | 409 | the item changed since it was shown (fingerprint), or, for the buffer, since the last scan (game identifier) | `RG-DEP-11` |
+| `ALREADY_IN_BUFFER` | 409 | the item is already in the buffer | `RG-DEP-15` |
+| `SAVE_UNREADABLE` | 409 | a save cannot be read entirely | `RG-DEP-16` |
+| `NOT_FOUND` | 404 | owner, item, stash tab, archive folder | |
+| `BAD_REQUEST` | 400 | a place the save does not have, a slot for a grid, a cell for a slot, an empty series, a malformed identifier | |
+| `MOVE_FAILED` | 500 | graft impossible or read-back check failed, nothing written | `RG-DEP-13` |
+| `IO_ERROR` | 500 | the rewrite failed; the saves are put back | `RG-DEP-13` |
+
+The codes from `GAME_RUNNING` to `SAVE_UNREADABLE` are all 409.
+
+### All or nothing and read-back
+
+| Step | Where |
+|---|---|
+| the read-back of each rewritten save, before any write | `MoveService::execute`; a failure is `MOVE_FAILED` |
+| the `.bak` copies, the `.tmp` files, the renames, the saves put back after a failed rename | `item_move::save_rewrite::rewrite_saves`; a failure is `IO_ERROR` |
+| the snapshot of the saves dropped after the rewrite, even a failed one | the library (`SaveLibrary`) invalidated by `MoveService::execute` |
+
+### One write at a time
+
+`SavesWriteLock` (`d2r-app` `saves_write_lock`) is shared by:
+
+| Writer | Held |
+|---|---|
+| the move | the execution |
+| the archiving | each of its operations |
+| the restore | from its first check to its last write |
+| the backup copy | around the copy of the files |
+| the git commit (`d2r-app` `backup::git_sync`) | from `git add` to `git rev-parse --short HEAD`, which reads the commit created |
+
+### Series
+
+- The preview of a series is the route `POST /api/items/move/preview-series` ([api.md](api.md#item-move)).
+- The interface finds each item of the series again by its `contentHash` after the previous move.
+
+### Packing of a series
+
+| Part | Crate or folder | Module or function |
+|---|---|---|
+| placing order of the series | front end | `ItemMoveDialog` `inPlacingOrder` (sort key `placingKey`) |
+| bounded search | `d2r-core` | `placement::packing::pack`; its limit of 10 000 placements is `STEP_LIMIT` |
+| the search run for a grid where an item got `NO_ROOM`, with the cells of the rearrangements counted as free | `d2r-app` | `move_service::series`, `repack` |
+
+### Buffer
+
+| Rule | In the code and the API |
+|---|---|
+| where the references are kept | `move-buffer.json` of the data folder ([storage.md](storage.md#move-buffer)) |
+| adding an item | `BufferService::add_item`, route `POST /api/buffer` |
+| an item whose save changed since the scan | refusal `ITEM_CHANGED`, checked first |
+| a source the move refuses | refusal `SOURCE_NOT_ALLOWED` |
+| a duplicate | refusal `ALREADY_IN_BUFFER`, 409 |
+| reading the buffer | `BufferService::list`, which reads the saves again, not the snapshot |
+
+### Fingerprint
+
+`d2r-core` `move_buffer::content_hash`: FNV-1a (the Fowler–Noll–Vo hash, variant 1a) on 64 bits, over the bytes of the item (`Item::byte_range`, socketed items included), bits 35 to 52 counted as zeros. Served as `ItemRecord.contentHash` and `MovePreview.contentHash`.
+
+### Horadric Cube
+Requirement: `RG-DEP-01`. The cube is the base `box`.
+
+| Refusal | Code |
+| --- | --- |
+| to another character or to a shared stash | `CUBE_LEAVES_CHARACTER` |
+| into the cube | `CUBE_INTO_ITSELF` |
+| to the equipment or the mercenary, which already refuse it | `EQUIP_REFUSED` |
+
+### One unique per `carry1` group per inventory
+Requirement: `RG-DEP-02`.
+
+- **Refusal**: `UNIQUE_CHARM_ALREADY_IN_INVENTORY`.
+- **Report of an inventory that holds several uniques of one group**: `GET /api/character` gives `inventoryCarryConflicts`, one entry per group held more than once, with the `ItemRecord.id` of its items in their order in the save, empty when there is none (`d2r-core` `placement::limited_charms::inventory_conflicts`).
+
+## Favourite lists
+
+| Crate | Module | What it does |
+|---|---|---|
+| `d2r-app` | `favourites::favourites_service` | the use cases: list the lists, create, rename and delete a list, add an item and remove it, write the lists a scan refreshed |
+| `d2r-app` | `favourites::favourite_items` | the lists seen through a snapshot of the saves: the copies of each entry, its refresh, and a list put in the move buffer |
+| `d2r-infra` | `json_favourites_store` | the files of the lists: folder `favourites/` of the data folder, one file `<list name>.json` per list |
+
+| Rule | In the code and the API |
+|---|---|
+| An entry is a game identifier | the key of the entry is the identifier written in 8 lower-case hexadecimal digits (`FavouriteItem.id`) |
+| A compact item cannot be a favourite | refusal `COMPACT_ITEM_NOT_FAVOURITE` |
+| A hidden item cannot be a favourite | refusal `HIDDEN_ITEM_NOT_FAVOURITE` |
+| Several copies of an entry | each copy carries `ItemRecord.duplicateId`; the order of the scan is the order of the indexed items of the snapshot |
+| Refresh after each scan | `RecordedScans::after_each_scan`; the last known location is the field `lastSeen` |
+| A list put in the buffer | one write through `BufferService::add_items`; the answer reports `alreadyInBuffer`, `notFound` and `firstCopyOnly` |
+| List names | `d2r_core::save_files::validate_windows_name` |
+| Removing an entry | `FavouritesService::remove` compares the identifier regardless of ASCII case: `F4A3BC82` removes `f4a3bc82` |
+
+## Mules
+
+The mule pattern is the setting `muleRegex`.
+
+## Saves backup
+
+| Crate | Module or type | What it does |
+|---|---|---|
+| `d2r-app` | `backup` | the backup of the saves folder, its triggers and its record |
+| `d2r-app` | `backup::is_left_out` | says whether a file is a `.bak` or a `.tmp` of the item move, left out of the backup; applied by `FsBackupTarget` |
+| `d2r-app` | `BackupService` | runs a backup; it holds a lock during a backup, so backups do not overlap |
+| `d2r-app` | `backup::BackupTrigger` | the trigger of a backup; `name` gives its code, `label` its text in a language |
+
+### Codes of the triggers
+
+Written in the backup history and the API (`BackupRun.triggerType`) and in the logs:
+
+| Trigger of the business rules | Code |
+|---|---|
+| startup | `STARTUP` |
+| launch of the game | `GAME_START` |
+| during the game | `GAME` |
+| close of the game | `GAME_STOP` |
+| daily | `DAILY` |
+| manual | `MANUAL` |
+
+### Setting keys
+
+The keys of the backup settings in `settings.json` (details: [configuration.md](configuration.md)):
+
+| Setting of the business rules | Key |
+|---|---|
+| automatic backup enabled | `backupEnabled` |
+| backup at startup | `backupOnStartup` |
+| time of the daily backup | `backupDailyTime` |
+| git after each backup | `backupGit` |
+| template of the commit message | `backupGitMessage` |
+| SSH key | `backupGitSshKey` |
+
+The daily time is normalised to `HH:mm` whether it comes from the interface, from `settings.json` or from the configuration.
+
+## Git of the saves
+
+| Crate | Module or function | What it does |
+|---|---|---|
+| `d2r-app` | `git_sync` | the commit and the push of the saves folder after a backup |
+| `d2r-app` | `Backup::git_active` | whether git runs: `backupEnabled && backupGit` |
+
+- The git command used is `git` on the PATH, or the one named by the environment variable `D2R_GIT`.
+- The second paragraph of the commit is `D2R Save Manager (<trigger>)`, `<trigger>` being the [code of the trigger](#codes-of-the-triggers).
+
+### Results
+
+Written in the backup history and the API (`BackupRun.gitStatus`), type `git_sync::GitStatus`:
+
+| Result of the business rules | Code |
+|---|---|
+| nothing | `NOTHING` |
+| committed | `COMMITTED` |
+| pushed | `PUSHED` |
+| error | `ERROR`; a missing SSH key is one |
+
+A failed commit or push is logged as a warning `Git (<trigger>): <message>`, a success as an information line `Git (<trigger>): <result>`, followed by the short hash of the commit when one was created (`Git (GAME): PUSHED abc1234`).
+
+### Commands, in order
+
+The paths given to `add`, `diff` and `commit` are always `. ":(exclude,icase)*.bak" ":(exclude,icase)*.tmp"`: the saves folder without the safety copies and temporary files of the item move.
+
+| # | Command or revision range | Purpose |
+|---|---|---|
+| 1 | `git rev-parse --show-toplevel` | is the saves folder in a repository? |
+| 2 | `git add --all -- <paths>` | stage the saves folder |
+| 3 | `git diff --cached --quiet -- <paths>` | are there staged changes in that folder? |
+| 4 | `git commit -m <message> -m "D2R Save Manager (<trigger>)" -- <paths>` | commit that folder only, if step 3 found changes |
+| 5 | `@{u}..HEAD` | does the branch track a remote branch, with commits ahead? |
+| 6 | `git push` | if step 5 says so |
+
+### Options and environment of every call
+
+| Given to git | Why |
+|---|---|
+| `-c safe.directory=*` | the saves folder may belong to another account: otherwise "dubious ownership" |
+| `-c core.autocrlf=false` | Git for Windows enables `autocrlf` by default in its system configuration; the save files are never transformed |
+| `GIT_TERMINAL_PROMPT=0`, closed input, `LC_ALL=C` | no terminal, no question, messages in English |
+| `-c user.name=D2R Save Manager -c user.email=d2r-save-manager@localhost`, on the commit | only when `git config user.email` returns nothing in the repository |
+
+### SSH
+
+| Setting `backupGitSshKey` | `GIT_SSH_COMMAND` |
+|---|---|
+| empty | for the push: `ssh -o BatchMode=yes`, unless the user chose their own ssh (`GIT_SSH_COMMAND` in the backend's environment, or `core.sshCommand` of the repository, asked just before the push) |
+| set | for every git process: `ssh -i '<key>' -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile='<data folder>/known_hosts'` |
+
+In that command, paths are written with `/`, between apostrophes, an inner apostrophe written `'\''`.
+
+### Message
+
+- The default messages are the key `git.defaultMessage` of the translation files.
+- `GET /api/backup` serves the default of the interface language as `defaultGitMessage`.
+
+## Restore from a backup
+
+| Crate | Module or type | What it does |
+|---|---|---|
+| `d2r-app` | `backup::restore` (`RestoreService`) | the use case: the checks, the set-aside of the current character, the copies, the undo |
+| `d2r-app` | `backup::restore_error::RestoreError` | the errors of a restore |
+| `d2r-app` | `SaveWriter::copy_new_file` | the copy that never overwrites: `<to>.tmp`, then a rename, the original date kept |
+| `d2r-app` | `SavesWriteLock` | the lock of the writes of the saves, held from the first check to the last write |
+| `d2r-app` | `is_archive_folder` | says whether a folder of the saves is an archive folder |
+
+### Refusals and their API codes
+
+| Refusal | Error | API code |
+|---|---|---|
+| `D2R.exe` runs | | `GAME_RUNNING` |
+| the day is not a valid date, or its folder does not exist | `BackupNotFound` | `NOT_FOUND` |
+| the folder name breaks the rules | | `BAD_REQUEST` |
+| the character is not at that place of the backup | | `NOT_FOUND` |
+| the saves folder is not found | | `NOT_FOUND` |
+| more than one character of that name in the saves | | `FILE_EXISTS` (the code of a name conflict) |
+| the set-aside folder is already there | | `FILE_EXISTS` |
+| a file would be overwritten | | `FILE_EXISTS` |
+| a set-aside copy differs from its original | `SetAsideCopyDiffers` | `IO_ERROR` |
+| a write failed, the writes undone | | `IO_ERROR` |
+| a write failed, a set-aside copy kept | `InterruptedSetAsideKept` | `IO_ERROR` |
+
+The result gives the path of the set-aside folder in the field `setAside`.
+
+The information line logged per restore: `<Name> restored from the backup <day> into <folder or (active)>[, the current one set aside in <path>]`.
+
+## Settings priority order
+
+| Source of the business rules | Name |
+|---|---|
+| the settings file | `settings.json` of the data folder ([storage.md](storage.md)) |
+| the environment variable of the saves folder | `D2R_SAVES_DIR` |
+| the environment variables of the other settings | `D2R_…`, listed in [configuration.md](configuration.md) |
+
+## Description of an item
+
+| Rule | Crate | Module, function or field | What it does |
+|---|---|---|---|
+| Monster names | `d2r-core` | `describe::stat` | describes a statistic; it knows the monster names |
+| Properties with the socketed items | `d2r-core` | `describe::described_item` | builds the description of an item, its merged properties included |
+| Status icons | `d2r-core` | `describe::badges` | chooses the icons; served in the field `DescribedItem.badges`, in the order of the enumeration `BadgeStat` |
+| Required level | `d2r-core` | `describe::required_level` | computes the required level |
+| Required strength and dexterity | `d2r-core` | `describe::required_attributes` | computes both; served as `DescribedItem.strengthReq` / `dexterityReq` |
+| Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
+| Required class | `d2r-core` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
+
+## Game rules about items
+
+Where the rules come from, in the repository:
+
+| Origin | Folder |
+|---|---|
+| the data tables of the game, embedded in the binary | `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/` |
+| the reference saves on which the save format was established | `backend/testdata/saves/` |
+
+| Rule | Crate | Module, function or field | What it does |
+|---|---|---|---|
+| Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
+| Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
+| Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
+| Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |
+| Grids | | `UNKNOWN_SIZE` | the API code of the refusal to move an item of unknown size |
+| Where an item lies | `d2r-save` | `item` | reads the mode, the page, the body slot and the cell of an item |
+| Where an item lies | `d2r-core` | `scan_labels::character_location` | turns them into the location of the item |
+| Equipment slots | `d2r-core` | `placement::equipment` | the slots that take a type; served as `DescribedItem.equipSlots` |
+| Hands | `d2r-core` | `check_hands` | checks the rules of the two hands |
+| Hands | `d2r-core` | `placement::equipment`, `EquipmentTypes.quivers` | the two pairs quiver / weapon, with the descendants of each type in `itemtypes.txt` |
+| Requirements | `d2r-core` | `check_equip` | checks an item against its wearer; it computes the requirements from the item by `describe::required_attributes`, the single place of the rule |
+| Requirements | `d2r-core` | `placement::attributes` | the effective strength and dexterity of a wearer, read by `check_equip` |
+| Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
+| Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
+
+### Experience, mercenaries and the other game rules
+
+| Rule | Crate | Module, function or field | What it does |
+|---|---|---|---|
+| Experience of a character | `d2r-core` | `experience` | reads `experience.txt` and gives the experience bounds of a level |
+| Experience of a character | | `CharacterInfo.level`, `CharacterDetail.experience` | the saved level; the experience bounds, null for a level outside 1 to 99 |
+| Mercenaries | `d2r-core` | `mercenaries` | reads `hireling.txt`: type, kind, level |
+| Mercenaries | `d2r-core` | `Mercenaries::attributes` | the base values of a mercenary at its level; its base damage is `MercenaryAttributes.damage` |
+| Mercenaries | | `MercenaryStats.level` | the level served with the statistics |
+| Mercenary identity | `d2r-save` | `character` | reads the mercenary of a `.d2s`: flags, type, name number, experience |
+| Mercenary identity | `d2r-core` | `mercenaries` | turns them into the name, the kind, the act, the difficulty and the variant |
+| Mercenary identity | | `mercenary.kind.rogueScout`, `mercenary.kind.ironWolf` | the backend texts of the two kinds the embedded game strings do not hold |
+| Level of the variant skill | `d2r-core` | `mercenaries::attributes` | the row of the mercenary at its level |
+| Level of the variant skill | `d2r-core` | `statistics::mercenary_variant_skill_level` | the level, base and with items, with its detail |
+| Level of the variant skill | `d2r-core` | `placement::attributes::mercenary_skill_bonuses` | the skill bonuses of the items of the mercenary |
+| Defense of the mercenary | `d2r-core` | `statistics::defense::mercenary_defense` | the defense, base and with items, with its detail; served as `MercenaryStats.defense` |
+| Defense of the mercenary | `d2r-core` | `placement::attributes::mercenary_source_stats` | the statistics of each source of the items of the mercenary |
+| Detail of a level or of the defense | `d2r-core` | `SourceLine` | one line of a detail, the same type as for the statistics |
+| Horadric Cube | | `hasCube`, `NO_CUBE` | the field that says a character has a cube grid; the API code of a move to a cube that is not there |
+| One unique per inventory | `d2r-core` | `placement::limited_charms` | the groups of `carry1` and the check of an inventory |
+| Shared stashes | `d2r-save` | `stash` | reads a `.d2i`; the offset of the size of a tab is `TAB_SIZE_OFFSET` |
+| Shared stashes | `d2r-save` | `item::STACKABLE_V100`, `Item.stack_size` | the codes whose stack size is saved in versions 100 and 101; the stack size read |
+| Read error in an item list | `d2r-save` | `item::read_item_list`, `character::read_items`, `stash::read_d2i` | read an item list, the lists of a `.d2s`, the tabs of a `.d2i` |
+| Read error in an item list | `d2r-save` | `Character.item_error`, `Quality::Unknown` | the error kept with a save; the quality of an item whose quality is unknown |
+
+### Hidden items in the move and the buffer
+
+| Refusal | API code | HTTP | Where it is checked |
+|---|---|---|---|
+| a hidden item moved to a shared stash | `HIDDEN_ITEM_TO_SHARED_STASH` | 409 | `d2r-app` `move_service::check_hidden`, after the Horadric Cube rules and before the version and the place, in the preview, the execution and each item of a series |
+| a potion worn | `EQUIP_REFUSED` | | the equipment check |
+| a hidden item put in the buffer | `HIDDEN_ITEM_NOT_BUFFERABLE` | 409 | `BufferService::add_item`, after the check of the source: an item of the belt stays `SOURCE_NOT_ALLOWED` |
+
+- A reference added while the items were listed stays in the buffer because `BufferService::list` reads the saves again, not the snapshot.
+- The setting is read by the facade and passed to the move and the buffer (`MiscItems::of`).
+- An item is recognised by `MiscItems::hides`, the rule of the scan.
+
+## Active items
+
+### Which items are active
+### An item counts only if its wearer can use it
+- `d2r-core` `placement::attributes` is the single place that decides the items counted, so everything that counts items follows it.
+- Required level: `DescribedItem.level_req`, `describe` `item_required_level`.
+- Required strength and dexterity: `describe::required_attributes`.
+- The rounds stop at a fixed point, deterministic.
+
+## Statistics of a wearer
+
+| Crate | Module or function | What it does |
+|---|---|---|
+| `d2r-core` | `statistics` | the statistics of a wearer as the character sheet of the game shows them, and their detail by source |
+| `d2r-core` | `statistics::character_statistics` | the statistics of a character, served as `CharacterDetail.stats` (`EF-PERS-08`) |
+| `d2r-core` | `statistics::mercenary_statistics` | the statistics of a mercenary, served as `CharacterDetail.mercenaryStats` (`EF-PERS-09`) |
+| `d2r-core` | `placement::attributes` | the active items of a wearer and their statistics |
+| `d2r-core` | `placement::attributes::character_totals` / `mercenary_totals` | the totals of every statistic over the active items (`StatTotals`) |
+| `d2r-core` | `statistics::character_breakdown` / `mercenary_breakdown` | the detail of a value by source (`Breakdown`) |
+| `d2r-core` | `statistics::damage::mercenary_damage` | the damages of a mercenary, each with its parts (`DamagePart { source, min, max }`); served as `MercenaryStats.damage` |
+
+Names in the code and the API:
+
+| In the rules | In the code |
+|---|---|
+| the statistics of an item, of its runeword | `stats`, `runeword_stats` of the item |
+| the own set bonuses saved with a set item | `Item.set_bonus_mask` (the 5-bit mask), `Item.set_bonus_stats` (one list per bit) |
+| the totals of every statistic | `StatTotals`: statistic identifier → sum of the active items |
+| the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
+| the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save |
+| a part of a detail | `Contribution { source, value }` |
+| the sources of a part | `Base`; `Item` (by its index in `Character.items` or `merc_items`); `OwnSetBonus`; `SetBonus` (its key in `sets.txt` and its number of active pieces); `Quest` (Anya's scrolls); `Percent`; `Penalty`; `Cap`; `Rounding` |
+| a statistic without value | `None` |
+| the detail served by the API | `equippedSources` of `CharacterStats` / `MercenaryStats`; the maximum resistances not served |
+
+### Resistances
+**Where the scrolls are read**: `Character.anya_scrolls` (`d2r-save` `read_quests`):
+
+- after the `Woo!` marker of the `.d2s`, a version (4 bytes) and a size (2 bytes), then 96 bytes of quest data per difficulty;
+- the 16-bit word of "Prison of Ice" (act 5, quest 3) is at offset 74 of each (`Character.quests[difficulty][23]`);
+- the scroll read is its bit 7 (`0x0080`, a flag of this quest, not bit 0 "completed");
+- same layout in versions 97 to 105;
+- on Eikar, bits 7 to 10 are all set.
+
+## Quests and waypoints
+
+| Rule | Crate | Module, function or type | What it does |
+|---|---|---|---|
+| Quest word | `d2r-core` | `quest_status` | reads the bits of a quest word |
+| Quest state | `d2r-core` | `quest_status::quest_status`, `QuestState` | gives the state of a quest: `done`, `started` or `notStarted` |
+| Reward not collected yet | `d2r-core` | `QuestReward` | the reward to collect: `imbue`, `socket`, `personalize`, `pending` or `scroll` |
+| What each quest gives | front end | texts `quests.rewardOf.<id>` | one text per quest, in each language |
+| Waypoints | `d2r-core` | `quest_names`, `waypoint_act` | the names of the quests and waypoints; the act of a waypoint |
+| Waypoints | `d2r-app` | `QuestAct::all` | groups the quests and the waypoints by act; served as `CharacterDetail.quests` |
+
+Names of the bits in the code:
+
+| Bit | Constant |
+|---|---|
+| 0 | `COMPLETED` |
+| 1 | `REQUIREMENTS_MET` |
+| 2 | `RECEIVED` |
+| 7 | `SCROLL_READ` |
+| 12 | `CLOSED` |
+| 13 | `DONE_IN_CURRENT_GAME` |
+
+## Skills
+
+| Rule | Crate | Function, type or field | What it does |
+|---|---|---|---|
+| Layout of the skill trees | `d2r-core` | `skills_and_classes::class_skill_tree`, `SkillTreeCell` | the 30 skills of a class with their tree, row, column, prerequisites and required level |
+| Layout of the skill trees | `d2r-core` | `CLASS_CODES` | the 8 class codes, in the order of the column `charclass` |
+| Order of the skills in a save | `d2r-core` | `skills_and_classes::class_skill_ids` | the identifiers of the skills of a class, in the order of the save |
+| Names | `d2r-core` | `skills_and_classes::skill_name`, `tree_name` | the name of a skill; the name of a tree |
+| Icon of a skill | front end | `SkillTreeCell.icon`, files of `frontend/src/assets/skills/` | the name of the icon file, and the files |
+| Damage element of a skill | `d2r-core` | `skills_and_classes::SkillElement`, `skill_element` | the element of a skill; served as `SkillCell.element` and `ItemSkillLine.element` |
+| Level of a skill of the class | `d2r-core` | `statistics::skills::character_skills` | the levels of the skills of a character; served as `CharacterSkills.class`, one `CharacterSkill { skill_id, level: SkillLevel }` per skill in the order of the save |
+| Level of a skill of the class | `d2r-core` | `SkillLevel` | `base` is the points invested (from `Character.skills`), `with_items` the level with the items, `detail` the lines of the detail |
+| Level of a skill of the class | `d2r-core` | `placement::attributes::character_source_stats` | the raw statistics of each source of the active items |
+| Skills from items outside the class | | `CharacterSkills.items` | their lines; a line whose `aura` is true is an item aura |
+| Item auras | | `CharacterSkills.auras`, `ItemSkillLine.aura` | the auras of the items of the character |
+| Item auras of the mercenary | `d2r-core` | `statistics::skills::mercenary_item_auras` | the auras of the items of the mercenary; served as `MercenaryInfo.auras` |
+| Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
+
+Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
