@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T17:45:50Z'
+updated_date: '2026-12-18T17:47:12Z'
 labels:
   - backend
   - frontend
@@ -52,6 +52,7 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 - [ ] #20 In the Classic mode the interface shows no shared stash
 - [ ] #21 doc/procedures/new-game-mode.md gives, step by step, what to change by hand to add a new kind of game after Reign of the Warlock: every file, function, type, table, setting value, translation key and test, checked against the code
 - [ ] #22 In the Transfer tab the shared stash of the mode shown is chosen with a button (softcore or hardcore by its name), not a drop-down list; no button in Classic
+- [ ] #23 A shared stash file found in an archive folder is ignored and logged once (WARN), not at every scan
 <!-- AC:END -->
 
 ## Definition of Done
@@ -124,4 +125,6 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 
 | 2026-12-18 | Transfer tab: the drop-down list of the shared stashes is replaced by a button named after the shared stash of the mode shown (softcore or hardcore); none in Classic | user |
 | 2026-12-18 | One button per shared stash of the mode shown: the one of the saves folder first, then those of the archive folders if any, so that no stash becomes unreachable from the Transfer tab | orchestrator |
+
+| 2026-12-18 | A shared stash lying in an archive folder is ignored by the application (not listed, not searched, not an owner of a move) and a line of the log says so; this replaces the orchestrator's choice of one button per archived stash in the Transfer tab | user |
 <!-- SECTION:NOTES:END -->
