@@ -331,7 +331,7 @@ The **Scans** tab sets the interval (0 to 1,440 minutes, 0 = off) and continuous
 
 ## Settings and data
 
-Settings made in the interface are saved in `settings.json` and take precedence over environment variables and `--name=value` arguments, which only provide the default values.
+The interface reads the settings once, when the page loads, then follows their changes by itself: a setting changed in another browser tab shows a few seconds later. Settings made in the interface are saved in `settings.json` and take precedence over environment variables and `--name=value` arguments, which only provide the default values.
 
 The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.json`):
 
@@ -394,6 +394,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **A move or an archiving is refused: "the game is running".** Quit Diablo II: Resurrected first. The game keeps the saves open and would overwrite a change. Archiving can be forced; an item move cannot.
 - **"The item cannot be moved out of its character."** Runes, gems, potions, scrolls, quest items and ears move only inside their own save (its grids, or the tabs of its shared stash). To give one to another character, do it in the game, through its shared stash.
 - **A character or a shared stash is missing.** It belongs to another game mode: choose its kind of game and Softcore or Hardcore in the header, then **Switch** (see [Game modes](#game-modes)). A shared stash file lying in an archive folder is never shown: the game only keeps its shared stashes in the saves folder.
+- **"The settings were changed elsewhere since this page read them…"** The settings were changed in another browser tab, or by another program, after this page read them. The page has read them again and filled the form with them: check the values, then save again. Nothing was lost on the other side.
 - **"The two saves are of different game modes."** Items never move between game modes, as in the game.
 - **"… is a dead hardcore character."** No item leaves nor enters the save of a hardcore character that died.
 - **A character carries an orange "⧉ 2 copies" badge.** A character of the same name is in another folder (the tooltip names it): it was copied outside the application, and its items are probably duplicated. Keep one copy: move the other out of the saves folder by hand, or delete it once you are sure it is not needed.
