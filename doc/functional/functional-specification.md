@@ -55,7 +55,7 @@ The interface is a web application, served on the user's machine by the backend,
 | Shared stash | `.d2i` file, common to the characters of a mode (softcore / hardcore), in tabs |
 | Materials tab | tab of the modern stash (*Reign of the Warlock*) made of stacks: runes, gems, materials |
 | Scan | reading the saves, describing the items, updating the index and the scan history |
-| Copy (backup) | duplication of the saves folder into `<copies folder>/AAAAMMJJ` (the date of the day: year, month, day) |
+| Copy (backup) | duplication of the saves folder into `<copies folder>/YYYYMMDD` (the date of the day: year, month, day) |
 | Copies (of an item) | several items of the same unique, the same set piece or the same runeword |
 
 ## 4. Functional requirements
@@ -609,7 +609,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.9 Copying the saves (Backups tab)
 
-- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, into `<copies folder>/AAAAMMJJ` (local date of the day).
+- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, into `<copies folder>/YYYYMMDD` (local date of the day).
 
 - **EF-COP-02** Triggers, only if automatic copy is enabled and a folder is chosen:
   - at application startup;
@@ -1175,7 +1175,7 @@ Moving items between saves, and inside one save.
 
 ### 4.15 Restore from a backup
 
-- **EF-RST-01** A character of a dated backup (`<copies folder>/AAAAMMJJ`, EF-COP-01), active or archived in it, can be restored into the saves: all its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
+- **EF-RST-01** A character of a dated backup (`<copies folder>/YYYYMMDD`, EF-COP-01), active or archived in it, can be restored into the saves: all its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
 
 - **EF-RST-02** The **Backups** tab has two sub-tabs.
   - **Settings**, shown first and opened by default: the copy and git settings, the next copy, the history of the copies, git.
