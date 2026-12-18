@@ -129,9 +129,9 @@ Common format: one line per exception, `key | justification`. Blank lines and `#
 | `backend/quality/mutants-survivors.txt` | `<file>: <description>` (`xtask/src/ledger.rs: replace > with >= in compare`); the key is what precedes the **last** ` \| `, because a description may contain one |
 
 - All three ledgers are empty today.
-- The Rust ledgers started empty (step 1 of the migration) and have never had a `DEBT` line: `xtask` refuses it.
+- No ledger has a `DEBT` line: `xtask` refuses it.
 
-A justification that starts with **`DEBT`** marked code written before this strategy. None is left. Rules:
+A justification that starts with **`DEBT`** would mark code written outside this strategy. There is none. Rules:
 
 - a `DEBT` line is **never** added;
 - a new line requires a real justification, and the user's agreement;
@@ -148,7 +148,7 @@ This table gives the last figures validated by the runners, and nothing else: wh
 
 What each change tested, and why, is:
 
-- in the git history: `git log -- doc/development/testing.md` also gives the dated journal formerly kept here;
+- in the git history: `git log -- doc/development/testing.md`;
 - in the notes of its Backlog task.
 
 ## Test levels
@@ -313,9 +313,9 @@ flowchart LR
 
 Decisions taken:
 
-- A debt ledger was kept rather than blocking the gates until real 100%. The tests on real saves are excluded from the gates.
-- Rust: 100% of lines and branches, mutations, exact ledgers empty at the start, plus `clippy -D warnings`, `rustfmt` and `cargo deny`.
-- The gate tool (`xtask`) is itself within the mutation scope. The mutation scope was then extended crate by crate to the whole workspace.
+- A gap goes into a ledger (an exact set) rather than lowering a gate below 100%. The tests on real saves are excluded from the gates.
+- Rust: 100% of lines and branches, mutations, exact ledgers, plus `clippy -D warnings`, `rustfmt` and `cargo deny`.
+- The mutation scope is the whole workspace, the gate tool (`xtask`) included.
 - Per increment, the mutations of the diff only. The full mutation run in four CI shards, for a release only.
 - The full mutation run is disabled for releases for now (`release.yml` passes `mutations: false`). The mutations of each increment's diff remain the mutation check.
 - The gates run in the GitHub Actions CI (`.github/workflows/ci.yml`: `npm run test:coverage` and `npm run build`, `cargo xtask verify --without-mutants` on Windows).

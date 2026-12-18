@@ -225,7 +225,15 @@ flowchart LR
 
 ## What happens today with an unknown location
 
-Found by reading the code (no run). API codes named below: `SOURCE_NOT_ALLOWED` (the move does not take the item from where it lies), `CELL_REFUSED` (the item does not fit on that cell), `MOVE_FAILED` (the write or its read-back failed, files left as they were), `BAD_REQUEST` (invalid request), `NOT_FOUND` (unknown item, owner or tab); details in [api.md](../technical/api.md).
+Found by reading the code (no run). API codes named below (details in [api.md](../technical/api.md)):
+
+| Code | Meaning |
+|---|---|
+| `SOURCE_NOT_ALLOWED` | the move does not take the item from where it lies |
+| `CELL_REFUSED` | the item does not fit on that cell |
+| `MOVE_FAILED` | the write or its read-back failed, files left as they were |
+| `BAD_REQUEST` | invalid request |
+| `NOT_FOUND` | unknown item, owner or tab |
 
 ### Tab type byte other than 0, 1, 2
 
@@ -264,7 +272,7 @@ Front end: as above for its location.
 
 Backend:
 
-- `Location::Equipped(13)`; `x` = 13 (`scan.rs` `position`).
+- `Location::Equipped(13)`, and `x` = 13 (`scan.rs` `position`).
 - Label `Equipped — ?`: `slot_name` returns `?` (`scan_labels.rs`).
 - Not active: `worn_in_use` only takes slots 1 to 3, 6 to 10 and the hands (`d2r-core/src/placement/attributes.rs`), so its stats count in no statistic.
 - It can leave: `movable` accepts any equipped item.
@@ -284,7 +292,7 @@ Front end:
 Backend:
 
 - Listed at its place, no error.
-- `Rect` may overflow the grid ("damaged save", `placement.rs`): the cells it covers inside the grid count as taken.
+- `Rect` (`placement.rs`, the rectangle of cells an item takes, as read from the save) may overflow the grid ("damaged save"): the cells it covers inside the grid count as taken.
 - It can be moved.
 - A move to a cell past the grid is refused: `check_cell` → `CELL_REFUSED`, text `error.itemMove.cell.outsideGrid`.
 - Any value over 15 is refused by `place_item` (`LAST_CELL`).
@@ -335,7 +343,7 @@ Backend:
 Front end:
 
 - `StashDetail`, `OwnerPanel` and `ItemMoveDialog` build their tabs from `normalTabs`: they all show.
-- The tab chips wrap; check the layout block.
+- The tab chips wrap: check the layout block.
 
 ### A second materials tab
 
@@ -450,11 +458,16 @@ First ask the user, and record the answers in `business-rules.md`:
    | File | Change |
    |---|---|
    | `frontend/src/api.ts` | the new `StashInfo` field |
-   | `StashDetail.vue` | shown like Runes / Gems / Materials: the key in `SPECIAL_TABS` and its i18n key in `SPECIAL_KEYS`; otherwise the tab in `tabs` (built from `normalTabs` / `materialsTab`) and in `tabOrder`; a grid: in `layoutTabs` with its size |
+   | `StashDetail.vue` | the tab, its place and its grid: see the list below the table |
    | `OwnerPanel.vue` (`tabs`), `ItemMoveDialog.vue` (`places`, `GRID_SIZES`) | if it is a destination |
    | `selection.ts` | `PICKABLE`, if its items can be picked |
    | `ownerLabel.ts` | `locationLabel` translates a key `stash-<name>` as `stash.<name>`: add that i18n key |
-   | `locales/en.ts`, `locales/fr.ts` | `en.ts` defines the key; `fr.ts` is typed `Record<Key, string>`, so `npm run build` fails without it |
+   | `locales/en.ts`, `locales/fr.ts` | `en.ts` defines the key. `fr.ts` is typed `Record<Key, string>`, so `npm run build` fails without it |
+
+   In `StashDetail.vue`:
+   - a tab shown like Runes / Gems / Materials: its key in `SPECIAL_TABS`, and its i18n key in `SPECIAL_KEYS`;
+   - otherwise: the tab in `tabs` (built from `normalTabs` / `materialsTab`) and in `tabOrder`;
+   - a tab with a grid: in `layoutTabs`, with its size.
 
    A key missing from `tabs` still shows, as a tab of its own placed last and without a grid: add it to give it its place.
 
@@ -470,12 +483,12 @@ First ask the user, and record the answers in `business-rules.md`:
 1. **`d2r-core`** (`backend/crates/d2r-core/src/placement.rs`): change the constant of `Grid` (`INVENTORY`, `PERSONAL_STASH`, `CUBE` or `SHARED_STASH_TAB`). Tests first:
    - `placement.rs` `tests`: `check_cell` at the new edge, `first_free_cell` on a full grid;
    - `placement/occupancy.rs` `tests`: the `grid` returned for each location;
-   - `placement/packing.rs` `tests`, if they rely on the size (`CUBE_CORNER`…);
+   - `placement/packing.rs` `tests`, if they rely on the size (e.g. `CUBE_CORNER`, a cube full but for four cells of its top left corner);
    - `backend/crates/d2r-app/tests/grid_occupancy.rs`: reference saves.
 
    If the size depends on the save (e.g. only for an expansion character, or by game version), the constant becomes a function of the `Character` (or of the tab header). Change `character_occupancy` / `stash_occupancy` accordingly, and pass what they need.
 2. **`d2r-save`**: nothing while columns and rows stay ≤ 15 (`LAST_CELL`). Past that, the item layout changes ([new-save-format.md](new-save-format.md)).
-3. **`d2r-app`**: nothing; the move uses `Grid` through the occupancy. The series tests in `item_move/move_service/tests/series.rs` that fill a grid (`NO_ROOM`: no free place for the item) must be updated to the new capacity.
+3. **`d2r-app`**: nothing in the code: the move uses `Grid` through the occupancy. The series tests in `item_move/move_service/tests/series.rs` that fill a grid (`NO_ROOM`: no free place for the item) must be updated to the new capacity.
 4. **Contract**: nothing (no grid size in the API).
 5. **Front end**, all four places, tests first:
 
@@ -486,7 +499,9 @@ First ask the user, and record the answers in `business-rules.md`:
    | `ItemMoveDialog.vue` | `GRID_SIZES`; a `stash-tab-<n>` takes the fallback `[10, 10]` | `ItemMoveDialog.test.ts` |
    | `freeSpace.ts` | `GRIDS` | `freeSpace.test.ts`: `total` and `free` of a mule, `RG-MULE-01` |
 
-   If the proportions no longer fit, change the CSS of the layout columns (`CharacterLayout.vue` `columnStyle`, `panelWidth`; `StashDetail.vue` `@container stash-sheet`), and record a visual choice in `ui-design.md`.
+   If the proportions no longer fit:
+   - change the CSS of the layout columns: `CharacterLayout.vue` `columnStyle` and `panelWidth`, `StashDetail.vue` `@container stash-sheet`;
+   - record the visual choice in `ui-design.md`.
 6. **Documents**:
    - `business-rules.md` "Grids";
    - `data-model.md`: `ItemRecord`, "Meaning of `x` / `y`";
@@ -503,7 +518,9 @@ First ask the user:
 - what it takes: the code the game uses in `BodyLoc1` / `BodyLoc2` of `itemtypes.txt` (see [the body location codes](#d2r-core-locations-grids-slots)).
 
 1. **Game tables**: if the patch adds a body location code, update `itemtypes.txt` of the codec tables (`backend/crates/d2r-save/donnees/codec/105/`). `d2r-core` reads it through `SOURCES_105.itemtypes` (`placement/equipment.rs`). Procedure: [game-data-update.md](game-data-update.md).
-2. **`d2r-save`** (`backend/crates/d2r-save/src/item_position.rs`): widen `SLOTS` (`1..=12`). Test first: add the new slot to `PLACEMENTS` in its `tests` module (bits 35 to 52 written, nothing else changed) and to the out-of-range test.
+2. **`d2r-save`** (`backend/crates/d2r-save/src/item_position.rs`): widen `SLOTS` (`1..=12`). Test first, in its `tests` module:
+   - add the new slot to `PLACEMENTS`, the list of positions each test item is moved to: bits 35 to 52 written, nothing else changed;
+   - add it to the out-of-range test.
 3. **`d2r-core`**:
    1. `placement/equipment.rs`:
       - a `Slot` variant, numbered as in the saves;
@@ -512,13 +529,20 @@ First ask the user:
       - `other_hand` / `is_swap`, if it is a hand;
       - whether a mercenary can use it: the `mercenary_slots` and `MercenarySlot` lists.
 
-      Tests first in its `tests` module: `accepted_slot_numbers` of a type whose `BodyLoc` is the new code; `check_equip` accepted / refused (`WrongSlot`, occupied); the `first_free_slot` order.
+      Tests first, in its `tests` module:
+      - `accepted_slot_numbers` of a type whose `BodyLoc` is the new code;
+      - `check_equip` accepted, and refused: `WrongSlot` (the slot does not accept the type of the item) and occupied slot;
+      - the `first_free_slot` order.
    2. `placement/attributes.rs` `worn_in_use` (`1..=3 | 6..=10`): decide whether an item on the new slot is active, and in which weapon set. Tests in its `tests` module: stats of a wearer with an item on the new slot. Check the other users of `body_location`:
       - `statistics/damage.rs` (`HANDS`);
       - `statistics/defense.rs`;
       - `statistics/skills.rs`;
       - `source_stats` (sorts by `body_location`).
-   3. `scan_labels.rs`: `BODY_SLOTS` (one more key, in slot order) and its label; translations `location.slot.<name>` in `en.json` and `fr.json`. Test: `slot_name(13, …)` is no longer `?`.
+   3. `scan_labels.rs`:
+      - `BODY_SLOTS`: one more key, in slot order, and its label;
+      - the translations `location.slot.<name>` in `en.json` and `fr.json`.
+
+      Test: `slot_name(13, …)` gives the new name, not `?`.
 4. **`d2r-app`**:
    - `item_move/move_request.rs`: nothing in the code (`Slot::from_number` follows `Slot::ALL`). Its test `an_equipment_slot_is_one_of_the_character_or_of_its_mercenary` and the refusal of slot 13 move to the new bound.
    - `error_messages/item_move.rs` and the translation `error.itemMove.request.slot`, if the text names the range "1 to 12".
@@ -537,7 +561,7 @@ First ask the user:
    | `CharacterLayout.vue` `hasSwap`, `CharacterDetail.vue` (the label after "—") | follow |
 
    Tests first:
-   - `EquipmentDoll.test.ts`: the item drawn on its slot; a drop on it emits its number;
+   - `EquipmentDoll.test.ts`: the item drawn on its slot, and a drop on it that emits its number;
    - `CharacterLayout.test.ts`;
    - `ownerLabel.test.ts`: `locationLabel('equipped', 13)`;
    - `ItemMoveDialog.test.ts`: preview on the doll.
@@ -552,13 +576,19 @@ First ask the user:
 
 ### Case E: a new storage page of a character
 
-1. **`d2r-save`** (`item_position.rs`): a `StoragePage` variant and its page number in `position_fields`. Test first in its `tests` module (`PLACEMENTS`). `Item.page` needs nothing: it reads any value.
+1. **`d2r-save`** (`item_position.rs`): a `StoragePage` variant and its page number in `position_fields`. Test first in its `tests` module: add the page to `PLACEMENTS`. `Item.page` needs nothing: it reads any value.
 2. **`d2r-core`**:
-   - `scan_labels.rs`: a `Location` variant, its `key`, `label`, and an arm in `character_location` (`Some(<page>) => Location::<New>`, before `Some(_) | None => Location::Other`); translations; tests in its `tests` module (`character_location` of an item stored on that page);
-   - `placement.rs`: a `Grid` constant;
-   - `placement/occupancy.rs` `character_occupancy`: an arm; a rule like `has_cube` if the game opens the page only under a condition (then a refusal like `NO_CUBE`: "The character has no Horadric Cube.");
-   - `placement/attributes.rs`: decide whether charms on that page are active (`charm_of_the_inventory` tests `page == Some(0)` only);
-   - `placement/limited_charms.rs`: the "one unique per inventory" rule looks at `Location::Inventory` only; decide with the user.
+   - `scan_labels.rs`:
+     - a `Location` variant, its `key` and its `label`;
+     - an arm in `character_location`: `Some(<page>) => Location::<New>`, before `Some(_) | None => Location::Other`;
+     - the translations;
+     - tests in its `tests` module: `character_location` of an item stored on that page.
+   - `placement.rs`: a `Grid` constant.
+   - `placement/occupancy.rs` `character_occupancy`:
+     - an arm;
+     - a rule like `has_cube` if the game opens the page only under a condition, then a refusal like `NO_CUBE` ("The character has no Horadric Cube.").
+   - `placement/attributes.rs`: decide whether charms on that page are active. `charm_of_the_inventory` tests `page == Some(0)` only.
+   - `placement/limited_charms.rs`: the "one unique per inventory" rule looks at `Location::Inventory` only. Decide with the user.
 3. **`d2r-app`**:
 
    | File | Name | Change |
@@ -574,7 +604,7 @@ First ask the user:
    - `save_items.rs` tests;
    - `move_request.rs` tests: the key parsed;
    - `item_move/move_service/tests.rs` and `series.rs`: preview and move into the new grid, refusals.
-4. **Contract**, with their descriptions; then the golden files:
+4. **Contract**, with their descriptions, then the golden files:
    - `ItemLocation` enum;
    - `OccupiedCells.location` enum;
    - `MoveDestination.place` enum (single and series).
@@ -680,7 +710,8 @@ When a location key, a `StashInfo` field or a move parameter changes:
 
 | Pitfall | What to know |
 |---|---|
-| **Numbering** | The scan (`character_scan` / `stash_scan`) and the move (`save_items`) number items in two loops. They must skip and order exactly the same lists and tabs. Put a new list after the existing ones. Compact items are named by that number (`<owner>#<n>`); favourites and buffer references by the game identifier or the byte range. |
+| **Numbering** | The scan (`character_scan` / `stash_scan`) and the move (`save_items`) number items in two loops. They must skip and order exactly the same lists and tabs. Put a new list after the existing ones. |
+| **Names of the items** | Compact items are named by that number (`<owner>#<n>`). Favourites and buffer references use the game identifier or the byte range. |
 | **Page numbers in three places** | `character_location`, `position_fields`, `Save::place`. Missing one gives a move that writes page 4 but simulates page 0 in a series, or a scan that lists the moved item under **Other**. |
 | **Never rename an existing location key** | It is stored in `favourites/<list>.json` (`lastSeen.location`), and the front end matches keys literally (`ORDER`, `PICKABLE`, `SPECIAL_TABS`, `GRID_SIZES`, `locationLabel`). An old key would show as a raw i18n key. |
 | **Every key the backend can send must be known to the front end** | `StashDetail.vue` shows an unknown stash key in a tab of its own, placed last and without a grid. `CharacterDetail.vue` drops an unknown character key. Update the front end in the same feature as the backend. |

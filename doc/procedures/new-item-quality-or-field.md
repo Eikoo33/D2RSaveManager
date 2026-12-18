@@ -81,7 +81,7 @@ Fields read by `read_complete`, with their widths. Game tables named in the tabl
 | 1 | flags | 32 | `read_item` | `flags` (`ItemFlags`), without `FLAG_LOW_QUALITY` and `FLAG_0X80000` (`REMOVED_FLAGS`) |
 | 2 | format version | 3 (1 + 2) | `read_format_and_position` | not kept |
 | 3 | position: mode, body location, column, row, page + 1 (on the ground: mode, x 16, y 16) | 3 + 4 + 4 + 4 + 3 | `read_position` | `mode`, `body_location`, `x`, `y`, `page` |
-| 4 | base code | Huffman | `read_code` | `code` |
+| 4 | base code | Huffman: 4 characters of 2 to 9 bits each, from the table `CODES` of `huffman.rs` | `read_code` | `code` |
 | — | *item bought from the player (`FLAG_LOW_QUALITY`): stops here* | | | `quality = Inferior { row: None }` |
 | 5 | number of socketed items | 3 | | returned, then `filled_sockets` |
 | 6 | game identifier | 32 | | `identifier` |
@@ -219,7 +219,7 @@ Where: item.rs, `impl From<u8> for Quality` and `read_quality_data`; test `an_un
 
 - `Quality::from` maps 0 and 10–15 to `Unknown(value)`.
 - `read_quality_data` returns `QualityData::Unknown(value)` and reads **no bit**. Reading then goes on with step 12 (runeword…).
-- If the game wrote data for this quality, every following field is shifted. Most often a later step fails: `UnknownStat`, `EndOfFile`, or `InvalidHuffmanCode` on the next item's code. The failure is wrapped in `ReadError::UnreadableItem { code, bit, cause }` (item.rs, `read_item`).
+- If the game wrote data for this quality, every following field is shifted. Most often a later step fails: `UnknownStat`, `EndOfFile`, or `InvalidHuffmanCode` on the next item's code (no code of the Huffman table matches the bits read). The failure is wrapped in `ReadError::UnreadableItem { code, bit, cause }` (item.rs, `read_item`).
 - If the shifted bits happen to read cleanly, the item is read with wrong values and **no error**.
 
 ### Item list after an error
@@ -320,7 +320,7 @@ flowchart LR
 
 1. Make, in the new game version, a few items of the new quality: identified and not, on different bases (armour, weapon, ring, charm if possible). Save, and copy the `.d2s` (character save) to a temporary folder (never the real saves).
 2. Find what the game writes after the 4 bits of quality:
-   - the quickest source: the community decoders of the new version ([ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs), D2ItemToolkit, listed in [game-data-update.md](game-data-update.md));
+   - the quickest source: the community decoders of the new version ([ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs), D2ItemToolkit, the repository of the game's Excel tables and strings, listed in [game-data-update.md](game-data-update.md));
    - otherwise, dump the item's bits. The reading fails at a known bit (`UnreadableItem { bit }`). Compare with an item of a known quality on the same base, field by field, using the table above.
 3. Write down:
    - the saved value;

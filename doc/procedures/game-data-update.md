@@ -189,7 +189,7 @@ The game tables are embedded in the binary: `backend/crates/d2r-save/donnees/` a
   | File | Columns kept |
   |---|---|
   | `gems.txt` | `name`, `code` and the 36 mod columns |
-  | `properties.txt` | 29 columns, `set1…7` included though not read |
+  | `properties.txt` | 29 columns, `set1…7` included though not read (one `set` column next to each of the 7 stats of a property, filled only on the `color` row) |
   | `experience.txt` | every column |
 
 - **Format**: tab-separated, CRLF, in `lineNumber` order (the row number d2data gives each row), so the `MaxLvl` row of `experience.txt` comes first.
@@ -211,7 +211,7 @@ The game tables are embedded in the binary: `backend/crates/d2r-save/donnees/` a
 
 | Source | Licence | What it gives |
 |---|---|---|
-| [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) | MIT | the Excel tables and the strings (`data/d2r/strings/`) |
+| [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) | MIT | a GitHub repository that holds the game's Excel tables and strings (`data/d2r/strings/`): the source of most embedded tables |
 | [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) | MIT | decoding tables of older save versions |
 | [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel) | | reference |
 | The game's own archives, extracted with [CascLib](https://github.com/ladislav-zezula/CascLib) | | `hireling.txt`, `automagic.txt` |
@@ -372,7 +372,7 @@ Why some game additions break the reading and others do not.
 An item of a `.d2s` / `.d2i` is a run of bits whose field widths are not written in the file. The reader must already know what it reads to find where a field ends (`read_item` in `backend/crates/d2r-save/src/item.rs`, which reads one item). In order:
 
 1. 32 bits of flags (ethereal, socketed, runeword, personalized, compact…).
-2. The format and the position, then the **code of the base** (`cap` Cap, `amu` Amulet…), Huffman-coded.
+2. The format and the position, then the **code of the base** (`cap` Cap, `amu` Amulet…), Huffman-coded: its 4 characters (a space completes a 3-letter code) are written with 2 to 9 bits each, from a fixed table of the game (`CODES` in `backend/crates/d2r-save/src/huffman.rs`).
 3. For a complete item: the number of socketed items, the game identifier (32 bits), the item level, the **quality**.
 4. Depending on the quality, a **number**:
    - superior or inferior row (3 bits);

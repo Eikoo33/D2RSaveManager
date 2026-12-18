@@ -310,7 +310,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    - Every `Entry { … }` literal of the tests (`string_table.rs`, `fn entry`) gets the new field.
    - With three languages or more, a map from `Language` to text (or an array indexed by position in `Language::ALL`) avoids one field per language. That is a refactoring to agree on with the user.
 5. **Markup of the game strings.**
-   - The describer handles the gender tags of the game generically (`[ms]`, `[fs]`…: a `[` followed by two lower-case ASCII letters and `]`, `backend/crates/d2r-core/src/describe/text_format.rs`), and removes the colour codes.
+   - The describer (`backend/crates/d2r-core/src/describe/text_format.rs`) handles the gender tags of the game generically: `[ms]`, `[fs]`…, a `[` followed by two lower-case ASCII letters and `]`. It also removes the colour codes.
    - Look through the new column for markup the French one does not use: other tag shapes, `%` placeholders in another order. Anything unknown would show raw in a name or property.
    - The golden describe files of step C2 make it visible.
 6. **Binary size**: each column adds the size of its texts to the embedded tables (today about 780 KB for the nine files with two columns). Mention the growth to the user.
@@ -425,7 +425,9 @@ This suits the languages written in the Latin alphabet, the only ones the applic
 3. *Decision* **Wizard language**:
    - a `[Languages]` entry: `Name: "german"; MessagesFile: "compiler:Languages\German.isl"`;
    - a `german.<name>=` line for every `CustomMessages` entry (section `[CustomMessages]`).
-4. **Pitfalls of the `.iss`** (`CLAUDE.md`): `//` comments in `[Code]`; no continuation line starting with `[`.
+4. **Pitfalls of the `.iss`** (`CLAUDE.md`):
+   - `//` comments in `[Code]`;
+   - no continuation line starting with `[`.
 5. **Build** with `installer/windows/build.sh`. **Never run the setup on the user's machine without their consent.**
 
 ## Checks
@@ -452,7 +454,8 @@ This suits the languages written in the Latin alphabet, the only ones the applic
 | Document | What to write |
 |---|---|
 | [functional-specification.md](../functional/functional-specification.md) | `EF-LANG-01` ("English or French" → the list of languages, for which setting); `EF-RECH-02` if a search pitfall applies |
-| [user-guide.md](../functional/user-guide.md) | "Languages" (features), the Languages step of getting started, the search examples, the table of variables (`D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` values), troubleshooting. Retake the settings screenshot only if it shows the lists open. Regenerate the PDF (`npm run user-guide:pdf`), which stays in English |
+| [user-guide.md](../functional/user-guide.md), text | "Languages" (features), the Languages step of getting started, the search examples, the table of variables (`D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` values), troubleshooting |
+| [user-guide.md](../functional/user-guide.md), screenshots and PDF | retake the settings screenshot only if it shows the lists open. Regenerate the PDF (`npm run user-guide:pdf`), which stays in English |
 | [configuration.md](../technical/configuration.md) | allowed values of `d2r.language` / `d2r.item-language` and of the settings; the default git message of the new language |
 | [api.md](../technical/api.md), [data-model.md](../technical/data-model.md) | the values of `Language` (with `openapi.yaml`, step C1) |
 | [storage.md](../technical/storage.md) | the values of `language` / `itemLanguage` in `settings.json` and `history/scans.json`; the downgrade effect on the scan history |

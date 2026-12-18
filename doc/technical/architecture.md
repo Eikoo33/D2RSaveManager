@@ -87,12 +87,20 @@ graph TD
 |---|---|---|---|---|
 | `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
 | `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment). Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
-| `d2r-app` | application | use cases (scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists) and their ports ([Ports of d2r-app](#ports-of-d2r-app)); API DTOs (`models`); typed errors and their en / fr texts; `testing` module for the tests (hand-written fakes and `log_capture`, `testing` feature) | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
+| `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app`, `d2r-core` | `jiff`, `serde`, `serde_json`, `sysinfo`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
 | `xtask` | tooling | development tasks: `verify` (gates), `mutants` / `mutants-check` (CI shards), `measure`, `compare` | `d2r-replay` | `clap`, `serde_json` |
+
+#### Content of d2r-app
+
+- **Use cases**: scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists.
+- **Their ports**: [Ports of d2r-app](#ports-of-d2r-app).
+- **API DTOs**: module `models`.
+- **Typed errors** and their en / fr texts.
+- **Module `testing`**, for the tests of the other crates: hand-written fakes and `log_capture`, behind the `testing` feature.
 
 ### Architecture rules
 
@@ -137,7 +145,7 @@ graph TD
 
   The golden tests loop over `Language::ALL`. The whole procedure, backend and front end: [new-language.md](../procedures/new-language.md).
 - **Not in these files**: the game's own texts (`string_table` and the tables), the logs, and the startup errors of `config.rs` (English, in the code).
-- **Every text of the backend is there** (increment 12 of step 9):
+- **Every text of the backend is there**:
 
   | Module | Texts |
   |---|---|
@@ -1160,19 +1168,65 @@ Assembly and life cycle.
 
 The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md).
 
-| Area | Components |
-|---|---|
-| Characters tab | `CharactersView` (the tab), `CharacterCard` (a character card, also in the Restore sub-tab), `FolderSidebar` (the folders: active characters and archive folders), `MoveMenu` ("Move to…" list of the character moves), `SizeSelect` ("Room for" selector of the room search on mules) |
-| Sheets | `CharacterDetail` (sheet of a character), `StashDetail` (sheet of a shared stash), `CharacterLayout` (layout of a character: grids, doll, mercenary), `EquipmentDoll` (equipment doll, weapon sets I / II), `ItemGrid` (a grid of items), `FreeSpacePanel` (free-space strip of a mule), `MercenaryCard` (card of the mercenary) |
-| Items | `ItemsView` (Items tab), `ExportMenu` (menu of the inventory export), `ItemTooltip` (card of an item), `SetPanel` and `UniquePanel` (a set, a unique and their owners), `OwnerLink` (name of an owner, link to its sheet), `ItemBadges` (status icons of an item), `ItemTypeIcon` (icon of an item type), `ItemSize` (inventory size of an item) |
-| Badges and marks | `FolderBadge` and `FolderIcon` (badge of an archive folder, folder pictogram), `HomonymBadge` (character in several folders), `DuplicateMark` (mark of a duplicated identifier), `CarryConflicts` (carry-limit warnings, CharacterDetail and OwnerPanel) |
-| Statistics and skills of the wearer tabs | `StatsPanel`, `StatSources` (detail by source), `SkillsSummary`, `MercenaryAuras` |
-| Skills and Quests tabs | `SkillTreesPanel` and `SkillDetails` (Skills tab), `QuestDetails` (detail of a quest, Quests tab), `QuestsPanel` (quests and waypoints grids of the Quests tab), `ExperienceBar` (level and experience bar, shared by MercenaryCard and the Character tab) |
-| Item move | `MoveSelectionBar` (bar of the picked items), `ItemMoveDialog` ("Move to…" window), `MoveView` (Move sub-tab), `OwnerPanel` (panel of an owner), `BufferPanel` (panel of the move buffer), `BufferToggle` (buffer button of a row), `BufferMark` (mark of an item in the buffer), `ItemTile` (content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel) |
-| Transfer tab | `TransferView` (Transfer tab: sub-tabs Move (MoveView) and Favourites (FavouritesView)) |
-| Favourite lists (TASK-26) | `FavouritesView` (Favourites sub-tab: lists, items of a list, search to add, card column), `FavouritesPanel` (collapsible favourites panel under the buffer of Transfer › Move), `FavouriteButtons` (★ and + of an item row, pure), `FavouriteListMenu` (menu of the lists under + of a row or "Add to a list…" of the pick bar, pure), `ItemFavourites` (FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab), `ItemSearchPicker` (search of items to add to lists, engine of the Items tab; each row a button that emits pick; a row marked by its parent ✓ does nothing), `ItemFavouriteLists` (box of the lists of an item, under every item card of a read item), `FavouriteMark` (gold ★ of an item in a list, next to BufferMark on rows and tiles) |
-| Backups and Scans tabs | `BackupView` (Backups tab), `BackupSettings` and `BackupRestore` (Settings and Restore sub-tabs of BackupView), `ScansView` (Scans tab), `HistoryPager` (pagination of a history) |
-| Windows and banners | `SettingsDialog` (⚙ settings), `AboutDialog` (About), `DialogHost` (the confirm / alert / prompt dialogs of dialogs.ts), `UpdateBanner` (turquoise new version banner, under the red and yellow banners of App) |
+| Area | Component | What it is |
+|---|---|---|
+| Characters tab | `CharactersView` | the tab |
+| Characters tab | `CharacterCard` | a character card, also in the Restore sub-tab |
+| Characters tab | `FolderSidebar` | the folders: active characters and archive folders |
+| Characters tab | `MoveMenu` | "Move to…" list of the character moves |
+| Characters tab | `SizeSelect` | "Room for" selector of the room search on mules |
+| Sheets | `CharacterDetail` | sheet of a character |
+| Sheets | `StashDetail` | sheet of a shared stash |
+| Sheets | `CharacterLayout` | layout of a character: grids, doll, mercenary |
+| Sheets | `EquipmentDoll` | equipment doll, weapon sets I / II |
+| Sheets | `ItemGrid` | a grid of items |
+| Sheets | `FreeSpacePanel` | free-space strip of a mule |
+| Sheets | `MercenaryCard` | card of the mercenary |
+| Items | `ItemsView` | Items tab |
+| Items | `ExportMenu` | menu of the inventory export |
+| Items | `ItemTooltip` | card of an item |
+| Items | `SetPanel` and `UniquePanel` | a set, a unique and their owners |
+| Items | `OwnerLink` | name of an owner, link to its sheet |
+| Items | `ItemBadges` | status icons of an item |
+| Items | `ItemTypeIcon` | icon of an item type |
+| Items | `ItemSize` | inventory size of an item |
+| Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
+| Badges and marks | `HomonymBadge` | character in several folders |
+| Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
+| Badges and marks | `CarryConflicts` | carry-limit warnings, CharacterDetail and OwnerPanel |
+| Statistics and skills of the wearer tabs | `StatsPanel` | statistics of a wearer (character or mercenary), base and with its items, one part of the statistics block per use |
+| Statistics and skills of the wearer tabs | `StatSources` | detail by source |
+| Statistics and skills of the wearer tabs | `SkillsSummary` | right column of the Skills tab when no skill is chosen: points invested per tree and skill bonuses of the items |
+| Statistics and skills of the wearer tabs | `MercenaryAuras` | Auras panel of the Mercenary tab: the auras given by its items, with the items that give them |
+| Skills and Quests tabs | `SkillTreesPanel` and `SkillDetails` | Skills tab |
+| Skills and Quests tabs | `QuestDetails` | detail of a quest, Quests tab |
+| Skills and Quests tabs | `QuestsPanel` | quests and waypoints grids of the Quests tab |
+| Skills and Quests tabs | `ExperienceBar` | level and experience bar, shared by MercenaryCard and the Character tab |
+| Item move | `MoveSelectionBar` | bar of the picked items |
+| Item move | `ItemMoveDialog` | "Move to…" window |
+| Item move | `MoveView` | Move sub-tab |
+| Item move | `OwnerPanel` | panel of an owner |
+| Item move | `BufferPanel` | panel of the move buffer |
+| Item move | `BufferToggle` | buffer button of a row |
+| Item move | `BufferMark` | mark of an item in the buffer |
+| Item move | `ItemTile` | content of an item tile, shared by BufferPanel, ItemMoveDialog and FavouritesPanel |
+| Transfer tab | `TransferView` | Transfer tab: sub-tabs Move (MoveView) and Favourites (FavouritesView) |
+| Favourite lists (TASK-26) | `FavouritesView` | Favourites sub-tab: lists, items of a list, search to add, card column |
+| Favourite lists (TASK-26) | `FavouritesPanel` | collapsible favourites panel under the buffer of Transfer › Move |
+| Favourite lists (TASK-26) | `FavouriteButtons` | ★ and + of an item row, pure |
+| Favourite lists (TASK-26) | `FavouriteListMenu` | menu of the lists under + of a row or "Add to a list…" of the pick bar, pure |
+| Favourite lists (TASK-26) | `ItemFavourites` | FavouriteButtons wired to favourites.ts, on the rows of the sheets and of the Items tab |
+| Favourite lists (TASK-26) | `ItemSearchPicker` | search of items to add to lists, with the engine of the Items tab. Each row is a button that emits `pick`. A row marked ✓ by its parent does nothing |
+| Favourite lists (TASK-26) | `ItemFavouriteLists` | box of the lists of an item, under every item card of a read item |
+| Favourite lists (TASK-26) | `FavouriteMark` | gold ★ of an item in a list, next to BufferMark on rows and tiles |
+| Backups and Scans tabs | `BackupView` | Backups tab |
+| Backups and Scans tabs | `BackupSettings` and `BackupRestore` | Settings and Restore sub-tabs of BackupView |
+| Backups and Scans tabs | `ScansView` | Scans tab |
+| Backups and Scans tabs | `HistoryPager` | pagination of a history |
+| Windows and banners | `SettingsDialog` | ⚙ settings |
+| Windows and banners | `AboutDialog` | About |
+| Windows and banners | `DialogHost` | the confirm / alert / prompt dialogs of dialogs.ts |
+| Windows and banners | `UpdateBanner` | turquoise new version banner, under the red and yellow banners of App |
 
 ## Scan cycle
 
@@ -1276,7 +1330,7 @@ flowchart LR
    - The scheduler and the commands both run through it.
    - A backup stays "running" (`RecordedBackups::is_running`) until it is recorded. So a backup seen finished by `GET /api/backup` is already its `lastRun`.
 3. **Git.** With the git option, `BackupService` then calls `GitSync` (port `CommitSaves`). It runs git through the `GitClient` port.
-   - `ProcessGit` runs `<git> -c safe.directory=* -c core.autocrlf=false -C <folder> …`: no terminal, input closed, process detached from the console, 8,000 bytes of output kept.
+   - `ProcessGit` runs `<git> -c safe.directory=* -c core.autocrlf=false -C <folder> …`: no terminal, input closed, process detached from the console (it does not receive the console's stop events), 8,000 bytes of output kept.
    - On a timeout, the process and its descendants are stopped:
      1. git first, so that it starts nothing more;
      2. then its descendants, listed again after each round until a list shows none, 10 lists at most.
@@ -1301,7 +1355,7 @@ flowchart LR
   | the files of `/assets/` (named by Vite after a hash of their content) | `public, max-age=31536000, immutable` |
   | all the others (`/`, `index.html`, `favicon.svg`…) | `no-cache` |
 
-  So the browser revalidates the entry page at each opening (with `last-modified`), and never shows a new version with the assets of an old one (blank page after the update to 1.0, until a Ctrl+F5).
+  So the browser revalidates the entry page at each opening (with `last-modified`), and never shows a new version with the assets of an old one (otherwise a blank page after an update, until a Ctrl+F5).
 
   A missing file (the 404 of the API) and the answers of the API carry no `Cache-Control`.
 - **Facade.** The router only depends on the `Application` facade (plus the command traits). It is implemented by `d2r_app::facade::AppFacade` (built by `d2r-server` `services` over the real outbound adapters) and by a hand-written fake (`FakeApp`) in the router tests.

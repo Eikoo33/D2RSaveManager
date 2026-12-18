@@ -128,7 +128,7 @@ An item is a bit stream whose field widths are not in the file (see [game-data-u
 1. 32 bits of flags.
 2. 3 bits of format (`read_format_and_position`, `item.rs`: the item format version, read to move forward, then the position).
 3. The position, from bit 35 to bit 52 (`item_position.rs`, `POSITION_START`).
-4. The Huffman code of the base (`huffman.rs`, table `CODES`).
+4. The Huffman code of the base: 4 characters of 2 to 9 bits each (`huffman.rs`, table `CODES`: each character with its bits and its length).
 5. The fields of `read_compact` / `read_complete` (`item.rs`: the rest of a compact item, the rest of a complete item).
 6. Each item ends on a byte boundary, and is followed by its socketed items.
 
@@ -157,7 +157,7 @@ Found by reading the code. Nothing refuses a version above 105:
    - the failing list and the lists after it are lost (`read_items`, which reads every item list of a character);
    - the scan reports it as the error of the character (`character_scan.rs`).
 
-   If an item field was added or widened, the first item usually fails: `UnreadableItem` with its code and bit, or `UnknownItem` / `UnknownStat` / `InvalidHuffmanCode` on misaligned bits. A field that changed meaning without changing width is read silently wrong.
+   If an item field was added or widened, the first item usually fails: `UnreadableItem` with its code and bit, or `UnknownItem` / `UnknownStat` / `InvalidHuffmanCode` (no Huffman code matches the bits read) on misaligned bits. A field that changed meaning without changing width is read silently wrong.
 5. In a `.d2i`, `read_d2i` (`stash.rs`) never fails:
    - it stops at the first data that does not start with the signature, or whose size is 0;
    - it reads each tab's item list with `CodecTables::for_version(version)` of that tab (`stash.rs`);

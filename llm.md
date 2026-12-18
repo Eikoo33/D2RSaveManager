@@ -9,7 +9,7 @@
 > - archives characters in folders invisible to the game;
 > - backs up the saves.
 >
-> The Java backend (then in `backend/`) was removed, after the exhaustive comparison gave identical answers. It is still available on the `legacy` branch.
+> The Java backend of the versions before 1.0 is available on the `legacy` branch.
 
 This file is the index of the technical documentation, to be read first by an LLM.
 
@@ -26,10 +26,10 @@ What the application does and what it will do.
 - [User guide](doc/functional/user-guide.md): with screenshots (`doc/functional/images/user-guide/`): the interface at a glance, what the application does, installation, getting started, usage (search syntax, export, item move, archiving, backups and git, scans), settings, data folder and variables, troubleshooting, known limitations. Summarised by the README.
 - [Business rules](doc/functional/business-rules.md): lossless archiving, folders, hidden potions, mules, saves backup and git, two languages, settings priority, known limits, item move (invariants, refusals and their API codes), required level, strength, dexterity and class, statistics of a wearer. Game rules about items with their source (game tables and columns, save format, outside sources).
 - **Backlog board** ([backlog/](backlog/)): one task per idea, feature, game check or refactoring.
-  - Managed with the `backlog` CLI of Backlog.md. It replaced `doc/functional/roadmap.md`, its working files `doc/functional/roadmap/<feature>.md` and `doc/technical/refactoring-backlog.md`.
+  - Managed with the `backlog` CLI of Backlog.md.
   - Each task has a type (`feature`, `enhancement`, `bug`, `chore`, `docs`, `spike`, `task`, and the project's `refactor` and `game-check`) and domain labels (`backend`, `frontend`, `installer`, `docs`, `game-data`), set in `backlog/config.yml`.
   - Each task has acceptance criteria and a Definition of Done (project defaults in `backlog/config.yml`).
-  - One milestone per release: `1.1` to `1.4` published, kept active so that `backlog browser` shows them, `1.5` next.
+  - One milestone per release: `1.1` to `1.5` published, kept active so that `backlog browser` shows them, `1.6` next.
   - A delivered feature is a Done task: its description holds its goal, its plan the increments and their state, its notes the decisions, its final summary the release and the merge commit.
   - Commands: `backlog task list --plain`, `backlog task view TASK-n --plain`, `backlog board`.
 
@@ -42,7 +42,7 @@ How the application is built.
 - [Data model](doc/technical/data-model.md): JSON DTOs (`DescribedItem`, `ItemRecord`, `CharacterDetail`, `ItemPage`…), values of `location`, meaning of `x`/`y`, equipment slots.
 - [REST API](doc/technical/api.md): `/api/*` routes (including saves backup `/api/backup`), parameters, error formats, search syntax.
 - [OpenAPI contract](doc/technical/openapi.yaml): OpenAPI 3.1 contract of the API (routes, parameters, DTO schemas, error codes), checked against the API golden files. Copied into `backend/testdata/openapi.yaml`, identical.
-- [Implementation of the business rules](doc/technical/rules-implementation.md): where each business rule is realised (crates, functions, types, fields and codes of the API, decisions and their date), under the titles of the business rules. Being filled (Backlog task TASK-70).
+- [Implementation of the business rules](doc/technical/rules-implementation.md): where each business rule is realised (crates, functions, types, fields and codes of the API), under the titles of the business rules. Being filled (Backlog task TASK-70).
 - [Front end](doc/technical/frontend.md): Vue views and components, character sheet (layout, free space of mules), navigation, i18n.
 - [Interface design](doc/technical/ui-design.md): visual and interaction design of the web interface: palette and meaning of each colour, typography, outlines and marks of the items, buttons, badges, screen layout, images, dialogs and messages, interaction patterns, accessibility.
 - [Storage](doc/technical/storage.md): no database. Data folder, history files `history/scans.json` and `history/backups.json`, logs, what is not stored.
@@ -58,9 +58,9 @@ Build, run and test.
 
 ### Installation ([doc/installation/](doc/installation/))
 
-Windows delivery (the Linux delivery has been removed).
+Windows delivery only.
 
-- [Windows delivery](doc/installation/windows-installer.md): the two executables, launch at logon, single instance and clean stop, notification-area icon, git under the user's account, installer of the Rust binary (published since 1.0).
+- [Windows delivery](doc/installation/windows-installer.md): the two executables, launch at logon, single instance and clean stop, notification-area icon, git under the user's account, installer of the Rust binary, published with each release.
 
 ### Procedures ([doc/procedures/](doc/procedures/))
 

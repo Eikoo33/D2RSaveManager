@@ -7,7 +7,7 @@ The application is delivered for Windows only.
 - The backend is a native Rust executable, with no runtime to install.
 - It serves the compiled Vue front end itself, on a single port that only listens on `127.0.0.1`.
 
-> **State**: the executables, the single instance, the clean stop, the notification-area icon and the installer of the Rust binary are delivered. `release.yml` builds that installer, published since version 1.0 (`D2RSaveManager-setup-1.0.0.exe`).
+> **State**: the executables, the single instance, the clean stop, the notification-area icon and the installer of the Rust binary are delivered. `release.yml` builds that installer and publishes it with each release, as `D2RSaveManager-setup-<version>.exe` (for example `D2RSaveManager-setup-1.0.0.exe`).
 
 ## Executables
 
@@ -31,7 +31,7 @@ A test reads the subsystem in the PE header of each executable (`crates/d2r-serv
 
 ### Launch at logon
 
-It replaces the former Windows service.
+The backend is launched at logon, not as a Windows service.
 
 - The program runs with the user's account. Their SSH keys, their git configuration, their "Saved Games" folder and their network drives are therefore available without any particular setting.
 - It stops when the session closes.
@@ -94,19 +94,13 @@ Accepted by either executable.
 
 The backend runs git with the user's account: the user's identity, configuration and SSH keys apply.
 
-- Every git process is detached from the console: it does not receive the console's stop events.
-- Every call receives `-c safe.directory=*` and `-c core.autocrlf=false`: the save files are never transformed.
-- Without a `user.email` in the repository, the commit is signed "D2R Save Manager".
-- **ssh without a key set**: when neither an SSH key nor an ssh command chosen by the user (`core.sshCommand`, `GIT_SSH_COMMAND`) is set, the push runs ssh in `BatchMode=yes`. A passphrase or an unknown host key then makes it fail at once, instead of waiting for the time limit.
-- **SSH key**: one can still be set in the Backups tab, as the path of a private key without a passphrase. The server fingerprint is then accepted on the first connection and kept in `known_hosts` of the data folder.
-
-Details: [business-rules.md](../functional/business-rules.md).
+What git does, its options, the author of the commit and the SSH key: [business-rules.md](../functional/business-rules.md#git-of-the-saves) (the rules) and [rules-implementation.md](../technical/rules-implementation.md#git-of-the-saves) (the commands and options).
 
 ### Which git
 
 - `d2r.git` / `D2R_GIT` chooses the git executable. By default, `git` from the `PATH`.
-- The installer no longer embeds git. The setups up to 1.2 embedded MinGit.
-- The commit / push needs Git for Windows installed on the computer. An information page of the installer says so.
+- The installer does not include git.
+- The commit / push needs Git for Windows installed on the computer by the user. An information page of the installer says so (see [Option pages](#option-pages)).
 
 ## Installer
 
@@ -117,7 +111,7 @@ The Inno Setup script `installer/windows/D2RSaveManager.iss` is built by `instal
 - **Without administrator rights** (`PrivilegesRequired=lowest`).
 - Folder: `%LOCALAPPDATA%\Programs\D2R Save Manager`.
 - Start menu of the user.
-- Its own `AppId`, distinct from the former backend's.
+- Its own `AppId`, distinct from that of the Java backend's installer.
 
 ### What is installed
 
@@ -149,8 +143,8 @@ This also covers a version without `--quit`.
 
 ### No embedded git
 
-- The setups up to 1.2 installed MinGit in `{app}\git`. The setup no longer does.
-- It deletes that folder when it updates such an installation (`[InstallDelete]`).
+- The setup installs no git.
+- The setups up to 1.2 installed MinGit in `{app}\git`: the setup deletes that folder when it updates such an installation (`[InstallDelete]`).
 
 ### Installation folder page
 
@@ -253,7 +247,7 @@ Silent parameters:
 
 ### Former backend
 
-An earlier installation of the former backend (Windows service) is ignored entirely: no detection, no removal of its service, no carrying over of its settings.
+An installation of the Java backend (`legacy` branch, a Windows service) is ignored entirely: no detection, no removal of its service, no carrying over of its settings.
 
 ### Icon of the setup
 
@@ -273,7 +267,7 @@ An earlier installation of the former backend (Windows service) is ignored entir
 3. It builds the setup on `windows-latest`: toolchain of `rust-toolchain.toml`, `cargo-about` 0.9.3, Node 22, Inno Setup.
 4. It publishes the release.
 
-Its first run, for version 1.0, checked the parts that only a real tag can check:
+The parts that only a run on a real tag can check:
 
 - rc.exe found by `embed-resource`;
 - Inno Setup on the runner;

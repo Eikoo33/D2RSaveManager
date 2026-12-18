@@ -11,11 +11,11 @@ Build and test commands, and the procedure for testing without risk to the real 
 - The backend is built on **native Windows**, target `x86_64-pc-windows-msvc`.
 - It is built from the Windows clone of the repository, `C:\dev\D2RSaveManager`, the only clone.
 - Claude Code runs in WSL. It launches `cargo.exe` through interoperability, working on `/mnt/c/dev/D2RSaveManager`.
-- The Java of `main` is kept on the `legacy` branch of GitHub.
+- The Java backend of the versions before 1.0 is on the `legacy` branch of GitHub.
 
 ### One branch per feature
 
-Since release 1.0, each new feature is developed on its own branch `feature/<short-name>`, created from `main`.
+Each new feature is developed on its own branch `feature/<short-name>`, created from `main`.
 
 1. The increments are developed on the branch.
 2. When the feature changes what the user sees, the [user guide](../functional/user-guide.md) is updated on the branch: text, screenshots retaken (see [Screenshots of the user guide](#screenshots-of-the-user-guide)) and PDF regenerated.
@@ -77,12 +77,12 @@ The diff is then reviewed line by line (see [backend/testdata/golden/README.md](
 
 ### Comparing two servers: `cargo xtask compare`
 
-`cargo xtask compare` (step 7 of the migration) compares the answers of two running servers of the API.
+`cargo xtask compare` compares the answers of two running servers of the API.
 
 #### Options and exit codes
 
 - `--reference` and `--candidate` name the two servers. Any two servers of the API can be compared. Gaps read `reference …, candidate …`.
-- During the parallel run against the former backend these options were `--java` and `--rust`. They were renamed in step 9. The old names are refused, with exit code 2.
+- The options `--java` and `--rust` are refused, with exit code 2.
 - Port 8080 is refused.
 
 | Exit code | Meaning |
@@ -101,7 +101,7 @@ Before the comparison, the body is normalised like the golden replay:
 
 | Replaced by | What |
 |---|---|
-| `<TIMESTAMP>` | a `timestamp` or `startedAt`, only in the date format of the API (`2026-01-01T10:15:30.120Z`). A server from before increment 11a of step 9 therefore shows its dates as gaps |
+| `<TIMESTAMP>` | a `timestamp` or `startedAt`, only in the date format of the API (`2026-01-01T10:15:30.120Z`). A server that writes its dates in another format shows them as gaps |
 | `<TIMESTAMP>` | `nextScanAt` other than 0. The value 0 means no scan planned, and stays |
 | `<DURATION>` | the `durationMs` of a scan |
 | `<REVISION>` | the `revision` of the status, the `fingerprint` of a scan |
@@ -286,7 +286,7 @@ Steps:
    - serving a copy of `frontend/dist/`.
 3. **Add a page `zz-shot.html`** to that copy of `dist/`. It:
    - loads the application in a full-size iframe;
-   - presets the tab through `localStorage` (`tab`: `characters`, `items`, `transfer`, `backup`, `scans`). A tab clicked in headless mode keeps the highlight of the former one, the CSS transitions being frozen;
+   - presets the tab through `localStorage` (`tab`: `characters`, `items`, `transfer`, `backup`, `scans`). A tab clicked in headless mode keeps the highlight of the previous one, the CSS transitions being frozen;
    - runs the clicks of one scenario: open a card, type a search, tick items and open **Move to…**, choose owners in the Transfer tab, hover a statistic or a tile.
 4. **Take each screenshot with headless Edge**:
    ```bash
@@ -294,9 +294,9 @@ Steps:
    ```
    - A taller window for the sheets: 1000 to 1500 px.
    - One Edge profile per screenshot.
-   - The former file is deleted first.
-   - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the former sheet tab after a click on another one.
-   - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the former tab.
+   - The previous screenshot file is deleted first, so that a failure of Edge does not go unnoticed.
+   - The page injects into the iframe a style that turns every CSS transition off (`*{transition:none!important}`). Otherwise headless Edge keeps the highlight of the previous sheet tab after a click on another one.
+   - The page waits about 800 ms after a tab change before clicking an item. Otherwise the click hits a tile of the previous tab.
 5. **Check and clean up**:
    - look at every screenshot before copying it into `doc/functional/images/user-guide/`;
    - the README shows them too, as a gallery of thumbnails: a new screenshot is added to its table, a removed one taken out of it;
@@ -388,7 +388,7 @@ To run one share locally: `cargo.exe xtask mutants --shard 0/40`, then `cargo.ex
 5. It builds the setup of the Rust binary on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
 6. It publishes the GitHub release, whose note is the file `doc/versions/release-notes/<tag>.md`.
 
-It first ran for version 1.0 (see [windows-installer.md](../installation/windows-installer.md)). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.
+The installer it builds: [windows-installer.md](../installation/windows-installer.md). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.
 
 ### SHA-256 repository
 
