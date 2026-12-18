@@ -154,7 +154,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         <option value="">{{ l.prompt }}</option>
         <option v-for="o in l.owners" :key="o.id" :value="o.id">{{ ownerLabel(o) }}</option>
       </select>
-      <!-- coffres partagés du mode affiché (un en pratique, aucun en Classique) : un bouton à leur nom -->
+      <!-- coffres partagés du mode affiché : un bouton à leur nom -->
       <button
         v-for="s in stashes"
         :key="s.id"

@@ -152,7 +152,7 @@ describe("panneau d'un propriétaire : choix", () => {
     expect(characterSheet).not.toHaveBeenCalled()
   })
 
-  it("un bouton par coffre partagé renvoyé, aucun quand il n'y en a pas (Classique)", () => {
+  it("un bouton par coffre partagé renvoyé, aucun quand il n'y en a pas", () => {
     const other = { ...STASHES[0], id: '/Other.d2i', name: 'Shared stash HC' }
     let w = mount(OwnerPanel, { props: { characters: CHARACTERS, stashes: [...STASHES, other] } })
     expect(stashButtons(w).map((b) => b.text())).toEqual(['Shared stash', 'Shared stash HC'])

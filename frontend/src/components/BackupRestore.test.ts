@@ -9,8 +9,8 @@ import BackupRestore from './BackupRestore.vue'
 enableAutoUnmount(afterEach)
 
 const COPIES: BackupCopy[] = [
-  { day: '20261216', date: '2026-12-16', characterCount: 3 },
-  { day: '20261201', date: '2026-12-01', characterCount: 1 },
+  { day: '20261216-ROTW', date: '2026-12-16', characterCount: 3 },
+  { day: '20261201-ROTW', date: '2026-12-01', characterCount: 1 },
 ]
 
 function character(over: Partial<CharacterInfo> = {}): CharacterInfo {
@@ -151,7 +151,7 @@ const sections = (w: Awaited<ReturnType<typeof view>>) =>
 describe('personnages d’une copie', () => {
   it('un clic sur une copie montre ses personnages en cartes, les actifs puis chaque dossier d’archive', async () => {
     const { w, read } = await backupOpen()
-    expect(read).toHaveBeenCalledWith('20261216')
+    expect(read).toHaveBeenCalledWith('20261216-ROTW')
     expect(w.find('h2').text()).toBe('Backup of Wednesday, December 16, 2026')
     expect(w.findAll('.copy')).toHaveLength(0)
     expect(sections(w)).toEqual([
@@ -251,7 +251,7 @@ describe('réponses tardives d’une copie quittée', () => {
     await w.find('.backup-banner button.restore').trigger('click')
     dialog.current!.resolve('ok')
     await flushPromises()
-    expect(restore).toHaveBeenCalledWith('20261201', 'Mules', 'Rune')
+    expect(restore).toHaveBeenCalledWith('20261201-ROTW', 'Mules', 'Rune')
   })
 
   it('le refus tardif de la première lecture n’affiche pas d’erreur sur la copie affichée', async () => {
@@ -266,7 +266,7 @@ describe('réponses tardives d’une copie quittée', () => {
 
   it('la même copie rouverte : « Loading… » reste tant que la seconde lecture n’a pas répondu', async () => {
     const { w, read, a, b } = await reopened(0, 0)
-    expect(read).toHaveBeenNthCalledWith(2, '20261216')
+    expect(read).toHaveBeenNthCalledWith(2, '20261216-ROTW')
     a.resolve([AZULA, LYDIA])
     await flushPromises()
     expect(w.findAll('.empty').map((e) => e.text())).toEqual(['Loading…'])
@@ -287,7 +287,7 @@ describe('fiche d’un personnage de la copie', () => {
   it('un clic sur une carte ouvre sa fiche en lecture seule, sous le bandeau de la copie', async () => {
     const { w } = await sheetOpen()
     const detail = w.findComponent({ name: 'CharacterDetail' })
-    expect(detail.props()).toMatchObject({ character: LYDIA, backupDay: '20261216', folders: [] })
+    expect(detail.props()).toMatchObject({ character: LYDIA, backupDay: '20261216-ROTW', folders: [] })
     expect(text(w.find('.backup-banner .label').text())).toBe('Backup of Wednesday, December 16, 2026')
     expect(w.find('.section').exists()).toBe(false)
   })
@@ -314,44 +314,52 @@ describe('fiche d’un personnage de la copie', () => {
 
 describe('changement du mode affiché', () => {
   const WARLOCK = { gameKind: 'warlock', hardcore: false } as const
-  const LYDIA_WARLOCK = { ...LYDIA, gameKind: 'warlock', level: 12 } as const
+  /** copie du même jour, dans le dossier de Reign of the Warlock */
+  const WARLOCK_COPY: BackupCopy = { day: '20261216-ROTW', date: '2026-12-16', characterCount: 1 }
 
-  /** le mode affiché passe à Reign of the Warlock (bascule de l'en-tête) ; la copie ne contient que `characters` */
-  async function switchToWarlock(characters: CharacterInfo[]) {
-    vi.mocked(api.backupCharacters).mockResolvedValue(characters)
+  /** le mode affiché passe à Reign of the Warlock (bascule de l'en-tête) ; le backend n'en sert que `WARLOCK_COPY` */
+  async function switchToWarlock() {
+    vi.mocked(api.backupCopies).mockResolvedValue([WARLOCK_COPY])
     store.status = { language: 'en', muleRegex: '', gameMode: WARLOCK } as Status
     await flushPromises()
   }
 
-  it('relit les personnages de la copie ouverte, ceux du nouveau mode', async () => {
-    const { w, read } = await backupOpen()
-    await switchToWarlock([LYDIA_WARLOCK])
-    expect(read.mock.calls).toEqual([['20261216'], ['20261216']])
-    expect(sections(w)).toEqual([['Active characters (1)', ['Lydia']]])
+  it('relit la liste des copies, celles du nouveau mode', async () => {
+    const copies = vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const w = await view()
+    await switchToWarlock()
+    expect(copies).toHaveBeenCalledTimes(2)
+    expect(w.findAll('.copy .date').map((d) => d.text())).toEqual(['Wednesday, December 16, 2026'])
   })
 
-  it('garde la fiche ouverte du personnage encore là, sur sa nouvelle lecture', async () => {
+  it('ferme la copie ouverte, qui n’appartient plus au mode, sans relire ses personnages', async () => {
+    const { w, read } = await backupOpen()
+    await switchToWarlock()
+    expect(read).toHaveBeenCalledTimes(1)
+    expect(w.find('.section').exists()).toBe(false)
+    expect(w.findAll('.copy')).toHaveLength(1)
+  })
+
+  it('ferme aussi la fiche ouverte d’un personnage de la copie', async () => {
     const { w } = await backupOpen()
     await w.findAll('.card')[1].trigger('click')
-    await switchToWarlock([LYDIA_WARLOCK])
-    expect(w.findComponent({ name: 'CharacterDetail' }).props('character')).toEqual(LYDIA_WARLOCK)
-  })
-
-  it('ferme la fiche du personnage absent du nouveau mode et revient aux cartes', async () => {
-    const { w } = await backupOpen()
-    await w.findAll('.card')[0].trigger('click')
-    await switchToWarlock([LYDIA_WARLOCK])
+    await switchToWarlock()
     expect(w.findComponent({ name: 'CharacterDetail' }).exists()).toBe(false)
-    expect(sections(w)).toEqual([['Active characters (1)', ['Lydia']]])
+    expect(w.find('.backup-banner').exists()).toBe(false)
+    expect(w.findAll('.copy')).toHaveLength(1)
   })
 
-  it('sans copie ouverte, ne relit rien', async () => {
+  it('une réponse tardive de la copie quittée n’en rouvre pas les personnages', async () => {
     vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
-    const read = vi.spyOn(api, 'backupCharacters')
+    let answer!: (c: CharacterInfo[]) => void
+    vi.spyOn(api, 'backupCharacters').mockReturnValue(new Promise((r) => (answer = r)))
     const w = await view()
-    await switchToWarlock([])
-    expect(read).not.toHaveBeenCalled()
-    expect(w.findAll('.copy')).toHaveLength(2)
+    await w.findAll('.copy')[0].trigger('click')
+    await switchToWarlock()
+    answer([AZULA])
+    await flushPromises()
+    expect(w.find('.section').exists()).toBe(false)
+    expect(w.findAll('.copy')).toHaveLength(1)
   })
 })
 
@@ -422,7 +430,7 @@ describe('restauration', () => {
     const revision = store.revision
     const w = await sheetOpen()
     await restoreConfirmed(w)
-    expect(restore).toHaveBeenCalledWith('20261216', '', 'Lydia')
+    expect(restore).toHaveBeenCalledWith('20261216-ROTW', '', 'Lydia')
     expect(w.findAll('.restored p').map((p) => text(p.text()))).toEqual([
       'Lydia restored to Active characters.',
       `The character it replaced was set aside in ${SET_ASIDE}.`,
@@ -474,6 +482,7 @@ describe('restauration', () => {
     ['FILE_EXISTS', 409, 'Several characters are named Lydia (Active characters, “Mules”): keep only one.'],
     ['BAD_REQUEST', 400, 'Invalid folder name: “../Mules”'],
     ['IO_ERROR', 500, 'Restore interrupted (disk full), files put back'],
+    ['DIFFERENT_GAME_MODE', 409, 'Lydia of the backup is not a character of the game mode shown.'],
   ])('refusée (%s) : le message de l’API, sans rafraîchissement', async (code, httpStatus, message) => {
     vi.spyOn(api, 'restoreCharacter').mockRejectedValue(new ApiError(httpStatus, code, message))
     const revision = store.revision

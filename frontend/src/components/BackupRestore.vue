@@ -94,15 +94,15 @@ async function openCopy(c: BackupCopy) {
 }
 
 /**
- * Le mode affiché a changé (bascule de l'en-tête) : la copie ouverte est relue, le backend n'en sert que les personnages
- * du nouveau mode ; la fiche ouverte suit son personnage, ou se ferme s'il n'est pas de ce mode.
+ * Le mode affiché a changé (bascule de l'en-tête) : chaque copie est le dossier d'un mode, la liste est relue (le
+ * backend n'en sert que celles du nouveau mode) et la copie ouverte, avec sa fiche, se ferme.
  */
 watch(
   () => JSON.stringify(store.status?.gameMode),
-  async () => {
-    if (!copy.value) return
-    await openCopy(copy.value)
-    if (opened.value) opened.value = characters.value.find((c) => c.id === opened.value!.id) ?? null
+  () => {
+    copy.value = null
+    opened.value = null
+    void loadCopies()
   },
 )
 
