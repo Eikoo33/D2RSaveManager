@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T18:28:02Z'
+updated_date: '2026-12-18T18:41:21Z'
 labels:
   - backend
   - frontend
@@ -48,13 +48,10 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 - [ ] #16 A setting of the Settings window locks the mode shown; while locked, the header shows the mode without its selectors nor its button
 - [ ] #17 The header always writes the mode shown in full
 - [ ] #18 A hardcore character shows the red banner with a skull in the top right corner of its card and of its sheet, in place of the pill HC
-- [ ] #19 The personal stash of a Classic character is 6 by 4: its layout, its free space and the placement of a move use that size
-- [ ] #20 In the Classic mode the interface shows no shared stash
-- [ ] #21 doc/procedures/new-game-mode.md gives, step by step, what to change by hand to add a new kind of game after Reign of the Warlock: every file, function, type, table, setting value, translation key and test, checked against the code
-- [ ] #22 In the Transfer tab the shared stash of the mode shown is chosen with a button (softcore or hardcore by its name), not a drop-down list; no button in Classic
-- [ ] #23 A shared stash file found in an archive folder is ignored and logged once (WARN), not at every scan
-- [ ] #24 No item moves in Classic: every move from, to or inside a Classic save is refused with its own code and message, preview, series, buffer drop and addition to the buffer included; logged as a refused move
-- [ ] #25 In the Classic mode the interface offers no move: no Move sub-tab, no Move to button, no selection checkbox, no buffer button, no drag; the favourite lists stay
+- [ ] #19 doc/procedures/new-game-mode.md gives, step by step, what to change by hand to add a new kind of game after Reign of the Warlock: every file, function, type, table, setting value, translation key and test, checked against the code
+- [ ] #20 In the Transfer tab the shared stash of the mode shown is chosen with a button (softcore or hardcore by its name), not a drop-down list; no button in Classic
+- [ ] #21 A shared stash file found in an archive folder is ignored and logged once (WARN), not at every scan
+- [ ] #22 Classic is not supported: a Classic character save is ignored (never listed, searched nor counted, never the origin nor the destination of a move), logged once per file as a warning, and named in the known limitations of the user guide; the kinds of game offered are the Expansion and Reign of the Warlock
 <!-- AC:END -->
 
 ## Definition of Done
@@ -153,4 +150,11 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | No transfer in Classic: every move is refused, inside one character included (Classic saves are read-only for items) | user |
 | 2026-12-18 | In the Classic mode the interface hides what no longer serves instead of refusing at the click | user |
 | 2026-12-18 | In the Classic mode the Transfer tab keeps its Favourites sub-tab only: the favourite lists are not moves | orchestrator, to confirm |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | Online check of Classic against the Expansion and Reign of the Warlock (thechaossanctuary.org, Amazon Basin wiki, Blizzard forum; no official source): four acts only, five classes, stash of 24 cells, no shared stash, no weapon swap, mercenary without items, no runes / jewels / charms / ethereal / class items, resistance penalties -20 / -50, block without Dexterity | orchestrator |
+| 2026-12-18 | Classic is not supported: its rules differ too much (acts, stash, statistics). Classic character saves are ignored by the application; this replaces the Classic mode, its 6 x 4 personal stash, the hidden shared stash, the refusal of every move in Classic and the review of the Quests tab | user |
+| 2026-12-18 | Ignored like a shared stash of an archive folder: never listed, searched nor counted, one warning in the log per file, a line in the known limitations; the backup of the files still copies them | user |
+| 2026-12-18 | Dead code removed with it: the Classic kind (selector, setting, API: four modes), the 6 x 4 personal stash and personalStashSize, the hiding of the shared stash in Classic, the Classic buffer and favourite lists; TestClassic.d2s and TestClassicHC.d2s stay as reference saves, to test that they are ignored | user |
 <!-- SECTION:NOTES:END -->
