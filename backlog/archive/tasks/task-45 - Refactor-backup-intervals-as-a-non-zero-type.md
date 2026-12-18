@@ -4,7 +4,7 @@ title: 'Refactor: backup intervals as a non-zero type'
 status: To Do
 assignee: []
 created_date: '2026-12-16T19:02:30Z'
-updated_date: '2026-12-16T19:34:53Z'
+updated_date: '2026-12-18T09:23:33Z'
 labels:
   - backend
 dependencies: []
@@ -19,3 +19,11 @@ ordinal: 45000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Optional increment F6 of the refactoring plan of 2026-12-11: intervals as a non-zero type instead of 0 = disabled (settings, schedulers, views). Advised against: the API and settings.json serve 0 anyway, so the gain is small.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The task is archived without being done: the API and settings.json serve 0 anyway, the gain is too small | user |
+<!-- SECTION:NOTES:END -->
