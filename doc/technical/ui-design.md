@@ -377,6 +377,11 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 - **Home-made lists** are used where a native `select` cannot draw the content: `SizeSelect` shows the shape of each item size. They have `role="listbox"` and are keyboard-operable (`ENF-06`).
 - **Menus** are `ExportMenu` (export of the results) and *(favourite lists)* `FavouriteListMenu` (the favourite lists). They have `role="menu"`. They close on a second click, Escape, a click elsewhere or a choice.
 
+**Examples.**
+
+- Text buttons, framed: "Select all" / "Unselect all", "Default message", "Cancel" of the dialog boxes and of the settings, "Reset filters" and the search examples of the Items tab.
+- Icon-only `ghost` buttons: ✕ to close (`ghost close`), and "?" (a link styled as a ghost button).
+
 ## 6. Badges
 
 Badges are pills `.badge`: 11.5 px, `--panel-2` background, `--border` border, muted text.
@@ -1036,6 +1041,20 @@ The same rows have the same colours in the skill compositions and the skills sum
 - The icon (or the name, without an image) is a `button.pick` (`aria-pressed`).
 - The chosen aura is `.selected`: gold frame and glow, as a chosen skill of `SkillTreesPanel`, its name in gold.
 - Its detail in the right column is `SkillDetails`.
+
+**Width of the panel.** It is the row's, never past the right edge of the statistics panel. The body of the Mercenary tab has an explicit width per tier of the tab.
+
+| Width of the container | Rows | Width of the body | The Auras panel ends at |
+|---|---|---|---|
+| 796 px or more (default) | the second row (440 + 16 + 340) has Resistances and Others side by side | at most 796 px | the right edge of Others |
+| under 796 px | the second row wraps | at most 586 px: the first row (doll of 6 columns, 230 px, + 16 + 340) | |
+| under 796 px, mule without doll | | at most 440 px: the Resistances | the right edge of Resistances |
+| under 586 px | the first row wraps too: doll, then Statistics under it | at most 440 px, with or without doll | the right edge of Resistances, or of the tab when it is narrower |
+
+- Under 586 px, the Resistances are the widest panel: wider than the doll, even with 8 columns.
+- A width that fits the content is not used: it would count Resistances at their content width, so Others would wrap under Resistances and the Auras panel would pass the Statistics panel.
+- Known limit: with the full 8-column doll (298 px, when a mercenary item is outside its four slots) and a tab between 654 and 796 px wide, the doll is slightly shrunk to fit the 586 px.
+- The CSS rules that set these widths: [frontend.md](frontend.md).
 
 #### Skills tab
 
@@ -2119,6 +2138,12 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 - **A read failure of a panel** is a lasting error line in that panel.
 - **Messages from the backend** are shown as received: they are already in the interface language.
 - *(item move)* **Notices of the buffer** (removed or unverified references): one line each, yellow text, kept until closed by their ✕.
+
+**Where the error text is used.**
+
+- The class `.error-text` is used by: the failed rows of the histories, the sheet read errors, the invalid mule regex, the git repository line in error.
+- The "unreadable" status of the scans also uses `var(--error)`.
+- Examples of yellow warnings: the "folder not found" banner, the "partial" badge.
 
 ## 10. Interaction patterns
 
