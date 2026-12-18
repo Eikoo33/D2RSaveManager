@@ -243,14 +243,14 @@ describe('onglets', () => {
     const logs = vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
     const w = await open()
     expect(logs).not.toHaveBeenCalled()
-    expect(w.get('.dialog').classes()).not.toContain('wide')
+    const classes = w.get('.dialog').classes()
     await w.get('input[type="text"]').setValue('F:\\Saves')
     await tabs(w)[1].trigger('click')
     await flushPromises()
-    // l'onglet Journal lit le journal à son ouverture, dans une fenêtre plus large
+    // l'onglet Journal lit le journal à son ouverture, dans une fenêtre de même largeur
     expect(w.get('[role="tabpanel"]').findComponent({ name: 'LogPanel' }).exists()).toBe(true)
     expect(logs).toHaveBeenCalledOnce()
-    expect(w.get('.dialog').classes()).toContain('wide')
+    expect(w.get('.dialog').classes()).toEqual(classes)
     expect(tabs(w).map((b) => b.attributes('aria-selected'))).toEqual(['false', 'true'])
     expect(w.find('form').exists()).toBe(false)
     expect(w.findAll('.actions button').map((b) => b.text())).toEqual(['Close'])
