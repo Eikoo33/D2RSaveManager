@@ -454,12 +454,10 @@ function onMoved() {
   height: 100%;
   min-height: 0;
 }
-/* fiche ouverte : la liste passe sur une seule colonne étroite, la fiche prend le reste */
+/* fiche ouverte (personnage ou coffre) : la liste passe sur une seule colonne étroite de 300px, la fiche prend
+   le reste */
 .layout.has-drawer {
   grid-template-columns: 240px 300px minmax(0, 1fr);
-}
-.layout.has-drawer.stash-view {
-  grid-template-columns: 240px max-content minmax(0, 1fr);
 }
 .layout.has-drawer .drawer {
   width: auto;
@@ -529,10 +527,10 @@ select.on {
   padding: 8px 12px;
   border-color: var(--gold-dim);
 }
-/* Coffres : une carte par ligne, toutes de la largeur de la plus large (au moins 230px),
-   le nom du coffre en entier sur une seule ligne (pas d'ellipse). */
-.stash-view .grid,
-.layout.has-drawer.stash-view .grid {
+/* Coffres sans fiche ouverte : une carte par ligne, toutes de la largeur de la plus large (au moins 230px),
+   le nom du coffre en entier sur une seule ligne (pas d'ellipse). Fiche ouverte, la règle .layout.has-drawer .grid
+   l'emporte : colonne de 300px, badges sur plusieurs lignes. */
+.stash-view .grid {
   grid-template-columns: max-content;
   justify-content: start;
 }
@@ -544,6 +542,11 @@ select.on {
 .card.stash .name {
   overflow: visible;
   text-overflow: clip;
+}
+/* fiche ouverte (colonne de 300px) : le nom du coffre passe à la ligne plutôt que de déborder de la carte */
+.layout.has-drawer .card.stash .name {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .chest svg {
   width: 30px;
