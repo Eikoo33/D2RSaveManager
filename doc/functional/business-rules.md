@@ -843,16 +843,239 @@ The required class of an item is the class its type is restricted to: the column
 
 ## Game rules about items (from the game data)
 
-Rules about items that the application takes from the game: from its data tables (embedded in the binary, `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/`; `hireling.txt` and `automagic.txt` extracted from a copy of the archives of D2R 3.4.95032; `gems.txt`, `properties.txt` and `experience.txt` converted from blizzhackers/d2data, MIT, commit `85b25c06`, see "Active items" and "Experience of a character"), from the save format (established on the reference saves of `backend/testdata/saves/`), or from outside sources when the data hold no rule. Each rule gives its source: a table and its columns, "save format", "D2R behaviour" (what the game does, not written in a table) or "outside sources". A rule that is a decision of the application, not of the game, says so.
+Rules about items that the application takes from the game.
 
-- **Item bases** (`weapons.txt`, `armor.txt`, `misc.txt`, read in this order, the first row of a code wins; `d2r-core` `codec_tables`, `d2r-save` `codec_tables`): the type of an item (`type`), its name (`namestr`), its tier (`normcode` / `ubercode` / `ultracode`: normal, exceptional, elite), its required level (`levelreq`), strength and dexterity (`reqstr`, `reqdex`; empty, negative or invalid = 0), two-handed (`2handed`) and held in one hand by a barbarian (`1or2handed`), its size in a grid (`invwidth` × `invheight`, `DescribedItem.invWidth` / `invHeight`), whether a quantity is saved (`stackable`), quest items (`quest`, `questdiffcheck`).
-- **Item types** (`itemtypes.txt`, tree by `Equiv1` / `Equiv2`): the category of an item is the first of `rune`, `gem`, `jewl`, `char`, `ring`, `amul`, `helm`, `tors`, `shld`, `glov`, `boot`, `belt`, `weap`, `poti`, `misc` its type descends from (`misc` otherwise); the families used by the rules below are the descendants of a type (`weap` weapons, `h2h` claws, `bow`, `xbow`, `bowq` arrows, `xboq` bolts, `misl` arrows and bolts, `char` charms, `scro` / `book` scrolls and tomes, and the mercenary families `helm`, `tors`, `bow`, `spea`, `pole`, `swor`, `shld`); `Class` restricts a type to a class (a code of `CLASS_CODES`, the order of the class identifiers of the saves: `ama`, `sor`, `nec`, `pal`, `bar`, `dru`, `ass`, `war`; Amazon bows, spears and javelins, voodoo heads, auric shields, primal helms, pelts, claws…).
-- **Grids** (D2R behaviour; `d2r-core` `placement::Grid`): inventory 10 × 4, personal stash 10 × 10, Horadric Cube 3 × 4, normal tab of a shared stash 10 × 10. An item covers `invwidth` × `invheight` cells from its top left cell (column, row from 0); the first free cell is searched column by column from the left, top to bottom in each column (`RG-DEP-05`; given in the code as the game's order, not checked in the game). Hidden items, never listed, still take their cells (`RG-OBJ-01`, `RG-MULE-01`); an item whose base is unknown or of size 0 takes one cell where it lies, and cannot be moved (`UNKNOWN_SIZE`; a choice of the application). The free room of mules packs each size from the top left corner (`RG-MULE-01`).
-- **Where an item lies** (save format; `d2r-save` `item`, `d2r-core` `scan_labels::character_location`): mode on 3 bits (0 stored, 1 equipped, 2 belt, 3 ground, 4 cursor, 5 to 7 other); a stored item is placed by its page (0 inventory, 3 cube, 4 personal stash, anything else "other") and its column and row; an equipped item by its body slot (1 to 12), the game writing its column equal to its slot, row 0 and no page, and a stored item with body slot 0; the position is bits 35 to 52 of every item in every version 97 to 105 and every format (complete, compact, ear), except on the ground (16-bit coordinates). The lists of a `.d2s` (each after `JM` and a 16-bit count of its top-level items): the character, its corpses, its mercenary (only for an expansion character that has one) and its iron golem; the items of a list are contiguous and each one starts and ends on a byte boundary, its socketed items following it. Size of a `.d2s`: `u32` at offset 8; checksum: `u32` at offset 12, over the whole file with its own four bytes counted as zero, rotating the sum one bit to the left then adding each byte. The values of `location` and the slot numbers: [data-model.md](../technical/data-model.md#itemrecord).
-- **Equipment slots** (`itemtypes.txt` `BodyLoc1`, `BodyLoc2`; `d2r-core` `placement::equipment`): the slots that take a type are those whose code is in `BodyLoc1` or `BodyLoc2`: `head` 1, `neck` 2, `tors` 3, `rarm` 4 and 11, `larm` 5 and 12, `rrin` 6, `lrin` 7, `belt` 8, `feet` 9, `glov` 10 (`DescribedItem.equipSlots`); so a shield goes in either hand, a ring on either ring slot. Slots 11 and 12 are the hands of the second weapon set, which only an expansion (Lord of Destruction) character has (D2R behaviour) (`RG-DEP-06`).
-- **Hands** (D2R behaviour, with the columns above; `check_hands`): a two-handed weapon (`2handed`) needs the other hand of its weapon set free, except for its quiver, but a barbarian holds a `1or2handed` sword in one hand; two weapons (both `weap`) only for a barbarian, two claws (both `h2h`) only for an assassin, a claw and another weapon never; arrows (`bowq`) only with a bow (`bow`), bolts (`xboq`) only with a crossbow (`xbow`): these two pairs are written in the code (`placement::equipment` `EquipmentTypes.quivers`, the descendants of each type in `itemtypes.txt`), the same pairs as the `Shoots` / `Quiver` columns of `itemtypes.txt`, which are not read. An item of the other hand whose base is unknown does not block (a choice of the application) (`RG-DEP-06`).
-- **Class items** (`itemtypes.txt` `Class`, compared through `CLASS_CODES`, the class codes in the order of the class identifiers of the saves): an item of a class type equipped on another class is a warning for a character, a refusal for a mercenary unless it is its equivalent class (`RG-DEP-07`, `RG-DEP-08`).
-- **Requirements** (`RG-DEP-08`): the required level is the game's complete rule (`RG-OBJ-02`, see "Required level" above); the strength and dexterity requirements of the warnings are the complete requirements of the item, the values of its description (`DescribedItem.strengthReq` / `dexterityReq`: requirement percent, then 10 less when ethereal, the highest with its socketed items; see "Required strength and dexterity" above; `check_equip` computes them from the item by `describe::required_attributes`, the single place of the rule), and the `required` field of the warnings carries that value. They are compared, as the game does (D2R behaviour), with the **effective** strength and dexterity of the wearer (`d2r-core` `placement::attributes`, read by `check_equip`; `EquipWarning::Strength` / `Dexterity` and `MoveWarning` give `actual`, the effective value, and `base`): its base values (character: stats 0 and 2 of the `.d2s`, the points given; mercenary: see "Mercenaries" below) plus the stats of its active items that it can use (see "Active items" below: an item whose requirements it does not meet, its own included, does not count), never below 0. The moved item is out of the save checked (it left its place, or comes from another file), so it never counts for itself; in a series each item is checked on the save left by the previous ones. The class, level, strength and dexterity do not refuse a move in the API, they are warnings; the interface does not move an item with warnings.
+### Where the rules come from
+
+| Origin | Detail |
+|---|---|
+| the data tables of the game | embedded in the binary: `backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core/donnees/` |
+| the save format | established on the reference saves of `backend/testdata/saves/` |
+| outside sources | when the data hold no rule |
+
+Where the tables come from:
+
+| Tables | Taken from |
+|---|---|
+| `hireling.txt`, `automagic.txt` | extracted from a copy of the archives of D2R 3.4.95032 |
+| `gems.txt`, `properties.txt`, `experience.txt` | converted from blizzhackers/d2data, MIT, commit `85b25c06` (see [Active items](#active-items) and "Experience of a character") |
+
+Each rule gives its source, one of:
+
+- a table and its columns;
+- "save format";
+- "D2R behaviour": what the game does, not written in a table;
+- "outside sources".
+
+A rule that is a choice of the application, not of the game, says so.
+
+Where the code is: [Implementation of the business rules](../technical/rules-implementation.md#game-rules-about-items).
+
+### Item bases
+
+A base is one kind of item of the game: a Short Sword, a Ring, a Minor Healing Potion. Each base has a row in `weapons.txt`, `armor.txt` or `misc.txt`. The three tables are read in this order, and the first row of a code wins.
+
+| What the base gives | Column |
+|---|---|
+| the type of the item | `type` |
+| its name | `namestr` |
+| its tier: normal, exceptional, elite | `normcode` / `ubercode` / `ultracode` |
+| its required level | `levelreq` |
+| its required strength and dexterity (empty, negative or invalid = 0) | `reqstr`, `reqdex` |
+| two-handed | `2handed` |
+| held in one hand by a barbarian | `1or2handed` |
+| its size in a grid, width × height | `invwidth` × `invheight` |
+| whether a quantity is saved | `stackable` |
+| quest item | `quest`, `questdiffcheck` |
+
+### Item types
+
+The types of `itemtypes.txt` form a tree: a type derives from the types of its columns `Equiv1` and `Equiv2`.
+
+**Category of an item.** It is the first type of this list that the type of the item descends from, and `misc` otherwise:
+
+| Order | Type code | Category |
+|---|---|---|
+| 1 | `rune` | rune |
+| 2 | `gem` | gem |
+| 3 | `jewl` | jewel |
+| 4 | `char` | charm |
+| 5 | `ring` | ring |
+| 6 | `amul` | amulet |
+| 7 | `helm` | helm |
+| 8 | `tors` | body armour |
+| 9 | `shld` | shield |
+| 10 | `glov` | gloves |
+| 11 | `boot` | boots |
+| 12 | `belt` | belt |
+| 13 | `weap` | weapon |
+| 14 | `poti` | potion |
+| 15 | `misc` | miscellaneous |
+
+**Families.** The rules below name families of items. A family is a type and all its descendants:
+
+| Type code | Family |
+|---|---|
+| `weap` | weapons |
+| `h2h` | claws |
+| `bow` | bows |
+| `xbow` | crossbows |
+| `bowq` | arrows |
+| `xboq` | bolts |
+| `misl` | arrows and bolts |
+| `char` | charms |
+| `scro` / `book` | scrolls and tomes |
+| `helm`, `tors`, `bow`, `spea`, `pole`, `swor`, `shld` | the families a mercenary can wear: helms, body armours, bows, spears, polearms, swords, shields |
+
+**Class of a type.** The column `Class` restricts a type to a class: Amazon bows, spears and javelins, voodoo heads, auric shields, primal helms, pelts, claws… The class codes, in the order of the class identifiers of the saves:
+
+| Identifier | Code | Class |
+|---|---|---|
+| 0 | `ama` | Amazon |
+| 1 | `sor` | Sorceress |
+| 2 | `nec` | Necromancer |
+| 3 | `pal` | Paladin |
+| 4 | `bar` | Barbarian |
+| 5 | `dru` | Druid |
+| 6 | `ass` | Assassin |
+| 7 | `war` | Warlock |
+
+### Grids
+
+(source: D2R behaviour)
+
+| Grid | Columns × rows |
+|---|---|
+| inventory | 10 × 4 |
+| personal stash | 10 × 10 |
+| Horadric Cube | 3 × 4 |
+| normal tab of a shared stash | 10 × 10 |
+
+- An item covers `invwidth` × `invheight` cells from its top left cell. Columns and rows are counted from 0.
+- The first free cell is searched column by column from the left, top to bottom in each column (`RG-DEP-05`). The code gives this as the game's order; it was not checked in the game.
+- Hidden items, never listed, still take their cells (`RG-OBJ-01`, `RG-MULE-01`).
+- An item whose base is unknown or of size 0 takes one cell where it lies, and cannot be moved (a choice of the application).
+- The free room of mules packs each size from the top left corner (`RG-MULE-01`).
+
+### Where an item lies
+
+(source: save format)
+
+**Mode.** Each item has a mode, on 3 bits:
+
+| Mode | Meaning |
+|---|---|
+| 0 | stored |
+| 1 | equipped |
+| 2 | in the belt |
+| 3 | on the ground |
+| 4 | on the cursor |
+| 5 to 7 | other |
+
+**A stored item** is placed by its page, its column and its row:
+
+| Page | Place |
+|---|---|
+| 0 | inventory |
+| 3 | Horadric Cube |
+| 4 | personal stash |
+| anything else | "other" |
+
+**An equipped item** is placed by its body slot, 1 to 12. The game writes its column equal to its slot, row 0 and no page. A stored item has the body slot 0.
+
+**Bits of the position.** The position is bits 35 to 52 of every item, in every version 97 to 105 and every format (complete, compact, ear), except on the ground, where the coordinates take 16 bits each.
+
+**Item lists of a character file (`.d2s`).** Each list starts with the letters `JM` and a 16-bit count of its top-level items. In order:
+
+1. the character;
+2. its corpses;
+3. its mercenary, only for an expansion character that has one;
+4. its iron golem.
+
+The items of a list are contiguous. Each one starts and ends on a byte boundary, and its socketed items follow it.
+
+**Size and checksum of a `.d2s`.**
+
+| Field | Where | Value |
+|---|---|---|
+| size | 32 bits at offset 8 | the size of the file |
+| checksum | 32 bits at offset 12 | computed over the whole file, its own four bytes counted as zero: for each byte, the sum is rotated one bit to the left, then the byte is added |
+
+The values of `location` and the slot numbers served by the API: [data-model.md](../technical/data-model.md#itemrecord).
+
+### Equipment slots
+
+(`RG-DEP-06`)
+
+The slots that take a type are those whose code is in the columns `BodyLoc1` or `BodyLoc2` of `itemtypes.txt`:
+
+| Code | Slot | Number |
+|---|---|---|
+| `head` | head | 1 |
+| `neck` | neck | 2 |
+| `tors` | torso | 3 |
+| `rarm` | right hand | 4, and 11 for the second weapon set |
+| `larm` | left hand | 5, and 12 for the second weapon set |
+| `rrin` | right ring | 6 |
+| `lrin` | left ring | 7 |
+| `belt` | belt | 8 |
+| `feet` | feet | 9 |
+| `glov` | gloves | 10 |
+
+- So a shield goes in either hand, and a ring on either ring slot.
+- Slots 11 and 12 are the hands of the second weapon set, which only an expansion (Lord of Destruction) character has (D2R behaviour).
+
+### Hands
+
+(`RG-DEP-06`; source: D2R behaviour, with the columns of the bases and the types above)
+
+| Case | Rule |
+|---|---|
+| a two-handed weapon (`2handed`) | the other hand of its weapon set must be free, except for its quiver |
+| a sword that is `1or2handed` | a barbarian holds it in one hand |
+| two weapons (both of the family `weap`) | only for a barbarian |
+| two claws (both of the family `h2h`) | only for an assassin |
+| a claw and another weapon | never |
+| arrows (`bowq`) | only with a bow (`bow`) |
+| bolts (`xboq`) | only with a crossbow (`xbow`) |
+
+- The two pairs quiver / weapon are written in the code. They are the same pairs as the columns `Shoots` / `Quiver` of `itemtypes.txt`, which are not read.
+- An item of the other hand whose base is unknown does not block (a choice of the application).
+
+### Class items
+
+(`RG-DEP-07`, `RG-DEP-08`)
+
+An item whose type is restricted to a class (column `Class` of `itemtypes.txt`), equipped on another class:
+
+| Wearer | Result |
+|---|---|
+| a character | a warning |
+| a mercenary | a refusal, unless the class is its equivalent class |
+
+### Requirements
+
+(`RG-DEP-08`)
+
+**What an item requires.**
+
+- The required level is the game's complete rule (`RG-OBJ-02`, see [Required level](#required-level)).
+- The required strength and dexterity are the complete requirements of the item, the values of its description: the percent, then 10 less when ethereal, then the highest with its socketed items (see [Required strength and dexterity](#required-strength-and-dexterity)). The rule is written in a single place, and the warnings carry that value.
+
+**What the wearer has.** As the game does (D2R behaviour), the requirements are compared with the **effective** strength and dexterity of the wearer:
+
+- its base values. For a character, the points given: statistics 0 and 2 of the `.d2s`. For a mercenary, see "Mercenaries" below;
+- plus the statistics of its active items that it can use (see [Active items](#active-items)). An item whose requirements it does not meet, its own included, does not count;
+- never below 0.
+
+A warning gives both the effective value and the base value.
+
+**The moved item.**
+
+- It is out of the save that is checked: it left its place, or comes from another file. So it never counts for itself.
+- In a series, each item is checked on the save left by the previous ones.
+
+**Warnings, not refusals.** The class, the level, the strength and the dexterity do not refuse a move in the API: they are warnings. The interface does not move an item with warnings.
 
 ### Active items
 

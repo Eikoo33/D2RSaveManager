@@ -209,6 +209,25 @@ The result gives the path of the set-aside folder in the field `setAside`.
 | Required class | `d2r-core` | `placement::equipment::required_class_id` | reads the class of the type through the list `CLASS_CODES`; served as `DescribedItem.requiredClass`, the same identifier as `CharacterInfo.classId` |
 | Required class | `d2r-core` | `skills_and_classes::class_name` | gives the name of a class from the strings of `ui.json` |
 
+## Game rules about items
+
+| Rule | Crate | Module, function or field | What it does |
+|---|---|---|---|
+| Item bases | `d2r-core`, `d2r-save` | `codec_tables` (one in each crate) | read the tables of the bases and of the types |
+| Item bases | `d2r-core` | `DescribedItem.invWidth` / `invHeight` | the size of the item in a grid, served by the API |
+| Item types | `d2r-core` | `CLASS_CODES` | the list of the class codes, in the order of the class identifiers of the saves |
+| Grids | `d2r-core` | `placement::Grid` | the grids and their sizes |
+| Grids | | `UNKNOWN_SIZE` | the API code of the refusal to move an item of unknown size |
+| Where an item lies | `d2r-save` | `item` | reads the mode, the page, the body slot and the cell of an item |
+| Where an item lies | `d2r-core` | `scan_labels::character_location` | turns them into the location of the item |
+| Equipment slots | `d2r-core` | `placement::equipment` | the slots that take a type; served as `DescribedItem.equipSlots` |
+| Hands | `d2r-core` | `check_hands` | checks the rules of the two hands |
+| Hands | `d2r-core` | `placement::equipment`, `EquipmentTypes.quivers` | the two pairs quiver / weapon, with the descendants of each type in `itemtypes.txt` |
+| Requirements | `d2r-core` | `check_equip` | checks an item against its wearer; it computes the requirements from the item by `describe::required_attributes`, the single place of the rule |
+| Requirements | `d2r-core` | `placement::attributes` | the effective strength and dexterity of a wearer, read by `check_equip` |
+| Requirements | `d2r-core` | `EquipWarning::Strength` / `Dexterity`, `MoveWarning` | the warnings: `required` is the requirement, `actual` the effective value, `base` the base value |
+| Requirements | `d2r-core` | `DescribedItem.strengthReq` / `dexterityReq` | the requirements of the description |
+
 ## Active items
 
 ### Which items are active
