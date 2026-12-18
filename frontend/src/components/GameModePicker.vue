@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { api, GAME_KINDS } from '../api'
+import { GAME_KINDS } from '../api'
 import { changed, refreshStatus, store, toastError } from '../store'
+import { config, saveSettings } from '../config'
 import { t } from '../i18n'
 
 // monté par App seulement une fois le statut lu
@@ -14,22 +15,11 @@ const hardcore = ref(shown.value.hardcore)
 const switching = ref(false)
 
 /**
- * Mode verrouillé (réglage `gameModeLocked`, absent du statut) : les sélecteurs ne sont pas montrés. Lu au montage puis
- * à chaque `changed()` (la fenêtre Réglages l'appelle après avoir enregistré) ; null tant qu'il n'est pas lu, ou si sa
- * lecture échoue (backend injoignable : le bandeau de l'application le dit déjà) : rien n'est montré.
+ * Mode verrouillé (réglage `gameModeLocked`, absent du statut) : les sélecteurs ne sont pas montrés. Lu dans la
+ * configuration gardée, que la fenêtre Réglages remplace en enregistrant ; null tant qu'elle n'est pas lue (backend
+ * injoignable au chargement : le bandeau de l'application le dit déjà) : rien n'est montré.
  */
-const locked = ref<boolean | null>(null)
-watch(
-  () => store.revision,
-  async () => {
-    try {
-      locked.value = (await api.settings()).gameModeLocked
-    } catch {
-      locked.value = null
-    }
-  },
-  { immediate: true },
-)
+const locked = computed(() => config.settings?.gameModeLocked ?? null)
 const unchanged = computed(() => gameKind.value === shown.value.gameKind && hardcore.value === shown.value.hardcore)
 
 /** les sélecteurs repartent du mode affiché */
@@ -47,7 +37,7 @@ watch(() => `${shown.value.gameKind}:${shown.value.hardcore}`, followShown)
 async function switchMode() {
   switching.value = true
   try {
-    await api.saveSettings({ gameKind: gameKind.value, hardcore: hardcore.value })
+    await saveSettings({ gameKind: gameKind.value, hardcore: hardcore.value })
     await refreshStatus()
     // le statut fait foi, même s'il n'affiche pas le mode demandé
     followShown()

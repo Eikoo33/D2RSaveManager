@@ -2,6 +2,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 import { api, ApiError, type BackupOverview, type BackupRun, type GitRepo, type RunPage, type Status } from '../api'
 import { store } from '../store'
+import { config } from '../config'
 import BackupSettings from './BackupSettings.vue'
 
 /** message de commit par défaut servi par le backend, dans la langue de l'interface (anglais dans ces tests) */
@@ -71,13 +72,19 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
   store.toasts.splice(0)
   runs = vi.spyOn(api, 'backupRuns').mockResolvedValue(pageOf([]))
+  config.backup = null
+  vi.spyOn(api, 'settings')
 })
 
 afterEach(() => {
   vi.useRealTimers()
+  // les réglages viennent de la configuration gardée : le sous-onglet ne relit jamais ceux de l'application
+  expect(api.settings).not.toHaveBeenCalled()
 })
 
+/** sous-onglet monté : réglages gardés et état servi par l'API, les deux tirés de `o` */
 async function view(o: Partial<BackupOverview> = {}) {
+  config.backup = { ...overview({}), ...o }
   vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), ...o })
   const w = mount(BackupSettings)
   await flushPromises()
@@ -106,9 +113,7 @@ const rows = (w: W) =>
   ])
 
 async function gitLine(gitRepo: Partial<GitRepo>) {
-  vi.spyOn(api, 'backup').mockResolvedValue(overview(gitRepo))
-  const w = mount(BackupSettings)
-  await flushPromises()
+  const w = await view({ gitRepo: overview(gitRepo).gitRepo })
   const line = w.get('.git-repo')
   return { text: line.text(), classes: line.classes() }
 }
@@ -248,12 +253,26 @@ describe('onglet Sauvegardes', () => {
     expect(runButton(w).text()).toBe('Copier maintenant')
   })
 
-  it("affiche l'erreur de chargement et garde le formulaire par défaut", async () => {
+  it("affiche l'erreur de lecture de l'état ; formulaire par défaut sans configuration lue", async () => {
     vi.spyOn(api, 'backup').mockRejectedValue(new ApiError(500, 'IO', 'Base indisponible'))
     const w = mount(BackupSettings)
     await flushPromises()
     expect(toasts()).toEqual([['error', 'Base indisponible']])
     expect(values(w)).toEqual([false, '', true, '30', true, '22', '00', false, '', ''])
+    // configuration lue ensuite (reprise de contact) : le formulaire se remplit
+    config.backup = overview({})
+    await flushPromises()
+    expect(values(w)).toEqual([true, '/backups', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
+  })
+
+  it("remplit le formulaire depuis la configuration gardée, pas depuis l'état relu au montage", async () => {
+    config.backup = { ...overview({}), dir: '/gardé' }
+    const backup = vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), dir: '/relu' })
+    const w = mount(BackupSettings)
+    await flushPromises()
+    // un seul appel, pour l'état (dernière copie, dépôt git, prochaines copies)
+    expect(backup).toHaveBeenCalledOnce()
+    expect(values(w)[1]).toBe('/gardé')
   })
 })
 
@@ -350,30 +369,33 @@ describe('message de commit', () => {
     expect(placeholder()).toBe('après copie')
   })
 
-  it('le champ non modifié suit le message relu périodiquement', async () => {
+  it('le champ non modifié suit le message de la configuration relue (autre langue enregistrée), seul', async () => {
     const w = await view({ git: true, gitMessage: 'ancien' })
-    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), git: true, gitMessage: 'nouveau' })
-    vi.advanceTimersByTime(5000)
+    await w.get('input[type="text"]').setValue('/en/cours')
+    config.backup = { ...overview({}), git: true, gitMessage: 'nouveau', dir: '/autre' }
     await flushPromises()
     expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('nouveau')
+    expect(values(w)[1]).toBe('/en/cours')
   })
 
-  it("une saisie en cours n'est jamais écrasée par le message relu", async () => {
+  it("une saisie en cours n'est jamais écrasée par le message de la configuration relue", async () => {
     const w = await view({ git: true, gitMessage: 'ancien' })
     const input = w.get<HTMLInputElement>('.msg-line input')
     await input.setValue('mon message')
-    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), git: true, gitMessage: 'nouveau' })
-    vi.advanceTimersByTime(5000)
+    config.backup = { ...overview({}), git: true, gitMessage: 'nouveau' }
     await flushPromises()
     expect(input.element.value).toBe('mon message')
   })
 
-  it('le champ non modifié suit le message de la réponse de « Back up now »', async () => {
+  it('ni le rafraîchissement ni « Back up now » ne changent le message du champ', async () => {
     const w = await view({ git: true, gitMessage: 'ancien' })
-    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), gitMessage: 'nouveau', lastRun: run(1) })
+    vi.spyOn(api, 'backup').mockResolvedValue({ ...overview({}), git: true, gitMessage: 'relu' })
+    vi.advanceTimersByTime(5000)
+    await flushPromises()
+    vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), gitMessage: 'copie', lastRun: run(1) })
     await runButton(w).trigger('click')
     await flushPromises()
-    expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('nouveau')
+    expect(w.get<HTMLInputElement>('.msg-line input').element.value).toBe('ancien')
   })
 
   it('grise le message et son bouton quand git est décoché', async () => {
@@ -459,6 +481,8 @@ describe('enregistrement des réglages', () => {
     })
     await flushPromises()
     expect(values(w)).toEqual([true, '/mnt/d/copies', false, '0', false, '22', '00', true, 'Copie {date}', ''])
+    // la réponse remplace la configuration gardée
+    expect(config.backup).toEqual(expect.objectContaining({ dir: '/mnt/d/copies', gitMessage: 'Copie {date}' }))
     expect(stateLines(w)).toEqual(['Next backup during the game: 12/08/2026, 09:35 AM'])
     expect(toasts()).toEqual([['ok', 'Backup settings saved']])
     expect(saveButton(w).attributes('disabled')).toBeUndefined()
@@ -803,6 +827,7 @@ describe('rafraîchissement', () => {
   })
 
   it("s'arrête quand l'onglet est caché et reprend aussitôt quand il revient", async () => {
+    config.backup = overview({})
     const backup = vi.spyOn(api, 'backup').mockResolvedValue(overview({}))
     const Host = {
       components: { BackupSettings },

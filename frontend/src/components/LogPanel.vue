@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { api, LOG_LEVELS, type LogEntry, type LogLevel, type LogView } from '../api'
 import { toastError } from '../store'
+import { config } from '../config'
 import { t } from '../i18n'
 
 // Onglet Journal des réglages : dernières lignes du journal, la plus récente en haut comme les historiques,
@@ -10,8 +11,8 @@ const level = ref<LogLevel>('debug')
 const category = ref('')
 const view = ref<LogView | null>(null)
 const error = ref('')
-/** niveau que le backend écrit actuellement (réglage), null tant qu'il n'est pas connu */
-const written = ref<LogLevel | null>(null)
+/** niveau que le backend écrit actuellement (réglage gardé par le front), null tant qu'il n'est pas connu */
+const written = computed(() => config.settings?.logLevel ?? null)
 /** entrées dépliées, par indice dans la réponse */
 const expanded = ref(new Set<number>())
 
@@ -21,8 +22,6 @@ function newestFirst(entries: LogEntry[]) {
 }
 
 async function load() {
-  // le réglage est relu à chaque lecture : un niveau enregistré entre-temps est reflété
-  const settings = api.settings().then((s) => s.logLevel, () => null)
   try {
     view.value = await api.logs({ level: level.value, category: category.value })
     error.value = ''
@@ -30,7 +29,6 @@ async function load() {
     error.value = t('log.loadError', { error: (e as Error).message })
   }
   expanded.value = new Set()
-  written.value = await settings
 }
 
 /** libellé d'une entrée du filtre, marqué si le niveau est moins grave que celui écrit actuellement */
