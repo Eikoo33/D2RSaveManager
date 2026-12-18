@@ -6,8 +6,8 @@ import { store } from '../store'
 import FolderIcon from './FolderIcon.vue'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
 
-const folder = (name: string, characterCount = 0, active = false) =>
-  ({ name, label: active ? 'Active characters' : name, active, characterCount }) as FolderInfo
+const folder = (name: string, characterCount = 0, active = false, holdsOtherModes = false) =>
+  ({ name, label: active ? 'Active characters' : name, active, characterCount, holdsOtherModes }) as FolderInfo
 const ACTIVE = folder('', 7, true)
 const MULES = folder('Archives', 3)
 const EMPTY = folder('Vide')
@@ -59,6 +59,30 @@ beforeEach(() => {
   dialog.current = null
   localStorage.clear()
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
+})
+
+describe('suppression d’un dossier qui garde des sauvegardes d’autres modes', () => {
+  const deleteButton = (w: W, label: string) => li(w, label).findAll('.tools button')[1]
+
+  it('vide dans le mode affiché mais pas dans les autres : suppression refusée, avec la raison', () => {
+    const w = sidebar({ folders: [ACTIVE, folder('Autres', 0, false, true)] })
+    expect(deleteButton(w, 'Autres').attributes('disabled')).toBeDefined()
+    expect(deleteButton(w, 'Autres').attributes('title')).toBe('This folder holds saves of other game modes')
+  })
+
+  it('le dit en français', () => {
+    store.status = { language: 'fr' } as Status
+    const w = sidebar({ folders: [ACTIVE, folder('Autres', 0, false, true)] })
+    expect(deleteButton(w, 'Autres').attributes('title')).toBe(
+      "Ce dossier contient des sauvegardes d'autres modes de jeu",
+    )
+  })
+
+  it('avec des personnages du mode affiché, la raison reste celle du dossier non vide', () => {
+    const w = sidebar({ folders: [ACTIVE, folder('Plein', 2, false, true)] })
+    expect(deleteButton(w, 'Plein').attributes('disabled')).toBeDefined()
+    expect(deleteButton(w, 'Plein').attributes('title')).toBe('Only an empty folder can be deleted')
+  })
 })
 
 describe('barre latérale des dossiers', () => {
@@ -129,6 +153,12 @@ describe('barre latérale des dossiers', () => {
   it("n'affiche pas les vues joués / mules sans motif de mules, mais garde le coffre partagé", () => {
     const w = sidebar({ kindCounts: null })
     expect(entries(w).map(([label]) => label)).toEqual(['Active characters', 'Shared stash', 'Archives', 'Vide'])
+  })
+
+  it("n'a pas d'entrée du coffre partagé en Classique, qui n'en a pas", () => {
+    store.status = { language: 'en', gameMode: { gameKind: 'classic', hardcore: true } } as Status
+    const w = sidebar()
+    expect(entries(w).map(([label]) => label)).toEqual(['Active characters', 'Played characters', 'Mules', 'Archives', 'Vide'])
   })
 
   it('défile quand ses entrées dépassent la hauteur de la fenêtre', () => {

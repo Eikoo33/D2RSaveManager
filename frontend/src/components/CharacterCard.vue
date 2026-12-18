@@ -9,6 +9,7 @@ import { isMule } from '../store'
 import { formatDate, t } from '../i18n'
 import { CLASS_COLOR, CLASS_IMAGE, classColor } from '../classIcons'
 import HomonymBadge from './HomonymBadge.vue'
+import HardcoreBanner from './HardcoreBanner.vue'
 
 defineProps<{
   character: CharacterInfo
@@ -32,11 +33,13 @@ defineEmits<{
 <template>
   <article
     class="card"
-    :class="{ 'hover-check-host': selectable, selected, open }"
+    :class="{ 'hover-check-host': selectable, selected, open, hardcore: character.hardcore }"
     :draggable="draggable"
     @dragstart="$emit('dragstart', $event)"
     @click="$emit('click', $event)"
   >
+    <!-- hardcore : le bandeau rouge du jeu, suspendu au coin haut droit (il remplace la pastille « HC ») -->
+    <HardcoreBanner v-if="character.hardcore" />
     <label v-if="selectable" class="check hover-check" @click.stop>
       <input type="checkbox" :checked="selected" @click="$emit('toggle', $event)" />
     </label>
@@ -59,7 +62,6 @@ defineEmits<{
         <span v-if="isMule(character.name)" class="badge mule">{{ t('mule.badge') }}</span>
         <!-- badge propre au parent (place libre d'une mule) -->
         <slot />
-        <span v-if="character.hardcore" class="badge hc">{{ t('hardcoreShort') }}</span>
         <span v-if="character.hardcore && character.dead" class="badge dead">{{ t('dead') }}</span>
         <span v-if="character.ladder" class="badge">{{ t('ladder') }}</span>
         <span v-if="character.gameVersion === 3" class="badge" :title="t('rotwTitle')">{{ t('rotw') }}</span>
@@ -105,6 +107,17 @@ defineEmits<{
   top: 8px;
   right: 8px;
 }
+/* bandeau hardcore : collé au bord haut, à 8 px du bord droit ; la case à cocher passe à sa gauche */
+.hc-banner {
+  position: absolute;
+  top: -1px;
+  right: 8px;
+  width: 20px;
+  height: 28px;
+}
+.card.hardcore .check {
+  right: 34px;
+}
 .check input {
   width: 16px;
   height: 16px;
@@ -141,6 +154,10 @@ img.avatar {
   text-overflow: ellipsis;
   white-space: nowrap;
   padding-right: 18px;
+}
+/* ni la case à cocher ni le bandeau ne couvrent le nom */
+.card.hardcore .name {
+  padding-right: 44px;
 }
 .tags {
   display: flex;

@@ -26,9 +26,10 @@ const messages: Record<Key, string> = {
   'gameMode.kind.classic': 'Classique',
   'gameMode.kind.expansion': 'Expansion',
   'gameMode.kind.warlock': 'Reign of the Warlock',
-  'gameMode.hardcore': 'Normal ou extrême',
-  'gameMode.hardcore.false': 'Normal',
-  'gameMode.hardcore.true': 'Extrême',
+  'gameMode.hardcore': 'Softcore ou hardcore',
+  'gameMode.hardcore.false': 'Softcore',
+  'gameMode.hardcore.true': 'Hardcore',
+  'gameMode.shown': 'Mode de jeu affiché',
   'gameMode.switch': 'Basculer',
   'gameMode.switchHint': 'Afficher les sauvegardes du mode choisi',
   'settings': 'Réglages',
@@ -66,6 +67,7 @@ const messages: Record<Key, string> = {
   'folder.delete': 'Supprimer',
   'folder.deleted': 'Dossier « {name} » supprimé',
   'folder.deleteOnlyEmpty': 'Seul un dossier vide peut être supprimé',
+  'folder.deleteOtherModes': "Ce dossier contient des sauvegardes d'autres modes de jeu",
 
   'settings.title': 'Réglages',
   'settings.savesDir': 'Dossier des sauvegardes',
@@ -83,6 +85,9 @@ const messages: Record<Key, string> = {
   'settings.saved': 'Réglages enregistrés',
   'settings.tab.settings': 'Paramètres',
   'settings.tab.log': 'Journal',
+  'settings.gameModeLocked': 'Verrouiller le mode de jeu',
+  'settings.gameModeLockedHint':
+    "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
   'settings.logLevel': 'Niveau des journaux',
   'settings.logLevelHint':
     'Les événements de ce niveau et des niveaux plus graves sont écrits ' +
@@ -290,7 +295,6 @@ const messages: Record<Key, string> = {
   'itemMove.chooseOwner': 'Choisir un personnage ou un coffre partagé…',
   'itemMove.chooseActive': 'Personnage actif…',
   'itemMove.chooseMule': 'Mule…',
-  'itemMove.chooseStash': 'Coffre partagé…',
   'itemMove.characters': 'Personnages',
   'itemMove.stashes': 'Coffres partagés',
   'itemMove.archivedOwner': '{name} ({folder})',
@@ -360,7 +364,6 @@ const messages: Record<Key, string> = {
   'chars.level': 'niv. {n}',
   'dead': 'Mort',
   'hardcore': 'Extrême',
-  'hardcoreShort': 'Extrême',
   'ladder': 'Tournoi',
   'rotw': 'RotW',
   'rotwTitle': 'Reign of the Warlock',

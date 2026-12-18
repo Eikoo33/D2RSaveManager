@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { CharacterInfo, Status } from '../api'
 import { store } from '../store'
+import HardcoreBanner from './HardcoreBanner.vue'
 import CharacterCard from './CharacterCard.vue'
 
 function character(over: Partial<CharacterInfo> = {}): CharacterInfo {
@@ -55,10 +56,20 @@ describe('carte de personnage', () => {
     expect(w.get('.name').text()).toBe('Azula')
     expect(w.get('.name').attributes('style')).toContain('color: #d9b04e')
     expect(text(w.get('.muted').text())).toBe('Amazon · lvl 90')
-    expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['HC', 'Dead', 'Ladder', 'RotW', '3 items'])
+    // hardcore : le bandeau rouge du coin haut droit remplace la pastille ; la mort reste signalée
+    expect(w.findAll('.tags .badge').map((b) => text(b.text()))).toEqual(['Dead', 'Ladder', 'RotW', '3 items'])
+    expect(w.get('article.card').classes()).toContain('hardcore')
+    expect(w.findComponent(HardcoreBanner).exists()).toBe(true)
     expect(w.get('.badge[title="Reign of the Warlock"]').text()).toBe('RotW')
     expect(w.get('.date').text()).not.toBe('')
     expect(w.find('.homonym').exists()).toBe(false)
+  })
+
+  it("sans bandeau hardcore pour un personnage softcore", () => {
+    const w = mount(CharacterCard, { props: { character: character({ dead: true }) } })
+    expect(w.findComponent(HardcoreBanner).exists()).toBe(false)
+    expect(w.get('article.card').classes()).not.toContain('hardcore')
+    expect(w.find('.badge.dead').exists()).toBe(false)
   })
 
   it('signale un personnage présent dans d’autres dossiers, entre le badge partiel et le nombre d’objets', () => {

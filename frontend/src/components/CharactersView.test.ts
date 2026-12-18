@@ -53,7 +53,7 @@ function character(name: string, over: Partial<CharacterInfo> = {}): CharacterIn
   } as CharacterInfo
 }
 
-const FOLDERS: FolderInfo[] = [{ name: '', label: 'Saves', active: true, characterCount: 3 }]
+const FOLDERS: FolderInfo[] = [{ name: '', label: 'Saves', active: true, characterCount: 3, holdsOtherModes: false }]
 
 beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
@@ -223,7 +223,7 @@ describe('cartes des coffres partagés', () => {
   })
 })
 
-const ARCHIVE: FolderInfo = { name: 'old', label: 'old', active: false, characterCount: 1 }
+const ARCHIVE: FolderInfo = { name: 'old', label: 'old', active: false, characterCount: 1, holdsOtherModes: false }
 const STUBS = ['CharacterDetail', 'StashDetail', 'MoveMenu', 'SizeSelect']
 
 function stashInfo(over: Partial<StashInfo> = {}): StashInfo {
@@ -343,7 +343,9 @@ describe('onglet Characters', () => {
       store.status = { language: 'en', muleRegex: '', gameMode: warlock } as Status
       characters([character('Azula', { gameKind: 'warlock' })])
       const w = await page()
+      vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false } as Settings)
       const picker = mount(GameModePicker)
+      await flushPromises()
       await card(w, 'Azula').trigger('click')
       expect(w.findComponent(CharacterDetail).exists()).toBe(true)
 
@@ -392,7 +394,7 @@ describe('onglet Characters', () => {
       expect(card(w, 'Azula').get('.date').text()).not.toBe('')
       expect(card(w, 'Brutus').get('.date').text()).toBe('')
 
-      expect(tags(w, 'Azula')).toEqual(['HC', 'Dead', '3 items'])
+      expect(tags(w, 'Azula')).toEqual(['Dead', '3 items'])
       expect(tags(w, 'Brutus')).toEqual(['Ladder', 'RotW', '1 items'])
       expect(tags(w, 'Cyra')).toEqual(['⚠ partial read', '3 items'])
       expect(card(w, 'Cyra').get('.badge.warn').attributes('title')).toBe('fin de fichier')
@@ -694,6 +696,7 @@ describe('onglet Characters', () => {
       detail = vi.spyOn(api, 'character').mockImplementation(async (_folder, name) => ({
         character: character(name),
         items: [],
+        personalStashSize: { width: 10, height: 10 },
         hiddenCells: fullBut(HOLES[name]),
         hiddenItems: [],
         inventoryCarryConflicts: [],
@@ -730,6 +733,23 @@ describe('onglet Characters', () => {
       expect(badge.findAll('.shape .cell')).toHaveLength(4)
       expect(badge.get('.shape').attributes('style')).toBe('--w: 2; --h: 2;')
       expect(text(card(w, 'MuleA').get('.badge.space').text())).toBe('1 free spot')
+    })
+
+    it('compte le coffre personnel à la taille de la mule : 6 × 4 en Classique', async () => {
+      const expansion = await api.character('', 'MuleC')
+      detail.mockImplementation(async (_folder, name) =>
+        name === 'MuleC'
+          ? {
+              ...expansion,
+              personalStashSize: { width: 6, height: 4 },
+              hiddenCells: [{ location: 'inventory', x: 0, y: 0, width: 10, height: 4 }],
+            }
+          : { ...expansion, character: character(name), hiddenCells: fullBut(HOLES[name]) },
+      )
+      const w = await page()
+      await size(w, '2x2')
+      // coffre de 6 × 4 vide : 3 × 2 emplacements 2×2
+      expect(text(card(w, 'MuleC').get('.badge.space').text())).toBe('6 free spots')
     })
 
     it('affiche « Loading… » pendant la lecture des fiches', async () => {
@@ -844,6 +864,20 @@ describe('onglet Characters', () => {
       expect(card(w, 'Softcore').classes()).not.toContain('open')
     })
 
+    it("quitte la vue des coffres partagés quand le mode affiché devient Classique, qui n'en a pas", async () => {
+      vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
+      const w = await page()
+      await select(w, STASH_VIEW)
+      await card(w, 'Softcore').trigger('click')
+      store.status = { language: 'en', muleRegex: '', gameMode: { gameKind: 'classic', hardcore: false } } as Status
+      vi.spyOn(api, 'stashes').mockResolvedValue([])
+      store.revision++
+      await flushPromises()
+      expect(sidebar(w).props('selected')).toBe('')
+      expect(w.find('.drawer').exists()).toBe(false)
+      expect(w.get('.toolbar h2').text()).toBe('Saves')
+    })
+
     it('ferme la fiche du coffre disparu après un scan', async () => {
       vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
       const w = await page()
@@ -934,16 +968,18 @@ describe("pastilles d'état des cartes de personnage", () => {
     vi.mocked(api.characters).mockResolvedValue([character('Azula', { hardcore: true, ladder: true, gameVersion: 3 })])
   })
 
-  it('en anglais, « HC », « Ladder » et « RotW » avec le nom complet en info-bulle', async () => {
+  it('en anglais, le bandeau « Hardcore », « Ladder » et « RotW » avec le nom complet en info-bulle', async () => {
     const w = await view()
-    expect(tags(w).map((b) => b.text())).toEqual(['HC', 'Ladder', 'RotW', '3 items'])
-    expect(tags(w)[2].attributes('title')).toBe('Reign of the Warlock')
+    expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Hardcore')
+    expect(tags(w).map((b) => b.text())).toEqual(['Ladder', 'RotW', '3 items'])
+    expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
   })
 
   it('en français, les termes du jeu « Extrême » et « Tournoi » ; RotW reste un nom propre', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = await view()
-    expect(tags(w).map((b) => b.text())).toEqual(['Extrême', 'Tournoi', 'RotW', '3 objets'])
-    expect(tags(w)[2].attributes('title')).toBe('Reign of the Warlock')
+    expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Extrême')
+    expect(tags(w).map((b) => b.text())).toEqual(['Tournoi', 'RotW', '3 objets'])
+    expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
   })
 })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ItemRecord, OccupiedCells } from '../api'
+import type { GridSize, ItemRecord, OccupiedCells } from '../api'
 import { t, formatNumber } from '../i18n'
 import { freeSpace, type Spot } from '../freeSpace'
 
@@ -8,9 +8,10 @@ import { freeSpace, type Spot } from '../freeSpace'
  * Place libre d'une mule : cases libres de l'inventaire et du coffre personnel, et objets qu'on peut encore y ranger.
  * Au survol d'une taille, ses emplacements libres sont envoyés au layout (`highlight`), qui les montre en vert.
  */
-const props = defineProps<{ items: ItemRecord[]; hidden?: OccupiedCells[] }>()
+/** `stashSize` : taille du coffre personnel du personnage (`CharacterDetail.personalStashSize`) */
+const props = defineProps<{ items: ItemRecord[]; hidden?: OccupiedCells[]; stashSize: GridSize }>()
 const emit = defineEmits<{ highlight: [spots: Spot[]] }>()
-const space = computed(() => freeSpace(props.items, props.hidden))
+const space = computed(() => freeSpace(props.items, props.hidden ?? [], props.stashSize))
 </script>
 
 <template>

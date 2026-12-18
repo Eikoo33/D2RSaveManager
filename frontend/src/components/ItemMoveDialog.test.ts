@@ -83,6 +83,7 @@ const sheet = (...items: ItemRecord[]) =>
   ({
     character: CHARACTERS[0],
     items,
+    personalStashSize: { width: 10, height: 10 },
     hiddenCells: [] as OccupiedCells[],
     hiddenItems: [] as ItemRecord[],
     inventoryCarryConflicts: [],
@@ -441,6 +442,18 @@ describe('fenêtre de déplacement : disposition de la place choisie', () => {
     await choose(w, 'Mules/Bob', 'stash')
     expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(100)
     expect(characterSheet).toHaveBeenCalledWith('Mules', 'Bob')
+  })
+
+  it('montre le coffre personnel à la taille lue avec la fiche : 6 × 4 en Classique, rien avant la lecture', async () => {
+    let answer!: (s: Awaited<ReturnType<typeof api.character>>) => void
+    characterSheet.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const w = await open()
+    await choose(w, '/Azula', 'stash')
+    expect(w.find('.preview-layout').exists()).toBe(false)
+    answer({ ...sheet(), personalStashSize: { width: 6, height: 4 } })
+    await flushPromises()
+    expect(w.findAll('.preview-layout .drop-cell')).toHaveLength(24)
+    expect(w.get('.preview-layout').attributes('style')).toBe('width: 204px;')
   })
 
   it("montre l'onglet choisi d'un coffre partagé (10 × 10), avec ses objets et ses objets cachés", async () => {

@@ -12,7 +12,7 @@ const record = (x: number, y: number, w: number, h: number) =>
 const ITEMS = [record(1, 0, 9, 4)]
 const HIDDEN: OccupiedCells[] = [{ location: 'stash', x: 0, y: 0, width: 10, height: 10 }]
 
-const panel = () => mount(FreeSpacePanel, { props: { items: ITEMS, hidden: HIDDEN } })
+const panel = () => mount(FreeSpacePanel, { props: { items: ITEMS, hidden: HIDDEN, stashSize: { width: 10, height: 10 } } })
 
 beforeEach(() => {
   store.status = { language: 'en' } as Status
@@ -23,6 +23,11 @@ describe("place libre d'une mule", () => {
     const first = panel().findAll('.line')[0]
     expect(first.get('strong').text()).toBe('4 free cells out of 140')
     expect(first.get('.muted').text()).toBe('Inventory 4 / 40 · Personal stash 0 / 100')
+  })
+
+  it('compte le coffre personnel à sa taille : 6 × 4 en Classique', () => {
+    const w = mount(FreeSpacePanel, { props: { items: ITEMS, stashSize: { width: 6, height: 4 } } })
+    expect(w.findAll('.line')[0].get('.muted').text()).toBe('Inventory 4 / 40 · Personal stash 24 / 24')
   })
 
   it('le dit en français', () => {
@@ -68,7 +73,7 @@ describe("place libre d'une mule", () => {
   })
 
   it('compte tout comme libre pour une mule vide, sans cases cachées', () => {
-    const w = mount(FreeSpacePanel, { props: { items: [] } })
+    const w = mount(FreeSpacePanel, { props: { items: [], stashSize: { width: 10, height: 10 } } })
     expect(w.get('strong').text()).toBe('140 free cells out of 140')
     expect(w.findAll('.fit.none')).toHaveLength(0)
   })

@@ -16,6 +16,7 @@ const SETTINGS: Settings = {
   logLevel: 'warn',
   gameKind: 'expansion',
   hardcore: true,
+  gameModeLocked: false,
 }
 
 /** dialogue ouvert, réglages lus */
@@ -66,6 +67,7 @@ describe('réglages', () => {
       'Item language',
       'Mule pattern',
       'Show miscellaneous items in the item lists',
+      'Lock the game mode',
       'Log level',
     ])
     expect(w.findAll('code').map((c) => c.text())).toEqual([
@@ -140,6 +142,28 @@ describe('réglages', () => {
     expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true)
   })
 
+  it('coche le verrou du mode de jeu quand il est verrouillé, et explique ce qu’il fait', async () => {
+    vi.spyOn(api, 'settings').mockResolvedValue({ ...SETTINGS, gameModeLocked: true })
+    const w = await open()
+    const lock = w.get('input.lock')
+    expect((lock.element as HTMLInputElement).checked).toBe(true)
+    const field = lock.element.closest('.field')!
+    expect(field.querySelector('label')!.textContent!.trim()).toBe('Lock the game mode')
+    expect(field.querySelector('small')!.textContent!.trim()).toBe(
+      'While locked, the mode shown cannot be changed: its selectors are hidden from the header.',
+    )
+  })
+
+  it('explique le verrou du mode de jeu en français', async () => {
+    store.status = { language: 'fr', itemLanguage: 'fr' } as Status
+    const w = await open()
+    const field = w.get('input.lock').element.closest('.field')!
+    expect(field.querySelector('label')!.textContent!.trim()).toBe('Verrouiller le mode de jeu')
+    expect(field.querySelector('small')!.textContent!.trim()).toBe(
+      "Tant qu'il est verrouillé, le mode affiché ne peut pas être changé : ses sélecteurs disparaissent de l'en-tête.",
+    )
+  })
+
   it("part de la langue courante et du motif par défaut tant que les réglages n'ont pas été lus", () => {
     vi.spyOn(api, 'settings').mockReturnValue(new Promise(() => {}))
     const w = mount(SettingsDialog)
@@ -185,6 +209,7 @@ describe('réglages', () => {
     await logLevel.setValue('debug')
     await w.get('input[placeholder="^(Mule|Toto)"]').setValue('  ^Toto  ')
     await w.get('input[type="checkbox"]').setValue(true)
+    await w.get('input.lock').setValue(true)
     await w.get('form').trigger('submit')
     expect(w.get('button.primary').attributes('disabled')).toBeDefined()
     await flushPromises()
@@ -195,6 +220,7 @@ describe('réglages', () => {
       muleRegex: '^Toto',
       showMiscItems: true,
       logLevel: 'debug',
+      gameModeLocked: true,
     })
     // le mode du jeu se choisit dans l'en-tête : la fenêtre ne le montre pas et ne le renvoie pas (il reste inchangé)
     expect(w.findAll('select')).toHaveLength(3)

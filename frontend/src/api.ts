@@ -62,6 +62,8 @@ export interface Settings {
   gameKind: GameKind
   /** mode choisi : hardcore ou non */
   hardcore: boolean
+  /** mode verrouillé : le backend refuse de changer gameKind / hardcore, l'en-tête n'en montre plus les sélecteurs */
+  gameModeLocked: boolean
 }
 
 /** niveaux des journaux, du plus grave au plus détaillé */
@@ -205,7 +207,10 @@ export interface FolderInfo {
   name: string
   label: string
   active: boolean
+  /** personnages du dossier dans le mode affiché */
   characterCount: number
+  /** le dossier garde des personnages ou des coffres partagés d'autres modes : il ne peut pas être supprimé */
+  holdsOtherModes: boolean
 }
 
 export interface CharacterInfo {
@@ -397,8 +402,16 @@ export interface ItemRecord {
 }
 
 /** fiche d'un personnage (`GET /api/character`) */
+/** taille d'une grille, en cases */
+export interface GridSize {
+  width: number
+  height: number
+}
+
 export interface CharacterDetail {
   character: CharacterInfo
+  /** coffre personnel : 6 × 4 en Classique, 10 × 10 sinon (envoyé par le backend, jamais supposé ici) */
+  personalStashSize: GridSize
   items: ItemRecord[]
   hiddenCells: OccupiedCells[]
   /**

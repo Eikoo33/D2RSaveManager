@@ -29,6 +29,7 @@ const messages = {
   'gameMode.hardcore': 'Softcore or hardcore',
   'gameMode.hardcore.false': 'Softcore',
   'gameMode.hardcore.true': 'Hardcore',
+  'gameMode.shown': 'Game mode shown',
   'gameMode.switch': 'Switch',
   'gameMode.switchHint': 'Show the saves of the mode chosen',
   'settings': 'Settings',
@@ -67,6 +68,7 @@ const messages = {
   'folder.delete': 'Delete',
   'folder.deleted': 'Folder “{name}” deleted',
   'folder.deleteOnlyEmpty': 'Only an empty folder can be deleted',
+  'folder.deleteOtherModes': 'This folder holds saves of other game modes',
 
   // réglages
   'settings.title': 'Settings',
@@ -85,6 +87,8 @@ const messages = {
   'settings.saved': 'Settings saved',
   'settings.tab.settings': 'Settings',
   'settings.tab.log': 'Log',
+  'settings.gameModeLocked': 'Lock the game mode',
+  'settings.gameModeLockedHint': 'While locked, the mode shown cannot be changed: its selectors are hidden from the header.',
   'settings.logLevel': 'Log level',
   'settings.logLevelHint':
     'Events at this level and more serious ones are written (Error > Warning > Information > Debug); ' +
@@ -293,7 +297,6 @@ const messages = {
   'itemMove.chooseOwner': 'Choose a character or a shared stash…',
   'itemMove.chooseActive': 'Active character…',
   'itemMove.chooseMule': 'Mule…',
-  'itemMove.chooseStash': 'Shared stash…',
   'itemMove.characters': 'Characters',
   'itemMove.stashes': 'Shared stashes',
   'itemMove.archivedOwner': '{name} ({folder})',
@@ -360,7 +363,6 @@ const messages = {
   'chars.level': 'lvl {n}',
   'dead': 'Dead',
   'hardcore': 'Hardcore',
-  'hardcoreShort': 'HC',
   'ladder': 'Ladder',
   'rotw': 'RotW',
   'rotwTitle': 'Reign of the Warlock',

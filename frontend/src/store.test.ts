@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type Status } from './api'
+import { api, ApiError, type GameKind, type Status } from './api'
 import {
   changed,
   isMule,
@@ -8,6 +8,7 @@ import {
   openOwner,
   qualityClass,
   refreshStatus,
+  sharedStashShown,
   store,
   toast,
   toastError,
@@ -24,6 +25,28 @@ beforeEach(() => {
   store.toasts.splice(0)
   store.navigate = null
   store.openFavourites = null
+})
+
+describe('coffre partagé du mode affiché', () => {
+  it('existe en Expansion et en Reign of the Warlock, softcore ou hardcore, pas en Classique', () => {
+    const shown = (gameKind: GameKind, hardcore = false) => {
+      store.status = { gameMode: { gameKind, hardcore } } as Status
+      return sharedStashShown()
+    }
+    expect([shown('warlock'), shown('expansion', true), shown('classic'), shown('classic', true)]).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ])
+  })
+
+  it('est montré tant que le statut (et son mode) est inconnu', () => {
+    store.status = null
+    expect(sharedStashShown()).toBe(true)
+    store.status = { language: 'en' } as Status
+    expect(sharedStashShown()).toBe(true)
+  })
 })
 
 describe('mules', () => {

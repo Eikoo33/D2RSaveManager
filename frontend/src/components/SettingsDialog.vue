@@ -12,6 +12,7 @@ const itemLanguage = ref<Lang>(itemLang.value)
 const muleRegex = ref('^(Mule|Toto)')
 const showMiscItems = ref(false)
 const logLevel = ref<LogLevel>('info')
+const gameModeLocked = ref(false)
 /** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
 const muleError = computed(() => {
   try {
@@ -37,6 +38,7 @@ onMounted(async () => {
     muleRegex.value = s.muleRegex
     showMiscItems.value = s.showMiscItems
     logLevel.value = s.logLevel
+    gameModeLocked.value = s.gameModeLocked
   } catch (e) {
     toastError(e)
   }
@@ -56,6 +58,8 @@ async function save() {
       muleRegex: muleRegex.value.trim(),
       showMiscItems: showMiscItems.value,
       logLevel: logLevel.value,
+      // le mode lui-même (gameKind, hardcore) se choisit dans l'en-tête : jamais envoyé d'ici
+      gameModeLocked: gameModeLocked.value,
     })
     await refreshStatus()
     toast(t('settings.saved'))
@@ -129,6 +133,13 @@ async function save() {
               <span>{{ t('settings.showMiscItems') }}</span>
             </label>
             <small class="faint">{{ t('settings.showMiscItemsHint') }}</small>
+          </div>
+          <div class="field">
+            <label class="check">
+              <input v-model="gameModeLocked" class="lock" type="checkbox" />
+              <span>{{ t('settings.gameModeLocked') }}</span>
+            </label>
+            <small class="faint">{{ t('settings.gameModeLockedHint') }}</small>
           </div>
           <label>
             <span>{{ t('settings.logLevel') }}</span>
