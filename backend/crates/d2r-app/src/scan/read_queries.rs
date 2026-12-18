@@ -5,6 +5,7 @@
 use std::collections::HashMap;
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::search::normalize;
 
 use crate::models::items::ItemRecord;
@@ -191,7 +192,8 @@ fn set_owner(record: &ItemRecord) -> SetOwner {
     }
 }
 
-/// What the status tells of a snapshot: its counts and its revision.
+/// What the status tells of a snapshot: its counts, its revision, the mode it shows and the
+/// modes of the saves.
 #[derive(Debug, PartialEq, Eq)]
 pub struct SnapshotStatus {
     /// Active characters.
@@ -202,9 +204,13 @@ pub struct SnapshotStatus {
     pub item_count: usize,
     /// Fingerprint of the saves: its 64 bits in lower case hexadecimal, without leading zeros.
     pub revision: String,
+    /// The mode shown.
+    pub game_mode: GameMode,
+    /// The modes of all the saves found, in the order of [`GameMode::ALL`].
+    pub game_modes: Vec<GameMode>,
 }
 
-/// The counts and the revision of `snapshot`.
+/// The counts, the revision and the modes of `snapshot`.
 pub fn snapshot_status(snapshot: &Snapshot) -> SnapshotStatus {
     let archived_count = snapshot
         .characters
@@ -216,6 +222,8 @@ pub fn snapshot_status(snapshot: &Snapshot) -> SnapshotStatus {
         archived_count,
         item_count: snapshot.items.len(),
         revision: format!("{:x}", snapshot.fingerprint),
+        game_mode: snapshot.game_mode,
+        game_modes: snapshot.game_modes.clone(),
     }
 }
 
@@ -225,7 +233,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_core::describe::item_describer::ItemDescriber;
-    use d2r_core::game_mode::GameKind;
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
@@ -419,6 +427,9 @@ mod tests {
                 items: Language::En,
             },
             misc_items: MiscItems::Hidden,
+            chosen_mode: GameMode::default(),
+            game_mode: GameMode::default(),
+            game_modes: Vec::new(),
             root_exists: true,
             folders: Vec::new(),
             characters,
@@ -481,6 +492,11 @@ mod tests {
     fn the_status_counts_the_active_and_archived_characters_and_the_items() {
         let mut library = library();
         library.fingerprint = 0xabc;
+        library.game_mode = GameMode::new(GameKind::Expansion, true);
+        library.game_modes = vec![
+            GameMode::new(GameKind::Warlock, false),
+            GameMode::new(GameKind::Expansion, true),
+        ];
         assert_eq!(
             snapshot_status(&library),
             SnapshotStatus {
@@ -488,6 +504,11 @@ mod tests {
                 archived_count: 3,
                 item_count: 4,
                 revision: "abc".to_owned(),
+                game_mode: GameMode::new(GameKind::Expansion, true),
+                game_modes: vec![
+                    GameMode::new(GameKind::Warlock, false),
+                    GameMode::new(GameKind::Expansion, true),
+                ],
             }
         );
     }
@@ -501,6 +522,8 @@ mod tests {
                 archived_count: 0,
                 item_count: 0,
                 revision: "0".to_owned(),
+                game_mode: GameMode::default(),
+                game_modes: Vec::new(),
             }
         );
     }

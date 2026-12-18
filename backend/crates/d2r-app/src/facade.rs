@@ -346,8 +346,10 @@ impl<P: Ports> AppFacade<P> {
     fn backup_snapshot(&self, day: &str) -> Result<Arc<Snapshot>, RestoreError> {
         let settings = self.settings.current();
         let dir = day_dir(&self.saves, &copies_dir(&settings)?, day)?;
-        let scan = ScanSettings::of(&settings);
-        Ok(self.backups.snapshot(&dir, scan.languages, scan.misc_items))
+        Ok(self.backups.snapshot(&ScanSettings {
+            saves_dir: dir,
+            ..ScanSettings::of(&settings)
+        }))
     }
 
     /// The snapshot of the saves of `settings`, in whose keys the API names the items.

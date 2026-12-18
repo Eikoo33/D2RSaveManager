@@ -33,7 +33,7 @@ use d2r_app::settings::TimeOfDay;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
-use d2r_core::game_mode::GameKind;
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 use d2r_core::scan_labels::Location;
@@ -226,6 +226,11 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
         character("Archive", "Lydia"),
     ];
     snapshot.items = vec![item("/Eikar", 0), item("/Eikar", 1)];
+    snapshot.game_mode = GameMode::new(GameKind::Expansion, false);
+    snapshot.game_modes = vec![
+        GameMode::new(GameKind::Expansion, false),
+        GameMode::new(GameKind::Classic, true),
+    ];
     app.snapshot = Arc::new(snapshot);
     app.last_trigger = Some(ScanTrigger::Manual);
     app.game_running = true;
@@ -238,7 +243,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
     assert_eq!(
         answer.text(),
         concat!(
-            r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true,"version":""#,
+            r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","gameMode":{"gameKind":"expansion","hardcore":false},"gameModes":[{"gameKind":"expansion","hardcore":false},{"gameKind":"classic","hardcore":true}],"lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true,"version":""#,
             env!("CARGO_PKG_VERSION"),
             r#""}"#
         )
@@ -253,6 +258,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
                 items: Language::En,
             },
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         }]
     );
 }

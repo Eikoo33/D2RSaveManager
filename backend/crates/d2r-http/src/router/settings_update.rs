@@ -319,7 +319,7 @@ mod tests {
         assert_eq!(
             answer.body,
             concat!(
-                r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"fr","itemLanguage":"en","gameRunning":false,"characterCount":0,"archivedCount":0,"itemCount":0,"scannedAt":1767225600000,"revision":"0","lastScanTrigger":"MANUAL","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":""#,
+                r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"fr","itemLanguage":"en","gameRunning":false,"characterCount":0,"archivedCount":0,"itemCount":0,"scannedAt":1767225600000,"revision":"0","gameMode":{"gameKind":"warlock","hardcore":false},"gameModes":[],"lastScanTrigger":"MANUAL","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":""#,
                 env!("CARGO_PKG_VERSION"),
                 r#""}"#
             )
@@ -331,6 +331,7 @@ mod tests {
                 items: Language::En,
             },
             misc_items: MiscItems::Listed,
+            game_mode: GameMode::default(),
         };
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),

@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::{base_name, extension};
 use d2r_core::translations::text;
 use d2r_save::character::Character;
@@ -24,8 +25,9 @@ use crate::models::skills::SkillTrees;
 use crate::models::statistics::{CharacterStats, MercenaryStats};
 use crate::save_store::{FileMetadata, SaveStore, SaveStoreError};
 use crate::scan::cached_read::Reader;
-use crate::scan::character_scan::scan_character;
+use crate::scan::character_scan::{listed_files, scan_character};
 use crate::scan::item_keys::ItemKeys;
+use crate::scan::library::ScanSettings;
 use crate::scan::parse_cache::{ReadFile, SaveCache};
 use crate::scan::save_files::{file_name, is_archive_folder};
 use crate::scan::search_index::IndexedItem;
@@ -48,6 +50,16 @@ pub struct Snapshot {
     pub languages: Languages,
     /// Whether the miscellaneous items are hidden or listed.
     pub misc_items: MiscItems,
+    /// The mode chosen by the settings of the scan.
+    pub chosen_mode: GameMode,
+    /// The mode shown: the chosen one when a save of it exists (or when there is no save at
+    /// all), otherwise the first mode found ([`GameMode::shown_among`]). The characters, the
+    /// shared stashes and everything drawn from them are those of this mode, plus the
+    /// characters whose mode is unknown (their file could not be read).
+    pub game_mode: GameMode,
+    /// The modes of all the saves found, every folder included, in the order of
+    /// [`GameMode::ALL`].
+    pub game_modes: Vec<GameMode>,
     /// The save folder exists.
     pub root_exists: bool,
     /// The root, then the archive folders.
@@ -81,7 +93,8 @@ pub struct Snapshot {
     pub quests: HashMap<String, Vec<QuestAct>>,
     /// Skill trees of each character, by its identifier.
     pub skills: HashMap<String, SkillTrees>,
-    /// Signature of each character and shared stash, in the order of the walk.
+    /// Signature of each character and shared stash, in the order of the walk, whatever its
+    /// mode.
     pub signatures: Vec<Signature>,
     /// The keys of the items of the scan, and the item each one names.
     pub item_keys: ItemKeys,
@@ -97,19 +110,26 @@ pub struct Signature {
     pub value: String,
 }
 
-/// Scans the save folder `root` through `store`: the root, then its archive folders sorted by
-/// lower case name; in each folder, its `.d2s` (characters) and `.d2i` (shared stashes) regular
-/// files, sorted by path, their miscellaneous items `misc_items`. Only the saves missing from
-/// `cache`, or changed since, are read; the files not seen are forgotten from it.
+/// Scans the save folder of `settings` through `store`: the root, then its archive folders
+/// sorted by lower case name; in each folder, its `.d2s` (characters) and `.d2i` (shared
+/// stashes) regular files, sorted by path, in the languages and with the miscellaneous items of
+/// `settings`. Every save is read; only those of the mode shown (and the characters of unknown
+/// mode) are scanned. Only the saves missing from `cache`, or changed since, are read; the
+/// files not seen are forgotten from it.
 pub fn scan_saves(
     store: &dyn SaveStore,
     describer: &ItemDescriber<'_>,
     clock: &dyn Clock,
-    root: &Path,
-    languages: Languages,
-    misc_items: MiscItems,
+    settings: &ScanSettings,
     cache: &mut SaveCache,
 ) -> Snapshot {
+    let root = settings.saves_dir.as_path();
+    let ScanSettings {
+        languages,
+        misc_items,
+        game_mode,
+        ..
+    } = *settings;
     let start = clock.now();
     let mut walk = Walk {
         store,
@@ -128,6 +148,9 @@ pub fn scan_saves(
             root: root.to_path_buf(),
             languages,
             misc_items,
+            chosen_mode: game_mode,
+            game_mode,
+            game_modes: Vec::new(),
             root_exists: false,
             folders: Vec::new(),
             characters: Vec::new(),
@@ -150,7 +173,7 @@ pub fn scan_saves(
         return walk.snapshot;
     }
     walk.snapshot.root_exists = true;
-    walk.snapshot.fingerprint = root_fingerprint(root, languages, misc_items);
+    walk.snapshot.fingerprint = root_fingerprint(settings);
     let dirs = folders(store, root);
     walk.reader.cold = walk.cache.begin_scan();
     // every save is read before any is scanned: the key of an item depends on the items of
@@ -168,9 +191,20 @@ pub fn scan_saves(
         .collect();
     walk.cache.end_scan();
     let keys = ItemKeys::of(&identifiers(&read));
+    let found = GameMode::in_order(
+        read.iter()
+            .flat_map(|folder| &folder.saves)
+            .filter_map(ReadSave::mode),
+    );
+    let shown = game_mode.shown_among(&found);
+    walk.snapshot.game_mode = shown;
+    walk.snapshot.game_modes = found;
     for folder in &read {
         for save in &folder.saves {
-            walk.scan(save, folder, &keys);
+            walk.snapshot.signatures.push(save.signature(folder));
+            if save.mode().is_none_or(|mode| mode == shown) {
+                walk.scan(save, folder, &keys);
+            }
         }
     }
     let mut snapshot = walk.snapshot;
@@ -212,6 +246,42 @@ struct ReadSave {
     file: PathBuf,
     metadata: FileMetadata,
     content: SaveContent,
+}
+
+impl ReadSave {
+    /// Mode of the save: of a character, from its game version and its hardcore flag, none if
+    /// its file could not be read; of a shared stash, from its file name.
+    fn mode(&self) -> Option<GameMode> {
+        match &self.content {
+            SaveContent::Character(read) => {
+                let character = read.as_ref().ok()?.analysis.as_ref().ok()?;
+                GameMode::of_character(character.game_version, character.hardcore)
+            }
+            SaveContent::Stash(_) => Some(GameMode::of_shared_stash(&file_name(&self.file))),
+        }
+    }
+
+    /// Signature of the save, of the folder `folder`: date and size of its file and, for a
+    /// character, the names of its files.
+    fn signature(&self, folder: &ReadFolder) -> Signature {
+        let name = file_name(&self.file);
+        let modified = self.metadata.modified.as_millis();
+        let size = self.metadata.size;
+        let (owner, value) = match self.content {
+            SaveContent::Character(_) => (
+                base_name(&name).to_owned(),
+                format!(
+                    "{modified}:{size}:{}",
+                    listed_files(&self.file, &folder.files).join("|")
+                ),
+            ),
+            SaveContent::Stash(_) => (name, format!("{modified}:{size}")),
+        };
+        Signature {
+            owner_id: format!("{}/{owner}", folder.name),
+            value,
+        }
+    }
 }
 
 /// What was read from a save file, or why it could not be.
@@ -368,15 +438,6 @@ impl Walk<'_> {
             view,
         );
         let snapshot = &mut self.snapshot;
-        snapshot.signatures.push(Signature {
-            owner_id: detail.character.id.clone(),
-            value: format!(
-                "{}:{}:{}",
-                metadata.modified.as_millis(),
-                metadata.size,
-                detail.character.files.join("|")
-            ),
-        });
         snapshot
             .items
             .extend(detail.items.into_iter().map(IndexedItem::new));
@@ -437,10 +498,6 @@ impl Walk<'_> {
             folder,
             view,
         );
-        self.snapshot.signatures.push(Signature {
-            owner_id: scanned.stash.id.clone(),
-            value: format!("{}:{}", metadata.modified.as_millis(), metadata.size),
-        });
         let snapshot = &mut self.snapshot;
         snapshot
             .items
@@ -458,19 +515,15 @@ impl Walk<'_> {
 /// The fingerprint that `scan_saves` would give `root` of `store`, computed from the listing
 /// and the metadata of the saves only, without reading them nor logging: -1 if `root` cannot
 /// be listed.
-pub(crate) fn quick_fingerprint(
-    store: &dyn SaveStore,
-    root: &Path,
-    languages: Languages,
-    misc_items: MiscItems,
-) -> i64 {
+pub(crate) fn quick_fingerprint(store: &dyn SaveStore, settings: &ScanSettings) -> i64 {
+    let root = settings.saves_dir.as_path();
     if !store.is_directory(root) {
         return 0;
     }
     let Ok(entries) = store.list(root) else {
         return -1;
     };
-    let mut fingerprint = root_fingerprint(root, languages, misc_items);
+    let mut fingerprint = root_fingerprint(settings);
     for dir in with_archive_folders(store, root, entries) {
         let Ok(mut files) = store.list(&dir) else {
             continue;
@@ -525,11 +578,22 @@ fn save_kind(file: &Path) -> Option<SaveKind> {
     }
 }
 
-/// Fingerprint of the save folder `root` scanned in `languages`, its miscellaneous items
-/// `misc_items`, before its files.
-fn root_fingerprint(root: &Path, languages: Languages, misc_items: MiscItems) -> i64 {
-    ((i64::from(path_hash(root)) * 31 + languages.ui as i64) * 31 + languages.items as i64) * 31
-        + misc_items as i64
+/// Fingerprint of the save folder of `settings` scanned in its languages, with its
+/// miscellaneous items and its chosen mode, before its files.
+fn root_fingerprint(settings: &ScanSettings) -> i64 {
+    let ScanSettings {
+        languages,
+        misc_items,
+        game_mode,
+        ..
+    } = *settings;
+    let mode = game_mode.game_kind as i64 * 2 + i64::from(game_mode.hardcore);
+    (((i64::from(path_hash(&settings.saves_dir)) * 31 + languages.ui as i64) * 31
+        + languages.items as i64)
+        * 31
+        + misc_items as i64)
+        * 31
+        + mode
 }
 
 /// `fingerprint` with the path, date and size of the save `file` added, with the overflows
@@ -577,6 +641,7 @@ mod tests {
     use std::path::Path;
 
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use d2r_save::character::read_d2s;
     use d2r_save::stash::read_d2i;
@@ -591,6 +656,7 @@ mod tests {
     use crate::models::skills::SkillTrees;
     use crate::save_store::SaveStore;
     use crate::scan::character_scan::scan_character;
+    use crate::scan::library::ScanSettings;
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::search_index::search_text;
     use crate::scan::stash_scan::scan_stash;
@@ -604,6 +670,9 @@ mod tests {
         ui: Language::En,
         items: Language::En,
     };
+
+    /// The default mode in a fingerprint: Reign of the Warlock (2) twice, softcore (0).
+    const WARLOCK_SOFTCORE: i64 = 4;
 
     /// English, the miscellaneous items hidden, the items named by `keys`.
     fn hidden(keys: &ItemKeys) -> ScanView<'_> {
@@ -643,11 +712,20 @@ mod tests {
             store,
             &ItemDescriber::game(),
             &FakeClock::new(1000, 25),
-            root,
-            languages,
-            misc_items,
+            &settings_of(root, languages, misc_items),
             cache,
         )
+    }
+
+    /// The settings of a scan of `root` in `languages`, its miscellaneous items `misc_items`,
+    /// the default mode chosen.
+    fn settings_of(root: &Path, languages: Languages, misc_items: MiscItems) -> ScanSettings {
+        ScanSettings {
+            saves_dir: root.to_path_buf(),
+            languages,
+            misc_items,
+            game_mode: GameMode::default(),
+        }
     }
 
     #[test]
@@ -661,6 +739,9 @@ mod tests {
                 root: saves("Absent"),
                 languages: ENGLISH,
                 misc_items: MiscItems::Hidden,
+                chosen_mode: GameMode::default(),
+                game_mode: GameMode::default(),
+                game_modes: Vec::new(),
                 root_exists: false,
                 folders: Vec::new(),
                 characters: Vec::new(),
@@ -782,7 +863,7 @@ mod tests {
                 "{name}"
             );
             assert_eq!(
-                quick_fingerprint(&store, root, ENGLISH, MiscItems::Hidden),
+                quick_fingerprint(&store, &settings_of(root, ENGLISH, MiscItems::Hidden)),
                 snapshot.fingerprint,
                 "{name}"
             );
@@ -845,11 +926,163 @@ mod tests {
     const MODERN: &[u8] =
         include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
 
+    /// Saves of three modes and a character of unknown mode: Eikar and `ModernShared.d2i`
+    /// (Reign of the Warlock, softcore), `Archive/TestHardcore` (Reign of the Warlock,
+    /// hardcore), `TestExpensionHC` and `SharedStashHardCoreV2.d2i` (Expansion, hardcore),
+    /// `Broken` (unreadable).
+    fn modes() -> FakeStore {
+        FakeStore::new(&[], &["Archive"])
+            .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 1)
+            .with_file("ModernShared.d2i", Ok(MODERN.to_vec()), 2)
+            .with_file(
+                "Archive/TestHardcore.d2s",
+                Ok(include_bytes!("../../../../testdata/saves/TestHardcore.d2s").to_vec()),
+                3,
+            )
+            .with_file(
+                "TestExpensionHC.d2s",
+                Ok(include_bytes!("../../../../testdata/saves/TestExpensionHC.d2s").to_vec()),
+                4,
+            )
+            .with_file(
+                "SharedStashHardCoreV2.d2i",
+                Ok(include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i").to_vec()),
+                5,
+            )
+            .with_file("Broken.d2s", Ok(vec![1, 2, 3]), 6)
+    }
+
+    /// Scans `store` in English, the mode `game_mode` chosen.
+    fn scan_in(store: &FakeStore, game_mode: GameMode) -> Snapshot {
+        scan_saves(
+            store,
+            &ItemDescriber::game(),
+            &FakeClock::new(1000, 25),
+            &ScanSettings {
+                game_mode,
+                ..settings_of(Path::new(SAVES), ENGLISH, MiscItems::Hidden)
+            },
+            &mut SaveCache::default(),
+        )
+    }
+
+    #[test]
+    fn the_scan_keeps_the_saves_of_the_mode_chosen_and_the_characters_of_unknown_mode() {
+        let store = modes();
+        let found = vec![
+            GameMode::new(GameKind::Warlock, false),
+            GameMode::new(GameKind::Warlock, true),
+            GameMode::new(GameKind::Expansion, true),
+        ];
+        for (game_mode, characters, stashes) in [
+            (
+                GameMode::default(),
+                vec!["/Broken", "/Eikar"],
+                vec!["/ModernShared.d2i"],
+            ),
+            (
+                GameMode::new(GameKind::Warlock, true),
+                vec!["/Broken", "Archive/TestHardcore"],
+                vec![],
+            ),
+            (
+                GameMode::new(GameKind::Expansion, true),
+                vec!["/Broken", "/TestExpensionHC"],
+                vec!["/SharedStashHardCoreV2.d2i"],
+            ),
+        ] {
+            let snapshot = scan_in(&store, game_mode);
+            assert_eq!(owners(&snapshot), (characters, stashes), "{game_mode}");
+            assert_eq!(
+                (snapshot.chosen_mode, snapshot.game_mode),
+                (game_mode, game_mode)
+            );
+            assert_eq!(snapshot.game_modes, found);
+            // everything drawn from the saves follows them
+            let mut item_owners: Vec<&str> = snapshot
+                .items
+                .iter()
+                .map(|item| item.record.owner_id.as_str())
+                .collect();
+            item_owners.dedup();
+            let shown: Vec<&str> = snapshot
+                .characters
+                .iter()
+                .map(|c| c.id.as_str())
+                .chain(snapshot.stashes.iter().map(|s| s.id.as_str()))
+                .filter(|id| *id != "/Broken")
+                .collect();
+            assert!(
+                item_owners.iter().all(|owner| shown.contains(owner)),
+                "{game_mode}: {item_owners:?}"
+            );
+            if game_mode == GameMode::default() {
+                assert_eq!(item_owners, ["/Eikar", "/ModernShared.d2i"]);
+            }
+            let mut cells: Vec<&str> = snapshot.hidden_cells.keys().map(String::as_str).collect();
+            cells.sort_unstable();
+            let mut owners = shown.clone();
+            owners.push("/Broken");
+            owners.sort_unstable();
+            assert_eq!(cells, owners, "{game_mode}");
+            // the signatures of every save, whatever its mode, for the history of the scans
+            let signed: Vec<&str> = snapshot
+                .signatures
+                .iter()
+                .map(|signature| signature.owner_id.as_str())
+                .collect();
+            assert_eq!(
+                signed,
+                [
+                    "/Broken",
+                    "/Eikar",
+                    "/ModernShared.d2i",
+                    "/SharedStashHardCoreV2.d2i",
+                    "/TestExpensionHC",
+                    "Archive/TestHardcore"
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn the_signature_of_a_save_of_another_mode_is_that_of_a_save_shown() {
+        let store = modes();
+        let signatures = |game_mode| scan_in(&store, game_mode).signatures;
+        assert_eq!(
+            signatures(GameMode::default()),
+            signatures(GameMode::new(GameKind::Expansion, true))
+        );
+        assert_eq!(
+            signatures(GameMode::default())[4].value,
+            format!(
+                "4:{}:TestExpensionHC.d2s",
+                store
+                    .metadata(&saves("TestExpensionHC.d2s"))
+                    .expect("metadata")
+                    .size
+            )
+        );
+    }
+
+    #[test]
+    fn a_chosen_mode_without_saves_shows_the_first_mode_found_and_without_saves_the_chosen_one() {
+        let classic = GameMode::new(GameKind::Classic, true);
+        let snapshot = scan_in(&modes(), classic);
+        assert_eq!(
+            (snapshot.chosen_mode, snapshot.game_mode),
+            (classic, GameMode::default())
+        );
+        assert_eq!(owners(&snapshot).0, ["/Broken", "/Eikar"]);
+        let empty = scan_in(&FakeStore::new(&[], &[]), classic);
+        assert_eq!((empty.game_mode, empty.game_modes), (classic, Vec::new()));
+    }
+
     #[test]
     fn the_items_hidden_cells_and_statistics_are_those_of_the_scanned_owners_in_order() {
         let store = FakeStore::new(&[], &["Archive"])
             .with_file("Archive/Eikar.d2s", Ok(EIKAR.to_vec()), 1)
-            .with_file("Shared.d2i", Ok(MODERN.to_vec()), 2);
+            .with_file("ModernShared.d2i", Ok(MODERN.to_vec()), 2);
         let describer = ItemDescriber::game();
         let files = store.list(&saves("Archive")).expect("listable");
         let file = saves("Archive/Eikar.d2s");
@@ -862,7 +1095,7 @@ mod tests {
             &files,
             hidden(&ItemKeys::default()),
         );
-        let file = saves("Shared.d2i");
+        let file = saves("ModernShared.d2i");
         let stash = scan_stash(
             Ok((&read_d2i(MODERN), MODERN)),
             &describer,
@@ -893,14 +1126,14 @@ mod tests {
             snapshot.hidden_cells,
             HashMap::from([
                 ("Archive/Eikar".to_owned(), eikar.hidden_cells),
-                ("/Shared.d2i".to_owned(), stash.hidden_cells)
+                ("/ModernShared.d2i".to_owned(), stash.hidden_cells)
             ])
         );
         assert_eq!(
             snapshot.hidden_items,
             HashMap::from([
                 ("Archive/Eikar".to_owned(), eikar.hidden_items),
-                ("/Shared.d2i".to_owned(), stash.hidden_items)
+                ("/ModernShared.d2i".to_owned(), stash.hidden_items)
             ])
         );
         assert_eq!(
@@ -980,7 +1213,7 @@ mod tests {
     }
 
     #[test]
-    fn the_fingerprint_of_an_empty_folder_comes_from_its_path_its_languages_and_its_misc_items() {
+    fn the_fingerprint_of_an_empty_folder_comes_from_its_path_languages_misc_items_and_mode() {
         let store = FakeStore::new(&[], &[]);
         let french_items = Languages {
             ui: Language::En,
@@ -993,11 +1226,11 @@ mod tests {
         let root = Path::new(SAVES);
         assert_eq!(
             scan(&store, root, french_items).fingerprint,
-            ((109_211_286 * 31) * 31 + 1) * 31
+            (((109_211_286 * 31) * 31 + 1) * 31) * 31 + WARLOCK_SOFTCORE
         );
         assert_eq!(
             scan(&store, root, french_ui).fingerprint,
-            ((109_211_286 * 31 + 1) * 31) * 31
+            (((109_211_286 * 31 + 1) * 31) * 31) * 31 + WARLOCK_SOFTCORE
         );
         let listed = scan_with(
             &store,
@@ -1006,13 +1239,39 @@ mod tests {
             MiscItems::Listed,
             &mut SaveCache::default(),
         );
-        assert_eq!(listed.fingerprint, ((109_211_286 * 31) * 31) * 31 + 1);
+        assert_eq!(
+            listed.fingerprint,
+            (((109_211_286 * 31) * 31) * 31 + 1) * 31 + WARLOCK_SOFTCORE
+        );
+        // the mode: its kind (0 classic, 1 expansion, 2 warlock) twice, plus 1 for hardcore
+        let expansion_hardcore = scan_saves(
+            &store,
+            &ItemDescriber::game(),
+            &FakeClock::new(1000, 25),
+            &ScanSettings {
+                game_mode: GameMode::new(GameKind::Expansion, true),
+                ..settings_of(root, ENGLISH, MiscItems::Hidden)
+            },
+            &mut SaveCache::default(),
+        );
+        assert_eq!(
+            expansion_hardcore.fingerprint,
+            (((109_211_286 * 31) * 31) * 31) * 31 + 3
+        );
+        let classic = ScanSettings {
+            game_mode: GameMode::new(GameKind::Classic, false),
+            ..settings_of(root, ENGLISH, MiscItems::Hidden)
+        };
+        assert_eq!(
+            quick_fingerprint(&store, &classic),
+            (((109_211_286 * 31) * 31) * 31) * 31
+        );
     }
 
     #[test]
     fn each_save_file_adds_its_path_date_and_size_to_the_fingerprint_in_the_order_of_the_walk() {
         let store = FakeStore::new(&["Notes.txt", "Mules/Notes.d2"], &["Mules", "Old.d2s"])
-            .with_file("Shared.d2i", Ok(vec![0; 5]), -7)
+            .with_file("ModernShared.d2i", Ok(vec![0; 5]), -7)
             .with_file("Azula.d2s", Ok(vec![0; 3]), 1_767_225_600_000)
             .with_file("Mules/Toto.d2s", Ok(Vec::new()), i64::MAX)
             .with_broken("Gone.d2s");
@@ -1020,7 +1279,7 @@ mod tests {
         let mut expected = scan(&FakeStore::new(&[], &[]), root, ENGLISH).fingerprint;
         for (file, modified, size) in [
             ("Azula.d2s", 1_767_225_600_000_i64, 3),
-            ("Shared.d2i", -7, 5),
+            ("ModernShared.d2i", -7, 5),
             ("Mules/Toto.d2s", i64::MAX, 0),
         ] {
             expected = expected
@@ -1038,14 +1297,14 @@ mod tests {
             &["Notes.txt", "Mules/Notes.d2", "Old/Azula.d2s"],
             &["Mules", "Old.d2s", "Old", ".git"],
         )
-        .with_file("Shared.d2i", Ok(vec![0; 5]), -7)
+        .with_file("ModernShared.d2i", Ok(vec![0; 5]), -7)
         .with_file("Azula.d2s", Ok(vec![0; 3]), 1_767_225_600_000)
         .with_file("Mules/Toto.D2S", Ok(Vec::new()), i64::MAX)
         .with_broken("Gone.d2s")
         .with_unlistable("Old");
         let root = Path::new(SAVES);
         let (quick, logged) =
-            captured(|| quick_fingerprint(&store, root, ENGLISH, MiscItems::Hidden));
+            captured(|| quick_fingerprint(&store, &settings_of(root, ENGLISH, MiscItems::Hidden)));
         assert_eq!(logged, []);
         assert_eq!(quick, scan(&store, root, ENGLISH).fingerprint);
         let listed = scan_with(
@@ -1056,7 +1315,7 @@ mod tests {
             &mut SaveCache::default(),
         );
         assert_eq!(
-            quick_fingerprint(&store, root, ENGLISH, MiscItems::Listed),
+            quick_fingerprint(&store, &settings_of(root, ENGLISH, MiscItems::Listed)),
             listed.fingerprint
         );
     }
@@ -1066,11 +1325,17 @@ mod tests {
         let absent = FakeStore::new(&["Absent/Azula.d2s"], &[]);
         let unlistable = FakeStore::new(&["Azula.d2s"], &[]).with_unlistable("");
         assert_eq!(
-            quick_fingerprint(&absent, &saves("Absent"), ENGLISH, MiscItems::Hidden),
+            quick_fingerprint(
+                &absent,
+                &settings_of(&saves("Absent"), ENGLISH, MiscItems::Hidden)
+            ),
             0
         );
         assert_eq!(
-            quick_fingerprint(&unlistable, Path::new(SAVES), ENGLISH, MiscItems::Hidden),
+            quick_fingerprint(
+                &unlistable,
+                &settings_of(Path::new(SAVES), ENGLISH, MiscItems::Hidden)
+            ),
             -1
         );
     }
@@ -1087,7 +1352,11 @@ mod tests {
         assert_eq!(logged[..2], [warning.clone(), warning]);
         assert_eq!(
             (snapshot.root_exists, snapshot.folders, snapshot.fingerprint),
-            (true, Vec::new(), ((109_211_286 * 31) * 31) * 31)
+            (
+                true,
+                Vec::new(),
+                (((109_211_286 * 31) * 31) * 31) * 31 + WARLOCK_SOFTCORE
+            )
         );
     }
 
@@ -1115,7 +1384,7 @@ mod tests {
     #[test]
     fn the_end_of_the_analysis_is_logged_in_debug() {
         let store = FakeStore::new(&["Azula.d2s", "Toto.d2s"], &[]).with_file(
-            "Shared.d2i",
+            "ModernShared.d2i",
             Ok(MODERN.to_vec()),
             0,
         );
@@ -1206,8 +1475,8 @@ mod tests {
         let kinds = [
             ("/Eikar", false),
             ("Archive/Eikar", false),
-            ("/Shared.d2i", false),
-            ("/Shared.d2i", true),
+            ("/ModernShared.d2i", false),
+            ("/ModernShared.d2i", true),
         ];
         assert_eq!(
             kinds.map(|(owner, compact)| served(owner, compact)),
@@ -1219,7 +1488,7 @@ mod tests {
     fn eikar_and_stash() -> FakeStore {
         FakeStore::new(&[], &["Archive"])
             .with_file("Archive/Eikar.d2s", Ok(EIKAR.to_vec()), 1)
-            .with_file("Shared.d2i", Ok(MODERN.to_vec()), 2)
+            .with_file("ModernShared.d2i", Ok(MODERN.to_vec()), 2)
     }
 
     #[test]
@@ -1232,7 +1501,7 @@ mod tests {
             [
                 (
                     Level::DEBUG,
-                    "Shared stash Shared.d2i read in 25 ms (empty cache)".to_owned()
+                    "Shared stash ModernShared.d2i read in 25 ms (empty cache)".to_owned()
                 ),
                 (
                     Level::DEBUG,

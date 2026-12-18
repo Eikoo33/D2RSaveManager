@@ -248,6 +248,7 @@ mod tests {
     use std::time::Duration;
 
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
     use d2r_save::error::ReadError;
     use tracing::Level;
@@ -257,7 +258,7 @@ mod tests {
     };
     use crate::history::history_store::HistoryPageSize;
     use crate::save_store::SaveStoreError;
-    use crate::scan::library::{ScanRun, ScanTrigger};
+    use crate::scan::library::{ScanRun, ScanSettings, ScanTrigger};
     use crate::scan::parse_cache::{CacheStats, SaveCache};
     use crate::scan::snapshot::{Snapshot, scan_saves};
     use crate::scan::{Languages, MiscItems, SaveError};
@@ -284,9 +285,12 @@ mod tests {
             store,
             &ItemDescriber::game(),
             &FakeClock::new(1000, 25),
-            root,
-            languages,
-            MiscItems::Hidden,
+            &ScanSettings {
+                saves_dir: root.to_path_buf(),
+                languages,
+                misc_items: MiscItems::Hidden,
+                game_mode: GameMode::default(),
+            },
             &mut SaveCache::default(),
         ))
     }
@@ -315,7 +319,7 @@ mod tests {
         FakeStore::new(&[], &[])
             .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 5)
             .with_file("Lydia.d2s", Ok(LYDIA.to_vec()), 5)
-            .with_file("Shared.d2i", Ok(MODERN.to_vec()), 7)
+            .with_file("ModernShared.d2i", Ok(MODERN.to_vec()), 7)
     }
 
     /// Records the scheduled scan `snapshot` ([`run_of`]) in `history`; its record.
@@ -381,7 +385,7 @@ mod tests {
                 details: vec![
                     rewritten("/Eikar"),
                     rewritten("/Lydia"),
-                    rewritten("/Shared.d2i")
+                    rewritten("/ModernShared.d2i")
                 ],
                 character_count: 2,
                 stash_count: 1,
@@ -450,9 +454,9 @@ mod tests {
         );
         let files = FakeStore::new(&["Broken.d2s"], &[])
             .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 6)
-            .with_file("Shared.d2i", Ok(MODERN.to_vec()), 7)
+            .with_file("ModernShared.d2i", Ok(MODERN.to_vec()), 7)
             .with_file("TotoI.d2s", Ok(TOTO.to_vec()), 5)
-            .with_file("Wrong.d2i", Err("locked"), 5);
+            .with_file("ModernWrong.d2i", Err("locked"), 5);
         let snapshot = scanned(&files, Path::new(SAVES), ENGLISH);
         let character_error = snapshot.characters[0].error.clone().expect("an error");
         let stash_error = snapshot.stashes[1].error.clone().expect("an error");
@@ -461,11 +465,11 @@ mod tests {
             changes(&record),
             [
                 ("/Broken", FileChange::Error(character_error)),
-                ("/Wrong.d2i", FileChange::Error(stash_error)),
+                ("/ModernWrong.d2i", FileChange::Error(stash_error)),
                 ("/Broken", FileChange::New),
                 ("/Eikar", FileChange::Modified),
+                ("/ModernWrong.d2i", FileChange::New),
                 ("/TotoI", FileChange::New),
-                ("/Wrong.d2i", FileChange::New),
                 ("/Lydia", FileChange::Removed),
             ]
         );
@@ -538,7 +542,7 @@ mod tests {
             [
                 ("/Eikar", FileChange::New),
                 ("/Lydia", FileChange::New),
-                ("/Shared.d2i", FileChange::New)
+                ("/ModernShared.d2i", FileChange::New)
             ]
         );
     }
@@ -605,7 +609,7 @@ mod tests {
         );
         let files = FakeStore::new(&[], &[])
             .with_file("Eikar.d2s", Ok(EIKAR.to_vec()), 5)
-            .with_file("Shared.d2i", Ok(MODERN.to_vec()), 7);
+            .with_file("ModernShared.d2i", Ok(MODERN.to_vec()), 7);
         let record = record(&history, &scanned(&files, Path::new(SAVES), ENGLISH));
         assert_eq!(
             (record.changed, record.written_files, record.removed_files),

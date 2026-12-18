@@ -9,8 +9,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 499,
-      "entryTotal": 424,
+      "total": 495,
+      "entryTotal": 420,
       "page": 0,
       "size": 100,
       "entries": [
@@ -1611,250 +1611,6 @@
               "x": 9,
               "y": 6,
               "contentHash": "e008b0d0c2ff6a75",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:e68dd3ce",
-          "items": [
-            {
-              "id": "e68dd3ce",
-              "item": {
-                "name": "Bâton court",
-                "baseName": "Bâton court",
-                "code": "sst",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 1,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 20,
-                "maxDurability": 20,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à Trait de Feu (Sorcière uniquement)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashHardCoreV2.d2i",
-              "ownerName": "Coffre partagé HC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 4,
-              "y": 1,
-              "contentHash": "89497bd3cd3d6ce7",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:f959c8f5",
-          "items": [
-            {
-              "id": "f959c8f5",
-              "item": {
-                "name": "Bâton court",
-                "baseName": "Bâton court",
-                "code": "sst",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 1,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 20,
-                "maxDurability": 20,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à Trait de Feu (Sorcière uniquement)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/SharedStashHardCoreV2.d2i",
-              "ownerName": "Coffre partagé HC (ancien format)",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 5,
-              "y": 3,
-              "contentHash": "649b0fb5e490c182",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:693e889b",
-          "items": [
-            {
-              "id": "693e889b",
-              "item": {
-                "name": "Bâton court",
-                "baseName": "Bâton court",
-                "code": "sst",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 1,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 20,
-                "maxDurability": 20,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à Trait de Feu (Sorcière uniquement)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TestClassic",
-              "ownerName": "TestClassic",
-              "ownerClass": "Sorcière",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 0,
-              "y": 1,
-              "contentHash": "44fc324cb5079991",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:24b8782c",
-          "items": [
-            {
-              "id": "24b8782c",
-              "item": {
-                "name": "Bâton court",
-                "baseName": "Bâton court",
-                "code": "sst",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 1,
-                "levelReq": 1,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 20,
-                "maxDurability": 20,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à Trait de Feu (Sorcière uniquement)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 3,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "character",
-              "ownerId": "/TestClassicHC",
-              "ownerName": "TestClassicHC",
-              "ownerClass": "Sorcière",
-              "folder": "",
-              "archived": false,
-              "location": "stash",
-              "locationLabel": "Coffre personnel",
-              "x": 3,
-              "y": 0,
-              "contentHash": "09a18da9bcb90a53",
               "compact": false,
               "duplicateId": false
             }
@@ -7119,6 +6875,266 @@
               "duplicateId": false
             }
           ]
+        },
+        {
+          "key": "item:Archive/Lydia#9b404464",
+          "items": [
+            {
+              "id": "Archive/Lydia#9b404464",
+              "item": {
+                "name": "Charme mineur saphir",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 80,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "Résistance au Froid : +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "coldResist",
+                    "property": 0,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "Archive",
+              "archived": true,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 9,
+              "y": 3,
+              "contentHash": "6b7dea85e112f2fb",
+              "compact": false,
+              "duplicateId": true
+            }
+          ]
+        },
+        {
+          "key": "item:/Lydia#49ebd334",
+          "items": [
+            {
+              "id": "/Lydia#49ebd334",
+              "item": {
+                "name": "Charme mineur saphir de force",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 à la Force",
+                  "Résistance au Froid : +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "coldResist",
+                    "property": 1,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 3,
+              "contentHash": "52ada48df3eeaf95",
+              "compact": false,
+              "duplicateId": true
+            }
+          ]
+        },
+        {
+          "key": "item:Archive/Lydia#49ebd334",
+          "items": [
+            {
+              "id": "Archive/Lydia#49ebd334",
+              "item": {
+                "name": "Charme mineur saphir de force",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 96,
+                "levelReq": 32,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+2 à la Force",
+                  "Résistance au Froid : +11%"
+                ],
+                "badges": [
+                  {
+                    "stat": "coldResist",
+                    "property": 1,
+                    "value": 11
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 1
+              },
+              "ownerType": "character",
+              "ownerId": "Archive/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "Archive",
+              "archived": true,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 6,
+              "y": 3,
+              "contentHash": "52ada48df3eeaf95",
+              "compact": false,
+              "duplicateId": true
+            }
+          ]
+        },
+        {
+          "key": "item:/Lydia#7cd3c2af",
+          "items": [
+            {
+              "id": "/Lydia#7cd3c2af",
+              "item": {
+                "name": "Charme mineur saphir de vita",
+                "baseName": "Charme mineur",
+                "code": "cm1",
+                "category": "char",
+                "categoryLabel": "Charmes",
+                "quality": "magic",
+                "qualityLabel": "Magique",
+                "tier": null,
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 85,
+                "levelReq": 39,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": null,
+                "maxDurability": null,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+17 aux points de vie",
+                  "Résistance au Froid : +10%"
+                ],
+                "badges": [
+                  {
+                    "stat": "life",
+                    "property": 0,
+                    "value": 17
+                  },
+                  {
+                    "stat": "coldResist",
+                    "property": 1,
+                    "value": 10
+                  }
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 1,
+                "equipSlots": [],
+                "graphic": 2
+              },
+              "ownerType": "character",
+              "ownerId": "/Lydia",
+              "ownerName": "Lydia",
+              "ownerClass": "Amazone",
+              "folder": "",
+              "archived": false,
+              "location": "inventory",
+              "locationLabel": "Inventaire",
+              "x": 3,
+              "y": 3,
+              "contentHash": "2d319c4708e57928",
+              "compact": false,
+              "duplicateId": true
+            }
+          ]
         }
       ],
       "categories": [
@@ -7185,7 +7201,7 @@
         {
           "key": "weap",
           "label": "Armes",
-          "count": 111
+          "count": 107
         },
         {
           "key": "misc",
@@ -7232,7 +7248,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 99
+          "count": 95
         }
       ],
       "owners": [
@@ -7290,26 +7306,6 @@
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
-        },
-        {
-          "key": "/ModernSharedStashHardCoreV2.d2i",
-          "label": "Coffre partagé HC",
-          "count": 1
-        },
-        {
-          "key": "/SharedStashHardCoreV2.d2i",
-          "label": "Coffre partagé HC (ancien format)",
-          "count": 1
-        },
-        {
-          "key": "/TestClassic",
-          "label": "TestClassic",
-          "count": 1
-        },
-        {
-          "key": "/TestClassicHC",
-          "label": "TestClassicHC",
-          "count": 1
         }
       ],
       "codes": []

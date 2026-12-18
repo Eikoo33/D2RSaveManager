@@ -107,6 +107,7 @@ mod tests {
     use std::time::Duration;
 
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
     use tracing::Level;
 
@@ -130,6 +131,7 @@ mod tests {
             saves_dir: Path::new(SAVES).to_path_buf(),
             languages: ENGLISH,
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         }
     }
 

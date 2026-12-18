@@ -101,6 +101,27 @@ impl GameMode {
         GameKind::of_game_version(game_version).map(|kind| GameMode::new(kind, hardcore))
     }
 
+    /// The modes among `modes` (in any order, repeated or not), each once, in the order of
+    /// [`GameMode::ALL`].
+    pub fn in_order(modes: impl IntoIterator<Item = GameMode>) -> Vec<GameMode> {
+        let modes: Vec<GameMode> = modes.into_iter().collect();
+        GameMode::ALL
+            .into_iter()
+            .filter(|mode| modes.contains(mode))
+            .collect()
+    }
+
+    /// The mode shown when this one is chosen and the saves hold the modes `found` (in the
+    /// order of [`GameMode::ALL`]): this one when a save of it exists or when there is no save
+    /// at all, otherwise the first mode found.
+    pub fn shown_among(self, found: &[GameMode]) -> GameMode {
+        if found.contains(&self) {
+            self
+        } else {
+            found.first().copied().unwrap_or(self)
+        }
+    }
+
     /// The mode of the shared stash of file name `file_name`: Reign of the Warlock when the
     /// name starts with `modern`, the Expansion otherwise (Classic has no shared stash);
     /// hardcore when it holds `hardcore`. Case is ignored, independently of the locale.
@@ -241,5 +262,37 @@ mod tests {
                 "Classic, hardcore",
             ]
         );
+    }
+
+    #[test]
+    fn the_modes_found_are_listed_once_in_the_order_of_preference() {
+        let found = GameMode::in_order([
+            GameMode::new(Classic, true),
+            GameMode::new(Warlock, false),
+            GameMode::new(Classic, true),
+            GameMode::new(Expansion, true),
+        ]);
+        assert_eq!(
+            found,
+            [
+                GameMode::new(Warlock, false),
+                GameMode::new(Expansion, true),
+                GameMode::new(Classic, true),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_mode_shown_is_the_chosen_one_when_it_has_saves_otherwise_the_first_found() {
+        let found = [
+            GameMode::new(Expansion, true),
+            GameMode::new(Classic, false),
+        ];
+        let classic = GameMode::new(Classic, false);
+        assert_eq!(classic.shown_among(&found), classic);
+        assert_eq!(GameMode::default().shown_among(&found), found[0]);
+        // without any save, the chosen one
+        let hardcore = GameMode::new(Warlock, true);
+        assert_eq!(hardcore.shown_among(&[]), hardcore);
     }
 }

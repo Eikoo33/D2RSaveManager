@@ -1249,6 +1249,14 @@ components:
       description: kind of game (Classic, Expansion = Lord of Destruction, Reign of the Warlock); with softcore / hardcore, the mode of a save
       type: string
       enum: [classic, expansion, warlock]
+    GameMode:
+      description: mode of the game, with the keys of the settings
+      type: object
+      additionalProperties: false
+      required: [gameKind, hardcore]
+      properties:
+        gameKind: { $ref: '#/components/schemas/GameKind' }
+        hardcore: { type: boolean }
     Category:
       description: item category (potions, `poti`, are listed only while the miscellaneous items are listed, `showMiscItems`; otherwise only in the `hiddenItems` of the layouts; throwing potions are `weap`)
       type: string
@@ -1306,8 +1314,8 @@ components:
       type: object
       additionalProperties: false
       required: [savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount,
-                 itemCount, scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
-                 liveScan, version]
+                 itemCount, scannedAt, revision, gameMode, gameModes, lastScanTrigger, scanIntervalMinutes,
+                 nextScanAt, muleRegex, liveScan, version]
       properties:
         savesDir: { type: string }
         savesDirExists: { type: boolean }
@@ -1319,6 +1327,19 @@ components:
         itemCount: { type: integer, format: int32, minimum: 0 }
         scannedAt: { type: integer, format: int64, description: 'end of the last scan (ms since 1970)' }
         revision: { $ref: '#/components/schemas/HexRevision' }
+        gameMode:
+          description: >-
+            mode shown: the mode of the settings (gameKind, hardcore) when a save (character or shared stash) of it
+            exists, otherwise the first mode found in the order of gameModes; with no save at all, the mode of the
+            settings. Characters, shared stashes, items and counts are those of this mode (a character whose file
+            cannot be read is shown in every mode)
+          allOf: [{ $ref: '#/components/schemas/GameMode' }]
+        gameModes:
+          type: array
+          items: { $ref: '#/components/schemas/GameMode' }
+          description: >-
+            modes of all the saves found (root and archive folders), each once, in the order warlock, expansion,
+            classic, softcore before hardcore
         lastScanTrigger: { $ref: '#/components/schemas/ScanTrigger' }
         scanIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
         nextScanAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }

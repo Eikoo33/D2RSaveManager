@@ -9,8 +9,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 499,
-      "entryTotal": 424,
+      "total": 495,
+      "entryTotal": 420,
       "page": 0,
       "size": 100,
       "entries": [
@@ -7170,7 +7170,7 @@
         {
           "key": "weap",
           "label": "Weapons",
-          "count": 111
+          "count": 107
         },
         {
           "key": "misc",
@@ -7217,7 +7217,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 99
+          "count": 95
         }
       ],
       "owners": [
@@ -7275,26 +7275,6 @@
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
-        },
-        {
-          "key": "/ModernSharedStashHardCoreV2.d2i",
-          "label": "Shared stash HC",
-          "count": 1
-        },
-        {
-          "key": "/SharedStashHardCoreV2.d2i",
-          "label": "Shared stash HC (legacy)",
-          "count": 1
-        },
-        {
-          "key": "/TestClassic",
-          "label": "TestClassic",
-          "count": 1
-        },
-        {
-          "key": "/TestClassicHC",
-          "label": "TestClassicHC",
-          "count": 1
         }
       ],
       "codes": []

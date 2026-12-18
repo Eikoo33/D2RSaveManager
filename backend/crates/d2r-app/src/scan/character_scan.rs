@@ -53,15 +53,7 @@ pub fn scan_character(
     view: ScanView<'_>,
 ) -> CharacterDetail {
     let name = base_name(&file_name(file)).to_owned();
-    let files = folder_files
-        .iter()
-        .map(|path| file_name(path))
-        .filter(|file| {
-            eq_ignore_case(base_name(file), &name)
-                && file.contains('.')
-                && !file.to_lowercase().ends_with(".fltr")
-        })
-        .collect();
+    let files = listed_files(file, folder_files);
     let source = Source {
         id: format!("{folder}/{name}"),
         name,
@@ -73,6 +65,21 @@ pub fn scan_character(
         Ok((character, bytes)) => readable(describer, source, character, bytes, view),
         Err(error) => unreadable(source, error),
     }
+}
+
+/// Names of the files of the character saved in `file`, among `folder_files`, all the files of
+/// its folder: those of its name with an extension, regardless of case, filters excluded.
+pub(crate) fn listed_files(file: &Path, folder_files: &[PathBuf]) -> Vec<String> {
+    let name = base_name(&file_name(file)).to_owned();
+    folder_files
+        .iter()
+        .map(|path| file_name(path))
+        .filter(|file| {
+            eq_ignore_case(base_name(file), &name)
+                && file.contains('.')
+                && !file.to_lowercase().ends_with(".fltr")
+        })
+        .collect()
 }
 
 /// What the scan knows of a character before reading its save.

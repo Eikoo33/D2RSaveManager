@@ -15,6 +15,7 @@ use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_core::scan_labels::Location;
 use d2r_save::item::{Item, QualityData};
@@ -160,6 +161,7 @@ async fn the_csv_export_is_the_zip_of_the_tables_of_the_inventory_as_an_attachme
                 items: Language::En,
             },
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         }]
     );
 }

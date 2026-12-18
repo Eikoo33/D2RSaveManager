@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, mpsc};
 use std::time::Duration;
 use std::{slice, thread};
 
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::{Cell, Refusal};
@@ -642,6 +643,30 @@ fn showing_the_misc_items_scans_again_with_them_listed_and_a_new_revision() {
 }
 
 #[test]
+fn choosing_another_mode_scans_again_and_shows_the_mode_of_the_saves_when_it_has_none() {
+    let facade = with_lydia("en").facade();
+    let warlock = facade.snapshot(&scan_settings(&facade));
+    let expansion = GameMode::new(GameKind::Expansion, true);
+    facade
+        .update_settings(&SettingsUpdate {
+            game_kind: Some(GameKind::Expansion),
+            hardcore: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    let next = facade.snapshot(&scan_settings(&facade));
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_ne!(next.fingerprint, warlock.fingerprint);
+    assert_eq!(next.chosen_mode, expansion);
+    // Lydia is the only save: her mode is shown
+    assert_eq!(next.game_mode, GameMode::default());
+    assert_eq!(next.game_modes, [GameMode::default()]);
+    assert_eq!(next.characters.len(), 1);
+}
+
+#[test]
 fn a_refused_setting_changes_nothing() {
     let facade = Fixture::new().facade();
     let refused = facade.update_settings(&SettingsUpdate {
@@ -1210,7 +1235,7 @@ fn a_compact_a_hidden_or_an_unknown_item_is_not_added_to_a_list() {
     fixture.disk = fixture
         .disk
         .clone()
-        .with_file("C:\\D2R\\saves\\Shared.d2i", STASH);
+        .with_file("C:\\D2R\\saves\\ModernShared.d2i", STASH);
     let facade = fixture.facade();
     facade.create_favourite_list("Runes").unwrap();
     let compact = facade
@@ -1241,7 +1266,7 @@ fn an_unknown_list_is_not_found_before_the_item_is_checked() {
     fixture.disk = fixture
         .disk
         .clone()
-        .with_file("C:\\D2R\\saves\\Shared.d2i", STASH);
+        .with_file("C:\\D2R\\saves\\ModernShared.d2i", STASH);
     let facade = fixture.facade();
     let compact = facade
         .snapshot(&scan_settings(&facade))
@@ -1577,12 +1602,12 @@ fn lydia_tome() -> ItemKey {
     game_key(LYDIA, 33)
 }
 
-/// The top left cell of the empty fourth tab of the shared stash `Shared.d2i`.
+/// The top left cell of the empty fourth tab of the shared stash `ModernShared.d2i`.
 fn shared_stash() -> Destination {
     Destination {
         owner: OwnerId {
             folder: String::new(),
-            name: "Shared.d2i".to_owned(),
+            name: "ModernShared.d2i".to_owned(),
         },
         target: Target::StashTab {
             tab: 4,
@@ -1597,7 +1622,7 @@ fn the_move_and_the_buffer_take_a_misc_item_to_a_shared_stash_only_once_the_sett
     fixture.disk = fixture
         .disk
         .clone()
-        .with_file("C:\\D2R\\saves\\Shared.d2i", STASH);
+        .with_file("C:\\D2R\\saves\\ModernShared.d2i", STASH);
     let facade = fixture.facade();
     let tome_hash = {
         let tome = read_d2s(LYDIA).unwrap().items[33].byte_range.clone();

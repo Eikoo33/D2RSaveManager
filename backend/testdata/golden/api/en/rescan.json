@@ -14,11 +14,41 @@
       "language": "en",
       "itemLanguage": "en",
       "gameRunning": false,
-      "characterCount": 14,
+      "characterCount": 9,
       "archivedCount": 1,
-      "itemCount": 499,
+      "itemCount": 495,
       "scannedAt": "<TIMESTAMP>",
       "revision": "<REVISION>",
+      "gameMode": {
+        "gameKind": "warlock",
+        "hardcore": false
+      },
+      "gameModes": [
+        {
+          "gameKind": "warlock",
+          "hardcore": false
+        },
+        {
+          "gameKind": "warlock",
+          "hardcore": true
+        },
+        {
+          "gameKind": "expansion",
+          "hardcore": false
+        },
+        {
+          "gameKind": "expansion",
+          "hardcore": true
+        },
+        {
+          "gameKind": "classic",
+          "hardcore": false
+        },
+        {
+          "gameKind": "classic",
+          "hardcore": true
+        }
+      ],
       "lastScanTrigger": "MANUAL",
       "scanIntervalMinutes": 0,
       "nextScanAt": 0,
