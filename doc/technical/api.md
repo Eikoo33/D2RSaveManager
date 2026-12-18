@@ -474,7 +474,7 @@ Refusals:
 
 **`GET /stashes`** answers `StashInfo[]`. See `data-model.md`.
 
-- Only the shared stashes of the saves folder itself are listed: a shared stash file lying in an archive folder is ignored (`RG-MOD-07`), so `folder` is always empty and `archived` always false.
+- Only the shared stashes of the saves folder itself are listed: a shared stash file lying in an archive folder is ignored (`RG-MOD-07`). A stash therefore carries no folder.
 - A request naming such a stash answers like an unknown stash.
 
 | Field | What it gives |

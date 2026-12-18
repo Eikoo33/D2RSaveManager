@@ -632,8 +632,8 @@ A `title` passes through.
 
 It is used by:
 
-- the headers of `CharacterDetail` and `StashDetail` ("Archived: …");
-- the stash cards and the hidden-folder badge of `CharactersView`;
+- the header of `CharacterDetail` ("Archived: …");
+- the hidden-folder badge of `CharactersView`;
 - the result rows and the selected card of `ItemsView`;
 - the copies of `SetPanel` and `UniquePanel`.
 

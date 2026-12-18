@@ -531,17 +531,16 @@ MercenaryAura   { skill, name, element: SkillElement, level, sources: SourceLine
 ### Stashes
 
 ```ts
-StashInfo       { id, name, folder, archived, gameKind, hardcore, file, lastModified, tabCount, itemCount, error?,
+StashInfo       { id, name, gameKind, hardcore, file, lastModified, tabCount, itemCount, error?,
                   normalTabs, materialsTab, gold, runes, gems, materials, uniques, sets, runewords }
 StashDetail     { items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[] }
 ```
 
-`StashInfo` mode and place:
+`StashInfo` mode:
 
 | Field | Meaning |
 |---|---|
 | `gameKind`, `hardcore` | the game mode of the stash, taken from its file name: a name starting with `modern` belongs to Reign of the Warlock (`warlock`), any other to the Expansion (`expansion`); `hardcore` in the name makes it hardcore. Classic has no shared stash |
-| `folder`, `archived` | always empty and false: only the shared stashes of the saves folder itself are listed |
 
 `StashInfo` counters. All of them are 0 if the file is unreadable.
 
