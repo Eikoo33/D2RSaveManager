@@ -37,6 +37,7 @@ const CHARACTER = {
   expansion: true,
   gameVersion: 2,
   gameVersionLabel: 'LoD',
+  gameKind: 'expansion',
   saveVersion: 99,
   lastModified: 0,
   gold: 1234,

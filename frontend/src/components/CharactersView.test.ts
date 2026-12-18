@@ -5,6 +5,7 @@ import {
   type CharacterInfo,
   type FolderInfo,
   type OccupiedCells,
+  type Settings,
   type StashInfo,
   type Status,
 } from '../api'
@@ -16,6 +17,7 @@ import CharacterDetail from './CharacterDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 import SizeSelect from './SizeSelect.vue'
 import StashDetail from './StashDetail.vue'
+import GameModePicker from './GameModePicker.vue'
 import { characterStats } from '../statValues.fixture'
 
 // une vue restée montée réagirait aux changements de store (nouveau scan, navigation) des tests suivants
@@ -36,6 +38,7 @@ function character(name: string, over: Partial<CharacterInfo> = {}): CharacterIn
     expansion: true,
     gameVersion: 2,
     gameVersionLabel: 'LoD',
+    gameKind: 'expansion',
     saveVersion: 99,
     lastModified: 0,
     gold: 0,
@@ -169,6 +172,8 @@ describe('cartes des coffres partagés', () => {
       folder: '',
       archived: false,
       file: 'SharedStashSoftCoreV2.d2i',
+      gameKind: 'expansion',
+      hardcore: false,
       lastModified: 0,
       tabCount: 8,
       itemCount: 187,
@@ -228,6 +233,8 @@ function stashInfo(over: Partial<StashInfo> = {}): StashInfo {
     folder: '',
     archived: false,
     file: 'SharedStashSoftCoreV2.d2i',
+    gameKind: 'expansion',
+    hardcore: false,
     lastModified: 0,
     tabCount: 3,
     itemCount: 10,
@@ -328,6 +335,28 @@ describe('onglet Characters', () => {
       await flushPromises()
       expect(w.getComponent(MoveMenu).props('refs')).toEqual([])
       expect(w.findComponent(CharacterDetail).exists()).toBe(false)
+    })
+
+    it("ferme sans erreur la fiche d'un personnage absent du mode choisi par les sélecteurs de l'en-tête", async () => {
+      const warlock = { gameKind: 'warlock', hardcore: false } as const
+      const classic = { gameKind: 'classic', hardcore: false } as const
+      store.status = { language: 'en', muleRegex: '', gameMode: warlock } as Status
+      characters([character('Azula', { gameKind: 'warlock' })])
+      const w = await page()
+      const picker = mount(GameModePicker)
+      await card(w, 'Azula').trigger('click')
+      expect(w.findComponent(CharacterDetail).exists()).toBe(true)
+
+      // le backend relit les sauvegardes du mode Classique : Azula n'y est pas
+      vi.spyOn(api, 'saveSettings').mockResolvedValue({} as Settings)
+      vi.spyOn(api, 'status').mockResolvedValue({ ...store.status, gameMode: classic } as Status)
+      characters([character('Cid', { gameKind: 'classic' })])
+      await picker.get('select.kind').setValue('classic')
+      await picker.get('button').trigger('click')
+      await flushPromises()
+      expect(names(w)).toEqual(['Cid'])
+      expect(w.findComponent(CharacterDetail).exists()).toBe(false)
+      expect(store.toasts).toEqual([])
     })
 
     it("revient au dossier actif quand le dossier affiché n'existe plus", async () => {
