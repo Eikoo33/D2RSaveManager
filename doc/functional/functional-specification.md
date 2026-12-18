@@ -667,11 +667,12 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.10 Settings and status
 
-- **EF-REG-01** ⚙ Settings:
+- **EF-REG-01** ⚙ Settings. The window has two tabs, "Settings" / "Paramètres", open first, and "Log" / "Journal" (§ 4.17). The Settings tab holds:
   - saves folder;
   - interface language;
   - item language;
   - mule pattern (refused if invalid);
+  - "Log level" / "Niveau des journaux" (EF-JRN-02);
   - "Show miscellaneous items in the item lists" / "Afficher les objets divers dans les listes d'objets" (unticked by default, with its hint; RG-OBJ-01).
 
   The Scans tab holds the scan interval and the live scan. The Backups tab holds the copy settings.
@@ -1372,6 +1373,44 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 
 - **RG-FAV-07** A list file that cannot be read is skipped (logged), never deleted nor overwritten, and its name stays taken. The other lists are shown. The lists survive a restart of the application.
 
+### 4.17 Logs
+
+The application keeps a log of what it does, to understand a problem afterwards (Backlog task TASK-39). Format of a line, categories and files: [configuration.md](../technical/configuration.md#logs).
+
+- **EF-JRN-01** What the log records, in English, each line with its date, its level and its category:
+
+  | Event | Level |
+  |---|---|
+  | each scan, each backup of the saves, each change of settings | information |
+  | each git command of the backup, with its result | information |
+  | a git command that fails, with the error text of git; git that cannot be started | warning |
+  | each item moved or put into the move buffer: the item, where it was, where it goes | information |
+  | a move refused by a rule, with its reason | information |
+  | a move that fails | warning |
+  | each request the interface sends to the application | debug |
+  | a failure of the application | error |
+
+- **EF-JRN-02** Log level. The setting "Log level" / "Niveau des journaux" of the Settings tab chooses the lowest level written: Error, Warning, Information (default) or Debug. It applies as soon as the settings are saved, without a restart.
+
+- **EF-JRN-03** Log tab of the Settings window: the last 200 events of the log, the most recent on top, in a table.
+
+  | Column | Content |
+  |---|---|
+  | Time | the local date and time of the event |
+  | Level | Error in red, Warning in yellow, Information and Debug without colour |
+  | Category | the part of the application: scan, backup, git, move… |
+  | Message | the text of the event; when it has more lines (the error text of git), a "Details (n)" button unfolds them under the event |
+
+  - A filter by lowest level and a filter by category apply at once.
+  - "Refresh" / "Actualiser" reads the log again. The log is also read each time the tab opens.
+  - Without any event, the tab says "No lines" / "Aucune ligne".
+
+- **EF-JRN-04** "Open the logs folder" / "Ouvrir le dossier des journaux" opens the folder of the log files in the Explorer of Windows: a button of the Log tab, and an entry of the menu of the notification-area icon.
+
+- **RG-JRN-01** Personal data. The log stays on the machine. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
+
+- **RG-JRN-02** Size. The log is a single file, cut when it reaches its size limit; a limited number of older files is kept, the oldest being deleted. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
@@ -1381,7 +1420,7 @@ Named lists of favourite items (a set to gather, the gear of a build, the items 
 | Transfer *(item move)* | Move sub-tab: two owner panels with their layouts, drag and drop, move buffer, Favourites panel, pick bar and "Move to…", item card column; Favourites sub-tab: the favourite lists, their items, search to add items, card column | 4.14, 4.16 |
 | Backups | Settings sub-tab (copy and git settings, copy history); Restore sub-tab (dated backups, their characters, read-only sheet, restore) | 4.9, 4.15 |
 | Scans | scan settings, scan history | 4.1 |
-| ⚙ Settings (dialogue) | folder, languages, mule pattern, miscellaneous items | 4.10, 4.11 |
+| ⚙ Settings (dialogue) | Settings tab: folder, languages, mule pattern, log level, miscellaneous items; Log tab: the last lines of the log | 4.10, 4.11, 4.17 |
 | ⓘ About (dialogue) | name, version, licence, links to the repository, its releases and its issues | 4.10 |
 
 The histories of the Backups and Scans tabs:

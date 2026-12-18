@@ -86,7 +86,7 @@ Accepted by either executable.
 
 ### Notification-area icon
 
-- Its menu: open the interface, back up now, rescan, status (game running, last backup), quit.
+- Its menu: open the interface, back up now, rescan, status (game running, last backup), open the logs folder, quit.
 - The menu is in the interface language.
 - Setting `d2r.tray`: see [configuration.md](../technical/configuration.md#notification-area-icon).
 

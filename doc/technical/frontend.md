@@ -489,6 +489,19 @@ The scan interval is not in ⚙ Settings: `SettingsDialog` points to the Scans t
 
 (`SettingsDialog`, ⚙ of the header)
 
+### Tabs
+
+The window has two tabs (`role="tablist"`, each a `role="tab"` button with `aria-selected`, the content in a `role="tabpanel"`; keyboard: Tab, then Enter or Space):
+
+| Tab | Key | Content |
+|---|---|---|
+| Settings / Paramètres | `settings.tab.settings` | the form of the settings (below); open first |
+| Log / Journal | `settings.tab.log` | `LogPanel` (below) and a framed "Close" button |
+
+- The tab chosen is not remembered: the window always opens on Settings.
+- What was typed in the form and not saved is kept while the Log tab is shown.
+- `LogPanel` is mounted only while its tab is shown (`v-if`): the log is read again each time the tab opens.
+
 ### Fields
 
 | Field | What it does |
@@ -497,6 +510,7 @@ The scan interval is not in ⚙ Settings: `SettingsDialog` points to the Scans t
 | interface language | one `<option>` per entry of `LANGUAGES` |
 | item language | one `<option>` per entry of `LANGUAGES` |
 | mule pattern | checked in the browser too: an invalid pattern shows its `.error-text` and is not saved |
+| log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`; bound to the `logLevel` setting, `info` until the settings are read (`EF-JRN-02`) |
 | checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the `showMiscItems` setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
 
 The lists are filtered by the backend through the scan; the front end only sends the setting.
@@ -506,6 +520,25 @@ The lists are filtered by the backend through the scan; the front end only sends
 - **Save** sends every field of the form in one `PUT /api/settings`, then refreshes the status and closes.
 - Cancel, Escape and a click on the backdrop close without saving.
 - Scan and backup settings are in their tabs (`settings.scanMoved`).
+- Save and Cancel belong to the form of the Settings tab; the Log tab has only its Close button.
+
+### Log tab
+
+(`LogPanel`, `EF-JRN-03`, `EF-JRN-04`)
+
+| Part | What it does |
+|---|---|
+| filter "lowest level" (`log.minLevel`) | the four levels, Debug by default, so that everything is shown; always sent to the API (`level=debug`) |
+| filter "category" (`log.category`) | "All categories" (`log.allCategories`, not sent), then the `categories` of the answer |
+| "Refresh" (`log.refresh`) | reads the log again |
+| "Open the logs folder" (`log.openFolder`) | `api.openLogFolder()` (`POST /api/logs/open-folder`); a failure is shown as an error toast, a success shows nothing |
+| table | one row per event: time, level, category, message; the most recent on top (the API answers the oldest first, the panel reverses the list) |
+| "Details (n)" (`log.details`) | on an event that has continuation lines: a `small` framed button with `aria-expanded` that unfolds them in a row under the event |
+
+- **Loading.** `api.logs(filter)` (`GET /api/logs`) is called when the panel is mounted, when a filter changes and on Refresh. Each reading folds the details again. The parameter `lines` is not sent: the backend answers its 200 last events.
+- **Level.** The level is shown translated (`log.level.<level>`), not as the `ERROR` of the file.
+- **States.** `loading` before the first answer; `log.empty` ("No lines" / "Aucune ligne") for an empty answer; `log.loadError` in `.error-text` when the reading fails, cleared by the next successful reading.
+- **`api.ts`.** `LogLevel` and `LOG_LEVELS`, `LogEntry`, `LogView { entries, categories }`, `LogFilter { level?, category? }`. `request()` answers `undefined` to a 204, the answer of `openLogFolder`.
 
 ## About
 

@@ -590,7 +590,9 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
                   liveScan, version }
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
-                  showMiscItems }
+                  showMiscItems, logLevel }
+RecentLogs      { entries: LogEntry[], categories }
+LogEntry        { time, level, category, message, details }
 ```
 
 | Type | Field | Meaning |
@@ -599,6 +601,14 @@ Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleReg
 | `Status` | `lastScanTrigger` | `STARTUP`, `SCHEDULED`, `MANUAL`, `CHANGE` or `LIVE` |
 | `Status` | `version` | the version of the application (1.2.0, the version of the Cargo workspace) |
 | `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed; false by default |
+| `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
+| `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
+| `RecentLogs` | `categories` | every category the application writes, sorted |
+| `LogEntry` | `time` | the local date and time as written in the log (`2026-12-18 13:20:56.508`), a text, not a date of the API |
+| `LogEntry` | `level` | `ERROR`, `WARN`, `INFO` or `DEBUG` |
+| `LogEntry` | `category` | the part of the application that wrote the line (`scan`, `git`, `move`…, see [configuration.md](configuration.md#categories)) |
+| `LogEntry` | `message` | the first line of the event |
+| `LogEntry` | `details` | its continuation lines, without their indentation; often empty |
 
 ### Histories and backups
 

@@ -16,7 +16,7 @@ Each property is read, in this order:
 
 - a port or an interval that is not an integer;
 - a boolean other than `true` / `false` / `on` / `off` / `yes` / `no` / `1` / `0`;
-- a log size under 1.
+- a log size or a number of log files under 1.
 
 Integers are trimmed and may be signed.
 
@@ -45,6 +45,7 @@ The configuration is tested without starting the server.
 | `d2r.git` | `D2R_GIT` | empty = `git` from the `PATH`: the git executable for the commit / push |
 | `d2r.settings-file` | `D2R_SETTINGS_FILE` | `%USERPROFILE%\.d2r-save-manager\settings.json`. Its folder is the **data folder** (see [storage.md](storage.md)) |
 | `d2r.log.max-size-mb` | `D2R_LOG_MAX_SIZE_MB` | `10`: the size of the log file before it rolls, in MiB, at least 1 |
+| `d2r.log.max-files` | `D2R_LOG_MAX_FILES` | `5`: the number of rolled log files kept, at least 1 |
 | `d2r.tray` | `D2R_TRAY` | `true`: the notification-area icon; `false` for the tests or a run without a session |
 | `d2r.port` | `D2R_PORT` | `8080`; 0 = any free port |
 | `d2r.address` | `D2R_ADDRESS` | `127.0.0.1` |
@@ -98,6 +99,7 @@ Stored in `settings.json` of the data folder. The labels are those of the Englis
 | ⚙ Settings | "Interface language" | `language` | the interface language |
 | ⚙ Settings | "Item language" | `itemLanguage` | the language of the items |
 | ⚙ Settings | "Mule pattern" | `muleRegex` | the pattern of the names of the mules |
+| ⚙ Settings | "Log level" | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug`; no property. Applied at once, without a restart (see [Logs](#logs)) |
 | ⚙ Settings | "Show miscellaneous items in the item lists" | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property. An input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
 | **Scans** tab | "Automatic scan every … minutes" | `scanIntervalMinutes` | minutes between two scheduled scans |
 | **Scans** tab | "Continuous scan while the game is running, every … seconds" | `liveScanSeconds` | the interval of the live scan |
@@ -129,6 +131,7 @@ The Windows installer re-reads it line by line to keep the keys it does not set 
 
 - Unknown keys are not kept.
 - A value of the wrong type is ignored.
+- An unknown `logLevel` is ignored, with a warning in the log (`Unknown log level ignored: <value>`): the level stays `info`.
 - A mule pattern is validated by the `regex` crate: a pattern with lookaround or a back-reference is refused.
 - An entered path is used as typed, trimmed of the Unicode whitespace (`str::trim`: no-break spaces included, control characters kept).
 
@@ -137,12 +140,91 @@ The Windows installer re-reads it line by line to keep the keys it does not set 
 The logs are written:
 
 - to the console: `d2r-server.exe`; `d2r-save-manager.exe` only when its output is redirected;
-- to `logs/d2r-save-manager.log` in the data folder.
+- to `logs/d2r-save-manager.log` in the data folder: a single file for the whole application.
 
-They start from the INFO level, with the local time (`2026-12-09T22:01:35.823+01:00`) and messages in English. The level cannot be set.
+The messages are short English sentences.
 
-- **Rolling.** Beyond `d2r.log.max-size-mb`, the file becomes `d2r-save-manager.1.log`, the older ones shift up to `.5.log` and the oldest is lost.
-- **File that cannot be opened.** The logs stay on the console, with a warning.
+### Format of a line
+
+```
+2026-12-18 13:20:56.508 INFO  [scan]       Scan (SCHEDULED): 89 characters, 2868 items in 58 ms
+2026-12-18 13:21:02.113 WARN  [git]        git push failed (128):
+    fatal: unable to access 'https://github.com/me/saves.git/'
+    Could not resolve host: github.com
+```
+
+| Part | Content |
+|---|---|
+| Date and time | local time with milliseconds, without the offset from UTC |
+| Level | `ERROR`, `WARN`, `INFO` or `DEBUG`, aligned on five characters |
+| Category | between brackets, aligned on twelve characters: the part of the application that wrote the line (table below) |
+| Message | the text of the event |
+| Continuation lines | the next lines of a message of several lines, each indented by four spaces: a line that starts with a date is always a new event |
+
+### Categories
+
+| Category | What writes it |
+|---|---|
+| `scan` | the scans of the saves |
+| `backup` | the backups of the saves, the detection of the game |
+| `git` | the git commands of the backup |
+| `move` | the item moves and the move buffer |
+| `settings` | the settings |
+| `archive` | the archive folders |
+| `favourites` | the favourite lists |
+| `history` | the histories of the scans and of the backups |
+| `http` | the requests received by the API |
+| `server` | the start, the stop, the timers, the notification-area icon |
+| `app` | everything else |
+
+### Level
+
+The setting `logLevel` gives the lowest level written. It is applied when the settings are read at start-up, then each time the settings are saved, without a restart.
+
+| Level | What it adds |
+|---|---|
+| `error` | the failures of the application |
+| `warn` | what failed without stopping the application: a git command, a move, a file that cannot be read |
+| `info` (default) | the scans, the backups, each git command with its exit code, each item moved or refused, the changes of settings |
+| `debug` | one line per request received by the API: method, path with its query, status, duration (`GET /api/items?q=shako 200 12 ms`) |
+
+- The lines written while the settings are read at start-up (`Saves folder: …`) are written at `info` whatever the level.
+- `debug` is for a diagnosis: the interface sends many requests.
+
+### What the logs record
+
+| Event | Level | Line |
+|---|---|---|
+| A git command that ended | `INFO` | `git <arguments>: <exit code>`. A code other than 0 can be a normal answer (`git diff --cached --quiet` answers 1 when there are changes) |
+| A git command that made the synchronisation fail | `WARN` | `<command> failed (<code>):` followed by the error output of git, after the `INFO` line of the command |
+| git that does not start or does not answer | `WARN` | `git <arguments>: git could not be started: <cause>` or `…: git did not answer in time` |
+| An item moved | `INFO` | `Item moved: <English name>, <owner>/<place> -> <owner>/<place>` |
+| A move refused by a rule | `INFO` | `Move refused (<API code>): <item> -> <destination>: <reason>` |
+| A move that failed (`IO_ERROR`, `MOVE_FAILED`) | `WARN` | `Move failed (<API code>): …` |
+| An item put into the move buffer | `INFO` | `Item added to the buffer: <English name>, <owner>/<place>` (`Buffer addition refused` / `failed` otherwise) |
+| A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
+
+- An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
+- A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.
+- A refused or failed move names the item by its identifier (`Lydia#2`): its file may not have been read.
+- The previews of a move, and the files of the interface served by the backend, are not logged.
+
+### Personal data
+
+- **Folder of the Windows user.** In every line, in the file and on the console, the folder of the user (the value of `USERPROFILE` read at start-up) is written `%USERPROFILE%`, whatever its case. It is replaced only as a whole folder name: with `C:\Users\Me`, the path `C:\Users\Me2` is left as it is. The short form of a path (`C:\Users\ALEXAN~1`) is not recognised.
+- **git.** A user name, a password or a token in an `http://` or `https://` address is removed from the arguments and from the output of git before they are written (`https://me:token@host/…` becomes `https://host/…`).
+- The names of the characters and the other paths are written as they are: the logs stay on the machine.
+
+### Rolling
+
+- Beyond `d2r.log.max-size-mb`, the file becomes `d2r-save-manager.1.log` and the older ones shift up.
+- `d2r.log.max-files` rolled files are kept (`.1.log` to `.5.log` by default); the oldest is lost.
+- A log file that cannot be opened leaves the logs on the console, with a warning.
+
+### Reading the logs
+
+- The **Log** tab of the Settings window shows the last lines (see [frontend.md](frontend.md)), read by `GET /api/logs` (see [api.md](api.md)).
+- The button "Open the logs folder" of that tab and the entry of the same name of the menu of the notification-area icon open the folder `logs` in the Explorer. The folder is created first when it does not exist.
 
 ## Single instance
 
@@ -157,5 +239,5 @@ A second launch on the same folder starts nothing:
 
 `d2r.tray` / `D2R_TRAY` (`true` by default).
 
-- Its menu follows the interface `language`: open the interface, back up now, rescan, status of the game and of the last backup, quit.
+- Its menu follows the interface `language`: open the interface, back up now, rescan, status of the game and of the last backup, open the logs folder, quit.
 - A failure to show the icon is logged and the server goes on without it.
