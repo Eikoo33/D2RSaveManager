@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T18:41:21Z'
+updated_date: '2026-12-18T18:41:28Z'
 labels:
   - backend
   - frontend
@@ -157,4 +157,8 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | Classic is not supported: its rules differ too much (acts, stash, statistics). Classic character saves are ignored by the application; this replaces the Classic mode, its 6 x 4 personal stash, the hidden shared stash, the refusal of every move in Classic and the review of the Quests tab | user |
 | 2026-12-18 | Ignored like a shared stash of an archive folder: never listed, searched nor counted, one warning in the log per file, a line in the known limitations; the backup of the files still copies them | user |
 | 2026-12-18 | Dead code removed with it: the Classic kind (selector, setting, API: four modes), the 6 x 4 personal stash and personalStashSize, the hiding of the shared stash in Classic, the Classic buffer and favourite lists; TestClassic.d2s and TestClassicHC.d2s stay as reference saves, to test that they are ignored | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The choice not to support Classic is stated in the documents (README limitations, user guide, functional specification, business rules), with its reason: the game gives Classic no way to pass items between characters (no shared stash), so the application has no purpose there | user |
 <!-- SECTION:NOTES:END -->
