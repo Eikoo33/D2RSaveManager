@@ -10,6 +10,7 @@ import {
   type Status,
 } from '../api'
 import { store } from '../store'
+import { config } from '../config'
 import CharactersView from './CharactersView.vue'
 import FolderBadge from './FolderBadge.vue'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
@@ -339,14 +340,16 @@ describe('onglet Characters', () => {
       store.status = { language: 'en', muleRegex: '', gameMode: warlock } as Status
       characters([character('Azula', { gameKind: 'warlock' })])
       const w = await page()
-      vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false } as Settings)
+      // configuration gardée : mode non verrouillé, interface en anglais
+      const settings = { language: 'en', gameModeLocked: false } as Settings
+      config.settings = settings
       const picker = mount(GameModePicker)
       await flushPromises()
       await card(w, 'Azula').trigger('click')
       expect(w.findComponent(CharacterDetail).exists()).toBe(true)
 
       // le backend relit les sauvegardes du mode Expansion : Azula n'y est pas
-      vi.spyOn(api, 'saveSettings').mockResolvedValue({} as Settings)
+      vi.spyOn(api, 'saveSettings').mockResolvedValue(settings)
       vi.spyOn(api, 'status').mockResolvedValue({ ...store.status, gameMode: expansion } as Status)
       characters([character('Cid', { gameKind: 'expansion' })])
       await picker.get('select.kind').setValue('expansion')

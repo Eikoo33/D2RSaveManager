@@ -2,6 +2,7 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type LogLevel, type LogView, type Settings, type Status } from '../api'
 import { store } from '../store'
+import { config } from '../config'
 import LogPanel from './LogPanel.vue'
 
 /** journal du backend, de la plus ancienne à la plus récente */
@@ -37,7 +38,12 @@ beforeEach(() => {
   store.status = { language: 'en' } as Status
   store.toasts.splice(0)
   vi.spyOn(api, 'logs').mockResolvedValue(VIEW)
-  vi.spyOn(api, 'settings').mockResolvedValue(written('debug'))
+  config.settings = written('debug')
+  vi.spyOn(api, 'settings')
+})
+afterEach(() => {
+  // le niveau écrit se lit dans la configuration gardée, jamais au backend
+  expect(api.settings).not.toHaveBeenCalled()
 })
 
 /** réglages dont seul le niveau écrit compte ici */
@@ -202,7 +208,7 @@ describe('journal', () => {
 
 describe('niveau écrit actuellement', () => {
   it('le rappelle sous la hiérarchie et marque les entrées du filtre en dessous, toujours choisissables', async () => {
-    vi.spyOn(api, 'settings').mockResolvedValue(written('info'))
+    config.settings = written('info')
     const w = await open()
     const reminder = w.get('p.hierarchy + p.written')
     expect(reminder.classes()).toContain('faint')
@@ -217,7 +223,7 @@ describe('niveau écrit actuellement', () => {
   })
 
   it('marque tous les niveaux moins graves que le réglage', async () => {
-    vi.spyOn(api, 'settings').mockResolvedValue(written('warn'))
+    config.settings = written('warn')
     const w = await open()
     expect(w.get('p.written').text()).toBe('Level written at present: Warning')
     expect(levelOptions(w).map((o) => o.text())).toEqual([
@@ -228,24 +234,21 @@ describe('niveau écrit actuellement', () => {
     ])
   })
 
-  it('relit le réglage à chaque lecture du journal : Actualiser et changement de filtre', async () => {
-    const settings = vi.spyOn(api, 'settings').mockResolvedValue(written('info'))
+  it('suit le niveau de la configuration gardée, remplacée quand les réglages sont enregistrés', async () => {
+    config.settings = written('info')
     const w = await open()
-    settings.mockResolvedValue(written('error'))
-    await w.findAll('.filters button')[0].trigger('click')
+    config.settings = written('error')
     await flushPromises()
     expect(w.get('p.written').text()).toBe('Level written at present: Error')
     expect(levelOptions(w).map((o) => o.text())[1]).toBe('Warning and more serious (not written at present)')
-    settings.mockResolvedValue(written('debug'))
+    await w.findAll('.filters button')[0].trigger('click')
     await selects(w)[1].setValue('git')
     await flushPromises()
-    expect(w.get('p.written').text()).toBe('Level written at present: Debug')
-    expect(levelOptions(w).map((o) => o.text())[3]).toBe('Debug and more serious')
-    expect(settings).toHaveBeenCalledTimes(3)
+    expect(w.get('p.written').text()).toBe('Level written at present: Error')
   })
 
-  it('affiche les lignes sans rappel ni marque si les réglages ne se lisent pas, sans autre erreur', async () => {
-    vi.spyOn(api, 'settings').mockRejectedValue(new ApiError(0, 'OFFLINE', 'Backend unreachable'))
+  it("affiche les lignes sans rappel ni marque tant que la configuration n'est pas lue, sans erreur", async () => {
+    config.settings = null
     const w = await open()
     expect(rows(w)).toHaveLength(3)
     expect(w.find('p.written').exists()).toBe(false)
@@ -255,7 +258,7 @@ describe('niveau écrit actuellement', () => {
 
   it('le dit en français', async () => {
     store.status = { language: 'fr' } as Status
-    vi.spyOn(api, 'settings').mockResolvedValue(written('info'))
+    config.settings = written('info')
     const w = await open()
     expect(w.get('p.written').text()).toBe('Niveau écrit actuellement : Information')
     expect(levelOptions(w).map((o) => o.text())[3]).toBe('Débogage et plus graves (non écrit actuellement)')

@@ -1,8 +1,9 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type Settings, type Status } from '../api'
+import { api, type BackupOverview, type Settings, type Status } from '../api'
 import { LANGUAGES } from '../i18n'
 import { store } from '../store'
+import { config } from '../config'
 import SettingsDialog from './SettingsDialog.vue'
 
 const SETTINGS: Settings = {
@@ -19,7 +20,7 @@ const SETTINGS: Settings = {
   gameModeLocked: false,
 }
 
-/** dialogue ouvert, réglages lus */
+/** dialogue ouvert sur la configuration gardée */
 async function open() {
   const w = mount(SettingsDialog, { attachTo: document.body })
   await flushPromises()
@@ -30,12 +31,17 @@ const value = (w: Awaited<ReturnType<typeof open>>, selector: string) =>
   (w.get(selector).element as HTMLInputElement | HTMLSelectElement).value
 
 enableAutoUnmount(afterEach)
+afterEach(() => {
+  // la fenêtre se remplit depuis la configuration gardée : elle ne relit jamais les réglages
+  expect(api.settings).not.toHaveBeenCalled()
+})
 
 beforeEach(() => {
   store.status = { language: 'en', itemLanguage: 'fr' } as Status
   store.toasts.splice(0)
   store.revision = 0
-  vi.spyOn(api, 'settings').mockResolvedValue(SETTINGS)
+  config.settings = SETTINGS
+  vi.spyOn(api, 'settings')
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr', itemLanguage: 'en' } as Status)
 })
 
@@ -128,7 +134,7 @@ describe('réglages', () => {
     )
   })
 
-  it('remplit le formulaire avec les réglages du backend', async () => {
+  it('remplit le formulaire avec la configuration gardée', async () => {
     const w = await open()
     expect(value(w, 'input[type="text"]')).toBe(SETTINGS.savesDir)
     expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en', 'warn'])
@@ -137,13 +143,13 @@ describe('réglages', () => {
   })
 
   it('coche la case des objets divers quand le backend les affiche', async () => {
-    vi.spyOn(api, 'settings').mockResolvedValue({ ...SETTINGS, showMiscItems: true })
+    config.settings = { ...SETTINGS, showMiscItems: true }
     const w = await open()
     expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(true)
   })
 
   it('coche le verrou du mode de jeu quand il est verrouillé, et explique ce qu’il fait', async () => {
-    vi.spyOn(api, 'settings').mockResolvedValue({ ...SETTINGS, gameModeLocked: true })
+    config.settings = { ...SETTINGS, gameModeLocked: true }
     const w = await open()
     const lock = w.get('input.lock')
     expect((lock.element as HTMLInputElement).checked).toBe(true)
@@ -164,18 +170,18 @@ describe('réglages', () => {
     )
   })
 
-  it("part de la langue courante et du motif par défaut tant que les réglages n'ont pas été lus", () => {
-    vi.spyOn(api, 'settings').mockReturnValue(new Promise(() => {}))
+  it("part de la langue courante et du motif par défaut sans configuration lue, puis la suit", async () => {
+    config.settings = null
     const w = mount(SettingsDialog)
     expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['en', 'fr', 'info'])
     expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^(Mule|Toto)')
     expect((w.get('input[type="checkbox"]').element as HTMLInputElement).checked).toBe(false)
-  })
-
-  it("affiche l'erreur si les réglages ne peuvent pas être lus", async () => {
-    vi.spyOn(api, 'settings').mockRejectedValue(new Error('Backend injoignable'))
-    await open()
-    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Backend injoignable']])
+    config.settings = SETTINGS
+    await flushPromises()
+    expect(w.findAll('select').map((s) => (s.element as HTMLSelectElement).value)).toEqual(['fr', 'en', 'warn'])
+    expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Mule')
+    // backend injoignable : le bandeau de l'application le dit déjà, la fenêtre n'ajoute pas d'erreur
+    expect(store.toasts).toEqual([])
   })
 
   it("signale un motif de mules invalide et refuse de l'enregistrer", async () => {
@@ -200,7 +206,10 @@ describe('réglages', () => {
   })
 
   it('enregistre les réglages saisis, motif sans espaces autour, puis recharge et ferme', async () => {
-    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
+    const saved = { ...SETTINGS, savesDir: 'F:\\Saves', language: 'en' } as Settings
+    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(saved)
+    // autre langue : les réglages des sauvegardes sont relus (message de commit par défaut traduit)
+    const backup = vi.spyOn(api, 'backup').mockResolvedValue({ gitMessage: 'Backup {trigger}' } as BackupOverview)
     const w = await open()
     await w.get('input[type="text"]').setValue('F:\\Saves')
     const [language, itemLanguage, logLevel] = w.findAll('select')
@@ -226,6 +235,9 @@ describe('réglages', () => {
     expect(w.findAll('select')).toHaveLength(3)
     expect(save.mock.calls[0][0]).not.toHaveProperty('gameKind')
     expect(save.mock.calls[0][0]).not.toHaveProperty('hardcore')
+    expect(config.settings).toEqual(saved)
+    expect(backup).toHaveBeenCalledOnce()
+    expect(config.backup).toEqual({ gitMessage: 'Backup {trigger}' })
     expect(api.status).toHaveBeenCalled()
     // le message suit la langue que le backend vient de confirmer
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['ok', 'Réglages enregistrés']])
@@ -305,7 +317,7 @@ describe('onglets', () => {
     await tabs(w)[1].trigger('click')
     await flushPromises()
     expect(w.get('p.written').text()).toBe('Level written at present: Warning')
-    vi.spyOn(api, 'settings').mockResolvedValue({ ...SETTINGS, logLevel: 'error' })
+    config.settings = { ...SETTINGS, logLevel: 'error' }
     await tabs(w)[0].trigger('click')
     await tabs(w)[1].trigger('click')
     await flushPromises()

@@ -1,7 +1,8 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type Settings, type Status } from './api'
+import { api, ApiError, type BackupOverview, type Settings, type Status } from './api'
 import { openFavourites, store } from './store'
+import { config } from './config'
 import { formatDate } from './i18n'
 import App from './App.vue'
 import CharactersView from './components/CharactersView.vue'
@@ -94,6 +95,10 @@ beforeEach(() => {
   vi.spyOn(api, 'status').mockResolvedValue(status())
   // mode non verrouillé : les sélecteurs du mode sont montrés
   vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false } as Settings)
+  vi.spyOn(api, 'backup').mockResolvedValue({ dir: 'D:/copies' } as BackupOverview)
+  config.loaded = false
+  config.settings = null
+  config.backup = null
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -388,6 +393,30 @@ describe('suivi du statut', () => {
     expect(store.revision).toBe(0)
     await vi.advanceTimersByTimeAsync(10000)
     expect(store.revision).toBe(1)
+  })
+
+  it("lit la configuration une seule fois au chargement de l'interface", async () => {
+    await open()
+    expect(config.settings).toEqual({ gameModeLocked: false })
+    expect(config.backup).toEqual({ dir: 'D:/copies' })
+    await vi.advanceTimersByTimeAsync(30000)
+    expect(api.status).toHaveBeenCalledTimes(4)
+    expect(api.settings).toHaveBeenCalledTimes(1)
+    expect(api.backup).toHaveBeenCalledTimes(1)
+  })
+
+  it('backend arrêté au chargement : la configuration est lue dès que le statut répond de nouveau', async () => {
+    vi.mocked(api.status).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
+    vi.mocked(api.settings).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
+    await open()
+    expect(config.settings).toBeNull()
+    vi.mocked(api.status).mockResolvedValue(status())
+    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true } as Settings)
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(config.settings).toEqual({ gameModeLocked: true })
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(api.settings).toHaveBeenCalledTimes(2)
+    expect(store.toasts).toEqual([])
   })
 
   it("arrête de relire le statut une fois l'application fermée", async () => {
