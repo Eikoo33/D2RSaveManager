@@ -100,11 +100,14 @@ fn start(
     shutdown: Shutdown,
 ) -> ExitCode {
     let home = std::env::home_dir().unwrap_or_default();
+    // masked in the logs
+    let user_profile = env("USERPROFILE");
+    let user_profile = user_profile.as_deref();
     let config = match Config::read(args, env, home) {
         Ok(config) => config,
         Err(error) => {
             // no data folder yet: the console alone
-            install_logs(logging::dispatch(None, console(), clock()).0);
+            install_logs(logging::dispatch(None, console(), clock(), user_profile).0);
             tracing::error!("{error}");
             return ExitCode::FAILURE;
         }
@@ -112,7 +115,7 @@ fn start(
     let data_dir = JsonSettingsStore::new(config.settings_file.clone()).data_dir();
     if args.iter().any(|arg| arg == "--quit") {
         // the console alone: the log file belongs to the backend being stopped
-        install_logs(logging::dispatch(None, console(), clock()).0);
+        install_logs(logging::dispatch(None, console(), clock(), user_profile).0);
         return quit::quit(&LockedFolder(data_dir), QUIT_LIMIT, QUIT_PAUSE);
     }
     let file = LogFile {
@@ -120,7 +123,7 @@ fn start(
         max_bytes: u64::from(config.log_max_size_mb) << 20,
         kept: config.log_max_files as usize,
     };
-    let (logs, log_levels) = logging::dispatch(Some(file), console(), clock());
+    let (logs, log_levels) = logging::dispatch(Some(file), console(), clock(), user_profile);
     install_logs(logs);
     // held until the end, after the work in progress
     let _instance = match single_instance::lock(&data_dir) {
@@ -462,6 +465,37 @@ mod tests {
         assert!(!logs.join("d2r-save-manager.2.log").exists());
         let file = fs::read_to_string(logs.join("d2r-save-manager.log")).unwrap();
         assert!(file.ends_with("Probe\n"), "{file}");
+    }
+
+    #[test]
+    fn the_folder_of_the_user_is_masked_in_the_logs() {
+        let dir = TempDir::new().expect("temporary folder");
+        let mut variables = variables(&dir, "0");
+        let profile = dir.path().display().to_string();
+        variables.insert("USERPROFILE".to_owned(), profile.to_uppercase());
+        let args: Vec<String> = Vec::new();
+        let backend = thread::Builder::new()
+            .stack_size(MAIN_STACK)
+            .spawn(move || {
+                run(
+                    &args,
+                    &|name| variables.get(name).cloned(),
+                    Arc::new(NoGame),
+                    install_on_thread,
+                    Arc::new(Recording(Opened::default())),
+                    icon(TrayAction::Quit, &Arc::default()),
+                    future::ready,
+                )
+            })
+            .unwrap();
+        assert_eq!(backend.join().unwrap(), ExitCode::SUCCESS);
+
+        let logs = fs::read_to_string(dir.path().join("data/logs/d2r-save-manager.log")).unwrap();
+        assert!(
+            logs.contains(r"Saves folder: %USERPROFILE%\saves"),
+            "{logs}"
+        );
+        assert!(!logs.contains(&profile), "{logs}");
     }
 
     /// Installs the logs given by the backend on its own thread, for the rest of the thread.

@@ -108,7 +108,7 @@ mod tests {
     /// A switch of the level of logs that no test reads.
     fn log_levels() -> LevelSwitch {
         let clock = Arc::new(SystemClock::local());
-        logging::dispatch(None, BoxMakeWriter::new(io::sink), clock).1
+        logging::dispatch(None, BoxMakeWriter::new(io::sink), clock, None).1
     }
 
     const LYDIA: &[u8] = include_bytes!("../../../testdata/saves/Lydia.d2s");

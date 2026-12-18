@@ -218,5 +218,5 @@ async fn the_file_is_named_in_the_interface_language() {
 /// A switch of the level of logs that no test reads.
 fn log_levels() -> LevelSwitch {
     let clock = Arc::new(SystemClock::local());
-    logging::dispatch(None, BoxMakeWriter::new(std::io::sink), clock).1
+    logging::dispatch(None, BoxMakeWriter::new(std::io::sink), clock, None).1
 }

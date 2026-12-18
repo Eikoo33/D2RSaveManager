@@ -191,5 +191,5 @@ async fn the_api_answers_like_its_golden_files_in_every_language() {
 /// A switch of the level of logs that no test reads.
 fn log_levels() -> LevelSwitch {
     let clock = Arc::new(SystemClock::local());
-    logging::dispatch(None, BoxMakeWriter::new(std::io::sink), clock).1
+    logging::dispatch(None, BoxMakeWriter::new(std::io::sink), clock, None).1
 }

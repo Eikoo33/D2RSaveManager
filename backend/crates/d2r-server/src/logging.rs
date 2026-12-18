@@ -7,6 +7,7 @@ use std::fmt;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+use d2r_app::scan::save_files::case_key;
 use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
 use d2r_app::time::clock::Clock;
 use d2r_infra::rolling_file::RollingFile;
@@ -79,11 +80,13 @@ impl LogLevelSwitch for LevelSwitch {
 
 /// The subscriber of the logs, timed by `clock`, writing to `console` and, given a log file,
 /// to it (if it cannot be opened, the logs go to the console alone, which says so), from
-/// `INFO` up until its switch says otherwise.
+/// `INFO` up until its switch says otherwise. The folder of the Windows user `user_profile`
+/// (`USERPROFILE`), if not empty, is written [`USER_PROFILE`] in every line.
 pub fn dispatch(
     file: Option<LogFile<'_>>,
     console: BoxMakeWriter,
     clock: LogClock,
+    user_profile: Option<&str>,
 ) -> (Dispatch, LevelSwitch) {
     let mut refused = None;
     let file = file.and_then(
@@ -98,7 +101,12 @@ pub fn dispatch(
                 .ok()
         },
     );
-    let lines = Lines(clock);
+    let lines = Lines {
+        clock,
+        user_profile: user_profile
+            .filter(|profile| !profile.is_empty())
+            .map(str::to_owned),
+    };
     let (level, switch) = reload::Layer::new(LevelFilter::INFO);
     // the file first: a line read on the console is already in the file
     let subscriber = Registry::default()
@@ -119,9 +127,14 @@ pub fn dispatch(
     (logs, LevelSwitch(switch))
 }
 
-/// Writes the line of an event, timed by its clock in local time.
+/// Writes the line of an event, timed by its clock in local time, the folder of the user
+/// masked.
 #[derive(Clone)]
-struct Lines(LogClock);
+struct Lines {
+    clock: LogClock,
+    /// The folder of the Windows user, not empty; none = nothing masked.
+    user_profile: Option<String>,
+}
 
 impl<S, N> FormatEvent<S, N> for Lines
 where
@@ -145,8 +158,8 @@ impl Lines {
     /// The line of an event of `level` logged by `target`: its time, its level and its
     /// category aligned, then its `message`, each further line of it indented.
     fn line(&self, level: &str, target: &str, message: &str) -> String {
-        let now = self.0.now();
-        let local = self.0.local_date_time(now);
+        let now = self.clock.now();
+        let local = self.clock.local_date_time(now);
         let mut line = format!(
             "{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03} {level:<5} {:<CATEGORY_WIDTH$} ",
             local.year,
@@ -166,7 +179,10 @@ impl Lines {
             line.push_str(part);
         }
         line.push('\n');
-        line
+        match &self.user_profile {
+            Some(profile) => masked(&line, profile),
+            None => line,
+        }
     }
 }
 
@@ -181,6 +197,43 @@ fn category(target: &str) -> &'static str {
                 .is_some_and(|rest| rest.is_empty() || rest.starts_with("::"))
         })
         .map_or("app", |(_, category)| category)
+}
+
+/// What the folder of the Windows user is written as in the logs.
+pub const USER_PROFILE: &str = "%USERPROFILE%";
+
+/// `line` with each occurrence of the folder `profile` (not empty), regardless of case (see
+/// [`case_key`]), written [`USER_PROFILE`].
+fn masked(line: &str, profile: &str) -> String {
+    let mut masked = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(c) = rest.chars().next() {
+        match starting_with(rest, profile) {
+            Some(length) => {
+                masked.push_str(USER_PROFILE);
+                rest = &rest[length..];
+            }
+            None => {
+                masked.push(c);
+                rest = &rest[c.len_utf8()..];
+            }
+        }
+    }
+    masked
+}
+
+/// The length in bytes of the start of `text` that is `prefix` regardless of case, none if
+/// `text` does not start with it.
+fn starting_with(text: &str, prefix: &str) -> Option<usize> {
+    let mut chars = text.chars();
+    let mut length = 0;
+    for expected in prefix.chars() {
+        let c = chars
+            .next()
+            .filter(|c| case_key(*c) == case_key(expected))?;
+        length += c.len_utf8();
+    }
+    Some(length)
 }
 
 /// Installs `logs` for the whole process: the logs of the executable.
@@ -201,7 +254,7 @@ mod tests {
 
     use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
 
-    use super::{LogClock, LogFile, category, dispatch};
+    use super::{LogClock, LogFile, category, dispatch, masked};
     use tempfile::TempDir;
 
     /// A clock stopped at `millis`, `offset` seconds ahead of UTC.
@@ -261,7 +314,7 @@ mod tests {
     fn the_events_from_info_up_are_written_to_the_console_and_the_log_file_of_the_data_folder() {
         let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
-        let (logs, _) = dispatch(log_file(dir.path()), writer, clock(0));
+        let (logs, _) = dispatch(log_file(dir.path()), writer, clock(0), None);
         tracing::dispatcher::with_default(&logs, || {
             tracing::debug!("not kept");
             tracing::info!("Listening");
@@ -281,7 +334,7 @@ mod tests {
     fn without_a_data_folder_the_events_are_written_to_the_console_only() {
         let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
-        let (logs, _) = dispatch(None, writer, clock(0));
+        let (logs, _) = dispatch(None, writer, clock(0), None);
         tracing::dispatcher::with_default(&logs, || tracing::error!("Invalid value"));
         drop(logs);
 
@@ -295,7 +348,7 @@ mod tests {
         let folder = dir.path().join("logs");
         fs::write(&folder, "a file").unwrap();
         let (console, writer) = console(dir.path());
-        let (logs, _) = dispatch(log_file(dir.path()), writer, clock(0));
+        let (logs, _) = dispatch(log_file(dir.path()), writer, clock(0), None);
         tracing::dispatcher::with_default(&logs, || tracing::info!("Listening"));
         drop(logs);
 
@@ -318,7 +371,7 @@ mod tests {
             max_bytes: 60,
             kept: 1,
         };
-        let (logs, _) = dispatch(Some(file), writer, clock(0));
+        let (logs, _) = dispatch(Some(file), writer, clock(0), None);
         tracing::dispatcher::with_default(&logs, || {
             tracing::info!("First");
             tracing::info!("Second");
@@ -347,7 +400,7 @@ mod tests {
         ] {
             let dir = TempDir::new().expect("temporary folder");
             let (console, writer) = console(dir.path());
-            let (logs, _) = dispatch(None, writer, clock(offset));
+            let (logs, _) = dispatch(None, writer, clock(offset), None);
             tracing::dispatcher::with_default(&logs, || tracing::info!("Listening"));
             drop(logs);
 
@@ -360,7 +413,7 @@ mod tests {
     fn the_message_starts_at_the_same_column_whatever_the_level_and_the_category() {
         let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
-        let (logs, _) = dispatch(None, writer, clock(0));
+        let (logs, _) = dispatch(None, writer, clock(0), None);
         tracing::dispatcher::with_default(&logs, || {
             tracing::info!(target: "d2r_app::scan::library", "Scan done");
             tracing::warn!(target: "d2r_app::favourites::favourites_service", "Kept");
@@ -382,7 +435,7 @@ mod tests {
     fn each_further_line_of_a_message_is_indented_by_four_spaces() {
         let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
-        let (logs, _) = dispatch(None, writer, clock(0));
+        let (logs, _) = dispatch(None, writer, clock(0), None);
         tracing::dispatcher::with_default(&logs, || {
             tracing::warn!(
                 target: "d2r_infra::git_process",
@@ -403,7 +456,7 @@ mod tests {
     fn the_level_of_the_logs_changes_at_once_with_its_switch() {
         let dir = TempDir::new().expect("temporary folder");
         let (console, writer) = console(dir.path());
-        let (logs, switch) = dispatch(None, writer, clock(0));
+        let (logs, switch) = dispatch(None, writer, clock(0), None);
         tracing::dispatcher::with_default(&logs, || {
             for (level, line) in [
                 (LogLevel::Debug, "Debug"),
@@ -434,6 +487,60 @@ mod tests {
                 "ERROR [server]     Warn: error",
                 "ERROR [server]     Error: error",
             ]
+        );
+    }
+
+    #[test]
+    fn the_folder_of_the_user_is_masked_in_the_file_and_on_the_console_whatever_its_case() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (console, writer) = console(dir.path());
+        let profile = Some(r"C:\Users\Élodie");
+        let (logs, _) = dispatch(log_file(dir.path()), writer, clock(0), profile);
+        tracing::dispatcher::with_default(&logs, || {
+            tracing::info!(r"Saves folder: c:\users\éLODIE\Saved Games");
+        });
+        drop(logs);
+
+        let expected = [r"INFO  [server]     Saves folder: %USERPROFILE%\Saved Games"];
+        assert_eq!(
+            untimed(&dir.path().join("logs/d2r-save-manager.log")),
+            expected
+        );
+        assert_eq!(untimed(&console), expected);
+    }
+
+    #[test]
+    fn without_a_folder_of_the_user_nothing_is_masked() {
+        for profile in [None, Some("")] {
+            let dir = TempDir::new().expect("temporary folder");
+            let (console, writer) = console(dir.path());
+            let (logs, _) = dispatch(None, writer, clock(0), profile);
+            tracing::dispatcher::with_default(&logs, || {
+                tracing::info!(r"Saves folder: C:\Users\Me");
+            });
+            drop(logs);
+
+            assert_eq!(
+                untimed(&console),
+                [r"INFO  [server]     Saves folder: C:\Users\Me"],
+                "{profile:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn every_occurrence_of_the_folder_of_the_user_is_masked() {
+        let profile = r"C:\Users\Me";
+        assert_eq!(
+            masked(r"Copy of C:\USERS\me\a to c:\users\ME\b", profile),
+            r"Copy of %USERPROFILE%\a to %USERPROFILE%\b"
+        );
+        assert_eq!(masked(r"C:\Users\M", profile), r"C:\Users\M");
+        assert_eq!(masked("", profile), "");
+        // the case of a letter beyond ASCII, a character of several bytes before it
+        assert_eq!(
+            masked(r"é C:\USERS\ÉLODIE.", r"C:\Users\élodie"),
+            "é %USERPROFILE%."
         );
     }
 

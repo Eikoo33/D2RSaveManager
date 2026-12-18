@@ -338,5 +338,5 @@ async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
 /// A switch of the level of logs that no test reads.
 fn log_levels() -> LevelSwitch {
     let clock = Arc::new(SystemClock::local());
-    logging::dispatch(None, BoxMakeWriter::new(std::io::sink), clock).1
+    logging::dispatch(None, BoxMakeWriter::new(std::io::sink), clock, None).1
 }
