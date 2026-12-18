@@ -16,7 +16,9 @@
       "muleRegex": "^(Mule|Toto)",
       "liveScanSeconds": 0,
       "showMiscItems": false,
-      "logLevel": "info"
+      "logLevel": "info",
+      "gameKind": "warlock",
+      "hardcore": false
     }
   }
 }

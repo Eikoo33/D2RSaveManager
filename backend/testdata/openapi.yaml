@@ -1328,7 +1328,8 @@ components:
     Settings:
       type: object
       additionalProperties: false
-      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel]
+      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel,
+                 gameKind, hardcore]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1338,6 +1339,8 @@ components:
         liveScanSeconds: { type: integer, format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: boolean, description: 'the miscellaneous items (potions, tomes, scrolls…) are listed' }
         logLevel: { $ref: '#/components/schemas/LogLevel' }
+        gameKind: { $ref: '#/components/schemas/GameKind' }
+        hardcore: { type: boolean, description: 'with gameKind, the mode chosen (warlock softcore by default)' }
     LogLevel:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
       type: string
@@ -1382,6 +1385,8 @@ components:
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: [boolean, 'null'] }
         logLevel: { type: [string, 'null'], enum: [error, warn, info, debug, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
+        gameKind: { type: [string, 'null'], enum: [classic, expansion, warlock, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
+        hardcore: { type: [boolean, 'null'] }
     ScanRun:
       type: object
       additionalProperties: false

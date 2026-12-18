@@ -158,6 +158,7 @@
   "error.settings.missingBackupDir": "Choisis un dossier pour les copies",
   "error.settings.relativeBackupDir": "Le dossier des copies doit être un chemin absolu",
   "error.settings.scanIntervalOutOfRange": "L'intervalle de scan doit être compris entre 0 et {max} minutes",
+  "error.settings.unknownGameKind": "Type de partie inconnu : {value} (valeurs acceptées : {values})",
   "error.settings.unknownLanguage": "Langue inconnue : {value} (codes acceptés : {codes})",
   "error.settings.unknownLogLevel": "Niveau de journal inconnu : {value} (valeurs acceptées : {values})",
   "export.column.archived": "Archivé",

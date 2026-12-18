@@ -5,6 +5,7 @@
 use std::fmt::Display;
 use std::path::Path;
 
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::save_files::FolderNameError;
 use d2r_core::translations::{text, text_with};
@@ -153,6 +154,11 @@ impl ToErrorReport for SettingsError {
                 language,
                 "error.settings.unknownLogLevel",
                 &[("value", value), ("values", &LogLevel::accepted_keys())],
+            ),
+            SettingsError::UnknownGameKind { value } => text_with(
+                language,
+                "error.settings.unknownGameKind",
+                &[("value", value), ("values", &GameKind::accepted_keys())],
             ),
         };
         bad_request(message)
@@ -563,6 +569,21 @@ mod tests {
                 ErrorCode::BadRequest,
                 "Unknown log level: trace (accepted values: error, warn, info, debug)",
                 "Niveau de journal inconnu : trace (valeurs acceptées : error, warn, info, debug)",
+            )
+        );
+    }
+
+    #[test]
+    fn an_unknown_game_kind_is_a_bad_request_naming_it_and_the_accepted_values() {
+        let error = SettingsError::UnknownGameKind {
+            value: "lod".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::BadRequest,
+                "Unknown game kind: lod (accepted values: classic, expansion, warlock)",
+                "Type de partie inconnu : lod (valeurs acceptées : classic, expansion, warlock)",
             )
         );
     }

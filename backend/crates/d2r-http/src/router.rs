@@ -389,6 +389,8 @@ fn settings_view(settings: Settings) -> SettingsView {
         live_scan_seconds: settings.live_scan_seconds,
         show_misc_items: settings.show_misc_items,
         log_level: settings.log_level.key(),
+        game_kind: settings.game_mode.game_kind,
+        hardcore: settings.game_mode.hardcore,
     }
 }
 

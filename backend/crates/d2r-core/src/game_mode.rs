@@ -2,6 +2,8 @@
 //! softcore or hardcore. The game keeps the characters of each mode apart, and each mode with a
 //! shared stash has its own.
 
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
 /// Kind of game of a save, written in JSON as its key (`classic`, `expansion`, `warlock`).
@@ -113,6 +115,24 @@ impl GameMode {
     }
 }
 
+impl fmt::Display for GameMode {
+    /// The mode in English, for the logs: `Expansion, hardcore`, `Reign of the Warlock,
+    /// softcore`.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let kind = match self.game_kind {
+            GameKind::Classic => "Classic",
+            GameKind::Expansion => "Expansion",
+            GameKind::Warlock => "Reign of the Warlock",
+        };
+        let hardcore = if self.hardcore {
+            "hardcore"
+        } else {
+            "softcore"
+        };
+        write!(f, "{kind}, {hardcore}")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::GameKind::{self, Classic, Expansion, Warlock};
@@ -203,6 +223,22 @@ mod tests {
                 ("expansion", true),
                 ("classic", false),
                 ("classic", true),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_mode_is_written_in_english_for_the_logs() {
+        let texts = GameMode::ALL.map(|mode| mode.to_string());
+        assert_eq!(
+            texts,
+            [
+                "Reign of the Warlock, softcore",
+                "Reign of the Warlock, hardcore",
+                "Expansion, softcore",
+                "Expansion, hardcore",
+                "Classic, softcore",
+                "Classic, hardcore",
             ]
         );
     }

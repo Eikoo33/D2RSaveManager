@@ -3,6 +3,7 @@
 
 use d2r_app::backup::git_sync::GitRepo;
 use d2r_app::scan::library::ScanTrigger;
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use serde::Serialize;
 
@@ -66,6 +67,10 @@ pub(crate) struct SettingsView {
     pub show_misc_items: bool,
     /// Lowest level of the events written to the logs: `error`, `warn`, `info` or `debug`.
     pub log_level: &'static str,
+    /// Kind of game of the mode chosen.
+    pub game_kind: GameKind,
+    /// Hardcore mode chosen (otherwise softcore).
+    pub hardcore: bool,
 }
 
 /// Settings and state of the copy of the saves (`GET /api/backup`).
@@ -108,6 +113,7 @@ pub(crate) struct BackupOverview {
 mod tests {
     use d2r_app::backup::git_sync::GitRepo;
     use d2r_app::scan::library::ScanTrigger;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
 
     use super::{BackupOverview, SettingsView, Status};
@@ -151,10 +157,12 @@ mod tests {
             live_scan_seconds: 2,
             show_misc_items: true,
             log_level: "debug",
+            game_kind: GameKind::Classic,
+            hardcore: true,
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug"}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug","gameKind":"classic","hardcore":true}"#
         );
     }
 

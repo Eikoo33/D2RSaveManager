@@ -158,6 +158,7 @@
   "error.settings.missingBackupDir": "Choose a backup folder",
   "error.settings.relativeBackupDir": "The backup folder must be an absolute path",
   "error.settings.scanIntervalOutOfRange": "Scan interval must be between 0 and {max} minutes",
+  "error.settings.unknownGameKind": "Unknown game kind: {value} (accepted values: {values})",
   "error.settings.unknownLanguage": "Unknown language: {value} (accepted codes: {codes})",
   "error.settings.unknownLogLevel": "Unknown log level: {value} (accepted values: {values})",
   "export.column.archived": "Archived",

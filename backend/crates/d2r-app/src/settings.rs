@@ -14,6 +14,7 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_core::text::utf16_len;
 use d2r_core::translations::text;
@@ -61,6 +62,8 @@ pub struct Settings {
     pub show_misc_items: bool,
     /// Lowest level of the events written to the logs.
     pub log_level: LogLevel,
+    /// Mode of the game shown: kind of game, softcore or hardcore.
+    pub game_mode: GameMode,
     /// Copy of the saves to a dated folder.
     pub backup: Backup,
 }
@@ -219,6 +222,7 @@ impl<S: SettingsStore> AppSettings<S> {
             },
             show_misc_items: false,
             log_level: LogLevel::default(),
+            game_mode: GameMode::default(),
             backup: Backup {
                 enabled: configured.backup_enabled,
                 dir: configured.backup_dir.trim().to_owned(),
@@ -331,6 +335,16 @@ impl<S: SettingsStore> AppSettings<S> {
         }
         if let Some(level) = update.log_level {
             settings.log_level = level;
+        }
+        let mode = settings.game_mode;
+        if let Some(game_kind) = update.game_kind {
+            settings.game_mode.game_kind = game_kind;
+        }
+        if let Some(hardcore) = update.hardcore {
+            settings.game_mode.hardcore = hardcore;
+        }
+        if settings.game_mode != mode {
+            tracing::info!("Game mode: {}", settings.game_mode);
         }
         self.save(&settings);
         if let Some(switch) = &self.log_levels {
@@ -472,6 +486,10 @@ pub struct SettingsUpdate {
     pub show_misc_items: Option<bool>,
     /// Lowest level of the events written to the logs (see [`log_level_update`]).
     pub log_level: Option<LogLevel>,
+    /// Kind of game of the mode shown (see [`game_kind_update`]).
+    pub game_kind: Option<GameKind>,
+    /// Hardcore mode shown (otherwise softcore).
+    pub hardcore: Option<bool>,
 }
 
 /// A refused change of the settings. Its `Display` is an English text for the logs.
@@ -540,6 +558,15 @@ pub enum SettingsError {
         /// The value as typed.
         value: String,
     },
+    /// The kind of game is not exactly the key of a kind (`GameKind::ALL`).
+    #[error(
+        "unknown game kind '{value}' (accepted values: {})",
+        GameKind::accepted_keys()
+    )]
+    UnknownGameKind {
+        /// The value as typed.
+        value: String,
+    },
 }
 
 /// Folder of the saves of the game in `Saved Games`.
@@ -584,6 +611,14 @@ pub fn language_update(value: &str) -> Result<Option<Language>, SettingsError> {
 pub fn log_level_update(value: &str) -> Result<Option<LogLevel>, SettingsError> {
     keyed_update(value, LogLevel::from_key, |value| {
         SettingsError::UnknownLogLevel { value }
+    })
+}
+
+/// A kind of game typed for a change of the settings: `None` (unchanged) if blank, otherwise
+/// the kind whose key it is exactly ([`GameKind::from_key`]); any other value is refused.
+pub fn game_kind_update(value: &str) -> Result<Option<GameKind>, SettingsError> {
+    keyed_update(value, GameKind::from_key, |value| {
+        SettingsError::UnknownGameKind { value }
     })
 }
 
@@ -649,6 +684,15 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
             Some(level) => settings.log_level = level,
             None => tracing::warn!("Unknown log level ignored: {key}"),
         }
+    }
+    if let Some(key) = stored.game_kind {
+        match GameKind::from_key(&key) {
+            Some(game_kind) => settings.game_mode.game_kind = game_kind,
+            None => tracing::warn!("Unknown game kind ignored: {key}"),
+        }
+    }
+    if let Some(hardcore) = stored.hardcore {
+        settings.game_mode.hardcore = hardcore;
     }
     let backup = &mut settings.backup;
     if let Some(enabled) = stored.backup_enabled {
@@ -782,14 +826,16 @@ mod tests {
     use std::panic::{self, AssertUnwindSafe};
     use std::path::PathBuf;
 
+    use d2r_core::game_mode::GameKind::{self, Expansion, Warlock};
+    use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::{self, En, Fr};
     use tracing::Level;
 
     use super::{
         AppSettings, Backup, BackupUpdate, ConfiguredSettings, DEFAULT_MULE_REGEX, MAX_GIT_MESSAGE,
         MAX_LIVE_SECONDS, MAX_SCAN_INTERVAL, Settings, SettingsError, SettingsUpdate, TimeOfDay,
-        daily_time_text, detect_saves_dir, is_valid_git_message, language_update, local_path,
-        log_level_update,
+        daily_time_text, detect_saves_dir, game_kind_update, is_valid_git_message, language_update,
+        local_path, log_level_update,
     };
     use crate::settings::log_level::LogLevel;
     use crate::settings::settings_store::{SettingsStore, StoredSettings};
@@ -977,6 +1023,7 @@ mod tests {
                 mule_regex: "^(Mule|Toto)".to_owned(),
                 show_misc_items: false,
                 log_level: LogLevel::Info,
+                game_mode: GameMode::new(Warlock, false),
                 backup: default_backup(),
             }
         );
@@ -1036,6 +1083,7 @@ mod tests {
                 mule_regex: "^Stock".to_owned(),
                 show_misc_items: false,
                 log_level: LogLevel::Info,
+                game_mode: GameMode::new(Warlock, false),
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1095,6 +1143,8 @@ mod tests {
             mule_regex: Some(" ^Stock ".to_owned()),
             show_misc_items: Some(true),
             log_level: Some("debug".to_owned()),
+            game_kind: Some("expansion".to_owned()),
+            hardcore: Some(true),
             backup_enabled: Some(true),
             backup_dir: Some(" /copies ".to_owned()),
             backup_on_startup: Some(false),
@@ -1115,6 +1165,7 @@ mod tests {
                 mule_regex: "^Stock".to_owned(),
                 show_misc_items: true,
                 log_level: LogLevel::Debug,
+                game_mode: GameMode::new(Expansion, true),
                 backup: Backup {
                     enabled: true,
                     dir: "/copies".to_owned(),
@@ -1321,6 +1372,8 @@ mod tests {
             live_scan_seconds: Some(30),
             show_misc_items: Some(true),
             log_level: Some(LogLevel::Warn),
+            game_kind: Some(Expansion),
+            hardcore: Some(true),
         };
         assert_eq!(settings.update(&update), Ok(()));
         let expected = Settings {
@@ -1332,6 +1385,7 @@ mod tests {
             mule_regex: "^Stock".to_owned(),
             show_misc_items: true,
             log_level: LogLevel::Warn,
+            game_mode: GameMode::new(Expansion, true),
             // the default message follows the language
             backup: Backup {
                 git_message: ENGLISH_MESSAGE.to_owned(),
@@ -1409,6 +1463,67 @@ mod tests {
                 "{value:?}"
             );
         }
+    }
+
+    #[test]
+    fn an_unknown_game_kind_of_the_file_is_ignored_with_a_warning() {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            game_kind: Some("lod".to_owned()),
+            hardcore: Some(true),
+            ..StoredSettings::default()
+        });
+        let (settings, logged) = captured(|| settings(&configured(""), &store));
+        assert_eq!(settings.game_mode, GameMode::new(Warlock, true));
+        assert_eq!(
+            logged,
+            [
+                (Level::WARN, "Unknown game kind ignored: lod".to_owned()),
+                (Level::INFO, "Saves folder: detected".to_owned())
+            ]
+        );
+    }
+
+    #[test]
+    fn a_typed_game_kind_is_exactly_a_key_and_a_blank_one_changes_nothing() {
+        for kind in GameKind::ALL {
+            assert_eq!(game_kind_update(kind.key()), Ok(Some(kind)));
+        }
+        assert_eq!(game_kind_update(""), Ok(None));
+        assert_eq!(game_kind_update(" \t"), Ok(None));
+        for value in ["Expansion", " warlock", "lod", "hardcore"] {
+            assert_eq!(
+                game_kind_update(value),
+                Err(SettingsError::UnknownGameKind {
+                    value: value.to_owned()
+                }),
+                "{value:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_change_of_the_mode_is_logged_and_an_unchanged_mode_is_not() {
+        let (settings, _) = app_settings();
+        let update = |game_kind, hardcore| {
+            let update = SettingsUpdate {
+                game_kind,
+                hardcore,
+                ..SettingsUpdate::default()
+            };
+            captured(|| settings.update(&update)).1
+        };
+        let info = |text: &str| vec![(Level::INFO, text.to_owned())];
+        assert_eq!(
+            update(Some(Expansion), None),
+            info("Game mode: Expansion, softcore")
+        );
+        assert_eq!(
+            update(None, Some(true)),
+            info("Game mode: Expansion, hardcore")
+        );
+        assert_eq!(update(Some(Expansion), Some(true)), []);
+        assert_eq!(update(None, None), []);
+        assert_eq!(settings.current().game_mode, GameMode::new(Expansion, true));
     }
 
     #[test]
