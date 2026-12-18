@@ -45,6 +45,10 @@ pub enum ErrorCode {
     SaveUnreadable,
     /// The item lies where it cannot be moved from.
     SourceNotAllowed,
+    /// The origin and the destination saves are of different game modes.
+    DifferentGameMode,
+    /// A save of the move is a dead hardcore character.
+    DeadHardcoreCharacter,
     /// The source and the destination saves are of different versions.
     VersionMismatch,
     /// The size of the item to move is unknown.

@@ -30,6 +30,7 @@ use crate::scan::MiscItems;
 use crate::testing::save_rewriter::{FakeRewriter, Operation};
 use crate::testing::save_store::{FakeStore, SAVES, saves};
 
+mod game_modes;
 mod limited_charms;
 mod logs;
 mod potions;
@@ -59,7 +60,7 @@ impl GameProbe for Game {
 type SaveFile<'a> = (&'a str, Result<Vec<u8>, &'a str>);
 
 /// The reference saves Eikar, Lydia, TotoI (v105) and MuleItemIII (v99), the reference
-/// shared stash as `Shared.d2i`, and Lydia and the stash in the archive folder `Archive`,
+/// shared stash as `ModernSharedStashSoftCoreV2.d2i`, and Lydia and the stash in the archive folder `Archive`,
 /// with `changed` instead of the file of the same name.
 fn files<'a>(changed: &[SaveFile<'a>]) -> Vec<SaveFile<'a>> {
     let references = [
@@ -68,8 +69,8 @@ fn files<'a>(changed: &[SaveFile<'a>]) -> Vec<SaveFile<'a>> {
         ("TotoI.d2s", TOTO),
         ("MuleItemIII.d2s", MULE_III),
         ("Archive/Lydia.d2s", LYDIA),
-        ("Shared.d2i", STASH),
-        ("Archive/Shared.d2i", STASH),
+        ("ModernSharedStashSoftCoreV2.d2i", STASH),
+        ("Archive/ModernSharedStashSoftCoreV2.d2i", STASH),
     ];
     let kept = references
         .iter()
@@ -430,7 +431,7 @@ fn the_horadric_cube_does_not_leave_its_character() {
         Err(ItemMoveError::CubeLeavesCharacter)
     );
     let shared = Destination {
-        owner: owner("", "Shared.d2i"),
+        owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
         target: Target::StashTab { tab: 2, cell: None },
     };
     assert_eq!(
@@ -887,7 +888,7 @@ fn a_folder_that_is_not_an_archive_folder_or_does_not_exist_holds_no_save() {
     );
     // nor a shared stash, as a source or as a destination
     let stash_in_a_missing_folder = ItemId {
-        owner: owner("Missing", "Shared.d2i"),
+        owner: owner("Missing", "ModernSharedStashSoftCoreV2.d2i"),
         number: 0,
     };
     assert_eq!(
@@ -896,7 +897,10 @@ fn a_folder_that_is_not_an_archive_folder_or_does_not_exist_holds_no_save() {
             &stash_in_a_missing_folder,
             &grid("Eikar", StoragePage::Stash, None)
         ),
-        Err(ItemMoveError::StashNotFound(owner("Missing", "Shared.d2i")))
+        Err(ItemMoveError::StashNotFound(owner(
+            "Missing",
+            "ModernSharedStashSoftCoreV2.d2i"
+        )))
     );
     let to_a_missing_folder = Destination {
         owner: owner("Missing", "Lydia"),
@@ -924,8 +928,8 @@ fn every_error_has_an_english_text_for_the_logs() {
             "no save of the character Archive/Lydia",
         ),
         (
-            ItemMoveError::StashNotFound(owner("Archive", "Shared.d2i")),
-            "no shared stash Archive/Shared.d2i",
+            ItemMoveError::StashNotFound(owner("Archive", "ModernSharedStashSoftCoreV2.d2i")),
+            "no shared stash Archive/ModernSharedStashSoftCoreV2.d2i",
         ),
         (
             ItemMoveError::TargetNotInSave(Target::StashTab { tab: 2, cell: None }),

@@ -77,6 +77,9 @@ pub enum BufferError {
     /// The item is compact (without game identifier): it moves only inside its own file.
     #[error("a compact item does not go into the buffer")]
     CompactItemNotBufferable,
+    /// The item belongs to a dead hardcore character: no item leaves its save.
+    #[error("{}/{} is a dead hardcore character", .0.folder, .0.name)]
+    DeadHardcoreCharacter(OwnerId),
 }
 
 /// An item to add to the buffer, as the last scan saw it: its number in its file and its game
@@ -297,6 +300,12 @@ impl BufferService<'_> {
         };
         let bytes = self.saves.read(&path).map_err(BufferError::Store)?;
         let save = ReadSave::read(&file.name, &bytes).map_err(BufferError::Format)?;
+        if let ReadSave::Character(character) = &save
+            && character.hardcore
+            && character.dead
+        {
+            return Err(BufferError::DeadHardcoreCharacter(item.owner.clone()));
+        }
         let numbered = save.numbered();
         let found = numbered.get(item.number).ok_or(BufferError::NoSuchItem)?;
         if scanned
@@ -1082,6 +1091,56 @@ mod tests {
             );
         }
         assert_eq!(buffer.writes(), 0);
+    }
+
+    /// Classic, hardcore: a short staff with a game identifier (6), after the belt and the
+    /// scrolls.
+    const CLASSIC_HC: &[u8] = include_bytes!("../../../../testdata/saves/TestClassicHC.d2s");
+
+    /// [`CLASSIC_HC`], dead: the flag 0x08 of the character flags (offset 20).
+    fn dead_classic_hc() -> Vec<u8> {
+        let mut dead = CLASSIC_HC.to_vec();
+        dead[20] |= 0x08;
+        dead
+    }
+
+    #[test]
+    fn an_item_of_a_dead_hardcore_character_is_refused_from_the_buffer_and_logged() {
+        let dead = dead_classic_hc();
+        let saves = store(&[], &[("TestClassicHC.d2s", &dead)]);
+        let buffer = FakeMoveBufferStore::default();
+        // checked before the item, which the save may not have
+        for id in ["/TestClassicHC#6", "/TestClassicHC#99"] {
+            let (added, logs) =
+                captured(|| service(&saves, &buffer).add_item(&unchecked(id), Language::En));
+            assert_eq!(
+                added,
+                Err(BufferError::DeadHardcoreCharacter(OwnerId {
+                    folder: String::new(),
+                    name: "TestClassicHC".to_owned(),
+                })),
+                "{id}"
+            );
+            assert_eq!(
+                logs,
+                [(
+                    Level::INFO,
+                    format!(
+                        "Buffer addition refused (DEAD_HARDCORE_CHARACTER): {}: /TestClassicHC \
+                         is a dead hardcore character",
+                        id.trim_start_matches('/')
+                    )
+                )]
+            );
+        }
+        assert_eq!(buffer.writes(), 0);
+        // alive, the same item goes into the buffer
+        let alive = store(&[], &[("TestClassicHC.d2s", CLASSIC_HC)]);
+        assert!(
+            service(&alive, &buffer)
+                .add_item(&unchecked("/TestClassicHC#6"), Language::En)
+                .is_ok()
+        );
     }
 
     #[test]
@@ -1970,6 +2029,10 @@ mod tests {
             (
                 BufferError::HiddenItemNotBufferable,
                 "a hidden item does not go into the buffer",
+            ),
+            (
+                BufferError::DeadHardcoreCharacter(owner("Archive", "Azula")),
+                "Archive/Azula is a dead hardcore character",
             ),
         ];
         for (error, text) in texts {

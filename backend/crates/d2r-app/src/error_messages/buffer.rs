@@ -5,7 +5,7 @@
 use d2r_core::language::Language;
 use d2r_core::translations::text_with;
 
-use super::item_move::source_key;
+use super::item_move::{dead_hardcore_character, source_key};
 use super::read_error_message;
 use super::{ErrorCode, ErrorReport, ToErrorReport, error, io_error, not_found, owned};
 use crate::item_move::buffer::BufferError;
@@ -40,6 +40,9 @@ impl ToErrorReport for BufferError {
             ),
             BufferError::SourceNotAllowed(source) => {
                 error(ErrorCode::SourceNotAllowed, message(source_key(*source)))
+            }
+            BufferError::DeadHardcoreCharacter(owner) => {
+                dead_hardcore_character(&owner.name, language)
             }
             BufferError::Format(cause) => error(
                 ErrorCode::SaveUnreadable,
@@ -98,6 +101,19 @@ mod tests {
                 ErrorCode::AlreadyInBuffer,
                 "The item is already in the buffer.",
                 "L'objet est déjà dans le tampon.",
+            )
+        );
+    }
+
+    #[test]
+    fn an_item_of_a_dead_hardcore_character_is_refused_with_the_code_of_the_move() {
+        assert_eq!(
+            both(&BufferError::DeadHardcoreCharacter(owner("", "Azula"))),
+            expected(
+                ErrorCode::DeadHardcoreCharacter,
+                "Azula is a dead hardcore character: no item leaves or enters their save.",
+                "Azula est un personnage hardcore mort : aucun objet ne sort de sa sauvegarde \
+                 ni n'y entre.",
             )
         );
     }

@@ -14,6 +14,7 @@ use d2r_app::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, RefusedSource, Target,
 };
 use d2r_app::save_store::SaveStoreError;
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
@@ -403,7 +404,7 @@ type MakeRefusal = fn() -> ItemMoveError;
 
 #[tokio::test]
 async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal() {
-    let cases: [(MakeRefusal, u16, &str); 19] = [
+    let cases: [(MakeRefusal, u16, &str); 21] = [
         (|| ItemMoveError::GameRunning, 409, "GAME_RUNNING"),
         (
             || ItemMoveError::ItemNotFound(numbered("", "Eikar", 99)),
@@ -438,6 +439,19 @@ async fn a_refused_move_is_answered_with_the_status_and_the_code_of_its_refusal(
             || ItemMoveError::SourceNotAllowed(RefusedSource::Corpse),
             409,
             "SOURCE_NOT_ALLOWED",
+        ),
+        (
+            || ItemMoveError::DifferentGameMode {
+                origin: Some(GameMode::new(GameKind::Warlock, false)),
+                destination: Some(GameMode::new(GameKind::Warlock, true)),
+            },
+            409,
+            "DIFFERENT_GAME_MODE",
+        ),
+        (
+            || ItemMoveError::DeadHardcoreCharacter(owner("", "Azula")),
+            409,
+            "DEAD_HARDCORE_CHARACTER",
         ),
         (
             || ItemMoveError::VersionMismatch {

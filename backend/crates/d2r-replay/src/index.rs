@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 185] = [
+pub const API_REQUESTS: [&str; 186] = [
     "status",
     "settings",
     "backup",
@@ -132,6 +132,7 @@ pub const API_REQUESTS: [&str; 185] = [
     "error-item-move-missing-place",
     "error-item-move-target-not-in-save",
     "error-item-move-version-mismatch",
+    "error-item-move-different-game-mode",
     "error-item-move-cell-occupied",
     "error-item-move-equip-refused",
     "error-item-move-item-changed",

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"f4a3bc82\",\"destination\":{\"owner\":\"/TestHardcore\",\"place\":\"stash\"}}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "DIFFERENT_GAME_MODE",
+      "message": "The two saves are of different game modes (Reign of the Warlock, softcore and Reign of the Warlock, hardcore): the game never lets an item go from one mode to the other.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}
