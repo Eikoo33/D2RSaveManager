@@ -54,8 +54,10 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 The left-hand menu lists:
 
 - Active characters, with the Played characters / Mules views;
-- Shared stash;
+- Shared stash, hidden in the Classic mode (`sharedStashShown()` of `store.ts`, `EF-MOD-05`); `CharactersView` leaves the shared stash view when the mode shown becomes Classic;
 - the archive folders.
+
+The ✕ of an archive folder is disabled when the folder lists characters (`characterCount > 0`) or holds saves of other game modes only (`FolderInfo.holdsOtherModes`, `RG-MOD-06`). Its `title` says which: "Only an empty folder can be deleted", or `folder.deleteOtherModes`, "This folder holds saves of other game modes".
 
 It collapses. It scrolls on its own when there are many folders, so the page does not grow. Characters can be dropped onto it by drag and drop.
 
@@ -78,6 +80,7 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 - The parent decides what the events do.
 - Without `selectable` nor `draggable`, the card is read-only: no checkbox, `draggable="false"`. This is the variant used for a backup.
 - The stash cards stay in `CharactersView`, with a copy of the card styles.
+- A hardcore character carries a `HardcoreBanner` in the top right corner of its card (`EF-MOD-04`), see [Hardcore banner](#hardcore-banner). On such a card the checkbox stands to the left of the banner.
 
 ### Content of the cards
 
@@ -141,7 +144,7 @@ The "Room for" selector (`SizeSelect`, value `spaceSize`) keeps only the mules t
 
 - `SizeSelect` is a home-made drop-down list (`role="listbox"`, keyboard-operable), because a native list cannot draw the shape of each size.
 - Its opening, its closing and the click elsewhere that closes it come from `useDropdown(root)` of `dropdown.ts`, shared with `ExportMenu`. The page's `mousedown` is listened to only while the list is open.
-- For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`).
+- For each mule of the current folder, `CharactersView` reads its sheet (`api.character`) and computes `freeSpace()` (`freeSpace.ts`: the free spots of the grids, for the sizes of `ITEM_SIZES`). The size of the personal stash comes from the sheet (`personalStashSize`, `RG-MOD-09`).
 - The counts are kept per character until `store.revision` changes.
 - The list keeps only the mules where the size fits, sorted by decreasing number of spots. The chosen sort is disabled.
 - Each mule kept gets a `.badge.space` badge. The i18n keys are `chars.space*`.
@@ -512,6 +515,7 @@ The window has two tabs (`role="tablist"`, each a `role="tab"` button with `aria
 | mule pattern | checked in the browser too: an invalid pattern shows its `.error-text` and is not saved |
 | log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`; bound to the `logLevel` setting, `info` until the settings are read (`EF-JRN-02`). The hint gives the hierarchy of the levels (Error > Warning > Information > Debug) |
 | checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the `showMiscItems` setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
+| checkbox `settings.gameModeLocked` (`input.lock`, hint `settings.gameModeLockedHint` under it) | bound to the `gameModeLocked` setting: "Lock the game mode" (`EF-MOD-03`). The window sends neither `gameKind` nor `hardcore` |
 
 The lists are filtered by the backend through the scan; the front end only sends the setting.
 
@@ -649,6 +653,42 @@ The "?" is a link, not a button:
 
 `style.css` gives `a.ghost` the look of `button.ghost` (see [ui-design.md, Header of the application](ui-design.md#header-of-the-application)).
 
+### Game mode
+
+(`EF-MOD-01` to `EF-MOD-03`)
+
+The block `.mode` of the header, shown once the status is read, holds three lines:
+
+| Line | Content |
+|---|---|
+| `.mode-shown` | the mode shown, read from `status.gameMode`, written in full: "Reign of the Warlock · Softcore". Its `title` is `gameMode.shown`. A choice not yet switched never changes it |
+| `GameModePicker` | the two selectors and the "Switch" button |
+| the counters | characters, stashes and items of the mode shown |
+
+`GameModePicker`:
+
+| Element | What it does |
+|---|---|
+| `select.kind` | one option per entry of `GAME_KINDS` of `api.ts` (`classic`, `expansion`, `warlock`), named by `gameMode.kind.<kind>` |
+| `select.hardcore` | "Softcore" / "Hardcore" (`gameMode.hardcore.false` / `.true`), the same words in both languages |
+| button "Switch" / "Basculer" (`gameMode.switch`) | `switchMode()`: saves `{ gameKind, hardcore }` with `api.saveSettings`, reads the status again, then `changed()` so that every view reads again. Disabled while the selectors hold the mode shown, and during the switch |
+
+- The selectors follow the mode shown each time it changes.
+- The lock: `GameModePicker` reads `api.settings()` at mounting and each time `store.revision` changes. The selectors and the button are rendered only when `gameModeLocked` is `false`: nothing before the settings are read, nothing when their reading fails. The Settings window calls `changed()` after saving, so the header follows without a reload.
+
+### Hardcore banner
+
+(`HardcoreBanner.vue`, `EF-MOD-04`)
+
+An inline SVG (`viewBox 0 0 24 34`): a red banner torn at the bottom, with a white skull. `role="img"`; its `aria-label` and `<title>` are `t('hardcore')`.
+
+| Where | Size | Place |
+|---|---|---|
+| `CharacterCard` | 20 × 28 px | hanging from the top edge, 8 px from the right edge |
+| header of `CharacterDetail`, the read-only sheet of a dated copy included | 26 × 37 px | hanging from the top edge, just before ✕ |
+
+It replaces the "HC" / "Hardcore" pills. The "Dead" pill stays.
+
 ## Buttons
 
 | Kind | Class |
@@ -767,6 +807,7 @@ The reactive `store`:
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
 | `qualityClass(quality, runeword)` | the `q-*` class of a name |
+| `sharedStashShown()` | `false` in the Classic mode, which has no shared stash; `true` while the mode is not known |
 
 The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
 
@@ -896,8 +937,7 @@ They use the French terms of the game (`ui.json`, a string table of the game emb
 
 | Key | English | French | Where |
 |---|---|---|---|
-| `hardcore` | "Hardcore" | "Extrême" | sheet header |
-| `hardcoreShort` | "HC" | "Extrême" | cards of `CharactersView`; the game has no French abbreviation, so the full word is kept |
+| `hardcore` | "Hardcore" | "Extrême" | the text alternative of the hardcore banner |
 | `ladder` | "Ladder" | "Tournoi" | |
 | `rotw` | "RotW" | "RotW" | proper name, identical in both languages |
 | `rotwTitle` | "Reign of the Warlock" | "Reign of the Warlock" | the tooltip of `rotw`; the game does not translate it either |

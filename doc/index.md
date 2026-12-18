@@ -79,6 +79,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [New item location](procedures/new-item-location.md) | the game adds stash tabs, bigger grids or an equipment slot |
 | [Adding a character class, skills or skill trees](procedures/new-class-or-skills.md) | the game adds a class, skills or a mercenary |
 | [Supporting a new save format version](procedures/new-save-format.md) | the game writes its saves in a new version |
+| [New game mode](procedures/new-game-mode.md) | the game adds a kind of game, kept apart from the others like Reign of the Warlock |
 | [Adding a language](procedures/new-language.md) | the application is translated into one more language |
 
 ## Versions

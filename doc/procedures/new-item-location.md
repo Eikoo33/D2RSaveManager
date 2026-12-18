@@ -102,7 +102,7 @@ The 64-byte header of a `.d2i` tab:
 | `src/scan_labels.rs` | `BODY_SLOTS`, `slot_name` | the slot keys, in slot order, and the name of a slot |
 | `src/scan_labels.rs` | `character_location` | the location of an item of a character, from its mode and page |
 | `src/scan_labels.rs` | `materials_location` | the special tab (runes, gems, materials) of a stack of the materials tab |
-| `src/placement.rs` | `Grid` | grid sizes: `INVENTORY` 10 × 4, `PERSONAL_STASH` 10 × 10, `CUBE` 3 × 4, `SHARED_STASH_TAB` 10 × 10 |
+| `src/placement.rs` | `Grid` | grid sizes: `INVENTORY` 10 × 4, `PERSONAL_STASH` 10 × 10, `CLASSIC_PERSONAL_STASH` 6 × 4, `CUBE` 3 × 4, `SHARED_STASH_TAB` 10 × 10; `Grid::personal_stash(kind)` chooses the personal stash by the kind of game of the character |
 | `src/placement.rs` | `check_cell` | whether an item fits with its top left corner on a cell |
 | `src/placement.rs` | `first_free_cell` | the first cell where an item fits, in the game's order |
 | `src/placement/packing.rs` | — | the bounded search of a place for a series |
@@ -189,11 +189,11 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `components/StashDetail.vue` | `tabOrder`, `tabs` | the order of the tabs, and the tabs built from `normalTabs` and `materialsTab` |
 | `components/StashDetail.vue` | `STASH_COLS` / `STASH_ROWS` | 10 × 10 |
 | `components/OwnerPanel.vue` | `STASH_COLS` / `STASH_ROWS` | Transfer tab: the normal tabs of a stash, 10 × 10; a character goes through `CharacterLayout` |
-| `components/ItemMoveDialog.vue` | `GRID_SIZES` | `inventory` 10 × 4, `stash` 10 × 10, `cube` 3 × 4, anything else 10 × 10 |
+| `components/ItemMoveDialog.vue` | `GRID_SIZES` | `inventory` 10 × 4, `cube` 3 × 4, anything else (a stash tab) 10 × 10; the personal stash takes the `personalStashSize` of the owner's sheet |
 | `components/ItemMoveDialog.vue` | `places` | the destinations offered |
 | `components/ItemGrid.vue` | `cols`, `rows` | draws a grid |
 | `components/EquipmentDoll.vue` | `slots` | draws a doll |
-| `freeSpace.ts` | `GRIDS` | free room of mules: `inventory` 10 × 4, `stash` 10 × 10 |
+| `freeSpace.ts` | `countedGrids(stash)` | free room of mules: `inventory` 10 × 4, and the personal stash at the size given by the sheet |
 | `selection.ts` | `PICKABLE` | the locations an item can be picked from |
 | `locales/en.ts`, `fr.ts` | `group.*`, `stash.tabN`, `stash.runes` / `gems` / `materials`, `layout.slot.*`, `layout.inventory`, `layout.stash` | the texts of locations and slots |
 
@@ -208,11 +208,11 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
    - on the other `save_items::character_items` / `stash_items`, and `scan/snapshot.rs` `identifiers` (the game identifiers of the items in the order of their numbers, for the item keys), built on them.
 
    A compact item (rune, gem, potion…) is named `<owner>#<n>` by that number. If the two loops disagree, the move takes the wrong item.
-3. **The grid sizes are written once in the backend** (`d2r-core` `placement::Grid`) **and four times in the front end**. The API sends no grid size. The four front-end places:
+3. **The grid sizes are written once in the backend** (`d2r-core` `placement::Grid`) **and four times in the front end**. The API sends one grid size only: that of the personal stash, which depends on the kind of game (`CharacterDetail.personalStashSize`, read by every front-end place that draws it). The four front-end places of the other sizes:
    - `CharacterLayout.vue`;
    - `StashDetail.vue` and `OwnerPanel.vue` `STASH_COLS` / `STASH_ROWS`;
    - `ItemMoveDialog.vue` `GRID_SIZES`;
-   - `freeSpace.ts` `GRIDS`.
+   - `freeSpace.ts` `countedGrids`.
 
 ```mermaid
 flowchart LR
@@ -480,24 +480,24 @@ First ask the user, and record the answers in `business-rules.md`:
 
 ### Case C: a bigger grid
 
-1. **`d2r-core`** (`backend/crates/d2r-core/src/placement.rs`): change the constant of `Grid` (`INVENTORY`, `PERSONAL_STASH`, `CUBE` or `SHARED_STASH_TAB`). Tests first:
+1. **`d2r-core`** (`backend/crates/d2r-core/src/placement.rs`): change the constant of `Grid` (`INVENTORY`, `PERSONAL_STASH`, `CLASSIC_PERSONAL_STASH`, `CUBE` or `SHARED_STASH_TAB`). Tests first:
    - `placement.rs` `tests`: `check_cell` at the new edge, `first_free_cell` on a full grid;
    - `placement/occupancy.rs` `tests`: the `grid` returned for each location;
    - `placement/packing.rs` `tests`, if they rely on the size (e.g. `CUBE_CORNER`, a cube full but for four cells of its top left corner);
    - `backend/crates/d2r-app/tests/grid_occupancy.rs`: reference saves.
 
-   If the size depends on the save (e.g. only for an expansion character, or by game version), the constant becomes a function of the `Character` (or of the tab header). Change `character_occupancy` / `stash_occupancy` accordingly, and pass what they need.
+   If the size depends on the save (e.g. by game version), follow the personal stash: `Grid::personal_stash(kind)` gives its size from the kind of game, `character_occupancy` calls it, and the sheet serves the size (`CharacterDetail.personalStashSize`). For another grid, change `character_occupancy` / `stash_occupancy` accordingly, pass what they need, and serve the size in the same way.
 2. **`d2r-save`**: nothing while columns and rows stay ≤ 15 (`LAST_CELL`). Past that, the item layout changes ([new-save-format.md](new-save-format.md)).
 3. **`d2r-app`**: nothing in the code: the move uses `Grid` through the occupancy. The series tests in `item_move/move_service/tests/series.rs` that fill a grid (`NO_ROOM`: no free place for the item) must be updated to the new capacity.
-4. **Contract**: nothing (no grid size in the API).
+4. **Contract**: nothing, except for the personal stash, whose size is served (`personalStashSize` of `CharacterDetail`: its golden files change with the constant).
 5. **Front end**, all four places, tests first:
 
    | File | Name | Test |
    |---|---|---|
-   | `CharacterLayout.vue` | the calls `grid('inventory', …, 10, 4)`, `grid('cube', …, 3, 4)`, `grid('stash', …, 10, 10)` | `CharacterLayout.test.ts`: number of cells |
+   | `CharacterLayout.vue` | the calls `grid('inventory', …, 10, 4)` and `grid('cube', …, 3, 4)`; the personal stash is drawn from its prop `personalStashSize`, nothing to change | `CharacterLayout.test.ts`: number of cells |
    | `StashDetail.vue`, `OwnerPanel.vue` | `STASH_COLS` / `STASH_ROWS` | `StashDetail.test.ts`, `OwnerPanel.test.ts` |
    | `ItemMoveDialog.vue` | `GRID_SIZES`; a `stash-tab-<n>` takes the fallback `[10, 10]` | `ItemMoveDialog.test.ts` |
-   | `freeSpace.ts` | `GRIDS` | `freeSpace.test.ts`: `total` and `free` of a mule, `RG-MULE-01` |
+   | `freeSpace.ts` | `countedGrids` | `freeSpace.test.ts`: `total` and `free` of a mule, `RG-MULE-01` |
 
    If the proportions no longer fit:
    - change the CSS of the layout columns: `CharacterLayout.vue` `columnStyle` and `panelWidth`, `StashDetail.vue` `@container stash-sheet`;
@@ -616,7 +616,7 @@ First ask the user:
    | `CharacterDetail.vue` | `ORDER`: **mandatory**, a key outside `ORDER` is dropped from the list |
    | `ItemMoveDialog.vue` | `places` and `GRID_SIZES` |
    | `selection.ts` | `PICKABLE` |
-   | `freeSpace.ts` | `GRIDS`, if it counts in the free room of mules (`RG-MULE-01`; ask the user) |
+   | `freeSpace.ts` | `countedGrids`, if it counts in the free room of mules (`RG-MULE-01`; ask the user) |
    | i18n | `group.<key>` (used by `locationLabel` and `groupLabel`) and `layout.<key>` |
 
    Tests in `CharacterLayout.test.ts`, `CharacterDetail.test.ts`, `ItemMoveDialog.test.ts`, `selection.test.ts`, `ownerLabel.test.ts`, `freeSpace.test.ts`.
