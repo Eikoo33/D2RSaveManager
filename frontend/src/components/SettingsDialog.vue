@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { api } from '../api'
+import { api, LOG_LEVELS, type LogLevel } from '../api'
+import LogPanel from './LogPanel.vue'
 import { changed, refreshStatus, toast, toastError } from '../store'
 import { itemLang, LANGUAGES, lang, t, type Lang } from '../i18n'
 
@@ -10,6 +11,7 @@ const language = ref<Lang>(lang.value)
 const itemLanguage = ref<Lang>(itemLang.value)
 const muleRegex = ref('^(Mule|Toto)')
 const showMiscItems = ref(false)
+const logLevel = ref<LogLevel>('info')
 /** erreur de syntaxe du motif, vérifiée aussi côté navigateur où il est appliqué */
 const muleError = computed(() => {
   try {
@@ -34,6 +36,7 @@ onMounted(async () => {
     itemLanguage.value = s.itemLanguage
     muleRegex.value = s.muleRegex
     showMiscItems.value = s.showMiscItems
+    logLevel.value = s.logLevel
   } catch (e) {
     toastError(e)
   }
@@ -52,6 +55,7 @@ async function save() {
       itemLanguage: itemLanguage.value,
       muleRegex: muleRegex.value.trim(),
       showMiscItems: showMiscItems.value,
+      logLevel: logLevel.value,
     })
     await refreshStatus()
     toast(t('settings.saved'))
@@ -67,7 +71,7 @@ async function save() {
 
 <template>
   <div class="backdrop" @mousedown.self="emit('close')" @keydown.esc="emit('close')">
-    <div class="dialog">
+    <div class="dialog" :class="{ wide: tab === 'log' }">
       <h3>{{ t('settings.title') }}</h3>
       <!-- barre des onglets : le style des sous-onglets de l'onglet Sauvegardes -->
       <div class="tabs" role="tablist">
@@ -126,12 +130,20 @@ async function save() {
             </label>
             <small class="faint">{{ t('settings.showMiscItemsHint') }}</small>
           </div>
+          <label>
+            <span>{{ t('settings.logLevel') }}</span>
+            <select v-model="logLevel">
+              <option v-for="l in LOG_LEVELS" :key="l" :value="l">{{ t(`log.level.${l}`) }}</option>
+            </select>
+            <small class="faint">{{ t('settings.logLevelHint') }}</small>
+          </label>
           <div class="actions">
             <button type="button" @click="emit('close')">{{ t('cancel') }}</button>
             <button type="submit" class="primary" :disabled="saving">{{ t('settings.save') }}</button>
           </div>
         </form>
         <div v-else class="pane">
+          <LogPanel />
           <div class="actions">
             <button type="button" @click="emit('close')">{{ t('close') }}</button>
           </div>
@@ -160,6 +172,10 @@ async function save() {
   flex-direction: column;
   gap: 16px;
   box-shadow: var(--shadow);
+}
+/* onglet Journal : le tableau demande plus de largeur */
+.dialog.wide {
+  width: min(1000px, calc(100vw - 32px));
 }
 .pane {
   display: flex;

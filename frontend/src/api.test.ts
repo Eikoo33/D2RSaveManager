@@ -36,6 +36,11 @@ describe('requêtes', () => {
     expect(spy).toHaveBeenCalledWith('/api/folders', { method: 'GET', headers: undefined, body: undefined })
   })
 
+  it('accepte une réponse sans contenu (204)', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }))
+    await expect(api.openLogFolder()).resolves.toBeUndefined()
+  })
+
   it('envoie les données en JSON, avec leur en-tête', async () => {
     const spy = stubFetch([])
     await api.createFolder('Runes')
@@ -222,6 +227,15 @@ describe('routes', () => {
       { reference: '/Eikar.d2s|character|1012-1034|4104371330|e83120aeac99aa76' },
     ],
     ['clearBuffer', () => api.clearBuffer(), 'DELETE', '/api/buffer', undefined],
+    ['logs', () => api.logs(), 'GET', '/api/logs', undefined],
+    [
+      'logs (filtres)',
+      () => api.logs({ level: 'warn', category: 'git & co' }),
+      'GET',
+      '/api/logs?level=warn&category=git%20%26%20co',
+      undefined,
+    ],
+    ['openLogFolder', () => api.openLogFolder(), 'POST', '/api/logs/open-folder', undefined],
     ['favourites', () => api.favourites(), 'GET', '/api/favourites', undefined],
     ['createFavouriteList', () => api.createFavouriteList('Runes'), 'POST', '/api/favourites', { name: 'Runes' }],
     [
