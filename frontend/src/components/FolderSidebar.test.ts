@@ -155,6 +155,12 @@ describe('barre latérale des dossiers', () => {
     expect(entries(w).map(([label]) => label)).toEqual(['Active characters', 'Shared stash', 'Archives', 'Vide'])
   })
 
+  it("n'a pas d'entrée du coffre partagé en Classique, qui n'en a pas", () => {
+    store.status = { language: 'en', gameMode: { gameKind: 'classic', hardcore: true } } as Status
+    const w = sidebar()
+    expect(entries(w).map(([label]) => label)).toEqual(['Active characters', 'Played characters', 'Mules', 'Archives', 'Vide'])
+  })
+
   it('défile quand ses entrées dépassent la hauteur de la fenêtre', () => {
     expect(sidebar().get('aside.sidebar').classes()).toContain('scroll')
   })

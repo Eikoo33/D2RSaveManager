@@ -9,7 +9,7 @@ export const MULES_VIEW = ':mules'
 import { ref } from 'vue'
 import { api, type CharacterRef, type FolderInfo } from '../api'
 import { confirmDialog, createFolderInteractive, moveCharacters, promptDialog } from '../dialogs'
-import { changed, toast, toastError } from '../store'
+import { changed, sharedStashShown, toast, toastError } from '../store'
 import { t } from '../i18n'
 import FolderIcon from './FolderIcon.vue'
 
@@ -157,7 +157,7 @@ async function remove(f: FolderInfo) {
         </li>
       </template>
       <li
-        v-if="f.active && !folded"
+        v-if="f.active && !folded && sharedStashShown()"
         class="sub-entry root"
         :class="{ active: selected === STASH_VIEW }"
         @click="emit('select', STASH_VIEW)"

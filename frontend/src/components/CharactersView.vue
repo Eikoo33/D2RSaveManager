@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { api, type CharacterInfo, type CharacterRef, type FolderInfo, type StashInfo } from '../api'
-import { isMule, muleRegex, store, toastError } from '../store'
+import { isMule, muleRegex, sharedStashShown, store, toastError } from '../store'
 import { formatDate, formatNumber, locale, t } from '../i18n'
 import { normalizeSearchText } from '../searchText'
 import FolderSidebar, { MULES_VIEW, PLAYED_VIEW, STASH_VIEW } from './FolderSidebar.vue'
@@ -52,7 +52,7 @@ async function loadSpaces(list: CharacterInfo[]) {
     const details = await Promise.all(missing.map((c) => api.character(c.folder, c.name)))
     const next = new Map(spaceCounts.value)
     missing.forEach((c, i) => {
-      const fs = freeSpace(details[i].items, details[i].hiddenCells)
+      const fs = freeSpace(details[i].items, details[i].hiddenCells, details[i].personalStashSize)
       next.set(c.id, Object.fromEntries(fs.fits.map((f) => [sizeKey(f.w, f.h), f.n])))
     })
     spaceCounts.value = next
@@ -82,6 +82,8 @@ async function load() {
     stashes.value = st
     if (openedStash.value) openedStash.value = st.find((x) => x.id === openedStash.value!.id) ?? null
     if (folder.value !== STASH_VIEW && !f.some((x) => x.name === folder.value)) folder.value = ''
+    // mode Classique : pas de coffre partagé, sa vue se referme
+    if (folder.value === STASH_VIEW && !sharedStashShown()) folder.value = ''
     // conserve la sélection et le panneau ouvert s'ils existent encore
     const ids = new Set(c.map((x) => x.id))
     selection.value = new Set([...selection.value].filter((id) => ids.has(id)))

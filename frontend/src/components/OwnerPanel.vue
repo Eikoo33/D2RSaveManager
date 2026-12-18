@@ -4,6 +4,7 @@ import {
   api,
   type CarryConflict,
   type CharacterInfo,
+  type GridSize,
   type ItemRecord,
   type MoveDestination,
   type OccupiedCells,
@@ -36,12 +37,15 @@ const emit = defineEmits<{
   drop: [destination: MoveDestination]
 }>()
 
+/** onglet normal d'un coffre partagé : 10 × 10 (le coffre personnel d'un personnage suit `personalStashSize`) */
 const STASH_COLS = 10
 const STASH_ROWS = 10
 
 const owner = ref('')
 const items = ref<ItemRecord[]>([])
 const hidden = ref<OccupiedCells[]>([])
+/** taille du coffre personnel du personnage lu (6 × 4 en Classique) ; null pour un coffre partagé ou avant lecture */
+const personalStashSize = ref<GridSize | null>(null)
 /** objets cachés du personnage ou du coffre : dessinés, choisis et saisis comme des objets, jamais comptés */
 const hiddenItems = ref<ItemRecord[]>([])
 /** groupes « un seul par inventaire » que l'inventaire du personnage contient plusieurs fois */
@@ -50,6 +54,7 @@ const loadError = ref<string | null>(null)
 /** résultat d'une lecture : objets, cases et objets cachés, objets en double, ou message d'échec */
 interface Reading {
   items: ItemRecord[]
+  stashSize: GridSize | null
   hidden: OccupiedCells[]
   hiddenItems: ItemRecord[]
   conflicts: CarryConflict[]
@@ -104,31 +109,34 @@ async function load() {
   if (id !== shownOwner) {
     shownOwner = id
     items.value = []
+    personalStashSize.value = null
     hidden.value = []
     hiddenItems.value = []
     carryConflicts.value = []
     loadError.value = null
   }
   // sans propriétaire : aucun objet
-  let next: Reading = { items: [], hidden: [], hiddenItems: [], conflicts: [], error: null }
+  let next: Reading = { items: [], stashSize: null, hidden: [], hiddenItems: [], conflicts: [], error: null }
   if (id !== '')
     try {
       const res = character.value
         ? await api.character(character.value.folder, character.value.name)
-        : { ...(await api.stash(id)), inventoryCarryConflicts: [] }
+        : { ...(await api.stash(id)), inventoryCarryConflicts: [], personalStashSize: null }
       next = {
         items: res.items,
+        stashSize: res.personalStashSize,
         hidden: res.hiddenCells,
         hiddenItems: res.hiddenItems,
         conflicts: res.inventoryCarryConflicts,
         error: null,
       }
     } catch (e) {
-      next = { items: [], hidden: [], hiddenItems: [], conflicts: [], error: (e as Error).message }
+      next = { items: [], stashSize: null, hidden: [], hiddenItems: [], conflicts: [], error: (e as Error).message }
     }
   if (read !== lastRead) return
   if (next.error === null) prunePicks(id, [...next.items, ...next.hiddenItems])
   items.value = next.items
+  personalStashSize.value = next.stashSize
   hidden.value = next.hidden
   hiddenItems.value = next.hiddenItems
   carryConflicts.value = next.conflicts
@@ -163,6 +171,7 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
       v-else-if="character"
       :name="character.name"
       :items="items"
+      :personal-stash-size="personalStashSize"
       :hidden="hidden"
       :hidden-items="hiddenItems"
       :has-mercenary="character.hasMercenary"

@@ -696,6 +696,7 @@ describe('onglet Characters', () => {
       detail = vi.spyOn(api, 'character').mockImplementation(async (_folder, name) => ({
         character: character(name),
         items: [],
+        personalStashSize: { width: 10, height: 10 },
         hiddenCells: fullBut(HOLES[name]),
         hiddenItems: [],
         inventoryCarryConflicts: [],
@@ -732,6 +733,23 @@ describe('onglet Characters', () => {
       expect(badge.findAll('.shape .cell')).toHaveLength(4)
       expect(badge.get('.shape').attributes('style')).toBe('--w: 2; --h: 2;')
       expect(text(card(w, 'MuleA').get('.badge.space').text())).toBe('1 free spot')
+    })
+
+    it('compte le coffre personnel à la taille de la mule : 6 × 4 en Classique', async () => {
+      const expansion = await api.character('', 'MuleC')
+      detail.mockImplementation(async (_folder, name) =>
+        name === 'MuleC'
+          ? {
+              ...expansion,
+              personalStashSize: { width: 6, height: 4 },
+              hiddenCells: [{ location: 'inventory', x: 0, y: 0, width: 10, height: 4 }],
+            }
+          : { ...expansion, character: character(name), hiddenCells: fullBut(HOLES[name]) },
+      )
+      const w = await page()
+      await size(w, '2x2')
+      // coffre de 6 × 4 vide : 3 × 2 emplacements 2×2
+      expect(text(card(w, 'MuleC').get('.badge.space').text())).toBe('6 free spots')
     })
 
     it('affiche « Loading… » pendant la lecture des fiches', async () => {
@@ -844,6 +862,20 @@ describe('onglet Characters', () => {
       await flushPromises()
       expect(w.find('.drawer').exists()).toBe(false)
       expect(card(w, 'Softcore').classes()).not.toContain('open')
+    })
+
+    it("quitte la vue des coffres partagés quand le mode affiché devient Classique, qui n'en a pas", async () => {
+      vi.spyOn(api, 'stashes').mockResolvedValue([stashInfo()])
+      const w = await page()
+      await select(w, STASH_VIEW)
+      await card(w, 'Softcore').trigger('click')
+      store.status = { language: 'en', muleRegex: '', gameMode: { gameKind: 'classic', hardcore: false } } as Status
+      vi.spyOn(api, 'stashes').mockResolvedValue([])
+      store.revision++
+      await flushPromises()
+      expect(sidebar(w).props('selected')).toBe('')
+      expect(w.find('.drawer').exists()).toBe(false)
+      expect(w.get('.toolbar h2').text()).toBe('Saves')
     })
 
     it('ferme la fiche du coffre disparu après un scan', async () => {

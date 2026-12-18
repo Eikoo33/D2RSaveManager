@@ -59,6 +59,7 @@ const STATS = stats([100, 50], [120, 60])
 /** fiche sans objet renvoyée par l'API */
 const EMPTY_SHEET = {
   items: [],
+  personalStashSize: { width: 10, height: 10 },
   hiddenCells: [],
   hiddenItems: [],
   inventoryCarryConflicts: [],
@@ -212,6 +213,7 @@ describe('navigation au clavier dans la liste des objets', () => {
         record('épée', 'inventory'),
         record('anneau', 'inventory'),
       ],
+      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
@@ -351,6 +353,7 @@ describe('fiche du personnage', () => {
     }
     vi.spyOn(api, 'character').mockResolvedValue({
       items: ITEMS,
+      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],
@@ -902,6 +905,7 @@ describe('fiche du personnage', () => {
       it('avertit, une ligne par groupe, avec le nom des objets', async () => {
         vi.spyOn(api, 'character').mockResolvedValue({
           items: ITEMS,
+          personalStashSize: { width: 10, height: 10 },
           hiddenCells: [],
           hiddenItems: [],
           inventoryCarryConflicts: [{ itemIds: ['Épée', 'Anneau'] }, { itemIds: ['Jah', 'Shako'] }],
@@ -985,6 +989,7 @@ describe('fiche du personnage', () => {
       const hidden = [{ location: 'belt', x: 0, y: 0, width: 1, height: 1 }]
       vi.spyOn(api, 'character').mockResolvedValue({
         items: ITEMS,
+        personalStashSize: { width: 10, height: 10 },
         hiddenCells: hidden,
         hiddenItems: [],
         inventoryCarryConflicts: [],
@@ -1693,6 +1698,25 @@ describe('fiche du personnage', () => {
     })
   })
 
+  describe('coffre personnel à la taille du personnage', () => {
+    it('Classique : la Vue globale et la place libre d’une mule reçoivent le coffre de 6 × 4 lu avec la fiche', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const classic = { ...(await vi.mocked(api.character)('', '')), personalStashSize: { width: 6, height: 4 } }
+      vi.mocked(api.character).mockResolvedValue(classic)
+      const w = await overview({ ...CHARACTER, name: 'MuleA' })
+      expect(overviewLayout(w).props('personalStashSize')).toEqual({ width: 6, height: 4 })
+      expect(w.findComponent({ name: 'FreeSpacePanel' }).props('stashSize')).toEqual({ width: 6, height: 4 })
+    })
+
+    it('fiche illisible : ni coffre personnel ni place libre, faute de taille', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      vi.mocked(api.character).mockRejectedValue(new Error('boom'))
+      const w = await overview({ ...CHARACTER, name: 'MuleA' })
+      expect(overviewLayout(w).props('personalStashSize')).toBeNull()
+      expect(w.findComponent({ name: 'FreeSpacePanel' }).exists()).toBe(false)
+    })
+  })
+
   describe('objet demandé par un autre écran', () => {
     it('sélectionne l’objet, déplie son groupe, efface le filtre et l’amène à l’écran', async () => {
       const drawer = document.createElement('div')
@@ -1984,6 +2008,7 @@ describe('choix des objets à déplacer, sur la fiche du personnage', () => {
 
     vi.mocked(api.character).mockResolvedValue({
       items: AZULA_ITEMS.filter((r) => r.id !== '/Azula#6'),
+      personalStashSize: { width: 10, height: 10 },
       hiddenCells: [],
       hiddenItems: [],
       inventoryCarryConflicts: [],

@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { DescribedItem, ItemRecord, OccupiedCells, Status } from '../api'
+import type { DescribedItem, GridSize, ItemRecord, OccupiedCells, Status } from '../api'
 import type { Spot } from '../freeSpace'
 import { store } from '../store'
 import CharacterLayout from './CharacterLayout.vue'
@@ -35,8 +35,11 @@ type Props = {
   unusable?: string[][]
   mercenaryUnusable?: string[]
   readOnly?: boolean
+  personalStashSize?: GridSize | null
 }
-const layout = (props: Props) => mount(CharacterLayout, { props: { name: 'Azula', ...props } })
+/** coffre personnel de 10 × 10 (Expansion, Reign of the Warlock) sauf mention contraire */
+const layout = (props: Props) =>
+  mount(CharacterLayout, { props: { name: 'Azula', personalStashSize: { width: 10, height: 10 }, ...props } })
 
 const titles = (w: ReturnType<typeof layout>) => w.findAll('.panel-title').map((p) => p.text())
 /** titres des panneaux, colonne par colonne */
@@ -102,6 +105,19 @@ describe('disposition des objets du personnage', () => {
     expect(w.find('.swap').exists()).toBe(false)
     expect(w.find('.hidden-cell').exists()).toBe(false)
     expect(w.find('.spot').exists()).toBe(false)
+  })
+
+  it('dessine le coffre personnel à la taille du personnage : 6 × 4 en Classique', () => {
+    const w = layout({ items: [rec('s', 'stash', 5, 3)], personalStashSize: { width: 6, height: 4 } })
+    const stash = w.findAll('section.panel')[2]
+    expect(stash.get('.panel-title').text()).toBe('Personal stash (1)')
+    expect(stash.get('.grid.cells').attributes('style')).toBe('--cols: 6; --rows: 4;')
+    expect(w.findAll('.column')[2].attributes('style')).toBe(growing(6, 108, 204))
+  })
+
+  it("sans taille connue du coffre personnel (fiche pas encore lue), ne le dessine pas", () => {
+    const w = layout({ items: [], personalStashSize: null })
+    expect(titles(w)).toEqual(['Equipment (0)', 'Inventory (0)'])
   })
 
   it('nomme les panneaux en français', () => {
