@@ -7,13 +7,14 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-/// Kind of game of a save, written in JSON as its key (`expansion`, `warlock`).
+/// Kind of game of a save, written in JSON as its key (`expansion`, `rotw`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum GameKind {
     /// Expansion: Lord of Destruction (game version 2).
     Expansion,
     /// Reign of the Warlock (game version 3).
+    #[serde(rename = "rotw")]
     Warlock,
 }
 
@@ -21,11 +22,11 @@ impl GameKind {
     /// Every kind of game, in the order the game added them.
     pub const ALL: [GameKind; 2] = [GameKind::Expansion, GameKind::Warlock];
 
-    /// Key of the kind in `settings.json` and in the API: `expansion` or `warlock`.
+    /// Key of the kind in `settings.json` and in the API: `expansion` or `rotw`.
     pub const fn key(self) -> &'static str {
         match self {
             GameKind::Expansion => "expansion",
-            GameKind::Warlock => "warlock",
+            GameKind::Warlock => "rotw",
         }
     }
 
@@ -172,17 +173,17 @@ mod tests {
     use super::GameMode;
 
     #[test]
-    fn the_key_of_a_kind_is_its_lower_case_name_and_reads_back() {
-        assert_eq!(GameKind::ALL.map(GameKind::key), ["expansion", "warlock"]);
+    fn the_key_of_a_kind_is_its_short_lower_case_name_and_reads_back() {
+        assert_eq!(GameKind::ALL.map(GameKind::key), ["expansion", "rotw"]);
         for kind in GameKind::ALL {
             assert_eq!(GameKind::from_key(kind.key()), Some(kind));
             let json = serde_json::to_string(&kind).expect("written");
             assert_eq!(json, format!("\"{}\"", kind.key()));
         }
-        for value in ["", "classic", " warlock", "lod", "hardcore"] {
+        for value in ["", "classic", " rotw", "warlock", "lod", "hardcore"] {
             assert_eq!(GameKind::from_key(value), None, "{value:?}");
         }
-        assert_eq!(GameKind::accepted_keys(), "expansion, warlock");
+        assert_eq!(GameKind::accepted_keys(), "expansion, rotw");
     }
 
     #[test]
@@ -250,8 +251,8 @@ mod tests {
         assert_eq!(
             keys,
             [
-                ("warlock", false),
-                ("warlock", true),
+                ("rotw", false),
+                ("rotw", true),
                 ("expansion", false),
                 ("expansion", true),
             ]

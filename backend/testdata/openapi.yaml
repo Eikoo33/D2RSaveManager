@@ -1291,7 +1291,7 @@ components:
     GameKind:
       description: kind of game (Expansion = Lord of Destruction, Reign of the Warlock; Classic is not supported, its characters are ignored by the scan); with softcore / hardcore, the mode of a save
       type: string
-      enum: [expansion, warlock]
+      enum: [expansion, rotw]
     GameMode:
       description: mode of the game, with the keys of the settings
       type: object
@@ -1381,7 +1381,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/GameMode' }
           description: >-
-            modes of all the saves found (root and archive folders), each once, in the order warlock, expansion,
+            modes of all the saves found (root and archive folders), each once, in the order rotw, expansion,
             softcore before hardcore; the Classic characters, ignored, give none
         lastScanTrigger: { $ref: '#/components/schemas/ScanTrigger' }
         scanIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
@@ -1405,7 +1405,7 @@ components:
         showMiscItems: { type: boolean, description: 'the miscellaneous items (potions, tomes, scrolls…) are listed' }
         logLevel: { $ref: '#/components/schemas/LogLevel' }
         gameKind: { $ref: '#/components/schemas/GameKind' }
-        hardcore: { type: boolean, description: 'with gameKind, the mode chosen (warlock softcore by default)' }
+        hardcore: { type: boolean, description: 'with gameKind, the mode chosen (rotw softcore by default)' }
         gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
     LogLevel:
@@ -1452,7 +1452,7 @@ components:
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: [boolean, 'null'] }
         logLevel: { type: [string, 'null'], enum: [error, warn, info, debug, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
-        gameKind: { type: [string, 'null'], enum: [expansion, warlock, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum (classic included) is refused (400)' }
+        gameKind: { type: [string, 'null'], enum: [expansion, rotw, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum (classic included) is refused (400)' }
         hardcore: { type: [boolean, 'null'] }
         gameModeLocked: { type: [boolean, 'null'], description: 'applied before gameKind and hardcore of the same request' }
         settingsVersion: { type: [integer, 'null'], format: int64, minimum: 0, description: 'version of the settings this change was made on (settingsVersion of the last read); the change is refused (409 SETTINGS_CHANGED) before any other check if the settings are no longer at it; absent or null = not checked' }
@@ -1677,8 +1677,8 @@ components:
         gameVersionLabel: { type: string, description: '"" if the version is unknown' }
         gameKind:
           type: [string, 'null']
-          enum: [expansion, warlock, null]
-          description: kind of game of the game version (2 expansion, 3 warlock), with hardcore the mode of the character; null for an unreadable file (a Classic character, of game version 1, is never listed)
+          enum: [expansion, rotw, null]
+          description: kind of game of the game version (2 expansion, 3 rotw), with hardcore the mode of the character; null for an unreadable file (a Classic character, of game version 1, is never listed)
         saveVersion: { type: integer, format: int32, minimum: 0 }
         lastModified: { type: integer, format: int64, description: "date of the file (ms)" }
         gold: { type: integer, format: int64, minimum: 0 }
@@ -2252,7 +2252,7 @@ components:
         file: { type: string }
         gameKind:
           $ref: '#/components/schemas/GameKind'
-        hardcore: { type: boolean, description: 'read from the file name: it holds "hardcore" (case ignored); gameKind too: warlock when the name starts with "modern" (case ignored), expansion otherwise' }
+        hardcore: { type: boolean, description: 'read from the file name: it holds "hardcore" (case ignored); gameKind too: rotw when the name starts with "modern" (case ignored), expansion otherwise' }
         lastModified: { type: integer, format: int64 }
         tabCount: { type: integer, format: int32, minimum: 0, description: 'tabs displayed (normal + Runes / Gems / Materials)' }
         itemCount: { type: integer, format: int32, minimum: 0 }

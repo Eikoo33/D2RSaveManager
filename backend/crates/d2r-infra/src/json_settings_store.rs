@@ -283,6 +283,21 @@ mod tests {
     }
 
     #[test]
+    fn reign_of_the_warlock_is_written_under_its_key() {
+        let dir = TempDir::new().expect("temporary folder");
+        let mut settings = settings();
+        settings.game_mode = GameMode::new(GameKind::Warlock, false);
+        assert!(store(&dir).save(&settings).is_ok());
+        let written = fs::read_to_string(dir.path().join("settings.json")).expect("read");
+        assert!(
+            written
+                .lines()
+                .any(|line| line == "  \"gameKind\" : \"rotw\","),
+            "{written}"
+        );
+    }
+
+    #[test]
     fn the_strings_are_escaped_to_ascii_and_a_missing_daily_time_is_empty() {
         let dir = TempDir::new().expect("temporary folder");
         let mut settings = settings();
