@@ -243,6 +243,8 @@ The mule pattern is the setting `muleRegex`.
 |---|---|---|
 | `d2r-app` | `backup` | the backup of the saves folder, its triggers and its record |
 | `d2r-app` | `backup::mode_files::files_by_mode` | the files a backup copies, per game mode: the files of the readable characters and the shared stashes of the root; a `.bak` or a `.tmp` of the item move is never one of them |
+| `d2r-app` | `backup::mode_files::KeptCharacter` | a character a backup copies: its name, its folder and its files. Of a name found in several folders of a mode, `files_by_mode` keeps the one whose `.d2s` is the most recent (date read by `SaveStore::metadata`), the first found at the same date |
+| `d2r-app` | `backup::older_copies::remove_older_copies` | after the copy of a mode, lists the dated folder of the day and its sub-folders and removes, through `BackupTarget::delete_file`, the files of each character kept that lie in another folder; a character whose copy is not up to date (a file returned by `BackupTarget::copy_files`) is skipped. `BackupService` does not call it when the reading of the saves had failures |
 | `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
 | `d2r-core` | `GameMode::backup_suffix` | the suffix of the dated folder of a mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC` |
 | `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored (`DIFFERENT_GAME_MODE`, 409) |

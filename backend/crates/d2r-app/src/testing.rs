@@ -2,6 +2,7 @@
 //! tests of this crate and, through the `testing` feature (enabled by their dev-dependency on
 //! this crate), for the tests of the crates that depend on it; never in the delivered binary.
 
+pub mod backup_target;
 pub mod clock;
 pub mod disk;
 pub mod favourites_store;

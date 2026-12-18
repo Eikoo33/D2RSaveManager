@@ -165,7 +165,7 @@ const messages: Record<Key, string> = {
   'restore.setAside': 'Le personnage remplacé a été mis de côté dans {path}.',
   'restore.notReplaced': "Aucun personnage actuel n'a été remplacé.",
   'backup.title': 'Copie des sauvegardes',
-  'backup.intro': "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés sont copiés. Rien n'est jamais supprimé.",
+  'backup.intro': "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés sont copiés. Un personnage ne garde qu'une copie dans la sauvegarde du jour, la plus récente : son ancienne copie dans un autre dossier en est retirée. Rien d'autre n'est jamais supprimé.",
   'backup.enabled': 'Copier les sauvegardes automatiquement',
   'backup.dir': 'Dossier des copies',
   'backup.dirHint': 'Chemin absolu, en dehors du dossier des sauvegardes. Chaque copie va dans',
