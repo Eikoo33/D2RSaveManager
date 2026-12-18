@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
-import { api, ApiError, type RunPage, type ScanRun, type Settings, type Status } from '../api'
+import { api, ApiError, type BackupOverview, type RunPage, type ScanRun, type Settings, type Status } from '../api'
 import { store } from '../store'
 import { config } from '../config'
 import ScansView from './ScansView.vue'
@@ -52,7 +52,7 @@ const CHANGED = run(7, {
 
 let scans: MockInstance<typeof api.scans>
 /** configuration gardée : seuls les réglages du scan comptent ici */
-const SETTINGS = { language: 'en', scanIntervalMinutes: 15, liveScanSeconds: 3 } as Settings
+const SETTINGS = { language: 'en', scanIntervalMinutes: 15, liveScanSeconds: 3, settingsVersion: 4 } as Settings
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
@@ -62,6 +62,7 @@ beforeEach(() => {
   localStorage.clear()
   scans = vi.spyOn(api, 'scans').mockResolvedValue(pageOf([CHANGED, run(6)]))
   config.settings = SETTINGS
+  config.version = 4
   vi.spyOn(api, 'settings')
   vi.spyOn(api, 'status').mockImplementation(async () => store.status!)
 })
@@ -341,7 +342,7 @@ describe('réglages et scan immédiat', () => {
     await interval.setValue('30')
     await live.setValue('')
     await w.get('form').trigger('submit')
-    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 30, liveScanSeconds: 0 })
+    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 30, liveScanSeconds: 0, settingsVersion: 4 })
     expect(buttons(w)[1].attributes('disabled')).toBe('')
     const saved = { ...SETTINGS, scanIntervalMinutes: 30, liveScanSeconds: 5 }
     resolve(saved)
@@ -360,10 +361,27 @@ describe('réglages et scan immédiat', () => {
     await w.get('input.num').setValue('')
     await w.get('form').trigger('submit')
     await flushPromises()
-    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 0, liveScanSeconds: 3 })
+    expect(save).toHaveBeenCalledWith({ scanIntervalMinutes: 0, liveScanSeconds: 3, settingsVersion: 4 })
     expect(toasts()).toEqual([['error', 'Intervalle invalide']])
     expect(numbers(w)).toEqual(['', '3'])
     expect(buttons(w)[1].attributes('disabled')).toBeUndefined()
+  })
+
+  it('réglages modifiés ailleurs : le message est affiché, le formulaire reprend les réglages relus', async () => {
+    const message = 'Settings were changed elsewhere since this page read them: they were read again.'
+    vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
+    const w = await view()
+    // relus : d'autres réglages ont changé, pas ceux du scan
+    vi.mocked(api.settings).mockResolvedValue({ ...SETTINGS, muleRegex: '^Mule', settingsVersion: 5 })
+    vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion: 5 } as BackupOverview)
+    await w.get('input.num').setValue('30')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(toasts()).toEqual([['error', message]])
+    expect(numbers(w)).toEqual(['15', '3'])
+    expect(config.version).toBe(5)
+    // relus par la configuration gardée, à cause du refus : le seul cas où cet onglet les fait relire
+    vi.mocked(api.settings).mockClear()
   })
 
   it("relit les sauvegardes, revient à la première page de l'historique et l'annonce", async () => {

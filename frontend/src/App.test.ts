@@ -44,6 +44,7 @@ function status(over: Partial<Status> = {}): Status {
     muleRegex: '',
     gameMode: { gameKind: 'warlock', hardcore: false },
     gameModes: [{ gameKind: 'warlock', hardcore: false }],
+    settingsVersion: 1,
     ...over,
   }
 }
@@ -94,11 +95,12 @@ beforeEach(() => {
   store.openFavourites = null
   vi.spyOn(api, 'status').mockResolvedValue(status())
   // mode non verrouillé : les sélecteurs du mode sont montrés
-  vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false } as Settings)
-  vi.spyOn(api, 'backup').mockResolvedValue({ dir: 'D:/copies' } as BackupOverview)
+  vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false, settingsVersion: 1 } as Settings)
+  vi.spyOn(api, 'backup').mockResolvedValue({ dir: 'D:/copies', settingsVersion: 1 } as BackupOverview)
   config.loaded = false
   config.settings = null
   config.backup = null
+  config.version = undefined
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -397,12 +399,41 @@ describe('suivi du statut', () => {
 
   it("lit la configuration une seule fois au chargement de l'interface", async () => {
     await open()
-    expect(config.settings).toEqual({ gameModeLocked: false })
-    expect(config.backup).toEqual({ dir: 'D:/copies' })
+    expect(config.settings).toEqual({ gameModeLocked: false, settingsVersion: 1 })
+    expect(config.backup).toEqual({ dir: 'D:/copies', settingsVersion: 1 })
     await vi.advanceTimersByTimeAsync(30000)
     expect(api.status).toHaveBeenCalledTimes(4)
     expect(api.settings).toHaveBeenCalledTimes(1)
     expect(api.backup).toHaveBeenCalledTimes(1)
+  })
+
+  it('relit la configuration une fois quand le statut annonce une autre version, sans message', async () => {
+    await open()
+    vi.mocked(api.status).mockResolvedValue(status({ settingsVersion: 2 }))
+    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true, settingsVersion: 2 } as Settings)
+    vi.mocked(api.backup).mockResolvedValue({ dir: 'E:/copies', settingsVersion: 2 } as BackupOverview)
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(config.settings).toEqual({ gameModeLocked: true, settingsVersion: 2 })
+    expect(config.backup).toEqual({ dir: 'E:/copies', settingsVersion: 2 })
+    await vi.advanceTimersByTimeAsync(20000)
+    expect(api.settings).toHaveBeenCalledTimes(2)
+    expect(api.backup).toHaveBeenCalledTimes(2)
+    expect(store.toasts).toEqual([])
+  })
+
+  it('relecture en échec : retentée au statut suivant, une fois par statut', async () => {
+    await open()
+    vi.mocked(api.status).mockResolvedValue(status({ settingsVersion: 2 }))
+    vi.mocked(api.settings).mockRejectedValue(new ApiError(0, 'OFFLINE', 'hors ligne'))
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(api.settings).toHaveBeenCalledTimes(2)
+    expect(config.settings).toEqual({ gameModeLocked: false, settingsVersion: 1 })
+    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true, settingsVersion: 2 } as Settings)
+    vi.mocked(api.backup).mockResolvedValue({ dir: 'E:/copies', settingsVersion: 2 } as BackupOverview)
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(api.settings).toHaveBeenCalledTimes(3)
+    expect(config.settings).toEqual({ gameModeLocked: true, settingsVersion: 2 })
+    expect(store.toasts).toEqual([])
   })
 
   it('backend arrêté au chargement : la configuration est lue dès que le statut répond de nouveau', async () => {
@@ -411,9 +442,9 @@ describe('suivi du statut', () => {
     await open()
     expect(config.settings).toBeNull()
     vi.mocked(api.status).mockResolvedValue(status())
-    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true } as Settings)
+    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true, settingsVersion: 1 } as Settings)
     await vi.advanceTimersByTimeAsync(10000)
-    expect(config.settings).toEqual({ gameModeLocked: true })
+    expect(config.settings).toEqual({ gameModeLocked: true, settingsVersion: 1 })
     await vi.advanceTimersByTimeAsync(10000)
     expect(api.settings).toHaveBeenCalledTimes(2)
     expect(store.toasts).toEqual([])

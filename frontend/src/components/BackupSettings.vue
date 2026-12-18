@@ -5,7 +5,7 @@ import HistoryPager from './HistoryPager.vue'
 import { usePagedHistory } from '../pagedHistory'
 import { usePolling } from '../polling'
 import { store, toast, toastError } from '../store'
-import { config } from '../config'
+import { config, saveBackup as saveBackupSettings, settingsChanged } from '../config'
 import { formatBytes, formatDate, formatDuration, formatNumber, t, type Key } from '../i18n'
 
 // Sous-onglet Paramétrage de l'onglet Sauvegardes : copie des sauvegardes dans un dossier daté par mode, réglages et
@@ -179,7 +179,7 @@ usePolling(load, refresh)
 async function saveBackup() {
   savingBackup.value = true
   try {
-    const o = await api.saveBackup({
+    const o = await saveBackupSettings({
       enabled: enabled.value,
       dir: dir.value.trim(),
       onStartup: onStartup.value,
@@ -190,10 +190,12 @@ async function saveBackup() {
       gitSshKey: gitSshKey.value.trim(),
     })
     overview.value = o
-    config.backup = o
     fillBackupForm(o)
     toast(t('backup.saved'))
   } catch (e) {
+    // réglages modifiés ailleurs : le formulaire reprend la configuration relue (le refus suppose une version
+    // envoyée, donc une configuration lue)
+    if (settingsChanged(e)) fillBackupForm(config.backup!)
     toastError(e)
   } finally {
     savingBackup.value = false

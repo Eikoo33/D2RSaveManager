@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type BackupOverview, type Settings, type Status } from '../api'
+import { api, ApiError, type BackupOverview, type Settings, type Status } from '../api'
 import { LANGUAGES } from '../i18n'
 import { store } from '../store'
 import { config } from '../config'
@@ -18,6 +18,7 @@ const SETTINGS: Settings = {
   gameKind: 'expansion',
   hardcore: true,
   gameModeLocked: false,
+  settingsVersion: 6,
 }
 
 /** dialogue ouvert sur la configuration gardée */
@@ -41,6 +42,7 @@ beforeEach(() => {
   store.toasts.splice(0)
   store.revision = 0
   config.settings = SETTINGS
+  config.version = 6
   vi.spyOn(api, 'settings')
   vi.spyOn(api, 'status').mockResolvedValue({ language: 'fr', itemLanguage: 'en' } as Status)
 })
@@ -230,6 +232,7 @@ describe('réglages', () => {
       showMiscItems: true,
       logLevel: 'debug',
       gameModeLocked: true,
+      settingsVersion: 6,
     })
     // le mode du jeu se choisit dans l'en-tête : la fenêtre ne le montre pas et ne le renvoie pas (il reste inchangé)
     expect(w.findAll('select')).toHaveLength(3)
@@ -255,6 +258,24 @@ describe('réglages', () => {
     expect(store.revision).toBe(0)
     expect(w.emitted('close')).toBeUndefined()
     expect(w.get('button.primary').attributes('disabled')).toBeUndefined()
+  })
+
+  it('réglages modifiés ailleurs : affiche le message, reste ouvert et reprend les réglages relus', async () => {
+    const message = 'Settings were changed elsewhere since this page read them: they were read again.'
+    vi.spyOn(api, 'saveSettings').mockRejectedValue(new ApiError(409, 'SETTINGS_CHANGED', message))
+    const w = await open()
+    vi.mocked(api.settings).mockResolvedValue({ ...SETTINGS, muleRegex: '^Ailleurs', settingsVersion: 7 })
+    vi.spyOn(api, 'backup').mockResolvedValue({ settingsVersion: 7 } as BackupOverview)
+    await w.get('input[type="text"]').setValue('F:\\Saves')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', message]])
+    expect(value(w, 'input[type="text"]')).toBe(SETTINGS.savesDir)
+    expect(value(w, 'input[placeholder="^(Mule|Toto)"]')).toBe('^Ailleurs')
+    expect(config.version).toBe(7)
+    expect(w.emitted('close')).toBeUndefined()
+    // relus par la configuration gardée, à cause du refus : le seul cas où la fenêtre les fait relire
+    vi.mocked(api.settings).mockClear()
   })
 
   it('se ferme sans enregistrer par Annuler, Échap ou un clic sur le fond, pas par un clic dans la boîte', async () => {
