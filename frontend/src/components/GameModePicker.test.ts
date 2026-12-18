@@ -55,9 +55,9 @@ describe('sélecteurs du mode', () => {
       'Expansion',
       'Reign of the Warlock',
     ])
-    expect(options(w, 'select.hardcore').map(([, text]) => text)).toEqual(['Normal', 'Extrême'])
+    expect(options(w, 'select.hardcore').map(([, text]) => text)).toEqual(['Softcore', 'Hardcore'])
     expect(kindSelect(w).attributes('aria-label')).toBe('Type de partie')
-    expect(hardcoreSelect(w).attributes('aria-label')).toBe('Normal ou extrême')
+    expect(hardcoreSelect(w).attributes('aria-label')).toBe('Softcore ou hardcore')
     expect(switchButton(w).text()).toBe('Basculer')
   })
 
