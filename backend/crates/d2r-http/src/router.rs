@@ -393,6 +393,7 @@ fn settings_view(settings: Settings) -> SettingsView {
         log_level: settings.log_level.key(),
         game_kind: settings.game_mode.game_kind,
         hardcore: settings.game_mode.hardcore,
+        game_mode_locked: settings.game_mode_locked,
     }
 }
 

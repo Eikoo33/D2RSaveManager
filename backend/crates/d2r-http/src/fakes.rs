@@ -145,6 +145,7 @@ impl FakeApp {
                 show_misc_items: false,
                 log_level: LogLevel::Info,
                 game_mode: GameMode::default(),
+                game_mode_locked: false,
                 backup: Backup {
                     enabled: false,
                     dir: String::new(),

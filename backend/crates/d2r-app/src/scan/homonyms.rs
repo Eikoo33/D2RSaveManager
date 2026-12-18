@@ -1,32 +1,30 @@
-//! Characters present in several folders of the saves: the same name, regardless of case, in
-//! the active characters and in archive folders, or in several archive folders.
+//! Characters present in several folders of the saves, whatever their game mode: the same name,
+//! regardless of case, in the active characters and in archive folders, or in several archive
+//! folders.
 
+use crate::item_move::item_id::OwnerId;
 use crate::models::saves::CharacterInfo;
 use crate::scan::save_files::eq_ignore_case;
 
-/// Gives each of `characters`, listed in the order of the scan, the other folders that hold a
-/// character of the same name (`CharacterInfo.homonym_folders`), in that order.
-pub(crate) fn mark_homonyms(characters: &mut [CharacterInfo]) {
-    let folders: Vec<Vec<String>> = characters
-        .iter()
-        .map(|character| {
-            characters
-                .iter()
-                .filter(|other| {
-                    other.folder != character.folder && eq_ignore_case(&other.name, &character.name)
-                })
-                .map(|other| other.folder.clone())
-                .collect()
-        })
-        .collect();
-    for (character, folders) in characters.iter_mut().zip(folders) {
-        character.homonym_folders = folders;
+/// Gives each of `characters` the other folders that hold a character of the same name
+/// (`CharacterInfo.homonym_folders`), found among `every_character`, the characters of every
+/// game mode in the order of the scan, in that order.
+pub(crate) fn mark_homonyms(characters: &mut [CharacterInfo], every_character: &[OwnerId]) {
+    for character in characters {
+        character.homonym_folders = every_character
+            .iter()
+            .filter(|other| {
+                other.folder != character.folder && eq_ignore_case(&other.name, &character.name)
+            })
+            .map(|other| other.folder.clone())
+            .collect();
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::mark_homonyms;
+    use crate::item_move::item_id::OwnerId;
     use crate::models::saves::CharacterInfo;
     use crate::time::timestamp::Timestamp;
     use d2r_core::game_mode::GameKind;
@@ -61,9 +59,22 @@ mod tests {
         }
     }
 
-    /// The homonym folders of `characters`, once marked, character by character.
+    /// The character `name` of `folder`, as the scan finds it.
+    fn owner(folder: &str, name: &str) -> OwnerId {
+        OwnerId {
+            folder: folder.to_owned(),
+            name: name.to_owned(),
+        }
+    }
+
+    /// The homonym folders of `characters`, the only characters found, once marked, character
+    /// by character.
     fn marked(mut characters: Vec<CharacterInfo>) -> Vec<Vec<String>> {
-        mark_homonyms(&mut characters);
+        let every_character: Vec<OwnerId> = characters
+            .iter()
+            .map(|character| owner(&character.folder, &character.name))
+            .collect();
+        mark_homonyms(&mut characters, &every_character);
         characters
             .into_iter()
             .map(|character| character.homonym_folders)
@@ -104,5 +115,21 @@ mod tests {
                 vec![String::new(), "Mules".to_owned()],
             ]
         );
+    }
+
+    #[test]
+    fn a_character_of_another_mode_not_listed_is_a_homonym_all_the_same() {
+        let mut characters = vec![character("", "Eikar"), character("Mules", "Azula")];
+        mark_homonyms(
+            &mut characters,
+            &[
+                owner("", "Eikar"),
+                owner("Hardcore", "eikar"),
+                owner("Mules", "Azula"),
+                owner("Old", "Azula"),
+            ],
+        );
+        assert_eq!(characters[0].homonym_folders, ["Hardcore"]);
+        assert_eq!(characters[1].homonym_folders, ["Old"]);
     }
 }

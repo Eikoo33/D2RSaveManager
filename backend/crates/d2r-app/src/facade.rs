@@ -379,14 +379,15 @@ impl<P: Ports> AppFacade<P> {
         Ok(view(lists.lists()?, &snapshot))
     }
 
-    /// The buffer over the saves folder of `settings`, its miscellaneous items hidden or
-    /// listed as they say.
-    fn buffer<'a>(&'a self, settings: &'a Settings) -> BufferService<'a> {
+    /// The buffer of the mode shown by `snapshot`, over the saves folder of `settings`, its
+    /// miscellaneous items hidden or listed as they say.
+    fn buffer<'a>(&'a self, settings: &'a Settings, snapshot: &Snapshot) -> BufferService<'a> {
         BufferService {
             saves: &self.saves,
             buffer: &self.move_buffer,
             saves_dir: &settings.saves_dir,
             misc_items: MiscItems::of(settings),
+            mode: snapshot.game_mode,
         }
     }
 }
@@ -519,7 +520,11 @@ impl<P: Ports> ArchiveCommands for AppFacade<P> {
     }
 
     fn delete_folder(&self, saves_dir: &Path, name: &str) -> Result<(), ArchiveError> {
-        self.archive.delete_folder(saves_dir, name)
+        let other_modes_only = self
+            .snapshot_of(&self.settings.current())
+            .holds_only_other_modes(name);
+        self.archive
+            .delete_folder(saves_dir, name, other_modes_only)
     }
 }
 
@@ -528,23 +533,27 @@ impl<P: Ports> BufferCommands for AppFacade<P> {
         let settings = self.settings.current();
         let snapshot = self.snapshot_of(&settings);
         let scanned = ScannedItem::of(&snapshot.item_keys, item).ok_or(BufferError::NoSuchItem)?;
-        self.buffer(&settings)
+        self.buffer(&settings, &snapshot)
             .add_item(&scanned, settings.item_language)
     }
 
     fn list_buffer(&self) -> BufferListing {
         let settings = self.settings.current();
         let snapshot = self.snapshot_of(&settings);
-        self.buffer(&settings)
+        self.buffer(&settings, &snapshot)
             .list(settings.item_language, &snapshot.item_keys)
     }
 
     fn remove_from_buffer(&self, reference: &ItemReference) -> Result<(), BufferError> {
-        self.buffer(&self.settings.current()).remove(reference)
+        let settings = self.settings.current();
+        let snapshot = self.snapshot_of(&settings);
+        self.buffer(&settings, &snapshot).remove(reference)
     }
 
     fn clear_buffer(&self) -> Result<(), BufferError> {
-        self.buffer(&self.settings.current()).clear()
+        let settings = self.settings.current();
+        let snapshot = self.snapshot_of(&settings);
+        self.buffer(&settings, &snapshot).clear()
     }
 }
 
@@ -589,7 +598,7 @@ impl<P: Ports> FavouritesCommands for AppFacade<P> {
         let settings = self.settings.current();
         let snapshot = self.snapshot_of(&settings);
         let favourites = view(self.favourite_lists(&snapshot).lists()?, &snapshot);
-        let buffer = self.buffer(&settings);
+        let buffer = self.buffer(&settings, &snapshot);
         let names = put_in_buffer(&favourites, list, &snapshot.item_keys, &|items| {
             buffer.add_items(items, settings.item_language)
         })?;

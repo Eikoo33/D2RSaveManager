@@ -6,7 +6,7 @@ use d2r_app::error_messages::save_error_message;
 use d2r_app::models::items::ItemRecord;
 use d2r_app::models::quests::QuestAct;
 use d2r_app::models::saves::{
-    CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
+    CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, GridSize, MercenaryInfo,
     OccupiedCells, StashInfo,
 };
 use d2r_app::models::skills::SkillTrees;
@@ -131,6 +131,8 @@ pub(super) struct CharacterDetailView<'a> {
     /// Its skill trees and the skills its items give outside its class, empty if its save
     /// could not be read.
     pub skills: &'a SkillTrees,
+    /// Size of its personal stash, from its kind of game.
+    pub personal_stash_size: GridSize,
 }
 
 impl<'a> CharacterDetailView<'a> {
@@ -148,6 +150,7 @@ impl<'a> CharacterDetailView<'a> {
             mercenary: detail.mercenary.as_ref(),
             quests: &detail.quests,
             skills: &detail.skills,
+            personal_stash_size: detail.personal_stash_size,
         }
     }
 }
@@ -239,8 +242,8 @@ mod tests {
     use d2r_app::models::items::{ContentHash, ItemRecord, OwnerKind};
     use d2r_app::models::quests::QuestAct;
     use d2r_app::models::saves::{
-        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, MercenaryInfo,
-        OccupiedCells, StashInfo,
+        CarryConflict, CharacterDetail, CharacterExperience, CharacterInfo, GridSize,
+        MercenaryInfo, OccupiedCells, StashInfo,
     };
     use d2r_app::models::skills::{SkillTree, SkillTrees};
     use d2r_app::models::statistics::{
@@ -395,13 +398,17 @@ mod tests {
                 item_skills: Vec::new(),
                 bonuses: Default::default(),
             },
+            personal_stash_size: GridSize {
+                width: 6,
+                height: 4,
+            },
         };
         let character = CharacterView::of(&detail.character, Language::En);
         assert_eq!(
             serde_json::to_string(&CharacterDetailView::of(&detail, Language::En))
                 .expect("serializable"),
             format!(
-                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{},"skills":{{"trees":[{{"name":"Demonic","skills":[]}}],"itemSkills":[],"bonuses":[[],[]]}}}}"#,
+                r#"{{"character":{},"items":[],"hiddenCells":[{{"code":"hp5","location":"inventory","x":1,"y":2,"width":1,"height":3}}],"hiddenItems":{},"inventoryCarryConflicts":[{{"itemIds":["Old/Eikar#0","Old/Eikar#4"]}}],"experience":{{"experience":2494362172,"levelExperience":2492671933,"nextLevelExperience":2717422497}},"stats":{},"mercenaryStats":{},"mercenary":{},"quests":{},"skills":{{"trees":[{{"name":"Demonic","skills":[]}}],"itemSkills":[],"bonuses":[[],[]]}},"personalStashSize":{{"width":6,"height":4}}}}"#,
                 serde_json::to_string(&character).expect("serializable"),
                 serde_json::to_string(&detail.hidden_items).expect("serializable"),
                 serde_json::to_string(&detail.stats).expect("serializable"),

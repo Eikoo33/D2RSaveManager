@@ -1,5 +1,5 @@
 //! Tests of the item move from and to the tabs of a shared stash: the reference stash is
-//! `Shared.d2i`, active and archived in `Archive`.
+//! `ModernSharedStashSoftCoreV2.d2i`, active and archived in `Archive`.
 
 use std::ops::Range;
 
@@ -25,9 +25,9 @@ use crate::save_store::SaveStoreError;
 use crate::testing::save_rewriter::Operation;
 use crate::testing::save_store::{FakeStore, saves};
 
-/// The shared stash `Shared.d2i` of the folder `folder`.
+/// The shared stash `ModernSharedStashSoftCoreV2.d2i` of the folder `folder`.
 fn shared(folder: &str) -> OwnerId {
-    owner(folder, "Shared.d2i")
+    owner(folder, "ModernSharedStashSoftCoreV2.d2i")
 }
 
 /// The item `number` of the active shared stash, numbered as the scan numbers them.
@@ -133,12 +133,48 @@ fn an_item_moves_to_another_tab_or_another_cell_of_its_shared_stash() {
     );
 }
 
+/// File name of a second shared stash of the saves folder, of the same mode as the reference
+/// one.
+const SECOND_STASH: &str = "ModernSharedStashSoftCoreV2 (2).d2i";
+
+/// The normal tab `tab` (from 1) of [`SECOND_STASH`], on `cell`.
+fn second_tab(tab: u32, cell: (u16, u16)) -> Destination {
+    Destination {
+        owner: owner("", SECOND_STASH),
+        target: Target::StashTab {
+            tab,
+            cell: Some(Cell {
+                x: cell.0,
+                y: cell.1,
+            }),
+        },
+    }
+}
+
 #[test]
 fn an_item_moves_to_another_shared_stash() {
-    let moved = preview(store(&[]), &stash_item(0), &tab("Archive", 4, Some((3, 3))));
+    let second = [(SECOND_STASH, Ok(STASH.to_vec()))];
+    let moved = preview(store(&second), &stash_item(0), &second_tab(4, (3, 3)));
     assert_eq!(
         moved,
         Ok(stored(stash_hash(0, 0), StoragePage::Stash, 3, 3))
+    );
+}
+
+#[test]
+fn a_shared_stash_of_an_archive_folder_is_not_found() {
+    // the game only keeps shared stashes in the saves folder
+    assert_eq!(
+        preview(store(&[]), &stash_item(0), &tab("Archive", 4, Some((3, 3)))),
+        Err(ItemMoveError::StashNotFound(shared("Archive")))
+    );
+    let archived = ItemId {
+        owner: shared("Archive"),
+        number: 0,
+    };
+    assert_eq!(
+        preview(store(&[]), &archived, &tab("", 4, None)),
+        Err(ItemMoveError::StashNotFound(shared("Archive")))
     );
 }
 
@@ -216,7 +252,7 @@ fn a_tab_of_another_version_is_refused() {
     old_tab[read_d2i(STASH)[3].byte_range.start + 8] = 99;
     assert_eq!(
         preview(
-            store(&[("Shared.d2i", Ok(old_tab))]),
+            store(&[("ModernSharedStashSoftCoreV2.d2i", Ok(old_tab))]),
             &item("Eikar", 0),
             &tab("", 4, None)
         ),
@@ -235,11 +271,11 @@ fn a_shared_stash_with_a_reading_error_is_refused_whole() {
     let error = read_d2i(&broken)[0].error.clone().unwrap();
     let unreadable = || {
         Err(ItemMoveError::Unreadable {
-            file: saves("Shared.d2i"),
+            file: saves("ModernSharedStashSoftCoreV2.d2i"),
             error: error.clone(),
         })
     };
-    let changed = [("Shared.d2i", Ok(broken.clone()))];
+    let changed = [("ModernSharedStashSoftCoreV2.d2i", Ok(broken.clone()))];
     // as a destination, even for another tab
     assert_eq!(
         preview(store(&changed), &item("Eikar", 0), &tab("", 4, None)),
@@ -367,10 +403,10 @@ fn an_item_of_a_character_moves_to_a_tab_of_a_shared_stash() {
     );
     expected.insert(saves("Eikar.d2s.bak"), EIKAR.to_vec());
     expected.insert(
-        saves("Shared.d2i"),
+        saves("ModernSharedStashSoftCoreV2.d2i"),
         stash_graft::insert_item(STASH, 3, &in_stash(&EIKAR[charm], 5, 5), 105).unwrap(),
     );
-    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    expected.insert(saves("ModernSharedStashSoftCoreV2.d2i.bak"), STASH.to_vec());
     assert_files(&executed.files, &expected);
     assert_eq!(executed.invalidations, 1);
 }
@@ -391,10 +427,10 @@ fn an_equipped_item_or_an_item_of_the_mercenary_moves_to_a_tab() {
     );
     expected.insert(saves("Eikar.d2s.bak"), EIKAR.to_vec());
     expected.insert(
-        saves("Shared.d2i"),
+        saves("ModernSharedStashSoftCoreV2.d2i"),
         stash_graft::insert_item(STASH, 3, &in_stash(&EIKAR[magefist], 0, 0), 105).unwrap(),
     );
-    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    expected.insert(saves("ModernSharedStashSoftCoreV2.d2i.bak"), STASH.to_vec());
     assert_files(&executed.files, &expected);
     // Eikar's mercenary wears a copy of Eikar's helm: item 38, after the 38 of Eikar
     let helm = item_range(EIKAR, 13);
@@ -421,10 +457,10 @@ fn an_equipped_item_or_an_item_of_the_mercenary_moves_to_a_tab() {
     );
     expected.insert(saves("Eikar.d2s.bak"), with_helm);
     expected.insert(
-        saves("Shared.d2i"),
+        saves("ModernSharedStashSoftCoreV2.d2i"),
         stash_graft::insert_item(STASH, 3, &in_stash(&EIKAR[helm], 0, 0), 105).unwrap(),
     );
-    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    expected.insert(saves("ModernSharedStashSoftCoreV2.d2i.bak"), STASH.to_vec());
     assert_files(&executed.files, &expected);
     assert_eq!(executed.invalidations, 1);
 }
@@ -451,10 +487,10 @@ fn an_item_of_a_shared_stash_moves_to_a_character() {
     let placed = place_item(&STASH[hymn.clone()], 105, in_the_inventory).unwrap();
     let mut expected = untouched(&[]);
     expected.insert(
-        saves("Shared.d2i"),
+        saves("ModernSharedStashSoftCoreV2.d2i"),
         stash_graft::remove_item(STASH, 0, hymn).unwrap(),
     );
-    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    expected.insert(saves("ModernSharedStashSoftCoreV2.d2i.bak"), STASH.to_vec());
     expected.insert(
         saves("Lydia.d2s"),
         graft::insert_item(LYDIA, ListKind::Character, &placed, 105).unwrap(),
@@ -492,10 +528,10 @@ fn an_item_of_a_shared_stash_is_equipped_on_a_character_or_its_mercenary() {
         };
         let mut expected = untouched(&[]);
         expected.insert(
-            saves("Shared.d2i"),
+            saves("ModernSharedStashSoftCoreV2.d2i"),
             stash_graft::remove_item(STASH, 0, moved).unwrap(),
         );
-        expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+        expected.insert(saves("ModernSharedStashSoftCoreV2.d2i.bak"), STASH.to_vec());
         expected.insert(
             saves(&format!("{name}.d2s")),
             graft::insert_item(save, list, &placed, 105).unwrap(),
@@ -530,10 +566,10 @@ fn an_item_moves_in_its_shared_stash_to_another_tab_or_another_cell() {
         );
         let mut expected = untouched(&[]);
         expected.insert(
-            saves("Shared.d2i"),
+            saves("ModernSharedStashSoftCoreV2.d2i"),
             stash_graft::move_item(STASH, from, moved, index, x, y).unwrap(),
         );
-        expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+        expected.insert(saves("ModernSharedStashSoftCoreV2.d2i.bak"), STASH.to_vec());
         assert_files(&executed.files, &expected);
         assert_eq!(executed.invalidations, 1);
     }
@@ -542,27 +578,28 @@ fn an_item_moves_in_its_shared_stash_to_another_tab_or_another_cell() {
 #[test]
 fn an_item_moves_to_another_shared_stash_after_a_safety_copy_of_both() {
     let hymn = tab_item_range(STASH, 0, 0);
+    let second = [(SECOND_STASH, Ok(STASH.to_vec()))];
     let executed = execute(
-        &[],
+        &second,
         &stash_item(0),
         stash_hash(0, 0),
-        &tab("Archive", 4, Some((3, 3))),
+        &second_tab(4, (3, 3)),
     );
     assert_eq!(
         executed.result,
         Ok(stored(stash_hash(0, 0), StoragePage::Stash, 3, 3))
     );
-    let mut expected = untouched(&[]);
+    let mut expected = untouched(&second);
     expected.insert(
-        saves("Shared.d2i"),
+        saves("ModernSharedStashSoftCoreV2.d2i"),
         stash_graft::remove_item(STASH, 0, hymn.clone()).unwrap(),
     );
-    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    expected.insert(saves("ModernSharedStashSoftCoreV2.d2i.bak"), STASH.to_vec());
     expected.insert(
-        saves("Archive/Shared.d2i"),
+        saves(SECOND_STASH),
         stash_graft::insert_item(STASH, 3, &in_stash(&STASH[hymn], 3, 3), 105).unwrap(),
     );
-    expected.insert(saves("Archive/Shared.d2i.bak"), STASH.to_vec());
+    expected.insert(saves(&format!("{SECOND_STASH}.bak")), STASH.to_vec());
     assert_files(&executed.files, &expected);
     assert_eq!(executed.invalidations, 1);
 }
@@ -572,7 +609,7 @@ fn a_tab_that_would_outgrow_its_size_is_refused() {
     // the empty fourth tab crowded with copies of Eikar's grand charm, all at (0, 0)
     let charm = &EIKAR[item_range(EIKAR, 0)];
     let (full, size) = crowded(charm);
-    let changed = [("Shared.d2i", Ok(full))];
+    let changed = [("ModernSharedStashSoftCoreV2.d2i", Ok(full))];
     let executed = execute(
         &changed,
         &item("Eikar", 0),
@@ -591,7 +628,7 @@ fn a_tab_that_would_outgrow_its_size_is_refused() {
     // the same tab crowded with copies of Havoc Whorl, which moves from the first tab
     let jewel = &STASH[tab_item_range(STASH, 0, 15)];
     let (full, size) = crowded(jewel);
-    let changed = [("Shared.d2i", Ok(full))];
+    let changed = [("ModernSharedStashSoftCoreV2.d2i", Ok(full))];
     let executed = execute(
         &changed,
         &stash_item(15),
@@ -652,7 +689,7 @@ fn an_item_of_a_shared_stash_that_changed_since_it_was_seen_is_not_moved() {
 fn a_failed_rewrite_of_a_shared_stash_changes_no_save() {
     let executed = execute_with(
         Game(false),
-        rewriter(&[]).refusing(Operation::Replace, "saves/Shared.d2i"),
+        rewriter(&[]).refusing(Operation::Replace, "saves/ModernSharedStashSoftCoreV2.d2i"),
         &[],
         &item("Eikar", 0),
         hash(EIKAR, 0),
@@ -662,9 +699,9 @@ fn a_failed_rewrite_of_a_shared_stash_changes_no_save() {
         executed.result,
         Err(ItemMoveError::Rewrite(RewriteError::Failed {
             step: RewriteStep::Replace,
-            file: saves("Shared.d2i"),
+            file: saves("ModernSharedStashSoftCoreV2.d2i"),
             cause: SaveStoreError::Unwritable {
-                path: saves("Shared.d2i"),
+                path: saves("ModernSharedStashSoftCoreV2.d2i"),
                 reason: "refused".to_owned(),
             },
         }))
@@ -672,17 +709,17 @@ fn a_failed_rewrite_of_a_shared_stash_changes_no_save() {
     // both saves untouched, with their safety copies
     let mut expected = untouched(&[]);
     expected.insert(saves("Eikar.d2s.bak"), EIKAR.to_vec());
-    expected.insert(saves("Shared.d2i.bak"), STASH.to_vec());
+    expected.insert(saves("ModernSharedStashSoftCoreV2.d2i.bak"), STASH.to_vec());
     assert_files(&executed.files, &expected);
     assert_eq!(executed.invalidations, 1);
 }
 
 #[test]
 fn a_rewritten_shared_stash_must_read_back_tab_by_tab_with_the_expected_items() {
-    let file = saves("Shared.d2i");
+    let file = saves("ModernSharedStashSoftCoreV2.d2i");
     let failed = || {
         Err(ItemMoveError::RewriteCheckFailed {
-            file: saves("Shared.d2i"),
+            file: saves("ModernSharedStashSoftCoreV2.d2i"),
         })
     };
     let without = stash_graft::remove_item(STASH, 0, tab_item_range(STASH, 0, 0)).unwrap();
@@ -728,7 +765,7 @@ fn a_tab_without_room_for_the_item_is_refused() {
     }
     assert_eq!(
         preview(
-            store(&[("Shared.d2i", Ok(full))]),
+            store(&[("ModernSharedStashSoftCoreV2.d2i", Ok(full))]),
             &item("Eikar", 0),
             &tab("", 4, None)
         ),
@@ -756,7 +793,11 @@ fn each_rewritten_file_is_read_back_as_its_kind_of_save() {
     let mut without_hymn = tab_lists(STASH);
     without_hymn[0].remove(0);
     assert_eq!(
-        ItemList::Tab(0).verify(&saves("Shared.d2i"), STASH, &without_hymn),
-        refused("Shared.d2i")
+        ItemList::Tab(0).verify(
+            &saves("ModernSharedStashSoftCoreV2.d2i"),
+            STASH,
+            &without_hymn
+        ),
+        refused("ModernSharedStashSoftCoreV2.d2i")
     );
 }

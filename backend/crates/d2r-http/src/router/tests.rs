@@ -287,12 +287,13 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.scan_interval_minutes = 5;
     app.settings.live_scan_seconds = 2;
     app.settings.show_misc_items = true;
+    app.settings.game_mode_locked = true;
     let answer = get(&Arc::new(app), "/api/settings").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info","gameKind":"warlock","hardcore":false}"#
+        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info","gameKind":"warlock","hardcore":false,"gameModeLocked":true}"#
     );
 }
 
@@ -325,13 +326,14 @@ async fn the_folders_are_those_of_the_snapshot() {
         label: "Archive".to_owned(),
         active: false,
         character_count: 1,
+        holds_other_modes: false,
     }];
     let answer = get(&app_with(Language::En, snapshot), "/api/folders").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"[{"name":"Archive","label":"Archive","active":false,"characterCount":1}]"#
+        r#"[{"name":"Archive","label":"Archive","active":false,"characterCount":1,"holdsOtherModes":false}]"#
     );
 }
 
@@ -1313,6 +1315,7 @@ fn filled_app() -> Arc<FakeApp> {
         label: "Active characters".to_owned(),
         active: true,
         character_count: 2,
+        holds_other_modes: false,
     }];
     snapshot.stashes = vec![stash("Shared.d2i", None)];
     snapshot.items = searched_items();

@@ -41,10 +41,16 @@ pub enum ErrorCode {
     FolderExists,
     /// The folder still holds something.
     FolderNotEmpty,
+    /// The folder still holds saves of other game modes, though none of the mode shown.
+    FolderHoldsOtherModes,
     /// A save of the move cannot be read entirely.
     SaveUnreadable,
     /// The item lies where it cannot be moved from.
     SourceNotAllowed,
+    /// The origin and the destination saves are of different game modes.
+    DifferentGameMode,
+    /// A save of the move is a dead hardcore character.
+    DeadHardcoreCharacter,
     /// The source and the destination saves are of different versions.
     VersionMismatch,
     /// The size of the item to move is unknown.
@@ -160,6 +166,7 @@ impl ToErrorReport for SettingsError {
                 "error.settings.unknownGameKind",
                 &[("value", value), ("values", &GameKind::accepted_keys())],
             ),
+            SettingsError::GameModeLocked => owned(language, "error.settings.gameModeLocked"),
         };
         bad_request(message)
     }
@@ -254,6 +261,10 @@ impl ToErrorReport for ArchiveError {
             ArchiveError::FolderNotEmpty { name } => error(
                 ErrorCode::FolderNotEmpty,
                 with_name("error.archive.folderNotEmpty", name),
+            ),
+            ArchiveError::FolderHoldsOtherModes { name } => error(
+                ErrorCode::FolderHoldsOtherModes,
+                with_name("error.archive.folderHoldsOtherModes", name),
             ),
             ArchiveError::Store(failure) => io_error(store_message(failure)),
         }
@@ -574,6 +585,19 @@ mod tests {
     }
 
     #[test]
+    fn a_change_of_a_locked_game_mode_is_a_bad_request() {
+        assert_eq!(
+            both(&SettingsError::GameModeLocked),
+            expected(
+                ErrorCode::BadRequest,
+                "The game mode is locked: unlock it in the settings before changing it",
+                "Le mode de jeu est verrouillé : déverrouillez-le dans les réglages avant de le \
+                 changer",
+            )
+        );
+    }
+
+    #[test]
     fn an_unknown_game_kind_is_a_bad_request_naming_it_and_the_accepted_values() {
         let error = SettingsError::UnknownGameKind {
             value: "lod".to_owned(),
@@ -691,6 +715,23 @@ mod tests {
                  (otherwise it may overwrite the files).",
                 "Diablo II: Resurrected est lancé. Quittez le jeu avant de déplacer des \
                  personnages (sinon il risque de réécrire les fichiers).",
+            )
+        );
+    }
+
+    #[test]
+    fn a_folder_holding_saves_of_other_modes_only_refuses_with_its_own_code() {
+        let error = ArchiveError::FolderHoldsOtherModes {
+            name: "Hardcore".to_owned(),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::FolderHoldsOtherModes,
+                "Folder “Hardcore” holds saves of other game modes: only empty folders can be \
+                 deleted.",
+                "Le dossier « Hardcore » contient des sauvegardes d'autres modes de jeu : seuls \
+                 les dossiers vides peuvent être supprimés.",
             )
         );
     }

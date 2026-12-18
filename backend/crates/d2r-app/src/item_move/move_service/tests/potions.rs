@@ -69,7 +69,7 @@ fn with_the_potion() -> FakeStore {
 /// The normal tab `tab` (from 1) of the active shared stash, on its first free cell.
 fn shared_tab(tab: u32) -> Destination {
     Destination {
-        owner: owner("", "Shared.d2i"),
+        owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
         target: Target::StashTab { tab, cell: None },
     }
 }
@@ -77,7 +77,7 @@ fn shared_tab(tab: u32) -> Destination {
 /// The cell (`x`, `y`) of the normal tab `tab` (from 1) of the active shared stash.
 fn shared_tab_cell(tab: u32, x: u16, y: u16) -> Destination {
     Destination {
-        owner: owner("", "Shared.d2i"),
+        owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
         target: Target::StashTab {
             tab,
             cell: Some(Cell { x, y }),
@@ -185,13 +185,13 @@ fn stash_with_a_tome() -> Vec<u8> {
 
 /// The saves, the active shared stash being [`stash_with_a_tome`].
 fn with_a_tome_in_the_stash() -> FakeStore {
-    store(&[("Shared.d2i", Ok(stash_with_a_tome()))])
+    store(&[("ModernSharedStashSoftCoreV2.d2i", Ok(stash_with_a_tome()))])
 }
 
 /// The tome of [`with_a_tome_in_the_stash`].
 fn stash_tome() -> ItemId {
     ItemId {
-        owner: owner("", "Shared.d2i"),
+        owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
         number: STASH_TOME,
     }
 }
@@ -271,7 +271,7 @@ fn series_to_the_stash(misc_items: MiscItems, numbers: &[usize]) -> SeriesPrevie
         .preview_series(
             Path::new(SAVES),
             misc_items,
-            &owner("", "Shared.d2i"),
+            &owner("", "ModernSharedStashSoftCoreV2.d2i"),
             &moves,
         )
         .expect("a readable destination")

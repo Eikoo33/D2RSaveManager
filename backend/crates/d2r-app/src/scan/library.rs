@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::save_store::SaveStore;
 use crate::scan::homonyms::mark_homonyms;
 use crate::scan::parse_cache::{CacheStats, SaveCache};
-use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
+use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves_and_characters};
 use crate::scan::{Languages, MiscItems};
 use crate::settings::Settings;
 use crate::time::clock::Clock;
@@ -220,8 +220,9 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
         trigger: ScanTrigger,
     ) -> ScanRun {
         let start = self.clock.now();
-        let mut snapshot = scan_saves(&self.store, &self.describer, &self.clock, settings, cache);
-        mark_homonyms(&mut snapshot.characters);
+        let (mut snapshot, every_character) =
+            scan_saves_and_characters(&self.store, &self.describer, &self.clock, settings, cache);
+        mark_homonyms(&mut snapshot.characters, &every_character);
         let snapshot = Arc::new(snapshot);
         let stats = cache.take_stats();
         tracing::info!(
@@ -371,6 +372,31 @@ mod tests {
                 ("Mules/eikar", &[String::new()][..]),
             ]
         );
+    }
+
+    #[test]
+    fn the_homonyms_of_a_character_shown_are_found_among_the_characters_of_every_mode() {
+        // Eikar of Reign of the Warlock softcore, the same name in hardcore in `Hardcore`
+        let library = library(
+            FakeStore::new(&[], &["Hardcore"])
+                .with_file(
+                    "Eikar.d2s",
+                    Ok(include_bytes!("../../../../testdata/saves/Eikar.d2s").to_vec()),
+                    1,
+                )
+                .with_file(
+                    "Hardcore/EIKAR.d2s",
+                    Ok(include_bytes!("../../../../testdata/saves/TestHardcore.d2s").to_vec()),
+                    2,
+                ),
+        );
+        let snapshot = library.current(&settings());
+        let homonyms: Vec<(&str, &[String])> = snapshot
+            .characters
+            .iter()
+            .map(|c| (c.id.as_str(), c.homonym_folders.as_slice()))
+            .collect();
+        assert_eq!(homonyms, [("/Eikar", &["Hardcore".to_owned()][..])]);
     }
 
     #[test]

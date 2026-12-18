@@ -18,7 +18,8 @@
       "showMiscItems": false,
       "logLevel": "info",
       "gameKind": "warlock",
-      "hardcore": false
+      "hardcore": false,
+      "gameModeLocked": false
     }
   }
 }

@@ -72,6 +72,10 @@ paths:
         `logLevel` accepts exactly the key of a level (`error`, `warn`, `info`, `debug`) and applies it to
         the logs at once; a blank string changes nothing; any other value is refused (400 BAD_REQUEST, naming
         the value and the accepted values) before anything is changed.
+        While the game mode is locked (`gameModeLocked`), a `gameKind` or a `hardcore` that differs from the
+        mode chosen is refused (400 BAD_REQUEST) before anything is changed; the same values are accepted. The
+        `gameModeLocked` of the body applies first: unlocked and changed in the same request is accepted, locked
+        and changed in the same request is refused.
       requestBody:
         required: true
         content:
@@ -372,13 +376,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestApi' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: The folder is not empty
+          description: The folder is not empty (FOLDER_HOLDS_OTHER_MODES when it holds no character of the game mode shown but saves of other modes)
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { const: FOLDER_NOT_EMPTY } }
+                  - properties: { code: { enum: [FOLDER_NOT_EMPTY, FOLDER_HOLDS_OTHER_MODES] } }
         '500': { $ref: '#/components/responses/IoError' }
 
   # ---------------------------------------------------------------- characters
@@ -466,6 +470,11 @@ paths:
       operationId: listStashes
       tags: [stashes]
       summary: Shared stashes (.d2i)
+      description: |
+        The shared stashes of the saves folder, of the game mode shown. The game only keeps shared stashes in the
+        saves folder: a `.d2i` file of an archive folder is ignored (not listed, its items neither indexed, searched
+        nor counted, no owner of a move nor of the move buffer: named, it answers like an unknown stash), logged once
+        as a warning while it lies there.
       responses:
         '200':
           description: Shared stashes
@@ -660,6 +669,11 @@ paths:
         a shared stash refuses it, even its own (`HIDDEN_ITEM_TO_SHARED_STASH`). With `showMiscItems` true, every item
         moves to a shared stash. A compact item (without game identifier: rune, gem, potion…) moves only inside its
         own save: any other destination is refused (`COMPACT_ITEM_STAYS_IN_FILE`), checked before the hidden items.
+        The origin and the destination must be of the same game mode (kind of game and softcore or hardcore: of a
+        character, its game version and its hardcore flag; of a shared stash, its file name), otherwise the move is
+        refused (`DIFFERENT_GAME_MODE`); a dead hardcore character is refused as the origin and as the destination
+        (`DEAD_HARDCORE_CHARACTER`). Both are checked as soon as the two saves are read, the mode first, before the
+        item itself.
       requestBody:
         required: true
         content:
@@ -680,7 +694,8 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, DIFFERENT_GAME_MODE, DEAD_HARDCORE_CHARACTER,
+                                                 SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
                                                  CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, COMPACT_ITEM_STAYS_IN_FILE,
                                                  HIDDEN_ITEM_TO_SHARED_STASH,
                                                  UNKNOWN_SIZE, NO_CUBE,
@@ -704,8 +719,11 @@ paths:
         refused with the refusal of the first slot that takes its type (a slot taken, the other hand…), or with the
         refusal of every slot (an item no slot takes). Each item is answered with its preview or its refusal, with the
         code and the message of the single preview.
-        Refused as a whole while the game is running, with no way to force it, and when the save of the destination
-        owner is not found or cannot be read. The saves are read again: the answer does not depend on the last scan.
+        Refused as a whole while the game is running, with no way to force it, when the save of the destination
+        owner is not found or cannot be read, and when it is a dead hardcore character (`DEAD_HARDCORE_CHARACTER`);
+        an item of another game mode than the destination, or of a dead hardcore character, is refused alone
+        (`DIFFERENT_GAME_MODE`, `DEAD_HARDCORE_CHARACTER`). The saves are read again: the answer does not depend on
+        the last scan.
       requestBody:
         required: true
         content:
@@ -720,13 +738,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestMove' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: Game running, or the save of the destination cannot be read entirely
+          description: Game running, the save of the destination cannot be read entirely, or it is a dead hardcore character
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE] } }
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, DEAD_HARDCORE_CHARACTER] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
@@ -760,7 +778,8 @@ paths:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
+                  - properties: { code: { enum: [GAME_RUNNING, SAVE_UNREADABLE, DIFFERENT_GAME_MODE, DEAD_HARDCORE_CHARACTER,
+                                                 SOURCE_NOT_ALLOWED, VERSION_MISMATCH,
                                                  CUBE_LEAVES_CHARACTER, CUBE_INTO_ITSELF, COMPACT_ITEM_STAYS_IN_FILE,
                                                  HIDDEN_ITEM_TO_SHARED_STASH,
                                                  UNKNOWN_SIZE, NO_CUBE,
@@ -810,13 +829,13 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestMove' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409':
-          description: The item changed in its save since the last scan (its number now holds an item without the game identifier the scan saw), is already in the buffer, lies where the move would not take it from, is compact, is hidden by the settings (a miscellaneous item while showMiscItems is false), or its save cannot be read
+          description: The item changed in its save since the last scan (its number now holds an item without the game identifier the scan saw), is already in the buffer, lies where the move would not take it from, is compact, is hidden by the settings (a miscellaneous item while showMiscItems is false), belongs to a dead hardcore character, or its save cannot be read
           content:
             application/json:
               schema:
                 allOf:
                   - $ref: '#/components/schemas/ApiError'
-                  - properties: { code: { enum: [ITEM_CHANGED, ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, COMPACT_ITEM_NOT_BUFFERABLE, HIDDEN_ITEM_NOT_BUFFERABLE, SAVE_UNREADABLE] } }
+                  - properties: { code: { enum: [ITEM_CHANGED, ALREADY_IN_BUFFER, SOURCE_NOT_ALLOWED, COMPACT_ITEM_NOT_BUFFERABLE, HIDDEN_ITEM_NOT_BUFFERABLE, DEAD_HARDCORE_CHARACTER, SAVE_UNREADABLE] } }
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
@@ -1208,8 +1227,11 @@ components:
         - FILE_EXISTS        # 409: file already present in the target folder, or active namesake
         - FOLDER_EXISTS      # 409
         - FOLDER_NOT_EMPTY   # 409
+        - FOLDER_HOLDS_OTHER_MODES # 409: the folder holds no character of the game mode shown, but saves of other modes
         - SAVE_UNREADABLE    # 409: a save of the item move cannot be read entirely
         - SOURCE_NOT_ALLOWED # 409: the item lies where it cannot be moved from
+        - DIFFERENT_GAME_MODE # 409: origin and destination saves of different game modes (kind of game, softcore or hardcore)
+        - DEAD_HARDCORE_CHARACTER # 409: a dead hardcore character as the origin or the destination of a move, or as the owner of an item put into the move buffer
         - VERSION_MISMATCH   # 409: source and destination saves of different versions
         - UNKNOWN_SIZE       # 409: size of the item to move unknown
         - CUBE_LEAVES_CHARACTER # 409: the Horadric Cube would leave its character (it moves only between its inventory and its personal stash)
@@ -1350,7 +1372,7 @@ components:
       type: object
       additionalProperties: false
       required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel,
-                 gameKind, hardcore]
+                 gameKind, hardcore, gameModeLocked]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1362,6 +1384,7 @@ components:
         logLevel: { $ref: '#/components/schemas/LogLevel' }
         gameKind: { $ref: '#/components/schemas/GameKind' }
         hardcore: { type: boolean, description: 'with gameKind, the mode chosen (warlock softcore by default)' }
+        gameModeLocked: { type: boolean, description: 'the mode chosen is locked: a change of gameKind or hardcore is refused until it is unlocked (false by default)' }
     LogLevel:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
       type: string
@@ -1408,6 +1431,7 @@ components:
         logLevel: { type: [string, 'null'], enum: [error, warn, info, debug, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         gameKind: { type: [string, 'null'], enum: [classic, expansion, warlock, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
         hardcore: { type: [boolean, 'null'] }
+        gameModeLocked: { type: [boolean, 'null'], description: 'applied before gameKind and hardcore of the same request' }
     ScanRun:
       type: object
       additionalProperties: false
@@ -1577,12 +1601,13 @@ components:
     FolderInfo:
       type: object
       additionalProperties: false
-      required: [name, label, active, characterCount]
+      required: [name, label, active, characterCount, holdsOtherModes]
       properties:
         name: { type: string, description: '"" = root of the active characters' }
         label: { type: string }
         active: { type: boolean }
-        characterCount: { type: integer, format: int32, minimum: 0 }
+        characterCount: { type: integer, format: int32, minimum: 0, description: 'characters listed in the game mode shown: those of the mode shown and those whose file cannot be read' }
+        holdsOtherModes: { type: boolean, description: 'the folder holds saves of other game modes (characters, or shared stashes of the saves folder; a shared stash of an archive folder is ignored): an archive folder then cannot be deleted, even when characterCount is 0' }
     FolderList:
       type: array
       items: { $ref: '#/components/schemas/FolderInfo' }
@@ -1644,7 +1669,7 @@ components:
     CharacterDetail:
       type: object
       additionalProperties: false
-      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills]
+      required: [character, items, hiddenCells, hiddenItems, inventoryCarryConflicts, experience, stats, mercenaryStats, mercenary, quests, skills, personalStashSize]
       properties:
         character: { $ref: '#/components/schemas/CharacterInfo' }
         items: { type: array, items: { $ref: '#/components/schemas/ItemRecord' } }
@@ -1685,6 +1710,14 @@ components:
         skills:
           description: 'its skill trees and the skills its items give outside its class; trees and itemSkills empty when its save could not be read'
           $ref: '#/components/schemas/SkillTrees'
+        personalStashSize:
+          description: 'size of its personal stash, from its kind of game (inventory.txt): 6 columns by 4 rows for a Classic character, 10 by 10 otherwise (Expansion, Reign of the Warlock, or a kind unknown because the save could not be read); items lying outside it are served as they are'
+          type: object
+          additionalProperties: false
+          required: [width, height]
+          properties:
+            width: { type: integer, minimum: 1, description: 'number of columns' }
+            height: { type: integer, minimum: 1, description: 'number of rows' }
     CharacterExperience:
       description: 'the experience of a character and the experience that reaches its level and its next level (experience.txt, the same for every class)'
       type: object
@@ -2195,8 +2228,8 @@ components:
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
         name: { type: string }
-        folder: { type: string }
-        archived: { type: boolean }
+        folder: { type: string, description: 'always "" (the saves folder): a shared stash of an archive folder is ignored' }
+        archived: { type: boolean, description: 'always false: a shared stash of an archive folder is ignored' }
         file: { type: string }
         gameKind:
           $ref: '#/components/schemas/GameKind'

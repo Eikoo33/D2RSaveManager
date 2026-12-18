@@ -14,7 +14,9 @@ use d2r_core::placement::{Cell, Rect, Size};
 use d2r_core::scan_labels::Location;
 use d2r_save::item_position::Placement;
 
-use super::{ItemMoveError, MoveService, Save, SeriesMove, SeriesPreview, Target, grid_location};
+use super::{
+    ItemMoveError, MoveService, Save, SeriesMove, SeriesPreview, Target, check_alive, grid_location,
+};
 use crate::backup::game_process::GameProbe;
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::save_store::SaveStore;
@@ -26,7 +28,9 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     /// ones as the series of moves would place it; nothing is written. When an item finds no
     /// room in a grid, the items of that grid without a chosen cell that come from another
     /// save may go to other cells, so that more of them fit. Refused as a whole while the
-    /// game runs or when the save of `owner` cannot be read.
+    /// game runs, when the save of `owner` cannot be read or when it is a dead hardcore
+    /// character; an item of another game mode, or of a dead hardcore character, is refused
+    /// alone.
     pub fn preview_series(
         &self,
         saves_dir: &Path,
@@ -39,6 +43,7 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         }
         let destination = self.save_file(saves_dir, owner)?;
         let (_, receiver) = self.read(&destination)?;
+        check_alive(owner, &receiver)?;
         let series = Series {
             saves_dir,
             misc_items,

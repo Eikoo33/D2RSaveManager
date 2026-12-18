@@ -774,6 +774,49 @@ fn a_folder_created_renamed_then_deleted_changes_the_disk_and_the_snapshot() {
 }
 
 #[test]
+fn a_folder_holding_only_saves_of_other_modes_is_not_deleted_and_the_refusal_says_so() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_folder("C:\\D2R\\saves\\Hardcore")
+        .with_folder("C:\\D2R\\saves\\Notes")
+        .with_file(
+            "C:\\D2R\\saves\\Hardcore\\TestHardcore.d2s",
+            include_bytes!("../../../../testdata/saves/TestHardcore.d2s"),
+        )
+        .with_file("C:\\D2R\\saves\\Notes\\notes.txt", "notes")
+        .with_folder("C:\\D2R\\saves\\Stash")
+        .with_file(
+            "C:\\D2R\\saves\\Stash\\SharedStashHardCoreV2.d2i",
+            include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i"),
+        );
+    let facade = fixture.facade();
+    let saves = Path::new(SAVES);
+
+    assert_eq!(
+        facade.delete_folder(saves, "Hardcore"),
+        Err(ArchiveError::FolderHoldsOtherModes {
+            name: "Hardcore".to_owned()
+        })
+    );
+    // a folder holding no save at all, or only a shared stash, ignored there, is merely not
+    // empty
+    for name in ["Notes", "Stash"] {
+        assert_eq!(
+            facade.delete_folder(saves, name),
+            Err(ArchiveError::FolderNotEmpty {
+                name: name.to_owned()
+            })
+        );
+    }
+    assert_eq!(
+        fixture.disk.names("C:\\D2R\\saves\\Hardcore"),
+        ["TestHardcore.d2s"]
+    );
+}
+
+#[test]
 fn a_character_moves_to_an_archive_folder_unless_the_game_runs() {
     let mut fixture = Fixture::new();
     fixture.disk = fixture
@@ -1095,6 +1138,81 @@ fn a_reference_is_removed_from_the_buffer_and_the_buffer_is_emptied() {
     assert_eq!(facade.list_buffer().entries, []);
 }
 
+/// Chooses the mode of kind `game_kind`, hardcore or not, in the settings of `facade`.
+fn choose_mode(facade: &Facade, game_kind: GameKind, hardcore: bool) {
+    facade
+        .update_settings(&SettingsUpdate {
+            game_kind: Some(game_kind),
+            hardcore: Some(hardcore),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+}
+
+#[test]
+fn the_buffer_of_the_mode_shown_is_used_and_those_of_the_other_modes_are_kept() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\TestExpensionHC.d2s", EXPANSION_HC)
+        // the reference stash, of the Expansion hardcore by its name
+        .with_file("C:\\D2R\\saves\\SharedStashHardCoreV2.d2i", STASH);
+    let facade = fixture.facade();
+    let grip = facade.add_to_buffer(&venom_grip()).unwrap();
+    let expansion_hardcore = GameMode::new(GameKind::Expansion, true);
+
+    choose_mode(&facade, GameKind::Expansion, true);
+
+    assert_eq!(facade.list_buffer().entries, []);
+    assert_eq!(
+        facade.remove_from_buffer(&grip),
+        Err(BufferError::NotInBuffer)
+    );
+    // Lydia's item is not among the saves of the mode shown
+    assert_eq!(
+        facade.add_to_buffer(&venom_grip()),
+        Err(BufferError::NoSuchItem)
+    );
+    let item = facade
+        .snapshot(&scan_settings(&facade))
+        .items
+        .iter()
+        .find_map(|indexed| {
+            let key = ItemKey::parse(&indexed.record.id)?;
+            facade.add_to_buffer(&key).ok()
+        })
+        .expect("an item of the hardcore shared stash added");
+    assert_eq!(
+        fixture.buffer.references_of(expansion_hardcore),
+        Some(vec![item.clone()])
+    );
+    assert_eq!(facade.list_buffer().entries.len(), 1);
+    facade.clear_buffer().unwrap();
+    assert_eq!(
+        fixture.buffer.references_of(expansion_hardcore),
+        Some(vec![])
+    );
+    assert_eq!(fixture.buffer.references(), Some(vec![grip.clone()]));
+
+    // a mode chosen without saves shows the mode of the saves, and its buffer
+    choose_mode(&facade, GameKind::Classic, false);
+
+    let listing = facade.list_buffer();
+    assert_eq!(
+        listing
+            .entries
+            .iter()
+            .map(|entry| &entry.reference)
+            .collect::<Vec<_>>(),
+        [&grip]
+    );
+    facade.remove_from_buffer(&grip).unwrap();
+    assert_eq!(fixture.buffer.references(), Some(vec![]));
+    let classic = GameMode::new(GameKind::Classic, false);
+    assert_eq!(fixture.buffer.references_of(classic), None);
+}
+
 /// The names of the lists of `view`, in its order.
 fn list_names(view: &FavouritesView) -> Vec<&str> {
     view.lists.iter().map(|list| list.name.as_str()).collect()
@@ -1281,6 +1399,16 @@ fn the_favourite_lists_are_those_of_the_mode_shown_the_others_untouched() {
     assert_eq!(added.lists[1].entries[0].entry.id, item.to_string());
     let buffered = facade.put_favourites_in_buffer("Runes").unwrap();
     assert_eq!(buffered.names.added.len(), 1);
+    // into the buffer of the mode shown, as listed back
+    assert_eq!(buffered.buffer.entries.len(), 1);
+    assert_eq!(
+        fixture
+            .buffer
+            .references_of(expansion)
+            .map(|references| references.len()),
+        Some(1)
+    );
+    assert_eq!(fixture.buffer.references(), None);
     facade.remove_favourite("Runes", &item.to_string()).unwrap();
     let deleted = facade.delete_favourite_list("Build").unwrap();
     assert_eq!(list_names(&deleted), ["Runes"]);

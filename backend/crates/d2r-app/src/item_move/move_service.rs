@@ -2,13 +2,16 @@
 //! stashes (`.d2i`): the preview, which says whether the move is possible and with which
 //! warnings, without writing anything, and the execution, which grafts the bytes of the item,
 //! checks the result by reading it again (tab by tab for a shared stash) and rewrites the
-//! files, all or nothing. Refused while the game runs, with no way to force it.
+//! files, all or nothing. Refused while the game runs, with no way to force it, between two
+//! game modes (kind of game, softcore or hardcore) and from or to a dead hardcore character,
+//! checked as soon as both saves are read.
 
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use d2r_core::codec_tables::CodecTables;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::move_buffer::ItemList as BufferList;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{
@@ -168,6 +171,23 @@ pub enum ItemMoveError {
     /// The item lies where it cannot be moved from.
     #[error("the item cannot be moved from where it lies: {0:?}")]
     SourceNotAllowed(RefusedSource),
+    /// The origin and the destination saves are of different game modes: the game keeps the
+    /// saves of each mode apart. Each mode is none for a character whose game version is no
+    /// kind of game.
+    #[error(
+        "the origin is of the game mode {}, the destination of the game mode {}",
+        mode_name(*.origin),
+        mode_name(*.destination)
+    )]
+    DifferentGameMode {
+        /// Mode of the origin save.
+        origin: Option<GameMode>,
+        /// Mode of the destination save.
+        destination: Option<GameMode>,
+    },
+    /// The character is a dead hardcore character: no item leaves or enters its save.
+    #[error("{}/{} is a dead hardcore character", .0.folder, .0.name)]
+    DeadHardcoreCharacter(OwnerId),
     /// The source and the destination files are of different versions.
     #[error("item of a save of version {source_version}, destination of version {destination}")]
     VersionMismatch {
@@ -233,6 +253,11 @@ pub enum ItemMoveError {
     Rewrite(#[from] RewriteError),
 }
 
+/// `mode` in English, for the logs, `unknown` for none.
+fn mode_name(mode: Option<GameMode>) -> String {
+    mode.map_or_else(|| "unknown".to_owned(), |mode| mode.to_string())
+}
+
 /// The item move: the saves are read through the store `store` and rewritten through
 /// `rewriter`, refused while the game seen by `game` runs; `library` is invalidated once the
 /// saves were rewritten.
@@ -279,6 +304,8 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
     ) -> Result<(MovePreview, Save), ItemMoveError> {
         let source_file = self.save_file(saves_dir, &series_move.item.owner)?;
         let (source_bytes, source) = self.read(&source_file)?;
+        check_modes((&source_file, &source), (destination_file, receiver))?;
+        check_alive(&series_move.item.owner, &source)?;
         let Found {
             item: moved,
             version,
@@ -318,25 +345,37 @@ impl<S: SaveStore, G: GameProbe, R, L> MoveService<S, G, R, L> {
         }
         let source_file = self.save_file(saves_dir, &item.owner)?;
         let (source_bytes, source) = self.read(&source_file)?;
+        let destination_file = self.save_file(saves_dir, &destination.owner)?;
+        let same_save = destination_file == source_file;
+        let other_save = if same_save {
+            None
+        } else {
+            Some(self.read(&destination_file)?)
+        };
+        let destination_save = other_save.as_ref().map_or(&source, |(_, save)| save);
+        check_modes(
+            (&source_file, &source),
+            (&destination_file, destination_save),
+        )?;
+        check_alive(&item.owner, &source)?;
+        check_alive(&destination.owner, destination_save)?;
         let Found {
             list: source_list,
             item: moved,
             version,
             origin,
         } = source.item(item)?;
-        let destination_file = self.save_file(saves_dir, &destination.owner)?;
-        let same_save = destination_file == source_file;
         check_cube(&moved, same_save, destination.target)?;
         check_compact(&moved, same_save)?;
         check_hidden(&moved, misc_items, &destination_file)?;
-        let (destination_bytes, receiver) = if same_save {
-            // inside its file, the item leaves its own cells and slot
-            let mut receiver = source;
-            receiver.remove(&moved.byte_range);
-            (None, receiver)
-        } else {
-            let (bytes, receiver) = self.read(&destination_file)?;
-            (Some(bytes), receiver)
+        let (destination_bytes, receiver) = match other_save {
+            Some((bytes, receiver)) => (Some(bytes), receiver),
+            None => {
+                // inside its file, the item leaves its own cells and slot
+                let mut receiver = source;
+                receiver.remove(&moved.byte_range);
+                (None, receiver)
+            }
         };
         let (placement, warnings, receiving) =
             check_target(&receiver, &moved, version, destination.target)?;
@@ -814,6 +853,41 @@ struct Found {
     version: u32,
     /// The list the scan numbers it in.
     origin: Origin,
+}
+
+/// Refuses a move from `origin` to `destination`, each a save file and the save read from it,
+/// unless both are of the same game mode.
+fn check_modes(origin: (&Path, &Save), destination: (&Path, &Save)) -> Result<(), ItemMoveError> {
+    let (origin, destination) = (save_mode(origin), save_mode(destination));
+    if origin == destination {
+        Ok(())
+    } else {
+        Err(ItemMoveError::DifferentGameMode {
+            origin,
+            destination,
+        })
+    }
+}
+
+/// Game mode of `save`, read from `file`: of a character, its game version and its hardcore
+/// flag, none when the version is no kind of game; of a shared stash, its file name.
+fn save_mode((file, save): (&Path, &Save)) -> Option<GameMode> {
+    match save {
+        Save::Character(character) => {
+            GameMode::of_character(character.game_version, character.hardcore)
+        }
+        Save::Stash(_) => Some(GameMode::of_shared_stash(&file_name(file))),
+    }
+}
+
+/// Refuses a move from or to `save`, the save of `owner`, if it is a dead hardcore character.
+fn check_alive(owner: &OwnerId, save: &Save) -> Result<(), ItemMoveError> {
+    match save {
+        Save::Character(character) if character.hardcore && character.dead => {
+            Err(ItemMoveError::DeadHardcoreCharacter(owner.clone()))
+        }
+        _ => Ok(()),
+    }
 }
 
 /// Refuses to move `moved`, if it is a Horadric Cube, out of its save (`same_save` false) or
