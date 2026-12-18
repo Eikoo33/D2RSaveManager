@@ -29,6 +29,7 @@ const messages: Record<Key, string> = {
   'gameMode.hardcore': 'Softcore ou hardcore',
   'gameMode.hardcore.false': 'Softcore',
   'gameMode.hardcore.true': 'Hardcore',
+  'gameMode.shown': 'Mode de jeu affiché',
   'gameMode.switch': 'Basculer',
   'gameMode.switchHint': 'Afficher les sauvegardes du mode choisi',
   'settings': 'Réglages',

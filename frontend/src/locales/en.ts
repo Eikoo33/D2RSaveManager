@@ -29,6 +29,7 @@ const messages = {
   'gameMode.hardcore': 'Softcore or hardcore',
   'gameMode.hardcore.false': 'Softcore',
   'gameMode.hardcore.true': 'Hardcore',
+  'gameMode.shown': 'Game mode shown',
   'gameMode.switch': 'Switch',
   'gameMode.switchHint': 'Show the saves of the mode chosen',
   'settings': 'Settings',

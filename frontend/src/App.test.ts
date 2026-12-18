@@ -133,16 +133,34 @@ describe('en-tête', () => {
     expect(rescanButton(w).attributes('title')).toBe('Reload saves')
   })
 
-  it('montre le mode affiché, à choisir depuis tous les onglets, au-dessus des compteurs', async () => {
+  it('écrit le mode affiché en toutes lettres, au-dessus de ses sélecteurs et des compteurs', async () => {
     vi.mocked(api.status).mockResolvedValue(status({ gameMode: { gameKind: 'expansion', hardcore: true } }))
     const w = await open()
     const header = w.get('header.top')
     const picker = header.findComponent(GameModePicker)
     expect((picker.get('select.kind').element as HTMLSelectElement).value).toBe('expansion')
     expect((picker.get('select.hardcore').element as HTMLSelectElement).value).toBe('true')
-    // un bloc à droite des onglets : les sélecteurs, puis les compteurs dessous
-    expect(header.get('.spacer + .mode').element.children[0]).toBe(picker.element)
-    expect(header.get('.mode > .stats').element).toBe(picker.element.nextElementSibling)
+    // un bloc à droite des onglets : le mode affiché, les sélecteurs, puis les compteurs
+    const block = header.get('.spacer + .mode')
+    expect([...block.element.children]).toEqual([
+      block.get('.mode-shown').element,
+      picker.element,
+      block.get('.stats').element,
+    ])
+    expect(block.get('.mode-shown').text()).toBe('Expansion · Hardcore')
+    expect(block.get('.mode-shown').attributes('title')).toBe('Game mode shown')
+  })
+
+  it('le mode affiché suit le statut, pas un choix non validé des sélecteurs, et se lit en français', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
+    const w = await open()
+    await w.get('select.kind').setValue('classic')
+    await w.get('select.hardcore').setValue('true')
+    expect(w.get('.mode-shown').text()).toBe('Reign of the Warlock · Softcore')
+    expect(w.get('.mode-shown').attributes('title')).toBe('Mode de jeu affiché')
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr', gameMode: { gameKind: 'classic', hardcore: false } }))
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(w.get('.mode-shown').text()).toBe('Classique · Softcore')
   })
 
   it('signale que le jeu est lancé', async () => {
