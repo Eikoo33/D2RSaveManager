@@ -611,6 +611,33 @@ What a backup copies:
 - A restore only offers the dated folders of the mode shown, and only restores a character of that mode.
 - A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is left alone: neither listed, nor completed, nor renamed, nor deleted.
 
+### One copy of a character per backup of the day
+
+In the dated folder of the day of a mode, a character has a single copy, the most recent one (`RG-COP-07`). A character is recognised by its name, whatever the case.
+
+**Which character is copied.** When the saves hold the same name in several folders of one mode (the active characters and an archive folder):
+
+| Case | Character copied |
+|---|---|
+| one save file (`.d2s`) is more recent than the others | that one |
+| the same date | the active character, then the archive folders in the order of their names |
+
+The files of the other characters of that name are not copied. The choice is made in each mode on its own: two characters of the same name in two modes go to two dated folders.
+
+**What is removed.** After the copy of a mode, the files of each character copied that lie in another folder of the dated folder of the day are removed from the backup: the files of the character (`RG-ARC-01`), nothing else.
+
+| Situation | Result |
+|---|---|
+| a character archived, given back to the game or moved to another archive folder since the last backup of the day | its older copy leaves the backup of the day |
+| a character that is no longer in the saves of the mode | its copy stays in the backup |
+| the copy of the character failed or was stopped | nothing of it is removed |
+| a save or a folder of the saves could not be read during the backup | nothing is removed in that backup: the save that could not be read may be the most recent one |
+| a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
+
+- Only the dated folder of the day is cleaned: the backups of the other days are never touched.
+- The shared stashes and the other files are not concerned.
+- A folder of the backup emptied this way stays, empty: a backup only shows the folders that hold characters.
+
 ## Mules
 
 A mule is a character whose name matches the mule pattern, a regular expression set in the settings (`EF-MULE-01`):
@@ -628,7 +655,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 - The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD`, today's local date (`EF-COP-01`).
 - A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
 - The copy keeps the original date of the file (`RG-COP-01`).
-- Nothing is ever deleted: a file that has disappeared from the saves stays in the day's backup (`RG-COP-02`).
+- A file that has disappeared from the saves stays in the day's backup. The only files a backup removes are the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-02`, `RG-COP-07`).
 
 ### What is left out
 

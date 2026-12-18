@@ -691,7 +691,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `Clock` | `time::clock` | `now`, `utc_offset_seconds`, `local_date_time` | `SystemClock` |
 | `GameProbe` | `backup::game_process` | looks for the game process | `ProcessProbe` |
 | `GitClient` | `backup::git_sync` | runs git | `ProcessGit` |
-| `BackupTarget` | `backup` | `copy_files`: copies the files given, missing or changed, into a dated folder | `FsBackupTarget` |
+| `BackupTarget` | `backup` | `copy_files`: copies the files given, missing or changed, into a dated folder, and returns those whose copy is not up to date; `delete_file`: removes one file of a backup | `FsBackupTarget` |
 | `CommitSaves` | `backup` | the commit after a backup | `GitSync` (in `d2r-app`) |
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
@@ -715,7 +715,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `page_size` | `PageSize<LARGEST, USUAL>`: the number of rows of a page, from 1 to `LARGEST`, `USUAL` by default; built by `new`, which gives nothing out of the range, so a page size is valid wherever it is held. Its two uses are `HistoryPageSize` (1 to 100, 20 by default, `history::history_store`) and `ItemPageSize` (1 to 1000, 100 by default, `scan::search_index`) |
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
-| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
+| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
 
 **`AppFacade`.**
 
@@ -834,7 +834,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 |---|---|
 | `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode; the ports `BackupTarget`, `CommitSaves` |
 | `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded |
-| `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port |
+| `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port; one character per name and per mode, the most recent (`KeptCharacter`) |
+| `older_copies` | `remove_older_copies`: removes from the dated folder of the day the files of a character copied that lie in another of its folders |
 | `copies` | the dated backups (below) |
 | `restore` | `RestoreService` (below) |
 | `restore_error` | `RestoreError` (below) |
@@ -1355,7 +1356,8 @@ flowchart LR
    1. `backup::mode_files::files_by_mode` lists the saves folder and its archive folders through the `SaveStore` port, and gives the files of each game mode: the files of each readable character (its mode read by `d2r_save::read_d2s_without_items`, which stops before the items) and the shared stashes of the root (their mode from their name). Hidden folders, Classic characters, saves that cannot be read and every other file are left out.
    2. For each mode that has files, `BackupTarget::copy_files` (`FsBackupTarget`) compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD-<suffix>` (one-second tolerance).
    3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
-   4. It returns a `BackupRun`.
+   4. `backup::older_copies::remove_older_copies` removes from the dated folder of the day the older copy of each character copied, when the saves were all read (see [business-rules.md](../functional/business-rules.md#one-copy-of-a-character-per-backup-of-the-day)).
+   5. It returns a `BackupRun`.
 
    **Recording.** The use case `RecordedBackups` (`backup/recorded_backups.rs`) wraps a `Backups`.
    - It records each run in `BackupHistory` (500 kept) before its call returns, under its `recording` lock.

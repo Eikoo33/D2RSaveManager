@@ -125,7 +125,8 @@ describe('onglet Sauvegardes', () => {
     expect(w.get('.intro').text()).toBe(
       'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and ' +
         'the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only ' +
-        'new or modified files are copied. Nothing is ever deleted.',
+        'new or modified files are copied. A character keeps a single copy in the backup of the day, the most ' +
+        'recent one: its older copy in another folder is removed from it. Nothing else is ever deleted.',
     )
     expect(stateLines(w)).toEqual([
       'Next backup during the game: 12/08/2026, 09:35 AM',
@@ -243,7 +244,9 @@ describe('onglet Sauvegardes', () => {
     expect(w.get('.intro').text()).toBe(
       "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du " +
         'jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, ' +
-        "seuls les fichiers nouveaux ou modifiés sont copiés. Rien n'est jamais supprimé.",
+        "seuls les fichiers nouveaux ou modifiés sont copiés. Un personnage ne garde qu'une copie dans la sauvegarde " +
+        'du jour, la plus récente : son ancienne copie dans un autre dossier en est retirée. ' +
+        "Rien d'autre n'est jamais supprimé.",
     )
     expect(stateLines(w)).toEqual(['Prochaine copie pendant le jeu : 08/12/2026 09:35'])
     expect(w.get('.msg-line + small').text()).toBe(

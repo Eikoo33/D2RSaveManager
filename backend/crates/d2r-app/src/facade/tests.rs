@@ -1,7 +1,6 @@
-use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock, mpsc};
+use std::sync::{Arc, Mutex, OnceLock, mpsc};
 use std::time::Duration;
 use std::{slice, thread};
 
@@ -21,7 +20,7 @@ use crate::backup::game_process::GameProbe;
 use crate::backup::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
 use crate::backup::restore::RestoreRequest;
 use crate::backup::restore_error::RestoreError;
-use crate::backup::{BackupError, BackupTarget, BackupTrigger, CopyReport};
+use crate::backup::{BackupError, BackupTrigger};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
 use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
@@ -48,6 +47,7 @@ use crate::scan::snapshot::Snapshot;
 use crate::scan::{Languages, MiscItems};
 use crate::settings::log_level::LogLevel;
 use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
+use crate::testing::backup_target::FakeBackupTarget;
 use crate::testing::clock::FakeClock;
 use crate::testing::disk::FakeDisk;
 use crate::testing::favourites_store::FakeFavouritesStore;
@@ -87,43 +87,6 @@ impl FakeGame {
 impl GameProbe for FakeGame {
     fn is_running(&self) -> bool {
         self.0.load(Ordering::SeqCst)
-    }
-}
-
-/// What the fake target holds, and what it does during the next copy.
-#[derive(Default)]
-struct TargetState {
-    folders: HashSet<PathBuf>,
-    during_copy: Option<Box<dyn FnOnce() + Send>>,
-}
-
-/// Target of the copies whose folders are those it was asked to copy into, which copies
-/// nothing; its clones share its state.
-#[derive(Clone, Default)]
-struct FakeTarget(Arc<Mutex<TargetState>>);
-
-impl FakeTarget {
-    /// Runs `action` during the next copy.
-    fn during_next_copy(&self, action: impl FnOnce() + Send + 'static) {
-        self.state().during_copy = Some(Box::new(action));
-    }
-
-    fn state(&self) -> MutexGuard<'_, TargetState> {
-        self.0.lock().expect("target")
-    }
-}
-
-impl BackupTarget for FakeTarget {
-    fn is_directory(&self, path: &Path) -> bool {
-        self.state().folders.contains(path)
-    }
-
-    fn copy_files(&self, _source: &Path, _files: &[PathBuf], target: &Path, _: &mut CopyReport) {
-        let action = self.state().during_copy.take();
-        if let Some(action) = action {
-            action();
-        }
-        self.state().folders.insert(target.to_path_buf());
     }
 }
 
@@ -172,7 +135,7 @@ impl Ports for FakePorts {
     type Histories = FakeHistoryStore;
     type Settings = FakeSettingsStore;
     type Game = FakeGame;
-    type Target = FakeTarget;
+    type Target = FakeBackupTarget;
     type Git = FakeGit;
     type Csv = FakeTableWriter;
     type Xlsx = FakeTableWriter;
@@ -194,7 +157,7 @@ struct Fixture {
     clock: FakeClock,
     histories: FakeHistoryStore,
     game: FakeGame,
-    target: FakeTarget,
+    target: FakeBackupTarget,
     buffer: FakeMoveBufferStore,
     favourites: FakeFavouritesStore,
     git: FakeGit,
@@ -217,7 +180,7 @@ impl Fixture {
             clock: FakeClock::new(T0, 0),
             histories: FakeHistoryStore::default(),
             game: FakeGame::default(),
-            target: FakeTarget::default(),
+            target: FakeBackupTarget::default(),
             buffer: FakeMoveBufferStore::default(),
             favourites: FakeFavouritesStore::default(),
             git: FakeGit::default(),

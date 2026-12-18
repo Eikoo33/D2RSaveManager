@@ -632,7 +632,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **RG-COP-01** Only the files missing from the copy, or whose size or date differs (tolerance of one second), are copied. The original date is kept.
 
-- **RG-COP-02** Nothing is ever deleted, neither in the saves nor in the copies.
+- **RG-COP-02** Nothing is ever deleted in the saves. In the copies, the only files removed are the older copies of a character in the copy of the day (RG-COP-07).
 
 - **RG-COP-03** Safe writing: copy to a temporary file then rename, and no truncated file. The failure of one file is noted without stopping the others.
   - **Temporary file that cannot be deleted**: when the copy or the rename of a file fails and its temporary file cannot be deleted, the failure reason of the file says so, in the interface language:
@@ -646,6 +646,12 @@ The interface is a web application, served on the user's machine by the backend,
 - **RG-COP-05** The safety copies (`*.bak`) and the temporary files (`*.tmp`) that the item move leaves in the saves folder are neither copied nor committed to git, whatever the case of their extension. The `.gitignore` of the saves repository is not touched.
 
 - **RG-COP-06** The versions set aside by a restore are outside the saves folder (`RG-RST-04`): they are neither copied nor committed to git.
+
+- **RG-COP-07** One copy of a character per copy of the day. In the dated folder of the day of a game mode, a character, recognised by its name whatever the case, has a single copy: the most recent one.
+  - When the same name is in several folders of the saves, only the character saved most recently is copied; at the same date, the active character, then the archive folders in the order of their names.
+  - After a copy, the files of that character lying in another folder of the copy of the day are removed from it. This is the case of a character archived, given back to the game or moved between two archive folders since the last copy of the day.
+  - A character that is no longer in the saves stays in the copy. Nothing is removed for a character whose copy failed, nor when a save could not be read during the copy.
+  - The copies of the other days, the shared stashes and the other files are never touched. Each removal is written to the log (EF-JRN-01).
 
 - **EF-GIT-01** Git option, active only with automatic copy.
   - **Commit**: after each copy, even a failed one, if the saves folder is in a git repository, its changes are committed: only its own, without the files of `RG-COP-05`.
@@ -1231,7 +1237,7 @@ Moving items between saves, and inside one save.
 - **RG-RST-06** Nothing is overwritten.
   - A file of the character's name left in the target folder once the current character is set aside (a file without its save, for instance) refuses the restore.
   - The files are copied with their original date, through a temporary file then a rename (RG-COP-03).
-  - The backup itself is never modified (RG-COP-02).
+  - The backup itself is never modified by a restore (RG-COP-02).
 
 - **RG-RST-07** All or nothing: every check takes place before the first write.
   - **A write fails**: the files already restored are removed, the current character is put back and the folders created are removed: "Restore interrupted ({reason}), files put back" / "Restauration interrompue ({reason}), fichiers remis en place".
@@ -1396,6 +1402,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | each scan, each backup of the saves, each change of settings | information |
   | a change of the game mode shown, its lock and its unlock | information |
   | a change of settings refused because they changed elsewhere since the page read them (EF-REG-03) | information |
+  | the older copy of a character removed from the backup of the day (RG-COP-07) | information |
+  | a file of an older copy that cannot be removed | warning |
   | a shared stash file ignored in an archive folder, a Classic character ignored | warning |
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git; git that cannot be started | warning |
