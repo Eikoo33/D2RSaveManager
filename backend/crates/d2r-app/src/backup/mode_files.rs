@@ -90,8 +90,8 @@ struct Selection<'a> {
 /// The names of the entries of a folder, sorted.
 struct Listed {
     /// Its regular files. The safety copies and the temporary files of an item move
-    /// ([`is_left_out`](crate::backup::is_left_out): `*.bak`, `*.tmp`) are never taken: their
-    /// extension is neither a save's nor one of a character's files.
+    /// ([`LEFT_OUT_EXTENSIONS`](crate::backup::LEFT_OUT_EXTENSIONS): `*.bak`, `*.tmp`) are
+    /// never taken: their extension is neither a save's nor one of a character's files.
     files: Vec<String>,
     /// Its folders.
     folders: Vec<String>,

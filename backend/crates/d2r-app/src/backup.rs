@@ -46,8 +46,9 @@ const MTIME_TOLERANCE: Duration = Duration::from_secs(1);
 /// Suffix of the temporary file a file is copied to before it replaces its copy.
 pub const TEMPORARY_SUFFIX: &str = ".d2rtmp";
 
-/// Extensions of the files of the saves folder left out of the copies and of the git commit
-/// ([`is_left_out`]): the safety copies and the temporary files of an item move.
+/// Extensions of the files of the saves folder left out of the git commit, whatever their case:
+/// the safety copies and the temporary files of an item move. The copies never take them
+/// either: their extension is neither a save's nor one of a character's files.
 pub(crate) const LEFT_OUT_EXTENSIONS: [&str; 2] = ["bak", "tmp"];
 
 /// What started a copy, written in JSON as its name.
@@ -418,17 +419,6 @@ impl CopyReport {
     }
 }
 
-/// Whether the file `file` of the saves folder is left out of the copies and of the git
-/// commit: a safety copy (`*.bak`) or a temporary file (`*.tmp`) left by an item move, whatever
-/// the case of its extension.
-pub fn is_left_out(file: &Path) -> bool {
-    file.extension().is_some_and(|extension| {
-        LEFT_OUT_EXTENSIONS
-            .iter()
-            .any(|left_out| extension.eq_ignore_ascii_case(left_out))
-    })
-}
-
 /// Whether the copy of a file, of date and size `copy`, is up to date with the file of the
 /// saves, of date and size `saved` (`RG-COP-01`): same size, dates less than a second apart.
 pub fn is_unchanged(saved: FileMetadata, copy: FileMetadata) -> bool {
@@ -454,7 +444,7 @@ mod tests {
 
     use super::{
         BackupError, BackupRun, BackupService, BackupTarget, BackupTrigger, CommitSaves,
-        CopyFailure, CopyReport, NAMES_MAX, dated_folder, is_left_out, is_unchanged,
+        CopyFailure, CopyReport, NAMES_MAX, dated_folder, is_unchanged,
     };
     use crate::backup::backup_scheduler::Backups;
     use crate::backup::git_sync::{GitResult, GitStatus};
@@ -1311,29 +1301,6 @@ mod tests {
         assert!(!is_unchanged(saved, file(11_000, 6)));
         assert!(!is_unchanged(saved, file(9_000, 6)));
         assert!(!is_unchanged(saved, file(10_000, 7)));
-    }
-
-    #[test]
-    fn the_safety_copies_and_the_temporary_files_are_left_out_whatever_their_case() {
-        for file in [
-            "Azula.d2s.bak",
-            "SharedStashSoftCoreV2.d2i.BAK",
-            "Archive\\MuleA.d2s.tmp",
-            "Azula.d2s.Tmp",
-        ] {
-            assert!(is_left_out(Path::new(file)), "{file}");
-        }
-        // only the last extension counts; the other files of the game are kept
-        for file in [
-            "Azula.d2s",
-            "SharedStashSoftCoreV2.d2i",
-            "Azula.bak.d2s",
-            "Azula.d2s.d2rtmp",
-            "Archive\\bak",
-            "Settings.json",
-        ] {
-            assert!(!is_left_out(Path::new(file)), "{file}");
-        }
     }
 
     /// Commits through the port `git`.
