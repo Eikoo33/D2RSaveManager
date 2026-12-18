@@ -706,6 +706,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `archive` | `ArchiveService`: the files of a character move together between the root of the saves and the archive folders; the archive folders are created, renamed and deleted |
 | `models.rs` + `models/` | API DTOs (below) |
 | `saves_write_lock` | `SavesWriteLock` (below) |
+| `page_size` | `PageSize<LARGEST, USUAL>`: the number of rows of a page, from 1 to `LARGEST`, `USUAL` by default; built by `new`, which gives nothing out of the range, so a page size is valid wherever it is held. Its two uses are `HistoryPageSize` (1 to 100, 20 by default, `history::history_store`) and `ItemPageSize` (1 to 1000, 100 by default, `scan::search_index`) |
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer (hand-written fakes of the ports), log_capture |
@@ -811,7 +812,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `scan_scheduler` | the schedule of the scans |
 | `save_files` | save files and folders through the `SaveStore` port: files of a character, archive folders, resolution of a folder name |
 | `read_queries` | the read queries on a snapshot; `snapshot_status`: the counts and the revision of the status |
-| `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named |
+| `search_index` | the search index of the items. `ItemQuery`: its filters, `ids` keeping only the items named, its page (from 0) and its size (`ItemPageSize`) |
 | `item_search` | the item search: facets, groups, sort, pages |
 
 - **`MiscItems`.** `MiscItems::of` reads the settings. `MiscItems::hides` a code: a miscellaneous item (`ItemBase.misc_item`) while they are hidden. This is the one rule of the scan, of the move and of the buffer. `is_hidden`: a record hidden by the scan.
@@ -863,7 +864,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 | Module | What it does |
 |---|---|
-| `history_store` | the port; `RunPage` and `page_of`, the page of a history |
+| `history_store` | the port; `RunPage` and `page_of`, the page of a history (page from 0, size a `HistoryPageSize`; a page beyond the last one is empty) |
 | `guarded` | `Guarded<D>`, private to the crate (below) |
 | `scan_history` | the history of the scans |
 | `backup_history` | the history of the backups |
@@ -1109,6 +1110,7 @@ Every list is answered after each command, even while D2R runs. Missing body fie
 - `Query<T>` reads a struct with serde. Repeated texts are joined by commas.
 - A refusal is answered before the handler: `MISSING_PARAMETER` naming the parameter, `BAD_REQUEST` for a wrongly typed value.
 - Its error `InvalidParameter` / `ParameterType` and its en / fr text are defined here.
+- `in_range` checks an integer against an `IntegerRange` (a least value, and a greatest one or none) and refuses a value outside it with the same `InvalidParameter`, of type `ParameterType::IntegerIn`, which names the range. The page and the size of the paginated routes go through it (`page_and_size` of `router.rs`).
 
 **`views/`.**
 

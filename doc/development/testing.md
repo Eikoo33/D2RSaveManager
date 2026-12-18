@@ -141,8 +141,8 @@ A justification that starts with **`DEBT`** would mark code written outside this
 
 | Side | Tests | Coverage (lines and branches) | Ledgers |
 | --- | --- | --- | --- |
-| Front end | 1456, in 82 files | 100% | empty |
-| Rust backend | 2452 passed, 1 ignored (`measure_scan`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
+| Front end | 1458, in 82 files | 100% | empty |
+| Rust backend | 2460 passed, 1 ignored (`measure_scan`, run by hand on a copy of the saves) | 100% | empty (coverage and mutations) |
 
 This table gives the last figures validated by the runners, and nothing else: whoever adds or removes tests replaces the figures.
 

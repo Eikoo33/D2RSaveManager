@@ -463,7 +463,8 @@ Each scan expands, from `ScanRun.details`:
 ### Paging
 
 - In these two tabs, the history is paginated on the server side (`HistoryPager`: "21–40 of 57", "« ‹ page 2 / 3 › »").
-- 20 / 50 / 100 rows per page. The size is kept in `localStorage`: `d2r.backupPageSize`, `d2r.scanPageSize`.
+- 20 / 50 / 100 rows per page (`PAGE_SIZES` of `pagedHistory.ts`, shared with `HistoryPager`). The size is kept in `localStorage`: `d2r.backupPageSize`, `d2r.scanPageSize`.
+- A size read from `localStorage` is used only if it is one of `PAGE_SIZES`; otherwise the size is 20. The API refuses a size outside 1 to 100 ([api.md](api.md#page-and-size-out-of-range)), so a stale or hand-edited value must not reach it.
 - A new backup or a manual scan returns to the first page.
 - Under 900 px of window width, a history row stacks on three lines instead of overflowing: date, trigger and duration; target folder or content; result.
 
