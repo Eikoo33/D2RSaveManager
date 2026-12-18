@@ -1,10 +1,10 @@
 ---
 id: TASK-72
 title: 'Bug: arrow keys do not move the selection in the item list of a stash sheet'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18T10:43:24Z'
-updated_date: '2026-12-18T10:54:17Z'
+updated_date: '2026-12-18T11:06:06Z'
 labels:
   - frontend
 milestone: m-9
@@ -33,20 +33,20 @@ User report of 2026-12-18. On the sheet of a shared stash, the up and down arrow
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 On a stash sheet, the down and up arrows select the next and the previous item of the list, in the displayed order, through the expanded groups and sub-groups only; they stop at the first and at the last item
-- [ ] #2 The list scrolls so that the selected item stays visible, and the item card and the layout follow the selection
-- [ ] #3 The keyboard navigation of the character sheet and of the Items view is unchanged
-- [ ] #4 The functional specification and frontend.md describe the navigation of the stash sheet
-- [ ] #5 The arrows keep their own behaviour in a drop-down list, and typing in the filter field still works; with no item shown nothing happens
+- [x] #1 On a stash sheet, the down and up arrows select the next and the previous item of the list, in the displayed order, through the expanded groups and sub-groups only; they stop at the first and at the last item
+- [x] #2 The list scrolls so that the selected item stays visible, and the item card and the layout follow the selection
+- [x] #3 The keyboard navigation of the character sheet and of the Items view is unchanged
+- [x] #4 The functional specification and frontend.md describe the navigation of the stash sheet
+- [x] #5 The arrows keep their own behaviour in a drop-down list, and typing in the filter field still works; with no item shown nothing happens
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 - [ ] #6 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [ ] #7 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [ ] #8 User guide, its screenshots and its PDF updated when the change is visible to the user
@@ -72,4 +72,24 @@ User report of 2026-12-18. On the sheet of a shared stash, the up and down arrow
 | 2026-12-18 | The sub-groups of the special tabs do not collapse, so the criterion only applies to the groups | developer |
 | 2026-12-18 | The arrow-key logic is shared by the two sheets and the Items view in one module | developer |
 | 2026-12-18 | New requirement EF-COF-05 for the stash sheet, EF-PERS-06 unchanged | orchestrator |
+
+| 2026-12-18 | Groma: listKeys.ts goes into the component Sheet list helpers; the accepted finding on the two onKey is removed from tools/groma-accepted.txt | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On the sheet of a shared stash, the up and down arrow keys now move the selection through the item list (new requirement EF-COF-05).
+
+- Cause: StashDetail.vue had no keyboard handler.
+- New composable useListKeys (frontend/src/listKeys.ts), shared by CharacterDetail, StashDetail and ItemsView, which each held or lacked the same logic; the behaviour of the character sheet and of the Items view is unchanged (no existing expectation modified).
+- The stash sheet walks through the items of the expanded groups in the displayed order; the stacks of the Runes, Gems and Materials tabs are left out, since a click does not select them either.
+- 9 tests added (7 red before the fix).
+- Documents: functional-specification.md (EF-COF-05), frontend.md, frontend-character-sheet.md, architecture.md, testing.md. The user guide already says that the selection works with the keyboard; no screenshot shows it.
+
+Merge commit: 03420018 on main. Ships in release 1.6.
+
+Checks: frontend-test-runner on the branch tip, whose tree is the merged one (83 files, 1467 tests, coverage gate without gap, build without error); rust-test-runner on main 03420018 (GATES OK, 2460 passed, 1 ignored); groma scan (the new file put into Sheet list helpers on the user's choice) and lint (29 findings, 29 accepted, 0 new, 0 stale line).
+
+Not checked: the behaviour in a real browser.
+<!-- SECTION:FINAL_SUMMARY:END -->
