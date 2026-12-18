@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-18T08:09:44Z'
+updated_date: '2026-12-18T08:11:02Z'
 labels:
   - docs
 milestone: m-9
@@ -86,4 +86,9 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 |---|---|---|
 | 2026-12-18 | The dated backup folder is written YYYYMMDD everywhere (AAAAMMJJ removed) | user |
 | 2026-12-18 | The design reasons kept in ui-design.md (a former trial reworded as the reason of the current choice: larger cells of 64 px would be too big, the chevron and the bin drawn in SVG) stay | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | business-rules.md, Hidden items: the bullet about the pick checkbox and the buffer button is removed (it is in RG-DEP-03 and RG-DEP-18 of the functional specification) | user |
+| 2026-12-18 | business-rules.md, List names: the reason stays in words (each list is kept as one file named after it), the file name itself only in storage.md | user |
 <!-- SECTION:NOTES:END -->
