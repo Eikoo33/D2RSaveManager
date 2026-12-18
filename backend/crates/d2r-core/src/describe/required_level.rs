@@ -32,7 +32,7 @@ impl ItemDescriber<'_> {
     ///
     /// If the code of the item or of a socketed item is unknown: the reading refuses such an
     /// item.
-    pub(crate) fn item_required_level(&self, item: &Item) -> Option<i32> {
+    pub fn item_required_level(&self, item: &Item) -> Option<i32> {
         let base = self.codec.item(&item.code).expect("base of a read item");
         let row_level = match item.quality {
             QualityData::Unique { row } => self

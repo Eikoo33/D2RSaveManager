@@ -6,6 +6,8 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::equipment::{EquipRefusal, EquipWarning, Slot, Wearer};
 use d2r_core::placement::{Cell, Refusal};
@@ -629,6 +631,29 @@ fn the_level_warning_is_against_the_complete_required_level() {
             item_hash: hash(LYDIA, 26),
         })
     );
+}
+
+#[test]
+fn the_required_level_of_the_move_is_the_one_of_the_description() {
+    // every item of the character lists of the reference characters, with or without
+    // requirement: Lydia's Lycander's Aim (2) requires 42, her Gauntlets of Alacrity (26) 45
+    let describer = ItemDescriber::game();
+    let mut levels = Vec::new();
+    for save in [EIKAR, LYDIA, TOTO, MULE_III] {
+        let character = read_d2s(save).unwrap();
+        for item in character.items.iter().chain(&character.merc_items) {
+            let described = describer
+                .describe_item(item, i32::from(character.level), Language::En)
+                .level_req
+                .map(i32::unsigned_abs);
+            assert_eq!(super::required_level(item), described);
+            levels.push(described);
+        }
+    }
+    let lydia = read_d2s(LYDIA).unwrap();
+    assert_eq!(super::required_level(&lydia.items[2]), Some(42));
+    assert_eq!(super::required_level(&lydia.items[26]), Some(45));
+    assert!(levels.contains(&None));
 }
 
 #[test]
