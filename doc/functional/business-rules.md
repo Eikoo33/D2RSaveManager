@@ -1110,6 +1110,17 @@ The active items are the items whose stats a wearer receives.
 
 Sources: save format and `itemstatcost.txt`; D2R behaviour.
 
+**Words used in this section and the next.**
+
+| Word | Meaning |
+|---|---|
+| statistic (stat) | one numbered value an item gives, a row of `itemstatcost.txt`: for example statistic 0 `strength`, statistic 39 `fireresist`. An item saves its statistics |
+| parameter of a statistic | what the statistic applies to, when it needs it: a skill, a class, a skill tree, an element |
+| property | what the tables of the uniques, sets, runes and gems name instead of a statistic: a code of `properties.txt`, such as `str` (strength) or `dmg-fire` (fire damage). A property becomes one or several statistics |
+| per level statistic | a statistic whose value grows with the level of the wearer |
+| `op`, `op param`, `op stat1` | three columns of `itemstatcost.txt`: how a statistic is computed from another value, with which divisor, and towards which statistic |
+| source | what gives statistics to a wearer: an item, the own set bonuses of a set item, or a whole set |
+
 ```mermaid
 flowchart TD
     A[Items of the wearer] --> B[Active items:<br/>worn items, and inventory charms for a character]
@@ -1137,13 +1148,27 @@ This follows the game.
 
 #### The stats counted on an active item
 
-- its own (`stats`), its runeword's (`runeword_stats`) and those of the complete items in its sockets (jewels);
-- strength (stat 0) and dexterity (2), "+all attributes" being saved as these stats;
-- `item_strength_perlevel` / `item_dexterity_perlevel` (220, 221, `op param` 3): the values of the active items added, × the level of the wearer / 8, rounded down.
+Three groups of statistics are read on an active item:
+
+- its own statistics;
+- those of its runeword;
+- those of the complete items in its sockets (jewels).
+
+For the strength and the dexterity of the wearer:
+
+| Statistic | Number | What it gives |
+|---|---|---|
+| `strength` | 0 | strength. "+all attributes" is saved as this statistic too |
+| `dexterity` | 2 | dexterity. "+all attributes" is saved as this statistic too |
+| `item_strength_perlevel` | 220 | strength per level of the wearer: the values of the active items added, × the level of the wearer / 8, rounded down (`op param` 3) |
+| `item_dexterity_perlevel` | 221 | dexterity per level of the wearer, computed the same way |
 
 #### Own set bonuses of a set item
 
-Source: `setitems.txt` `aprop1a` to `aprop5b`, saved with the item as one list per bit of a 5-bit mask, `Item.set_bonus_mask` / `set_bonus_stats` (save format).
+A set item has bonuses of its own, which it gives when enough other pieces of its set are worn. Example: Civerb's Ward gives more when the Icon is worn.
+
+- In the tables: the columns `aprop1a` to `aprop5b` of `setitems.txt`, five bonuses of two properties each.
+- In the save: one list of statistics per bonus, announced by a 5-bit mask, one bit per list (save format).
 
 They count when the active pieces unlock them, by `setitems.txt` `add func` (D2R behaviour, as the game data guide describes the column):
 
@@ -1155,11 +1180,11 @@ They count when the active pieces unlock them, by `setitems.txt` `add func` (D2R
 
 For `add func` 1, this mapping of a list to a piece is a **hypothesis**, consistent with the item's description in the game.
 
-The pieces worn are the set items (`*ID` of `setitems.txt`, set by `set`) among the active items, each piece once: a piece in the other weapon set, in a grid or worn twice counts once or not at all.
+The pieces worn are the set items (found by the column `*ID` of `setitems.txt`, their set by the column `set`) among the active items, each piece once: a piece in the other weapon set, in a grid or worn twice counts once or not at all.
 
 #### Runes and gems in sockets
 
-The runes and gems in sockets (compact items without stats) give the properties of their row of `gems.txt` (`code`), in the columns of the kind of the item whose socket they fill (D2R behaviour):
+The runes and gems in sockets are compact items: they save no statistic. They give the properties of their row of `gems.txt` (found by its column `code`), in the columns of the kind of the item whose socket they fill (D2R behaviour):
 
 | Item whose socket they fill | Columns of `gems.txt` |
 | --- | --- |
@@ -1167,56 +1192,69 @@ The runes and gems in sockets (compact items without stats) give the properties 
 | a shield (`shld`) | `shieldMod1Code` to `shieldMod3Code` |
 | otherwise (helms and body armours) | `helmMod1Code` to `helmMod3Code` |
 
-Each comes with its `…Param`, `…Min` and `…Max`.
+Each property comes with three more columns: its parameter (`…Param`), its minimum (`…Min`) and its maximum (`…Max`).
 
-Examples: Fal `r19` +10 strength, Ko `r18` +10 dexterity in every kind; no gem gives strength or dexterity.
+Examples: the rune Fal (base code `r19`) gives +10 strength and the rune Ko (`r18`) +10 dexterity, in every kind of item. No gem gives strength or dexterity.
 
 #### Bonuses of the whole set
 
-Source: `sets.txt`, row `index` = `set` of the pieces.
+Source: `sets.txt`. The row of a set is the one whose column `index` equals the column `set` of its pieces in `setitems.txt`.
 
 They come with the number of distinct pieces of that set among the active items:
 
 | Pieces | Columns of `sets.txt` |
 | --- | --- |
-| 2 to 5 pieces | `PCode2a` to `PCode5b` (with `PParam…`, `PMin…`, `PMax…`) |
-| every piece of the set (`setitems.txt` rows of the same `set`) is worn | `FCode1` to `FCode8` (`FParam…`, `FMin…`, `FMax…`) |
+| 2 to 5 pieces: the partial bonuses | the properties `PCode2a` to `PCode5b`, each with its parameter, minimum and maximum (`PParam…`, `PMin…`, `PMax…`) |
+| every piece of the set (the rows of `setitems.txt` of the same `set`) is worn: the full bonuses | the properties `FCode1` to `FCode8` (`FParam…`, `FMin…`, `FMax…`) |
 
 The mercenary counts only its own pieces.
 
 #### From a property code to stats
 
-A property code becomes stats through `properties.txt` (`code`; `func1` to `func7`, `stat1` to `stat7`, the stat found by its name, `Stat` of `itemstatcost.txt`).
+The uniques, the sets, the runes and the gems name properties, not statistics. A property becomes statistics through its row of `properties.txt`:
+
+| Column of `properties.txt` | What it holds |
+|---|---|
+| `code` | the code of the property, by which its row is found |
+| `stat1` to `stat7` | up to seven statistics the property gives, each named as in the column `Stat` of `itemstatcost.txt` |
+| `func1` to `func7` | for each of them, the number of a function of the game: how the value and the parameter of the statistic are taken from the property |
+| `val1` to `val7` | for each of them, a fixed value used by some functions |
 
 **Value of each stat.**
 
 | Function | The stat takes | Example |
 | --- | --- | --- |
 | in general | the value of the property (its minimum: the tables read give a fixed value, but for a range of damage) | |
-| 16 | its maximum (a maximum damage) | `dmg-fire` of Ral, 5 to 30, gives `firemindam` 5 and `firemaxdam` 30 |
-| 17 | its parameter (a value per character level) | `str/lvl`, `dex/lvl`; the length of `dmg-pois`, `dmg-cold` |
+| 16 | its maximum (a maximum damage) | the property `dmg-fire` (fire damage) of the rune Ral, 5 to 30, gives the statistics `firemindam` 5 and `firemaxdam` 30 |
+| 17 | its parameter (a value per character level) | the properties `str/lvl` and `dex/lvl` (strength, dexterity per level); the length of `dmg-pois` and `dmg-cold` (poison, cold damage) |
 
-**Parameter of each stat** (the layer of the stat).
+**Parameter of each stat** (called the layer of the stat in the save).
 
 | Function | Parameter | Example |
 | --- | --- | --- |
-| 21 | the `val1` to `val7` of the row | `item_addclassskills` of `ama` 0 … `sor` 1 … `war` 7, `item_elemskill` of `fireskill` 1 |
-| 10 | the parameter of the property | `skilltab`, `item_addskill_tab` |
-| 22 | the parameter of the property | `oskill` `item_nonclassskill`, `aura` |
+| 21 | the `val1` to `val7` of the row | the properties `ama`, `sor` … `war` (+N to the skills of a class) give the statistic `item_addclassskills` with the class as parameter: 0 for `ama`, 1 for `sor` … 7 for `war`. The property `fireskill` gives `item_elemskill` with the parameter 1 (fire) |
+| 10 | the parameter of the property | the property `skilltab` (+N to a skill tree) gives `item_addskill_tab` |
+| 22 | the parameter of the property | the property `oskill` (+N to a skill, for any class) gives `item_nonclassskill`; the property `aura` |
 | otherwise | 0 | |
 
-- Bug fixed on 2026-12-15: every stat had the parameter 0, so the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings, `FCode2` `sor`, counted as Amazon skills, and the `oskill` of Trang-Oul's Avatar as skill 0.
-- A parameter of `sets.txt` that is not a number names a skill by its `skill` in `skills.txt` (`PParam2b` `Fire Ball` of Trang-Oul's Avatar: 47), otherwise it is 0 (`state` `fullsetgeneric`).
+- Bug fixed on 2026-12-15: every stat had the parameter 0, so the full set bonus "+3 to Sorceress Skill Levels" of Tal Rasha's Wrappings (column `FCode2`, property `sor`) counted as Amazon skills, and the `oskill` of Trang-Oul's Avatar counted as the skill 0.
+- A parameter of `sets.txt` that is not a number names a skill by its column `skill` in `skills.txt`. Example: the column `PParam2b` of Trang-Oul's Avatar holds `Fire Ball`, the skill 47. Any other text gives 0: for example the property `state` with the parameter `fullsetgeneric`.
 
 **Functions whose rows name no stat.** The functions 5, 6 and 7 give the stats the game saves for them in an item (D2R behaviour, as the saved items show them):
 
 | Function | Property, rune | Stats |
 | --- | --- | --- |
-| 5 | `dmg-min`, Sol | `mindamage`, `secondary_mindamage` and `item_throw_mindamage` |
-| 6 | `dmg-max`, Ith | the three maximum damages |
-| 7 | `dmg%`, Ohm | `item_maxdamage_percent` and `item_mindamage_percent` |
+| 5 | `dmg-min` (minimum damage), given by the rune Sol | the three minimum damages: `mindamage`, `secondary_mindamage` and `item_throw_mindamage` |
+| 6 | `dmg-max` (maximum damage), given by the rune Ith | the three maximum damages |
+| 7 | `dmg%` (enhanced damage), given by the rune Ohm | `item_maxdamage_percent` and `item_mindamage_percent` |
 
-**Attribute properties.** `str` gives strength, `dex` dexterity, `all-stats` strength, energy, dexterity and vitality.
+**Attribute properties.**
+
+| Property | Gives |
+|---|---|
+| `str` | strength |
+| `dex` | dexterity |
+| `all-stats` | strength, energy, dexterity and vitality |
 
 #### Source of `gems.txt` and `properties.txt`
 
@@ -1267,7 +1305,7 @@ This always ends and always gives the same result. Dropping an item can make ano
 
 Character statistics, delivered on 2026-12-13, Backlog task TASK-4.
 
-The same active items give the totals of **every** stat (`StatTotals`, stat identifier → sum of the active items).
+The same active items give the totals of **every** statistic: for each statistic number, the sum of the active items.
 
 #### Weapon sets
 
@@ -1285,7 +1323,12 @@ For the statistics, the character has two **weapon sets**: the set displayed is 
 
 #### Per character level stats
 
-The per character level stats (`itemstatcost.txt` `op` 2, read in the codec tables) are resolved into the stat named by `op stat1`: the values of the active items added, × the level of the wearer / 2^`op param`, rounded down, each per level stat on its own. The per level stat itself then gives 0.
+A per character level statistic is a statistic whose `op` is 2 in `itemstatcost.txt`. It is resolved into the statistic named by its column `op stat1`:
+
+1. the values of the active items are added;
+2. the sum is multiplied by the level of the wearer and divided by 2^`op param`, rounded down;
+3. each per level statistic is resolved on its own;
+4. the per level statistic itself then gives 0.
 
 | `op param` | Unit | Stats |
 | --- | --- | --- |
@@ -1301,7 +1344,7 @@ The per character level stats (`itemstatcost.txt` `op` 2, read in the codec tabl
 
 | `op` | Stats | Why |
 | --- | --- | --- |
-| 4 and 5 | defence and damage per level, 214, 215, 218, 219 | the defense and the damage of the mercenary resolve 214 and 218 themselves, see "Defense of the mercenary" and "damage of the mercenary" below |
+| 4 and 5 | defence and damage per level, 214, 215, 218, 219 | the defense and the damage of the mercenary resolve 214 and 218 themselves, see [Defense of the mercenary](#defense-of-the-mercenary) and [Damage of the mercenary](#damage-of-the-mercenary) |
 | 6, 7 | the stats by time | |
 | 8, 9 | vitality and energy turned into life, mana and stamina by class | done by the statistics themselves |
 
@@ -1315,7 +1358,16 @@ They are computed from the base values and these totals.
 
 #### Attributes
 
-Strength, dexterity, vitality and energy are the base values (the save for the character, see "Mercenaries" below for its mercenary) plus the stats 0, 2, 3 and 1 of the active items.
+Each attribute is its base value plus the statistic of the active items:
+
+| Attribute | Statistic of the items |
+|---|---|
+| strength | 0 `strength` |
+| energy | 1 `energy` |
+| dexterity | 2 `dexterity` |
+| vitality | 3 `vitality` |
+
+The base values come from the save for the character, and from [Mercenaries](#mercenaries) for its mercenary.
 
 #### Life, mana and stamina
 
@@ -1325,10 +1377,10 @@ The maximum is the sum of four parts, summed with their fractions, then rounded 
 
 | Part | Source |
 | --- | --- |
-| the base value | the save: `max_life`, `max_mana`, `max_stamina`; the mercenary: see "Mercenaries" |
-| + the flat bonus of the items | `maxhp`, `maxmana`, `maxstamina`; the stamina per level `item_stamina_perlevel` not counted, see above |
-| + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt` `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
-| + the percent of the items, of the **base value only** | `item_maxhp_percent`, `item_maxmana_percent`; none for the stamina |
+| the base value | the maximum life, mana and stamina saved with the character; for the mercenary, see [Mercenaries](#mercenaries) |
+| + the flat bonus of the items | the statistics `maxhp` (life), `maxmana` (mana), `maxstamina` (stamina). The stamina per level `item_stamina_perlevel` is not counted, see above |
+| + the vitality (life, stamina) or energy (mana) of the items × the rate of the class in quarters | `charstats.txt`, columns `LifePerVitality`, `StaminaPerVitality`, `ManaPerMagic` |
+| + the percent of the items, of the **base value only** | the statistics `item_maxhp_percent` (life), `item_maxmana_percent` (mana); none for the stamina |
 
 - The percent on the base value only comes from `itemstatcost.txt` `op` 11 (a percentage of the base stat of the wearer), checked in the game on 2026-12-14 (Eikar's Arachnid Mesh, 5 %: mana 325, as the game shows).
 - The vitality and the energy of its items give the mercenary no life nor mana (its mana, stamina, vitality and energy are not shown).
@@ -1341,9 +1393,9 @@ A resistance is computed in this order:
 
 1. the base: 0 for the character, the values of its type for the mercenary;
 2. + **Anya's scrolls** (character only, see below);
-3. + the resistances of the items (`fireresist`, `coldresist`, `lightresist`, `poisonresist`);
+3. + the resistances of the items: the statistics `fireresist` (fire), `coldresist` (cold), `lightresist` (lightning), `poisonresist` (poison);
 4. minus the penalty of the difficulty: 0 in Normal, 40 in Nightmare, 100 in Hell; also for the mercenary;
-5. capped at the maximum resistance min(75 + the maximum resistance of the items (`maxfireresist`…), 95);
+5. capped at the maximum resistance: 75 + the maximum resistance of the items (the statistics `maxfireresist`, `maxcoldresist`, `maxlightresist`, `maxpoisonresist`), at most 95;
 6. and never below −100.
 
 **Anya's scrolls.** Character only: +10 to fire, cold, lightning and poison per scroll of resistance of the quest "Prison of Ice" (act 5) read, counted **by difficulty**. The column of a difficulty counts the scrolls read in that difficulty and in the ones before it, so up to +10 / +20 / +30:
@@ -1367,26 +1419,35 @@ Source: the quest flags of the save (save format).
 
 #### Speeds, find and reductions
 
-The totals of the items as they are:
+These statistics are the totals of the active items, with no other computation:
 
-- `item_fasterattackrate`, `item_fastercastrate`, `item_fastergethitrate`, `item_fastermovevelocity`, `item_fasterblockrate`;
-- `item_magicbonus`, `item_goldbonus`;
-- `normal_damage_reduction`, `damageresist` (percent), `magic_damage_reduction`.
+| Group | What the game calls it | Statistic of `itemstatcost.txt` |
+|---|---|---|
+| speeds | increased attack speed | `item_fasterattackrate` |
+| speeds | faster cast rate | `item_fastercastrate` |
+| speeds | faster hit recovery | `item_fastergethitrate` |
+| speeds | faster run/walk | `item_fastermovevelocity` |
+| speeds | faster block rate | `item_fasterblockrate` |
+| find | magic find | `item_magicbonus` |
+| find | gold find | `item_goldbonus` |
+| reductions | damage reduced, in points | `normal_damage_reduction` |
+| reductions | damage reduced, in percent | `damageresist` |
+| reductions | magic damage reduced, in points | `magic_damage_reduction` |
 
 #### Detail by source
 
 (`RG-PERS-05`; "Detail by source" and "Detail of a derived value" of Backlog task TASK-4)
 
-Each statistic with items (each weapon set of the character, and the mercenary) is split into parts (`Contribution { source, value }`) that add up exactly to its value.
+Each statistic with items (each weapon set of the character, and the mercenary) is split into parts that add up exactly to its value. A part is a source and a value.
 
 **Order of the parts.**
 
-1. the base value (`Base`);
-2. each active item (`Item`, by its index in `Character.items` or `merc_items`: its own stats, those of its runeword and of the items in its sockets, the properties of the runes and gems there):
+1. the base value;
+2. each active item. Its part holds its own statistics, those of its runeword and of the items in its sockets, and the properties of the runes and gems there:
    - the worn items by their slot;
    - then the charms of the inventory in the order of the save;
-   - a set item that has active own set bonuses is followed by them (`OwnSetBonus`, a part of their own);
-3. then each whole set, by its first active piece (`SetBonus`: its key in `sets.txt` and its number of active pieces, the partial and full bonuses together).
+   - a set item that has active own set bonuses is followed by them, as a part of their own;
+3. then each whole set, by its first active piece. Its part holds the partial and the full bonuses together.
 
 The per level stats are resolved on the values of each source alone (rounded down).
 
@@ -1394,15 +1455,15 @@ The per level stats are resolved on the values of each source alone (rounded dow
 
 | Statistic | Parts |
 | --- | --- |
-| Life, mana and stamina | each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down; then `Percent`: the percent of the items summed × the base value / 100, rounded down |
-| Resistances, for each difficulty | the base value, Anya's scrolls (`Quest`, +10 per scroll read in that difficulty or a previous one, right after the base, left out at 0; character only) and the sources, then `Penalty` (0, −40, −100), then `Cap` (down to the maximum resistance, or up to −100) |
-| Maximum resistances | the base 75 and the sources, then `Cap` (down to 95) |
+| Life, mana and stamina | each source gives its flat bonus plus its vitality (life, stamina) or energy (mana) × the rate of the class in quarters, rounded down; then a percent part: the percent of the items summed × the base value / 100, rounded down |
+| Resistances, for each difficulty | the base value; Anya's scrolls (+10 per scroll read in that difficulty or a previous one, right after the base, left out at 0; character only); the sources; then the penalty of the difficulty (0, −40, −100); then the cap (down to the maximum resistance, or up to −100) |
+| Maximum resistances | the base 75 and the sources, then the cap (down to 95) |
 
 **Rounding and empty parts.**
 
-- A `Rounding` part closes the sources (before the penalty of a resistance): the difference between the value and the sum of the parts, when the parts rounded down on their own do not add up to it (per level stats, quarters, percent).
+- A rounding part closes the sources (before the penalty of a resistance): the difference between the value and the sum of the parts, when the parts rounded down on their own do not add up to it (per level stats, quarters, percent).
 - A part of 0 is left out (a base of 0 too).
-- A statistic that is `None` (vitality, energy, mana and stamina of the mercenary) has no detail.
+- A statistic that has no value (vitality, energy, mana and stamina of the mercenary) has no detail.
 
 **The totals and the values themselves are unchanged**: the raw stats of every source are summed, then the per level stats resolved once.
 
@@ -1412,7 +1473,7 @@ Choices of the application:
 - the whole sets in the order of their first piece;
 - the maximum resistances detailed too.
 
-**Served as** `equippedSources` of `CharacterStats` / `MercenaryStats`: one line per part, the item named as the describer names it and the set by its name, in the item language; the maximum resistances not served.
+**What is shown.** One line per part, the item named as its description names it and the set by its name, in the item language. The maximum resistances are not shown.
 
 #### Damage of the mercenary
 

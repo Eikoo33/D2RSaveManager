@@ -289,6 +289,20 @@ The result gives the path of the set-aside folder in the field `setAside`.
 | `d2r-core` | `statistics::character_breakdown` / `mercenary_breakdown` | the detail of a value by source (`Breakdown`) |
 | `d2r-core` | `statistics::damage::mercenary_damage` | the damages of a mercenary, each with its parts (`DamagePart { source, min, max }`); served as `MercenaryStats.damage` |
 
+Names in the code and the API:
+
+| In the rules | In the code |
+|---|---|
+| the statistics of an item, of its runeword | `stats`, `runeword_stats` of the item |
+| the own set bonuses saved with a set item | `Item.set_bonus_mask` (the 5-bit mask), `Item.set_bonus_stats` (one list per bit) |
+| the totals of every statistic | `StatTotals`: statistic identifier → sum of the active items |
+| the per level statistics | `itemstatcost.txt` `op` 2, read in the codec tables |
+| the base life, mana and stamina of a character | `max_life`, `max_mana`, `max_stamina` of the save |
+| a part of a detail | `Contribution { source, value }` |
+| the sources of a part | `Base`; `Item` (by its index in `Character.items` or `merc_items`); `OwnSetBonus`; `SetBonus` (its key in `sets.txt` and its number of active pieces); `Quest` (Anya's scrolls); `Percent`; `Penalty`; `Cap`; `Rounding` |
+| a statistic without value | `None` |
+| the detail served by the API | `equippedSources` of `CharacterStats` / `MercenaryStats`; the maximum resistances not served |
+
 ### Resistances
 **Where the scrolls are read**: `Character.anya_scrolls` (`d2r-save` `read_quests`):
 
