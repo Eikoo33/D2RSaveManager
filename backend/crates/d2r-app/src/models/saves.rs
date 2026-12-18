@@ -388,7 +388,7 @@ mod tests {
         }
     }
 
-    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true,"homonymFolders":[""]}"#;
+    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"rotw","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true,"homonymFolders":[""]}"#;
 
     #[test]
     fn character_information_is_written_with_the_names_of_the_api() {
@@ -599,7 +599,7 @@ mod tests {
         // golden `api/en/stashes.json`
         assert_eq!(
             serde_json::to_string(&stash(None)).expect("serializable"),
-            r#"{"id":"/ModernSharedStashSoftCoreV2.d2i","name":"Shared stash SC","file":"ModernSharedStashSoftCoreV2.d2i","gameKind":"warlock","hardcore":false,"lastModified":1767225600000,"tabCount":8,"itemCount":187,"error":null,"normalTabs":5,"materialsTab":true,"gold":9671529,"runes":1505,"gems":2411,"materials":587,"uniques":40,"sets":3,"runewords":7}"#
+            r#"{"id":"/ModernSharedStashSoftCoreV2.d2i","name":"Shared stash SC","file":"ModernSharedStashSoftCoreV2.d2i","gameKind":"rotw","hardcore":false,"lastModified":1767225600000,"tabCount":8,"itemCount":187,"error":null,"normalTabs":5,"materialsTab":true,"gold":9671529,"runes":1505,"gems":2411,"materials":587,"uniques":40,"sets":3,"runewords":7}"#
         );
     }
 

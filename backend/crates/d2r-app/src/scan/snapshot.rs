@@ -1478,7 +1478,7 @@ mod tests {
             listed.fingerprint,
             (((109_211_286 * 31) * 31) * 31 + 1) * 31 + WARLOCK_SOFTCORE
         );
-        // the mode: its kind (0 expansion, 1 warlock) twice, plus 1 for hardcore
+        // the mode: its kind (0 expansion, 1 Reign of the Warlock) twice, plus 1 for hardcore
         let expansion_hardcore = scan_saves(
             &store,
             &ItemDescriber::game(),

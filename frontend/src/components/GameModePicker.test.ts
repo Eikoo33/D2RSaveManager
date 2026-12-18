@@ -5,14 +5,14 @@ import { store } from '../store'
 import { config } from '../config'
 import GameModePicker from './GameModePicker.vue'
 
-const WARLOCK: GameMode = { gameKind: 'warlock', hardcore: false }
+const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
 
 /** statut lu : mode affiché `mode`, interface en anglais */
-const status = (mode: GameMode = WARLOCK, language: 'en' | 'fr' = 'en') =>
+const status = (mode: GameMode = ROTW, language: 'en' | 'fr' = 'en') =>
   ({ language, gameMode: mode, gameModes: [mode] }) as Status
 
 /** sélecteurs montés sur le mode affiché `mode`, réglages lus (mode non verrouillé par défaut) */
-async function open(mode: GameMode = WARLOCK) {
+async function open(mode: GameMode = ROTW) {
   store.status = status(mode)
   const w = mount(GameModePicker)
   await flushPromises()
@@ -48,7 +48,7 @@ describe('sélecteurs du mode', () => {
     const w = await open()
     expect(options(w, 'select.kind')).toEqual([
       ['expansion', 'Expansion'],
-      ['warlock', 'Reign of the Warlock'],
+      ['rotw', 'Reign of the Warlock'],
     ])
     expect(options(w, 'select.hardcore')).toEqual([
       ['false', 'Softcore'],
@@ -60,7 +60,7 @@ describe('sélecteurs du mode', () => {
 
   it('les affichent en français', async () => {
     const w = await open()
-    store.status = status(WARLOCK, 'fr')
+    store.status = status(ROTW, 'fr')
     await flushPromises()
     expect(options(w, 'select.kind').map(([, text]) => text)).toEqual(['Expansion', 'Reign of the Warlock'])
     expect(options(w, 'select.hardcore').map(([, text]) => text)).toEqual(['Softcore', 'Hardcore'])
@@ -85,7 +85,7 @@ describe('sélecteurs du mode', () => {
     const w = await open()
     await kindSelect(w).setValue('expansion')
     expect(switchButton(w).attributes('disabled')).toBeUndefined()
-    await kindSelect(w).setValue('warlock')
+    await kindSelect(w).setValue('rotw')
     expect(switchButton(w).attributes('disabled')).toBeDefined()
     await hardcoreSelect(w).setValue('true')
     expect(switchButton(w).attributes('disabled')).toBeUndefined()
@@ -123,15 +123,26 @@ describe('bascule', () => {
     expect(store.toasts).toEqual([])
   })
 
+  it('envoie la valeur rotw pour Reign of the Warlock', async () => {
+    const save = vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
+    vi.spyOn(api, 'status').mockResolvedValue(status(ROTW))
+    const w = await open({ gameKind: 'expansion', hardcore: false })
+    await kindSelect(w).setValue('rotw')
+    const select = kindSelect(w).element as HTMLSelectElement
+    expect(select.options[select.selectedIndex].text).toBe('Reign of the Warlock')
+    await switchButton(w).trigger('click')
+    expect(save).toHaveBeenCalledWith({ gameKind: 'rotw', hardcore: false, settingsVersion: 2 })
+  })
+
   it('suit le statut si le mode affiché après la bascule diffère du mode demandé', async () => {
     vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
     // le mode demandé n'a pas de sauvegarde : le backend reste sur le mode affiché
-    vi.spyOn(api, 'status').mockResolvedValue(status(WARLOCK))
+    vi.spyOn(api, 'status').mockResolvedValue(status(ROTW))
     const w = await open()
     await kindSelect(w).setValue('expansion')
     await switchButton(w).trigger('click')
     await flushPromises()
-    expect((kindSelect(w).element as HTMLSelectElement).value).toBe('warlock')
+    expect((kindSelect(w).element as HTMLSelectElement).value).toBe('rotw')
     expect(switchButton(w).attributes('disabled')).toBeDefined()
   })
 
@@ -145,7 +156,7 @@ describe('bascule', () => {
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', 'Backend injoignable']])
     expect(refresh).not.toHaveBeenCalled()
     expect(store.revision).toBe(0)
-    expect(store.status!.gameMode).toEqual(WARLOCK)
+    expect(store.status!.gameMode).toEqual(ROTW)
     expect((hardcoreSelect(w).element as HTMLSelectElement).value).toBe('true')
     expect(switchButton(w).attributes('disabled')).toBeUndefined()
   })
@@ -161,7 +172,7 @@ describe('bascule', () => {
     await switchButton(w).trigger('click')
     await flushPromises()
     expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([['error', message]])
-    expect((kindSelect(w).element as HTMLSelectElement).value).toBe('warlock')
+    expect((kindSelect(w).element as HTMLSelectElement).value).toBe('rotw')
     expect((hardcoreSelect(w).element as HTMLSelectElement).value).toBe('false')
     expect(switchButton(w).attributes('disabled')).toBeDefined()
     expect(config.version).toBe(3)

@@ -6,7 +6,7 @@ Manual procedure for an expansion of Diablo II: Resurrected that adds a **kind o
 
 A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or hardcore. Classic, the game without its expansions, is not supported: its characters are ignored (`is_classic` of `d2r-core` `game_mode`). A new kind of game therefore adds two modes: its softcore and its hardcore. The rules of the modes are in [business-rules.md](../functional/business-rules.md#game-modes), their code in [rules-implementation.md](../technical/rules-implementation.md#game-modes).
 
-In this procedure the new kind is called `<kind>` (its API key, in lower case, e.g. `warlock`) and `<Kind>` (its Rust variant, e.g. `Warlock`).
+In this procedure the new kind is called `<kind>` (its API key, in lower case, e.g. `rotw` for Reign of the Warlock) and `<Kind>` (its Rust variant, e.g. `Warlock`).
 
 ### Symptoms today
 
@@ -152,9 +152,9 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 
 | Pitfall | Why |
 |---|---|
-| **Never rename the key of an existing kind** | it is written in `settings.json` (`gameKind`) and names the buffer files and the folders of the favourite lists: a renamed key loses them |
+| **Do not rename the key of an existing kind without taking over the old one** | it is written in `settings.json` (`gameKind`) and names the buffer files and the folders of the favourite lists: a renamed key loses them. The key of Reign of the Warlock went from `warlock` to `rotw` with three take-overs, to copy for another renaming: `OLD_WARLOCK_KEY` read by `apply` of `d2r-app` `settings.rs` (the old value of `settings.json`), `JsonMoveBufferStore::old_files` and `remove_replaced` (the old buffer files, read then deleted after the first write), and `moved`, called by `JsonFavouritesStore::folder_of` (the old folder of lists, renamed at its first use) |
 | **Never rename a backup suffix** | the dated folders already written carry it: a renamed suffix hides them from the Restore sub-tab |
-| **Do not move the files without a suffix** | `move-buffer.json` of an older version and the root of `favourites/` belong to Reign of the Warlock softcore, whatever the mode chosen by default becomes (`JsonMoveBufferStore::legacy_file`, `JsonFavouritesStore::folder_of`) |
+| **Do not move the files without a suffix** | `move-buffer.json` of an older version and the root of `favourites/` belong to Reign of the Warlock softcore, whatever the mode chosen by default becomes (`JsonMoveBufferStore::old_files`, `JsonFavouritesStore::folder_of`) |
 | **A character without a known kind is listed in every mode** | until `of_game_version` knows its game version; no item moves from it to a save of a known mode |
 | **The shared stash is recognised by its file name only** | nothing in a `.d2i` names its kind of game: an unknown name falls into the Expansion |
 

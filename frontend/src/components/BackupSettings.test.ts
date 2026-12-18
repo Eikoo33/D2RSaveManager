@@ -207,8 +207,8 @@ describe('onglet Sauvegardes', () => {
   })
 
   it.each([
-    [{ gameKind: 'warlock', hardcore: false }, '20261208-ROTW'],
-    [{ gameKind: 'warlock', hardcore: true }, '20261208-ROTW-HC'],
+    [{ gameKind: 'rotw', hardcore: false }, '20261208-ROTW'],
+    [{ gameKind: 'rotw', hardcore: true }, '20261208-ROTW-HC'],
     [{ gameKind: 'expansion', hardcore: false }, '20261208-EXPANSION'],
     [{ gameKind: 'expansion', hardcore: true }, '20261208-EXPANSION-HC'],
   ] as const)("l'exemple montre le dossier du mode affiché (%o) : %s", async (gameMode, folder) => {

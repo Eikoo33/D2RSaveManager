@@ -717,7 +717,7 @@ The block `.mode` of the header, shown once the status is read, holds three line
 
 | Element | What it does |
 |---|---|
-| `select.kind` | one option per entry of `GAME_KINDS` of `api.ts` (`expansion`, `warlock`), named by `gameMode.kind.<kind>` |
+| `select.kind` | one option per entry of `GAME_KINDS` of `api.ts` (`expansion`, `rotw`), named by `gameMode.kind.<kind>` |
 | `select.hardcore` | "Softcore" / "Hardcore" (`gameMode.hardcore.false` / `.true`), the same words in both languages |
 | button "Switch" / "Basculer" (`gameMode.switch`) | `switchMode()`: saves `{ gameKind, hardcore }` with `api.saveSettings`, reads the status again, then `changed()` so that every view reads again. Disabled while the selectors hold the mode shown, and during the switch |
 

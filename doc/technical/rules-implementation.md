@@ -204,7 +204,7 @@ Rules: [business-rules.md](../functional/business-rules.md#game-modes).
 
 | What | Where |
 |---|---|
-| the kinds of game and the modes | `d2r-core` `game_mode`: `GameKind` (`Expansion`, `Warlock`; keys `expansion`, `warlock`) and `GameMode { game_kind, hardcore }` |
+| the kinds of game and the modes | `d2r-core` `game_mode`: `GameKind` (`Expansion`, `Warlock`; keys `expansion`, `rotw`) and `GameMode { game_kind, hardcore }` |
 | Classic character ignored | `game_mode::is_classic(game_version)` (game version 1); the scan drops it in `Walk::read_folder` of `scan/snapshot.rs` (`is_classic_read`) and logs it once through `SaveCache::newly_ignored`; `MoveService::read` and the buffer answer that the character is not found |
 | mode of a character | `GameMode::of_character(game_version, hardcore)`, `None` for an unknown game version (`GameKind::of_game_version`) |
 | mode of a shared stash | `GameMode::of_shared_stash(file_name)` |

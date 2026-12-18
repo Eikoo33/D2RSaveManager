@@ -202,7 +202,7 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
 |---|---|
 | `classId`, `className`, `level`, `error` | an unreadable file gives `classId` -1, `className` "?", `level` 0, and `error` set |
 | `hasCube` | a Horadric Cube (code `box`) in the inventory or the personal stash: the rule of the `NO_CUBE` refusal of the item move. Computed by `d2r-core` `placement::occupancy::has_cube`, which looks for the cube in these two places. False for an unreadable file |
-| `gameKind` | its kind of game, from `gameVersion`: `expansion` (2) or `warlock` (3); `null` when its file cannot be read or its game version is unknown. With `hardcore`, its game mode (`RG-MOD-01`) |
+| `gameKind` | its kind of game, from `gameVersion`: `expansion` (2) or `rotw` (3); `null` when its file cannot be read or its game version is unknown. With `hardcore`, its game mode (`RG-MOD-01`) |
 | `homonymFolders` | the OTHER folders of the saves holding a save of the same name, regardless of case (Backlog task TASK-50, `RG-ARC-06`). `""` is the active characters, first, then the archive folders in the order of the scan. `[]` when the name is unique, and always for the characters of a dated backup |
 
 ```ts
@@ -539,7 +539,7 @@ StashDetail     { items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems
 
 | Field | Meaning |
 |---|---|
-| `gameKind`, `hardcore` | the game mode of the stash, taken from its file name: a name starting with `modern` belongs to Reign of the Warlock (`warlock`), any other to the Expansion (`expansion`); `hardcore` in the name makes it hardcore. Classic has no shared stash |
+| `gameKind`, `hardcore` | the game mode of the stash, taken from its file name: a name starting with `modern` belongs to Reign of the Warlock (`rotw`), any other to the Expansion (`expansion`); `hardcore` in the name makes it hardcore. Classic has no shared stash |
 
 `StashInfo` counters. All of them are 0 if the file is unreadable.
 
@@ -598,7 +598,7 @@ Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning,
                   liveScan, version, gameMode, gameModes: GameMode[], settingsVersion }
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
                   showMiscItems, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion }
-GameMode        { gameKind: 'expansion' | 'warlock', hardcore }
+GameMode        { gameKind: 'expansion' | 'rotw', hardcore }
 RecentLogs      { entries: LogEntry[], categories }
 LogEntry        { time, level, category, message, details }
 ```
@@ -612,7 +612,7 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
 | `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings: 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings; in a request of change, the number the client read them at (optional) |
-| `Settings` | `gameKind`, `hardcore` | the game mode chosen; `warlock` and false by default |
+| `Settings` | `gameKind`, `hardcore` | the game mode chosen; `rotw` and false by default |
 | `Settings` | `gameModeLocked` | the game mode cannot be changed while true; false by default |
 | `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed; false by default |
 | `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |

@@ -335,10 +335,10 @@ describe('onglet Characters', () => {
     })
 
     it("ferme sans erreur la fiche d'un personnage absent du mode choisi par les sélecteurs de l'en-tête", async () => {
-      const warlock = { gameKind: 'warlock', hardcore: false } as const
+      const rotw = { gameKind: 'rotw', hardcore: false } as const
       const expansion = { gameKind: 'expansion', hardcore: false } as const
-      store.status = { language: 'en', muleRegex: '', gameMode: warlock } as Status
-      characters([character('Azula', { gameKind: 'warlock' })])
+      store.status = { language: 'en', muleRegex: '', gameMode: rotw } as Status
+      characters([character('Azula', { gameKind: 'rotw' })])
       const w = await page()
       // configuration gardée : mode non verrouillé, interface en anglais
       const settings = { language: 'en', gameModeLocked: false } as Settings
