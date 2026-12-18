@@ -1371,7 +1371,8 @@ flowchart LR
    - A process whose parent had already ended escapes the stop (Backlog task TASK-44).
    - The repository shown in the tab (`GET /api/backup`) is detected by `GitSync` and cached for 30 s per folder.
    - Rules: [business-rules.md](../functional/business-rules.md).
-4. **Settings.** They are in `AppSettings` (`settings.rs`):
+4. **Settings.** They are in `AppSettings` (`settings.rs`), kept with their version number in a `VersionedSettings { settings, version }` under one lock:
+   - `versioned` reads both together; `check_version` refuses a change sent on another number than the current one (`SettingsError::SettingsChanged`), and each change of a value adds 1 to the number (see [api.md](api.md#version-of-the-settings));
    - `Backup::active`, `git_active`;
    - `daily_time`: an `Option<TimeOfDay>` parsed once, when the settings are built, loaded and updated. `daily_time_text` writes it back as `HH:MM`;
    - `update_backup`, with its refusals.

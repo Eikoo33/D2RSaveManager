@@ -20,7 +20,7 @@ The data folder is the folder of `settings.json`:
 
 ```
 <data folder>/
-  settings.json              settings (one key per line, non-ASCII escaped; see configuration.md)
+  settings.json              settings (one key per line, non-ASCII escaped; see configuration.md); the version number of the settings is kept in memory, never written here
   d2r-save-manager.lock      lock of the running instance (single instance; harmless when left on disk)
   known_hosts                fingerprint of the git servers, only with an SSH key (backupGitSshKey)
   move-buffer-<mode>.json    buffer of the items to move of a game mode (item move, references only)

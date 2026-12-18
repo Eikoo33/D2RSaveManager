@@ -595,9 +595,9 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 ```ts
 Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
-                  liveScan, version, gameMode, gameModes: GameMode[] }
+                  liveScan, version, gameMode, gameModes: GameMode[], settingsVersion }
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
-                  showMiscItems, logLevel, gameKind, hardcore, gameModeLocked }
+                  showMiscItems, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion }
 GameMode        { gameKind: 'expansion' | 'warlock', hardcore }
 RecentLogs      { entries: LogEntry[], categories }
 LogEntry        { time, level, category, message, details }
@@ -611,6 +611,7 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `gameMode` | the game mode shown: the one of the settings when it has saves, otherwise the first mode that has some |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
+| `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings: 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings; in a request of change, the number the client read them at (optional) |
 | `Settings` | `gameKind`, `hardcore` | the game mode chosen; `warlock` and false by default |
 | `Settings` | `gameModeLocked` | the game mode cannot be changed while true; false by default |
 | `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed; false by default |
