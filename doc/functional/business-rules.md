@@ -249,7 +249,7 @@ A choice of the application, not a rule of the game.
 3. then the others by height descending, then area descending, then the order of the series;
 4. an item without a size (width or height 0 or unknown) last.
 
-**Bounded search.** When an item still gets `NO_ROOM` in a grid, the server runs a bounded search (`d2r-core` `placement::packing::pack`):
+**Bounded search.** When an item still gets `NO_ROOM` in a grid, the server runs a bounded search:
 
 - how: depth first over the free cells in the game's order, then "not placed"; deterministic; at most 10 000 placements tried, a few milliseconds;
 - on what: the items of that grid without a chosen cell that come from **another save** than the destination;
@@ -263,7 +263,7 @@ A choice of the application, not a rule of the game.
 
 (`RG-DEP-15`)
 
-The buffer holds references only (`d2r_core::move_buffer::ItemReference`: file, list, byte range, 32-bit identifier, fingerprint, name), kept in `move-buffer.json` of the data folder ([storage.md](../technical/storage.md#move-buffer)).
+The buffer holds references only (file, list, byte range, 32-bit identifier, fingerprint, name), kept in `move-buffer.json` of the data folder ([storage.md](../technical/storage.md#move-buffer)).
 
 **Adding an item.**
 
@@ -300,7 +300,7 @@ flowchart TD
 
 ### Fingerprint
 
-(`contentHash`, `d2r_core::move_buffer::content_hash`; `RG-DEP-11`, `RG-DEP-15`)
+(`RG-DEP-11`, `RG-DEP-15`)
 
 FNV-1a 64-bit of the bytes of the item without its position bits (35 to 52), so an item only moved in the game is not seen as modified.
 
@@ -1081,7 +1081,7 @@ A warning gives both the effective value and the base value.
 
 The active items are the items whose stats a wearer receives.
 
-Sources: save format and `itemstatcost.txt`; D2R behaviour. Code: `d2r-core` `placement::attributes`.
+Sources: save format and `itemstatcost.txt`; D2R behaviour.
 
 ```mermaid
 flowchart TD
@@ -1238,7 +1238,7 @@ This always ends and always gives the same result. Dropping an item can make ano
 
 ### Statistics of a wearer
 
-Character statistics, delivered on 2026-12-13, Backlog task TASK-4. Code: `d2r-core` `placement::attributes`, `character_totals` / `mercenary_totals`.
+Character statistics, delivered on 2026-12-13, Backlog task TASK-4.
 
 The same active items give the totals of **every** stat (`StatTotals`, stat identifier → sum of the active items).
 
@@ -1348,7 +1348,7 @@ The totals of the items as they are:
 
 #### Detail by source
 
-(`RG-PERS-05`; `d2r-core` `statistics::character_breakdown` / `mercenary_breakdown`, `Breakdown`; "Detail by source" and "Detail of a derived value" of Backlog task TASK-4)
+(`RG-PERS-05`; "Detail by source" and "Detail of a derived value" of Backlog task TASK-4)
 
 Each statistic with items (each weapon set of the character, and the mercenary) is split into parts (`Contribution { source, value }`) that add up exactly to its value.
 
@@ -1387,13 +1387,96 @@ Choices of the application:
 
 **Served as** `equippedSources` of `CharacterStats` / `MercenaryStats`: one line per part, the item named as the describer names it and the set by its name, in the item language; the maximum resistances not served.
 
-#### Other statistics
+#### Damage of the mercenary
 
-- **damage of the mercenary** (defense and damage of the mercenary, M15, 2026-12-14; `d2r-core` `statistics::damage::mercenary_damage`; served as `MercenaryStats.damage`): its damages with the items it wears, one per kind that is not 0, in the order physical, fire, cold, lightning, poison, magic, each with its parts (`DamagePart { source, min, max }`, adding up to its minimum and to its maximum, a part at 0 on both left out); the auras and the skills are not counted (`RG-PERS-03`). Every rule below is **deduced from the game** (D2 mechanics as the community documents them: Arreat Summit, Amazon Basin) unless a table is named, and is to be checked against the mercenary panel of the game:
-  - **physical**: the sum of the damage of its type (`Base`: `hireling.txt` `Dmg-Min`, `Dmg-Max` raised by `Dmg/Lvl` eighths per level, see "Mercenaries"; **hypothesis**: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`), then of each source (the order of the detail by source): its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down; the weapon adds to its line its base damage raised by its own enhanced damage (`item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum, those of its source: its stats, its runeword, its socketed items and runes), rounded down. The base damage of the weapon: `weapons.txt` `2handmindam` / `2handmaxdam` for a weapon of both hands (`2handed`), `mindam` / `maxdam` otherwise and for a sword a barbarian holds in one hand (`1or2handed`: the mercenary of act 5 holds a two-handed sword in one hand); half more for an ethereal weapon, rounded down, before its enhanced damage. The weapon is the weapon (category `weap`) the mercenary wears on a hand (slot 4 or 5), if it can use it (see "Active items"; otherwise no weapon); none, no attribute bonus. Then the sum is raised by a percent: the strength bonus (`Strength`: `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down; 100 for the polearms and spears, 1 % per point), the dexterity bonus (`Dexterity`: `DexBonus` × the dexterity / 100; 75 for the daggers and javelins, 100 for the bows) and the enhanced damage of the sources other than the weapon (`Percent`: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum, as the runeword Fortitude in an armour); each of these lines is its percent of the sum, rounded down; the damage is the sum × (100 + the three percents) / 100, rounded down once, a `Rounding` line closing the difference. Not counted: `item_maxdamage_percent_perlevel` (219), the damage by time, the minimum raised to the maximum + 1 when it exceeds it, the `secondary_*` damages (the same values as the primary ones in the saved items);
-  - **fire, cold, lightning and magic**: the sum of `firemindam` / `firemaxdam`, `coldmindam` / `coldmaxdam`, `lightmindam` / `lightmaxdam`, `magicmindam` / `magicmaxdam` of the sources (their per level maximums, `op` 2, resolved as for the other stats), one line per source; no percent;
-  - **poison**: per source, its damage per frame in 256ths (`poisonmindam`, `poisonmaxdam`) over its length (`poisonlength`, in frames), as its item card shows it: `value × length / 256`, rounded half up (Tal in a weapon: 75 over 5 seconds); the damage is the sum of the sources, and its length (`seconds`) the average of the lengths of the sources that have one, in seconds of 25 frames, rounded down (**hypothesis**: "the damages add up, the lengths are averaged");
-  - reference values (to check in the game): Ilda's mercenary (desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge): physical 511–2943 (base 63–70, Insight 92–822, strength +356–2051; without the damage of its type, 303–2712), fire 5–30, poison 75 over 5 seconds; Eikar's (level 94, no item): 67–74;
+The damages of the mercenary with the items it wears.
+
+- One damage per kind that is not 0, in the order: physical, fire, cold, lightning, poison, magic.
+- Each damage has its parts, adding up to its minimum and to its maximum. A part at 0 on both is left out.
+- The auras and the skills are not counted (`RG-PERS-03`).
+
+Every rule below is **deduced from the game** (D2 mechanics as the community documents them: Arreat Summit, Amazon Basin) unless a table is named, and is to be checked against the mercenary panel of the game.
+
+##### Physical damage
+
+The physical damage is computed in three steps.
+
+**Step 1: the sum of the parts.**
+
+| Part | Value |
+|---|---|
+| `Base`: the damage of its type | `hireling.txt`, `Dmg-Min` and `Dmg-Max` raised by `Dmg/Lvl` eighths per level (see [Mercenaries](#mercenaries)) |
+| each source, in the order of the detail by source | its `mindamage` and `maxdamage`, plus `item_maxdamage_perlevel` (statistic 218, `op` 4) × the level of the mercenary / 2^`op param` (8), rounded down |
+| the weapon, added to its own line | its base damage raised by its own enhanced damage, rounded down |
+
+**Hypothesis** on the `Base` part: it is added to the weapon's, as the game keeps it in the mercenary's own `mindamage` / `maxdamage`.
+
+The weapon:
+
+- it is the weapon (category `weap`) the mercenary wears on a hand (slot 4 or 5), if it can use it (see [Active items](#active-items)). Otherwise there is no weapon;
+- without a weapon, there is no attribute bonus;
+- its own enhanced damage is `item_mindamage_percent` on the minimum and `item_maxdamage_percent` on the maximum, those of its source: its statistics, its runeword, its socketed items and runes;
+- an ethereal weapon has half more base damage, rounded down, before its enhanced damage.
+
+The base damage of the weapon, in `weapons.txt`:
+
+| Weapon | Columns |
+|---|---|
+| held in both hands (`2handed`) | `2handmindam` / `2handmaxdam` |
+| any other | `mindam` / `maxdam` |
+| a sword a barbarian holds in one hand (`1or2handed`): the mercenary of act 5 holds a two-handed sword in one hand | `mindam` / `maxdam` |
+
+**Step 2: three percents.** Each of these lines is its percent of the sum, rounded down.
+
+| Line | Percent | Values of the game |
+|---|---|---|
+| `Strength` | `weapons.txt` `StrBonus` × the strength of the mercenary with its items / 100, rounded down | 100 for the polearms and the spears: 1 % per point |
+| `Dexterity` | `weapons.txt` `DexBonus` × the dexterity / 100 | 75 for the daggers and the javelins, 100 for the bows |
+| `Percent` | the enhanced damage of the sources other than the weapon: their `item_mindamage_percent` on the minimum, `item_maxdamage_percent` on the maximum | for example the runeword Fortitude in an armour |
+
+**Step 3: the damage.** The sum × (100 + the three percents) / 100, rounded down once. A `Rounding` line closes the difference.
+
+**Not counted.**
+
+- `item_maxdamage_percent_perlevel` (statistic 219).
+- The damage by time.
+- The minimum raised to the maximum + 1 when it exceeds it.
+- The `secondary_*` damages: they hold the same values as the primary ones in the saved items.
+
+##### Fire, cold, lightning and magic damage
+
+The sum over the sources, one line per source, with no percent:
+
+| Kind | Statistics |
+|---|---|
+| fire | `firemindam` / `firemaxdam` |
+| cold | `coldmindam` / `coldmaxdam` |
+| lightning | `lightmindam` / `lightmaxdam` |
+| magic | `magicmindam` / `magicmaxdam` |
+
+Their per level maximums (`op` 2) are resolved as for the other statistics.
+
+##### Poison damage
+
+- Per source: its damage per frame, in 256ths (`poisonmindam`, `poisonmaxdam`), over its length in frames (`poisonlength`), as its item card shows it: `value × length / 256`, rounded half up. Example: a Tal rune in a weapon gives 75 over 5 seconds.
+- The damage is the sum of the sources.
+- Its length is the average of the lengths of the sources that have one, in seconds of 25 frames, rounded down.
+
+**Hypothesis**: "the damages add up, the lengths are averaged".
+
+##### Reference values
+
+To check in the game.
+
+| Mercenary | Kind | Damage |
+|---|---|---|
+| Ilda's: desert mercenary of act 2 in Hell, level 90, ethereal Insight Colossus Voulge | physical | 511–2943: base 63–70, Insight 92–822, strength +356–2051. Without the damage of its type: 303–2712 |
+| | fire | 5–30 |
+| | poison | 75 over 5 seconds |
+| Eikar's: level 94, no item | physical | 67–74 |
+
+#### Limits
+
 - **not done** (limits of the application): no floor at 0 for the attributes, life, mana and stamina; the damage reduced in percent is not capped at 50; the skills and auras are not counted (`RG-PERS-03`).
 
 ### Experience of a character
@@ -1487,7 +1570,7 @@ What supports each formula:
 
 - The strength and the dexterity of a mercenary are not read in the save.
 - Without a known experience, a mercenary gets no strength nor dexterity warning.
-- The base damage is the `Base` line of its physical damage (see "Damage of the mercenary" above).
+- The base damage is the `Base` line of its physical damage (see [Damage of the mercenary](#damage-of-the-mercenary)).
 
 ### Mercenary identity
 
