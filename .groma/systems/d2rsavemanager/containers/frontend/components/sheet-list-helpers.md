@@ -18,8 +18,13 @@ groma:
       symbol: normalizeSearchText
     - scanner: vue
       file: frontend/src/searchText.ts
+    - scanner: typescript
+      file: frontend/src/listKeys.ts
+      symbol: useListKeys
+    - scanner: vue
+      file: frontend/src/listKeys.ts
   technology: Vue, TypeScript
-description: Collapsible item groups and item sizes of the sheets
+description: Collapsible item groups, arrow-key selection and item sizes of the sheets
 ---
 
-Shared by the character and stash sheets: which item groups are collapsed (kept in local storage) and the size badge of an item.
+Shared by the character and stash sheets: which item groups are collapsed (kept in local storage), the up and down arrow keys that move the selection through a list of items and keep the selected row in view (also used by the Items view), and the size badge of an item.
