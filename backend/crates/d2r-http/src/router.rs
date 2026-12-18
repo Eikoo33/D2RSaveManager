@@ -13,6 +13,7 @@ use axum::extract::rejection::BytesRejection;
 use axum::extract::{FromRequestParts, State};
 use axum::http::header::{ACCEPT, CONTENT_TYPE};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, Uri};
+use axum::middleware::from_fn_with_state;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{MethodFilter, MethodRouter, on};
 use d2r_app::error_messages::ToErrorReport;
@@ -42,6 +43,7 @@ use crate::views::{
 };
 use backup_writes::{run_backup, update_backup};
 use body::{BodyError, RequestBody};
+use request_log::log_request;
 use settings_update::{rescan, update_settings};
 
 /// A route of the router: its method and path, as written in the contract, and its handler.
@@ -226,6 +228,7 @@ pub fn router(state: ApiState) -> Router {
     router
         .fallback(unknown_route)
         .method_not_allowed_fallback(method_not_allowed)
+        .layer(from_fn_with_state(state.clone(), log_request))
         .with_state(state)
 }
 
@@ -718,6 +721,7 @@ mod buffer;
 mod export;
 mod favourites;
 mod item_move;
+mod request_log;
 mod restore;
 mod settings_update;
 
