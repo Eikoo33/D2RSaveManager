@@ -189,8 +189,17 @@ The game tables are embedded in the binary: `backend/crates/d2r-save/donnees/` a
   | File | Columns kept |
   |---|---|
   | `gems.txt` | `name`, `code` and the 36 mod columns |
-  | `properties.txt` | 29 columns, `set1…7` included though not read (one `set` column next to each of the 7 stats of a property, filled only on the `color` row) |
+  | `properties.txt` | 29 columns, `set1…7` included though not read (see below) |
   | `experience.txt` | every column |
+
+  The `set` columns of `properties.txt`:
+
+  - there is one `set` column next to each of the 7 stats of a property;
+  - `set` is a yes / no value read by the functions 1 and 3 of the `func` column: 1 means the value replaces the current value of the stat, 0 or empty means the value is added to it;
+  - only one cell of the table is filled: `set1` is 1 on the `color` row, whose stat `item_lightcolor` is the colour of the light of the item;
+  - the application does not read these columns: it shows the stats an item carries, it does not compute them.
+
+  Source of the meaning: the description of `set1` in the community [D2R Data Guide](https://locbones.github.io/D2R_DataGuide), which says it may hold errors. The guide does not describe `set2…7`: the same meaning for them is a hypothesis.
 
 - **Format**: tab-separated, CRLF, in `lineNumber` order (the row number d2data gives each row), so the `MaxLvl` row of `experience.txt` comes first.
 - **Current commit**: `85b25c06` (2026-11-14).
