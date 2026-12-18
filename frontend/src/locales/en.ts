@@ -166,7 +166,7 @@ const messages = {
   'restore.setAside': 'The character it replaced was set aside in {path}.',
   'restore.notReplaced': 'No current character was replaced.',
   'backup.title': 'Backup of the saves',
-  'backup.intro': 'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only new or modified files are copied. Nothing is ever deleted.',
+  'backup.intro': 'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only new or modified files are copied. A character keeps a single copy in the backup of the day, the most recent one: its older copy in another folder is removed from it. Nothing else is ever deleted.',
   'backup.enabled': 'Back up the saves automatically',
   'backup.dir': 'Backup folder',
   'backup.dirHint': 'Absolute path, outside the saves folder. Each backup goes into',
