@@ -39,21 +39,18 @@ pub fn recent_logs(files: &impl LogFiles, query: &LogQuery) -> RecentLogs {
     let wanted = query.lines.get() as usize;
     // the most recent first
     let mut kept: Vec<LogEntry> = Vec::new();
-    let mut number = 0;
-    while kept.len() < wanted {
-        let Some(lines) = files.lines(number) else {
-            break;
-        };
-        let entries = entries_of(&lines);
+    for lines in (0..).map_while(|number| files.lines(number)) {
         let missing = wanted - kept.len();
         kept.extend(
-            entries
+            entries_of(&lines)
                 .into_iter()
                 .rev()
                 .filter(|entry| query.keeps(entry))
                 .take(missing),
         );
-        number += 1;
+        if kept.len() == wanted {
+            break;
+        }
     }
     kept.reverse();
     RecentLogs {
