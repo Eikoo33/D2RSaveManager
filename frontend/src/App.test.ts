@@ -42,8 +42,8 @@ function status(over: Partial<Status> = {}): Status {
     scanIntervalMinutes: 0,
     nextScanAt: 0,
     muleRegex: '',
-    gameMode: { gameKind: 'warlock', hardcore: false },
-    gameModes: [{ gameKind: 'warlock', hardcore: false }],
+    gameMode: { gameKind: 'rotw', hardcore: false },
+    gameModes: [{ gameKind: 'rotw', hardcore: false }],
     settingsVersion: 1,
     ...over,
   }

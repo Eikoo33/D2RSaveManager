@@ -313,28 +313,28 @@ describe('fiche d’un personnage de la copie', () => {
 })
 
 describe('changement du mode affiché', () => {
-  const WARLOCK = { gameKind: 'warlock', hardcore: false } as const
+  const ROTW = { gameKind: 'rotw', hardcore: false } as const
   /** copie du même jour, dans le dossier de Reign of the Warlock */
-  const WARLOCK_COPY: BackupCopy = { day: '20261216-ROTW', date: '2026-12-16', characterCount: 1 }
+  const ROTW_COPY: BackupCopy = { day: '20261216-ROTW', date: '2026-12-16', characterCount: 1 }
 
-  /** le mode affiché passe à Reign of the Warlock (bascule de l'en-tête) ; le backend n'en sert que `WARLOCK_COPY` */
-  async function switchToWarlock() {
-    vi.mocked(api.backupCopies).mockResolvedValue([WARLOCK_COPY])
-    store.status = { language: 'en', muleRegex: '', gameMode: WARLOCK } as Status
+  /** le mode affiché passe à Reign of the Warlock (bascule de l'en-tête) ; le backend n'en sert que `ROTW_COPY` */
+  async function switchToRotw() {
+    vi.mocked(api.backupCopies).mockResolvedValue([ROTW_COPY])
+    store.status = { language: 'en', muleRegex: '', gameMode: ROTW } as Status
     await flushPromises()
   }
 
   it('relit la liste des copies, celles du nouveau mode', async () => {
     const copies = vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
     const w = await view()
-    await switchToWarlock()
+    await switchToRotw()
     expect(copies).toHaveBeenCalledTimes(2)
     expect(w.findAll('.copy .date').map((d) => d.text())).toEqual(['Wednesday, December 16, 2026'])
   })
 
   it('ferme la copie ouverte, qui n’appartient plus au mode, sans relire ses personnages', async () => {
     const { w, read } = await backupOpen()
-    await switchToWarlock()
+    await switchToRotw()
     expect(read).toHaveBeenCalledTimes(1)
     expect(w.find('.section').exists()).toBe(false)
     expect(w.findAll('.copy')).toHaveLength(1)
@@ -343,7 +343,7 @@ describe('changement du mode affiché', () => {
   it('ferme aussi la fiche ouverte d’un personnage de la copie', async () => {
     const { w } = await backupOpen()
     await w.findAll('.card')[1].trigger('click')
-    await switchToWarlock()
+    await switchToRotw()
     expect(w.findComponent({ name: 'CharacterDetail' }).exists()).toBe(false)
     expect(w.find('.backup-banner').exists()).toBe(false)
     expect(w.findAll('.copy')).toHaveLength(1)
@@ -355,7 +355,7 @@ describe('changement du mode affiché', () => {
     vi.spyOn(api, 'backupCharacters').mockReturnValue(new Promise((r) => (answer = r)))
     const w = await view()
     await w.findAll('.copy')[0].trigger('click')
-    await switchToWarlock()
+    await switchToRotw()
     answer([AZULA])
     await flushPromises()
     expect(w.find('.section').exists()).toBe(false)
