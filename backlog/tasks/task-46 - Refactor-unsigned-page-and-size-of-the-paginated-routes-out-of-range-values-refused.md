@@ -3,10 +3,10 @@ id: TASK-46
 title: >-
   Refactor: unsigned page and size of the paginated routes, out-of-range values
   refused
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-16T19:02:33Z'
-updated_date: '2026-12-18T10:24:07Z'
+updated_date: '2026-12-18T10:29:37Z'
 labels:
   - backend
   - frontend
@@ -26,21 +26,21 @@ The page and size of the paginated routes (GET /api/scans, /api/backup/runs, /ap
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 GET /api/scans and /api/backup/runs answer 400 BAD_REQUEST, naming the parameter and the expected range, for a negative page and for a size outside 1 to 100; valid values answer as before
-- [ ] #2 GET /api/items answers 400 BAD_REQUEST the same way for a negative page and for a size outside 1 to 1000; valid values and the defaults (page 0, size 100; histories: page 0, size 20) are unchanged
-- [ ] #3 Page and size are unsigned types from the route to the domain; no silent bounding nor dead branch is left in page_of or in the search
-- [ ] #4 The refusal message exists in English and in French (translations en.json and fr.json)
-- [ ] #5 The front end only sends a history page size it offers: a stored size that is not one of the offered sizes falls back to 20
-- [ ] #6 api.md, openapi.yaml (both copies identical) and the golden files describe the new behaviour; the golden diff is reviewed line by line
+- [x] #1 GET /api/scans and /api/backup/runs answer 400 BAD_REQUEST, naming the parameter and the expected range, for a negative page and for a size outside 1 to 100; valid values answer as before
+- [x] #2 GET /api/items answers 400 BAD_REQUEST the same way for a negative page and for a size outside 1 to 1000; valid values and the defaults (page 0, size 100; histories: page 0, size 20) are unchanged
+- [x] #3 Page and size are unsigned types from the route to the domain; no silent bounding nor dead branch is left in page_of or in the search
+- [x] #4 The refusal message exists in English and in French (translations en.json and fr.json)
+- [x] #5 The front end only sends a history page size it offers: a stored size that is not one of the offered sizes falls back to 20
+- [x] #6 api.md, openapi.yaml (both copies identical) and the golden files describe the new behaviour; the golden diff is reviewed line by line
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -71,3 +71,21 @@ The page and size of the paginated routes (GET /api/scans, /api/backup/runs, /ap
 | 2026-12-18 | PageSize is one generic type (module page_size) with two uses, instead of one type per route | developer |
 | 2026-12-18 | A first commit of increment 3 (e0873324) carried a wrong message and one file only; it was amended locally into fd9a3f41 before any push | developer |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The paginated routes no longer bound a page or a size silently: an out-of-range value is refused (API contract changed, user decision).
+
+- GET /api/scans and /api/backup/runs: page from 0, size from 1 to 100; GET /api/items: page from 0, size from 1 to 1000. Outside: 400 BAD_REQUEST naming the parameter, the number received and the range, in English and French.
+- Types: page u32 and PageSize (new module d2r-app page_size, HistoryPageSize and ItemPageSize) from the route to the domain; params in_range / IntegerRange in d2r-http.
+- Front end: a history page size kept in the browser is used only if it is one of the offered sizes (20, 50, 100), otherwise 20.
+- Golden files: 178 exchanges per language (97 GET), 3 requests replaced by valid ones, 6 error cases added; openapi.yaml with minimum / maximum.
+- Documents: api.md (section Page and size out of range), architecture.md, frontend.md, development.md, new-language.md, testing.md.
+
+Merge commit: cb2c3859 on main. Ships in release 1.6. User guide not concerned.
+
+Checks on the merged result (main b5f2a26f): cargo xtask verify --without-mutants GATES OK (2460 passed, 0 failed, 1 ignored); npm run test:coverage (82 files, 1458 tests, no gap) and npm run build green; groma scan (created 0) and lint (0 new finding).
+
+Known limits: the message quotes the number read, not the raw text; a page above i32::MAX is refused as not an integer.
+<!-- SECTION:FINAL_SUMMARY:END -->

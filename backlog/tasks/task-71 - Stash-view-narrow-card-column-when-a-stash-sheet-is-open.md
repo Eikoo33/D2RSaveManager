@@ -1,10 +1,10 @@
 ---
 id: TASK-71
 title: 'Stash view: narrow card column when a stash sheet is open'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18T10:12:29Z'
-updated_date: '2026-12-18T10:21:33Z'
+updated_date: '2026-12-18T10:29:37Z'
 labels:
   - frontend
 milestone: m-9
@@ -25,20 +25,20 @@ User request of 2026-12-18. On the Shared stash view of the Characters tab, the 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 With a stash sheet open, the column of the stash cards is 300 px wide, like the card column of the characters with a sheet open, and the sheet takes the rest of the width
-- [ ] #2 In that state the badges of a stash card wrap on several lines and the name of the stash stays readable in full
-- [ ] #3 Without an open sheet, the stash view is unchanged: one card per row, at the width of the widest card
-- [ ] #4 The view of the characters and the closing of the sheet are unchanged
-- [ ] #5 ui-design.md describes the new widths
+- [x] #1 With a stash sheet open, the column of the stash cards is 300 px wide, like the card column of the characters with a sheet open, and the sheet takes the rest of the width
+- [x] #2 In that state the badges of a stash card wrap on several lines and the name of the stash stays readable in full
+- [x] #3 Without an open sheet, the stash view is unchanged: one card per row, at the width of the widest card
+- [x] #4 The view of the characters and the closing of the sheet are unchanged
+- [x] #5 ui-design.md describes the new widths
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 - [ ] #6 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [ ] #7 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [ ] #8 User guide, its screenshots and its PDF updated when the change is visible to the user
@@ -69,3 +69,19 @@ User request of 2026-12-18. On the Shared stash view of the Characters tab, the 
 | Visual check, headless Edge, reference saves, 1440 x 900, stash sheet open | card column 300 px, badges wrapped, sheet takes the rest, item card column beside the layout |
 | Long stash name | not checked on a screenshot (no reference save has one) |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+On the Shared stash view, the card column is 300 px wide when a stash sheet is open, like the one of the characters, so the sheet and its layouts get the rest of the width (about 900 px instead of 510 px at a 1440 px window).
+
+- CharactersView.vue, CSS only: the stash-view exceptions of the has-drawer state removed; a long stash name wraps inside the card.
+- Without an open sheet, nothing changes.
+- Documents: ui-design.md, frontend.md; user guide: stash-sheet.png retaken and user-guide.pdf regenerated (ac4ea7f1).
+
+Merge commit: b5f2a26f on main. Ships in release 1.6.
+
+Checks on the merged result (main b5f2a26f): cargo xtask verify --without-mutants GATES OK (2460 passed, 0 failed, 1 ignored); npm run test:coverage (82 files, 1458 tests, no gap) and npm run build green; groma scan (created 0) and lint (0 new finding). Visual check on the reference saves at 1440 x 900 and 1440 x 1100.
+
+Known limit: the wrapping of a long stash name was not checked on a screenshot (no reference save has one).
+<!-- SECTION:FINAL_SUMMARY:END -->
