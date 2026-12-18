@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::experience::Experience;
+use d2r_core::game_mode::GameKind;
 use d2r_core::mercenaries::Mercenaries;
 use d2r_core::placement::attributes::{WeaponSet, character_unusable, mercenary_unusable};
 use d2r_core::placement::limited_charms::inventory_conflicts;
@@ -108,6 +109,7 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
             expansion: false,
             game_version: 0,
             game_version_label: String::new(),
+            game_kind: None,
             save_version: 0,
             last_modified: source.last_modified,
             gold: 0,
@@ -219,6 +221,7 @@ fn readable(
         expansion: character.expansion,
         game_version: character.game_version,
         game_version_label: game_version_label(character.game_version, languages.ui).to_owned(),
+        game_kind: GameKind::of_game_version(character.game_version),
         save_version: character.version,
         last_modified: source.last_modified,
         gold: character.gold,
@@ -405,6 +408,7 @@ fn fixed(items: &[Item], location: Location) -> impl Iterator<Item = (&Item, Loc
 mod tests {
     use d2r_core::codec_tables::{Category, CodecTables};
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::move_buffer::content_hash;
     use d2r_core::quest_status::QuestState;
@@ -507,6 +511,7 @@ mod tests {
                     expansion: false,
                     game_version: 0,
                     game_version_label: String::new(),
+                    game_kind: None,
                     save_version: 0,
                     last_modified: Timestamp::from_millis(1_767_225_600_000),
                     gold: 0,
@@ -930,6 +935,7 @@ mod tests {
                 expansion: true,
                 game_version: 3,
                 game_version_label: "Reign of the Warlock".to_owned(),
+                game_kind: Some(GameKind::Warlock),
                 save_version: 105,
                 last_modified: Timestamp::from_millis(1_767_225_600_000),
                 gold: 123_191,

@@ -204,7 +204,8 @@ async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
     let listed = listed.as_array().unwrap();
     assert_eq!(listed.len(), 1, "{listed:?}");
     let day = listed[0]["day"].as_str().unwrap().to_owned();
-    assert_eq!(listed[0]["characterCount"], 9, "{listed:?}");
+    // every character of the reference saves, whatever its mode
+    assert_eq!(listed[0]["characterCount"], 14, "{listed:?}");
     let copy = copies.join(&day);
     let copied = fs::read(copy.join(format!("{REPLACED}.d2s"))).unwrap();
     assert_eq!(

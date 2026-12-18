@@ -12,11 +12,133 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 499,
+      "entryTotal": 424,
       "page": 0,
       "size": 10,
       "entries": [
+        {
+          "key": "item:e68dd3ce",
+          "items": [
+            {
+              "id": "e68dd3ce",
+              "item": {
+                "name": "Bâton court",
+                "baseName": "Bâton court",
+                "code": "sst",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 1,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 20,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à Trait de Feu (Sorcière uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/ModernSharedStashHardCoreV2.d2i",
+              "ownerName": "Coffre partagé HC",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 4,
+              "y": 1,
+              "contentHash": "89497bd3cd3d6ce7",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
+        {
+          "key": "item:f959c8f5",
+          "items": [
+            {
+              "id": "f959c8f5",
+              "item": {
+                "name": "Bâton court",
+                "baseName": "Bâton court",
+                "code": "sst",
+                "category": "weap",
+                "categoryLabel": "Armes",
+                "quality": "normal",
+                "qualityLabel": "Normal",
+                "tier": "normal",
+                "runeword": false,
+                "ethereal": false,
+                "identified": true,
+                "itemLevel": 1,
+                "levelReq": 1,
+                "strengthReq": null,
+                "dexterityReq": null,
+                "requiredClass": null,
+                "defense": null,
+                "durability": 20,
+                "maxDurability": 20,
+                "quantity": null,
+                "sockets": 0,
+                "properties": [
+                  "+1 à Trait de Feu (Sorcière uniquement)"
+                ],
+                "setBonuses": [],
+                "socketed": [],
+                "setKey": null,
+                "setItemId": null,
+                "uniqueId": null,
+                "invWidth": 1,
+                "invHeight": 3,
+                "equipSlots": [
+                  4,
+                  5,
+                  11,
+                  12
+                ],
+                "graphic": null
+              },
+              "ownerType": "stash",
+              "ownerId": "/SharedStashHardCoreV2.d2i",
+              "ownerName": "Coffre partagé HC (ancien format)",
+              "ownerClass": null,
+              "folder": "",
+              "archived": false,
+              "location": "stash-tab-1",
+              "locationLabel": "Onglet 1",
+              "x": 5,
+              "y": 3,
+              "contentHash": "649b0fb5e490c182",
+              "compact": false,
+              "duplicateId": false
+            }
+          ]
+        },
         {
           "key": "item:/ModernSharedStashSoftCoreV2.d2i#171",
           "items": [
@@ -707,131 +829,6 @@
               "duplicateId": false
             }
           ]
-        },
-        {
-          "key": "item:3d3fd2b5",
-          "items": [
-            {
-              "id": "3d3fd2b5",
-              "item": {
-                "name": "Bâton ancestral",
-                "baseName": "Bâton ancestral",
-                "code": "6cs",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "normal",
-                "qualityLabel": "Normal",
-                "tier": "elite",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 99,
-                "levelReq": 55,
-                "strengthReq": 44,
-                "dexterityReq": 37,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 26,
-                "maxDurability": 35,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+3 à Bouclier d’énergie (Sorcière uniquement)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 4,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-2",
-              "locationLabel": "Onglet 2",
-              "x": 9,
-              "y": 6,
-              "contentHash": "e008b0d0c2ff6a75",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
-        },
-        {
-          "key": "item:5d67b158",
-          "items": [
-            {
-              "id": "5d67b158",
-              "item": {
-                "name": "Bâton de bataille de téléportation",
-                "baseName": "Bâton de bataille",
-                "code": "bst",
-                "category": "weap",
-                "categoryLabel": "Armes",
-                "quality": "magic",
-                "qualityLabel": "Magique",
-                "tier": "normal",
-                "runeword": false,
-                "ethereal": false,
-                "identified": true,
-                "itemLevel": 28,
-                "levelReq": 24,
-                "strengthReq": null,
-                "dexterityReq": null,
-                "requiredClass": null,
-                "defense": null,
-                "durability": 40,
-                "maxDurability": 40,
-                "quantity": null,
-                "sockets": 0,
-                "properties": [
-                  "+1 à Mur de Feu (Sorcière uniquement)",
-                  "+2 à Météore (Sorcière uniquement)",
-                  "+1 à Blizzard (Sorcière uniquement)",
-                  "Niveau 1 Téléportation (2/33 charges)"
-                ],
-                "setBonuses": [],
-                "socketed": [],
-                "setKey": null,
-                "setItemId": null,
-                "uniqueId": null,
-                "invWidth": 1,
-                "invHeight": 4,
-                "equipSlots": [
-                  4,
-                  5,
-                  11,
-                  12
-                ],
-                "graphic": null
-              },
-              "ownerType": "stash",
-              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-              "ownerName": "Coffre partagé SC",
-              "ownerClass": null,
-              "folder": "",
-              "archived": false,
-              "location": "stash-tab-1",
-              "locationLabel": "Onglet 1",
-              "x": 6,
-              "y": 2,
-              "contentHash": "c59bdf3896861d75",
-              "compact": false,
-              "duplicateId": false
-            }
-          ]
         }
       ],
       "categories": [
@@ -898,7 +895,7 @@
         {
           "key": "weap",
           "label": "Armes",
-          "count": 107
+          "count": 111
         },
         {
           "key": "misc",
@@ -945,7 +942,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 99
         }
       ],
       "owners": [
@@ -1003,6 +1000,26 @@
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/ModernSharedStashHardCoreV2.d2i",
+          "label": "Coffre partagé HC",
+          "count": 1
+        },
+        {
+          "key": "/SharedStashHardCoreV2.d2i",
+          "label": "Coffre partagé HC (ancien format)",
+          "count": 1
+        },
+        {
+          "key": "/TestClassic",
+          "label": "TestClassic",
+          "count": 1
+        },
+        {
+          "key": "/TestClassicHC",
+          "label": "TestClassicHC",
+          "count": 1
         }
       ],
       "codes": []

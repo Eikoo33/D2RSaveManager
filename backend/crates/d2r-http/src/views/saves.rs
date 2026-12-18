@@ -12,6 +12,7 @@ use d2r_app::models::saves::{
 use d2r_app::models::skills::SkillTrees;
 use d2r_app::models::statistics::{CharacterStats, MercenaryStats};
 use d2r_app::scan::SaveError;
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use serde::Serialize;
 
@@ -45,6 +46,8 @@ pub(super) struct CharacterView<'a> {
     pub game_version: u8,
     /// Name of the game version, empty when unknown.
     pub game_version_label: &'a str,
+    /// Kind of game of the game version, none when the save could not be read.
+    pub game_kind: Option<GameKind>,
     /// Save format version.
     pub save_version: u32,
     /// Date of the last modification of the save, in milliseconds since 1970.
@@ -85,6 +88,7 @@ impl<'a> CharacterView<'a> {
             expansion: character.expansion,
             game_version: character.game_version,
             game_version_label: &character.game_version_label,
+            game_kind: character.game_kind,
             save_version: character.save_version,
             last_modified: character.last_modified.as_millis(),
             gold: character.gold,
@@ -162,6 +166,10 @@ pub(super) struct StashView<'a> {
     pub archived: bool,
     /// Name of the file.
     pub file: &'a str,
+    /// Kind of game of the stash, read from its file name.
+    pub game_kind: GameKind,
+    /// Hardcore stash, read from its file name.
+    pub hardcore: bool,
     /// Date of the last modification of the file, in milliseconds since 1970.
     pub last_modified: i64,
     /// Tabs shown: the normal ones, plus Runes / Gems / Materials with a materials tab.
@@ -200,6 +208,8 @@ impl<'a> StashView<'a> {
             folder: &stash.folder,
             archived: stash.archived,
             file: &stash.file,
+            game_kind: stash.game_kind,
+            hardcore: stash.hardcore,
             last_modified: stash.last_modified.as_millis(),
             tab_count: stash.tab_count,
             item_count: stash.item_count,
@@ -240,6 +250,7 @@ mod tests {
     use d2r_app::scan::SaveError;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::error::ReadError;
@@ -263,6 +274,7 @@ mod tests {
             expansion: true,
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
+            game_kind: Some(GameKind::Warlock),
             save_version: 105,
             last_modified: Timestamp::from_millis(1_767_225_600_000),
             gold: 12,
@@ -281,7 +293,7 @@ mod tests {
         let info = character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 })));
         assert_eq!(
             serde_json::to_string(&CharacterView::of(&info, Language::Fr)).expect("serializable"),
-            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true,"homonymFolders":["","Mules"]}"#
+            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true,"homonymFolders":["","Mules"]}"#
         );
     }
 
@@ -413,6 +425,8 @@ mod tests {
             folder: "Old".to_owned(),
             archived: true,
             file: "SharedStashSoftCoreV2.d2i".to_owned(),
+            game_kind: GameKind::Warlock,
+            hardcore: false,
             last_modified: Timestamp::from_millis(1_767_225_600_000),
             tab_count: 7,
             item_count: 41,
@@ -437,7 +451,7 @@ mod tests {
         })));
         assert_eq!(
             serde_json::to_string(&StashView::of(&info, Language::En)).expect("serializable"),
-            r#"{"id":"Old/SharedStashSoftCoreV2.d2i","name":"Softcore","folder":"Old","archived":true,"file":"SharedStashSoftCoreV2.d2i","lastModified":1767225600000,"tabCount":7,"itemCount":41,"error":"C:/saves/Old/SharedStashSoftCoreV2.d2i: locked","normalTabs":4,"materialsTab":true,"gold":2500000,"runes":11,"gems":12,"materials":13,"uniques":14,"sets":15,"runewords":16}"#
+            r#"{"id":"Old/SharedStashSoftCoreV2.d2i","name":"Softcore","folder":"Old","archived":true,"file":"SharedStashSoftCoreV2.d2i","gameKind":"warlock","hardcore":false,"lastModified":1767225600000,"tabCount":7,"itemCount":41,"error":"C:/saves/Old/SharedStashSoftCoreV2.d2i: locked","normalTabs":4,"materialsTab":true,"gold":2500000,"runes":11,"gems":12,"materials":13,"uniques":14,"sets":15,"runewords":16}"#
         );
     }
 

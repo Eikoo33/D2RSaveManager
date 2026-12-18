@@ -33,6 +33,7 @@ use d2r_app::settings::TimeOfDay;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameKind;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 use d2r_core::scan_labels::Location;
@@ -117,6 +118,7 @@ pub(super) fn character(folder: &str, name: &str) -> CharacterInfo {
         expansion: true,
         game_version: 3,
         game_version_label: "Reign of the Warlock".to_owned(),
+        game_kind: Some(GameKind::Warlock),
         save_version: 105,
         last_modified: Timestamp::from_millis(0),
         gold: 0,
@@ -424,6 +426,8 @@ fn stash(file: &str, error: Option<SaveError>) -> StashInfo {
         folder: String::new(),
         archived: false,
         file: file.to_owned(),
+        game_kind: GameKind::Warlock,
+        hardcore: false,
         last_modified: Timestamp::from_millis(0),
         tab_count: 8,
         item_count: 1,

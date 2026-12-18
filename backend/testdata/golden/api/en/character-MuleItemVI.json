@@ -25,6 +25,7 @@
         "expansion": true,
         "gameVersion": 3,
         "gameVersionLabel": "Reign of the Warlock",
+        "gameKind": "warlock",
         "saveVersion": 98,
         "lastModified": 1767225600000,
         "gold": 0,

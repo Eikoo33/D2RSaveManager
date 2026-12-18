@@ -225,6 +225,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
@@ -267,6 +268,7 @@ mod tests {
             expansion: true,
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
+            game_kind: Some(GameKind::Warlock),
             save_version: 105,
             last_modified: Timestamp::from_millis(0),
             gold: 0,

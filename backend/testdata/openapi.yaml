@@ -1245,6 +1245,10 @@ components:
     Language:
       type: string
       enum: [en, fr]
+    GameKind:
+      description: kind of game (Classic, Expansion = Lord of Destruction, Reign of the Warlock); with softcore / hardcore, the mode of a save
+      type: string
+      enum: [classic, expansion, warlock]
     Category:
       description: item category (potions, `poti`, are listed only while the miscellaneous items are listed, `showMiscItems`; otherwise only in the `hiddenItems` of the layouts; throwing potions are `weap`)
       type: string
@@ -1575,7 +1579,7 @@ components:
       type: object
       additionalProperties: false
       required: [id, name, folder, archived, classId, className, level, hardcore, dead, ladder, expansion,
-                 gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold, itemCount, files, error,
+                 gameVersion, gameVersionLabel, gameKind, saveVersion, lastModified, gold, stashGold, itemCount, files, error,
                  hasCube, hasMercenary, homonymFolders]
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
@@ -1591,6 +1595,10 @@ components:
         expansion: { type: boolean }
         gameVersion: { type: integer, format: int32, minimum: 0 }
         gameVersionLabel: { type: string, description: '"" if the version is unknown' }
+        gameKind:
+          type: [string, 'null']
+          enum: [classic, expansion, warlock, null]
+          description: kind of game of the game version (1 classic, 2 expansion, 3 warlock), with hardcore the mode of the character; null for an unreadable file
         saveVersion: { type: integer, format: int32, minimum: 0 }
         lastModified: { type: integer, format: int64, description: "date of the file (ms)" }
         gold: { type: integer, format: int64, minimum: 0 }
@@ -2156,7 +2164,7 @@ components:
     StashInfo:
       type: object
       additionalProperties: false
-      required: [id, name, folder, archived, file, lastModified, tabCount, itemCount, error, normalTabs,
+      required: [id, name, folder, archived, file, gameKind, hardcore, lastModified, tabCount, itemCount, error, normalTabs,
                  materialsTab, gold, runes, gems, materials, uniques, sets, runewords]
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
@@ -2164,6 +2172,9 @@ components:
         folder: { type: string }
         archived: { type: boolean }
         file: { type: string }
+        gameKind:
+          $ref: '#/components/schemas/GameKind'
+        hardcore: { type: boolean, description: 'read from the file name: it holds "hardcore" (case ignored); gameKind too: warlock when the name starts with "modern" (case ignored), expansion otherwise' }
         lastModified: { type: integer, format: int64 }
         tabCount: { type: integer, format: int32, minimum: 0, description: 'tabs displayed (normal + Runes / Gems / Materials)' }
         itemCount: { type: integer, format: int32, minimum: 0 }

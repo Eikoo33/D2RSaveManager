@@ -12,8 +12,8 @@
     "status": 200,
     "contentType": "application/json",
     "body": {
-      "total": 495,
-      "entryTotal": 420,
+      "total": 499,
+      "entryTotal": 424,
       "page": 50,
       "size": 10,
       "entries": [],
@@ -81,7 +81,7 @@
         {
           "key": "weap",
           "label": "Armes",
-          "count": 107
+          "count": 111
         },
         {
           "key": "misc",
@@ -128,7 +128,7 @@
         {
           "key": "normal",
           "label": "Normal",
-          "count": 95
+          "count": 99
         }
       ],
       "owners": [
@@ -186,6 +186,26 @@
           "key": "/Mule-OneHand",
           "label": "Mule-OneHand",
           "count": 22
+        },
+        {
+          "key": "/ModernSharedStashHardCoreV2.d2i",
+          "label": "Coffre partagé HC",
+          "count": 1
+        },
+        {
+          "key": "/SharedStashHardCoreV2.d2i",
+          "label": "Coffre partagé HC (ancien format)",
+          "count": 1
+        },
+        {
+          "key": "/TestClassic",
+          "label": "TestClassic",
+          "count": 1
+        },
+        {
+          "key": "/TestClassicHC",
+          "label": "TestClassicHC",
+          "count": 1
         }
       ],
       "codes": []
