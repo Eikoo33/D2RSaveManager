@@ -414,6 +414,7 @@ mod tests {
     use std::time::Duration;
 
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
     use d2r_core::save_files::FolderNameError;
 
@@ -1366,6 +1367,7 @@ mod tests {
                 items: Language::En,
             },
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         };
         let folders = |library: &SaveLibrary<FakeDisk, FakeClock>| {
             let snapshot = library.current(&settings);

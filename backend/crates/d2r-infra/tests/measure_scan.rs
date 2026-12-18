@@ -9,6 +9,7 @@ use std::time::Instant;
 use d2r_app::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
 use d2r_app::scan::{Languages, MiscItems};
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::system_clock::SystemClock;
@@ -69,6 +70,7 @@ fn measure_a_cold_then_a_warm_scan() {
                 items: Language::En,
             },
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         };
         let start = Instant::now();
         let cold = library.current(&settings);

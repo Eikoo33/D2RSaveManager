@@ -237,6 +237,7 @@ mod tests {
     use std::path::PathBuf;
 
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language;
 
     use super::{LibraryScans, ScanScheduler, Scans, update_settings};
@@ -649,6 +650,7 @@ mod tests {
                 items: Language::En,
             },
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         };
         // the root and its archive folder
         assert_eq!(library.current(&english).characters.len(), 2);
@@ -668,6 +670,7 @@ mod tests {
                 items: Language::Fr,
             },
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         });
         assert_eq!(
             snapshot

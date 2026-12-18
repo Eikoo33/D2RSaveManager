@@ -22,6 +22,7 @@ use d2r_app::scan::{Languages, MiscItems};
 use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
@@ -450,6 +451,7 @@ fn check(language: Language) {
             items: language,
         },
         misc_items: MiscItems::Hidden,
+        game_mode: GameMode::default(),
     });
     let describer = ItemDescriber::game();
     let golden = testdata().join("golden/api").join(folder);

@@ -19,6 +19,36 @@
       "itemCount": 495,
       "scannedAt": "<TIMESTAMP>",
       "revision": "<REVISION>",
+      "gameMode": {
+        "gameKind": "warlock",
+        "hardcore": false
+      },
+      "gameModes": [
+        {
+          "gameKind": "warlock",
+          "hardcore": false
+        },
+        {
+          "gameKind": "warlock",
+          "hardcore": true
+        },
+        {
+          "gameKind": "expansion",
+          "hardcore": false
+        },
+        {
+          "gameKind": "expansion",
+          "hardcore": true
+        },
+        {
+          "gameKind": "classic",
+          "hardcore": false
+        },
+        {
+          "gameKind": "classic",
+          "hardcore": true
+        }
+      ],
       "lastScanTrigger": "STARTUP",
       "scanIntervalMinutes": 0,
       "nextScanAt": 0,

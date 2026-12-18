@@ -10,10 +10,10 @@ use d2r_core::save_files::{extension, may_be_archive_folder};
 use crate::backup::restore_error::RestoreError;
 use crate::models::restore::BackupCopy;
 use crate::save_store::{EntryKind, ListedEntry, SaveStore};
+use crate::scan::library::ScanSettings;
 use crate::scan::parse_cache::SaveCache;
 use crate::scan::save_files::file_name;
 use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
-use crate::scan::{Languages, MiscItems};
 use crate::time::clock::Clock;
 
 /// The snapshot of the last backup read, kept while its files do not change. A backup is
@@ -44,22 +44,18 @@ impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
         }
     }
 
-    /// The snapshot of the backup folder `dir` in `languages`, its miscellaneous items
-    /// `misc_items`: the last one if it was taken of the same folder, in the same languages,
-    /// with the same miscellaneous items, and its files did not change since; otherwise a new
-    /// scan, which replaces it.
-    pub fn snapshot(
-        &self,
-        dir: &Path,
-        languages: Languages,
-        misc_items: MiscItems,
-    ) -> Arc<Snapshot> {
+    /// The snapshot of the backup folder of `settings` (its `saves_dir`), scanned in their
+    /// languages, with their miscellaneous items and their mode: the last one if it was taken
+    /// of the same folder with the same settings, and its files did not change since;
+    /// otherwise a new scan, which replaces it.
+    pub fn snapshot(&self, settings: &ScanSettings) -> Arc<Snapshot> {
         let mut slot = self.slot.lock().unwrap_or_else(PoisonError::into_inner);
-        let fingerprint = quick_fingerprint(&self.store, dir, languages, misc_items);
+        let fingerprint = quick_fingerprint(&self.store, settings);
         if let Some(snapshot) = &slot.snapshot
-            && snapshot.root == dir
-            && snapshot.languages == languages
-            && snapshot.misc_items == misc_items
+            && snapshot.root == settings.saves_dir
+            && snapshot.languages == settings.languages
+            && snapshot.misc_items == settings.misc_items
+            && snapshot.chosen_mode == settings.game_mode
             && snapshot.fingerprint == fingerprint
         {
             return Arc::clone(snapshot);
@@ -68,9 +64,7 @@ impl<S: SaveStore, C: Clock> BackupSnapshots<S, C> {
             &self.store,
             &self.describer,
             &self.clock,
-            dir,
-            languages,
-            misc_items,
+            settings,
             &mut slot.cache,
         ));
         slot.snapshot = Some(Arc::clone(&snapshot));
@@ -197,6 +191,7 @@ mod tests {
     use std::sync::Arc;
 
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use tracing::Level;
 
@@ -234,6 +229,17 @@ mod tests {
             .with_file("copies/20261216/Mules/Eikar.d2s", EIKAR)
     }
 
+    /// The settings of a scan of the folder `dir` in `languages`, its miscellaneous items
+    /// `misc_items`, the default mode chosen.
+    fn at(dir: &str, languages: Languages, misc_items: MiscItems) -> ScanSettings {
+        ScanSettings {
+            saves_dir: PathBuf::from(dir),
+            languages,
+            misc_items,
+            game_mode: GameMode::default(),
+        }
+    }
+
     fn snapshots(disk: &FakeDisk) -> BackupSnapshots<FakeDisk, FakeClock> {
         BackupSnapshots::new(
             disk.clone(),
@@ -253,7 +259,7 @@ mod tests {
 
     #[test]
     fn a_backup_is_scanned_as_a_folder_of_saves_with_its_archive_folders() {
-        let snapshot = snapshots(&disk()).snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        let snapshot = snapshots(&disk()).snapshot(&at(DAY, ENGLISH, MiscItems::Hidden));
         assert_eq!(
             (
                 snapshot.root.as_path(),
@@ -274,7 +280,7 @@ mod tests {
     #[test]
     fn the_characters_of_a_backup_have_no_homonym_folder() {
         let disk = disk().with_file("copies/20261216/Mules/lydia.d2s", LYDIA);
-        let snapshot = snapshots(&disk).snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        let snapshot = snapshots(&disk).snapshot(&at(DAY, ENGLISH, MiscItems::Hidden));
         assert_eq!(snapshot.characters.len(), 3);
         assert!(
             snapshot
@@ -292,14 +298,10 @@ mod tests {
             FakeClock::new(1000, 25),
             ItemDescriber::game(),
         );
-        let settings = ScanSettings {
-            saves_dir: PathBuf::from("saves"),
-            languages: ENGLISH,
-            misc_items: MiscItems::Hidden,
-        };
+        let settings = at("saves", ENGLISH, MiscItems::Hidden);
         let live = library.current(&settings);
         let (_, logged) =
-            captured(|| snapshots(&disk).snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden));
+            captured(|| snapshots(&disk).snapshot(&at(DAY, ENGLISH, MiscItems::Hidden)));
         // the debug logs of the scan only, never the info log of a scan of the library
         assert!(
             logged.iter().all(|(level, _)| *level == Level::DEBUG),
@@ -324,10 +326,10 @@ mod tests {
     #[test]
     fn the_snapshot_of_a_backup_is_kept_while_its_files_and_its_settings_do_not_change() {
         let snapshots = snapshots(&disk());
-        let first = snapshots.snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        let first = snapshots.snapshot(&at(DAY, ENGLISH, MiscItems::Hidden));
         assert!(Arc::ptr_eq(
             &first,
-            &snapshots.snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden)
+            &snapshots.snapshot(&at(DAY, ENGLISH, MiscItems::Hidden))
         ));
         assert_each_scanned_again(&snapshots, first, &[DAY, "copies/20261216/Mules"]);
     }
@@ -335,7 +337,7 @@ mod tests {
     #[test]
     fn an_absent_backup_is_scanned_again_with_other_settings_despite_its_empty_fingerprint() {
         let snapshots = snapshots(&disk());
-        let first = snapshots.snapshot(Path::new("copies/20261217"), ENGLISH, MiscItems::Hidden);
+        let first = snapshots.snapshot(&at("copies/20261217", ENGLISH, MiscItems::Hidden));
         assert_eq!((first.root_exists, first.fingerprint), (false, 0));
         assert_each_scanned_again(&snapshots, first, &["copies/20261217", "copies/20261218"]);
     }
@@ -355,18 +357,28 @@ mod tests {
             ui: Language::Fr,
             items: Language::Fr,
         };
+        let hardcore = GameMode::new(GameKind::Warlock, true);
         let others = [
-            (*dir, french_ui, MiscItems::Hidden),
-            (*dir, french, MiscItems::Hidden),
-            (*dir, french, MiscItems::Listed),
-            (*other, french, MiscItems::Listed),
+            (*dir, french_ui, MiscItems::Hidden, GameMode::default()),
+            (*dir, french, MiscItems::Hidden, GameMode::default()),
+            (*dir, french, MiscItems::Listed, GameMode::default()),
+            (*dir, french, MiscItems::Listed, hardcore),
+            (*other, french, MiscItems::Listed, hardcore),
         ];
         let mut previous = first;
-        for (dir, languages, misc_items) in others {
-            let next = snapshots.snapshot(Path::new(dir), languages, misc_items);
+        for (dir, languages, misc_items, game_mode) in others {
+            let next = snapshots.snapshot(&ScanSettings {
+                game_mode,
+                ..at(dir, languages, misc_items)
+            });
             assert_eq!(
-                (next.root.as_path(), next.languages, next.misc_items),
-                (Path::new(dir), languages, misc_items)
+                (
+                    next.root.as_path(),
+                    next.languages,
+                    next.misc_items,
+                    next.chosen_mode
+                ),
+                (Path::new(dir), languages, misc_items, game_mode)
             );
             assert!(next.scanned_at > previous.scanned_at);
             previous = next;
@@ -377,9 +389,9 @@ mod tests {
     fn a_backup_whose_files_changed_is_scanned_again() {
         let disk = disk();
         let snapshots = snapshots(&disk);
-        let first = snapshots.snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        let first = snapshots.snapshot(&at(DAY, ENGLISH, MiscItems::Hidden));
         let _ = disk.clone().with_file("copies/20261216/Ilda.d2s", ILDA);
-        let next = snapshots.snapshot(Path::new(DAY), ENGLISH, MiscItems::Hidden);
+        let next = snapshots.snapshot(&at(DAY, ENGLISH, MiscItems::Hidden));
         assert!(next.scanned_at > first.scanned_at);
         assert_eq!(next.characters.len(), 3);
     }

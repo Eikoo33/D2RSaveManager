@@ -1245,6 +1245,18 @@ components:
     Language:
       type: string
       enum: [en, fr]
+    GameKind:
+      description: kind of game (Classic, Expansion = Lord of Destruction, Reign of the Warlock); with softcore / hardcore, the mode of a save
+      type: string
+      enum: [classic, expansion, warlock]
+    GameMode:
+      description: mode of the game, with the keys of the settings
+      type: object
+      additionalProperties: false
+      required: [gameKind, hardcore]
+      properties:
+        gameKind: { $ref: '#/components/schemas/GameKind' }
+        hardcore: { type: boolean }
     Category:
       description: item category (potions, `poti`, are listed only while the miscellaneous items are listed, `showMiscItems`; otherwise only in the `hiddenItems` of the layouts; throwing potions are `weap`)
       type: string
@@ -1302,8 +1314,8 @@ components:
       type: object
       additionalProperties: false
       required: [savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount,
-                 itemCount, scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
-                 liveScan, version]
+                 itemCount, scannedAt, revision, gameMode, gameModes, lastScanTrigger, scanIntervalMinutes,
+                 nextScanAt, muleRegex, liveScan, version]
       properties:
         savesDir: { type: string }
         savesDirExists: { type: boolean }
@@ -1315,6 +1327,19 @@ components:
         itemCount: { type: integer, format: int32, minimum: 0 }
         scannedAt: { type: integer, format: int64, description: 'end of the last scan (ms since 1970)' }
         revision: { $ref: '#/components/schemas/HexRevision' }
+        gameMode:
+          description: >-
+            mode shown: the mode of the settings (gameKind, hardcore) when a save (character or shared stash) of it
+            exists, otherwise the first mode found in the order of gameModes; with no save at all, the mode of the
+            settings. Characters, shared stashes, items and counts are those of this mode (a character whose file
+            cannot be read is shown in every mode)
+          allOf: [{ $ref: '#/components/schemas/GameMode' }]
+        gameModes:
+          type: array
+          items: { $ref: '#/components/schemas/GameMode' }
+          description: >-
+            modes of all the saves found (root and archive folders), each once, in the order warlock, expansion,
+            classic, softcore before hardcore
         lastScanTrigger: { $ref: '#/components/schemas/ScanTrigger' }
         scanIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
         nextScanAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }
@@ -1324,7 +1349,8 @@ components:
     Settings:
       type: object
       additionalProperties: false
-      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel]
+      required: [savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds, showMiscItems, logLevel,
+                 gameKind, hardcore]
       properties:
         savesDir: { type: string }
         language: { $ref: '#/components/schemas/Language' }
@@ -1334,6 +1360,8 @@ components:
         liveScanSeconds: { type: integer, format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: boolean, description: 'the miscellaneous items (potions, tomes, scrolls…) are listed' }
         logLevel: { $ref: '#/components/schemas/LogLevel' }
+        gameKind: { $ref: '#/components/schemas/GameKind' }
+        hardcore: { type: boolean, description: 'with gameKind, the mode chosen (warlock softcore by default)' }
     LogLevel:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
       type: string
@@ -1378,6 +1406,8 @@ components:
         liveScanSeconds: { type: [integer, 'null'], format: int32, minimum: 0, maximum: 3600 }
         showMiscItems: { type: [boolean, 'null'] }
         logLevel: { type: [string, 'null'], enum: [error, warn, info, debug, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
+        gameKind: { type: [string, 'null'], enum: [classic, expansion, warlock, null], description: 'a blank string is accepted and changes nothing; any other value outside the enum is refused (400)' }
+        hardcore: { type: [boolean, 'null'] }
     ScanRun:
       type: object
       additionalProperties: false
@@ -1575,7 +1605,7 @@ components:
       type: object
       additionalProperties: false
       required: [id, name, folder, archived, classId, className, level, hardcore, dead, ladder, expansion,
-                 gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold, itemCount, files, error,
+                 gameVersion, gameVersionLabel, gameKind, saveVersion, lastModified, gold, stashGold, itemCount, files, error,
                  hasCube, hasMercenary, homonymFolders]
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
@@ -1591,6 +1621,10 @@ components:
         expansion: { type: boolean }
         gameVersion: { type: integer, format: int32, minimum: 0 }
         gameVersionLabel: { type: string, description: '"" if the version is unknown' }
+        gameKind:
+          type: [string, 'null']
+          enum: [classic, expansion, warlock, null]
+          description: kind of game of the game version (1 classic, 2 expansion, 3 warlock), with hardcore the mode of the character; null for an unreadable file
         saveVersion: { type: integer, format: int32, minimum: 0 }
         lastModified: { type: integer, format: int64, description: "date of the file (ms)" }
         gold: { type: integer, format: int64, minimum: 0 }
@@ -2156,7 +2190,7 @@ components:
     StashInfo:
       type: object
       additionalProperties: false
-      required: [id, name, folder, archived, file, lastModified, tabCount, itemCount, error, normalTabs,
+      required: [id, name, folder, archived, file, gameKind, hardcore, lastModified, tabCount, itemCount, error, normalTabs,
                  materialsTab, gold, runes, gems, materials, uniques, sets, runewords]
       properties:
         id: { $ref: '#/components/schemas/OwnerId' }
@@ -2164,6 +2198,9 @@ components:
         folder: { type: string }
         archived: { type: boolean }
         file: { type: string }
+        gameKind:
+          $ref: '#/components/schemas/GameKind'
+        hardcore: { type: boolean, description: 'read from the file name: it holds "hardcore" (case ignored); gameKind too: warlock when the name starts with "modern" (case ignored), expansion otherwise' }
         lastModified: { type: integer, format: int64 }
         tabCount: { type: integer, format: int32, minimum: 0, description: 'tabs displayed (normal + Runes / Gems / Materials)' }
         itemCount: { type: integer, format: int32, minimum: 0 }

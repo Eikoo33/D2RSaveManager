@@ -3,6 +3,7 @@
 
 use d2r_app::backup::git_sync::GitRepo;
 use d2r_app::scan::library::ScanTrigger;
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use serde::Serialize;
 
@@ -32,6 +33,11 @@ pub(crate) struct Status {
     pub scanned_at: i64,
     /// Fingerprint of the saves: its 64 bits in lower case hexadecimal, without leading zeros.
     pub revision: String,
+    /// The mode shown: the one of the settings when it has saves, otherwise the first mode
+    /// found.
+    pub game_mode: GameMode,
+    /// The modes of all the saves found, in the order of preference of the mode shown.
+    pub game_modes: Vec<GameMode>,
     /// What started the last scan.
     pub last_scan_trigger: Option<ScanTrigger>,
     /// Interval of the automatic scan, in minutes.
@@ -66,6 +72,10 @@ pub(crate) struct SettingsView {
     pub show_misc_items: bool,
     /// Lowest level of the events written to the logs: `error`, `warn`, `info` or `debug`.
     pub log_level: &'static str,
+    /// Kind of game of the mode chosen.
+    pub game_kind: GameKind,
+    /// Hardcore mode chosen (otherwise softcore).
+    pub hardcore: bool,
 }
 
 /// Settings and state of the copy of the saves (`GET /api/backup`).
@@ -108,6 +118,7 @@ pub(crate) struct BackupOverview {
 mod tests {
     use d2r_app::backup::git_sync::GitRepo;
     use d2r_app::scan::library::ScanTrigger;
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
 
     use super::{BackupOverview, SettingsView, Status};
@@ -126,6 +137,11 @@ mod tests {
             item_count: 439,
             scanned_at: 1_767_225_600_000,
             revision: "-1f".to_owned(),
+            game_mode: GameMode::new(GameKind::Expansion, true),
+            game_modes: vec![
+                GameMode::default(),
+                GameMode::new(GameKind::Expansion, true),
+            ],
             last_scan_trigger: Some(ScanTrigger::Startup),
             scan_interval_minutes: 0,
             next_scan_at: 0,
@@ -135,7 +151,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&status).expect("serializable"),
-            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":"1.2.0"}"#
+            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","gameMode":{"gameKind":"expansion","hardcore":true},"gameModes":[{"gameKind":"warlock","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":"1.2.0"}"#
         );
     }
 
@@ -151,10 +167,12 @@ mod tests {
             live_scan_seconds: 2,
             show_misc_items: true,
             log_level: "debug",
+            game_kind: GameKind::Classic,
+            hardcore: true,
         };
         assert_eq!(
             serde_json::to_string(&settings).expect("serializable"),
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug"}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":5,"muleRegex":"^Mule","liveScanSeconds":2,"showMiscItems":true,"logLevel":"debug","gameKind":"classic","hardcore":true}"#
         );
     }
 

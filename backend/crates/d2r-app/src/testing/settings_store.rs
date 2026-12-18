@@ -87,6 +87,8 @@ fn stored(settings: &Settings) -> StoredSettings {
         mule_regex: Some(settings.mule_regex.clone()),
         show_misc_items: Some(settings.show_misc_items),
         log_level: Some(settings.log_level.key().to_owned()),
+        game_kind: Some(settings.game_mode.game_kind.key().to_owned()),
+        hardcore: Some(settings.game_mode.hardcore),
         backup_enabled: Some(backup.enabled),
         backup_dir: Some(backup.dir.clone()),
         backup_on_startup: Some(backup.on_startup),

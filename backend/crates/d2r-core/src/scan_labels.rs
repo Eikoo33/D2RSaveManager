@@ -7,6 +7,7 @@ use d2r_save::item::{Item, Mode};
 use serde::{Serialize, Serializer};
 
 use crate::codec_tables::Category;
+use crate::game_mode::{GameKind, GameMode};
 use crate::language::Language;
 use crate::translations::{text, text_with};
 
@@ -159,21 +160,17 @@ pub fn game_version_label(version: u8, language: Language) -> &'static str {
     }
 }
 
-/// Name of a shared stash from its file name: hardcore or softcore, and legacy format when the
-/// name does not start with `modern` (case ignored, independently of the locale).
+/// Name of a shared stash from its file name: hardcore or softcore, and legacy format for a
+/// stash of the Expansion, its mode ([`GameMode::of_shared_stash`]).
 pub fn stash_name(file_name: &str, language: Language) -> String {
-    let lower = file_name.to_lowercase();
-    let mode = if lower.contains("hardcore") {
-        "HC"
-    } else {
-        "SC"
-    };
-    let key = if lower.starts_with("modern") {
+    let mode = GameMode::of_shared_stash(file_name);
+    let hardcore = if mode.hardcore { "HC" } else { "SC" };
+    let key = if mode.game_kind == GameKind::Warlock {
         "stash.shared"
     } else {
         "stash.sharedLegacy"
     };
-    text_with(language, key, &[("mode", &mode)])
+    text_with(language, key, &[("mode", &hardcore)])
 }
 
 #[cfg(test)]

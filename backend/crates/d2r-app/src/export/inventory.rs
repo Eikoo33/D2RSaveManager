@@ -111,9 +111,10 @@ pub fn file_name(format: ExportFormat, language: Language, day: DateTime) -> Str
 #[cfg(test)]
 mod tests {
     use std::collections::{BTreeSet, HashMap};
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
 
     use d2r_core::codec_tables::CodecTables;
+    use d2r_core::game_mode::GameMode;
 
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::language::Language::{self, En, Fr};
@@ -129,6 +130,7 @@ mod tests {
     use crate::models::export::ExportSheet;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::scan::item_keys::ItemKeys;
+    use crate::scan::library::ScanSettings;
     use crate::scan::parse_cache::SaveCache;
     use crate::scan::search_index::IndexedItem;
     use crate::scan::snapshot::{Snapshot, scan_saves};
@@ -187,6 +189,9 @@ mod tests {
             root: PathBuf::from("saves"),
             languages: Languages { ui, items: En },
             misc_items: MiscItems::Hidden,
+            chosen_mode: GameMode::default(),
+            game_mode: GameMode::default(),
+            game_modes: Vec::new(),
             root_exists: true,
             folders: Vec::new(),
             characters: Vec::new(),
@@ -266,9 +271,12 @@ mod tests {
             &store,
             &ItemDescriber::game(),
             &FakeClock::new(0, 0),
-            Path::new(SAVES),
-            Languages { ui: En, items: En },
-            misc_items,
+            &ScanSettings {
+                saves_dir: PathBuf::from(SAVES),
+                languages: Languages { ui: En, items: En },
+                misc_items,
+                game_mode: GameMode::default(),
+            },
             &mut SaveCache::default(),
         )
     }

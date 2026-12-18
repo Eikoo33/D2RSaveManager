@@ -215,6 +215,7 @@ mod tests {
 
     use d2r_core::codec_tables::Category;
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::En;
     use d2r_core::scan_labels::Location;
     use d2r_save::item::Item;
@@ -322,6 +323,9 @@ mod tests {
             root: PathBuf::from("saves"),
             languages: Languages { ui: En, items: En },
             misc_items: MiscItems::Hidden,
+            chosen_mode: GameMode::default(),
+            game_mode: GameMode::default(),
+            game_modes: Vec::new(),
             root_exists: true,
             folders: Vec::new(),
             characters: Vec::new(),

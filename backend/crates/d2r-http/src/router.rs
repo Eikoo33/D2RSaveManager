@@ -363,6 +363,8 @@ fn status(state: &ApiState, (): ()) -> Result<Status, Failure> {
         item_count: snapshot_status.item_count,
         scanned_at: snapshot.scanned_at.as_millis(),
         revision: snapshot_status.revision,
+        game_mode: snapshot_status.game_mode,
+        game_modes: snapshot_status.game_modes,
         last_scan_trigger: state.app.last_scan_trigger(),
         scan_interval_minutes: settings.scan_interval_minutes,
         // 0: no scan scheduled
@@ -389,6 +391,8 @@ fn settings_view(settings: Settings) -> SettingsView {
         live_scan_seconds: settings.live_scan_seconds,
         show_misc_items: settings.show_misc_items,
         log_level: settings.log_level.key(),
+        game_kind: settings.game_mode.game_kind,
+        hardcore: settings.game_mode.hardcore,
     }
 }
 

@@ -29,6 +29,7 @@ mod tests {
     use super::mark_homonyms;
     use crate::models::saves::CharacterInfo;
     use crate::time::timestamp::Timestamp;
+    use d2r_core::game_mode::GameKind;
 
     /// The character `name` of `folder`.
     fn character(folder: &str, name: &str) -> CharacterInfo {
@@ -46,6 +47,7 @@ mod tests {
             expansion: true,
             game_version: 2,
             game_version_label: String::new(),
+            game_kind: Some(GameKind::Expansion),
             save_version: 105,
             last_modified: Timestamp::from_millis(0),
             gold: 0,
