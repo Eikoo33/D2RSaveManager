@@ -86,6 +86,7 @@ The decisions and their dates are in the Backlog tasks; the history is in git.
 - A heading that other files link to is not renamed. Before renaming one, search the repository for its anchor.
 - Two headings of a document never have the same text: a repeated sub-heading names its screen or its topic ("Card column of the Items tab").
 - Every relative link and anchor resolves.
+- A long document starts with a table of contents. A part that outgrows it gets its own file, named after the document (`frontend-character-sheet.md`); the document keeps the heading, followed by a link.
 - An `EF-` / `RG-` / `ENF-` identifier is never renumbered. In the functional specification it is bold, at the start of its own item.
 - The procedures of `doc/procedures/` stay followable step by step, in the same order.
 

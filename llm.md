@@ -43,7 +43,10 @@ How the application is built.
 - [REST API](doc/technical/api.md): `/api/*` routes (including saves backup `/api/backup`), parameters, error formats, search syntax.
 - [OpenAPI contract](doc/technical/openapi.yaml): OpenAPI 3.1 contract of the API (routes, parameters, DTO schemas, error codes), checked against the API golden files. Copied into `backend/testdata/openapi.yaml`, identical.
 - [Implementation of the business rules](doc/technical/rules-implementation.md): where each business rule is realised (crates, functions, types, fields and codes of the API), under the titles of the business rules. Being filled (Backlog task TASK-70).
-- [Front end](doc/technical/frontend.md): Vue views and components, character sheet (layout, free space of mules), navigation, i18n.
+- [Front end](doc/technical/frontend.md): Vue views and components, navigation, i18n. Two parts have their own file:
+  - [Front end: character sheet](doc/technical/frontend-character-sheet.md): the sheet, its tabs (overview, character, mercenary, skills, quests, items), layout, free space of mules, backup mode;
+  - [Front end: item move, buffer and favourite lists](doc/technical/frontend-item-move.md): selection, "Move to…" window, Transfer tab, move buffer, favourite lists.
+- [Interface design: character sheet](doc/technical/ui-design-character-sheet.md): section 7.3 of the interface design, the layout of the character sheet and of its tabs.
 - [Interface design](doc/technical/ui-design.md): visual and interaction design of the web interface: palette and meaning of each colour, typography, outlines and marks of the items, buttons, badges, screen layout, images, dialogs and messages, interaction patterns, accessibility.
 - [Storage](doc/technical/storage.md): no database. Data folder, history files `history/scans.json` and `history/backups.json`, logs, what is not stored.
 - [Configuration](doc/technical/configuration.md): properties (arguments, environment variables, defaults), `settings.json`, logs, single instance, notification-area icon.

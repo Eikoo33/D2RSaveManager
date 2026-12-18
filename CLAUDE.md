@@ -60,8 +60,8 @@ GitHub Actions: `.github/workflows/ci.yml` (on every push to `main` and every PR
     - `data-model.md` and `openapi.yaml` for a DTO or a field;
     - `storage.md` for a file of the data folder (settings, histories, logs) or its format;
     - `business-rules.md` for a business rule. It holds **every rule about item handling** (user rule, 2026-12-12): the rules of the item move and the rules taken from the game data or deduced from the game, each with its source (table and column, or "deduced from the game"); every feature that adds, changes or relies on such a rule updates it in the same task, with `functional-specification.md` for the user-visible ones, and `rules-implementation.md` for the code, the API codes and the fields that realise the rule;
-    - `frontend.md` for a view, a component or i18n;
-    - `ui-design.md` for a visual or interaction choice of the interface (colour and its meaning, outline, button, layout, pattern);
+    - `frontend.md` for a view, a component or i18n (its parts `frontend-character-sheet.md` for the character sheet and `frontend-item-move.md` for the item move, the buffer and the favourite lists);
+    - `ui-design.md` for a visual or interaction choice of the interface (colour and its meaning, outline, button, layout, pattern; its part `ui-design-character-sheet.md` for the character sheet);
     - `configuration.md` for a property, a variable or a setting;
     - `architecture.md` for a crate, a module, a file or the scan cycle;
     - `development.md` for building or testing;
