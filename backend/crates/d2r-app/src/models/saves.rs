@@ -1,5 +1,6 @@
 //! Saves as listed and detailed: characters, shared stashes, their occupied cells, folders.
 
+use d2r_core::game_mode::GameKind;
 use d2r_core::mercenaries::MercenaryIdentity;
 use d2r_core::scan_labels::Location;
 use d2r_core::skills_and_classes::SkillElement;
@@ -44,6 +45,9 @@ pub struct CharacterInfo {
     pub game_version: u8,
     /// Name of the game version, empty when unknown.
     pub game_version_label: String,
+    /// Kind of game of the game version, none when the save could not be read: with
+    /// `hardcore`, the mode of the character.
+    pub game_kind: Option<GameKind>,
     /// Save format version.
     pub save_version: u32,
     /// Date of the last modification of the save.
@@ -77,12 +81,12 @@ pub struct StashInfo {
     pub id: String,
     /// Name of the stash in the interface language (mode and format).
     pub name: String,
-    /// Archive folder, empty for the active stashes.
-    pub folder: String,
-    /// The stash lies in an archive folder.
-    pub archived: bool,
     /// Name of the file.
     pub file: String,
+    /// Kind of game of the stash, read from its file name: with `hardcore`, its mode.
+    pub game_kind: GameKind,
+    /// Hardcore stash, read from its file name.
+    pub hardcore: bool,
     /// Date of the last modification of the file.
     pub last_modified: Timestamp,
     /// Tabs shown: the normal ones, plus Runes / Gems / Materials with a materials tab.
@@ -322,14 +326,20 @@ pub struct FolderInfo {
     pub label: String,
     /// The folder is the root.
     pub active: bool,
-    /// Number of characters (`.d2s` files) of the folder.
+    /// Number of characters of the folder listed in the mode shown: those of the mode shown,
+    /// and those whose file could not be read.
     pub character_count: usize,
+    /// The folder holds saves of other game modes (characters, or shared stashes of the saves
+    /// folder; a shared stash of an archive folder is ignored): it cannot be deleted, even with
+    /// no character listed.
+    pub holds_other_modes: bool,
 }
 
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
 
+    use d2r_core::game_mode::GameKind;
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
     use d2r_core::skills_and_classes::{SkillElement, SkillsAndClasses};
@@ -364,6 +374,7 @@ mod tests {
             expansion: true,
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
+            game_kind: Some(GameKind::Warlock),
             save_version: 105,
             last_modified: Timestamp::from_millis(1_767_225_600_000),
             gold: 12,
@@ -377,7 +388,7 @@ mod tests {
         }
     }
 
-    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true,"homonymFolders":[""]}"#;
+    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"warlock","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true,"homonymFolders":[""]}"#;
 
     #[test]
     fn character_information_is_written_with_the_names_of_the_api() {
@@ -564,9 +575,9 @@ mod tests {
         StashInfo {
             id: "/ModernSharedStashSoftCoreV2.d2i".to_owned(),
             name: "Shared stash SC".to_owned(),
-            folder: String::new(),
-            archived: false,
             file: "ModernSharedStashSoftCoreV2.d2i".to_owned(),
+            game_kind: GameKind::Warlock,
+            hardcore: false,
             last_modified: Timestamp::from_millis(1_767_225_600_000),
             tab_count: 8,
             item_count: 187,
@@ -588,7 +599,7 @@ mod tests {
         // golden `api/en/stashes.json`
         assert_eq!(
             serde_json::to_string(&stash(None)).expect("serializable"),
-            r#"{"id":"/ModernSharedStashSoftCoreV2.d2i","name":"Shared stash SC","folder":"","archived":false,"file":"ModernSharedStashSoftCoreV2.d2i","lastModified":1767225600000,"tabCount":8,"itemCount":187,"error":null,"normalTabs":5,"materialsTab":true,"gold":9671529,"runes":1505,"gems":2411,"materials":587,"uniques":40,"sets":3,"runewords":7}"#
+            r#"{"id":"/ModernSharedStashSoftCoreV2.d2i","name":"Shared stash SC","file":"ModernSharedStashSoftCoreV2.d2i","gameKind":"warlock","hardcore":false,"lastModified":1767225600000,"tabCount":8,"itemCount":187,"error":null,"normalTabs":5,"materialsTab":true,"gold":9671529,"runes":1505,"gems":2411,"materials":587,"uniques":40,"sets":3,"runewords":7}"#
         );
     }
 
@@ -609,10 +620,11 @@ mod tests {
             label: "Archive".to_owned(),
             active: false,
             character_count: 1,
+            holds_other_modes: false,
         };
         assert_eq!(
             serde_json::to_string(&folder).expect("serializable"),
-            r#"{"name":"Archive","label":"Archive","active":false,"characterCount":1}"#
+            r#"{"name":"Archive","label":"Archive","active":false,"characterCount":1,"holdsOtherModes":false}"#
         );
     }
 }

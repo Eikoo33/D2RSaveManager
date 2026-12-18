@@ -56,7 +56,7 @@ const RING = rec(2, 'Ring', 'stash', 4, 4)
 const CHARACTERS = [
   { id: '/Azula', name: 'Azula', folder: '', archived: false, expansion: true, hasMercenary: false, hasCube: false },
 ] as CharacterInfo[]
-const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', folder: '', archived: false, normalTabs: 2 }] as StashInfo[]
+const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', normalTabs: 2 }] as StashInfo[]
 
 /** aperçu accepté, sans avertissement */
 const preview = (over: Partial<MovePreview> = {}): MovePreview => ({
@@ -164,7 +164,7 @@ async function open() {
   await flushPromises()
   const [left, right] = w.findAll('.owner-panel')
   await left.findAll('select.owner')[0].setValue('/Azula')
-  await right.findAll('select.owner')[1].setValue('/Shared.d2i')
+  await right.get('button.stash-owner').trigger('click')
   await flushPromises()
   return w
 }
@@ -184,15 +184,16 @@ async function dragTo(from: DOMWrapper<Element>, to: DOMWrapper<Element>) {
 }
 
 describe('onglet Transfert : propriétaires', () => {
-  it('montre deux panneaux côte à côte, chacun avec la liste des personnages actifs et celle des coffres', async () => {
+  it('montre deux panneaux côte à côte, chacun avec la liste des personnages actifs et le bouton du coffre', async () => {
     const w = mount(MoveView)
     await flushPromises()
     expect(panels(w)).toHaveLength(2)
-    for (const p of panels(w))
+    for (const p of panels(w)) {
       expect(p.findAll('select.owner').map((l) => l.findAll('option').map((o) => o.text()))).toEqual([
         ['Active character…', 'Azula'],
-        ['Shared stash…', 'Shared stash'],
       ])
+      expect(p.findAll('button.stash-owner').map((b) => b.text())).toEqual(['Shared stash'])
+    }
     expect(w.find('.load-error').exists()).toBe(false)
   })
 
@@ -230,10 +231,12 @@ describe('onglet Transfert : propriétaires', () => {
     expect(error.text()).toBe('The backend is not responding')
     expect(error.classes()).toContain('error-text')
     expect(panels(w)[0].findAll('select.owner')).toHaveLength(0)
+    expect(panels(w)[0].findAll('button.stash-owner')).toHaveLength(0)
     store.revision++
     await flushPromises()
     expect(w.find('.load-error').exists()).toBe(false)
-    expect(panels(w)[0].findAll('select.owner')).toHaveLength(2)
+    expect(panels(w)[0].findAll('select.owner')).toHaveLength(1)
+    expect(panels(w)[0].findAll('button.stash-owner')).toHaveLength(1)
     expect(stashes).toHaveBeenCalledTimes(2)
   })
 })
@@ -822,7 +825,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
   it("efface la fiche quand le panneau de l'objet passe à un autre propriétaire", async () => {
     const w = await open()
     await tile(w, 'Shako').trigger('mouseenter')
-    await panels(w)[0].findAll('select.owner')[1].setValue('/Shared.d2i')
+    await panels(w)[0].get('button.stash-owner').trigger('click')
     await flushPromises()
     expect(itemCard(w).find('.hover-hint').exists()).toBe(true)
   })

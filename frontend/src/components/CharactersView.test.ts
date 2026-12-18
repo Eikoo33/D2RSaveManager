@@ -5,6 +5,7 @@ import {
   type CharacterInfo,
   type FolderInfo,
   type OccupiedCells,
+  type Settings,
   type StashInfo,
   type Status,
 } from '../api'
@@ -16,6 +17,7 @@ import CharacterDetail from './CharacterDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 import SizeSelect from './SizeSelect.vue'
 import StashDetail from './StashDetail.vue'
+import GameModePicker from './GameModePicker.vue'
 import { characterStats } from '../statValues.fixture'
 
 // une vue restée montée réagirait aux changements de store (nouveau scan, navigation) des tests suivants
@@ -36,6 +38,7 @@ function character(name: string, over: Partial<CharacterInfo> = {}): CharacterIn
     expansion: true,
     gameVersion: 2,
     gameVersionLabel: 'LoD',
+    gameKind: 'expansion',
     saveVersion: 99,
     lastModified: 0,
     gold: 0,
@@ -50,7 +53,7 @@ function character(name: string, over: Partial<CharacterInfo> = {}): CharacterIn
   } as CharacterInfo
 }
 
-const FOLDERS: FolderInfo[] = [{ name: '', label: 'Saves', active: true, characterCount: 3 }]
+const FOLDERS: FolderInfo[] = [{ name: '', label: 'Saves', active: true, characterCount: 3, holdsOtherModes: false }]
 
 beforeEach(() => {
   store.status = { language: 'en', muleRegex: '' } as Status
@@ -166,9 +169,9 @@ describe('cartes des coffres partagés', () => {
     return {
       id: '/SharedStashSoftCoreV2.d2i',
       name: 'Softcore',
-      folder: '',
-      archived: false,
       file: 'SharedStashSoftCoreV2.d2i',
+      gameKind: 'expansion',
+      hardcore: false,
       lastModified: 0,
       tabCount: 8,
       itemCount: 187,
@@ -218,16 +221,16 @@ describe('cartes des coffres partagés', () => {
   })
 })
 
-const ARCHIVE: FolderInfo = { name: 'old', label: 'old', active: false, characterCount: 1 }
+const ARCHIVE: FolderInfo = { name: 'old', label: 'old', active: false, characterCount: 1, holdsOtherModes: false }
 const STUBS = ['CharacterDetail', 'StashDetail', 'MoveMenu', 'SizeSelect']
 
 function stashInfo(over: Partial<StashInfo> = {}): StashInfo {
   return {
     id: '/SharedStashSoftCoreV2.d2i',
     name: 'Softcore',
-    folder: '',
-    archived: false,
     file: 'SharedStashSoftCoreV2.d2i',
+    gameKind: 'expansion',
+    hardcore: false,
     lastModified: 0,
     tabCount: 3,
     itemCount: 10,
@@ -330,6 +333,30 @@ describe('onglet Characters', () => {
       expect(w.findComponent(CharacterDetail).exists()).toBe(false)
     })
 
+    it("ferme sans erreur la fiche d'un personnage absent du mode choisi par les sélecteurs de l'en-tête", async () => {
+      const warlock = { gameKind: 'warlock', hardcore: false } as const
+      const expansion = { gameKind: 'expansion', hardcore: false } as const
+      store.status = { language: 'en', muleRegex: '', gameMode: warlock } as Status
+      characters([character('Azula', { gameKind: 'warlock' })])
+      const w = await page()
+      vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false } as Settings)
+      const picker = mount(GameModePicker)
+      await flushPromises()
+      await card(w, 'Azula').trigger('click')
+      expect(w.findComponent(CharacterDetail).exists()).toBe(true)
+
+      // le backend relit les sauvegardes du mode Expansion : Azula n'y est pas
+      vi.spyOn(api, 'saveSettings').mockResolvedValue({} as Settings)
+      vi.spyOn(api, 'status').mockResolvedValue({ ...store.status, gameMode: expansion } as Status)
+      characters([character('Cid', { gameKind: 'expansion' })])
+      await picker.get('select.kind').setValue('expansion')
+      await picker.get('button').trigger('click')
+      await flushPromises()
+      expect(names(w)).toEqual(['Cid'])
+      expect(w.findComponent(CharacterDetail).exists()).toBe(false)
+      expect(store.toasts).toEqual([])
+    })
+
     it("revient au dossier actif quand le dossier affiché n'existe plus", async () => {
       vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
       characters([character('Azula'), character('Olga', { folder: 'old', archived: true })])
@@ -363,7 +390,7 @@ describe('onglet Characters', () => {
       expect(card(w, 'Azula').get('.date').text()).not.toBe('')
       expect(card(w, 'Brutus').get('.date').text()).toBe('')
 
-      expect(tags(w, 'Azula')).toEqual(['HC', 'Dead', '3 items'])
+      expect(tags(w, 'Azula')).toEqual(['Dead', '3 items'])
       expect(tags(w, 'Brutus')).toEqual(['Ladder', 'RotW', '1 items'])
       expect(tags(w, 'Cyra')).toEqual(['⚠ partial read', '3 items'])
       expect(card(w, 'Cyra').get('.badge.warn').attributes('title')).toBe('fin de fichier')
@@ -774,22 +801,22 @@ describe('onglet Characters', () => {
       expect(empty(w)).toBe('No shared stash found.')
     })
 
-    it("liste les coffres actifs d'abord, puis par dossier et par nom, avec leurs badges", async () => {
+    it('liste les coffres par nom, avec leurs badges, sans badge de dossier', async () => {
       vi.spyOn(api, 'stashes').mockResolvedValue([
-        stashInfo({ id: '/z', name: 'Zeta', folder: 'b', archived: true }),
+        stashInfo({ id: '/z', name: 'Zeta' }),
         stashInfo({ id: '/h', name: 'Hardcore', error: 'tronqué', lastModified: 1 }),
         stashInfo({ id: '/s', name: 'Softcore' }),
-        stashInfo({ id: '/a', name: 'Alpha', folder: 'a', archived: true }),
-        stashInfo({ id: '/c', name: 'Classic', folder: 'a', archived: true }),
+        stashInfo({ id: '/a', name: 'Alpha' }),
+        stashInfo({ id: '/c', name: 'Classic' }),
       ])
       const w = await page()
       expect(sidebar(w).props('stashCount')).toBe(5)
       await select(w, STASH_VIEW)
-      expect(names(w)).toEqual(['Hardcore', 'Softcore', 'Alpha', 'Classic', 'Zeta'])
+      expect(names(w)).toEqual(['Alpha', 'Classic', 'Hardcore', 'Softcore', 'Zeta'])
       expect(tags(w, 'Hardcore')).toEqual(['⚠ partial read'])
       expect(card(w, 'Hardcore').get('.badge.warn').attributes('title')).toBe('tronqué')
-      expect(tags(w, 'Zeta')).toEqual(['b'])
-      expect(card(w, 'Zeta').getComponent(FolderBadge).text()).toBe('b')
+      expect(tags(w, 'Zeta')).toEqual([])
+      expect(w.get('.grid-wrap').findComponent(FolderBadge).exists()).toBe(false)
       expect(text(card(w, 'Softcore').get('.muted').text())).toBe('3 tabs · 10 items')
       expect(card(w, 'Hardcore').get('.date').text()).not.toBe('')
       expect(w.find('.grid-wrap .empty').exists()).toBe(false)
@@ -905,16 +932,18 @@ describe("pastilles d'état des cartes de personnage", () => {
     vi.mocked(api.characters).mockResolvedValue([character('Azula', { hardcore: true, ladder: true, gameVersion: 3 })])
   })
 
-  it('en anglais, « HC », « Ladder » et « RotW » avec le nom complet en info-bulle', async () => {
+  it('en anglais, le bandeau « Hardcore », « Ladder » et « RotW » avec le nom complet en info-bulle', async () => {
     const w = await view()
-    expect(tags(w).map((b) => b.text())).toEqual(['HC', 'Ladder', 'RotW', '3 items'])
-    expect(tags(w)[2].attributes('title')).toBe('Reign of the Warlock')
+    expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Hardcore')
+    expect(tags(w).map((b) => b.text())).toEqual(['Ladder', 'RotW', '3 items'])
+    expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
   })
 
   it('en français, les termes du jeu « Extrême » et « Tournoi » ; RotW reste un nom propre', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = await view()
-    expect(tags(w).map((b) => b.text())).toEqual(['Extrême', 'Tournoi', 'RotW', '3 objets'])
-    expect(tags(w)[2].attributes('title')).toBe('Reign of the Warlock')
+    expect(w.get('article.card .hc-banner').attributes('aria-label')).toBe('Extrême')
+    expect(tags(w).map((b) => b.text())).toEqual(['Tournoi', 'RotW', '3 objets'])
+    expect(tags(w)[1].attributes('title')).toBe('Reign of the Warlock')
   })
 })

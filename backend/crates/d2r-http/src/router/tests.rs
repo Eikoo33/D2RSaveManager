@@ -33,6 +33,7 @@ use d2r_app::settings::TimeOfDay;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_core::move_buffer::{ItemList, ItemPlace, ItemReference, SaveFile};
 use d2r_core::scan_labels::Location;
@@ -117,6 +118,7 @@ pub(super) fn character(folder: &str, name: &str) -> CharacterInfo {
         expansion: true,
         game_version: 3,
         game_version_label: "Reign of the Warlock".to_owned(),
+        game_kind: Some(GameKind::Warlock),
         save_version: 105,
         last_modified: Timestamp::from_millis(0),
         gold: 0,
@@ -224,6 +226,11 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
         character("Archive", "Lydia"),
     ];
     snapshot.items = vec![item("/Eikar", 0), item("/Eikar", 1)];
+    snapshot.game_mode = GameMode::new(GameKind::Expansion, false);
+    snapshot.game_modes = vec![
+        GameMode::new(GameKind::Expansion, false),
+        GameMode::new(GameKind::Expansion, true),
+    ];
     app.snapshot = Arc::new(snapshot);
     app.last_trigger = Some(ScanTrigger::Manual);
     app.game_running = true;
@@ -236,7 +243,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
     assert_eq!(
         answer.text(),
         concat!(
-            r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true,"version":""#,
+            r#"{"savesDir":"C:/saves","savesDirExists":false,"language":"fr","itemLanguage":"en","gameRunning":true,"characterCount":2,"archivedCount":1,"itemCount":2,"scannedAt":1767225600000,"revision":"ffffffffffffffe1","gameMode":{"gameKind":"expansion","hardcore":false},"gameModes":[{"gameKind":"expansion","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"MANUAL","scanIntervalMinutes":15,"nextScanAt":1767225900000,"muleRegex":"^(Mule|Toto)","liveScan":true,"version":""#,
             env!("CARGO_PKG_VERSION"),
             r#""}"#
         )
@@ -251,6 +258,7 @@ async fn the_status_tells_the_settings_the_last_scan_and_the_schedule() {
                 items: Language::En,
             },
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         }]
     );
 }
@@ -279,12 +287,13 @@ async fn the_settings_are_served_as_they_are() {
     app.settings.scan_interval_minutes = 5;
     app.settings.live_scan_seconds = 2;
     app.settings.show_misc_items = true;
+    app.settings.game_mode_locked = true;
     let answer = get(&Arc::new(app), "/api/settings").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info"}"#
+        r#"{"savesDir":"C:/saves","language":"en","itemLanguage":"fr","scanIntervalMinutes":5,"muleRegex":"^(Mule|Toto)","liveScanSeconds":2,"showMiscItems":true,"logLevel":"info","gameKind":"warlock","hardcore":false,"gameModeLocked":true}"#
     );
 }
 
@@ -317,13 +326,14 @@ async fn the_folders_are_those_of_the_snapshot() {
         label: "Archive".to_owned(),
         active: false,
         character_count: 1,
+        holds_other_modes: false,
     }];
     let answer = get(&app_with(Language::En, snapshot), "/api/folders").await;
     assert_eq!(answer.status, 200);
     assert_eq!(answer.content_type.as_deref(), Some("application/json"));
     assert_eq!(
         answer.text(),
-        r#"[{"name":"Archive","label":"Archive","active":false,"characterCount":1}]"#
+        r#"[{"name":"Archive","label":"Archive","active":false,"characterCount":1,"holdsOtherModes":false}]"#
     );
 }
 
@@ -421,9 +431,9 @@ fn stash(file: &str, error: Option<SaveError>) -> StashInfo {
     StashInfo {
         id: format!("/{file}"),
         name: "Shared stash SC".to_owned(),
-        folder: String::new(),
-        archived: false,
         file: file.to_owned(),
+        game_kind: GameKind::Warlock,
+        hardcore: false,
         last_modified: Timestamp::from_millis(0),
         tab_count: 8,
         item_count: 1,
@@ -984,7 +994,7 @@ fn backup_record(id: u64) -> BackupRecord {
             duration: Duration::from_millis(12),
             trigger: BackupTrigger::Manual,
             source_dir: "C:/saves".to_owned(),
-            target_dir: "D:/copies/20260101".to_owned(),
+            target_dirs: vec!["D:/copies/20260101".to_owned()],
             created_folder: true,
             copied_files: 1,
             unchanged_files: 0,
@@ -1303,6 +1313,7 @@ fn filled_app() -> Arc<FakeApp> {
         label: "Active characters".to_owned(),
         active: true,
         character_count: 2,
+        holds_other_modes: false,
     }];
     snapshot.stashes = vec![stash("Shared.d2i", None)];
     snapshot.items = searched_items();
@@ -1320,7 +1331,7 @@ fn filled_app() -> Arc<FakeApp> {
     app.backup_runs = vec![backup_record(1)];
     app.next_daily_at = Some(Timestamp::from_millis(1_767_301_200_000));
     app.restore.copies = vec![BackupCopy {
-        day: "20260101".to_owned(),
+        day: "20260101-ROTW".to_owned(),
         date: "2026-01-01".to_owned(),
         character_count: 3,
     }];
@@ -1346,18 +1357,18 @@ async fn the_answers_respect_the_contract() {
         ("GET", "/api/backup", &[]),
         ("GET", "/api/backup/runs", &[("page", "0"), ("size", "5")]),
         ("GET", "/api/backup/copies", &[]),
-        ("GET", "/api/backup/copies/20260101/characters", &[]),
+        ("GET", "/api/backup/copies/20260101-ROTW/characters", &[]),
         (
             "GET",
-            "/api/backup/copies/20260101/character",
+            "/api/backup/copies/20260101-ROTW/character",
             &[("folder", "Archive"), ("name", "Lydia")],
         ),
         (
             "GET",
-            "/api/backup/copies/20260101/character",
+            "/api/backup/copies/20260101-ROTW/character",
             &[("name", "Nope")],
         ),
-        ("GET", "/api/backup/copies/20260101/character", &[]),
+        ("GET", "/api/backup/copies/20260101-ROTW/character", &[]),
         ("GET", "/api/folders", &[]),
         ("GET", "/api/characters", &[("folder", "")]),
         ("GET", "/api/character", &[("name", "Bad")]),

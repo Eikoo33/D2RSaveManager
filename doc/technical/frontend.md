@@ -57,6 +57,8 @@ The left-hand menu lists:
 - Shared stash;
 - the archive folders.
 
+The ✕ of an archive folder is disabled when the folder lists characters (`characterCount > 0`) or holds saves of other game modes only (`FolderInfo.holdsOtherModes`, `RG-MOD-06`). Its `title` says which: "Only an empty folder can be deleted", or `folder.deleteOtherModes`, "This folder holds saves of other game modes".
+
 It collapses. It scrolls on its own when there are many folders, so the page does not grow. Characters can be dropped onto it by drag and drop.
 
 ### Character card (`CharacterCard`)
@@ -78,6 +80,7 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 - The parent decides what the events do.
 - Without `selectable` nor `draggable`, the card is read-only: no checkbox, `draggable="false"`. This is the variant used for a backup.
 - The stash cards stay in `CharactersView`, with a copy of the card styles.
+- A hardcore character carries a `HardcoreBanner` in the top right corner of its card (`EF-MOD-04`), see [Hardcore banner](#hardcore-banner). On such a card the checkbox stands to the left of the banner.
 
 ### Content of the cards
 
@@ -326,6 +329,9 @@ flowchart LR
 
 `api.backupCopies()` is read on mount and again each time the sub-tab is shown again (`onActivated` after the first mount), so that a copy made or a copies folder set meanwhile in Settings appears. There is no polling.
 
+- The backend only gives the copies of the game mode shown (`RG-MOD-10`). When the mode shown changes (`store.status.gameMode`), the open copy and its sheet are closed and the list is read again.
+- A copy is named by its `date`, never by its `day`: `day` is the name of its folder (`20261216-ROTW`), used as the key of the list and as the parameter of the routes.
+
 It shows a framed list, one button `.copy` per copy, in the order received (newest first):
 
 - its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
@@ -394,7 +400,7 @@ Both lines are cleared when another character is opened.
 ### Form
 
 1. The enable checkbox.
-2. The backup folder, with an example of the day's folder (`…/YYYYMMDD`) under the field.
+2. The backup folder, with an example of the day's folder of the mode shown under the field: the date and the suffix of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`; `ROTW` while the status is not read), `…/20261218-ROTW`. It follows a change of the mode shown.
 3. "When": at startup, during the game every N minutes, every day at a time (in two 24 h lists).
 4. The "Git" block, see below.
 5. The **Back up now** (`POST /api/backup/run`) and **Save** (`PUT /api/backup`) buttons.
@@ -431,14 +437,16 @@ One `<details>` per backup:
 
 - date;
 - trigger (coloured badge);
-- dated folder and "new folder";
+- dated folders and "new folder" (`.target`): the last segment of each folder of `targetDirs`, joined by ", " (`20261208-ROTW, 20261208-EXPANSION-HC`), the full paths in the `title`, one per line; "—" without a `title` when the list is empty;
 - files copied and size (`formatBytes`);
 - up-to-date files;
 - failures;
 - duration (`formatDuration`);
 - git badge (`gitLabel`: nothing to commit, commit, pushed, push failed, error), with the git message in a tooltip.
 
-A backup that copied files or has a git message expands: list of files, git message.
+A backup that copied files or has a git message expands: the folders filled (`ul.dirs`, one path per line), the list of files (`ul.names`), the git message.
+
+The toast of **Back up now** (`backup.done`) names the full paths of the folders filled, joined by ", ", or "—".
 
 A git error after **Back up now** is also shown as a toast.
 
@@ -512,6 +520,7 @@ The window has two tabs (`role="tablist"`, each a `role="tab"` button with `aria
 | mule pattern | checked in the browser too: an invalid pattern shows its `.error-text` and is not saved |
 | log level (`settings.logLevel`, hint `settings.logLevelHint`) | one `<option>` per entry of `LOG_LEVELS` of `api.ts` (`error`, `warn`, `info`, `debug`), named by `log.level.<level>`; bound to the `logLevel` setting, `info` until the settings are read (`EF-JRN-02`). The hint gives the hierarchy of the levels (Error > Warning > Information > Debug) |
 | checkbox `settings.showMiscItems` (`label.check`, hint `settings.showMiscItemsHint` under it) | bound to the `showMiscItems` setting (`false` by default): lists the miscellaneous items (potions, tomes, scrolls, keys, arrows and bolts, throwing potions, ears, quest items) in the item lists |
+| checkbox `settings.gameModeLocked` (`input.lock`, hint `settings.gameModeLockedHint` under it) | bound to the `gameModeLocked` setting: "Lock the game mode" (`EF-MOD-03`). The window sends neither `gameKind` nor `hardcore` |
 
 The lists are filtered by the backend through the scan; the front end only sends the setting.
 
@@ -628,8 +637,8 @@ A `title` passes through.
 
 It is used by:
 
-- the headers of `CharacterDetail` and `StashDetail` ("Archived: …");
-- the stash cards and the hidden-folder badge of `CharactersView`;
+- the header of `CharacterDetail` ("Archived: …");
+- the hidden-folder badge of `CharactersView`;
 - the result rows and the selected card of `ItemsView`;
 - the copies of `SetPanel` and `UniquePanel`.
 
@@ -648,6 +657,42 @@ The "?" is a link, not a button:
 - its `title` and `aria-label` are `userGuide`: "User guide (PDF)", "Guide utilisateur (PDF, en anglais)", since the guide exists only in English.
 
 `style.css` gives `a.ghost` the look of `button.ghost` (see [ui-design.md, Header of the application](ui-design.md#header-of-the-application)).
+
+### Game mode
+
+(`EF-MOD-01` to `EF-MOD-03`)
+
+The block `.mode` of the header, shown once the status is read, holds three lines:
+
+| Line | Content |
+|---|---|
+| `.mode-shown` | the mode shown, read from `status.gameMode`, written in full: "Reign of the Warlock · Softcore". Its `title` is `gameMode.shown`. A choice not yet switched never changes it |
+| `GameModePicker` | the two selectors and the "Switch" button |
+| the counters | characters, stashes and items of the mode shown |
+
+`GameModePicker`:
+
+| Element | What it does |
+|---|---|
+| `select.kind` | one option per entry of `GAME_KINDS` of `api.ts` (`expansion`, `warlock`), named by `gameMode.kind.<kind>` |
+| `select.hardcore` | "Softcore" / "Hardcore" (`gameMode.hardcore.false` / `.true`), the same words in both languages |
+| button "Switch" / "Basculer" (`gameMode.switch`) | `switchMode()`: saves `{ gameKind, hardcore }` with `api.saveSettings`, reads the status again, then `changed()` so that every view reads again. Disabled while the selectors hold the mode shown, and during the switch |
+
+- The selectors follow the mode shown each time it changes.
+- The lock: `GameModePicker` reads `api.settings()` at mounting and each time `store.revision` changes. The selectors and the button are rendered only when `gameModeLocked` is `false`: nothing before the settings are read, nothing when their reading fails. The Settings window calls `changed()` after saving, so the header follows without a reload.
+
+### Hardcore banner
+
+(`HardcoreBanner.vue`, `EF-MOD-04`)
+
+An inline SVG (`viewBox 0 0 24 34`): a red banner torn at the bottom, with a white skull. `role="img"`; its `aria-label` and `<title>` are `t('hardcore')`.
+
+| Where | Size | Place |
+|---|---|---|
+| `CharacterCard` | 20 × 28 px | hanging from the top edge, 8 px from the right edge |
+| header of `CharacterDetail`, the read-only sheet of a dated copy included | 26 × 37 px | hanging from the top edge, just before ✕ |
+
+It replaces the "HC" / "Hardcore" pills. The "Dead" pill stays.
 
 ## Buttons
 
@@ -896,8 +941,7 @@ They use the French terms of the game (`ui.json`, a string table of the game emb
 
 | Key | English | French | Where |
 |---|---|---|---|
-| `hardcore` | "Hardcore" | "Extrême" | sheet header |
-| `hardcoreShort` | "HC" | "Extrême" | cards of `CharactersView`; the game has no French abbreviation, so the full word is kept |
+| `hardcore` | "Hardcore" | "Extrême" | the text alternative of the hardcore banner |
 | `ladder` | "Ladder" | "Tournoi" | |
 | `rotw` | "RotW" | "RotW" | proper name, identical in both languages |
 | `rotwTitle` | "Reign of the Warlock" | "Reign of the Warlock" | the tooltip of `rotw`; the game does not translate it either |

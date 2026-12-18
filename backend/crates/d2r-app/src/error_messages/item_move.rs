@@ -4,12 +4,13 @@
 //! already holds is another item; the technical details (paths of the store, errors of the
 //! graft) stay in the logs.
 
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_core::placement::Refusal;
 use d2r_core::placement::equipment::EquipRefusal;
 use d2r_core::scan_labels::slot_name;
 use d2r_core::string_table::StringTable;
-use d2r_core::translations::text_with;
+use d2r_core::translations::{text, text_with};
 use d2r_core::uniques_and_sets::UniquesAndSets;
 
 use super::{
@@ -68,6 +69,23 @@ impl ToErrorReport for ItemMoveError {
             }
             ItemMoveError::SourceNotAllowed(source) => {
                 error(ErrorCode::SourceNotAllowed, message(source_key(*source)))
+            }
+            ItemMoveError::DifferentGameMode {
+                origin,
+                destination,
+            } => error(
+                ErrorCode::DifferentGameMode,
+                text_with(
+                    language,
+                    "error.itemMove.differentGameMode",
+                    &[
+                        ("origin", &mode_label(*origin, language)),
+                        ("destination", &mode_label(*destination, language)),
+                    ],
+                ),
+            ),
+            ItemMoveError::DeadHardcoreCharacter(owner) => {
+                dead_hardcore_character(&owner.name, language)
             }
             ItemMoveError::VersionMismatch {
                 source_version,
@@ -144,6 +162,39 @@ impl ToErrorReport for ItemMoveError {
             }
         }
     }
+}
+
+/// The refusal of a move from or to the dead hardcore character `name`, in `language`.
+pub(super) fn dead_hardcore_character(name: &str, language: Language) -> ErrorReport {
+    error(
+        ErrorCode::DeadHardcoreCharacter,
+        text_with(
+            language,
+            "error.itemMove.deadHardcoreCharacter",
+            &[("name", &name)],
+        ),
+    )
+}
+
+/// Name of the game mode `mode` in `language`: its kind of game, softcore or hardcore; for
+/// none, an unknown mode.
+fn mode_label(mode: Option<GameMode>, language: Language) -> String {
+    let Some(mode) = mode else {
+        return owned(language, "gameMode.unknown");
+    };
+    let kind = text(
+        language,
+        match mode.game_kind {
+            GameKind::Expansion => "gameMode.kind.expansion",
+            GameKind::Warlock => "gameMode.kind.warlock",
+        },
+    );
+    let key = if mode.hardcore {
+        "gameMode.hardcore"
+    } else {
+        "gameMode.softcore"
+    };
+    text_with(language, key, &[("kind", &kind)])
 }
 
 /// Name of the unique item `row` of `uniqueitems.txt`, one of the tables, in `language`.
@@ -234,6 +285,8 @@ impl ToErrorReport for InvalidMoveRequest {
 mod tests {
     use std::path::PathBuf;
 
+    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
+    use d2r_core::game_mode::GameMode;
     use d2r_core::language::Language::{En, Fr};
     use d2r_core::placement::Refusal;
     use d2r_core::placement::equipment::{EquipRefusal, Slot, Wearer};
@@ -459,6 +512,82 @@ mod tests {
                  from one to the other.",
                 "Les deux sauvegardes sont de versions différentes (97 et 105) : l'objet ne \
                  peut pas passer de l'une à l'autre.",
+            )
+        );
+    }
+
+    #[test]
+    fn saves_of_different_game_modes_give_both_modes() {
+        let cases = [
+            (
+                (GameMode::new(Warlock, false), GameMode::new(Warlock, true)),
+                (
+                    "Reign of the Warlock, softcore and Reign of the Warlock, hardcore",
+                    "Reign of the Warlock, softcore et Reign of the Warlock, hardcore",
+                ),
+            ),
+            (
+                (
+                    GameMode::new(Expansion, true),
+                    GameMode::new(Warlock, false),
+                ),
+                (
+                    "Expansion, hardcore and Reign of the Warlock, softcore",
+                    "Expansion, hardcore et Reign of the Warlock, softcore",
+                ),
+            ),
+        ];
+        for ((origin, destination), (english, french)) in cases {
+            let error = ItemMoveError::DifferentGameMode {
+                origin: Some(origin),
+                destination: Some(destination),
+            };
+            assert_eq!(
+                both(&error),
+                expected(
+                    ErrorCode::DifferentGameMode,
+                    &format!(
+                        "The two saves are of different game modes ({english}): the game never \
+                         lets an item go from one mode to the other."
+                    ),
+                    &format!(
+                        "Les deux sauvegardes sont de modes de jeu différents ({french}) : le jeu \
+                         ne laisse jamais un objet passer d'un mode à l'autre."
+                    ),
+                )
+            );
+        }
+    }
+
+    #[test]
+    fn a_save_of_no_known_game_mode_is_named_as_such() {
+        let error = ItemMoveError::DifferentGameMode {
+            origin: None,
+            destination: Some(GameMode::new(Warlock, false)),
+        };
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::DifferentGameMode,
+                "The two saves are of different game modes (unknown mode and Reign of the \
+                 Warlock, softcore): the game never lets an item go from one mode to the other.",
+                "Les deux sauvegardes sont de modes de jeu différents (mode inconnu et Reign of \
+                 the Warlock, softcore) : le jeu ne laisse jamais un objet passer d'un mode à \
+                 l'autre.",
+            )
+        );
+    }
+
+    #[test]
+    fn a_dead_hardcore_character_is_named() {
+        let error = ItemMoveError::DeadHardcoreCharacter(owner("Archive", "Azula"));
+        assert_eq!(
+            both(&error),
+            expected(
+                ErrorCode::DeadHardcoreCharacter,
+                "Azula is a dead hardcore character: no item leaves or enters their save.",
+                "Azula est un personnage hardcore mort : aucun objet ne sort de sa sauvegarde \
+                 ni n'y entre.",
             )
         );
     }

@@ -83,7 +83,8 @@ From left to right, then top to bottom:
 1. the class portrait at 76 px, at the top left (`CLASS_IMAGE`, `classColor` border; the first two letters of the class name when there is no image);
 2. the name in the class colour;
 3. the level;
-4. the status badges: Mule, Hardcore, dead, Ladder, Archived in …. The `.badges` line is rendered only if one of them is shown;
+4. the status badges: Mule, dead (for a hardcore character), Ladder, Archived in …. The `.badges` line is rendered only if one of them is shown;
+   - a hardcore character has no pill: it carries the `HardcoreBanner` (26 × 37 px) hanging from the top edge of the header, just before ✕ (`EF-MOD-04`, see [frontend.md](frontend.md#hardcore-banner));
 5. on a separate line below (`.badges.gold`, 6 px under the status badges), two gold pills, numbers through `formatNumber`:
    - "Gold on character" (`detail.goldCharacter`);
    - "Gold in personal stash" (`detail.goldStash`).
@@ -491,7 +492,7 @@ A read-only sheet of a character of a dated backup, shown by the Restore sub-tab
 
 #### Reading
 
-- The optional prop `backupDay` is a dated folder of the copies (`YYYYMMDD`, year, month, day).
+- The optional prop `backupDay` is the name of a dated folder of the copies (`YYYYMMDD-<mode>`: year, month, day, then the game mode).
 - With it, the sheet is read with `api.backupCharacter(backupDay, character.folder, character.name)` instead of `api.character`.
 - Without `backupDay`, the sheet is unchanged.
 

@@ -564,7 +564,10 @@ Left → right, vertically centred, gap 16 (8 between lines), padding 10 × 18, 
    - Each tab is a button padded 6 × 14, muted and unframed.
    - The active one is gold, framed (`--border-strong`), on a `--panel-3` background.
 3. A spacer pushes the rest to the right.
-4. **Statistics** (12.5 px, muted).
+4. **The game mode block** (`.mode`), three lines:
+   1. the mode shown, written in full ("Reign of the Warlock · Softcore"): gold, 12.5 px;
+   2. the two selectors (kind of game, softcore or hardcore) and the framed `small` button "Switch"; this line is absent while the mode is locked;
+   3. the **statistics** (12.5 px, muted).
 5. The yellow **"game running"** badge, while the game runs.
 6. **Four buttons**, all `ghost`:
 
@@ -639,7 +642,7 @@ Its content, top → bottom:
    1. 18 px icon: crossed swords for the active saves, a folder for an archive;
    2. label: takes the rest, ellipsis on one line;
    3. the fold chevron ▾: active saves only, turned −90° when folded;
-   4. the character count (12 px, muted) at the right end. On an archive folder, hovering hides the count and shows ✎ and ✕ (`ghost small`) in its place.
+   4. the character count (12 px, muted) at the right end. On an archive folder, hovering hides the count and shows ✎ and ✕ (`ghost small`) in its place. ✕ is disabled, with a `title` giving the reason, on a folder that lists characters or holds saves of other game modes.
 3. **Sub-entries**, under the active saves, unless folded:
    - Played;
    - Mules, only when a mule pattern exists;
@@ -683,9 +686,19 @@ Top → bottom:
 2. **Info column**, top → bottom:
    - the name: Georgia 15.5 px, class colour, one line with ellipsis, 18 px kept on the right for the checkbox;
    - "class · level" (muted);
-   - badges: wrapping, gap 4, 6 px above. In order: mule, free-room count with the item shape, HC (hardcore), dead, ladder, RotW (Reign of the Warlock, a save of game version 3), partial, item count;
+   - badges: wrapping, gap 4, 6 px above. In order: mule, free-room count with the item shape, dead, ladder, RotW (Reign of the Warlock, a save of game version 3), partial, item count;
    - the date (11.5 px, faint).
 3. **Checkbox**, in the top right corner, 8 px from the edges. It is hidden at rest (see "Checkboxes shown on hover" in section 10).
+4. **Hardcore banner**, on a hardcore character only: a red banner with a white skull, torn at the bottom, as in the character list of the game. 20 × 28 px, hanging from the top edge, 8 px from the right edge. The checkbox then stands to its left (34 px from the right edge), and the name keeps 44 px on its right.
+
+   | Part of the banner | Colour |
+   |---|---|
+   | cloth | `#d42a1c` |
+   | edge | `#7d140c` |
+   | skull | `#f4ecdc` |
+   | eye sockets, nose and teeth | `#3b0d08` |
+
+   These colours are those of the game's banner; they are not variables of the theme.
 
 States of a card:
 
@@ -1241,10 +1254,11 @@ Hovering a tile shows its card in the card column of the tab. No tile is outline
 
 Top → bottom (gap 10):
 
-1. **The owner lists**: one per type, on one row (flex, gap 8, sharing the width equally, the usual `select` style):
-   - active characters, mules, shared stashes. An empty list is not shown;
-   - a list on its prompt ("Active character…", "Mule…", "Shared stash…") is muted (`--muted`, its options in `--text`);
-   - only the list holding the chosen owner shows it.
+1. **The owners**, on one row (flex, gap 8):
+   - two lists, active characters and mules, sharing the width equally, in the usual `select` style. An empty list is not shown;
+   - a list on its prompt ("Active character…", "Mule…") is muted (`--muted`, its options in `--text`);
+   - only the list holding the chosen owner shows it;
+   - one framed text button per shared stash, never stretched, named after the stash. The button of the stash shown is gold with a `--gold-dim` border.
 2. For a character, the **carry-limit warnings**: the same yellow lines as on the character sheet (section 7.3).
 3. Then one of:
    - the read error;

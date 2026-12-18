@@ -41,11 +41,14 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `FILE_EXISTS` | 409 | the target already holds a file of the character | `RG-ARC-02`, `RG-RST-03`, `RG-RST-04`, `RG-RST-06` |
 | `FOLDER_EXISTS` | 409 | an archive folder of that name already exists | `EF-ARC-01` |
 | `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | `EF-ARC-01` |
+| `FOLDER_HOLDS_OTHER_MODES` | 409 | an archive folder to delete shows no character in the game mode shown, but holds saves of other game modes | `RG-MOD-06` |
 | `IO_ERROR` | 500 | the disk refused a read or a write | `RG-DEP-13`, `RG-RST-07` |
 | codes of the item move | 409 | see [Item move](#item-move) | `RG-DEP-01` to `RG-DEP-19` |
 | `MOVE_FAILED` | 500 | a write of the item move failed, the files left as they were | `RG-DEP-13` |
 | codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | `RG-DEP-15`, `RG-DEP-18`, `RG-DEP-19` |
 | codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
+
+The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, `RG-MOD-04`, `RG-MOD-05`, see [Game modes](#game-modes)); the addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
 
 The codes of the item move are `SAVE_UNREADABLE`, `SOURCE_NOT_ALLOWED`, `VERSION_MISMATCH`, `CUBE_LEAVES_CHARACTER`, `CUBE_INTO_ITSELF`, `COMPACT_ITEM_STAYS_IN_FILE`, `HIDDEN_ITEM_TO_SHARED_STASH`, `UNKNOWN_SIZE`, `NO_CUBE`, `UNIQUE_CHARM_ALREADY_IN_INVENTORY`, `NO_ROOM`, `CELL_REFUSED`, `EQUIP_REFUSED` and `ITEM_CHANGED`.
 
@@ -125,7 +128,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | PUT | `/backup` | changes the backup settings, see [Backup](#backup) |
 | POST | `/backup/run` | immediate backup, see [Backup](#backup) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the copies folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
-| GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day` (`YYYYMMDD`), `folder` and `archived` giving their place in it |
+| GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day` (the name of its dated folder, `YYYYMMDD-<mode>`), `folder` and `archived` giving their place in it |
 | GET | `/backup/copies/{day}/character?folder=&name=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves (`name` required, `folder` "" or absent for the top of the backup) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
 | GET / POST | `/folders` | list / creation of the archive folders (`{ name }`, response **201**); see [Folder names](#folder-names) |
@@ -161,6 +164,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Status, settings, scan | `GET /api/status`, `GET/PUT /api/settings`, `POST /api/rescan`, `GET /api/scans` | `EF-SCAN-04` to `EF-SCAN-08`, `EF-REG-01`, `EF-REG-02`, `EF-ETAT-01`, `EF-ETAT-03` |
 | Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | `EF-PERS-01` to `EF-PERS-11`, `EF-MULE-01` to `EF-MULE-04`, `EF-ARC-01`, `EF-ARC-02` |
 | Stashes | `GET /api/stashes`, `GET /api/stash` | `EF-COF-01` to `EF-COF-03` |
+| Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | `EF-MOD-01` to `EF-MOD-04`, `RG-MOD-01` to `RG-MOD-10` |
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-EXP-01` to `EF-EXP-03` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
@@ -182,6 +186,9 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | `muleRegex` | a pattern | the names of the mules |
 | `showMiscItems` | boolean, `false` by default | whether the miscellaneous items are listed |
 | `logLevel` | `error` / `warn` / `info` / `debug`, `info` by default | the lowest level written to the logs, applied at once (`EF-JRN-02`) |
+| `gameKind` | `expansion` / `warlock`, `warlock` by default | the kind of game of the game mode chosen (`EF-MOD-01`) |
+| `hardcore` | boolean, `false` by default | whether the game mode chosen is hardcore |
+| `gameModeLocked` | boolean, `false` by default | whether the game mode is locked (`EF-MOD-03`) |
 
 Rules of `PUT /settings`:
 
@@ -189,6 +196,9 @@ Rules of `PUT /settings`:
 - a blank `savesDir` is unchanged;
 - `language` and `itemLanguage` accept exactly a code, and a blank value is unchanged;
 - any other language is refused before any change: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)`. The check is `d2r-app` `settings::language_update`, which reads the language sent;
+- `gameKind` accepts exactly one of its two values, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown game kind: lod (accepted values: classic, expansion, warlock)`. The check is `d2r-app` `settings::game_kind_update`;
+- while the game mode is locked, a request that would change `gameKind` or `hardcore` is refused before any change: 400 `BAD_REQUEST`, `The game mode is locked: unlock it in the settings before changing it`. The `gameModeLocked` of the request applies first: unlocking and changing the mode in one request is accepted, locking and changing it in one request is refused, and sending the values already set is accepted;
+- a change of `gameKind` or `hardcore` scans the saves again before the answer;
 - `logLevel` accepts exactly one of its four values, in lower case, and a blank value is unchanged. Any other value is refused before any change: 400 `BAD_REQUEST`, `Unknown log level: verbose (accepted values: error, warn, info, debug)`. The check is `d2r-app` `settings::log_level_update`.
 
 ### Logs
@@ -428,9 +438,43 @@ The bonuses are sorted by kind, value descending, source name, then target.
   - a save of the name, regardless of case: `Lydia is already in the active characters: move cancelled.`, `Lydia is already in the folder “Mules”: move cancelled.`;
   - another file of the character: `The folder “Mules” already contains lydia.key: move of Lydia cancelled.`, `The active characters folder already contains …`.
 
+### Game modes
+
+The application shows one game mode at a time (`EF-MOD-01`): the kind of game (`expansion`, `warlock`) and softcore or hardcore. A Classic character save is ignored (`RG-MOD-09`): it is never served, and a move or an addition to the buffer that names it answers `CHARACTER_NOT_FOUND`. No route takes the mode as a parameter: every route that lists, searches, counts or changes something works on the mode shown.
+
+| Where | Field | What it gives |
+|---|---|---|
+| `GET /status` | `gameMode: { gameKind, hardcore }` | the mode shown |
+| `GET /status` | `gameModes: GameMode[]` | the modes that have at least one save, in the order of preference of the mode shown |
+| `GET /settings`, `PUT /settings` | `gameKind`, `hardcore` | the mode chosen. It differs from the mode shown when the mode chosen has no save (`RG-MOD-03`) |
+| `GET /settings`, `PUT /settings` | `gameModeLocked` | the lock of the mode |
+| `CharacterInfo` | `gameKind` | the kind of game of the character, `null` when its file cannot be read |
+| `StashInfo` | `gameKind`, `hardcore` | the mode of the shared stash, taken from its file name |
+| `FolderInfo` | `holdsOtherModes` | the folder holds characters or shared stashes of other modes |
+
+What follows the mode shown:
+
+- the characters, the shared stashes, the items, the search and its counts, the hidden cells and items;
+- `characterCount` of a folder (`GET /folders`), and the counts of `GET /status`;
+- the move buffer and the favourite lists, kept per mode (see [storage.md](storage.md));
+- the view of a dated backup copy (the restore routes list the characters of the mode shown).
+
+What covers every mode: the backups and the restores of files, the moves of files between folders, the homonym warning (`homonymFolders`), the fingerprint of the saves.
+
+Refusals:
+
+| Code | Status | When |
+|---|---|---|
+| `DIFFERENT_GAME_MODE` | 409 | the origin and the destination of an item move are not of the same game mode. The message names both modes |
+| `DEAD_HARDCORE_CHARACTER` | 409 | the origin or the destination of an item move, or the save of an item put into the buffer, is a dead hardcore character. The message names the character |
+| `FOLDER_HOLDS_OTHER_MODES` | 409 | `DELETE /folders/{name}`: the folder is not empty on the disk, lists no character in the mode shown and holds saves of other modes. A folder that is not empty for another reason answers `FOLDER_NOT_EMPTY` |
+
 ### Shared stashes
 
 **`GET /stashes`** answers `StashInfo[]`. See `data-model.md`.
+
+- Only the shared stashes of the saves folder itself are listed: a shared stash file lying in an archive folder is ignored (`RG-MOD-07`). A stash therefore carries no folder.
+- A request naming such a stash answers like an unknown stash.
 
 | Field | What it gives |
 |---|---|
@@ -470,19 +514,23 @@ The bonuses are sorted by kind, value descending, source name, then target.
 
 ### Restore from a backup
 
-The dated backups are the folders `<copies folder>/YYYYMMDD` whose name is a valid date (`EF-COP-01`).
+The dated backups are the folders `<copies folder>/YYYYMMDD-<mode>` of the game mode shown, whose date is valid (`EF-COP-01`, `RG-MOD-10`). `<mode>` is `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`.
+
+- The mode is the mode shown by the saves, not the mode chosen in the settings.
+- A folder of another mode, or without a mode in its name (`YYYYMMDD`), is not a backup for these routes: naming it answers 404 `NOT_FOUND`, "No backup of the day {day}".
+- A backup is read in the mode shown only: a backup without any character of that mode lists none, except those that cannot be read.
 
 - Each is read through its own snapshot, never the library of the saves. `d2r-app` `BackupSnapshots` builds and keeps these snapshots of the backups.
 - They are read in the languages and with the miscellaneous items of the settings.
 
-**`GET /backup/copies`** gives `BackupCopy { day, date, characterCount }`, newest first.
+**`GET /backup/copies`** gives `BackupCopy { day, date, characterCount }`, newest first. `day` is the name of the folder (`20261216-ROTW`), passed as it is to the other routes; `date` is its date.
 
 - It is `[]` when the copies folder does not exist.
 - A dated folder that cannot be read counts 0 characters.
 
 **`POST /backup/copies/{day}/restore`** takes `{ folder?, name }`, `folder` "" or absent for the top of the backup. It copies all the files of the character from the backup, which is never modified:
 
-1. Everything is checked before the first write.
+1. Everything is checked before the first write. A character whose save, in the backup, is not of the mode shown, or cannot be read, is refused: 409 `DIFFERENT_GAME_MODE`.
 2. A character of that name in the saves (active or archived) is replaced in its folder. Its files are first moved into `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`, at the date and local time of the restore (see [storage.md](storage.md#versions-set-aside-by-a-restore)).
 3. Without one, the character goes to the folder it had in the backup, created if missing.
 4. A failure midway puts everything back.

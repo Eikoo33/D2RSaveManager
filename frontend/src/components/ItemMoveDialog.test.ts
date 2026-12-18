@@ -52,7 +52,7 @@ const CHARACTERS = [
   { id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true, expansion: false, hasMercenary: false, hasCube: false },
 ] as CharacterInfo[]
 
-const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', folder: '', archived: false, normalTabs: 3 }] as StashInfo[]
+const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', normalTabs: 3 }] as StashInfo[]
 
 /** aperçu accepté : place d'arrivée dans l'inventaire */
 const preview = (over: Partial<MovePreview> = {}): MovePreview => ({

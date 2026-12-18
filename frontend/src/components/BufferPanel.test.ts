@@ -136,7 +136,7 @@ const CHARACTERS = [
   { id: '/Eikar', name: 'Eikar', folder: '', archived: false },
   { id: 'Archive/Lydia', name: 'Lydia', folder: 'Archive', archived: true },
 ] as CharacterInfo[]
-const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', folder: '', archived: false }] as StashInfo[]
+const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash' }] as StashInfo[]
 
 const view = (over: Partial<BufferView> = {}): BufferView => ({ entries: [], removed: [], unverified: [], ...over })
 

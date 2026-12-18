@@ -2,7 +2,7 @@
 //! `POST /api/rescan`.
 
 use d2r_app::scan::library::ScanSettings;
-use d2r_app::settings::{SettingsUpdate, language_update, log_level_update};
+use d2r_app::settings::{SettingsUpdate, game_kind_update, language_update, log_level_update};
 use serde::Deserialize;
 
 use super::body::{RequestBody, json_body};
@@ -23,6 +23,9 @@ struct SettingsBody {
     live_scan_seconds: Option<i32>,
     show_misc_items: Option<bool>,
     log_level: Option<String>,
+    game_kind: Option<String>,
+    hardcore: Option<bool>,
+    game_mode_locked: Option<bool>,
 }
 
 /// `PUT /api/settings`: the settings changed by the fields of the body, then served; a refused
@@ -56,6 +59,15 @@ pub(super) fn update_settings(
             .transpose()
             .map(Option::flatten)
             .map_err(|error| app_error(&error, &state.app.settings()))?,
+        game_kind: body
+            .game_kind
+            .as_deref()
+            .map(game_kind_update)
+            .transpose()
+            .map(Option::flatten)
+            .map_err(|error| app_error(&error, &state.app.settings()))?,
+        hardcore: body.hardcore,
+        game_mode_locked: body.game_mode_locked,
     };
     let settings = state
         .app
@@ -82,6 +94,7 @@ mod tests {
     use d2r_app::scan::{Languages, MiscItems};
     use d2r_app::settings::log_level::LogLevel;
     use d2r_app::settings::{SettingsError, SettingsUpdate};
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use tower::ServiceExt;
 
@@ -147,17 +160,19 @@ mod tests {
         app.settings.mule_regex = "12".to_owned();
         app.settings.show_misc_items = true;
         app.settings.log_level = LogLevel::Debug;
+        app.settings.game_mode = GameMode::new(GameKind::Expansion, true);
+        app.settings.game_mode_locked = true;
         let app = Arc::new(app);
         let answer = put_settings(
             &app,
-            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"logLevel":"debug","unknown":1}"#,
+            r#"{"savesDir":"D:/saves","language":"fr","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":null,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true,"unknown":1}"#,
         )
         .await;
         assert_eq!(answer.status, 200);
         assert_eq!(answer.content_type.as_deref(), Some("application/json"));
         assert_eq!(
             answer.body,
-            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"logLevel":"debug"}"#
+            r#"{"savesDir":"C:/saves","language":"fr","itemLanguage":"en","scanIntervalMinutes":15,"muleRegex":"12","liveScanSeconds":0,"showMiscItems":true,"logLevel":"debug","gameKind":"expansion","hardcore":true,"gameModeLocked":true}"#
         );
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),
@@ -170,6 +185,9 @@ mod tests {
                 live_scan_seconds: None,
                 show_misc_items: Some(true),
                 log_level: Some(LogLevel::Debug),
+                game_kind: Some(GameKind::Expansion),
+                hardcore: Some(true),
+                game_mode_locked: Some(true),
             })]
         );
     }
@@ -200,6 +218,43 @@ mod tests {
         ] {
             let app = Arc::new(app);
             let body = format!(r#"{{"logLevel":"{value}","scanIntervalMinutes":5}}"#);
+            let answer = put_settings(&app, &body).await;
+            assert_eq!(answer.status, 400, "{body}");
+            let expected = error_now("BAD_REQUEST", message).to_string();
+            assert_eq!(answer.body, expected);
+            assert!(app.settings_commands.received.lock().unwrap().is_empty());
+        }
+    }
+
+    #[tokio::test]
+    async fn a_blank_game_kind_is_unchanged_and_an_unknown_one_refused_without_any_change() {
+        let app = Arc::new(FakeApp::new());
+        let answer = put_settings(&app, r#"{"gameKind":" ","hardcore":false}"#).await;
+        assert_eq!(answer.status, 200);
+        assert_eq!(
+            *app.settings_commands.received.lock().unwrap(),
+            [SettingsCommand::Update(SettingsUpdate {
+                hardcore: Some(false),
+                ..SettingsUpdate::default()
+            })]
+        );
+        // in the language of the interface; only the exact keys are accepted
+        let mut french = FakeApp::new();
+        french.settings.language = Language::Fr;
+        for (app, value, message) in [
+            (
+                FakeApp::new(),
+                "lod",
+                "Unknown game kind: lod (accepted values: expansion, warlock)",
+            ),
+            (
+                french,
+                "Warlock",
+                "Type de partie inconnu : Warlock (valeurs acceptées : expansion, warlock)",
+            ),
+        ] {
+            let app = Arc::new(app);
+            let body = format!(r#"{{"gameKind":"{value}","hardcore":true}}"#);
             let answer = put_settings(&app, &body).await;
             assert_eq!(answer.status, 400, "{body}");
             let expected = error_now("BAD_REQUEST", message).to_string();
@@ -268,7 +323,7 @@ mod tests {
         assert_eq!(
             answer.body,
             concat!(
-                r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"fr","itemLanguage":"en","gameRunning":false,"characterCount":0,"archivedCount":0,"itemCount":0,"scannedAt":1767225600000,"revision":"0","lastScanTrigger":"MANUAL","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":""#,
+                r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"fr","itemLanguage":"en","gameRunning":false,"characterCount":0,"archivedCount":0,"itemCount":0,"scannedAt":1767225600000,"revision":"0","gameMode":{"gameKind":"warlock","hardcore":false},"gameModes":[],"lastScanTrigger":"MANUAL","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":""#,
                 env!("CARGO_PKG_VERSION"),
                 r#""}"#
             )
@@ -280,6 +335,7 @@ mod tests {
                 items: Language::En,
             },
             misc_items: MiscItems::Listed,
+            game_mode: GameMode::default(),
         };
         assert_eq!(
             *app.settings_commands.received.lock().unwrap(),

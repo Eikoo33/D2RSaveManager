@@ -23,15 +23,17 @@ type RewriteHook = Arc<dyn Fn() + Send + Sync>;
 /// The queries of the disk (method of the port, path), in order.
 type Calls = Vec<(&'static str, PathBuf)>;
 
-/// Disk whose entries change with the writes. Folders may be unlistable, entries refuse to
-/// be written or deleted (some only once copied), the moves and the copies to a new file may
-/// all fail after a number of them, a copy may come out different from its original, and the first write (move or
-/// copy to a new file) may run a hook (one that blocks, for instance). It records its
-/// queries (listings, kinds, metadata). Its clones share its entries and its queries.
+/// Disk whose entries change with the writes. Folders may be unlistable, files unreadable,
+/// entries refuse to be written or deleted (some only once copied), the moves and the copies
+/// to a new file may all fail after a number of them, a copy may come out different from its
+/// original, and the first write (move or copy to a new file) may run a hook (one that
+/// blocks, for instance). It records its queries (listings, kinds, metadata). Its clones share
+/// its entries and its queries.
 #[derive(Clone, Default)]
 pub struct FakeDisk {
     entries: Arc<Mutex<Entries>>,
     unlistable: Vec<PathBuf>,
+    unreadable: Vec<PathBuf>,
     refused: Vec<PathBuf>,
     undeletable: Vec<PathBuf>,
     altered_copies: Vec<PathBuf>,
@@ -61,6 +63,12 @@ impl FakeDisk {
     /// Makes the folder `folder` unlistable.
     pub fn with_unlistable(mut self, folder: &str) -> Self {
         self.unlistable.push(PathBuf::from(folder));
+        self
+    }
+
+    /// Refuses to read the file `file` (a file another program holds without sharing).
+    pub fn with_unreadable(mut self, file: &str) -> Self {
+        self.unreadable.push(PathBuf::from(file));
         self
     }
 
@@ -233,6 +241,12 @@ impl SaveStore for FakeDisk {
 
     fn read(&self, path: &Path) -> Result<Vec<u8>, SaveStoreError> {
         match self.entries().get(path) {
+            _ if self.unreadable.iter().any(|file| file == path) => {
+                Err(SaveStoreError::Unreadable {
+                    file: path.to_path_buf(),
+                    reason: "unreadable".to_owned(),
+                })
+            }
             Some(Some(content)) => Ok(content.clone()),
             _ => Err(SaveStoreError::Unreadable {
                 file: path.to_path_buf(),

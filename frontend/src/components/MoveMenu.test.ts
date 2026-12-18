@@ -5,7 +5,7 @@ import { dialog } from '../dialogs'
 import { store } from '../store'
 import MoveMenu from './MoveMenu.vue'
 
-const folder = (name: string, active = false) => ({ name, label: name, active, characterCount: 1 }) as FolderInfo
+const folder = (name: string, active = false) => ({ name, label: name, active, characterCount: 1, holdsOtherModes: false }) as FolderInfo
 const FOLDERS = [folder('', true), folder('Mules'), folder('Runes')]
 
 function menu(refs: CharacterRef[], label?: string) {

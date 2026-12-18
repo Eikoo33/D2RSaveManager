@@ -45,6 +45,7 @@ The eight kinds of game change:
 | 6 | **New class or new skills / skill trees** | [new-class-or-skills.md](new-class-or-skills.md) |
 | 7 | **New save format version** (layout change of `.d2s` / `.d2i`) | [new-save-format.md](new-save-format.md) |
 | 8 | **New language** (interface or game) | [new-language.md](new-language.md) |
+| 9 | **New kind of game** (characters kept apart from the others, like Reign of the Warlock) | [new-game-mode.md](new-game-mode.md) |
 
 ### 1. Content in existing categories
 
@@ -499,7 +500,7 @@ How each case shows today (read from the code):
 ### What a patch does not change
 
 - **The identifier of an item** is the game's own identifier, saved with the item (Backlog task TASK-49). So an item keeps its id across a patch.
-- Its favourite lists (`favourites/`) and its place in the move buffer (`move-buffer.json`) reference it by that id: they stay valid.
+- Its favourite lists (`favourites/`) and its place in the move buffer (`move-buffer-<mode>.json`) reference it by that id: they stay valid.
 - A favourite entry also keeps the snapshot of its name and image taken when it was added or last refreshed (refreshed after each scan). So an item made unreadable by a patch still shows in its lists as "Not found", with its last known place.
 
 ## General procedure after a patch

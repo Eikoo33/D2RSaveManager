@@ -329,6 +329,7 @@ The pure domain.
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
+| `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the mode shown among those found (`shown_among`, `in_order`) |
 | `save_files` | name rules: [below](#save_files) |
 | `text` | lengths counted in UTF-16, like Windows and the `maxlength` of the front end |
 | `placement` | free space, equipment and attributes of the item move: [below](#placement) |
@@ -690,11 +691,11 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `Clock` | `time::clock` | `now`, `utc_offset_seconds`, `local_date_time` | `SystemClock` |
 | `GameProbe` | `backup::game_process` | looks for the game process | `ProcessProbe` |
 | `GitClient` | `backup::git_sync` | runs git | `ProcessGit` |
-| `BackupTarget` | `backup` | the files of the copy of the saves | `FsBackupTarget` |
+| `BackupTarget` | `backup` | `copy_files`: copies the files given, missing or changed, into a dated folder | `FsBackupTarget` |
 | `CommitSaves` | `backup` | the commit after a backup | `GitSync` (in `d2r-app`) |
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
-| `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer | `JsonMoveBufferStore` |
-| `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists | `JsonFavouritesStore` |
+| `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
+| `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
 | `FolderOpener` | `logs::folder_opener` | `open` shows a folder to the user | `InExplorer` (in `d2r-server` `browser`) |
@@ -798,7 +799,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 **`SavesWriteLock`.**
 
 - One in-memory lock, created by the facade and shared by clones with every service that writes the saves, so that two writes never cross. A second write waits.
-- The copy of the saves (`BackupService`, around `copy_new_files`) holds it while it reads the saves.
+- The copy of the saves (`BackupService`, around the selection of the files and `copy_files`) holds it while it reads the saves.
 - The git commit (`GitSync`, from `git add` to the commit read back, the push and the detection of the repository without it) holds it too.
 
 #### scan/
@@ -831,8 +832,9 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 | Module | What it does |
 |---|---|
-| `backup.rs` (parent) | `BackupService`; the ports `BackupTarget`, `CommitSaves` |
+| `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode; the ports `BackupTarget`, `CommitSaves` |
 | `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded |
+| `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port |
 | `copies` | the dated backups (below) |
 | `restore` | `RestoreService` (below) |
 | `restore_error` | `RestoreError` (below) |
@@ -842,11 +844,12 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 **`copies`.**
 
-- `list_copies`: the folders `YYYYMMDD` (a valid date) of the folder of the copies, newest first.
+- `list_copies`: the folders `YYYYMMDD-<suffix>` (a valid date, the suffix of the mode given: `GameMode::backup_suffix`) of the folder of the copies, newest first.
   - Their `.d2s` are counted at the root and in the archive folders, without being read.
   - One listing per folder, with the kind of each entry (`list_with_kinds`): the folder of the copies, each dated folder, each archive folder. No query per file: the number of disk queries follows the number of folders, not the number of files, which keeps the first opening of the Restore sub-tab fast while Windows has not yet cached the folders (Backlog task TASK-73).
   - A dated or archive folder that cannot be listed counts none. Only an unlistable folder of the copies is an error.
-- `day_dir`: a day checked (eight ASCII digits forming a date, which also rules out any other path) and its folder.
+- `day_dir`: a day checked (eight ASCII digits forming a date, then the suffix of the mode given, which also rules out any other path) and its folder.
+- A backup is scanned by `scan::snapshot::scan_saves_of_mode`: the mode given, without the fallback of the saves on the first mode found.
 - `BackupSnapshots`: a one-slot cache of the snapshot of a backup.
   - Scanned by `scan::snapshot::scan_saves`, with its own `SaveCache`.
   - Kept while the folder, the languages, the miscellaneous items and `quick_fingerprint` do not change.
@@ -890,7 +893,7 @@ The item move.
 | `item_key` | `ItemKey`, the item id of the API (TASK-49); read by `parse`, written by `Display` (forms below) |
 | `reference_key` | the key of a buffer reference in the API, `<folder>/<file>\|<list>\|<start>-<end>\|<identifier>\|<hash>`, and its reading |
 | `move_request` | a move as the API asks it (below) |
-| `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer |
+| `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer of a game mode |
 | `save_items` | shared by the move and the buffer (below) |
 | `buffer` | `BufferService` (below) |
 | `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes `IO_ERROR` and `MOVE_FAILED`), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
@@ -1037,7 +1040,7 @@ The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-
 
 | Module | What it does |
 |---|---|
-| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing; `log_level_update`: the same for a log level (both go through the private `keyed_update`, which finds a typed value by its key and builds the refusal of an unknown one); `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings |
+| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing; `game_kind_update`: the same for the kind of game of the mode chosen; `log_level_update`: the same for a log level (all three go through the private `keyed_update`, which finds a typed value by its key and builds the refusal of an unknown one); `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
 | `settings_store` | the port `SettingsStore` |
 | `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
@@ -1057,8 +1060,8 @@ The outbound adapters.
 | `fs_backup_target` | `FsBackupTarget` | the files of the copy of the saves |
 | `json_settings_store` | `JsonSettingsStore` | `settings.json` |
 | `json_history_store` | `JsonHistoryStore` | the history files |
-| `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer.json` |
-| `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one file per list (below) |
+| `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the `move-buffer.json` of an older version as the buffer of Reign of the Warlock softcore |
+| `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one file per list, one sub-folder per game mode other than Reign of the Warlock softcore (below) |
 | `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer and the favourite lists |
 | `git_process` | `ProcessGit` | the git processes |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
@@ -1349,8 +1352,8 @@ flowchart LR
 
    Nothing automatic runs while the backup is not active (enabled and a folder set).
 2. **Copy.** `BackupService` runs one backup at a time.
-   1. It walks the saves folder through the `BackupTarget` port (`FsBackupTarget`). Hidden folders, links and the files left out by `backup::is_left_out` (`*.bak` and `*.tmp`) are skipped.
-   2. It compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD` (one-second tolerance).
+   1. `backup::mode_files::files_by_mode` lists the saves folder and its archive folders through the `SaveStore` port, and gives the files of each game mode: the files of each readable character (its mode read by `d2r_save::read_d2s_without_items`, which stops before the items) and the shared stashes of the root (their mode from their name). Hidden folders, Classic characters, saves that cannot be read and every other file are left out.
+   2. For each mode that has files, `BackupTarget::copy_files` (`FsBackupTarget`) compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD-<suffix>` (one-second tolerance).
    3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
    4. It returns a `BackupRun`.
 

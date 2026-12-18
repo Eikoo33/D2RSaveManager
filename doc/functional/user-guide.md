@@ -27,7 +27,7 @@ The application opens in your browser, at http://127.0.0.1:8080/.
 
 - **Header:**
   - the five tabs: **Characters**, **Items**, **Transfer**, **Backups** and **Scans**;
-  - on the right, the counters (active characters, archived characters, items), a **Game running** badge while Diablo II: Resurrected runs, the ⟳ button, which rereads the saves at once, **?**, which downloads this guide as a PDF, ⚙, the settings, and ⓘ, the About window (version, licence, links to the repository);
+  - on the right, the game mode shown (see [Game modes](#game-modes)), its two selectors and the **Switch** button, then the counters (active characters, archived characters, items), a **Game running** badge while Diablo II: Resurrected runs, the ⟳ button, which rereads the saves at once, **?**, which downloads this guide as a PDF, ⚙, the settings, and ⓘ, the About window (version, licence, links to the repository);
   - under it, a banner when needed: red when the application cannot be reached, yellow when the saves folder is missing, turquoise when a new version is published.
 - **Characters tab:**
   - on the left, the locations: active characters (played characters, mules, shared stashes) and the archive folders;
@@ -51,7 +51,7 @@ When a newer version of the application is published on GitHub, a turquoise bann
 The full, numbered list of requirements is in the [functional specification](functional-specification.md); the rules behind them are in [business-rules.md](business-rules.md).
 
 **Characters**
-- **Cards:** class portrait and colour, level, Mule, Hardcore (and dead), Ladder, Reign of the Warlock, number of items, date last played. The sheet adds the gold carried and the gold in the personal stash. A character whose name is also in another folder carries an orange **⧉ 2 copies** badge, on its card and its sheet; hover it to see the other folders.
+- **Cards:** class portrait and colour, level, Mule, the red banner of a hardcore character (and **Dead** when it died), Ladder, Reign of the Warlock, number of items, date last played. The sheet adds the gold carried and the gold in the personal stash. A character whose name is also in another folder carries an orange **⧉ 2 copies** badge, on its card and its sheet; hover it to see the other folders.
 - **Filters and sorting:** filter by class and by name, sort by name, level or date.
 - **Character sheet in tabs:** **Overview** (the equipment dolls of the character and of its mercenary, the inventory, the cube and the personal stash, every item at once; the sheet opens on it), **Character** (its equipment and statistics), **Mercenary** (its card, equipment and statistics; no tab without a mercenary), **Skills** (see below; not for mules), **Quests and Waypoints** (see below; not for mules) and **Items** (the "Archive to…" bar, the filter and the items grouped by location: equipment, mercenary, inventory, belt, cube, stash, corpse, golem). The item card stays on the right in the other tabs; the **Skills** and **Quests and Waypoints** tabs show their own summary there.
 - **Equipment and statistics, by wearer:** the **Character** tab shows its equipment doll with both weapon sets, then its statistics; the **Mercenary** tab, laid out the same way, its identity card, its equipment and its statistics, its resistances and others, then the auras its items give (Infinity's Conviction, Insight's Meditation…), each with its level and the items that give it: a click on an item shows its card, a click on the icon of an aura shows its detail (type, level and its composition) on the right; the levels of a same aura from several items add up.
@@ -93,7 +93,7 @@ The full, numbered list of requirements is in the [functional specification](fun
 *The sheet of a mule: its free cells, and how many items of each size still fit.*
 
 **Shared stashes**
-- **Cards:** every `.d2i`, including those in archive folders, with the number of runes, gems, materials, uniques, set items and runewords, and the gold.
+- **Cards:** every `.d2i` of the saves folder that belongs to the game mode shown, with the number of runes, gems, materials, uniques, set items and runewords, and the gold.
 - **Content:** tabs numbered as in the game, with their grid. The Reign of the Warlock materials tab is shown as three tabs, **Runes** (El to Zod), **Gems** and **Materials**, with the quantity of each stack.
 
 
@@ -147,7 +147,7 @@ The full, numbered list of requirements is in the [functional specification](fun
   - rollback to the initial state on error.
 
 **Backups and scans**
-- **Dated backups (`YYYYMMDD`):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied, and nothing is ever deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
+- **Dated backups, one folder per game mode (`YYYYMMDD-ROTW`, `YYYYMMDD-EXPANSION`, with `-HC` for hardcore):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied, and nothing is ever deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
 - **Scans:** at startup, every 10 minutes (configurable) and continuously while the game is running. A saved game shows up within 2 to 4 seconds, and the interface reloads by itself.
 - **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in the data folder of the application.
 - **History:** backups and scans each have their own history, viewable in the interface.
@@ -182,9 +182,34 @@ Then open http://127.0.0.1:8080/. The backend serves the interface and the API o
 
 ![The Settings window](images/user-guide/settings.png)
 
-*The ⚙ Settings window, Settings tab: saves folder, interface and item languages, mule pattern, miscellaneous items, log level. The Log tab shows the [log](#logs).*
+*The ⚙ Settings window, Settings tab: saves folder, interface and item languages, mule pattern, miscellaneous items, lock of the game mode, log level. The Log tab shows the [log](#logs).*
 
 ## Usage
+
+### Game modes
+
+The game keeps its characters apart, by kind of game (Expansion, Reign of the Warlock) and by softcore or hardcore: four game modes, which never meet. The application does the same and shows one mode at a time.
+
+Classic, the game without its expansions, is not supported: the application exists to pass items between characters, and the game gives Classic no way to do it (no shared stash). Classic characters are ignored.
+
+1. Read the mode shown in the header, written in full: for example **Reign of the Warlock · Softcore**.
+2. To see another mode, choose the kind of game and **Softcore** or **Hardcore** in the two selectors under it.
+3. Press **Switch**. Every tab now shows that mode: characters, shared stash, items, search, transfer, buffer, favourite lists.
+
+| What | Rule |
+|---|---|
+| at the first start | the application shows the first mode in which you have saves |
+| characters and shared stash | only those of the mode shown are listed, searched and counted |
+| moving items | never between two modes: such a move is refused, and the reason names both modes |
+| dead hardcore character | no item leaves it nor enters it |
+| buffer and favourite lists | each mode has its own; switching loses nothing |
+| backups | each mode has its own dated folder, `YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` or `YYYYMMDD-EXPANSION-HC`; every backup fills them all |
+| restores | only the backups of the mode shown are offered |
+| archiving | it covers every mode |
+| archive folder | its count is that of the mode shown; a folder that only holds saves of other modes cannot be deleted |
+
+- **Locking the mode:** if you only play one mode, tick **Lock the game mode** in ⚙ Settings. The selectors and **Switch** leave the header; the mode shown stays written. Untick it to switch again.
+- **Hardcore characters** carry a small red banner with a skull in the corner of their card and of their sheet, as in the game.
 
 ### Searching for an item
 
@@ -221,6 +246,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 - **Move to…**: tick the items in the list of a character sheet (its **Items** tab) or of a shared stash sheet (the box of a row appears when you hover it; **Ctrl+click** a row to tick it), then **Move to…** in the selection bar. Choose the owner and the place (inventory, personal stash, cube, equipment, mercenary or a stash tab): the window draws the destination with the arriving items outlined in cyan. Drag an arriving item to another cell or slot, or an item already there to make room; click a tile to leave an item out. **Move** moves every item that has no warning; the others stay in place, with their reason.
 - **Transfer tab** (its **Move** sub-tab): choose an owner in each of the two panels, then drag an item onto a cell or a slot. While dragging, the cells it would take are outlined in white, in red when it does not fit. Hover an item to see its card in the right-hand column.
 - **Buffer**: the buffer button at the end of an item's row (sheets and Items tab) puts it in the buffer, or takes it out; in the Transfer tab, an item can also be dropped on the buffer panel. The item stays in its save until you drag it from the buffer onto a grid. Runes, gems, potions and the other compact items have no buffer button: they only move inside their own save. **In the buffer only**, in the options of the Items tab, lists what it holds.
+- **Game modes**: an item only moves between saves of the same game mode (see [Game modes](#game-modes)).
 - **Warnings**: a move refused by the game's rules or with a warning (class, level, strength, dexterity) is not made, and the reason is shown. Quit the game before moving items.
 
 ![The Move to window](images/user-guide/move-to.png)
@@ -229,7 +255,7 @@ In the Items tab, **Full export** downloads the whole inventory, whatever the se
 
 ![The Transfer tab](images/user-guide/transfer.png)
 
-*The **Move** sub-tab of the Transfer tab: Magefist picked (the selection bar above the buffer), three items in the buffer, the Favourites panel opened on the list "For Ilda" (under each item, where it is), Eikar on the left, the mule MuleItemV on the right, and the card of the hovered favourite with the box of its lists under it; the items in a favourite list carry a small gold ★ on their image.*
+*The **Move** sub-tab of the Transfer tab: Magefist picked (the selection bar above the buffer), three items in the buffer, the Favourites panel opened on the list "For Ilda" (under each item, where it is), Eikar on the left, the mule MuleItemV on the right, each side with its two lists of characters and the button of the shared stash of the game mode shown, and the card of the hovered favourite with the box of its lists under it; the items in a favourite list carry a small gold ★ on their image.*
 
 ### Favourite lists
 
@@ -265,7 +291,7 @@ A character `Name` is made of the files `Name.d2s`, `.key`, `.keyo`, `.ctl`, `.c
 
 ### Backing up the saves, with git
 
-Each backup goes to `<backup folder>/YYYYMMDD`. Backups made on the same day update the same folder, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
+Each backup goes to one folder per game mode, `<backup folder>/YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION` and `YYYYMMDD-EXPANSION-HC` (see [Game modes](#game-modes)): the files of a character go to the folder of its mode, with its shared stash. Backups made on the same day update the same folders, and each file is written entirely or not at all. Hidden folders (`.git`) are ignored, and so are the `.bak` and `.tmp` files (safety copies of the item move): they are neither copied nor committed.
 
 ![The Backups tab](images/user-guide/backups.png)
 
@@ -316,8 +342,8 @@ The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.j
 | `logs/d2r-save-manager.log` | log, rolled by size (10 MiB, 5 older files kept), see [Logs](#logs) |
 | `d2r-save-manager.lock` | lock of the running instance |
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
-| `move-buffer.json` | the move buffer (references to the items, never their content) |
-| `favourites/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content) |
+| `move-buffer-<mode>.json` | the move buffer of a game mode (references to the items, never their content), one file per mode |
+| `favourites/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content); the lists of the other game modes are in one sub-folder per mode |
 | `set-aside/YYYYMMDD/<Name>-HHMMSS/` | the files of each character replaced by a restore from a backup |
 
 There is no database: each of these files can be deleted with no risk to the saves (without a history file, that history starts again from scratch; deleting `set-aside/` loses the replaced versions of your characters). The saves already read are kept in memory only, and read again at each start (a fraction of a second).
@@ -367,6 +393,9 @@ The application writes what it does to a log file: the scans, the backups, each 
 
 - **A move or an archiving is refused: "the game is running".** Quit Diablo II: Resurrected first. The game keeps the saves open and would overwrite a change. Archiving can be forced; an item move cannot.
 - **"The item cannot be moved out of its character."** Runes, gems, potions, scrolls, quest items and ears move only inside their own save (its grids, or the tabs of its shared stash). To give one to another character, do it in the game, through its shared stash.
+- **A character or a shared stash is missing.** It belongs to another game mode: choose its kind of game and Softcore or Hardcore in the header, then **Switch** (see [Game modes](#game-modes)). A shared stash file lying in an archive folder is never shown: the game only keeps its shared stashes in the saves folder.
+- **"The two saves are of different game modes."** Items never move between game modes, as in the game.
+- **"… is a dead hardcore character."** No item leaves nor enters the save of a hardcore character that died.
 - **A character carries an orange "⧉ 2 copies" badge.** A character of the same name is in another folder (the tooltip names it): it was copied outside the application, and its items are probably duplicated. Keep one copy: move the other out of the saves folder by hand, or delete it once you are sure it is not needed.
 - **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
@@ -383,6 +412,9 @@ The application writes what it does to a log file: the scans, the backups, each 
 ## Known limitations
 
 - `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
+- Classic characters (the game without its expansions) are not supported, by choice: the game gives them no shared stash, so no way to pass items between characters, which is what the application is for. Their saves are ignored: never listed, never backed up by the application.
+- A save that cannot be read and a shared stash file lying in an archive folder are not backed up either.
+- Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are no longer offered for a restore; their files stay where they are.
 - The statistics of a character and of its mercenary leave out passive skills and auras.
 - Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
 - The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.

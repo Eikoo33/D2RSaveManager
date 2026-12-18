@@ -5,12 +5,13 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use serde::{Deserialize, Serialize};
 
 use crate::save_store::SaveStore;
 use crate::scan::homonyms::mark_homonyms;
 use crate::scan::parse_cache::{CacheStats, SaveCache};
-use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves};
+use crate::scan::snapshot::{Snapshot, quick_fingerprint, scan_saves_and_characters};
 use crate::scan::{Languages, MiscItems};
 use crate::settings::Settings;
 use crate::time::clock::Clock;
@@ -55,10 +56,13 @@ pub struct ScanSettings {
     pub languages: Languages,
     /// Whether the miscellaneous items are hidden or listed.
     pub misc_items: MiscItems,
+    /// Mode chosen: the scan keeps the saves of this mode, or of another one when it has none
+    /// (see [`GameMode::shown_among`]).
+    pub game_mode: GameMode,
 }
 
 impl ScanSettings {
-    /// Folder of the saves, languages and miscellaneous items of `settings`.
+    /// Folder of the saves, languages, miscellaneous items and mode of `settings`.
     pub fn of(settings: &Settings) -> Self {
         ScanSettings {
             saves_dir: settings.saves_dir.clone(),
@@ -67,6 +71,7 @@ impl ScanSettings {
                 items: settings.item_language,
             },
             misc_items: MiscItems::of(settings),
+            game_mode: settings.game_mode,
         }
     }
 }
@@ -166,12 +171,7 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
     ) -> Option<ScanRun> {
         let mut cache = self.scanning();
         if let Some(snapshot) = self.fresh(settings)
-            && quick_fingerprint(
-                &self.store,
-                &settings.saves_dir,
-                settings.languages,
-                settings.misc_items,
-            ) == snapshot.fingerprint
+            && quick_fingerprint(&self.store, settings) == snapshot.fingerprint
         {
             return None;
         }
@@ -220,16 +220,9 @@ impl<S: SaveStore, C: Clock> SaveLibrary<S, C> {
         trigger: ScanTrigger,
     ) -> ScanRun {
         let start = self.clock.now();
-        let mut snapshot = scan_saves(
-            &self.store,
-            &self.describer,
-            &self.clock,
-            &settings.saves_dir,
-            settings.languages,
-            settings.misc_items,
-            cache,
-        );
-        mark_homonyms(&mut snapshot.characters);
+        let (mut snapshot, every_character) =
+            scan_saves_and_characters(&self.store, &self.describer, &self.clock, settings, cache);
+        mark_homonyms(&mut snapshot.characters, &every_character);
         let snapshot = Arc::new(snapshot);
         let stats = cache.take_stats();
         tracing::info!(
@@ -260,6 +253,7 @@ fn is_fresh(snapshot: &Snapshot, settings: &ScanSettings) -> bool {
     snapshot.root == settings.saves_dir
         && snapshot.languages == settings.languages
         && snapshot.misc_items == settings.misc_items
+        && snapshot.chosen_mode == settings.game_mode
 }
 
 #[cfg(test)]
@@ -270,6 +264,7 @@ mod tests {
     use std::time::Duration;
 
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use tracing::Level;
 
@@ -297,6 +292,7 @@ mod tests {
             saves_dir: Path::new(SAVES).to_path_buf(),
             languages: ENGLISH,
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         }
     }
 
@@ -319,13 +315,19 @@ mod tests {
                     items: Language::En,
                 },
                 misc_items: MiscItems::Hidden,
+                game_mode: GameMode::default(),
             }
         );
         let shown = Settings {
             show_misc_items: true,
+            game_mode: GameMode::new(GameKind::Expansion, true),
             ..settings
         };
         assert_eq!(ScanSettings::of(&shown).misc_items, MiscItems::Listed);
+        assert_eq!(
+            ScanSettings::of(&shown).game_mode,
+            GameMode::new(GameKind::Expansion, true)
+        );
     }
 
     /// Library of `store`, the clock starting at 1000 and advancing by 25 ms.
@@ -373,6 +375,31 @@ mod tests {
     }
 
     #[test]
+    fn the_homonyms_of_a_character_shown_are_found_among_the_characters_of_every_mode() {
+        // Eikar of Reign of the Warlock softcore, the same name in hardcore in `Hardcore`
+        let library = library(
+            FakeStore::new(&[], &["Hardcore"])
+                .with_file(
+                    "Eikar.d2s",
+                    Ok(include_bytes!("../../../../testdata/saves/Eikar.d2s").to_vec()),
+                    1,
+                )
+                .with_file(
+                    "Hardcore/EIKAR.d2s",
+                    Ok(include_bytes!("../../../../testdata/saves/TestHardcore.d2s").to_vec()),
+                    2,
+                ),
+        );
+        let snapshot = library.current(&settings());
+        let homonyms: Vec<(&str, &[String])> = snapshot
+            .characters
+            .iter()
+            .map(|c| (c.id.as_str(), c.homonym_folders.as_slice()))
+            .collect();
+        assert_eq!(homonyms, [("/Eikar", &["Hardcore".to_owned()][..])]);
+    }
+
+    #[test]
     fn a_snapshot_taken_with_other_settings_is_scanned_again_after_a_change() {
         let library = library(FakeStore::new(&["Azula.d2s", "Mules/Toto.d2s"], &["Mules"]));
         let first = library.current(&settings());
@@ -400,6 +427,12 @@ mod tests {
             ScanSettings {
                 languages: french,
                 misc_items: MiscItems::Listed,
+                ..mules.clone()
+            },
+            ScanSettings {
+                languages: french,
+                misc_items: MiscItems::Listed,
+                game_mode: GameMode::new(GameKind::Expansion, true),
                 ..mules
             },
         ];
@@ -407,8 +440,18 @@ mod tests {
         for other in others {
             let next = library.current(&other);
             assert_eq!(
-                (next.root.as_path(), next.languages, next.misc_items),
-                (other.saves_dir.as_path(), other.languages, other.misc_items)
+                (
+                    next.root.as_path(),
+                    next.languages,
+                    next.misc_items,
+                    next.chosen_mode
+                ),
+                (
+                    other.saves_dir.as_path(),
+                    other.languages,
+                    other.misc_items,
+                    other.game_mode
+                )
             );
             assert!(next.scanned_at > previous.scanned_at);
             assert!(Arc::ptr_eq(&next, &library.current(&other)));
@@ -645,7 +688,7 @@ mod tests {
         );
         assert_eq!(library.current(&mules).root, saves("Mules"));
         assert_eq!(library.last_trigger(), Some(ScanTrigger::Live));
-        // an absent folder has the fingerprint 0 in every language
+        // an absent folder has the fingerprint 0 in every language and every mode
         let absent = |ui| ScanSettings {
             saves_dir: saves("Absent"),
             languages: Languages {
@@ -653,6 +696,7 @@ mod tests {
                 items: Language::En,
             },
             misc_items: MiscItems::Hidden,
+            game_mode: GameMode::default(),
         };
         library.refresh(&absent(Language::En), ScanTrigger::Manual);
         assert!(
@@ -664,6 +708,16 @@ mod tests {
             library.current(&absent(Language::Fr)).languages.ui,
             Language::Fr
         );
+        let hardcore = ScanSettings {
+            game_mode: GameMode::new(GameKind::Warlock, true),
+            ..absent(Language::Fr)
+        };
+        assert!(
+            library
+                .refresh_if_changed(&hardcore, ScanTrigger::Live)
+                .is_some()
+        );
+        assert_eq!(library.current(&hardcore).chosen_mode, hardcore.game_mode);
     }
 
     #[test]

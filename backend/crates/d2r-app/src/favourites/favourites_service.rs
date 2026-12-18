@@ -1,12 +1,14 @@
 //! The use cases of the favourite lists, kept through the `FavouritesStore` port: list them,
 //! create, rename and delete a list, add an item to a list and remove it, and write the lists a
-//! scan refreshed; the changes are made one at a time. List names follow the
+//! scan refreshed; each works on the lists of one game mode, and the changes are made one at a
+//! time. List names follow the
 //! Windows rules of a file name (`backup` accepted, unlike an archive folder) and are unique
 //! regardless of case; a file that cannot be read is logged and skipped, and its name stays taken.
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::{io, mem};
 
+use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::{WindowsNameError, validate_windows_name};
 use thiserror::Error;
 
@@ -55,10 +57,13 @@ pub enum FavouritesError {
     Buffer(#[source] BufferError),
 }
 
-/// The use cases of the favourite lists, kept through `store`.
+/// The use cases of the favourite lists of one game mode, kept through `store`.
 pub struct FavouritesService<'a> {
     /// The lists of the data folder.
     pub store: &'a dyn FavouritesStore,
+    /// The game mode whose lists are read and changed (the mode shown); the lists of the
+    /// other modes are left untouched.
+    pub mode: GameMode,
     /// The lock of the lists, shared by every service over `store`: a change reads then writes
     /// a list, and two changes never cross; a reading takes it too, as loading the lists may
     /// take back a list an interrupted rename left aside.
@@ -81,7 +86,7 @@ impl FavouritesService<'_> {
         let name = valid_name(name)?;
         let loaded = self.load()?;
         refuse_taken(&loaded, &name, None)?;
-        written(self.store.save(&FavouriteList::new(name)))
+        written(self.store.save(self.mode, &FavouriteList::new(name)))
     }
 
     /// Renames the list `name` to `new_name` (trimmed); a change of case only is allowed.
@@ -95,14 +100,14 @@ impl FavouritesService<'_> {
         }
         refuse_taken(&loaded, &new_name, Some(&list.name))?;
         let old_name = mem::replace(&mut list.name, new_name);
-        written(self.store.rename(&old_name, &list))
+        written(self.store.rename(self.mode, &old_name, &list))
     }
 
     /// Deletes the list `name`.
     pub fn delete(&self, name: &str) -> Result<(), FavouritesError> {
         let _writing = self.writing();
         let list = self.list(name)?;
-        written(self.store.delete(&list.name))
+        written(self.store.delete(self.mode, &list.name))
     }
 
     /// Adds the entry made by `entry` at the end of the list `name`; an item already in it
@@ -119,7 +124,7 @@ impl FavouritesService<'_> {
             return Ok(());
         }
         list.entries.push(entry);
-        written(self.store.save(&list))
+        written(self.store.save(self.mode, &list))
     }
 
     /// Removes the item of game identifier `id`, regardless of ASCII case, from the list `name`.
@@ -132,7 +137,7 @@ impl FavouritesService<'_> {
             .position(|kept| kept.id.eq_ignore_ascii_case(id))
             .ok_or(FavouritesError::EntryNotFound)?;
         list.entries.remove(index);
-        written(self.store.save(&list))
+        written(self.store.save(self.mode, &list))
     }
 
     /// Writes the lists that `refreshed` gives from every list that can be read (those it
@@ -147,7 +152,7 @@ impl FavouritesService<'_> {
             }
         };
         for list in refreshed(lists) {
-            if let Err(error) = self.store.save(&list) {
+            if let Err(error) = self.store.save(self.mode, &list) {
                 tracing::warn!(
                     "The favourite list {} cannot be refreshed: {error}",
                     list.name
@@ -169,7 +174,10 @@ impl FavouritesService<'_> {
 
     /// The lists of the store, each file that cannot be read logged.
     fn load(&self) -> Result<LoadedLists, FavouritesError> {
-        let loaded = self.store.load().map_err(FavouritesError::Unreadable)?;
+        let loaded = self
+            .store
+            .load(self.mode)
+            .map_err(FavouritesError::Unreadable)?;
         for file in &loaded.unreadable {
             tracing::warn!(
                 "The favourite list {} cannot be read, it is skipped: {}",
@@ -233,6 +241,8 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
+    use d2r_core::game_mode::GameKind::{Expansion, Warlock};
+    use d2r_core::game_mode::GameMode;
     use d2r_core::save_files::WindowsNameError;
     use tracing::Level;
 
@@ -250,6 +260,7 @@ mod tests {
     fn service(store: &FakeFavouritesStore) -> FavouritesService<'_> {
         FavouritesService {
             store,
+            mode: GameMode::default(),
             writing: &WRITING,
         }
     }
@@ -317,22 +328,22 @@ mod tests {
     }
 
     impl FavouritesStore for LockWatchingStore<'_> {
-        fn load(&self) -> Result<LoadedLists, String> {
+        fn load(&self, mode: GameMode) -> Result<LoadedLists, String> {
             let held = self.writing.try_lock().is_err();
             self.loads_under_lock.lock().expect("loads").push(held);
-            self.store.load()
+            self.store.load(mode)
         }
 
-        fn save(&self, list: &FavouriteList) -> io::Result<()> {
-            self.store.save(list)
+        fn save(&self, mode: GameMode, list: &FavouriteList) -> io::Result<()> {
+            self.store.save(mode, list)
         }
 
-        fn rename(&self, old_name: &str, list: &FavouriteList) -> io::Result<()> {
-            self.store.rename(old_name, list)
+        fn rename(&self, mode: GameMode, old_name: &str, list: &FavouriteList) -> io::Result<()> {
+            self.store.rename(mode, old_name, list)
         }
 
-        fn delete(&self, name: &str) -> io::Result<()> {
-            self.store.delete(name)
+        fn delete(&self, mode: GameMode, name: &str) -> io::Result<()> {
+            self.store.delete(mode, name)
         }
     }
 
@@ -346,6 +357,7 @@ mod tests {
         };
         let service = FavouritesService {
             store: &store,
+            mode: GameMode::default(),
             writing: &writing,
         };
         assert_eq!(service.create("Build"), Ok(()));
@@ -718,6 +730,7 @@ mod tests {
         let writing = Mutex::new(());
         let service = || FavouritesService {
             store: &store,
+            mode: GameMode::default(),
             writing: &writing,
         };
         let (inside, refreshing) = mpsc::channel();
@@ -767,5 +780,56 @@ mod tests {
         );
         assert_eq!(service(&store).remove("Runes", "0000000a"), unwritable());
         assert_eq!(service(&store).delete("Runes"), unwritable());
+    }
+
+    #[test]
+    fn each_mode_reads_and_changes_its_own_lists_only() {
+        let expansion = GameMode::new(Expansion, true);
+        let warlock_hc = GameMode::new(Warlock, true);
+        let warlock = GameMode::new(Warlock, false);
+        let store = FakeFavouritesStore::default()
+            .with_lists_of(
+                warlock,
+                vec![list("Runes", vec![entry("0000000a", "Ber Rune")])],
+            )
+            .with_lists_of(warlock_hc, vec![list("Gear", Vec::new())]);
+        let of = |mode| FavouritesService {
+            store: &store,
+            mode,
+            writing: &WRITING,
+        };
+        let shown = of(expansion);
+        assert_eq!(shown.lists(), Ok(Vec::new()));
+        // the same name as a list of another mode
+        assert_eq!(shown.create("Runes"), Ok(()));
+        assert_eq!(
+            shown.add("Runes", &|| Ok(entry("0000000b", "Jah Rune"))),
+            Ok(())
+        );
+        assert_eq!(shown.create("Build"), Ok(()));
+        assert_eq!(shown.rename("Build", "Gear"), Ok(()));
+        assert_eq!(shown.remove("Runes", "0000000b"), Ok(()));
+        assert_eq!(
+            shown.add("Gear", &|| Ok(entry("0000000c", "Ist Rune"))),
+            Ok(())
+        );
+        assert_eq!(shown.delete("Runes"), Ok(()));
+        shown.refresh(&|mut lists| {
+            lists[0].entries[0].name = "Ist Rune (refreshed)".to_owned();
+            lists
+        });
+        assert_eq!(
+            store.lists_of(expansion),
+            [list(
+                "Gear",
+                vec![entry("0000000c", "Ist Rune (refreshed)")]
+            )]
+        );
+        assert_eq!(
+            store.lists_of(warlock),
+            [list("Runes", vec![entry("0000000a", "Ber Rune")])]
+        );
+        assert_eq!(store.lists_of(warlock_hc), [list("Gear", Vec::new())]);
+        assert_eq!(of(warlock_hc).lists(), Ok(vec![list("Gear", Vec::new())]));
     }
 }

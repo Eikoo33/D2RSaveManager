@@ -292,14 +292,18 @@ mod tests {
     #[test]
     fn the_saves_are_copied_on_the_disk_and_the_copies_written_to_the_data_folder() {
         let fixture = Fixture::new().with_copies();
-        fs::write(fixture.path("saves/Hero.d2s"), b"save").unwrap();
+        fs::write(fixture.path("saves/Lydia.d2s"), LYDIA).unwrap();
         let services = fixture.services();
 
         services.run_backup(BackupTrigger::Manual).unwrap();
 
-        let target = PathBuf::from(services.last_backup().unwrap().run.target_dir);
+        // the dated folder of Reign of the Warlock, softcore
+        let target_dirs = services.last_backup().unwrap().run.target_dirs;
+        assert_eq!(target_dirs.len(), 1, "{target_dirs:?}");
+        let target = PathBuf::from(&target_dirs[0]);
         assert!(target.starts_with(fixture.path("copies")));
-        assert_eq!(fs::read(target.join("Hero.d2s")).unwrap(), b"save");
+        assert!(target.to_string_lossy().ends_with("-ROTW"), "{target:?}");
+        assert_eq!(fs::read(target.join("Lydia.d2s")).unwrap(), LYDIA);
         assert_eq!(written(&fixture, "backups", "MANUAL"), 1);
         // read back by the next services
         assert_eq!(
@@ -380,7 +384,8 @@ mod tests {
 
         let added = fixture.services().add_to_buffer(&venom_grip).unwrap();
 
-        assert!(fixture.path("data/move-buffer.json").is_file());
+        // the buffer of the mode of Lydia, Reign of the Warlock softcore
+        assert!(fixture.path("data/move-buffer-warlock.json").is_file());
         // read back by the next services
         let listing = fixture.services().list_buffer();
         assert_eq!(listing.entries.len(), 1);

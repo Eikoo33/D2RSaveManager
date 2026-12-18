@@ -40,7 +40,7 @@ fn an_inventory_that_holds_the_unique_charm_refuses_a_second_one() {
     assert_eq!(
         preview(
             store(&[]),
-            &owner_item("Shared.d2i", 104),
+            &owner_item("ModernSharedStashSoftCoreV2.d2i", 104),
             &grid("Eikar", StoragePage::Inventory, Some((0, 0)))
         )
         .map(|_| ()),
@@ -60,7 +60,7 @@ fn the_unique_charm_goes_to_any_other_grid() {
     }
     // a shared stash is not limited: the tab 4 holds a Gheed's Fortune
     let to_tab = Destination {
-        owner: owner("", "Shared.d2i"),
+        owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
         target: Target::StashTab { tab: 4, cell: None },
     };
     let moved = preview(store(&[]), &eikars_gheed(), &to_tab);

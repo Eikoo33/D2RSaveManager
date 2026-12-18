@@ -56,6 +56,9 @@ impl SettingsStore for JsonSettingsStore {
             mule_regex: string(&map, "muleRegex"),
             show_misc_items: boolean(&map, "showMiscItems"),
             log_level: string(&map, "logLevel"),
+            game_kind: string(&map, "gameKind"),
+            hardcore: boolean(&map, "hardcore"),
+            game_mode_locked: boolean(&map, "gameModeLocked"),
             backup_enabled: boolean(&map, "backupEnabled"),
             backup_dir: string(&map, "backupDir"),
             backup_on_startup: boolean(&map, "backupOnStartup"),
@@ -136,6 +139,9 @@ fn json(settings: &Settings) -> String {
         ("muleRegex", quoted(&settings.mule_regex)),
         ("showMiscItems", settings.show_misc_items.to_string()),
         ("logLevel", quoted(settings.log_level.key())),
+        ("gameKind", quoted(settings.game_mode.game_kind.key())),
+        ("hardcore", settings.game_mode.hardcore.to_string()),
+        ("gameModeLocked", settings.game_mode_locked.to_string()),
         ("backupEnabled", backup.enabled.to_string()),
         ("backupDir", quoted(&backup.dir)),
         ("backupOnStartup", backup.on_startup.to_string()),
@@ -196,6 +202,7 @@ mod tests {
     use d2r_app::settings::log_level::LogLevel;
     use d2r_app::settings::settings_store::{SettingsStore, StoredSettings};
     use d2r_app::settings::{Backup, Settings, TimeOfDay};
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language::{En, Fr};
 
     use super::JsonSettingsStore;
@@ -222,6 +229,8 @@ mod tests {
             mule_regex: "^(Mulé|Toto)".to_owned(),
             show_misc_items: true,
             log_level: LogLevel::Debug,
+            game_mode: GameMode::new(GameKind::Expansion, true),
+            game_mode_locked: true,
             backup: Backup {
                 enabled: true,
                 dir: "D:\\Copies".to_owned(),
@@ -257,6 +266,9 @@ mod tests {
                 "  \"muleRegex\" : \"^(Mul\\u00E9|Toto)\",",
                 "  \"showMiscItems\" : true,",
                 "  \"logLevel\" : \"debug\",",
+                "  \"gameKind\" : \"expansion\",",
+                "  \"hardcore\" : true,",
+                "  \"gameModeLocked\" : true,",
                 "  \"backupEnabled\" : true,",
                 "  \"backupDir\" : \"D:\\\\Copies\",",
                 "  \"backupOnStartup\" : false,",
@@ -311,6 +323,9 @@ mod tests {
                 mule_regex: Some("^(Mulé|Toto)".to_owned()),
                 show_misc_items: Some(true),
                 log_level: Some("debug".to_owned()),
+                game_kind: Some("expansion".to_owned()),
+                hardcore: Some(true),
+                game_mode_locked: Some(true),
                 backup_enabled: Some(true),
                 backup_dir: Some("D:\\Copies".to_owned()),
                 backup_on_startup: Some(false),
@@ -430,6 +445,9 @@ mod tests {
               "muleRegex" : {},
               "showMiscItems" : "true",
               "logLevel" : 2,
+              "gameKind" : 1,
+              "hardcore" : "true",
+              "gameModeLocked" : 1,
               "unknown" : true
             }"#,
         );

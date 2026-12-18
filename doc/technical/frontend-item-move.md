@@ -116,7 +116,7 @@ The owner is a single list in three `optgroup`:
 
 1. active characters (`activeCharacters`, names not matching `muleRegex`);
 2. mules (`chars.mules`, `isMule`);
-3. shared stashes (`itemMove.stashes`).
+3. shared stashes (`itemMove.stashes`): those of the mode shown.
 
 - Each group is in the order received.
 - An empty group is not rendered.
@@ -305,13 +305,13 @@ The right column is the card column (see [Card column](#card-column)).
 
 ### Owner panels (`OwnerPanel`)
 
-Each panel is empty at opening (not remembered). It has one owner `select` per type, side by side on one row:
+Each panel is empty at opening (not remembered). Its owners stand side by side on one row:
 
-1. active characters (non-mules);
-2. mules (`isMule`);
-3. shared stashes.
+1. a `select` of the active characters (non-mules);
+2. a `select` of the mules (`isMule`);
+3. one framed text button per shared stash returned by `api.stashes()` (`button.stash-owner`), named by `StashInfo.name`: one in practice. The button of the stash shown carries the class `on` and `aria-pressed="true"`; pressing it again does not unselect the stash.
 
-- Each list has its own muted prompt option: `itemMove.chooseActive` / `chooseMule` / `chooseStash`, "Active character…", "Mule…", "Shared stash…".
+- Each list has its own muted prompt option: `itemMove.chooseActive` / `chooseMule`, "Active character…", "Mule…".
 - The characters are in their order, archived ones as in `ItemMoveDialog`.
 - An empty list is not rendered.
 - All lists drive the same `owner`: the list holding the chosen owner shows it, the others stay on their prompt (`.owner.unset`).

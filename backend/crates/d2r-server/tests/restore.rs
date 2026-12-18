@@ -202,10 +202,42 @@ async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
     assert_eq!(run["lastRun"]["error"], Value::Null, "{run}");
     let listed = get(&app, "/api/backup/copies").await;
     let listed = listed.as_array().unwrap();
+    // the backup of the mode shown only (Reign of the Warlock, softcore), with its characters
     assert_eq!(listed.len(), 1, "{listed:?}");
     let day = listed[0]["day"].as_str().unwrap().to_owned();
+    assert!(day.ends_with("-ROTW"), "{day}");
     assert_eq!(listed[0]["characterCount"], 9, "{listed:?}");
     let copy = copies.join(&day);
+    // one dated folder per mode, the Classic characters copied nowhere
+    let date = &day[..8];
+    let mut dated: Vec<String> = fs::read_dir(&copies)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    dated.sort();
+    assert_eq!(
+        dated,
+        ["EXPANSION", "EXPANSION-HC", "ROTW", "ROTW-HC"].map(|suffix| format!("{date}-{suffix}"))
+    );
+    assert!(
+        files(&copies)
+            .keys()
+            .all(|file| !file.to_string_lossy().contains("Classic")),
+        "{:?}",
+        files(&copies).keys()
+    );
+    assert!(
+        copies
+            .join(format!("{date}-EXPANSION-HC"))
+            .join("TestExpensionHC.d2s")
+            .is_file()
+    );
+    assert!(
+        copies
+            .join(format!("{date}-ROTW-HC"))
+            .join("ModernSharedStashHardCoreV2.d2i")
+            .is_file()
+    );
     let copied = fs::read(copy.join(format!("{REPLACED}.d2s"))).unwrap();
     assert_eq!(
         copied,
@@ -301,7 +333,12 @@ async fn a_character_is_restored_from_a_daily_backup_on_real_files() {
         assert!(!dated.join("backup").exists(), "{}", dated.display());
     }
     assert_eq!(
-        fs::read(copies.join(&days[1]).join(format!("{REPLACED}.d2s"))).unwrap(),
+        fs::read(
+            copies
+                .join(format!("{}-ROTW", days[1]))
+                .join(format!("{REPLACED}.d2s"))
+        )
+        .unwrap(),
         copied
     );
 

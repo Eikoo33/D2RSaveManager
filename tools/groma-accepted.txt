@@ -1,7 +1,6 @@
 # Findings of `groma lint` accepted as they are: same shape, different role. Read by tools/groma_lint.py.
 # One line per finding: <file> <function> + <file> <function> | <reason>. A new line requires the user's approval;
 # a function that Groma no longer reports is removed from its line.
-backend/crates/d2r-app/src/archive.rs create_folder + backend/crates/d2r-app/src/archive.rs delete_folder | opposite operations, each with its own refusals
 backend/crates/d2r-app/src/backup/backup_scheduler.rs daily_if_due + backend/crates/d2r-app/src/backup/backup_scheduler.rs game_check_if_due + backend/crates/d2r-app/src/scan/scan_scheduler.rs scan_if_due | three schedules, each with its own lock and trigger
 backend/crates/d2r-app/src/export/rows.rs cell + backend/crates/d2r-app/src/settings.rs daily_time_text | one line, two unrelated texts (export cell, time of the daily copy)
 backend/crates/d2r-app/src/facade.rs next_at + backend/crates/d2r-app/src/facade.rs run_if_due | two questions asked of the same four jobs

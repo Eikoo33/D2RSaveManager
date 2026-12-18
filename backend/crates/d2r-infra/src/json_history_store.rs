@@ -94,7 +94,7 @@ mod tests {
                     duration: Duration::from_millis(250),
                     trigger: BackupTrigger::Manual,
                     source_dir: "C:\\Saves".to_owned(),
-                    target_dir: "D:\\Copies\\20261209".to_owned(),
+                    target_dirs: vec!["D:\\Copies\\20261209".to_owned()],
                     created_folder: true,
                     copied_files: 2,
                     unchanged_files: 0,
@@ -198,6 +198,33 @@ mod tests {
             )),
             "{reason}"
         );
+    }
+
+    #[test]
+    fn a_history_of_the_copies_with_a_single_folder_per_run_is_rewritten_with_a_list() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(dir.path().join("history")).expect("folder");
+        let written = serde_json::to_string(&backups()).expect("json");
+        let old = written.replace(
+            r#""targetDirs":["D:\\Copies\\20261209"]"#,
+            r#""targetDir":"D:\\Copies\\20261209""#,
+        );
+        assert_ne!(old, written);
+        fs::write(
+            file(&dir, "backups.json"),
+            old.replacen('{', "{\"version\":1,", 1),
+        )
+        .expect("written");
+        let store = JsonHistoryStore::new(dir.path());
+        let history = store.load_backups().expect("readable").expect("present");
+        assert_eq!(history, backups());
+        store.save_backups(&history).expect("written");
+        let rewritten = fs::read_to_string(file(&dir, "backups.json")).expect("read");
+        assert!(
+            rewritten.contains(r#""targetDirs":["D:\\Copies\\20261209"],"#),
+            "{rewritten}"
+        );
+        assert!(!rewritten.contains(r#""targetDir":"#), "{rewritten}");
     }
 
     #[test]

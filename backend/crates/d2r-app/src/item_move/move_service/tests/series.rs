@@ -226,7 +226,11 @@ fn each_item_of_a_series_goes_after_the_previous_ones_in_a_tab_of_a_shared_stash
     // the fourth normal tab is empty
     let moves = [to_tab(item("Eikar", 0), 4), to_tab(item("Eikar", 7), 4)];
     assert_eq!(
-        series(store(&[]), &owner("", "Shared.d2i"), &moves),
+        series(
+            store(&[]),
+            &owner("", "ModernSharedStashSoftCoreV2.d2i"),
+            &moves
+        ),
         Ok(vec![
             Ok(stored(hash(EIKAR, 0), StoragePage::Stash, 0, 0)),
             Ok(stored(hash(EIKAR, 7), StoragePage::Stash, 0, 3)),
@@ -310,7 +314,7 @@ fn an_item_equipped_on_the_mercenary_takes_its_slot_for_the_next_items() {
         to_slot(item("Eikar", 13), Wearer::Mercenary, Slot::Head),
         to_slot(
             ItemId {
-                owner: owner("", "Shared.d2i"),
+                owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
                 number: 23,
             },
             Wearer::Mercenary,
@@ -384,7 +388,7 @@ fn the_mercenary_gets_only_the_free_slots_its_rules_allow() {
         to_free_slot(item("Eikar", 13), Wearer::Mercenary),
         to_free_slot(
             ItemId {
-                owner: owner("", "Shared.d2i"),
+                owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
                 number: 23,
             },
             Wearer::Mercenary,
@@ -440,8 +444,15 @@ fn a_series_to_an_owner_without_a_readable_save_is_refused_as_a_whole() {
         Err(ItemMoveError::CharacterNotFound(character("Nobody")))
     );
     assert_eq!(
-        series(store(&[]), &owner("Missing", "Shared.d2i"), &moves),
-        Err(ItemMoveError::StashNotFound(owner("Missing", "Shared.d2i")))
+        series(
+            store(&[]),
+            &owner("Missing", "ModernSharedStashSoftCoreV2.d2i"),
+            &moves
+        ),
+        Err(ItemMoveError::StashNotFound(owner(
+            "Missing",
+            "ModernSharedStashSoftCoreV2.d2i"
+        )))
     );
     assert_eq!(
         series(
@@ -489,7 +500,7 @@ fn the_unique_charms_placed_by_a_series_count_and_those_it_takes_out_free_the_in
     // (her Gheed's Fortune put in her personal stash)
     let lydia = with_page(LYDIA, 18, 4);
     let stash_item = |number| ItemId {
-        owner: owner("", "Shared.d2i"),
+        owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
         number,
     };
     let moves = [

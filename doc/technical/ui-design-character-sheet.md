@@ -50,9 +50,10 @@ Left → right, aligned to the top, gap 14:
 2. **Title block** (takes the rest), top → bottom:
    - the name (h2, 22 px, class colour);
    - "class · level · game version" (muted);
-   - a line of state badges (mule, hardcore, dead, ladder, archived in…), gap 6, wrapping, 8 px above;
+   - a line of state badges (mule, dead, ladder, archived in…), gap 6, wrapping, 8 px above;
    - the two **gold pills** (character, personal stash), on their own line.
-3. ✕ (`ghost`) at the top right.
+3. On a hardcore character, the **hardcore banner** (26 × 37 px, the drawing and colours of section 7.2), hanging from the top edge of the sheet, just before ✕.
+4. ✕ (`ghost`) at the top right.
 
 ### Carry-limit warnings
 

@@ -33,6 +33,13 @@ impl ToErrorReport for RestoreError {
                 "error.restore.characterNotFound",
                 &[("name", name), ("day", day)],
             )),
+            RestoreError::DifferentGameMode { name, day } => error(
+                ErrorCode::DifferentGameMode,
+                with(
+                    "error.restore.differentGameMode",
+                    &[("name", name), ("day", day)],
+                ),
+            ),
             RestoreError::SeveralCharacters { name, folders } => {
                 let folders = folders
                     .iter()
@@ -208,6 +215,23 @@ mod tests {
                 expected(ErrorCode::FileExists, english, french)
             );
         }
+    }
+
+    #[test]
+    fn a_character_of_another_game_mode_is_refused_with_the_code_of_the_moves() {
+        assert_eq!(
+            both(&RestoreError::DifferentGameMode {
+                name: named("Lydia"),
+                day: named("20261216-ROTW"),
+            }),
+            expected(
+                ErrorCode::DifferentGameMode,
+                "Lydia, in the backup 20261216-ROTW, is not a character of the game mode shown: \
+                 restore refused.",
+                "Lydia, dans la copie 20261216-ROTW, n'est pas un personnage du mode de jeu \
+                 affiché : restauration refusée.",
+            )
+        );
     }
 
     #[test]

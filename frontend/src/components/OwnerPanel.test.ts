@@ -44,7 +44,7 @@ const CHARACTERS = [
   { id: '/Azula', name: 'Azula', folder: '', archived: false, expansion: true, hasMercenary: true, hasCube: true },
   { id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true, expansion: false, hasMercenary: false, hasCube: false },
 ] as CharacterInfo[]
-const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', folder: '', archived: false, normalTabs: 3 }] as StashInfo[]
+const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', normalTabs: 3 }] as StashInfo[]
 
 // Azula possède un cube horadrique, rangé dans son coffre personnel
 const AZULA = [
@@ -105,12 +105,22 @@ function open() {
 /** listes de propriétaires affichées */
 const lists = (w: VueWrapper) => w.findAll<HTMLSelectElement>('select.owner')
 
-/** choisit `owner` dans la liste qui le propose ; '' remet sur son invite la liste dont un propriétaire est choisi */
+/** boutons des coffres partagés */
+const stashButtons = (w: VueWrapper) => w.findAll('button.stash-owner')
+
+/**
+ * choisit `owner` : un coffre partagé par son bouton, un personnage dans la liste qui le propose ; '' remet sur son
+ * invite la liste dont un propriétaire est choisi
+ */
 async function choose(w: VueWrapper, owner: string) {
-  const list = lists(w).find((l) =>
-    owner === '' ? l.element.value !== '' : [...l.element.options].some((o) => o.value === owner),
-  )!
-  await list.setValue(owner)
+  const stash = STASHES.find((s) => s.id === owner)
+  if (stash) await stashButtons(w).find((b) => b.text() === stash.name)!.trigger('click')
+  else {
+    const list = lists(w).find((l) =>
+      owner === '' ? l.element.value !== '' : [...l.element.options].some((o) => o.value === owner),
+    )!
+    await list.setValue(owner)
+  }
   await flushPromises()
 }
 
@@ -122,17 +132,33 @@ describe("panneau d'un propriétaire : choix", () => {
   const shown = (w: VueWrapper) =>
     lists(w).map((l) => [l.element.value, ...[...l.element.options].map((o) => [o.value, o.textContent!.trim()])])
 
-  it('propose côte à côte les personnages actifs, les mules et les coffres partagés, chacun avec son invite', () => {
+  it('propose côte à côte les personnages actifs et les mules, chacun avec son invite, puis le coffre partagé', () => {
     store.status = { language: 'en', muleRegex: '^Azu' } as Status
     const w = open()
     expect(shown(w)).toEqual([
       ['', ['', 'Active character…'], ['Mules/Bob', 'Bob (Mules)']],
       ['', ['', 'Mule…'], ['/Azula', 'Azula']],
-      ['', ['', 'Shared stash…'], ['/Shared.d2i', 'Shared stash']],
     ])
-    expect(lists(w).map((l) => l.classes('unset'))).toEqual([true, true, true])
+    expect(lists(w).map((l) => l.classes('unset'))).toEqual([true, true])
+    // le coffre partagé du mode affiché : un bouton encadré à son nom, après les listes
+    const [button] = stashButtons(w)
+    expect(stashButtons(w)).toHaveLength(1)
+    expect(button.text()).toBe('Shared stash')
+    expect(button.attributes('type')).toBe('button')
+    expect(button.classes()).not.toContain('ghost')
+    expect(button.attributes('aria-pressed')).toBe('false')
+    expect(button.element.previousElementSibling).toBe(lists(w)[1].element)
     expect(w.find('.panel').exists()).toBe(false)
     expect(characterSheet).not.toHaveBeenCalled()
+  })
+
+  it("un bouton par coffre partagé renvoyé, aucun quand il n'y en a pas", () => {
+    const other = { ...STASHES[0], id: '/Other.d2i', name: 'Shared stash HC' }
+    let w = mount(OwnerPanel, { props: { characters: CHARACTERS, stashes: [...STASHES, other] } })
+    expect(stashButtons(w).map((b) => b.text())).toEqual(['Shared stash', 'Shared stash HC'])
+    w = mount(OwnerPanel, { props: { characters: CHARACTERS, stashes: [] } })
+    expect(stashButtons(w)).toHaveLength(0)
+    expect(lists(w)).toHaveLength(1)
   })
 
   it('garde le choix dans une seule liste : les autres reviennent sur leur invite', async () => {
@@ -142,27 +168,28 @@ describe("panneau d'un propriétaire : choix", () => {
     expect(lists(w).map((l) => [l.element.value, l.classes('unset')])).toEqual([
       ['', true],
       ['/Azula', false],
-      ['', true],
     ])
     expect(characterSheet).toHaveBeenLastCalledWith('', 'Azula')
+    expect(stashButtons(w)[0].attributes('aria-pressed')).toBe('false')
     await choose(w, '/Shared.d2i')
-    expect(lists(w).map((l) => l.element.value)).toEqual(['', '', '/Shared.d2i'])
+    expect(lists(w).map((l) => l.element.value)).toEqual(['', ''])
+    expect(stashButtons(w)[0].attributes('aria-pressed')).toBe('true')
+    expect(stashButtons(w)[0].classes()).toContain('on')
     expect(stashItems).toHaveBeenCalledWith('/Shared.d2i')
+    await choose(w, '/Azula')
+    expect(stashButtons(w)[0].attributes('aria-pressed')).toBe('false')
   })
 
   it("garde l'ordre des personnages dans leur liste, et n'affiche pas une liste vide", () => {
     const w = open()
-    expect(shown(w).map((l) => l.slice(1).map((o) => o[1]))).toEqual([
-      ['Active character…', 'Azula', 'Bob (Mules)'],
-      ['Shared stash…', 'Shared stash'],
-    ])
+    expect(shown(w).map((l) => l.slice(1).map((o) => o[1]))).toEqual([['Active character…', 'Azula', 'Bob (Mules)']])
     store.status = { language: 'en', muleRegex: '.' } as Status
-    expect(shown(open()).map((l) => l[1][1])).toEqual(['Mule…', 'Shared stash…'])
+    expect(shown(open()).map((l) => l[1][1])).toEqual(['Mule…'])
   })
 
   it('nomme les invites des listes en français', () => {
     store.status = { language: 'fr', muleRegex: '^Azu' } as Status
-    expect(shown(open()).map((l) => l[1][1])).toEqual(['Personnage actif…', 'Mule…', 'Coffre partagé…'])
+    expect(shown(open()).map((l) => l[1][1])).toEqual(['Personnage actif…', 'Mule…'])
   })
 
   it("montre l'équipement, le mercenaire, l'inventaire, le cube et le coffre personnel d'un personnage", async () => {
@@ -284,8 +311,9 @@ describe("panneau d'un propriétaire : relecture", () => {
     store.revision++
     await flushPromises()
     await choose(w, '/Shared.d2i')
+    await choose(w, '/Azula')
     await choose(w, '')
-    expect(w.emitted('items')).toEqual([[AZULA], [AZULA], [[]], [[]]])
+    expect(w.emitted('items')).toEqual([[AZULA], [AZULA], [[]], [AZULA], [[]]])
   })
 
   it('relit le propriétaire choisi quand les sauvegardes changent', async () => {

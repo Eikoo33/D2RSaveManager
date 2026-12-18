@@ -37,6 +37,7 @@ const CHARACTER = {
   expansion: true,
   gameVersion: 2,
   gameVersionLabel: 'LoD',
+  gameKind: 'expansion',
   saveVersion: 99,
   lastModified: 0,
   gold: 1234,
@@ -114,17 +115,19 @@ describe("pastilles d'or de la fiche personnage", () => {
 describe("pastilles d'état de la fiche personnage", () => {
   const veteran = { ...CHARACTER, hardcore: true, ladder: true }
 
-  it('en anglais, « Hardcore » et « Ladder »', async () => {
+  it('en anglais, « Ladder » ; hardcore : le bandeau du coin haut droit, nommé « Hardcore »', async () => {
     const w = mount(CharacterDetail, { props: { character: veteran, folders: [] } })
     await flushPromises()
-    expect(badges(w)).toEqual(expect.arrayContaining(['Hardcore', 'Ladder']))
+    expect(badges(w)).toEqual(expect.arrayContaining(['Ladder']))
+    expect(w.get('header .hc-banner').attributes('aria-label')).toBe('Hardcore')
   })
 
   it('en français, les termes du jeu : « Extrême » et « Tournoi »', async () => {
     store.status = { language: 'fr', muleRegex: '' } as Status
     const w = mount(CharacterDetail, { props: { character: veteran, folders: [] } })
     await flushPromises()
-    expect(badges(w)).toEqual(expect.arrayContaining(['Extrême', 'Tournoi']))
+    expect(badges(w)).toEqual(expect.arrayContaining(['Tournoi']))
+    expect(w.get('header .hc-banner').attributes('aria-label')).toBe('Extrême')
   })
 })
 
@@ -851,15 +854,22 @@ describe('fiche du personnage', () => {
     })
 
     it('signale un personnage hardcore, mort ou non, et ladder', async () => {
+      // le bandeau hardcore, entre le titre et ✕, remplace la pastille ; la mort reste une pastille
       let w = await sheet({ ...CHARACTER, hardcore: true, ladder: true })
-      expect(badges(w)).toEqual(['Hardcore', 'Ladder', 'Gold on character: 1,234', 'Gold in personal stash: 49,756'])
+      expect(badges(w)).toEqual(['Ladder', 'Gold on character: 1,234', 'Gold in personal stash: 49,756'])
+      expect(w.get('header .hc-banner').element.nextElementSibling).toBe(w.get('header button.close').element)
       w = await sheet({ ...CHARACTER, hardcore: true, dead: true })
-      expect(badges(w).slice(0, 2)).toEqual(['Hardcore', 'Dead'])
+      expect(badges(w)).toEqual(['Dead', 'Gold on character: 1,234', 'Gold in personal stash: 49,756'])
+      expect(w.find('header .hc-banner').exists()).toBe(true)
+      // hardcore, vivant, sans autre état : pas de ligne de pastilles d'état vide
+      w = await sheet({ ...CHARACTER, hardcore: true })
+      expect(w.findAll('header .badges')).toHaveLength(1)
     })
 
     it("ne signale pas la mort d'un personnage softcore", async () => {
       const w = await sheet({ ...CHARACTER, dead: true })
       expect(badges(w)).not.toContain('Dead')
+      expect(w.find('header .hc-banner').exists()).toBe(false)
     })
 
     it('se ferme par le bouton ✕', async () => {
@@ -2154,7 +2164,7 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
   /** fiche de la copie du 16 décembre 2026, ouverte sur l'onglet Objets */
   async function backupSheet(character: CharacterInfo = { ...CHARACTER, folder: 'old', archived: true }) {
     const w = mount(CharacterDetail, {
-      props: { character, folders: [], backupDay: '20261216' },
+      props: { character, folders: [], backupDay: '20261216-ROTW' },
       global: { stubs: STUBS },
     })
     await flushPromises()
@@ -2164,7 +2174,7 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
 
   it('lit la fiche dans la copie de ce jour, jamais celle des sauvegardes', async () => {
     const w = await backupSheet()
-    expect(api.backupCharacter).toHaveBeenCalledWith('20261216', 'old', 'Azula')
+    expect(api.backupCharacter).toHaveBeenCalledWith('20261216-ROTW', 'old', 'Azula')
     expect(api.character).not.toHaveBeenCalled()
     expect(w.findAll('.list .item .item-text > span:first-child').map((s) => s.text())).toEqual(['Shako', 'Épée'])
   })

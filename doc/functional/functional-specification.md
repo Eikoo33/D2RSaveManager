@@ -413,7 +413,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.4 Shared stashes
 
-- **EF-COF-01** The *Shared stash* view lists all the `.d2i`, including those in archive folders (flagged by a badge). Each card gives, as pills hidden when zero:
+- **EF-COF-01** The *Shared stash* view lists the `.d2i` of the saves folder that belong to the game mode shown (`RG-MOD-01`, `RG-MOD-07`). Each card gives, as pills hidden when zero:
   - runes, gems, materials (a stack counts for its quantity);
   - uniques, sets, runewords;
   - gold.
@@ -584,7 +584,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.8 Archiving characters
 
-- **EF-ARC-01** Create, rename and delete archive folders from the interface. Deletion is only possible for an empty folder.
+- **EF-ARC-01** Create, rename and delete archive folders from the interface. Deletion is only possible for an empty folder; a folder holding saves of other game modes is not empty (`RG-MOD-06`).
 
 - **EF-ARC-02** Move one or more characters to an archive folder, by drag and drop or through the "Move to…" menu, optionally creating the target folder. Put them back in play the same way, to *Active characters*.
 
@@ -615,7 +615,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.9 Copying the saves (Backups tab)
 
-- **EF-COP-01** The system copies the whole saves folder, archives included and hidden folders excluded, into `<copies folder>/YYYYMMDD` (local date of the day).
+- **EF-COP-01** The system copies the saves, archives included and hidden folders excluded, into one dated folder per game mode, `<copies folder>/YYYYMMDD-<mode>` (local date of the day; folders and what goes into each: `RG-MOD-10`).
 
 - **EF-COP-02** Triggers, only if automatic copy is enabled and a folder is chosen:
   - at application startup;
@@ -1182,7 +1182,7 @@ Moving items between saves, and inside one save.
 
 ### 4.15 Restore from a backup
 
-- **EF-RST-01** A character of a dated backup (`<copies folder>/YYYYMMDD`, EF-COP-01), active or archived in it, can be restored into the saves: all its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
+- **EF-RST-01** A character of a dated backup of the game mode shown (`<copies folder>/YYYYMMDD-<mode>`, EF-COP-01, `RG-MOD-10`), active or archived in it, can be restored into the saves: all its files (RG-ARC-01) are copied back from the backup. Only characters are restored: the shared stash (`.d2i`) is not.
 
 - **EF-RST-02** The **Backups** tab has two sub-tabs.
   - **Settings**, shown first and opened by default: the copy and git settings, the next copy, the history of the copies, git.
@@ -1382,6 +1382,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | Event | Level |
   |---|---|
   | each scan, each backup of the saves, each change of settings | information |
+  | a change of the game mode shown, its lock and its unlock | information |
+  | a shared stash file ignored in an archive folder, a Classic character ignored | warning |
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git; git that cannot be started | warning |
   | each item moved or put into the move buffer: the item, where it was, where it goes | information |
@@ -1413,6 +1415,67 @@ The application keeps a log of what it does, to understand a problem afterwards 
 - **RG-JRN-01** Personal data. The log stays on the machine. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
 
 - **RG-JRN-02** Size. The log is a single file, cut when it reaches its size limit; a limited number of older files is kept, the oldest being deleted. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
+
+### 4.18 Game modes
+
+(Backlog task TASK-76)
+
+- **Rules and their sources**: [business-rules.md](business-rules.md) ("Game modes").
+
+A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or hardcore: four modes. Classic, the game without its expansions, is not supported (`RG-MOD-09`).
+
+- **EF-MOD-01** One mode at a time. The application shows the saves of one game mode. The header holds, visible from every tab:
+
+  | Element | Content |
+  |---|---|
+  | selector of the kind of game | "Expansion", "Reign of the Warlock" |
+  | selector of the difficulty of death | "Softcore", "Hardcore", in both languages |
+  | button "Switch" / "Basculer" | shows the saves of the mode chosen in the two selectors |
+
+  - Choosing a value in a selector changes nothing until "Switch" is pressed.
+  - "Switch" is disabled while the selectors hold the mode shown, and during a switch.
+  - A mode without any save can be chosen: its lists are empty.
+  - After a switch, every tab shows the new mode: characters, shared stashes, items, search, transfer, move buffer, favourite lists, the open dated backup copy. An open sheet of a character that does not exist in the new mode is closed.
+  - The mode is not a field of the Settings window.
+
+- **EF-MOD-02** Mode shown. The header always writes the mode shown in full, for example "Reign of the Warlock · Softcore", whatever the selectors hold.
+
+- **EF-MOD-03** Lock. The setting "Lock the game mode" / "Verrouiller le mode de jeu" of the Settings window locks the mode shown. While it is locked, the two selectors and "Switch" are not in the header; the mode shown stays written. It is unlocked from the Settings window.
+
+- **EF-MOD-04** Hardcore banner. A hardcore character carries a small red banner with a white skull, hanging from the top right corner of its card and of the header of its sheet, as in the character list of the game. The card has no "HC" pill any more. A dead hardcore character keeps its "Dead" indication.
+
+- **RG-MOD-01** Mode of a save. The mode of a character is its kind of game and its hardcore flag, read in its save. The mode of a shared stash comes from its file name. A character whose file cannot be read has no known mode.
+
+- **RG-MOD-02** What follows the mode. The characters, the shared stashes, the items, the search and its counts, the count of characters of a folder, the move buffer, the favourite lists, the dated backup copies offered for a restore and their characters are those of the mode shown. The backups (which fill one dated folder per mode, `RG-MOD-10`), the moves of characters between folders and the warning of a character of the same name in another folder cover every mode. A character without a known mode is listed in every mode, with its error.
+
+- **RG-MOD-03** Which mode is shown. The mode chosen when it has at least one save; otherwise the first mode that has some, in the order Reign of the Warlock, Expansion, softcore before hardcore; without any save, the mode chosen. The mode chosen is kept from one start to the next.
+
+- **RG-MOD-04** No exchange between modes. A move of an item between two saves of different modes is refused, in both directions: two characters, a character and a shared stash, two shared stashes. The refusal names both modes. It also applies to the preview, to a series and to an item dropped from the buffer. An item of a save of another mode than the one shown cannot be put into the buffer.
+
+- **RG-MOD-05** Dead hardcore character. No item leaves nor enters the save of a dead hardcore character, a move inside its own save included; none of its items can be put into the buffer. A dead softcore character moves its items as before.
+
+- **RG-MOD-06** Archive folders. The count of characters of a folder counts those listed in the mode shown. A folder that lists none but holds saves of other modes cannot be deleted: its delete button is disabled, and the refusal says that it holds saves of other game modes.
+
+- **RG-MOD-07** Shared stash of an archive folder. A shared stash file lying in an archive folder is ignored: not listed, not searched, never the origin nor the destination of a move. The log says so once (`EF-JRN-01`).
+
+- **RG-MOD-08** Buffer and favourite lists. Each mode has its own move buffer and its own favourite lists; a switch loses nothing. The buffer and the lists that existed before the modes belong to Reign of the Warlock softcore.
+
+- **RG-MOD-09** Classic is not supported. The application exists to pass items between characters, and the game gives Classic no way to do it (no shared stash); its other rules differ too (four acts, a smaller personal stash, other statistics). A Classic character save is ignored wherever it lies: not listed, not searched, not counted, never the origin nor the destination of a move. The log says so once per file (`EF-JRN-01`). The moves of files between folders still treat it as a file; the backup does not copy it.
+
+- **RG-MOD-10** Backups per mode. A backup never mixes two modes: each mode has its own dated folder in the folder of the copies.
+
+  | Mode | Dated folder |
+  |---|---|
+  | Reign of the Warlock, softcore | `YYYYMMDD-ROTW` |
+  | Reign of the Warlock, hardcore | `YYYYMMDD-ROTW-HC` |
+  | Expansion, softcore | `YYYYMMDD-EXPANSION` |
+  | Expansion, hardcore | `YYYYMMDD-EXPANSION-HC` |
+
+  - Every backup, whatever triggers it, fills the folders of all the modes that have files.
+  - The files of a readable character go to the folder of its mode, at the same place as in the saves; a shared stash of the saves folder goes to the folder of its mode.
+  - A file that belongs to no supported mode is not copied: a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file.
+  - The Restore sub-tab only lists the dated folders of the mode shown, and only restores a character of that mode.
+  - A dated folder without a mode in its name (`YYYYMMDD`) is left alone: neither listed, nor completed, nor renamed, nor deleted.
 
 ## 5. Interface: screens
 

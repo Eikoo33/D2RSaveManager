@@ -12,6 +12,7 @@ import SettingsDialog from './components/SettingsDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import DialogHost from './components/DialogHost.vue'
 import UpdateBanner from './components/UpdateBanner.vue'
+import GameModePicker from './components/GameModePicker.vue'
 
 type Tab = 'characters' | 'items' | 'transfer' | 'backup' | 'scans'
 const TABS: Tab[] = ['characters', 'items', 'transfer', 'backup', 'scans']
@@ -108,14 +109,23 @@ onUnmounted(() => clearTimeout(poll))
         <button role="tab" :class="{ on: tab === 'scans' }" @click="setTab('scans')">{{ t('tab.scans') }}</button>
       </nav>
       <div class="spacer" />
-      <div v-if="store.status" class="stats muted">
-        {{
-          t('stats', {
-            active: store.status.characterCount,
-            archived: store.status.archivedCount,
-            items: formatNumber(store.status.itemCount),
-          })
-        }}
+      <!-- mode du jeu affiché par toute l'application, ses compteurs dessous : un bloc étroit, l'en-tête tient à 1440 px -->
+      <div v-if="store.status" class="mode">
+        <!-- le mode affiché, toujours écrit d'après le statut : un choix pas encore validé ne s'y confond pas -->
+        <div class="mode-shown" :title="t('gameMode.shown')">
+          {{ t(`gameMode.kind.${store.status.gameMode.gameKind}`) }} ·
+          {{ t(`gameMode.hardcore.${store.status.gameMode.hardcore}`) }}
+        </div>
+        <GameModePicker />
+        <div class="stats muted">
+          {{
+            t('stats', {
+              active: store.status.characterCount,
+              archived: store.status.archivedCount,
+              items: formatNumber(store.status.itemCount),
+            })
+          }}
+        </div>
       </div>
       <span v-if="store.status?.gameRunning" class="badge warn" :title="t('game.runningHint')">
         {{ t('game.running') }}
@@ -211,6 +221,16 @@ onUnmounted(() => clearTimeout(poll))
 }
 .spacer {
   flex: 1;
+}
+.mode {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.mode-shown {
+  font-size: 12.5px;
+  color: var(--gold);
 }
 .stats {
   font-size: 12.5px;

@@ -40,8 +40,8 @@ pub(crate) enum OwnerFileError {
 }
 
 /// The save of `owner` in the saves folder `saves_dir`, its name compared regardless of
-/// case: the `.d2s` of a character, or the shared stash whose file name `owner` gives. A
-/// folder that does not exist holds no save: the owner is not found.
+/// case: the `.d2s` of a character, or the shared stash whose file name `owner` gives, in the
+/// saves folder only. A folder that does not exist holds no save: the owner is not found.
 pub(crate) fn owner_file(
     store: &dyn SaveStore,
     saves_dir: &Path,
@@ -56,7 +56,9 @@ pub(crate) fn owner_file(
         }
     };
     let folder = resolve_folder(saves_dir, Some(&owner.folder)).map_err(|_| not_found())?;
-    if !store.is_directory(&folder) {
+    // the game only keeps shared stashes in the saves folder: one of an archive folder is
+    // ignored
+    if !store.is_directory(&folder) || stash && folder != saves_dir {
         return Err(not_found());
     }
     let found = if stash {
@@ -219,7 +221,7 @@ mod tests {
     use d2r_save::character::read_d2s;
     use d2r_save::stash::read_d2i;
 
-    use super::{Origin, character_items, owner_file, stash_items};
+    use super::{Origin, OwnerFileError, character_items, owner_file, stash_items};
     use crate::item_move::item_id::OwnerId;
     use crate::item_move::move_service::RefusedSource;
     use crate::testing::disk::FakeDisk;
@@ -359,18 +361,26 @@ mod tests {
     }
 
     #[test]
-    fn a_shared_stash_of_a_folder_named_backup_is_found_like_any_other() {
-        // a shared stash at its top, a save only deeper
+    fn a_shared_stash_is_found_in_the_saves_folder_only() {
+        // the game only keeps shared stashes in the saves folder: one of an archive folder,
+        // even named backup, is not found
         let disk = FakeDisk::default()
             .with_folder("saves")
+            .with_file("saves/SharedStashSoftCoreV2.d2i", "stash")
             .with_folder("saves/backup")
-            .with_file("saves/backup/SharedStashSoftCoreV2.d2i", "stash")
-            .with_folder("saves/backup/20261216")
-            .with_file("saves/backup/20261216/Ella.d2s", "save");
-        let stash = owner("backup", "SharedStashSoftCoreV2.d2i");
+            .with_file("saves/backup/SharedStashSoftCoreV2.d2i", "stash");
         assert_eq!(
-            owner_file(&disk, Path::new("saves"), &stash),
-            Ok(PathBuf::from("saves/backup/SharedStashSoftCoreV2.d2i"))
+            owner_file(
+                &disk,
+                Path::new("saves"),
+                &owner("", "sharedstashsoftcorev2.D2I")
+            ),
+            Ok(PathBuf::from("saves/SharedStashSoftCoreV2.d2i"))
+        );
+        let archived = owner("backup", "SharedStashSoftCoreV2.d2i");
+        assert_eq!(
+            owner_file(&disk, Path::new("saves"), &archived),
+            Err(OwnerFileError::StashNotFound(archived))
         );
     }
 }

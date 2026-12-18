@@ -25,6 +25,12 @@ pub struct StoredSettings {
     pub show_misc_items: Option<bool>,
     /// `logLevel`.
     pub log_level: Option<String>,
+    /// `gameKind`.
+    pub game_kind: Option<String>,
+    /// `hardcore`.
+    pub hardcore: Option<bool>,
+    /// `gameModeLocked`.
+    pub game_mode_locked: Option<bool>,
     /// `backupEnabled`.
     pub backup_enabled: Option<bool>,
     /// `backupDir`.

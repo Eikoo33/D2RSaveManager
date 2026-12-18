@@ -24,6 +24,7 @@ use d2r_app::testing::table_writer::FakeTableWriter;
 use d2r_app::time::clock::Clock;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use serde_json::Value;
 use tracing::Level;
@@ -143,6 +144,8 @@ impl FakeApp {
                 mule_regex: "^(Mule|Toto)".to_owned(),
                 show_misc_items: false,
                 log_level: LogLevel::Info,
+                game_mode: GameMode::default(),
+                game_mode_locked: false,
                 backup: Backup {
                     enabled: false,
                     dir: String::new(),
@@ -212,6 +215,9 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
             items: Language::En,
         },
         misc_items: MiscItems::Hidden,
+        chosen_mode: GameMode::default(),
+        game_mode: GameMode::default(),
+        game_modes: Vec::new(),
         root_exists: true,
         folders: Vec::new(),
         characters: Vec::new(),

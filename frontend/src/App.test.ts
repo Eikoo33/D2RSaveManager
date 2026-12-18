@@ -1,6 +1,6 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type Status } from './api'
+import { api, ApiError, type Settings, type Status } from './api'
 import { openFavourites, store } from './store'
 import { formatDate } from './i18n'
 import App from './App.vue'
@@ -12,6 +12,7 @@ import TransferView from './components/TransferView.vue'
 import SettingsDialog from './components/SettingsDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import UpdateBanner from './components/UpdateBanner.vue'
+import GameModePicker from './components/GameModePicker.vue'
 // même résolution que le src du template : '/favicon.svg' au build, son contenu en ligne sous Vitest
 import favicon from '/favicon.svg'
 
@@ -40,6 +41,8 @@ function status(over: Partial<Status> = {}): Status {
     scanIntervalMinutes: 0,
     nextScanAt: 0,
     muleRegex: '',
+    gameMode: { gameKind: 'warlock', hardcore: false },
+    gameModes: [{ gameKind: 'warlock', hardcore: false }],
     ...over,
   }
 }
@@ -89,6 +92,8 @@ beforeEach(() => {
   store.navigate = null
   store.openFavourites = null
   vi.spyOn(api, 'status').mockResolvedValue(status())
+  // mode non verrouillé : les sélecteurs du mode sont montrés
+  vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false } as Settings)
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -126,7 +131,48 @@ describe('en-tête', () => {
     const w = await open()
     expect(w.find('.stats').exists()).toBe(false)
     expect(w.find('.badge').exists()).toBe(false)
+    expect(w.findComponent(GameModePicker).exists()).toBe(false)
     expect(rescanButton(w).attributes('title')).toBe('Reload saves')
+  })
+
+  it('écrit le mode affiché en toutes lettres, au-dessus de ses sélecteurs et des compteurs', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ gameMode: { gameKind: 'expansion', hardcore: true } }))
+    const w = await open()
+    const header = w.get('header.top')
+    const picker = header.findComponent(GameModePicker)
+    expect((picker.get('select.kind').element as HTMLSelectElement).value).toBe('expansion')
+    expect((picker.get('select.hardcore').element as HTMLSelectElement).value).toBe('true')
+    // un bloc à droite des onglets : le mode affiché, les sélecteurs, puis les compteurs
+    const block = header.get('.spacer + .mode')
+    expect([...block.element.children]).toEqual([
+      block.get('.mode-shown').element,
+      picker.element,
+      block.get('.stats').element,
+    ])
+    expect(block.get('.mode-shown').text()).toBe('Expansion · Hardcore')
+    expect(block.get('.mode-shown').attributes('title')).toBe('Game mode shown')
+  })
+
+  it('mode verrouillé : le mode affiché reste écrit, sans sélecteurs ni bouton', async () => {
+    vi.mocked(api.settings).mockResolvedValue({ gameModeLocked: true } as Settings)
+    const w = await open()
+    expect(w.get('.mode-shown').text()).toBe('Reign of the Warlock · Softcore')
+    expect(w.find('.mode select').exists()).toBe(false)
+    expect(w.find('.mode button').exists()).toBe(false)
+    expect(w.get('.mode .stats').text()).toBe('12 active · 3 archived · 4,567 items')
+  })
+
+  it('le mode affiché suit le statut, pas un choix non validé des sélecteurs, et se lit en français', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
+    const w = await open()
+    await w.get('select.kind').setValue('expansion')
+    await w.get('select.hardcore').setValue('true')
+    expect(w.get('.mode-shown').text()).toBe('Reign of the Warlock · Softcore')
+    expect(w.get('.mode-shown').attributes('title')).toBe('Mode de jeu affiché')
+    const expansion = { gameKind: 'expansion', hardcore: false } as const
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr', gameMode: expansion }))
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(w.get('.mode-shown').text()).toBe('Expansion · Softcore')
   })
 
   it('signale que le jeu est lancé', async () => {

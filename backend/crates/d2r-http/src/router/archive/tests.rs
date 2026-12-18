@@ -90,12 +90,14 @@ fn app_with_folders() -> FakeApp {
             label: "Active characters".to_owned(),
             active: true,
             character_count: 2,
+            holds_other_modes: false,
         },
         FolderInfo {
             name: "Archive".to_owned(),
             label: "Archive".to_owned(),
             active: false,
             character_count: 0,
+            holds_other_modes: true,
         },
     ];
     let mut app = FakeApp::new();
@@ -106,8 +108,10 @@ fn app_with_folders() -> FakeApp {
 /// The folders of [`app_with_folders`], as answered.
 fn folders_json() -> serde_json::Value {
     json!([
-        {"name": "", "label": "Active characters", "active": true, "characterCount": 2},
-        {"name": "Archive", "label": "Archive", "active": false, "characterCount": 0}
+        {"name": "", "label": "Active characters", "active": true, "characterCount": 2,
+            "holdsOtherModes": false},
+        {"name": "Archive", "label": "Archive", "active": false, "characterCount": 0,
+            "holdsOtherModes": true}
     ])
 }
 

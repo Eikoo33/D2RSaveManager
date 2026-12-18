@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/items/move/preview",
+    "params": {},
+    "body": "{\"itemId\":\"f4a3bc82\",\"destination\":{\"owner\":\"/TestHardcore\",\"place\":\"stash\"}}"
+  },
+  "response": {
+    "status": 409,
+    "contentType": "application/json",
+    "body": {
+      "code": "DIFFERENT_GAME_MODE",
+      "message": "Les deux sauvegardes sont de modes de jeu différents (Reign of the Warlock, softcore et Reign of the Warlock, hardcore) : le jeu ne laisse jamais un objet passer d'un mode à l'autre.",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

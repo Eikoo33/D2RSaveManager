@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, mpsc};
 use std::time::Duration;
 use std::{slice, thread};
 
+use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
 use d2r_core::placement::{Cell, Refusal};
@@ -12,6 +13,7 @@ use d2r_core::scan_labels::Location;
 use d2r_save::character::read_d2s;
 use d2r_save::graft::{ListKind, remove_item};
 use d2r_save::item_position::{Placement, StoragePage};
+use d2r_save::stash::read_d2i;
 
 use super::{Adapters, AppFacade, Ports, Setup};
 use crate::archive::{ArchiveError, CharacterRef};
@@ -38,7 +40,7 @@ use crate::models::buffer::BufferView;
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::{ContentHash, OwnerKind};
 use crate::models::restore::{BackupCopy, RestoreResult};
-use crate::save_store::SaveStore;
+use crate::save_store::{SaveRewriter, SaveStore};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::read_queries;
@@ -68,6 +70,9 @@ const COPIES: &str = "C:\\D2R\\copies";
 const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
 const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
 const STASH: &[u8] = include_bytes!("../../../../testdata/saves/ModernSharedStashSoftCoreV2.d2i");
+const EXPANSION_HC: &[u8] = include_bytes!("../../../../testdata/saves/TestExpensionHC.d2s");
+const SHARED_EXPANSION_HC: &[u8] =
+    include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i");
 
 /// The game, running or not as the test says; its clones share it.
 #[derive(Clone, Default)]
@@ -92,17 +97,12 @@ struct TargetState {
     during_copy: Option<Box<dyn FnOnce() + Send>>,
 }
 
-/// Target of the copies whose folders are set by the test, which copies nothing; its clones
-/// share its state.
+/// Target of the copies whose folders are those it was asked to copy into, which copies
+/// nothing; its clones share its state.
 #[derive(Clone, Default)]
 struct FakeTarget(Arc<Mutex<TargetState>>);
 
 impl FakeTarget {
-    fn with_folder(self, folder: &str) -> Self {
-        self.state().folders.insert(PathBuf::from(folder));
-        self
-    }
-
     /// Runs `action` during the next copy.
     fn during_next_copy(&self, action: impl FnOnce() + Send + 'static) {
         self.state().during_copy = Some(Box::new(action));
@@ -118,13 +118,12 @@ impl BackupTarget for FakeTarget {
         self.state().folders.contains(path)
     }
 
-    fn copy_new_files(&self, _source: &Path, target: &Path) -> CopyReport {
+    fn copy_files(&self, _source: &Path, _files: &[PathBuf], target: &Path, _: &mut CopyReport) {
         let action = self.state().during_copy.take();
         if let Some(action) = action {
             action();
         }
         self.state().folders.insert(target.to_path_buf());
-        CopyReport::default()
     }
 }
 
@@ -186,7 +185,7 @@ impl Ports for FakePorts {
 
 type Facade = AppFacade<FakePorts>;
 
-/// The saves in an empty folder [`SAVES`], seen by the target of the copies, a scan every 10
+/// The saves in an empty folder [`SAVES`], a scan every 10
 /// minutes, no live check, no copy; the clock stays at [`T0`] until the test sets it.
 struct Fixture {
     configured: ConfiguredSettings,
@@ -218,7 +217,7 @@ impl Fixture {
             clock: FakeClock::new(T0, 0),
             histories: FakeHistoryStore::default(),
             game: FakeGame::default(),
-            target: FakeTarget::default().with_folder(SAVES),
+            target: FakeTarget::default(),
             buffer: FakeMoveBufferStore::default(),
             favourites: FakeFavouritesStore::default(),
             git: FakeGit::default(),
@@ -429,6 +428,11 @@ fn nothing_is_scheduled_before_the_start() {
 #[test]
 fn a_copy_is_seen_running_until_it_is_in_the_history() {
     let fixture = Fixture::new().with_copies(false);
+    // a save, so that a dated folder is filled
+    let _ = fixture
+        .disk
+        .clone()
+        .with_file(&format!("{SAVES}\\Lydia.d2s"), LYDIA);
     let facade = Arc::new(fixture.facade());
     assert!(!facade.is_backup_running());
     assert_eq!(facade.last_backup(), None);
@@ -642,6 +646,30 @@ fn showing_the_misc_items_scans_again_with_them_listed_and_a_new_revision() {
 }
 
 #[test]
+fn choosing_another_mode_scans_again_and_shows_the_mode_of_the_saves_when_it_has_none() {
+    let facade = with_lydia("en").facade();
+    let warlock = facade.snapshot(&scan_settings(&facade));
+    let expansion = GameMode::new(GameKind::Expansion, true);
+    facade
+        .update_settings(&SettingsUpdate {
+            game_kind: Some(GameKind::Expansion),
+            hardcore: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+
+    let next = facade.snapshot(&scan_settings(&facade));
+
+    assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
+    assert_ne!(next.fingerprint, warlock.fingerprint);
+    assert_eq!(next.chosen_mode, expansion);
+    // Lydia is the only save: her mode is shown
+    assert_eq!(next.game_mode, GameMode::default());
+    assert_eq!(next.game_modes, [GameMode::default()]);
+    assert_eq!(next.characters.len(), 1);
+}
+
+#[test]
 fn a_refused_setting_changes_nothing() {
     let facade = Fixture::new().facade();
     let refused = facade.update_settings(&SettingsUpdate {
@@ -745,6 +773,49 @@ fn a_folder_created_renamed_then_deleted_changes_the_disk_and_the_snapshot() {
 }
 
 #[test]
+fn a_folder_holding_only_saves_of_other_modes_is_not_deleted_and_the_refusal_says_so() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_folder("C:\\D2R\\saves\\Hardcore")
+        .with_folder("C:\\D2R\\saves\\Notes")
+        .with_file(
+            "C:\\D2R\\saves\\Hardcore\\TestHardcore.d2s",
+            include_bytes!("../../../../testdata/saves/TestHardcore.d2s"),
+        )
+        .with_file("C:\\D2R\\saves\\Notes\\notes.txt", "notes")
+        .with_folder("C:\\D2R\\saves\\Stash")
+        .with_file(
+            "C:\\D2R\\saves\\Stash\\SharedStashHardCoreV2.d2i",
+            include_bytes!("../../../../testdata/saves/SharedStashHardCoreV2.d2i"),
+        );
+    let facade = fixture.facade();
+    let saves = Path::new(SAVES);
+
+    assert_eq!(
+        facade.delete_folder(saves, "Hardcore"),
+        Err(ArchiveError::FolderHoldsOtherModes {
+            name: "Hardcore".to_owned()
+        })
+    );
+    // a folder holding no save at all, or only a shared stash, ignored there, is merely not
+    // empty
+    for name in ["Notes", "Stash"] {
+        assert_eq!(
+            facade.delete_folder(saves, name),
+            Err(ArchiveError::FolderNotEmpty {
+                name: name.to_owned()
+            })
+        );
+    }
+    assert_eq!(
+        fixture.disk.names("C:\\D2R\\saves\\Hardcore"),
+        ["TestHardcore.d2s"]
+    );
+}
+
+#[test]
 fn a_character_moves_to_an_archive_folder_unless_the_game_runs() {
     let mut fixture = Fixture::new();
     fixture.disk = fixture
@@ -779,6 +850,11 @@ fn a_write_of_the_saves_waits_while_the_copy_then_git_read_them() {
     // (a write of the saves, like a move of items) waits for the end of each reading
     let mut fixture = Fixture::new().with_copies(false);
     fixture.configured.backup_git = true;
+    // a save, so that a dated folder is filled
+    let _ = fixture
+        .disk
+        .clone()
+        .with_file(&format!("{SAVES}\\Lydia.d2s"), LYDIA);
     let (reading, reading_rx) = mpsc::channel();
     let (end_copy, end_copy_rx) = mpsc::channel::<()>();
     let (end_add, end_add_rx) = mpsc::channel::<()>();
@@ -821,7 +897,7 @@ fn a_write_of_the_saves_waits_while_the_copy_then_git_read_them() {
             "a write ran during a reading of the saves"
         );
     });
-    assert_eq!(fixture.disk.names(SAVES), ["A", "B"]);
+    assert_eq!(fixture.disk.names(SAVES), ["A", "B", "Lydia.d2s"]);
 }
 
 #[test]
@@ -880,7 +956,7 @@ fn the_menu_of_the_tray_speaks_the_language_of_the_interface() {
 fn the_menu_of_the_tray_sees_a_failed_copy() {
     let mut fixture = Fixture::new().with_copies(false);
     // the folder of the saves, missing for the copy
-    fixture.target = FakeTarget::default();
+    fixture.disk = FakeDisk::default();
     let facade = fixture.facade();
 
     facade.backup_now().unwrap();
@@ -917,6 +993,15 @@ fn the_menu_of_the_tray_rescans_with_the_settings() {
 /// holds.
 fn game_key(bytes: &[u8], number: usize) -> ItemKey {
     ItemKey::Game(read_d2s(bytes).unwrap().items[number].identifier.unwrap())
+}
+
+/// The short staff of the shared stash of the Expansion, hardcore.
+fn expansion_staff() -> ItemKey {
+    ItemKey::Game(
+        read_d2i(SHARED_EXPANSION_HC)[0].items[0]
+            .identifier
+            .unwrap(),
+    )
 }
 
 /// The first item of Lydia (Venom Grip), at the root of the saves folder.
@@ -1055,6 +1140,81 @@ fn a_reference_is_removed_from_the_buffer_and_the_buffer_is_emptied() {
 
     assert_eq!(fixture.buffer.references(), Some(vec![]));
     assert_eq!(facade.list_buffer().entries, []);
+}
+
+/// Chooses the mode of kind `game_kind`, hardcore or not, in the settings of `facade`.
+fn choose_mode(facade: &Facade, game_kind: GameKind, hardcore: bool) {
+    facade
+        .update_settings(&SettingsUpdate {
+            game_kind: Some(game_kind),
+            hardcore: Some(hardcore),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+}
+
+#[test]
+fn the_buffer_of_the_mode_shown_is_used_and_those_of_the_other_modes_are_kept() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\TestExpensionHC.d2s", EXPANSION_HC)
+        // the reference stash, of the Expansion hardcore by its name
+        .with_file("C:\\D2R\\saves\\SharedStashHardCoreV2.d2i", STASH);
+    let facade = fixture.facade();
+    let grip = facade.add_to_buffer(&venom_grip()).unwrap();
+    let expansion_hardcore = GameMode::new(GameKind::Expansion, true);
+
+    choose_mode(&facade, GameKind::Expansion, true);
+
+    assert_eq!(facade.list_buffer().entries, []);
+    assert_eq!(
+        facade.remove_from_buffer(&grip),
+        Err(BufferError::NotInBuffer)
+    );
+    // Lydia's item is not among the saves of the mode shown
+    assert_eq!(
+        facade.add_to_buffer(&venom_grip()),
+        Err(BufferError::NoSuchItem)
+    );
+    let item = facade
+        .snapshot(&scan_settings(&facade))
+        .items
+        .iter()
+        .find_map(|indexed| {
+            let key = ItemKey::parse(&indexed.record.id)?;
+            facade.add_to_buffer(&key).ok()
+        })
+        .expect("an item of the hardcore shared stash added");
+    assert_eq!(
+        fixture.buffer.references_of(expansion_hardcore),
+        Some(vec![item.clone()])
+    );
+    assert_eq!(facade.list_buffer().entries.len(), 1);
+    facade.clear_buffer().unwrap();
+    assert_eq!(
+        fixture.buffer.references_of(expansion_hardcore),
+        Some(vec![])
+    );
+    assert_eq!(fixture.buffer.references(), Some(vec![grip.clone()]));
+
+    // a mode chosen without saves shows the mode of the saves, and its buffer
+    choose_mode(&facade, GameKind::Expansion, false);
+
+    let listing = facade.list_buffer();
+    assert_eq!(
+        listing
+            .entries
+            .iter()
+            .map(|entry| &entry.reference)
+            .collect::<Vec<_>>(),
+        [&grip]
+    );
+    facade.remove_from_buffer(&grip).unwrap();
+    assert_eq!(fixture.buffer.references(), Some(vec![]));
+    let expansion = GameMode::new(GameKind::Expansion, false);
+    assert_eq!(fixture.buffer.references_of(expansion), None);
 }
 
 /// The names of the lists of `view`, in its order.
@@ -1205,12 +1365,110 @@ fn each_scan_refreshes_the_favourite_lists_from_the_first_copy_of_their_items() 
 }
 
 #[test]
+fn the_favourite_lists_are_those_of_the_mode_shown_the_others_untouched() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\TestExpensionHC.d2s", EXPANSION_HC)
+        .with_file(
+            "C:\\D2R\\saves\\SharedStashHardCoreV2.d2i",
+            SHARED_EXPANSION_HC,
+        );
+    let warlock = GameMode::default();
+    let expansion = GameMode::new(GameKind::Expansion, true);
+    let runes = FavouriteList::new("Runes".to_owned());
+    fixture.favourites = FakeFavouritesStore::default()
+        .with_lists_of(warlock, vec![runes.clone()])
+        .with_lists_of(expansion, vec![FavouriteList::new("Gear".to_owned())]);
+    let facade = fixture.facade();
+    let choose = |game_kind, hardcore| {
+        facade
+            .update_settings(&SettingsUpdate {
+                game_kind: Some(game_kind),
+                hardcore: Some(hardcore),
+                ..SettingsUpdate::default()
+            })
+            .unwrap();
+    };
+    assert_eq!(list_names(&facade.favourites().unwrap()), ["Runes"]);
+
+    choose(GameKind::Expansion, true);
+    assert_eq!(list_names(&facade.favourites().unwrap()), ["Gear"]);
+    // the same name as a list of another mode
+    facade.create_favourite_list("Runes").unwrap();
+    facade.rename_favourite_list("Gear", "Build").unwrap();
+    let item = expansion_staff();
+    let added = facade.add_favourite("Runes", &item).unwrap();
+    assert_eq!(added.lists[1].entries[0].entry.id, item.to_string());
+    let buffered = facade.put_favourites_in_buffer("Runes").unwrap();
+    assert_eq!(buffered.names.added.len(), 1);
+    // into the buffer of the mode shown, as listed back
+    assert_eq!(buffered.buffer.entries.len(), 1);
+    assert_eq!(
+        fixture
+            .buffer
+            .references_of(expansion)
+            .map(|references| references.len()),
+        Some(1)
+    );
+    assert_eq!(fixture.buffer.references(), None);
+    facade.remove_favourite("Runes", &item.to_string()).unwrap();
+    let deleted = facade.delete_favourite_list("Build").unwrap();
+    assert_eq!(list_names(&deleted), ["Runes"]);
+    assert_eq!(fixture.favourites.lists_of(warlock), [runes]);
+
+    // a mode without save shows the lists of the mode of the saves
+    choose(GameKind::Expansion, false);
+    assert_eq!(list_names(&facade.favourites().unwrap()), ["Runes"]);
+    assert_eq!(
+        fixture
+            .favourites
+            .lists_of(GameMode::new(GameKind::Expansion, false)),
+        []
+    );
+}
+
+#[test]
+fn each_scan_refreshes_the_favourite_lists_of_the_mode_shown() {
+    let mut fixture = Fixture::new();
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\TestExpensionHC.d2s", EXPANSION_HC)
+        .with_file(
+            "C:\\D2R\\saves\\SharedStashHardCoreV2.d2i",
+            SHARED_EXPANSION_HC,
+        );
+    let expansion = GameMode::new(GameKind::Expansion, true);
+    let facade = fixture.facade();
+    facade
+        .update_settings(&SettingsUpdate {
+            game_kind: Some(GameKind::Expansion),
+            hardcore: Some(true),
+            ..SettingsUpdate::default()
+        })
+        .unwrap();
+    facade.create_favourite_list("Gear").unwrap();
+    let item = expansion_staff();
+    facade.add_favourite("Gear", &item).unwrap();
+    let mut stale = fixture.favourites.lists_of(expansion);
+    let kept = stale[0].entries[0].clone();
+    stale[0].entries[0].name = "Old name".to_owned();
+    let _ = fixture.favourites.clone().with_lists_of(expansion, stale);
+
+    facade.rescan_now();
+
+    assert_eq!(fixture.favourites.lists_of(expansion)[0].entries, [kept]);
+}
+
+#[test]
 fn a_compact_a_hidden_or_an_unknown_item_is_not_added_to_a_list() {
     let mut fixture = with_lydia("en");
     fixture.disk = fixture
         .disk
         .clone()
-        .with_file("C:\\D2R\\saves\\Shared.d2i", STASH);
+        .with_file("C:\\D2R\\saves\\ModernShared.d2i", STASH);
     let facade = fixture.facade();
     facade.create_favourite_list("Runes").unwrap();
     let compact = facade
@@ -1241,7 +1499,7 @@ fn an_unknown_list_is_not_found_before_the_item_is_checked() {
     fixture.disk = fixture
         .disk
         .clone()
-        .with_file("C:\\D2R\\saves\\Shared.d2i", STASH);
+        .with_file("C:\\D2R\\saves\\ModernShared.d2i", STASH);
     let facade = fixture.facade();
     let compact = facade
         .snapshot(&scan_settings(&facade))
@@ -1577,12 +1835,12 @@ fn lydia_tome() -> ItemKey {
     game_key(LYDIA, 33)
 }
 
-/// The top left cell of the empty fourth tab of the shared stash `Shared.d2i`.
+/// The top left cell of the empty fourth tab of the shared stash `ModernShared.d2i`.
 fn shared_stash() -> Destination {
     Destination {
         owner: OwnerId {
             folder: String::new(),
-            name: "Shared.d2i".to_owned(),
+            name: "ModernShared.d2i".to_owned(),
         },
         target: Target::StashTab {
             tab: 4,
@@ -1597,7 +1855,7 @@ fn the_move_and_the_buffer_take_a_misc_item_to_a_shared_stash_only_once_the_sett
     fixture.disk = fixture
         .disk
         .clone()
-        .with_file("C:\\D2R\\saves\\Shared.d2i", STASH);
+        .with_file("C:\\D2R\\saves\\ModernShared.d2i", STASH);
     let facade = fixture.facade();
     let tome_hash = {
         let tome = read_d2s(LYDIA).unwrap().items[33].byte_range.clone();
@@ -1656,21 +1914,30 @@ fn the_move_and_the_buffer_take_a_misc_item_to_a_shared_stash_only_once_the_sett
     );
 }
 
-/// Saves holding Lydia; backups in [`COPIES`]: the 15th holding Lydia, the 16th Lydia and the
-/// archived Eikar, and a folder that is not dated.
+/// Saves holding Lydia; backups of Reign of the Warlock, softcore, in [`COPIES`]: the 15th
+/// holding Lydia, the 16th Lydia and the archived Eikar; a folder that is not dated, a backup of
+/// the 16th without a mode and one of the 17th of the Expansion, hardcore.
 fn with_backups() -> Fixture {
     let mut fixture = with_lydia("en").with_copies(false);
     fixture.disk = fixture
         .disk
         .clone()
         .with_folder(COPIES)
-        .with_folder("C:\\D2R\\copies\\20261215")
-        .with_file("C:\\D2R\\copies\\20261215\\Lydia.d2s", LYDIA)
+        .with_folder("C:\\D2R\\copies\\20261215-ROTW")
+        .with_file("C:\\D2R\\copies\\20261215-ROTW\\Lydia.d2s", LYDIA)
+        .with_folder("C:\\D2R\\copies\\20261216-ROTW")
+        .with_file("C:\\D2R\\copies\\20261216-ROTW\\Lydia.d2s", LYDIA)
+        .with_folder("C:\\D2R\\copies\\20261216-ROTW\\Mules")
+        .with_file("C:\\D2R\\copies\\20261216-ROTW\\Mules\\Eikar.d2s", EIKAR)
+        .with_folder("C:\\D2R\\copies\\notes")
+        // a backup of before the modes, and one of another mode
         .with_folder("C:\\D2R\\copies\\20261216")
         .with_file("C:\\D2R\\copies\\20261216\\Lydia.d2s", LYDIA)
-        .with_folder("C:\\D2R\\copies\\20261216\\Mules")
-        .with_file("C:\\D2R\\copies\\20261216\\Mules\\Eikar.d2s", EIKAR)
-        .with_folder("C:\\D2R\\copies\\notes");
+        .with_folder("C:\\D2R\\copies\\20261217-EXPANSION-HC")
+        .with_file(
+            "C:\\D2R\\copies\\20261217-EXPANSION-HC\\Old.d2s",
+            EXPANSION_HC,
+        );
     fixture
 }
 
@@ -1688,8 +1955,8 @@ fn the_backups_are_the_dated_folders_of_the_folder_of_the_copies_of_the_settings
     assert_eq!(
         facade.backup_copies(),
         Ok(vec![
-            backup_copy("20261216", "2026-12-16", 2),
-            backup_copy("20261215", "2026-12-15", 1)
+            backup_copy("20261216-ROTW", "2026-12-16", 2),
+            backup_copy("20261215-ROTW", "2026-12-15", 1)
         ])
     );
 }
@@ -1701,11 +1968,11 @@ fn without_a_folder_of_the_copies_the_backups_are_refused() {
     let facade = fixture.facade();
     assert_eq!(facade.backup_copies(), Err(RestoreError::NoBackupFolder));
     assert_eq!(
-        facade.backup_characters("20261216"),
+        facade.backup_characters("20261216-ROTW"),
         Err(RestoreError::NoBackupFolder)
     );
     assert_eq!(
-        facade.backup_character("20261216", "", "Lydia"),
+        facade.backup_character("20261216-ROTW", "", "Lydia"),
         Err(RestoreError::NoBackupFolder)
     );
     assert_eq!(
@@ -1715,10 +1982,9 @@ fn without_a_folder_of_the_copies_the_backups_are_refused() {
 }
 
 #[test]
-fn the_characters_of_a_backup_are_read_without_a_scan_of_the_saves() {
-    let fixture = with_backups();
-    let facade = fixture.facade();
-    let characters = facade.backup_characters("20261216").unwrap();
+fn the_characters_of_a_backup_are_read_with_their_folders() {
+    let facade = with_backups().facade();
+    let characters = facade.backup_characters("20261216-ROTW").unwrap();
     assert_eq!(
         characters
             .iter()
@@ -1732,12 +1998,46 @@ fn the_characters_of_a_backup_are_read_without_a_scan_of_the_saves() {
     );
     assert!(
         facade
-            .backup_character("20261216", "Mules", "Eikar")
+            .backup_character("20261216-ROTW", "Mules", "Eikar")
             .is_ok()
     );
-    assert!(facade.backup_copies().is_ok());
-    assert_eq!(facade.last_scan_trigger(), None);
-    assert_eq!(fixture.written_scans(), []);
+}
+
+#[test]
+fn the_backups_are_those_of_the_mode_shown_by_the_saves() {
+    // the saves hold an Expansion hardcore character only: the mode shown, the mode chosen (by
+    // default Reign of the Warlock, softcore) having no save
+    let fixture = with_backups();
+    fixture
+        .disk
+        .delete_file(Path::new("C:\\D2R\\saves\\Lydia.d2s"))
+        .unwrap();
+    let _ = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Old.d2s", EXPANSION_HC);
+    let facade = fixture.facade();
+    assert_eq!(
+        facade.backup_copies(),
+        Ok(vec![backup_copy("20261217-EXPANSION-HC", "2026-12-17", 1)])
+    );
+    assert_eq!(
+        facade
+            .backup_characters("20261217-EXPANSION-HC")
+            .map(|characters| characters.len()),
+        Ok(1)
+    );
+    let not_found = |day: &str| RestoreError::BackupNotFound {
+        day: day.to_owned(),
+    };
+    assert_eq!(
+        facade.backup_characters("20261216-ROTW"),
+        Err(not_found("20261216-ROTW"))
+    );
+    assert_eq!(
+        facade.restore_character(lydia_of_the_15th()),
+        Err(not_found("20261215-ROTW"))
+    );
 }
 
 #[test]
@@ -1758,11 +2058,13 @@ fn a_character_of_a_backup_is_read_as_in_the_saves_in_the_languages_of_the_setti
         (Language::Fr, Language::En, MiscItems::Listed)
     );
 
-    let lydia = facade.backup_character("20261215", "", "lydia").unwrap();
+    let lydia = facade
+        .backup_character("20261215-ROTW", "", "lydia")
+        .unwrap();
 
     assert_eq!(lydia, live_lydia);
     assert_eq!(
-        facade.backup_characters("20261215"),
+        facade.backup_characters("20261215-ROTW"),
         Ok(vec![live_lydia.character])
     );
 }
@@ -1773,7 +2075,13 @@ fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
     let not_found = |day: &str| RestoreError::BackupNotFound {
         day: day.to_owned(),
     };
-    for day in ["20261217", "notes", "..\\20261216"] {
+    for day in [
+        "20261217-ROTW",
+        "notes",
+        "..\\20261216-ROTW",
+        "20261216",
+        "20261217-EXPANSION-HC",
+    ] {
         assert_eq!(facade.backup_characters(day), Err(not_found(day)));
         assert_eq!(
             facade.backup_character(day, "", "Lydia"),
@@ -1783,20 +2091,20 @@ fn an_unknown_backup_or_character_of_a_backup_is_not_found() {
     let character_not_found = |name: &str| {
         Err(RestoreError::CharacterNotFound {
             name: name.to_owned(),
-            day: "20261216".to_owned(),
+            day: "20261216-ROTW".to_owned(),
         })
     };
     assert_eq!(
-        facade.backup_character("20261216", "", "Eikar"),
+        facade.backup_character("20261216-ROTW", "", "Eikar"),
         character_not_found("Eikar")
     );
     assert_eq!(
-        facade.backup_character("20261216", "Mules", "Ilda"),
+        facade.backup_character("20261216-ROTW", "Mules", "Ilda"),
         character_not_found("Ilda")
     );
     assert_eq!(
         facade
-            .backup_character("20261216", "Mules", "Eikar")
+            .backup_character("20261216-ROTW", "Mules", "Eikar")
             .map(|eikar| eikar.character.id),
         Ok("Mules/Eikar".to_owned())
     );
@@ -1822,7 +2130,7 @@ fn a_restored_character_is_seen_by_the_next_snapshot_of_the_saves() {
     );
 
     let restored = facade.restore_character(RestoreRequest {
-        day: "20261216",
+        day: "20261216-ROTW",
         folder: Some("Mules"),
         name: "Eikar",
     });
@@ -1851,7 +2159,7 @@ fn a_restored_character_is_seen_by_the_next_snapshot_of_the_saves() {
 /// Lydia, at the top of the backup of the 15th.
 fn lydia_of_the_15th() -> RestoreRequest<'static> {
     RestoreRequest {
-        day: "20261215",
+        day: "20261215-ROTW",
         folder: None,
         name: "Lydia",
     }

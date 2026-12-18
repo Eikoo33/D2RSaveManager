@@ -27,6 +27,23 @@ export interface Status {
   muleRegex: string
   /** scan en continu actif (jeu lancé) : les sauvegardes écrites par le jeu sont prises en compte aussitôt */
   liveScan?: boolean
+  /**
+   * mode affiché : celui des réglages s'il a des sauvegardes, sinon le premier qui en a ; listes, recherche et
+   * compteurs ne portent que sur lui
+   */
+  gameMode: GameMode
+  /** modes qui ont des sauvegardes */
+  gameModes: GameMode[]
+}
+
+/** types de partie gérés, dans l'ordre de sortie du jeu (le Classique ne l'est pas : ses sauvegardes sont ignorées) */
+export const GAME_KINDS = ['expansion', 'warlock'] as const
+export type GameKind = (typeof GAME_KINDS)[number]
+
+/** mode du jeu : type de partie et softcore / hardcore ; les personnages de deux modes n'échangent rien */
+export interface GameMode {
+  gameKind: GameKind
+  hardcore: boolean
 }
 
 export interface Settings {
@@ -41,6 +58,12 @@ export interface Settings {
   showMiscItems: boolean
   /** niveau des journaux : ce niveau et les plus graves sont écrits ; modifiable sans redémarrage */
   logLevel: LogLevel
+  /** mode choisi (type de partie) ; peut différer du mode affiché (`Status.gameMode`) s'il n'a aucune sauvegarde */
+  gameKind: GameKind
+  /** mode choisi : hardcore ou non */
+  hardcore: boolean
+  /** mode verrouillé : le backend refuse de changer gameKind / hardcore, l'en-tête n'en montre plus les sélecteurs */
+  gameModeLocked: boolean
 }
 
 /** niveaux des journaux, du plus grave au plus détaillé */
@@ -105,8 +128,8 @@ export interface BackupRun {
   /** STARTUP, GAME_START, GAME, GAME_STOP, DAILY ou MANUAL */
   triggerType: string
   sourceDir: string
-  /** dossier daté (…/AAAAMMJJ) */
-  targetDir: string
+  /** dossiers datés remplis, un par mode de jeu (…/AAAAMMJJ-ROTW) ; vide quand aucun mode n'avait de fichiers */
+  targetDirs: string[]
   createdFolder: boolean
   copiedFiles: number
   unchangedFiles: number
@@ -184,7 +207,10 @@ export interface FolderInfo {
   name: string
   label: string
   active: boolean
+  /** personnages du dossier dans le mode affiché */
   characterCount: number
+  /** le dossier garde des personnages ou des coffres partagés d'autres modes : il ne peut pas être supprimé */
+  holdsOtherModes: boolean
 }
 
 export interface CharacterInfo {
@@ -201,6 +227,8 @@ export interface CharacterInfo {
   expansion: boolean
   gameVersion: number
   gameVersionLabel: string
+  /** type de partie, null quand la sauvegarde n'a pas pu être lue (le personnage est alors listé dans tous les modes) */
+  gameKind: GameKind | null
   saveVersion: number
   lastModified: number
   gold: number
@@ -755,9 +783,11 @@ export interface StashDetail {
 export interface StashInfo {
   id: string
   name: string
-  folder: string
-  archived: boolean
   file: string
+  /** type de partie, lu dans le nom du fichier (ModernSharedStash… : Reign of the Warlock, SharedStash… : Expansion) */
+  gameKind: GameKind
+  /** coffre hardcore (« HardCore » dans le nom du fichier) */
+  hardcore: boolean
   lastModified: number
   tabCount: number
   itemCount: number
@@ -958,7 +988,7 @@ export interface FavouritesBufferResult {
 
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
 export interface BackupCopy {
-  /** nom du dossier de la copie, `AAAAMMJJ` (`20261216`) : la clé des autres routes de la copie */
+  /** nom du dossier de la copie (`20261216-ROTW`) : la clé des autres routes de la copie, jamais affichée */
   day: string
   /** même jour, au format ISO (`2026-12-16`) */
   date: string

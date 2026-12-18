@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/backup/copies/20260101/character",
+    "path": "/api/backup/copies/20260101-ROTW/character",
     "params": {
       "folder": "Archive",
       "name": "Lydia"
@@ -26,6 +26,7 @@
         "expansion": true,
         "gameVersion": 3,
         "gameVersionLabel": "Reign of the Warlock",
+        "gameKind": "warlock",
         "saveVersion": 105,
         "lastModified": 1767225600000,
         "gold": 786103,

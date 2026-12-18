@@ -60,12 +60,12 @@ fn moved_line(
     info_line(logs)
 }
 
-/// The item `number` of the active shared stash `Shared.d2i`, numbered as the scan numbers
+/// The item `number` of the active shared stash `ModernSharedStashSoftCoreV2.d2i`, numbered as the scan numbers
 /// them, and the hash of its bytes, the item `in_tab` of the tab of index `tab`.
 fn stash_item(number: usize, tab: usize, in_tab: usize) -> (ItemId, u64) {
     let range = read_d2i(STASH)[tab].items[in_tab].byte_range.clone();
     let item = ItemId {
-        owner: owner("", "Shared.d2i"),
+        owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
         number,
     };
     (item, content_hash(&STASH[range]))
@@ -139,20 +139,20 @@ fn a_tab_of_a_shared_stash_and_an_archive_folder_are_named() {
     );
     assert_eq!(
         to_the_archive,
-        "Item moved: Seraph's Hymn, Shared.d2i/tab 1 -> Archive/Lydia/inventory"
+        "Item moved: Seraph's Hymn, ModernSharedStashSoftCoreV2.d2i/tab 1 -> Archive/Lydia/inventory"
     );
     let to_a_tab = moved_line(
         &[],
         &item("Eikar", 0),
         hash(EIKAR, 0),
         &Destination {
-            owner: owner("Archive", "Shared.d2i"),
+            owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
             target: Target::StashTab { tab: 4, cell: None },
         },
     );
     assert_eq!(
         to_a_tab,
-        "Item moved: Flame Rift, Eikar/inventory -> Archive/Shared.d2i/tab 4"
+        "Item moved: Flame Rift, Eikar/inventory -> ModernSharedStashSoftCoreV2.d2i/tab 4"
     );
 }
 
@@ -237,13 +237,13 @@ fn a_refused_move_names_the_slot_or_the_tab_asked_and_the_cause_of_the_error() {
         &item("Eikar", 0),
         hash(EIKAR, 0),
         &Destination {
-            owner: owner("", "Shared.d2i"),
+            owner: owner("", "ModernSharedStashSoftCoreV2.d2i"),
             target: Target::StashTab { tab: 9, cell: None },
         },
     );
     assert_eq!(
         to_a_missing_tab,
-        "Move refused (NOT_FOUND): Eikar#0 -> Shared.d2i/tab 9: the shared stash has no tab 9"
+        "Move refused (NOT_FOUND): Eikar#0 -> ModernSharedStashSoftCoreV2.d2i/tab 9: the shared stash has no tab 9"
     );
 }
 

@@ -4,10 +4,11 @@ import { api, instantMs, type BackupOverview, type BackupRun } from '../api'
 import HistoryPager from './HistoryPager.vue'
 import { usePagedHistory } from '../pagedHistory'
 import { usePolling } from '../polling'
-import { toast, toastError } from '../store'
+import { store, toast, toastError } from '../store'
 import { formatBytes, formatDate, formatDuration, formatNumber, t, type Key } from '../i18n'
 
-// Sous-onglet Paramétrage de l'onglet Sauvegardes : copie des sauvegardes dans un dossier daté, réglages et historique.
+// Sous-onglet Paramétrage de l'onglet Sauvegardes : copie des sauvegardes dans un dossier daté par mode, réglages et
+// historique.
 
 // ------------------------------------------------------------------ état
 const overview = ref<BackupOverview | null>(null)
@@ -49,10 +50,18 @@ const dailyMinute = computed({
 const savingBackup = ref(false)
 const runningBackup = ref(false)
 
-/** dossier du jour, pour l'exemple sous le champ */
+/** suffixe du dossier d'un mode (`ROTW`, `EXPANSION-HC`…) : celui du mode affiché, Reign of the Warlock sans statut */
+const modeSuffix = computed(() => {
+  const mode = store.status?.gameMode
+  const kind = mode?.gameKind === 'expansion' ? 'EXPANSION' : 'ROTW'
+  return mode?.hardcore ? `${kind}-HC` : kind
+})
+
+/** dossier du jour du mode affiché (`20261218-ROTW`), pour l'exemple sous le champ */
 const today = computed(() => {
   const d = new Date()
-  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+  const day = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+  return `${day}-${modeSuffix.value}`
 })
 const sep = computed(() => (dir.value.includes('\\') || /^[A-Za-z]:/.test(dir.value) ? '\\' : '/'))
 const example = computed(() => `${dir.value.replace(/[\\/]+$/, '') || '…'}${sep.value}${today.value}`)
@@ -179,7 +188,7 @@ async function runBackup() {
     // une copie manuelle est toujours enregistrée : lastRun est celle qui vient d'avoir lieu
     const last = o.lastRun as BackupRun
     if (last.error) toastError(new Error(last.error))
-    else toast(t('backup.done', { copied: last.copiedFiles, dir: last.targetDir }))
+    else toast(t('backup.done', { copied: last.copiedFiles, dir: last.targetDirs.join(', ') || '—' }))
     // une erreur git porte toujours son message (GitSync.commitAndPush)
     if (last.gitStatus === 'ERROR') toastError(new Error(last.gitMessage as string))
   } catch (e) {
@@ -194,9 +203,14 @@ function triggerLabel(trigger: string): string {
   return t(`backup.trigger.${trigger}` as Key)
 }
 
-/** dernier dossier du chemin (AAAAMMJJ) */
+/** dernier dossier du chemin (AAAAMMJJ-ROTW) */
 function lastSegment(path: string): string {
   return path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1)
+}
+
+/** dossiers remplis par une copie, par leur nom (`20261218-ROTW, 20261218-EXPANSION`), ou un tiret s'il n'y en a aucun */
+function targetNames(dirs: string[]): string {
+  return dirs.map(lastSegment).join(', ') || '—'
 }
 
 function copiedList(names: string): string[] {
@@ -333,8 +347,8 @@ function copiedList(names: string): string[] {
               <summary>
                 <span class="when-col">{{ formatDate(instantMs(r.startedAt)) }}</span>
                 <span class="badge trig" :class="r.triggerType.toLowerCase()">{{ triggerLabel(r.triggerType) }}</span>
-                <span class="target" :title="r.targetDir">
-                  {{ lastSegment(r.targetDir) }}
+                <span class="target" :title="r.targetDirs.join('\n') || undefined">
+                  {{ targetNames(r.targetDirs) }}
                   <span v-if="r.createdFolder" class="badge new">{{ t('backup.newFolder') }}</span>
                 </span>
                 <span class="result">
@@ -377,14 +391,20 @@ function copiedList(names: string): string[] {
                 <span class="dur faint">{{ formatDuration(r.durationMs) }}</span>
               </summary>
               <div v-if="r.copiedNames || r.gitMessage" class="files">
-                <div v-if="r.copiedNames" class="files-title faint">
-                  {{ t('backup.files') }} — <code>{{ r.targetDir }}</code>
-                </div>
-                <ul v-if="r.copiedNames">
-                  <li v-for="f in copiedList(r.copiedNames)" :key="f">
-                    <code>{{ f }}</code>
-                  </li>
-                </ul>
+                <template v-if="r.copiedNames">
+                  <div class="files-title faint">{{ t('backup.files') }} —</div>
+                  <!-- un dossier daté rempli par ligne -->
+                  <ul class="dirs">
+                    <li v-for="d in r.targetDirs" :key="d">
+                      <code>{{ d }}</code>
+                    </li>
+                  </ul>
+                  <ul class="names">
+                    <li v-for="f in copiedList(r.copiedNames)" :key="f">
+                      <code>{{ f }}</code>
+                    </li>
+                  </ul>
+                </template>
                 <div v-if="r.error" class="error-text">{{ r.error }}</div>
                 <div v-if="r.gitMessage" :class="r.gitStatus === 'ERROR' ? 'error-text' : 'faint'" class="git-msg">
                   {{ r.gitMessage }}
@@ -706,6 +726,12 @@ details.plain summary .when-col {
 .files ul {
   margin: 0;
   padding-left: 16px;
+}
+.files ul.dirs {
+  margin-bottom: 4px;
+  list-style: none;
+}
+.files ul.names {
   columns: 3 220px;
 }
 </style>

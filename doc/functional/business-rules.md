@@ -497,6 +497,120 @@ Names and case:
 - A deleted list deletes its file only, never an item of the saves.
 - An entry is removed by its identifier (how it is compared: [Implementation, Favourite lists](../technical/rules-implementation.md#favourite-lists)).
 
+## Game modes
+
+(Backlog task TASK-76)
+
+- **User-visible rules**: `EF-MOD-01` to `EF-MOD-04`, `RG-MOD-01` to `RG-MOD-10`.
+- **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#game-modes).
+
+The game keeps its characters in separate modes. A game mode is a kind of game, and softcore or hardcore. The application supports four modes:
+
+| Kind of game | Softcore | Hardcore |
+|---|---|---|
+| Expansion (Lord of Destruction) | a mode | a mode |
+| Reign of the Warlock | a mode | a mode |
+
+### Classic is not supported
+
+Classic is the game without its expansions. The application does not support it, by choice.
+
+Reason: the application exists to pass items between characters, and the game gives Classic no way to do it. Classic has no shared stash, and its other rules differ too (four acts, a personal stash of 24 cells, other statistics).
+
+Source: deduced from the game, which writes no shared stash file when a Classic character is created.
+
+| What | Rule |
+|---|---|
+| a Classic character save (game version 1) | ignored wherever it lies: not listed, not searched, not counted, never the origin nor the destination of a move, never a character of the same name |
+| the log | says so once per file, as a warning |
+| the moves of files between folders | still treat the file as a file |
+| the backup | does not copy it ([Backups per mode](#backups-per-mode)) |
+
+### Mode of a save
+
+| Save | Kind of game | Hardcore | Source |
+|---|---|---|---|
+| a character (`.d2s`) | its game version: 2 Expansion, 3 Reign of the Warlock | its hardcore flag (`0x04` of the character flags) | read in the save |
+| a shared stash (`.d2i`) | Reign of the Warlock when the file name starts with `modern`, the Expansion otherwise | `hardcore` in the file name | deduced from the game: it writes `ModernSharedStash…V2.d2i` for Reign of the Warlock and `SharedStash…V2.d2i` for the Expansion |
+
+- The case of the file name does not count.
+- A character whose file cannot be read, or whose game version is not 1, 2 or 3, has no known mode.
+
+### One mode at a time
+
+The application shows the saves of one mode, the mode shown.
+
+| Follows the mode shown | Covers every mode |
+|---|---|
+| the characters and the shared stashes listed | the backup of the saves, which fills one dated folder per mode |
+| the items, their search and their counts of copies | the moves of files between folders |
+| the count of characters of a folder | the warning of a character of the same name in another folder |
+| the move buffer and the favourite lists | the detection of a change of the saves |
+| the dated backup copies offered for a restore, and their characters | |
+
+- A character without a known mode is listed in every mode, with its error.
+- The move buffer and the favourite lists are kept per mode. Those that existed before the modes belong to Reign of the Warlock softcore.
+
+### Which mode is shown
+
+1. The mode chosen, when at least one save (character or shared stash) of that mode exists.
+2. Otherwise the first mode that has saves, in this order: Reign of the Warlock softcore, Reign of the Warlock hardcore, Expansion softcore, Expansion hardcore.
+3. Without any save, the mode chosen.
+
+The mode chosen is kept from one start to the next. While it is locked, it cannot be changed.
+
+### No exchange between modes
+
+Source: deduced from the game, which never lets two characters of different modes meet, and gives each mode its own shared stash.
+
+| Move | Result |
+|---|---|
+| between two saves of the same mode | allowed, under the rules of the [item move](#item-move) |
+| between two saves of different modes (two characters, a character and a shared stash, two shared stashes) | refused, in both directions |
+| with a character without a known mode and a save of a known mode | refused |
+| from or to a dead hardcore character, inside its own save included | refused |
+| from or to a dead softcore character | allowed |
+
+- The mode is checked as soon as both saves are read, before the other rules of the move.
+- The same refusals apply to the preview, to a series and to an item dropped from the buffer.
+- An item of a save of another mode than the one shown cannot be put into the buffer.
+
+### Shared stash of an archive folder
+
+Source: deduced from the game, which only keeps its shared stashes in the saves folder.
+
+- A shared stash file lying in an archive folder is ignored: not listed, not searched, not counted, never the origin nor the destination of a move.
+- The moves of files still treat it as a file. The backup does not copy it.
+- The log says so once.
+
+### Archive folders
+
+- The count of characters of a folder counts the characters listed in the mode shown.
+- A folder that lists no character in the mode shown but holds saves of other modes cannot be deleted, and the refusal says why.
+
+### Backups per mode
+
+A backup never mixes two modes: each mode has its own dated folder in the folder of the copies.
+
+| Mode | Dated folder |
+|---|---|
+| Reign of the Warlock, softcore | `YYYYMMDD-ROTW` |
+| Reign of the Warlock, hardcore | `YYYYMMDD-ROTW-HC` |
+| Expansion, softcore | `YYYYMMDD-EXPANSION` |
+| Expansion, hardcore | `YYYYMMDD-EXPANSION-HC` |
+
+What a backup copies:
+
+| File | Copied into |
+|---|---|
+| the files of a readable character, in the saves folder or in an archive folder | the folder of its mode, at the same place |
+| a shared stash of the saves folder | the folder of its mode |
+| a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file | nowhere |
+
+- Every backup, whatever triggers it, fills the folders of all the modes that have files. A mode without any file gets no folder.
+- A restore only offers the dated folders of the mode shown, and only restores a character of that mode.
+- A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is left alone: neither listed, nor completed, nor renamed, nor deleted.
+
 ## Mules
 
 A mule is a character whose name matches the mule pattern, a regular expression set in the settings (`EF-MULE-01`):

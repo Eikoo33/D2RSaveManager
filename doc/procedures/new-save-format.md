@@ -33,6 +33,7 @@ Related procedures:
 | [new-class-or-skills.md](new-class-or-skills.md) | more skill bytes in the skills section |
 | [new-item-type.md](new-item-type.md) | a new item type |
 | [new-language.md](new-language.md) | a new language |
+| [new-game-mode.md](new-game-mode.md) | a new kind of game: a new `game_version` whose characters are kept apart from the others |
 
 ## Background: the versions read today
 
@@ -543,6 +544,7 @@ Nothing for the format itself. Only if the new version comes with a new `gameVer
    - `frontend/src/components/CharacterCard.vue`: the badge is shown for `gameVersion === 3` only, with the i18n keys `rotw` / `rotwTitle` of `frontend/src/locales/en.ts` and of every other `locales/<code>.ts`;
    - its test `CharacterCard.test.ts`.
 3. The expansion itself is still derived from `game_version > 1` (`character.rs`): check that it stays true.
+4. A new `gameVersion` is also a new kind of game, with its two game modes: follow [new-game-mode.md](new-game-mode.md).
 
 ### 11. Checks
 

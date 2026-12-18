@@ -13,13 +13,15 @@
         "name": "",
         "label": "Active characters",
         "active": true,
-        "characterCount": 9
+        "characterCount": 9,
+        "holdsOtherModes": true
       },
       {
         "name": "Archive",
         "label": "Archive",
         "active": false,
-        "characterCount": 1
+        "characterCount": 1,
+        "holdsOtherModes": false
       }
     ]
   }

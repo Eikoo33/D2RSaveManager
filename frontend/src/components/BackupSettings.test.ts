@@ -39,7 +39,7 @@ function run(id: number, over: Partial<BackupRun> = {}): BackupRun {
     durationMs: 250,
     triggerType: 'MANUAL',
     sourceDir: '/saves',
-    targetDir: '/backups/20261208',
+    targetDirs: ['/backups/20261208-ROTW'],
     createdFolder: false,
     copiedFiles: 0,
     unchangedFiles: 5,
@@ -117,7 +117,11 @@ describe('onglet Sauvegardes', () => {
   it('montre le titre, les réglages reçus et les prochaines copies, en anglais', async () => {
     const w = await view({ nextGameAt: NEXT_GAME, nextDailyAt: NEXT_DAILY })
     expect(w.get('h2').text()).toBe('Backup of the saves')
-    expect(w.get('.intro').text()).toMatch(/^Copies every file of the saves folder/)
+    expect(w.get('.intro').text()).toBe(
+      'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and ' +
+        'the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only ' +
+        'new or modified files are copied. Nothing is ever deleted.',
+    )
     expect(stateLines(w)).toEqual([
       'Next backup during the game: 12/08/2026, 09:35 AM',
       'Next daily backup: 12/08/2026, 10:00 PM',
@@ -125,7 +129,7 @@ describe('onglet Sauvegardes', () => {
     // activée, dossier, démarrage, intervalle, quotidienne, heure, minute, git, message, clé
     expect(values(w)).toEqual([true, '/backups', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
     expect(w.get('.field small').text()).toBe(
-      'Absolute path, outside the saves folder. Each backup goes into /backups/20261208.',
+      'Absolute path, outside the saves folder. Each backup goes into /backups/20261208-ROTW.',
     )
     expect(w.findAll('fieldset').map((f) => f.attributes('disabled'))).toEqual([undefined, undefined])
     expect(w.find('.time').classes()).not.toContain('off')
@@ -161,7 +165,7 @@ describe('onglet Sauvegardes', () => {
     const noDir = await view({ dir: '' })
     expect(stateLines(noDir)).toEqual(['Automatic backup disabled'])
     expect(runButton(noDir).attributes('disabled')).toBe('')
-    expect(noDir.get('.field code').text()).toBe('…/20261208')
+    expect(noDir.get('.field code').text()).toBe('…/20261208-ROTW')
   })
 
   it("n'affiche rien et grise « Copier maintenant » tant que l'état n'est pas chargé", async () => {
@@ -177,11 +181,28 @@ describe('onglet Sauvegardes', () => {
   it("montre l'exemple du dossier du jour avec le séparateur du chemin saisi", async () => {
     const w = await view({ dir: 'D:\\D2R Backups\\' })
     const code = () => w.get('.field code').text()
-    expect(code()).toBe('D:\\D2R Backups\\20261208')
+    expect(code()).toBe('D:\\D2R Backups\\20261208-ROTW')
     await w.get('input[type="text"]').setValue('E:/copies')
-    expect(code()).toBe('E:/copies\\20261208')
+    expect(code()).toBe('E:/copies\\20261208-ROTW')
     await w.get('input[type="text"]').setValue('/mnt/d/copies//')
-    expect(code()).toBe('/mnt/d/copies/20261208')
+    expect(code()).toBe('/mnt/d/copies/20261208-ROTW')
+  })
+
+  it.each([
+    [{ gameKind: 'warlock', hardcore: false }, '20261208-ROTW'],
+    [{ gameKind: 'warlock', hardcore: true }, '20261208-ROTW-HC'],
+    [{ gameKind: 'expansion', hardcore: false }, '20261208-EXPANSION'],
+    [{ gameKind: 'expansion', hardcore: true }, '20261208-EXPANSION-HC'],
+  ] as const)("l'exemple montre le dossier du mode affiché (%o) : %s", async (gameMode, folder) => {
+    store.status = { language: 'en', gameMode } as Status
+    expect((await view()).get('.field code').text()).toBe(`/backups/${folder}`)
+  })
+
+  it('l\'exemple suit un changement du mode affiché', async () => {
+    const w = await view()
+    store.status = { language: 'en', gameMode: { gameKind: 'expansion', hardcore: true } } as Status
+    await flushPromises()
+    expect(w.get('.field code').text()).toBe('/backups/20261208-EXPANSION-HC')
   })
 
   it('affiche la copie quotidienne désactivée avec ses listes grisées sur 22:00', async () => {
@@ -214,6 +235,11 @@ describe('onglet Sauvegardes', () => {
       nextGameAt: NEXT_GAME,
     })
     expect(w.get('h2').text()).toBe('Copie des sauvegardes')
+    expect(w.get('.intro').text()).toBe(
+      "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du " +
+        'jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, ' +
+        "seuls les fichiers nouveaux ou modifiés sont copiés. Rien n'est jamais supprimé.",
+    )
     expect(stateLines(w)).toEqual(['Prochaine copie pendant le jeu : 08/12/2026 09:35'])
     expect(w.get('.msg-line + small').text()).toBe(
       '{date}, {time} et {trigger} sont remplacés. Vide : message par défaut. ' +
@@ -466,9 +492,24 @@ describe('copie immédiate', () => {
     await flushPromises()
     expect(runs).toHaveBeenLastCalledWith(0, 20)
     expect(rows(w)).toHaveLength(2)
-    expect(toasts()).toEqual([['ok', '3 file(s) copied to /backups/20261208']])
+    expect(toasts()).toEqual([['ok', '3 file(s) copied to /backups/20261208-ROTW']])
     expect(runButton(w).text()).toBe('Back up now')
     expect(runButton(w).attributes('disabled')).toBeUndefined()
+  })
+
+  it('nomme tous les dossiers remplis, ou un tiret quand aucun mode n’avait de fichiers', async () => {
+    const both = run(2, { copiedFiles: 2, targetDirs: ['/backups/20261208-ROTW', '/backups/20261208-EXPANSION'] })
+    const copy = vi.spyOn(api, 'runBackup').mockResolvedValue({ ...overview({}), lastRun: both })
+    const w = await view()
+    await runButton(w).trigger('click')
+    await flushPromises()
+    copy.mockResolvedValue({ ...overview({}), lastRun: run(3, { unchangedFiles: 0, targetDirs: [] }) })
+    await runButton(w).trigger('click')
+    await flushPromises()
+    expect(toasts()).toEqual([
+      ['ok', '2 file(s) copied to /backups/20261208-ROTW, /backups/20261208-EXPANSION'],
+      ['ok', '0 file(s) copied to —'],
+    ])
   })
 
   it("affiche l'erreur de la copie", async () => {
@@ -487,7 +528,7 @@ describe('copie immédiate', () => {
     await runButton(w).trigger('click')
     await flushPromises()
     expect(toasts()).toEqual([
-      ['ok', '1 file(s) copied to /backups/20261208'],
+      ['ok', '1 file(s) copied to /backups/20261208-ROTW'],
       ['error', 'git push : rejected'],
     ])
   })
@@ -510,7 +551,7 @@ describe('historique des copies', () => {
           startedAt: NOW.toISOString(),
           durationMs: 1530,
           triggerType: 'DAILY',
-          targetDir: 'D:\\Backups\\20261208',
+          targetDirs: ['D:\\Backups\\20261208-ROTW', 'D:\\Backups\\20261208-EXPANSION-HC'],
           createdFolder: true,
           copiedFiles: 1234,
           copiedBytes: 1536,
@@ -544,41 +585,41 @@ describe('historique des copies', () => {
       [
         '12/08/2026, 09:05 AM',
         'Daily',
-        '20261208 new folder',
+        '20261208-ROTW, 20261208-EXPANSION-HC new folder',
         '1,234 file(s) copied · 1.5 KB · 2 up to date git: abc1234 pushed',
         '1.5 s',
       ],
       [
         '12/08/2026, 09:05 AM',
         'Startup',
-        '20261208',
+        '20261208-ROTW',
         'No change (5 files up to date) git: nothing to commit',
         '250 ms',
       ],
       [
         '12/08/2026, 09:05 AM',
         'Game launched',
-        '20261208',
+        '20261208-ROTW',
         '2 file(s) copied · 100 B · 3 up to date · 1 failure(s) git: commit def5678',
         '250 ms',
       ],
       [
         '12/08/2026, 09:05 AM',
         'During the game',
-        '20261208',
+        '20261208-ROTW',
         'No change (4 files up to date) · 1 failure(s)',
         '250 ms',
       ],
-      ['12/08/2026, 09:05 AM', 'Game closed', '20261208', 'Saves folder not found: /saves', '250 ms'],
-      ['12/08/2026, 09:05 AM', 'Manual', '20261208', 'No change (5 files up to date) git: pushed', '250 ms'],
+      ['12/08/2026, 09:05 AM', 'Game closed', '20261208-ROTW', 'Saves folder not found: /saves', '250 ms'],
+      ['12/08/2026, 09:05 AM', 'Manual', '20261208-ROTW', 'No change (5 files up to date) git: pushed', '250 ms'],
       [
         '12/08/2026, 09:05 AM',
         'Manual',
-        '20261208',
+        '20261208-ROTW',
         'No change (5 files up to date) git: commit aaa1111, push failed',
         '250 ms',
       ],
-      ['12/08/2026, 09:05 AM', 'Manual', '20261208', 'No change (5 files up to date) git: error', '250 ms'],
+      ['12/08/2026, 09:05 AM', 'Manual', '20261208-ROTW', 'No change (5 files up to date) git: error', '250 ms'],
     ])
     const items = w.findAll('li.run')
     expect(items.map((li) => li.classes())).toEqual([
@@ -601,7 +642,7 @@ describe('historique des copies', () => {
       'manual',
       'manual',
     ])
-    expect(items[0].get('.target').attributes('title')).toBe('D:\\Backups\\20261208')
+    expect(items[0].get('.target').attributes('title')).toBe('D:\\Backups\\20261208-ROTW\nD:\\Backups\\20261208-EXPANSION-HC')
     expect(w.findAll('.badge.git').map((b) => [b.classes()[2], b.attributes('title')])).toEqual([
       ['pushed', ''],
       ['nothing', ''],
@@ -626,10 +667,18 @@ describe('historique des copies', () => {
     ])
   })
 
+  it('une copie sans dossier rempli (aucun mode n’avait de fichiers) : un tiret, sans titre', async () => {
+    runs.mockResolvedValue(pageOf([run(1, { unchangedFiles: 0, targetDirs: [] })]))
+    const target = (await view()).get('li.run .target')
+    expect(target.text()).toBe('—')
+    expect(target.attributes('title')).toBeUndefined()
+  })
+
   it('détaille une copie dépliable : fichiers copiés, erreur et message git', async () => {
     runs.mockResolvedValue(
       pageOf([
         run(3, {
+          targetDirs: ['/backups/20261208-ROTW', '/backups/20261208-EXPANSION'],
           copiedFiles: 2,
           copiedNames: 'A.d2s\nB.d2s',
           error: 'C.d2s : locked',
@@ -642,8 +691,12 @@ describe('historique des copies', () => {
       ]),
     )
     const [first, second] = (await view()).findAll('li.run')
-    expect(first.get('.files-title').text().replace(/\s+/g, ' ')).toBe('Copied files — /backups/20261208')
-    expect(first.findAll('.files li code').map((c) => c.text())).toEqual(['A.d2s', 'B.d2s'])
+    expect(first.get('.files-title').text().replace(/\s+/g, ' ')).toBe('Copied files —')
+    expect(first.findAll('.files .dirs li code').map((c) => c.text())).toEqual([
+      '/backups/20261208-ROTW',
+      '/backups/20261208-EXPANSION',
+    ])
+    expect(first.findAll('.files .names li code').map((c) => c.text())).toEqual(['A.d2s', 'B.d2s'])
     expect(first.get('.files > .error-text').text()).toBe('C.d2s : locked')
     expect(first.get('.git-msg').text()).toBe('No upstream branch: not pushed')
     expect(first.get('.git-msg').classes()).toContain('faint')

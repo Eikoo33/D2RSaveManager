@@ -19,6 +19,11 @@ pub struct SaveCache {
     pub characters: ParseCache<ReadFile<Result<Character, ReadError>>>,
     /// Tabs of the shared stashes.
     pub stashes: ParseCache<ReadFile<Vec<StashTab>>>,
+    /// Saves ignored by the previous scan (shared stashes of archive folders, Classic
+    /// characters).
+    ignored: HashSet<PathBuf>,
+    /// Saves ignored by the scan in progress.
+    ignoring: HashSet<PathBuf>,
 }
 
 /// A save file as read: its bytes and their analysis.
@@ -35,6 +40,7 @@ impl SaveCache {
         let cold = self.characters.is_empty() && self.stashes.is_empty();
         self.characters.begin_scan();
         self.stashes.begin_scan();
+        self.ignoring.clear();
         cold
     }
 
@@ -42,6 +48,14 @@ impl SaveCache {
     pub fn end_scan(&mut self) {
         self.characters.end_scan();
         self.stashes.end_scan();
+        self.ignored = std::mem::take(&mut self.ignoring);
+    }
+
+    /// Notes that the scan in progress ignores the save `file`; whether the previous
+    /// scan did not ignore it already (then it is told once, until it disappears).
+    pub fn newly_ignored(&mut self, file: &Path) -> bool {
+        self.ignoring.insert(file.to_path_buf());
+        !self.ignored.contains(file)
     }
 
     /// Statistics of both kinds since they were last taken, then reset.

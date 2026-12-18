@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "GET",
-    "path": "/api/backup/copies/20260101/characters",
+    "path": "/api/backup/copies/20260101-ROTW/characters",
     "params": {},
     "body": null
   },
@@ -23,6 +23,7 @@
         "expansion": true,
         "gameVersion": 3,
         "gameVersionLabel": "Reign of the Warlock",
+        "gameKind": "warlock",
         "saveVersion": 105,
         "lastModified": 1767225600000,
         "gold": 123191,
@@ -50,6 +51,7 @@
         "expansion": true,
         "gameVersion": 3,
         "gameVersionLabel": "Reign of the Warlock",
+        "gameKind": "warlock",
         "saveVersion": 105,
         "lastModified": 1767225600000,
         "gold": 786103,
@@ -77,6 +79,7 @@
         "expansion": true,
         "gameVersion": 3,
         "gameVersionLabel": "Reign of the Warlock",
+        "gameKind": "warlock",
         "saveVersion": 105,
         "lastModified": 1767225600000,
         "gold": 786103,

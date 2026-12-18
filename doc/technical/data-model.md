@@ -193,7 +193,7 @@ The sub-sections below group the DTOs by domain. Each gives the shape, then the 
 
 ```ts
 CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, className, level, hardcore, dead, ladder,
-                  expansion, gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold,
+                  expansion, gameVersion, gameVersionLabel, gameKind, saveVersion, lastModified, gold, stashGold,
                   itemCount, files: string[], error?, hasCube, hasMercenary,
                   homonymFolders: string[] }
 ```
@@ -202,6 +202,7 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
 |---|---|
 | `classId`, `className`, `level`, `error` | an unreadable file gives `classId` -1, `className` "?", `level` 0, and `error` set |
 | `hasCube` | a Horadric Cube (code `box`) in the inventory or the personal stash: the rule of the `NO_CUBE` refusal of the item move. Computed by `d2r-core` `placement::occupancy::has_cube`, which looks for the cube in these two places. False for an unreadable file |
+| `gameKind` | its kind of game, from `gameVersion`: `expansion` (2) or `warlock` (3); `null` when its file cannot be read or its game version is unknown. With `hardcore`, its game mode (`RG-MOD-01`) |
 | `homonymFolders` | the OTHER folders of the saves holding a save of the same name, regardless of case (Backlog task TASK-50, `RG-ARC-06`). `""` is the active characters, first, then the archive folders in the order of the scan. `[]` when the name is unique, and always for the characters of a dated backup |
 
 ```ts
@@ -529,10 +530,16 @@ MercenaryAura   { skill, name, element: SkillElement, level, sources: SourceLine
 ### Stashes
 
 ```ts
-StashInfo       { id, name, folder, archived, file, lastModified, tabCount, itemCount, error?, normalTabs, materialsTab,
-                  gold, runes, gems, materials, uniques, sets, runewords }
+StashInfo       { id, name, gameKind, hardcore, file, lastModified, tabCount, itemCount, error?,
+                  normalTabs, materialsTab, gold, runes, gems, materials, uniques, sets, runewords }
 StashDetail     { items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[] }
 ```
+
+`StashInfo` mode:
+
+| Field | Meaning |
+|---|---|
+| `gameKind`, `hardcore` | the game mode of the stash, taken from its file name: a name starting with `modern` belongs to Reign of the Warlock (`warlock`), any other to the Expansion (`expansion`); `hardcore` in the name makes it hardcore. Classic has no shared stash |
 
 `StashInfo` counters. All of them are 0 if the file is unreadable.
 
@@ -556,7 +563,7 @@ For `runes`, `gems` and `materials`: a stack of the materials tab counts its qua
 ### Folders, search and export
 
 ```ts
-FolderInfo      { name, label, active, characterCount }
+FolderInfo      { name, label, active, characterCount, holdsOtherModes }
 ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categories: Facet[], qualities: Facet[], owners: Facet[],
                   codes: Facet[] }
 ItemGroup       { key, items: ItemRecord[] }
@@ -588,9 +595,10 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 ```ts
 Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
-                  liveScan, version }
+                  liveScan, version, gameMode, gameModes: GameMode[] }
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
-                  showMiscItems, logLevel }
+                  showMiscItems, logLevel, gameKind, hardcore, gameModeLocked }
+GameMode        { gameKind: 'expansion' | 'warlock', hardcore }
 RecentLogs      { entries: LogEntry[], categories }
 LogEntry        { time, level, category, message, details }
 ```
@@ -600,6 +608,11 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `liveScan` | the continuous scan is active (game running) |
 | `Status` | `lastScanTrigger` | `STARTUP`, `SCHEDULED`, `MANUAL`, `CHANGE` or `LIVE` |
 | `Status` | `version` | the version of the application (1.2.0, the version of the Cargo workspace) |
+| `Status` | `gameMode` | the game mode shown: the one of the settings when it has saves, otherwise the first mode that has some |
+| `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
+| `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
+| `Settings` | `gameKind`, `hardcore` | the game mode chosen; `warlock` and false by default |
+| `Settings` | `gameModeLocked` | the game mode cannot be changed while true; false by default |
 | `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed; false by default |
 | `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |
@@ -664,7 +677,7 @@ RunPage<T>      { items: T[], total, page, size }
 A page of a history (`/api/scans`, `/api/backup/runs`), most recent first.
 
 ```ts
-BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDir, createdFolder, copiedFiles,
+BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDirs, createdFolder, copiedFiles,
                   unchangedFiles, copiedBytes, failedFiles,
                   copiedNames,
                   error,
@@ -677,7 +690,8 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDir, 
 |---|---|
 | `startedAt` | same format as `ScanRun.startedAt` |
 | `triggerType` | `STARTUP`, `GAME_START`, `GAME`, `GAME_STOP`, `DAILY` or `MANUAL` |
-| `targetDir` | `<dir>/YYYYMMDD` |
+| `targetDirs` | the dated folders filled by the backup, one per game mode that had files, `<dir>/YYYYMMDD-<mode>`; empty when no mode had any |
+| `createdFolder` | at least one of these folders was created by this backup |
 | `copiedNames` | the relative paths copied, one per line, cut at 3,900 UTF-16 units with a final line "…"; null if none |
 | `error` | the blocking error, or the first failure on a file |
 | `gitStatus` | `NOTHING`, `COMMITTED`, `PUSHED` or `ERROR`; null = git option disabled |
@@ -685,12 +699,12 @@ BackupRun       { id, startedAt, durationMs, triggerType, sourceDir, targetDir, 
 | `gitMessage` | the git error (output of the command), or "no remote branch" |
 
 ```ts
-BackupCopy      { day: "20261216", date: "2026-12-16", characterCount }
+BackupCopy      { day: "20261216-ROTW", date: "2026-12-16", characterCount }
 RestoreResult   { name, folder, replaced: boolean, setAside: string | null, files: string[] }
 RestoreRequest  { folder?, name }
 ```
 
-`BackupCopy` is a dated folder `<backupDir>/YYYYMMDD`, its name eight ASCII digits forming a valid date. The list is newest first. `characterCount` counts its `.d2s` files at its root and in its archive folders, without reading them. A dated or archive folder that cannot be listed counts 0, and the day is still listed.
+`BackupCopy` is a dated folder of the game mode shown, `<backupDir>/YYYYMMDD-<mode>`: eight ASCII digits forming a valid date, then `ROTW`, `ROTW-HC`, `EXPANSION` or `EXPANSION-HC`. `day` is that name. The list is newest first. `characterCount` counts its `.d2s` files at its root and in its archive folders, without reading them. A dated or archive folder that cannot be listed counts 0, and the day is still listed.
 
 | Type | Field | Meaning |
 |---|---|---|

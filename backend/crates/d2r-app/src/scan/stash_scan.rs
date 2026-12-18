@@ -6,6 +6,7 @@ use std::path::Path;
 use d2r_core::codec_tables::Category;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::scan_labels::{Location, materials_location, stash_name};
 use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
@@ -48,6 +49,7 @@ pub fn scan_stash(
         id: format!("{folder}/{file_name}"),
         name: stash_name(&file_name, view.languages.ui),
         folder: folder.to_owned(),
+        mode: GameMode::of_shared_stash(&file_name),
         file: file_name,
         last_modified: metadata.modified,
     };
@@ -157,11 +159,11 @@ fn readable(
     let runewords = count(|r| r.item.runeword);
     ScannedStash {
         stash: StashInfo {
-            archived: !source.folder.is_empty(),
             id: source.id,
             name: source.name,
-            folder: source.folder,
             file: source.file,
+            game_kind: source.mode.game_kind,
+            hardcore: source.mode.hardcore,
             last_modified: source.last_modified,
             tab_count: normal_tabs + if materials_tab { 3 } else { 0 },
             item_count: items.len(),
@@ -229,6 +231,8 @@ struct Source {
     folder: String,
     /// Name of the file.
     file: String,
+    /// Its mode, read from the name of its file.
+    mode: GameMode,
     /// Date of the file.
     last_modified: Timestamp,
 }
@@ -237,11 +241,11 @@ struct Source {
 fn unreadable(source: Source, error: SaveError) -> ScannedStash {
     ScannedStash {
         stash: StashInfo {
-            archived: !source.folder.is_empty(),
             id: source.id,
             name: source.name,
-            folder: source.folder,
             file: source.file,
+            game_kind: source.mode.game_kind,
+            hardcore: source.mode.hardcore,
             last_modified: source.last_modified,
             tab_count: 0,
             item_count: 0,
@@ -265,6 +269,7 @@ fn unreadable(source: Source, error: SaveError) -> ScannedStash {
 #[cfg(test)]
 mod tests {
     use d2r_core::describe::item_describer::ItemDescriber;
+    use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
     use d2r_core::scan_labels::Location;
 
@@ -320,10 +325,10 @@ mod tests {
             ScannedStash {
                 stash: StashInfo {
                     id: "Mules/SharedStashHardCoreV2.d2i".to_owned(),
-                    name: "Shared stash HC (legacy)".to_owned(),
-                    folder: "Mules".to_owned(),
-                    archived: true,
+                    name: "Shared stash HC".to_owned(),
                     file: "SharedStashHardCoreV2.d2i".to_owned(),
+                    game_kind: GameKind::Expansion,
+                    hardcore: true,
                     last_modified: Timestamp::from_millis(1_767_225_600_000),
                     tab_count: 0,
                     item_count: 0,
@@ -366,9 +371,10 @@ mod tests {
     ) -> ScannedStash {
         let source = Source {
             id: "/SharedStashSoftCoreV2.d2i".to_owned(),
-            name: "Shared stash SC (legacy)".to_owned(),
+            name: "Shared stash SC".to_owned(),
             folder: String::new(),
             file: "SharedStashSoftCoreV2.d2i".to_owned(),
+            mode: GameMode::new(GameKind::Expansion, false),
             last_modified: Timestamp::from_millis(0),
         };
         readable(
@@ -821,9 +827,9 @@ mod tests {
             StashInfo {
                 id: "/ModernSharedStashSoftCoreV2.d2i".to_owned(),
                 name: "Shared stash SC".to_owned(),
-                folder: String::new(),
-                archived: false,
                 file: "ModernSharedStashSoftCoreV2.d2i".to_owned(),
+                game_kind: GameKind::Warlock,
+                hardcore: false,
                 last_modified: Timestamp::from_millis(1_767_225_600_000),
                 tab_count: 8,
                 item_count: 187,

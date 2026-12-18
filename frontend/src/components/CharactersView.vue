@@ -101,13 +101,9 @@ watch(folder, () => {
   openedStash.value = null
 })
 
-// vue « Stash » : tous les coffres partagés (.d2i), ceux des personnages actifs en premier
+// vue « Stash » : les coffres partagés (.d2i) du dossier des sauvegardes, par nom
 const stashView = computed(() => folder.value === STASH_VIEW)
-const sortedStashes = computed(() =>
-  [...stashes.value].sort(
-    (a, b) => Number(a.archived) - Number(b.archived) || a.folder.localeCompare(b.folder) || a.name.localeCompare(b.name),
-  ),
-)
+const sortedStashes = computed(() => [...stashes.value].sort((a, b) => a.name.localeCompare(b.name)))
 
 /** ouvre la fiche demandée depuis un autre écran (nom cliquable), une fois les listes chargées */
 async function applyNavigation() {
@@ -339,7 +335,6 @@ function onMoved() {
               <div class="name">{{ s.name }}</div>
               <div class="muted">{{ t('stash.summary', { tabs: s.tabCount, items: s.itemCount }) }}</div>
               <div class="tags">
-                <FolderBadge v-if="s.archived">{{ s.folder }}</FolderBadge>
                 <span v-if="s.error" class="badge warn" :title="s.error">{{ t('partial') }}</span>
                 <span v-for="b in stashBadges(s)" :key="b.key" class="badge" :class="b.cls">{{ b.text }}</span>
               </div>

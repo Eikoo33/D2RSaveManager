@@ -295,11 +295,6 @@ input::placeholder {
   white-space: nowrap;
 }
 
-.badge.hc {
-  color: #ff8a80;
-  border-color: #6b2a25;
-}
-
 .badge.dead {
   color: #fff;
   background: #6b2a25;

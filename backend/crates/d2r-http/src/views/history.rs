@@ -93,8 +93,9 @@ pub(crate) struct BackupRunRow {
     pub source_dir: String,
     /// Start, as an ISO instant.
     pub started_at: String,
-    /// Dated folder that received the copy.
-    pub target_dir: String,
+    /// Dated folders that received the copy, one per game mode that has files; none when no
+    /// mode has any.
+    pub target_dirs: Vec<String>,
     /// What started it.
     pub trigger_type: BackupTrigger,
     /// Files already up to date.
@@ -148,7 +149,7 @@ impl BackupRunRow {
             id: record.id,
             source_dir: run.source_dir.clone(),
             started_at: rfc3339_millis(run.started_at),
-            target_dir: run.target_dir.clone(),
+            target_dirs: run.target_dirs.clone(),
             trigger_type: run.trigger,
             unchanged_files: run.unchanged_files,
         }
@@ -331,7 +332,7 @@ mod tests {
                 duration: Duration::from_millis(12),
                 trigger: BackupTrigger::GameStop,
                 source_dir: "C:/saves".to_owned(),
-                target_dir: "D:/copies/20260101".to_owned(),
+                target_dirs: vec!["D:/copies/20260101".to_owned()],
                 created_folder: true,
                 copied_files: 2,
                 unchanged_files: 3,
@@ -353,7 +354,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&BackupRunRow::of(&copy(Some(git)))).expect("serializable"),
-            r#"{"copiedBytes":4096,"copiedFiles":2,"copiedNames":"A.d2s\nB.d2s","createdFolder":true,"durationMs":12,"error":"C.d2s : locked","failedFiles":1,"gitCommit":"abc1234","gitMessage":"no upstream branch","gitStatus":"COMMITTED","id":4,"sourceDir":"C:/saves","startedAt":"2026-01-01T00:00:00.000Z","targetDir":"D:/copies/20260101","triggerType":"GAME_STOP","unchangedFiles":3}"#
+            r#"{"copiedBytes":4096,"copiedFiles":2,"copiedNames":"A.d2s\nB.d2s","createdFolder":true,"durationMs":12,"error":"C.d2s : locked","failedFiles":1,"gitCommit":"abc1234","gitMessage":"no upstream branch","gitStatus":"COMMITTED","id":4,"sourceDir":"C:/saves","startedAt":"2026-01-01T00:00:00.000Z","targetDirs":["D:/copies/20260101"],"triggerType":"GAME_STOP","unchangedFiles":3}"#
         );
     }
 
