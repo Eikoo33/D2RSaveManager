@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T17:43:05Z'
+updated_date: '2026-12-18T17:43:36Z'
 labels:
   - backend
   - frontend
@@ -50,6 +50,7 @@ Reference saves added with the user's approval: TestHardcore.d2s, Testexpension.
 - [ ] #18 A hardcore character shows the red banner with a skull in the top right corner of its card and of its sheet, in place of the pill HC
 - [ ] #19 The personal stash of a Classic character is 6 by 4: its layout, its free space and the placement of a move use that size
 - [ ] #20 In the Classic mode the interface shows no shared stash
+- [ ] #21 doc/procedures/new-game-mode.md gives, step by step, what to change by hand to add a new kind of game after Reign of the Warlock: every file, function, type, table, setting value, translation key and test, checked against the code
 <!-- AC:END -->
 
 ## Definition of Done
@@ -117,4 +118,6 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | A hardcore character carries a small red banner with a white skull, as in the game, hanging from the top right corner of its card and of the header of its sheet; it is a vector drawing made for the application (no file of the game); the pill HC of the card is removed, the banner replaces it | user |
 
 | 2026-12-18 | Classic: the personal stash of a character is smaller, 6 columns by 4 rows (game table inventory.txt, rows Bank Page 1 and Bank Page2, columns gridX and gridY; 10 by 10 for the rows Big Bank Page of the Expansion), and the interface shows no shared stash, Classic having none | user (the size read in the game table by the orchestrator) |
+
+| 2026-12-18 | At the end of the task, a manual procedure is written for the addition of a new kind of game after Reign of the Warlock (doc/procedures/new-game-mode.md, indexed in llm.md and doc/index.md, kept up to date with the code like the other procedures for game changes) | user |
 <!-- SECTION:NOTES:END -->
