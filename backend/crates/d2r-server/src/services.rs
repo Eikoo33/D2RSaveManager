@@ -6,6 +6,8 @@ use std::sync::Arc;
 
 use d2r_app::backup::game_process::GameProbe;
 use d2r_app::facade::{Adapters, AppFacade, Ports, Setup};
+use d2r_app::logs::folder_opener::FolderOpener;
+use d2r_app::logs::logs_folder;
 use d2r_infra::csv_zip_writer::CsvZipWriter;
 use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
@@ -14,14 +16,18 @@ use d2r_infra::json_favourites_store::JsonFavouritesStore;
 use d2r_infra::json_history_store::JsonHistoryStore;
 use d2r_infra::json_move_buffer_store::JsonMoveBufferStore;
 use d2r_infra::json_settings_store::JsonSettingsStore;
+use d2r_infra::log_folder::LogFolder;
 use d2r_infra::system_clock::SystemClock;
 use d2r_infra::xlsx_writer::XlsxWriter;
 
 use crate::config::Config;
-use crate::logging::LevelSwitch;
+use crate::logging::{self, LevelSwitch};
 
 /// The probe of the game, shared by its cache.
 pub type Probe = Arc<dyn GameProbe + Send + Sync>;
+
+/// The opener of the folders in the file explorer.
+pub type Folders = Arc<dyn FolderOpener + Send + Sync>;
 
 /// The adapters of the server: the disk, the clock and the processes of the system.
 pub struct ServerPorts;
@@ -39,14 +45,22 @@ impl Ports for ServerPorts {
     type MoveBuffer = JsonMoveBufferStore;
     type Favourites = JsonFavouritesStore;
     type LogLevels = LevelSwitch;
+    type LogFiles = LogFolder;
+    type Folders = Folders;
 }
 
 /// The services of the application, over the adapters of the server.
 pub type Services = AppFacade<ServerPorts>;
 
-/// The services of `config`, the game looked for by `probe`: the settings and the histories
-/// are read from the data folder, nothing is scanned nor scheduled yet.
-pub fn services(config: &Config, probe: Probe, log_levels: LevelSwitch) -> Services {
+/// The services of `config`, the game looked for by `probe`, the level of the logs set by
+/// `log_levels`, the folders opened by `folders`: the settings and the histories are read
+/// from the data folder, nothing is scanned nor scheduled yet.
+pub fn services(
+    config: &Config,
+    probe: Probe,
+    log_levels: LevelSwitch,
+    folders: Folders,
+) -> Services {
     let clock = SystemClock::local();
     let settings = JsonSettingsStore::new(config.settings_file.clone());
     let data_dir = settings.data_dir();
@@ -64,6 +78,8 @@ pub fn services(config: &Config, probe: Probe, log_levels: LevelSwitch) -> Servi
             move_buffer: JsonMoveBufferStore::new(&data_dir),
             favourites: JsonFavouritesStore::new(&data_dir),
             log_levels,
+            log_files: LogFolder::new(logs_folder(&data_dir), logging::NAME),
+            folders,
         },
         &Setup {
             configured: &config.configured,
@@ -90,11 +106,13 @@ mod tests {
     use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands,
-        TrayFacade,
+        LogCommands, TrayFacade,
     };
     use d2r_app::item_move::item_key::ItemKey;
+    use d2r_app::logs::recent_logs::LogQuery;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
+    use d2r_app::testing::folder_opener::FakeFolderOpener;
     use d2r_app::time::clock::Clock;
     use d2r_core::language::Language;
     use d2r_infra::system_clock::SystemClock;
@@ -128,6 +146,7 @@ mod tests {
         dir: Arc<TempDir>,
         config: Config,
         game: Arc<FakeGame>,
+        folders: Arc<FakeFolderOpener>,
     }
 
     impl Fixture {
@@ -158,6 +177,7 @@ mod tests {
                 dir,
                 config,
                 game: Arc::default(),
+                folders: Arc::default(),
             }
         }
 
@@ -177,7 +197,12 @@ mod tests {
         /// after the fixture, since they write their histories there.
         fn services(&self) -> TestServices {
             TestServices {
-                services: services(&self.config, self.game.clone(), log_levels()),
+                services: services(
+                    &self.config,
+                    self.game.clone(),
+                    log_levels(),
+                    self.folders.clone(),
+                ),
                 _dir: Arc::clone(&self.dir),
             }
         }
@@ -376,5 +401,39 @@ mod tests {
         assert!(fixture.path("data/favourites/Gloves.json").is_file());
         // read back by the next services
         assert_eq!(fixture.services().favourites(), Ok(added));
+    }
+
+    #[test]
+    fn the_logs_are_read_from_the_log_files_of_the_data_folder() {
+        let fixture = Fixture::new();
+        let logs = fixture.path("data/logs");
+        fs::create_dir_all(&logs).unwrap();
+        let dated = "2026-12-18 13:20:56.508 INFO  [scan]       ";
+        fs::write(
+            logs.join("d2r-save-manager.log"),
+            format!("{dated}Current\n"),
+        )
+        .unwrap();
+        fs::write(
+            logs.join("d2r-save-manager.1.log"),
+            format!("{dated}Rolled\n"),
+        )
+        .unwrap();
+
+        let read = fixture.services().recent_logs(&LogQuery::default());
+
+        let messages: Vec<&str> = read
+            .entries
+            .iter()
+            .map(|entry| entry.message.as_str())
+            .collect();
+        assert_eq!(messages, ["Rolled", "Current"]);
+    }
+
+    #[test]
+    fn the_folder_of_the_logs_of_the_data_folder_is_opened() {
+        let fixture = Fixture::new();
+        LogCommands::open_logs_folder(&*fixture.services());
+        assert_eq!(fixture.folders.opened(), [fixture.path("data/logs")]);
     }
 }

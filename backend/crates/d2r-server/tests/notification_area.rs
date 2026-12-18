@@ -32,6 +32,8 @@ impl TrayFacade for Idle {
     }
 
     fn rescan_now(&self) {}
+
+    fn open_logs_folder(&self) {}
 }
 
 /// A browser that is never opened.

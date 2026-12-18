@@ -31,7 +31,7 @@ use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
 use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands, Job, Jobs,
-    LastCopy, MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
+    LastCopy, LogCommands, MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
 };
 use crate::item_move::buffer::{BufferError, BufferListing, BufferService, ScannedItem};
 use crate::item_move::buffer_store::MoveBufferStore;
@@ -40,9 +40,14 @@ use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview,
 };
+use crate::logs::folder_opener::FolderOpener;
+use crate::logs::log_files::LogFiles;
+use crate::logs::logs_folder;
+use crate::logs::recent_logs::{LogQuery, recent_logs};
 use crate::models::archive::MoveResult;
 use crate::models::buffer::BufferView;
 use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
+use crate::models::logs::RecentLogs;
 use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::models::saves::{CharacterDetail, CharacterInfo};
 use crate::save_store::{SaveRewriter, SaveWriter};
@@ -92,6 +97,10 @@ pub trait Ports: 'static {
     type Favourites: FavouritesStore + Send + Sync + 'static;
     /// The switch of the level of the logs.
     type LogLevels: LogLevelSwitch + Send + Sync + 'static;
+    /// The log files, read back.
+    type LogFiles: LogFiles + Send + Sync + 'static;
+    /// The opener of folders in the file explorer.
+    type Folders: FolderOpener + Send + Sync + 'static;
 }
 
 /// The adapters of the outbound ports `P`.
@@ -120,6 +129,10 @@ pub struct Adapters<P: Ports> {
     pub favourites: P::Favourites,
     /// The switch of the level of the logs.
     pub log_levels: P::LogLevels,
+    /// The log files.
+    pub log_files: P::LogFiles,
+    /// The opener of folders.
+    pub folders: P::Folders,
 }
 
 /// What the facade is configured with, besides its adapters.
@@ -130,7 +143,8 @@ pub struct Setup<'a> {
     pub user_profile: Option<&'a Path>,
     /// The home folder of the user, where the saves are looked for next.
     pub user_home: &'a Path,
-    /// The data folder, where git keeps the fingerprints of its servers.
+    /// The data folder, where git keeps the fingerprints of its servers and the logs are
+    /// written.
     pub data_dir: PathBuf,
     /// `GIT_SSH_COMMAND` is in the environment of the backend.
     pub git_ssh_command: bool,
@@ -185,6 +199,10 @@ pub struct AppFacade<P: Ports> {
     favourites_writing: Arc<Mutex<()>>,
     /// The lock of the writes of the saves, shared by every service that writes them.
     writes: SavesWriteLock,
+    log_files: P::LogFiles,
+    folders: P::Folders,
+    /// The folder of the logs of the data folder.
+    logs_folder: PathBuf,
 }
 
 impl<P: Ports> AppFacade<P> {
@@ -205,6 +223,8 @@ impl<P: Ports> AppFacade<P> {
             move_buffer,
             favourites,
             log_levels,
+            log_files,
+            folders,
         } = adapters;
         let settings = Arc::new(
             AppSettings::new(setup.configured, settings, || {
@@ -303,6 +323,9 @@ impl<P: Ports> AppFacade<P> {
             favourite_lists,
             favourites_writing,
             writes,
+            log_files,
+            folders,
+            logs_folder: logs_folder(&setup.data_dir),
         }
     }
 
@@ -637,6 +660,16 @@ impl<P: Ports> MoveCommands for AppFacade<P> {
     }
 }
 
+impl<P: Ports> LogCommands for AppFacade<P> {
+    fn recent_logs(&self, query: &LogQuery) -> RecentLogs {
+        recent_logs(&self.log_files, query)
+    }
+
+    fn open_logs_folder(&self) {
+        self.folders.open(&self.logs_folder);
+    }
+}
+
 impl<P: Ports> Application for AppFacade<P> {
     fn settings(&self) -> Settings {
         self.settings.current()
@@ -723,6 +756,10 @@ impl<P: Ports> TrayFacade for AppFacade<P> {
 
     fn backup_now(&self) -> Result<(), BackupError> {
         self.run_backup(BackupTrigger::Manual)
+    }
+
+    fn open_logs_folder(&self) {
+        LogCommands::open_logs_folder(self);
     }
 
     fn rescan_now(&self) {

@@ -15,6 +15,7 @@ pub mod favourites;
 pub mod history;
 pub mod inbound;
 pub mod item_move;
+pub mod logs;
 pub mod models;
 pub mod page_size;
 pub mod save_store;

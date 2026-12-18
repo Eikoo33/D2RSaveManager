@@ -27,12 +27,13 @@ use crate::favourites::favourites_service::FavouritesError;
 use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{
     Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands, Job, Jobs,
-    LastCopy, MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
+    LastCopy, LogCommands, MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
 };
 use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
 use crate::item_move::item_id::{ItemId, OwnerId};
 use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
+use crate::logs::recent_logs::LogQuery;
 use crate::models::buffer::BufferView;
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::{ContentHash, OwnerKind};
@@ -48,7 +49,9 @@ use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsU
 use crate::testing::clock::FakeClock;
 use crate::testing::disk::FakeDisk;
 use crate::testing::favourites_store::FakeFavouritesStore;
+use crate::testing::folder_opener::FakeFolderOpener;
 use crate::testing::history_store::FakeHistoryStore;
+use crate::testing::log_files::FakeLogFiles;
 use crate::testing::log_levels::FakeLogLevels;
 use crate::testing::move_buffer_store::FakeMoveBufferStore;
 use crate::testing::settings_store::FakeSettingsStore;
@@ -177,6 +180,8 @@ impl Ports for FakePorts {
     type MoveBuffer = FakeMoveBufferStore;
     type Favourites = FakeFavouritesStore;
     type LogLevels = FakeLogLevels;
+    type LogFiles = FakeLogFiles;
+    type Folders = Arc<FakeFolderOpener>;
 }
 
 type Facade = AppFacade<FakePorts>;
@@ -195,6 +200,8 @@ struct Fixture {
     favourites: FakeFavouritesStore,
     git: FakeGit,
     log_levels: FakeLogLevels,
+    log_files: FakeLogFiles,
+    folders: Arc<FakeFolderOpener>,
 }
 
 impl Fixture {
@@ -216,6 +223,8 @@ impl Fixture {
             favourites: FakeFavouritesStore::default(),
             git: FakeGit::default(),
             log_levels: FakeLogLevels::default(),
+            log_files: FakeLogFiles::default(),
+            folders: Arc::default(),
         }
     }
 
@@ -242,6 +251,8 @@ impl Fixture {
                 move_buffer: self.buffer.clone(),
                 favourites: self.favourites.clone(),
                 log_levels: self.log_levels.clone(),
+                log_files: self.log_files.clone(),
+                folders: self.folders.clone(),
             },
             &Setup {
                 configured: &self.configured,
@@ -285,6 +296,33 @@ fn without_a_folder_of_the_saves_it_is_looked_for_in_the_windows_profile() {
     fixture.configured.saves_dir = String::new();
     fixture.user_profile = Some(PathBuf::from("C:\\Users\\Hero"));
     assert_eq!(fixture.facade().settings().saves_dir, PathBuf::from(saves));
+}
+
+#[test]
+fn the_last_entries_of_the_logs_are_read_from_the_log_files() {
+    let mut fixture = Fixture::new();
+    fixture.log_files = FakeLogFiles::of(&[
+        &["2026-12-18 13:20:56.508 INFO  [scan]       Current"],
+        &["2026-12-18 13:20:55.000 WARN  [git]        Rolled"],
+    ]);
+    let logs = fixture.facade().recent_logs(&LogQuery::default());
+    let messages: Vec<&str> = logs
+        .entries
+        .iter()
+        .map(|entry| entry.message.as_str())
+        .collect();
+    assert_eq!(messages, ["Rolled", "Current"]);
+    assert!(logs.categories.contains(&"scan"), "{:?}", logs.categories);
+}
+
+#[test]
+fn the_folder_of_the_logs_of_the_data_folder_is_opened_from_the_routes_and_from_the_icon() {
+    let fixture = Fixture::new();
+    let facade = fixture.facade();
+    LogCommands::open_logs_folder(&facade);
+    TrayFacade::open_logs_folder(&facade);
+    let logs = PathBuf::from("C:\\data\\logs");
+    assert_eq!(fixture.folders.opened(), [logs.clone(), logs]);
 }
 
 #[test]

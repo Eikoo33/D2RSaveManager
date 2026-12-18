@@ -1,5 +1,6 @@
-//! The menu of the icon of the notification area, without its window: the actions it offers,
-//! run through the application and the browser, and the status it shows (inbound adapter of
+//! The menu of the icon of the notification area, without its window: the actions it offers
+//! (the folder of the logs opened like `POST /api/logs/open-folder`), run through the
+//! application and the browser, and the status it shows (inbound adapter of
 //! the session; the window and its event loop are in [`crate::tray_loop`]).
 
 use std::net::SocketAddr;
@@ -21,6 +22,8 @@ pub enum TrayAction {
     BackupNow,
     /// Scans the saves again.
     Rescan,
+    /// Opens the folder of the logs in the file explorer.
+    OpenLogs,
     /// Stops the backend, like Ctrl+C.
     Quit,
 }
@@ -34,6 +37,8 @@ pub struct TrayTexts {
     pub backup_now: &'static str,
     /// Scans again.
     pub rescan: &'static str,
+    /// Opens the folder of the logs.
+    pub open_logs: &'static str,
     /// Stops the backend.
     pub quit: &'static str,
     /// Whether the game is running.
@@ -100,6 +105,7 @@ impl Tray {
             open: label("tray.open"),
             backup_now: label("tray.backupNow"),
             rescan: label("tray.rescan"),
+            open_logs: label("tray.openLogs"),
             quit: label("tray.quit"),
             game,
             last_copy,
@@ -117,6 +123,7 @@ impl Tray {
                 }
             },
             TrayAction::Rescan => self.app.rescan_now(),
+            TrayAction::OpenLogs => self.app.open_logs_folder(),
             TrayAction::Quit => {
                 tracing::info!("Quit asked from the notification area");
                 (self.quit)();
@@ -160,6 +167,7 @@ mod tests {
                 open: "Open D2R Save Manager",
                 backup_now: "Back up now",
                 rescan: "Rescan",
+                open_logs: "Open the logs folder",
                 quit: "Quit",
                 game: "Game running",
                 last_copy: "Last backup: 2026-01-01 14:05".to_owned(),
@@ -214,6 +222,7 @@ mod tests {
                 open: "Ouvrir D2R Save Manager",
                 backup_now: "Sauvegarder maintenant",
                 rescan: "Rescanner",
+                open_logs: "Ouvrir le dossier des journaux",
                 quit: "Quitter",
                 game: "Jeu lancé",
                 last_copy: "Dernière copie : 2026-01-01 14:05 (échec)".to_owned(),
@@ -256,6 +265,17 @@ mod tests {
         });
         assert_eq!(*app.asked.lock().unwrap(), ["backup", "rescan"]);
         assert!(logs.is_empty(), "{logs:?}");
+        assert!(!quit.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn open_the_logs_folder_goes_to_the_application() {
+        let browser = Arc::default();
+        let (tray, app, quit) = tray(FakeApp::default(), &browser, "127.0.0.1:8080");
+        let (_, logs) = captured(|| tray.run(TrayAction::OpenLogs));
+        assert_eq!(*app.asked.lock().unwrap(), ["logs"]);
+        assert!(logs.is_empty(), "{logs:?}");
+        assert!(browser.opened.lock().unwrap().is_empty());
         assert!(!quit.load(Ordering::SeqCst));
     }
 

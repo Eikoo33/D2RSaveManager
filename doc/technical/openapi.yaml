@@ -32,6 +32,7 @@ tags:
   - name: stashes
   - name: items
   - name: favourites
+  - name: logs
 
 paths:
   # ---------------------------------------------------------------- status and settings
@@ -1030,6 +1031,49 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/IoError' }
 
+  # ---------------------------------------------------------------- logs
+  /logs:
+    get:
+      operationId: getLogs
+      tags: [logs]
+      summary: The last entries of the log files, oldest first, and every category of the logs
+      description: |
+        An entry is a dated line of a log file and its further lines. The entries are read from the current log file,
+        then from the rolled ones from the most recent, until `lines` entries pass the filters. A line that does not
+        follow the format is a further line of the entry before it (left out at the start of a file); a missing or
+        unreadable file has no entry. An empty parameter is absent.
+      parameters:
+        - name: lines
+          in: query
+          required: false
+          description: 'number of entries, from 1 to 1000; a value outside is refused (400 `BAD_REQUEST`, naming the parameter, its value and the range expected)'
+          schema: { type: integer, format: int32, minimum: 1, maximum: 1000, default: 200 }
+        - name: level
+          in: query
+          required: false
+          description: 'lowest level kept (`warn`: the warnings and the errors); any other value is refused (400 `BAD_REQUEST`); absent: every level'
+          schema: { $ref: '#/components/schemas/LogLevel' }
+        - name: category
+          in: query
+          required: false
+          description: 'the only category kept, exactly (`LogEntry.category`); an unknown one keeps no entry; absent: every category'
+          schema: { type: string }
+      responses:
+        '200':
+          description: The last entries and the categories
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecentLogs' }
+        '400': { $ref: '#/components/responses/BadRequestApi' }
+  /logs/open-folder:
+    post:
+      operationId: openLogsFolder
+      tags: [logs]
+      summary: Opens the folder of the logs (`logs` of the data folder) in the file explorer of Windows, created first if missing
+      responses:
+        '204':
+          description: Opening asked, without waiting for it
+
 components:
   parameters:
     HistoryPage:
@@ -1294,6 +1338,33 @@ components:
       description: 'lowest level of the events written to the logs (`error`, then `warn`, `info`, `debug`: each one also writes the levels before it); applied at once'
       type: string
       enum: [error, warn, info, debug]
+    RecentLogs:
+      type: object
+      additionalProperties: false
+      required: [entries, categories]
+      properties:
+        entries:
+          description: the last entries kept, from the oldest to the most recent
+          type: array
+          items: { $ref: '#/components/schemas/LogEntry' }
+        categories:
+          description: every category of the logs, sorted
+          type: array
+          items: { type: string }
+    LogEntry:
+      description: an event of the logs, a dated line and its further lines
+      type: object
+      additionalProperties: false
+      required: [time, level, category, message, details]
+      properties:
+        time: { type: string, description: 'local time of the event, as the line writes it: `2026-12-18 13:20:56.508`' }
+        level: { type: string, enum: [ERROR, WARN, INFO, DEBUG] }
+        category: { type: string, description: 'the part of the application that logged it (`scan`, `git`, `http`…)' }
+        message: { type: string, description: first line of the message }
+        details:
+          description: further lines of the message, without their indentation
+          type: array
+          items: { type: string }
     SettingsUpdate:
       description: absent or null field = unchanged
       type: object

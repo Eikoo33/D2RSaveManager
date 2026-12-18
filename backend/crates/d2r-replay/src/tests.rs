@@ -34,6 +34,9 @@ paths:
       responses: { '200': { $ref: '#/components/responses/Ok' } }
     delete:
       responses: { '200': { $ref: '#/components/responses/Ok' } }
+  /empty:
+    post:
+      responses: { '204': { description: no body } }
 components:
   responses:
     Ok:
@@ -481,6 +484,19 @@ async fn a_golden_file_without_request_is_reported() {
             name: "stale".to_owned()
         }]
     );
+}
+
+#[tokio::test]
+async fn an_empty_body_is_recorded_as_null() {
+    let request = json!({ "method": "POST", "path": "/api/empty", "params": {}, "body": null });
+    let exchange = json!({
+        "request": request,
+        "response": { "status": 204, "contentType": null, "body": null }
+    });
+    let text = serde_json::to_string_pretty(&exchange).unwrap() + "\n";
+    let goldens = Goldens::new(&[("empty", &text)]);
+    let router = serving(204, None, "");
+    assert_eq!(run(router, &goldens, &["empty"]).await, []);
 }
 
 #[tokio::test]

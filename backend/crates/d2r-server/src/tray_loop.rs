@@ -72,6 +72,7 @@ struct TrayMenu {
     open: MenuItem,
     backup_now: MenuItem,
     rescan: MenuItem,
+    open_logs: MenuItem,
     quit: MenuItem,
     game: MenuItem,
     last_copy: MenuItem,
@@ -86,6 +87,7 @@ impl TrayMenu {
             open: item(true),
             backup_now: item(true),
             rescan: item(true),
+            open_logs: item(true),
             quit: item(true),
             // the status: lines that cannot be chosen
             game: item(false),
@@ -100,6 +102,7 @@ impl TrayMenu {
                 &menu.game,
                 &menu.last_copy,
                 &PredefinedMenuItem::separator(),
+                &menu.open_logs,
                 &menu.quit,
             ])
             .expect("the items of a new menu");
@@ -113,6 +116,7 @@ impl TrayMenu {
         self.open.set_text(texts.open);
         self.backup_now.set_text(texts.backup_now);
         self.rescan.set_text(texts.rescan);
+        self.open_logs.set_text(texts.open_logs);
         self.quit.set_text(texts.quit);
         self.game.set_text(texts.game);
         self.last_copy.set_text(texts.last_copy);
@@ -124,6 +128,7 @@ impl TrayMenu {
             (&self.open, TrayAction::Open),
             (&self.backup_now, TrayAction::BackupNow),
             (&self.rescan, TrayAction::Rescan),
+            (&self.open_logs, TrayAction::OpenLogs),
             (&self.quit, TrayAction::Quit),
         ]
         .into_iter()
@@ -499,6 +504,7 @@ mod tests {
                 "Game running",
                 "No backup yet",
                 "-",
+                "Open the logs folder",
                 "Quit",
             ]
         );
@@ -518,6 +524,8 @@ mod tests {
         wait_until(asked("backup"));
         events.send_event(chosen(id(2))).unwrap();
         wait_until(asked("rescan"));
+        events.send_event(chosen(id(7))).unwrap();
+        wait_until(asked("logs"));
         // a status line or an unknown item does nothing
         events.send_event(chosen(id(4))).unwrap();
         events.send_event(chosen(MenuId::new("unknown"))).unwrap();
@@ -532,7 +540,7 @@ mod tests {
         pending.icon.send(entered).unwrap();
         events.send_event(chosen(MenuId::new("elsewhere"))).unwrap();
         wait_until(asked("status"));
-        events.send_event(chosen(id(7))).unwrap();
+        events.send_event(chosen(id(8))).unwrap();
         wait_until(|| quit.load(Ordering::SeqCst));
         assert_eq!(*app.asked.lock().unwrap(), ["status"]);
         assert_eq!(*removed.lock().unwrap(), None);
@@ -549,6 +557,7 @@ mod tests {
                     "Jeu lancé",
                     "Aucune copie",
                     "-",
+                    "Ouvrir le dossier des journaux",
                     "Quitter",
                 ]
                 .map(str::to_owned)

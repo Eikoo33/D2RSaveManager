@@ -1,12 +1,14 @@
 //! Logs of the backend: the events from `INFO` up, written to the console and to a file rolled
 //! by size in the `logs` folder of the data folder, one line per event:
 //! `2026-12-18 13:20:56.508 INFO  [scan]       Scan (SCHEDULED): 89 characters…`, in local
-//! time, the level and the category aligned, each further line of the message indented.
+//! time, the level and the category aligned, each further line of the message indented (the
+//! format of `d2r_app::logs::log_line`, which reads the lines back).
 
 use std::fmt;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+use d2r_app::logs::{log_line, logs_folder};
 use d2r_app::scan::save_files::case_key;
 use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
 use d2r_app::time::clock::Clock;
@@ -21,30 +23,7 @@ use tracing_subscriber::registry::LookupSpan;
 use tracing_subscriber::{Registry, fmt as format, reload};
 
 /// Name of the log file, `d2r-save-manager.log` (then `.1.log`… once rolled).
-const NAME: &str = "d2r-save-manager";
-
-/// The categories of the events, by the module that logs them: the first whose module is the
-/// target of the event, or one of its parents, gives it; `app` for any other target.
-const CATEGORIES: [(&str, &str); 11] = [
-    ("d2r_app::scan", "scan"),
-    ("d2r_app::backup::git_sync", "git"),
-    ("d2r_infra::git_process", "git"),
-    ("d2r_app::backup", "backup"),
-    ("d2r_app::item_move", "move"),
-    ("d2r_app::settings", "settings"),
-    ("d2r_app::archive", "archive"),
-    ("d2r_app::favourites", "favourites"),
-    ("d2r_app::history", "history"),
-    ("d2r_http", "http"),
-    ("d2r_server", "server"),
-];
-
-/// Width of the category between its brackets, that of the longest one (`[favourites]`): the
-/// messages start at the same column.
-const CATEGORY_WIDTH: usize = 12;
-
-/// Indentation of each further line of a message.
-const INDENT: &str = "    ";
+pub const NAME: &str = "d2r-save-manager";
 
 /// The clock that times the logs, in the local time zone.
 pub type LogClock = Arc<dyn Clock + Send + Sync>;
@@ -95,7 +74,7 @@ pub fn dispatch(
              max_bytes,
              kept,
          }| {
-            let folder = data_dir.join("logs");
+            let folder = logs_folder(data_dir);
             RollingFile::open(&folder, NAME, max_bytes, kept)
                 .map_err(|error| refused = Some((folder, error)))
                 .ok()
@@ -155,30 +134,13 @@ where
 }
 
 impl Lines {
-    /// The line of an event of `level` logged by `target`: its time, its level and its
-    /// category aligned, then its `message`, each further line of it indented.
+    /// The text of an event of `level` logged by `target` (see [`log_line::line`]), timed now
+    /// in local time, the folder of the user masked.
     fn line(&self, level: &str, target: &str, message: &str) -> String {
         let now = self.clock.now();
         let local = self.clock.local_date_time(now);
-        let mut line = format!(
-            "{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03} {level:<5} {:<CATEGORY_WIDTH$} ",
-            local.year,
-            local.month,
-            local.day,
-            local.hour,
-            local.minute,
-            local.second,
-            now.as_millis().rem_euclid(1000),
-            format!("[{}]", category(target)),
-        );
-        for (number, part) in message.lines().enumerate() {
-            if number > 0 {
-                line.push('\n');
-                line.push_str(INDENT);
-            }
-            line.push_str(part);
-        }
-        line.push('\n');
+        let millisecond = now.as_millis().rem_euclid(1000);
+        let line = log_line::line(&local, millisecond, level, target, message);
         match &self.user_profile {
             Some(profile) => masked(&line, profile),
             None => line,
@@ -186,24 +148,12 @@ impl Lines {
     }
 }
 
-/// The short category of the events of `target`, the module that logs them (see
-/// [`CATEGORIES`]).
-fn category(target: &str) -> &'static str {
-    CATEGORIES
-        .iter()
-        .find(|(module, _)| {
-            target
-                .strip_prefix(module)
-                .is_some_and(|rest| rest.is_empty() || rest.starts_with("::"))
-        })
-        .map_or("app", |(_, category)| category)
-}
-
 /// What the folder of the Windows user is written as in the logs.
 pub const USER_PROFILE: &str = "%USERPROFILE%";
 
 /// `line` with each occurrence of the folder `profile` (not empty), regardless of case (see
-/// [`case_key`]), written [`USER_PROFILE`].
+/// [`case_key`]), written [`USER_PROFILE`], where a path name ends after it: never at the start
+/// of a longer name (see [`continues_a_name`]).
 fn masked(line: &str, profile: &str) -> String {
     let mut masked = String::with_capacity(line.len());
     // bytes of `line` already in `masked`
@@ -212,7 +162,9 @@ fn masked(line: &str, profile: &str) -> String {
         if index < copied {
             continue;
         }
-        if let Some(length) = starting_with(&line[index..], profile) {
+        if let Some(length) = starting_with(&line[index..], profile)
+            .filter(|length| !line[index + length..].starts_with(continues_a_name))
+        {
             masked.push_str(&line[copied..index]);
             masked.push_str(USER_PROFILE);
             copied = index + length;
@@ -220,6 +172,12 @@ fn masked(line: &str, profile: &str) -> String {
     }
     masked.push_str(&line[copied..]);
     masked
+}
+
+/// Whether `c`, after the folder of the user, makes it the start of a longer name: a letter, a
+/// digit, `_` or `-` (a separator, a space, a quote or a punctuation mark ends the name).
+fn continues_a_name(c: char) -> bool {
+    c.is_alphanumeric() || c == '_' || c == '-'
 }
 
 /// The length in bytes of the start of `text` that is `prefix` regardless of case, none if
@@ -254,7 +212,10 @@ mod tests {
 
     use d2r_app::settings::log_level::{LogLevel, LogLevelSwitch};
 
-    use super::{LogClock, LogFile, category, dispatch, masked};
+    use d2r_app::logs::log_line::{ReadLine, read_line};
+    use d2r_app::models::logs::LogEntry;
+
+    use super::{LogClock, LogFile, dispatch, masked};
     use tempfile::TempDir;
 
     /// A clock stopped at `millis`, `offset` seconds ahead of UTC.
@@ -537,8 +498,8 @@ mod tests {
         );
         assert_eq!(masked(r"C:\Users\M", profile), r"C:\Users\M");
         // one after the other, or overlapping: from the left, each character masked once
-        assert_eq!(masked("aaaa", "aa"), "%USERPROFILE%%USERPROFILE%");
-        assert_eq!(masked("aaab", "aa"), "%USERPROFILE%ab");
+        assert_eq!(masked("/a/a", "/a"), "%USERPROFILE%%USERPROFILE%");
+        assert_eq!(masked("a.a.a", "a.a"), "%USERPROFILE%.a");
         assert_eq!(masked("", profile), "");
         // the case of a letter beyond ASCII, a character of several bytes before it
         assert_eq!(
@@ -548,28 +509,59 @@ mod tests {
     }
 
     #[test]
-    fn the_category_is_the_part_of_the_application_that_logs() {
-        for (target, expected) in [
-            ("d2r_app::scan", "scan"),
-            ("d2r_app::scan::library", "scan"),
-            ("d2r_app::backup::git_sync", "git"),
-            ("d2r_infra::git_process", "git"),
-            ("d2r_app::backup", "backup"),
-            ("d2r_app::backup::copies", "backup"),
-            ("d2r_app::item_move::buffer", "move"),
-            ("d2r_app::settings", "settings"),
-            ("d2r_app::archive", "archive"),
-            ("d2r_app::favourites::favourites_service", "favourites"),
-            ("d2r_app::history::guarded", "history"),
-            ("d2r_http::api_error", "http"),
-            ("d2r_http", "http"),
-            ("d2r_server::startup", "server"),
-            ("d2r_infra::json_favourites_store", "app"),
-            ("d2r_app::scanner", "app"),
-            ("d2r_app::backup_more", "app"),
-            ("tower_http::trace", "app"),
+    fn the_folder_of_the_user_is_masked_only_where_a_path_name_ends() {
+        let profile = r"C:\Users\Me";
+        for (line, expected) in [
+            (r"C:\Users\Me\Saved", r"%USERPROFILE%\Saved"),
+            ("C:\\Users\\Me/Saved", "%USERPROFILE%/Saved"),
+            (r"C:\Users\Me", "%USERPROFILE%"),
+            ("C:\\Users\\Me\n", "%USERPROFILE%\n"),
+            ("C:\\Users\\Me\r\n", "%USERPROFILE%\r\n"),
+            (r"C:\Users\Me is", "%USERPROFILE% is"),
+            (r#""C:\Users\Me""#, r#""%USERPROFILE%""#),
+            (r"'C:\Users\Me'", "'%USERPROFILE%'"),
+            (
+                r"(C:\Users\Me), C:\Users\Me; C:\Users\Me: C:\Users\Me.",
+                "(%USERPROFILE%), %USERPROFILE%; %USERPROFILE%: %USERPROFILE%.",
+            ),
+            (r"C:\Users\Me2\Saved", r"C:\Users\Me2\Saved"),
+            (r"C:\Users\Meg", r"C:\Users\Meg"),
+            (r"C:\Users\Meé", r"C:\Users\Meé"),
+            (r"C:\Users\Me_old", r"C:\Users\Me_old"),
+            (r"C:\Users\Me-old", r"C:\Users\Me-old"),
+            (
+                r"C:\Users\Me2 C:\Users\Me\a",
+                r"C:\Users\Me2 %USERPROFILE%\a",
+            ),
         ] {
-            assert_eq!(category(target), expected, "{target}");
+            assert_eq!(masked(line, profile), expected, "{line}");
         }
+    }
+
+    #[test]
+    fn a_line_of_the_log_file_is_read_back_as_its_event() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (_, writer) = console(dir.path());
+        let (logs, _) = dispatch(log_file(dir.path()), writer, clock(0), None);
+        tracing::dispatcher::with_default(&logs, || {
+            tracing::warn!(target: "d2r_infra::git_process", "git push failed (128):\nfatal");
+        });
+        drop(logs);
+
+        let text = fs::read_to_string(dir.path().join("logs/d2r-save-manager.log")).unwrap();
+        let read: Vec<ReadLine> = text.lines().map(read_line).collect();
+        assert_eq!(
+            read,
+            [
+                ReadLine::Event(LogEntry {
+                    time: "2026-12-09 21:01:35.823".to_owned(),
+                    level: LogLevel::Warn,
+                    category: "git".to_owned(),
+                    message: "git push failed (128):".to_owned(),
+                    details: Vec::new(),
+                }),
+                ReadLine::Further("fatal"),
+            ]
+        );
     }
 }

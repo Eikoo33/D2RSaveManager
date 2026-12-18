@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/logs",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "entries": [],
+      "categories": [
+        "app",
+        "archive",
+        "backup",
+        "favourites",
+        "git",
+        "history",
+        "http",
+        "move",
+        "scan",
+        "server",
+        "settings"
+      ]
+    }
+  }
+}
