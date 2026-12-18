@@ -2,70 +2,205 @@
 
 [← Index](../../llm.md)
 
-Manual procedure (user request, 2026-12-17): what a developer does by hand to offer a third language, for the interface (`language`), for the items (`itemLanguage`), or for both. Diablo II: Resurrected ships its texts in a dozen languages; the application offers only English (`en`) and French (`fr`). No patch forces this change: there is no error to spot. **What the user sees today** when a setting holds another code (`de`, `es`…): nothing breaks, the backend uses English and logs a warning, the API refuses the code, and the settings lists offer only English and Français (details in [What happens today with an unknown language code](#what-happens-today-with-an-unknown-language-code)). For the general steps of working with game tables (where the tables come from, work on a copy, compare before replacing), see [game-data-update.md](game-data-update.md).
+Manual procedure: what a developer does by hand to offer a third language, for the interface (`language`), for the items (`itemLanguage`), or for both.
 
-The work is a feature: it goes on its own branch `feature/<short-name>` (for example `feature/language-de`), in strict TDD, delegated increment by increment (see `CLAUDE.md` and [testing.md](../development/testing.md)). Several choices below are the **user's decisions** (marked *Decision*): ask them before starting.
+- Diablo II: Resurrected ships its texts in a dozen languages. The application offers only English (`en`) and French (`fr`).
+- No patch forces this change: there is no error to spot.
+- For the general steps of working with game tables (where the tables come from, work on a copy, compare before replacing), see [game-data-update.md](game-data-update.md).
+
+**What the user sees today** when a setting holds another code (`de`, `es`…). Nothing breaks:
+
+- the backend uses English and logs a warning;
+- the API refuses the code;
+- the settings lists offer only English and Français.
+
+Details in [What happens today with an unknown language code](#what-happens-today-with-an-unknown-language-code).
+
+**How the work is done.**
+
+- It is a feature: it goes on its own branch `feature/<short-name>` (for example `feature/language-de`).
+- Strict TDD, delegated increment by increment (see `CLAUDE.md` and [testing.md](../development/testing.md)).
+- Several choices below are **decisions of the user** (marked *Decision*): ask them before starting.
+
+The examples use German (`de`, game column `deDE`).
 
 ## The two languages and what each one covers
 
-The application has two independent language settings (`EF-LANG-01`, [functional-specification.md](../functional/functional-specification.md)); a new language can be added to one, or to both:
+The application has two independent language settings (`EF-LANG-01`, [functional-specification.md](../functional/functional-specification.md)). A new language can be added to one, or to both.
 
-| | Interface language (`language`, `Languages::ui`, `lang` on the front end) | Item language (`itemLanguage`, `Languages::items`, `itemLang` on the front end) |
+| | Interface language | Item language |
 |---|---|---|
+| Setting | `language` | `itemLanguage` |
+| Backend | `Languages::ui` | `Languages::items` |
+| Front end | `lang` | `itemLang` |
 | Default | `en` (`d2r.language`; `DEFAULT_LANGUAGE` of `d2r-app` `settings.rs`) | `en` (`d2r.item-language`; the same constant) |
-| Texts written by the application (backend) | `d2r-core/translations/<code>.json`: locations, tabs, labels, errors, history, tray menu, export sheet names and headers, default git message | — |
-| Texts of the game (game string tables, `enUS` / `frFR` columns) | class names (`skills_and_classes::class_name`), mercenary identity (`Mercenaries::identity`), quest titles and waypoint areas (`quest_names`) | everything the describer produces (names, bases, properties, set bonuses, runewords, required class), the Skills tab (skill and tree names), the searched text, set names |
+| Texts written by the application (backend) | `d2r-core/translations/<code>.json` (list below) | — |
+| Texts of the game (game string tables, `enUS` / `frFR` columns) | class names, mercenary identity, quest titles and waypoint areas (functions below) | everything the describer produces, the Skills tab, the searched text, set names (list below) |
 | Texts of the front end | `t()` with `frontend/src/locales/<code>.ts` | `tItem()` (labels of an item's card, `ItemTooltip`, Skills tab), the search examples of the Items tab |
 
-Consequence: a new **interface** language needs both the application's own texts (backend and front end) **and** a game column (for classes, mercenaries, quests and waypoints, otherwise these stay in English). A new **item** language needs the game column; it also needs a `locales/<code>.ts` file, because the front end has a single list of languages for both settings (see below).
+The backend texts of the interface language, in `translations/<code>.json`:
+
+- locations, tabs, labels;
+- errors, history;
+- tray menu;
+- export sheet names and headers;
+- default git message.
+
+The game texts of the interface language, and the function that reads each one:
+
+| Text | Function |
+|---|---|
+| class names | `skills_and_classes::class_name` |
+| mercenary identity | `Mercenaries::identity` |
+| quest titles and waypoint areas | `quest_names` |
+
+The game texts of the item language:
+
+- everything the describer produces: names, bases, properties, set bonuses, runewords, required class;
+- the Skills tab: skill and tree names;
+- the searched text;
+- set names.
+
+**Consequences.**
+
+- A new **interface** language needs both the application's own texts (backend and front end) **and** a game column. Without the game column, classes, mercenaries, quests and waypoints stay in English.
+- A new **item** language needs the game column. It also needs a `locales/<code>.ts` file, because the front end has a single list of languages for both settings (see below).
+
+### Game language columns
+
+The game's string files have one column per game locale. The application reads `enUS` and `frFR` today.
+
+| Column | Language |
+|---|---|
+| `enUS` | English |
+| `frFR` | French |
+| `deDE` | German |
+| `esES` / `esMX` | Spanish of Spain / of Mexico |
+| `itIT` | Italian |
+| `jaJP` | Japanese |
+| `koKR` | Korean |
+| `plPL` | Polish |
+| `ptBR` | Portuguese of Brazil |
+| `ruRU` | Russian |
+| `zhCN` / `zhTW` | Chinese, simplified / traditional |
 
 ## Impact by layer
 
 | Layer | What changes | Where |
 |---|---|---|
-| `d2r-save` | nothing (a save holds no text in a language; a character's name is kept as is) | — |
+| `d2r-save` | nothing: a save holds no text in a language; a character's name is kept as is | — |
 | `d2r-core` | the `Language` enum (variant, `ALL`, `key`); the translation file and its registration; the game string tables (one more column) and `string_table::Entry`; the golden describe tests | `src/language.rs`, `translations/<code>.json`, `src/translations.rs`, `donnees/strings/*.json`, `src/string_table.rs`, `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` |
-| `d2r-app` | no production code (the language is an argument everywhere, parsed in one place); the golden error macro of the tests | `src/error_messages.rs` (tests) |
-| `d2r-infra` | nothing (`settings.json` and `history/scans.json` write `Language::key()` / serde) | — |
-| `d2r-http` | nothing (`language_update` accepts every key of `Language::ALL`) | — |
-| `d2r-server` | nothing (properties accept any string; the tray menu reads the translations) | — |
+| `d2r-app` | no production code: the language is an argument everywhere, parsed in one place. Only the golden error macro of the tests | `src/error_messages.rs` (tests) |
+| `d2r-infra` | nothing: `settings.json` and `history/scans.json` write `Language::key()` / serde | — |
+| `d2r-http` | nothing: `language_update` accepts every key of `Language::ALL` | — |
+| `d2r-server` | nothing: properties accept any string; the tray menu reads the translations | — |
 | Front/back interface | the closed value `Language` (`[en, fr]`) and the two `SettingsUpdate` enums; golden files of the new language if the user wants them | `doc/technical/openapi.yaml` and `backend/testdata/openapi.yaml` (identical), `backend/testdata/golden/` |
 | Front end | `locales/<code>.ts`, `LANGUAGES`; tests | `src/locales/`, `src/i18n.ts`, `src/i18n.test.ts`, `src/components/SettingsDialog.test.ts` |
-| Installer | one line of `FillLangs` (lists and `/LANGUAGE=`, `/ITEMLANGUAGE=` values); optionally the wizard's own language | `installer/windows/D2RSaveManager.iss` |
-| User guide | settings and variables, search examples; the guide and its PDF are always in English (user decision, 2026-12-17: `EF-ETAT-02`) | `doc/functional/user-guide.md`, `frontend/public/user-guide.pdf` |
+| Installer | one line of `FillLangs` (the lists and the `/LANGUAGE=`, `/ITEMLANGUAGE=` values); optionally the wizard's own language | `installer/windows/D2RSaveManager.iss` |
+| User guide | settings and variables, search examples. The guide and its PDF are always in English (`EF-ETAT-02`) | `doc/functional/user-guide.md`, `frontend/public/user-guide.pdf` |
+
+What the files of `d2r-core` do:
+
+| File | What it does |
+|---|---|
+| `src/language.rs` | the `Language` enum: its variants, `ALL` (every language, in order), `key` (the code), `parse` and `from_key` |
+| `translations/<code>.json` | the backend texts of one language |
+| `src/translations.rs` | loads the translation files (`translations::file`) and looks a text up (`text`, `text_with`) |
+| `donnees/strings/*.json` | the game string tables |
+| `src/string_table.rs` | reads the string tables; `Entry` is one string with its text in each language |
+| `tests/golden_describe.rs`, `tests/golden_describe_stats.rs` | compare the descriptions of the reference items and statistics with the golden files |
 
 ## What happens today with an unknown language code
 
-Read from the code (2026-12-17):
+Read from the code (2026-12-17).
+
+### Backend
+
+**Settings file.** Source: `settings.json` (`language`, `itemLanguage`), read at start-up.
+
+- `settings::start_up_language` (`d2r-app`) calls `Language::parse` (`d2r-core`).
+- `Language::parse` accepts a key regardless of case, surrounding spaces and region (`FR`, `fr-CA`, `fr_FR`), and nothing else.
+- A blank value keeps the configured language.
+- Result for `"de"`: **English, with a warning in the log** (`Unknown language 'de' for the setting language of the settings file, English used`).
+- The file keeps `"de"` until the next write of the settings, which writes `"en"`.
+
+**Properties and variables.** Source: `d2r.language`, `D2R_LANGUAGE`, `d2r.item-language`, `D2R_ITEM_LANGUAGE`.
+
+- The same function.
+- A blank value is the default, `en`.
+- Result: English, with the same warning (`… of the configuration`).
+
+**API.** Source: `PUT /api/settings` (`language`, `itemLanguage`).
+
+- `settings::language_update`: blank = unchanged, otherwise exactly a key (`Language::from_key`).
+- Result: **refused before any change**: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)`.
+- `"FR"` and `"fr-CA"` are refused too.
+
+**Responses** (`Status`, `Settings`, `ScanRun`): serde of the `Language` enum (`rename_all = "lowercase"`). Only `en` or `fr` can be sent.
+
+**Scan history after a downgrade.** Case: `history/scans.json` written by a newer version that knows the code, read by an older one.
+
+- `ScanRecord.language` / `item_language` are deserialised as `Language` (`backend/crates/d2r-app/src/history/scan_history.rs`).
+- An unknown value makes the file unreadable.
+- `Guarded::loaded` (`history/guarded.rs`) logs a warning and **starts the history empty**.
+- Result: the scan history is lost on a downgrade. The file is rewritten at the next scan.
+
+**Game string tables.**
+
+- `Entry::text` (`d2r-core` `string_table.rs`) names every language: a new variant **does not compile** until it has its column.
+- An empty text falls back to English.
+- Result: English only for a text the game does not translate.
+
+### Front end and installer
 
 | Where the code comes from | What the code does | Result |
 |---|---|---|
-| `settings.json` (`language`, `itemLanguage`), read at start-up | `settings::start_up_language` (`d2r-app`) calls `Language::parse` (`d2r-core`), which accepts a key regardless of case, surrounding spaces and region (`FR`, `fr-CA`, `fr_FR`) and nothing else. A blank value keeps the configured language | `"de"`: **English, with a warning in the log** (`Unknown language 'de' for the setting language of the settings file, English used`); the file keeps `"de"` until the next write of the settings, which writes `"en"` |
-| Properties / variables `d2r.language`, `D2R_LANGUAGE`, `d2r.item-language`, `D2R_ITEM_LANGUAGE` | the same function; a blank value is the default, `en` | English, with the same warning (`… of the configuration`) |
-| `PUT /api/settings` (`language`, `itemLanguage`) | `settings::language_update`: blank = unchanged, otherwise exactly a key (`Language::from_key`) | **Refused before any change**: 400 `BAD_REQUEST`, `Unknown language: de (accepted codes: en, fr)` (`"FR"` and `"fr-CA"` too) |
-| Responses (`Status`, `Settings`, `ScanRun`) | serde of the `Language` enum (`rename_all = "lowercase"`) | only `en` or `fr` can be sent |
-| `history/scans.json` written by a newer version that knows the code, read by an older one (downgrade) | `ScanRecord.language` / `item_language` are deserialised as `Language` (`backend/crates/d2r-app/src/history/scan_history.rs`); an unknown value makes the file unreadable; `Guarded::loaded` (`history/guarded.rs`) logs a warning and **starts the history empty** | scan history lost on a downgrade (the file is rewritten at the next scan) |
-| Game string tables | `Entry::text` (`d2r-core` `string_table.rs`) names every language: a new variant **does not compile** until it has its column; an empty text falls back to English | English only for a text the game does not translate |
-| Front end, interface language | `lang` (`frontend/src/i18n.ts`): `store.status.language`, else the `lang` key of `localStorage` (written by `refreshStatus`); a code not in `LANGUAGES` gives **`en`** | English interface; in practice only the `localStorage` value can be unknown (a downgrade), the backend sends only its own codes |
+| Front end, interface language | `lang` (`frontend/src/i18n.ts`): `store.status.language`, else the `lang` key of `localStorage` (written by `refreshStatus`). A code not in `LANGUAGES` gives **`en`** | English interface. In practice only the `localStorage` value can be unknown (a downgrade): the backend sends only its own codes |
 | Front end, item language | `itemLang` (`i18n.ts`): a code not in `LANGUAGES` gives **`en`** | English search examples and item-card labels |
-| Front end, a key missing from a dictionary | `translate` (`i18n.ts`): `messages[key] ?? key` | the key itself is shown (cannot happen with the typed dictionaries, see step F1) |
-| Installer, `/LANGUAGE=de`, `/ITEMLANGUAGE=de` or a previous value | `LangIndex` (`installer/windows/D2RSaveManager.iss`) gives the first language of `FillLangs` for an unknown code | English selected and written to `settings.json` |
+| Front end, a key missing from a dictionary | `translate` (`i18n.ts`): `messages[key] ?? key` | the key itself is shown. Cannot happen with the typed dictionaries, see step F1 |
+| Installer: `/LANGUAGE=de`, `/ITEMLANGUAGE=de` or a previous value | `LangIndex` (`installer/windows/D2RSaveManager.iss`) gives the first language of `FillLangs` for an unknown code | English selected and written to `settings.json` |
 
 ## Before starting: decisions to ask the user
 
-- *Decision* **Code of the language**: the key written in `settings.json`, in the API and in the `LANGUAGES` list. Today `en` / `fr`, two lower-case letters. The game distinguishes variants (`esES` / `esMX`, `zhTW` / `zhCN`, `ptBR`): choose one key per variant (`es`, `mx`…), **without `-` nor `_`**: `Language::parse` takes what precedes them as the key (step B1).
-- *Decision* **Interface, items or both**: the front end offers every language of `LANGUAGES` in **both** lists of the settings (`SettingsDialog.vue` loops over `LANGUAGES` for each). Offering a language for one list only means splitting this list (a new field of `LanguageDef`, for example `interface: boolean`), which is a front-end change of its own.
-- *Decision* **Golden files of the new language** (`api/<code>/`, `describe/<code>/`, `describe/stats/<code>.json`): about 172 API files and 410 KB of stats per language. Recommended, because they are the only check of every text of the language; they need the user's approval like any new test data.
+- *Decision* **Code of the language**: the key written in `settings.json`, in the API and in the `LANGUAGES` list.
+  - Today `en` / `fr`: two lower-case letters.
+  - The game distinguishes variants (`esES` / `esMX`, `zhTW` / `zhCN`, `ptBR`): choose one key per variant (`es`, `mx`…).
+  - The key has **no `-` nor `_`**: `Language::parse` takes what precedes them as the key (step B1).
+- *Decision* **Interface, items or both.**
+  - The front end offers every language of `LANGUAGES` in **both** lists of the settings: `SettingsDialog.vue` loops over `LANGUAGES` for each.
+  - Offering a language for one list only means splitting this list (a new field of `LanguageDef`, for example `interface: boolean`). That is a front-end change of its own.
+- *Decision* **Golden files of the new language** (`api/<code>/`, `describe/<code>/`, `describe/stats/<code>.json`).
+  - About 172 API files and 410 KB of stats per language.
+  - Recommended, because they are the only check of every text of the language.
+  - They need the user's approval like any new test data.
 - *Decision* **Installer wizard**: whether the setup itself is also offered in that language (an Inno Setup `.isl` file and the `CustomMessages` of the language), or only the combo boxes get the new entry.
-- *Decision* **Who translates** the ~650 interface keys and the ~200 backend keys, and who reviews them: the procedure assumes the translation is supplied or approved by the user.
+- *Decision* **Who translates** the ~650 interface keys and the ~200 backend keys, and who reviews them. The procedure assumes the translation is supplied or approved by the user.
 
 ## Step-by-step procedure
 
-Order: backend core (enum, texts, game column), then the contract and golden files, then the front end, then the installer and the documents. Each step: test first (red), then the code (green), then refactor ([Running the tests](game-data-update.md#running-the-tests)).
+Order of the steps:
+
+1. backend core: enum, texts, game column (B1 to B4);
+2. the contract and golden files (C1, C2);
+3. the front end (F1 to F3);
+4. the installer (I1) and the documents.
+
+Each step: test first (red), then the code (green), then refactor ([Running the tests](game-data-update.md#running-the-tests)).
+
+```mermaid
+flowchart LR
+    B1[B1 Language enum] --> B2[B2 translations] --> B3[B3 game column] --> B4[B4 settings test]
+    B4 --> C1[C1 contract] --> C2[C2 golden files]
+    C2 --> F1[F1 front dictionary] --> I1[I1 installer] --> D[Checks and documents]
+```
 
 ### B1. The `Language` enum (`backend/crates/d2r-core/src/language.rs`)
 
-1. **Tests first**, in the `tests` module of `language.rs`: extend `the_key_of_a_language_is_its_lower_case_name` (`De.key() == "de"`) and `the_accepted_keys_are_those_of_every_language_in_order` (`"en, fr, de"`); replace the example `de` of the unknown codes by one that stays unknown (here, and in the tests of `d2r-app` `settings.rs` and `error_messages.rs`, and of `d2r-http` `settings_update.rs`). The other tests loop over `Language::ALL`.
+1. **Tests first**, in the `tests` module of `language.rs`:
+   - extend `the_key_of_a_language_is_its_lower_case_name` (`De.key() == "de"`);
+   - extend `the_accepted_keys_are_those_of_every_language_in_order` (`"en, fr, de"`);
+   - replace the example `de` of the unknown codes by one that stays unknown: here, and in the tests of `d2r-app` `settings.rs` and `error_messages.rs`, and of `d2r-http` `settings_update.rs`;
+   - the other tests loop over `Language::ALL`.
 2. **Code**: the variant, `ALL` and `key`:
    ```rust
    pub enum Language {
@@ -82,38 +217,73 @@ Order: backend core (enum, texts, game column), then the contract and golden fil
    // in key():
    Language::De => "de",
    ```
-   - **Add the variant at the end.** The scan fingerprint uses the discriminant (`languages.ui as i64`, `d2r-app` `scan/snapshot.rs`, test `the_fingerprint_of_an_empty_folder_comes_from_its_path_its_languages_and_its_misc_items`): inserting a variant before `Fr` changes the fingerprint (and the revision) of the existing languages and breaks that test.
-   - The serde name comes from `rename_all = "lowercase"` (`De` → `"de"`); `key()` must return the same string (the JSON round-trip test checks it).
+   - **Add the variant at the end.** The scan fingerprint uses the discriminant (`languages.ui as i64`, `d2r-app` `scan/snapshot.rs`, test `the_fingerprint_of_an_empty_folder_comes_from_its_path_its_languages_and_its_misc_items`). Inserting a variant before `Fr` changes the fingerprint (and the revision) of the existing languages and breaks that test.
+   - The serde name comes from `rename_all = "lowercase"` (`De` → `"de"`). `key()` must return the same string: the JSON round-trip test checks it.
    - The compiler then points at every place to complete: `key`, `translations::file` (step B2), `string_table::Entry::text` (step B3).
-3. `Language::ALL` drives, with no other change: the codes accepted by the settings and by the API, and named by their error; the loading of the translation files and their tests; the recognition of a saved default git message; the golden tests (step C2). The other way round, a file `translations/<code>.json` without its language in `ALL` fails the test `every_translation_file_is_the_file_of_a_language_of_all`.
+3. **What `Language::ALL` drives**, with no other change:
+   - the codes accepted by the settings and by the API, and named by their error;
+   - the loading of the translation files and their tests;
+   - the recognition of a saved default git message;
+   - the golden tests (step C2).
+
+   The other way round, a file `translations/<code>.json` without its language in `ALL` fails the test `every_translation_file_is_the_file_of_a_language_of_all`.
 
 ### B2. The application's own texts (`backend/crates/d2r-core/translations/<code>.json`)
 
-1. **Create the file**: copy `translations/en.json` to `translations/<code>.json` and translate every value. Rules checked by the tests of `d2r_core::translations` (`backend/crates/d2r-core/src/translations.rs`, module `tests`), which already loop over `Language::ALL`:
-   - same keys as `en.json`, **in the same order** (`every_language_has_the_keys_and_the_parameters_of_english_in_order`);
-   - same `{parameters}` in each text, every `{` closed (same test, through `parameters`);
-   - keys sorted, no duplicate (`the_keys_of_a_file_are_sorted_without_duplicate`);
-   - every key of `en.json` written as a literal in `crates/*/src` (`every_key_is_used_by_the_sources`; unaffected, as a new language adds no key).
+1. **Create the file**: copy `translations/en.json` to `translations/<code>.json` and translate every value.
+
+   Rules checked by the tests of `d2r_core::translations` (`backend/crates/d2r-core/src/translations.rs`, module `tests`), which already loop over `Language::ALL`:
+
+   | Rule | Test |
+   |---|---|
+   | same keys as `en.json`, **in the same order** | `every_language_has_the_keys_and_the_parameters_of_english_in_order` |
+   | same `{parameters}` in each text, every `{` closed | the same test, through `parameters` |
+   | keys sorted, no duplicate | `the_keys_of_a_file_are_sorted_without_duplicate` |
+   | every key of `en.json` written as a literal in `crates/*/src` | `every_key_is_used_by_the_sources` (unaffected: a new language adds no key) |
+
    These four properties are those `CLAUDE.md` names ("same keys, same `{parameters}`, keys sorted, each key used as a literal").
-   - Typography: composed messages carry the spacing of the language (`en.json` writes `{file}: {reason}`, `fr.json` `{file} : {reason}`).
-   - `git.defaultMessage` is the default commit message of the language; its `{date}`, `{time}`, `{trigger}` placeholders must stay (the settings recognise any language's default message and replace it when the language changes: `AppSettings::new` and `update` of `settings.rs`).
-   - Texts without words stay in the code (`HC` / `SC`, `?`, `{path}: {reason}`), see [architecture.md](../technical/architecture.md).
+
+   Other rules:
+
+   - **Typography**: composed messages carry the spacing of the language (`en.json` writes `{file}: {reason}`, `fr.json` `{file} : {reason}`).
+   - **`git.defaultMessage`** is the default commit message of the language. Its `{date}`, `{time}`, `{trigger}` placeholders must stay: the settings recognise any language's default message and replace it when the language changes (`AppSettings::new` and `update` of `settings.rs`).
+   - **Texts without words** stay in the code (`HC` / `SC` for hardcore / softcore, `?`, `{path}: {reason}`), see [architecture.md](../technical/architecture.md).
 2. **Register it** in `translations::file` (`translations.rs`):
    ```rust
    Language::De => include_str!("../translations/de.json"),
    ```
 3. **Test**: add the new language to `a_text_is_looked_up_by_its_key_in_the_language_asked_for` (`text(De, "location.inventory") == "Inventar"`).
-4. The tray menu, the export (sheet names, headers, file name), the history details, the error messages and the location labels take their texts from this file: nothing else to change in `d2r-app`, `d2r-infra`, `d2r-http` or `d2r-server`.
+4. **Nothing else** to change in `d2r-app`, `d2r-infra`, `d2r-http` or `d2r-server`: the tray menu, the export (sheet names, headers, file name), the history details, the error messages and the location labels take their texts from this file.
 
 ### B3. The game's texts: one more column in the string tables
 
-Needed for the item language, and for the interface language's class, mercenary, quest and waypoint names.
+Needed for the item language, and for the class, mercenary, quest and waypoint names of the interface language.
 
-1. **Get the strings** from the source used for the existing tables (D2ItemToolkit `data/d2r/strings/`, see [game-data-update.md](game-data-update.md#sources-of-the-game-tables)), for the **same game version** as the embedded tables (otherwise the English and French columns change too: that is a game-data update, done separately). The game's string files have one column per game locale (`enUS`, `deDE`, `esES`, `esMX`, `itIT`, `jaJP`, `koKR`, `plPL`, `ptBR`, `ruRU`, `zhCN`, `zhTW`, `frFR`; check the header of the source file).
-2. **Rebuild the nine files** of `backend/crates/d2r-core/donnees/strings/` (`item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json`, `quests.json`, `levels.json`): keep exactly the same objects, in the same order, with `id`, `Key`, `enUS`, `frFR` **plus the new column** (`deDE`), compact UTF-8 JSON without BOM. `quests.json` and `levels.json` keep only the 27 quest titles (`qstsa<act>q<n>`) and the 39 waypoint areas, matched on their `enUS` value as before. There is no script for this reduction in the repository: write a throw-away one in the scratchpad, and check with `git diff --stat` that only the new column was added (`enUS` / `frFR` values unchanged: compare the files with the new column removed against the committed ones).
+1. **Get the strings** from the source used for the existing tables: D2ItemToolkit `data/d2r/strings/`, see [game-data-update.md](game-data-update.md#sources-of-the-game-tables).
+   - Take the **same game version** as the embedded tables. Otherwise the English and French columns change too: that is a game-data update, done separately.
+   - The game's string files have one column per game locale (see [Game language columns](#game-language-columns)). Check the header of the source file.
+2. **Rebuild the nine files** of `backend/crates/d2r-core/donnees/strings/`:
+
+   | File | What it holds |
+   |---|---|
+   | `item-names.json` | item and base names |
+   | `item-modifiers.json` | property texts |
+   | `item-nameaffixes.json` | affix and quality names (`Low Quality`, `Cracked`…) |
+   | `item-runes.json` | runes and runewords |
+   | `skills.json` | skill and tree names |
+   | `ui.json` | interface strings of the game (class names…) |
+   | `mercenaries.json` | mercenary names |
+   | `quests.json` | the 27 quest titles (`qstsa<act>q<n>`) |
+   | `levels.json` | the 39 waypoint areas |
+
+   - Keep exactly the same objects, in the same order, with `id`, `Key`, `enUS`, `frFR` **plus the new column** (`deDE`).
+   - Compact UTF-8 JSON without BOM.
+   - `quests.json` and `levels.json` keep only the 27 quest titles and the 39 waypoint areas, matched on their `enUS` value as before.
+   - There is no script for this reduction in the repository: write a throw-away one in the scratchpad.
+   - Check with `git diff --stat` that only the new column was added. The `enUS` / `frFR` values must be unchanged: compare the files with the new column removed against the committed ones.
 3. **Tests first** (`backend/crates/d2r-core/src/string_table.rs`, module `tests`):
    - `text_in_the_asked_language`: an entry with a German text returns it for `Language::De`;
-   - the fallback test (`StringTable::parse` with an absent or `null` `frFR`): an absent or `null` `deDE` gives an empty text and `text(De)` falls back to English;
+   - the fallback test (`StringTable::parse` with an absent or `null` `frFR`): an absent or `null` `deDE` gives an empty text, and `text(De)` falls back to English;
    - a test on the real table: `StringTable::game().find("<key of a known item>", Language::De)` gives the German game name.
 4. **Code** (`string_table.rs`):
    ```rust
@@ -137,14 +307,22 @@ Needed for the item language, and for the interface language's class, mercenary,
    // in StringTable::parse:
    de: text_of(&object["deDE"]),
    ```
-   Every `Entry { … }` literal of the tests (`string_table.rs`, `fn entry`) gets the new field. With three languages or more, a map from `Language` to text (or an array indexed by position in `Language::ALL`) avoids one field per language; that is a refactoring to agree on with the user.
-5. **Markup of the game strings**: the describer handles the gender tags of the game generically (`[ms]`, `[fs]`…: a `[` followed by two lower-case ASCII letters and `]`, `backend/crates/d2r-core/src/describe/text_format.rs`) and removes the colour codes. Look through the new column for markup the French one does not use (other tag shapes, `%` placeholders in another order): anything unknown would show raw in a name or property. The golden describe files of step C2 make it visible.
+   - Every `Entry { … }` literal of the tests (`string_table.rs`, `fn entry`) gets the new field.
+   - With three languages or more, a map from `Language` to text (or an array indexed by position in `Language::ALL`) avoids one field per language. That is a refactoring to agree on with the user.
+5. **Markup of the game strings.**
+   - The describer handles the gender tags of the game generically (`[ms]`, `[fs]`…: a `[` followed by two lower-case ASCII letters and `]`, `backend/crates/d2r-core/src/describe/text_format.rs`), and removes the colour codes.
+   - Look through the new column for markup the French one does not use: other tag shapes, `%` placeholders in another order. Anything unknown would show raw in a name or property.
+   - The golden describe files of step C2 make it visible.
 6. **Binary size**: each column adds the size of its texts to the embedded tables (today about 780 KB for the nine files with two columns). Mention the growth to the user.
-7. Nothing else reads a language column directly (no access to `entry.en` / `entry.fr` outside `Entry::text`, checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_service.rs`, `item_move/save_items.rs`): leave it.
+7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_service.rs`, `item_move/save_items.rs`): leave it.
 
 ### B4. Settings, storage, HTTP, server: nothing to write
 
-The language is parsed in one place (`Language::parse` at start-up, `Language::from_key` for the API) and written with `Language::key()` / serde, and the tests of these crates loop over `Language::ALL`. One test to add, in `d2r-app/src/settings.rs`: a change of language replaces the default git message by the one of the new language (pattern of `a_change_of_language_replaces_the_default_message_but_never_a_custom_one`).
+- The language is parsed in one place: `Language::parse` at start-up, `Language::from_key` for the API.
+- It is written with `Language::key()` / serde.
+- The tests of these crates loop over `Language::ALL`.
+
+One test to add, in `d2r-app/src/settings.rs`: a change of language replaces the default git message by the one of the new language (pattern of `a_change_of_language_replaces_the_default_message_but_never_a_custom_one`).
 
 ### C1. Contract (`openapi.yaml`)
 
@@ -152,65 +330,129 @@ In `doc/technical/openapi.yaml`, then copied to `backend/testdata/openapi.yaml`:
 
 - `components/schemas/Language`: `enum: [en, fr, de]`;
 - `SettingsUpdate.language` and `SettingsUpdate.itemLanguage`: `enum: [en, fr, de, null]`;
-- `info.version` is not changed (the release does it).
+- `info.version` is not changed: the release does it.
 
-Check that both copies are identical: `cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml`. The contract test (`backend/crates/d2r-http/tests/contract_golden.rs`) validates every golden exchange against it.
+Check that both copies are identical:
+
+```bash
+cmp doc/technical/openapi.yaml backend/testdata/openapi.yaml
+```
+
+The contract test (`backend/crates/d2r-http/tests/contract_golden.rs`) validates every golden exchange against it.
 
 ### C2. Golden files of the new language (if the user approved them)
 
-The golden tests loop over `Language::ALL` (`golden_describe`, `golden_describe_stats`, `golden_api`, `golden_replay`, `contract_golden`, the index of `d2r-replay`): as soon as the variant exists, they ask for the files of the new language. One place to extend by hand: the `golden!` macro and `assert_golden` of `backend/crates/d2r-app/src/error_messages.rs`, which take `[(Language, &str); 2]` (make it 3, with the `api/de/` file).
+The golden tests loop over `Language::ALL`: `golden_describe`, `golden_describe_stats`, `golden_api`, `golden_replay`, `contract_golden`, and the index of `d2r-replay`. As soon as the variant exists, they ask for the files of the new language.
+
+One place to extend by hand: the `golden!` macro and `assert_golden` of `backend/crates/d2r-app/src/error_messages.rs`. They take `[(Language, &str); 2]`: make it 3, with the `api/de/` file.
 
 Then:
 
-1. Create `backend/testdata/golden/describe/de/` (empty) and `backend/testdata/golden/api/de/` holding, for each of the 172 names of `API_REQUESTS` (`d2r-replay`), a file with only its `request` (copy the `request` part of the `en/` file): the update mode writes the `response` (see `backend/testdata/golden/README.md`).
-2. Regenerate: [Golden files](game-data-update.md#golden-files).
-3. Review: `git diff --stat backend/testdata/golden` must show **only new files** under `de/` (and `describe/stats/de.json`); any change under `en/` or `fr/` is a bug (most likely a `Language` variant inserted before `Fr`, or a table rebuilt from another game version). Read the new files: names, properties, set bonuses, quest titles, error messages; look for English left over (missing `deDE` values fall back to English) and for raw markup (`[xx]`, `%d`).
-4. Update `backend/testdata/golden/README.md` (the folders and the "started once in `en` and once in `fr`" sentence).
+1. **Create the folders.**
+   - `backend/testdata/golden/describe/de/`, empty.
+   - `backend/testdata/golden/api/de/`, holding one file for each of the 172 names of `API_REQUESTS` (`d2r-replay`), with only its `request` (copy the `request` part of the `en/` file). The update mode writes the `response` (see `backend/testdata/golden/README.md`).
+2. **Regenerate**: [Golden files](game-data-update.md#golden-files).
+3. **Review.**
+   - `git diff --stat backend/testdata/golden` must show **only new files** under `de/` (and `describe/stats/de.json`).
+   - Any change under `en/` or `fr/` is a bug: most likely a `Language` variant inserted before `Fr`, or a table rebuilt from another game version.
+   - Read the new files: names, properties, set bonuses, quest titles, error messages.
+   - Look for English left over (missing `deDE` values fall back to English) and for raw markup (`[xx]`, `%d`).
+4. **Update `backend/testdata/golden/README.md`**: the folders, and the "started once in `en` and once in `fr`" sentence.
 
 ### F1. The front-end dictionary (`frontend/src/locales/<code>.ts`)
 
-1. Copy `frontend/src/locales/fr.ts` to `frontend/src/locales/de.ts` (the French file already has the shape of a non-reference language: `messages: Record<Key, string>`, so `vue-tsc` refuses a missing or extra key) and fill in:
-   - `name`: the name of the language **in that language** (`'Deutsch'`), shown in both lists of the settings;
-   - `locale`: the BCP 47 locale of numbers and dates (`'de-DE'`), used by `formatNumber`, `formatDate`, `formatBytes`, `formatDuration`, `BackupRestore.vue` and the name sort of `CharactersView.vue`;
-   - `messages`: every key of `en.ts`, translated, same `{param}` placeholders, no empty text. Keys with a singular variant (`…One`, chosen by the caller when the number is 1) exist because `t()` has no plural rule: a language with more plural forms (Polish, Czech) cannot be expressed with these keys alone; that would be a change of `t()` to agree on with the user. The `userGuide` key says the PDF is in English (keep saying so);
-   - `searchExamples`: the clickable examples of the Items tab, in the **item** language. The test expects the first one to find the unique Harlequin Crest by its game name in that language (take it from `item-names.json`, key `Harlequin Crest`, column `deDE`), and the list mirrors the English one: a word, an alternative (`ber|jah`), a quoted phrase taken from a real property text, several words, two attributes, an exclusion (`-normal rune`); check each one finds items on the reference saves;
-   - `byteUnits`: four size units (byte, kilo, mega, giga) of the language.
+1. **Copy** `frontend/src/locales/fr.ts` to `frontend/src/locales/de.ts`. The French file already has the shape of a non-reference language: `messages: Record<Key, string>`, so `vue-tsc` refuses a missing or extra key. Fill in:
+
+   | Field | What it holds |
+   |---|---|
+   | `name` | the name of the language **in that language** (`'Deutsch'`), shown in both lists of the settings |
+   | `locale` | the BCP 47 locale of numbers and dates (`'de-DE'`) |
+   | `messages` | every key of `en.ts`, translated (rules below) |
+   | `searchExamples` | the clickable examples of the Items tab, in the **item** language (rules below) |
+   | `byteUnits` | four size units of the language: byte, kilo, mega, giga |
+
+   The `locale` is used by `formatNumber`, `formatDate`, `formatBytes`, `formatDuration`, `BackupRestore.vue` and the name sort of `CharactersView.vue`.
+
+   Rules of `messages`:
+
+   - same `{param}` placeholders, no empty text;
+   - keys with a singular variant (`…One`, chosen by the caller when the number is 1) exist because `t()` has no plural rule;
+   - a language with more plural forms (Polish, Czech) cannot be expressed with these keys alone: that would be a change of `t()` to agree on with the user;
+   - the `userGuide` key says the PDF is in English: keep saying so.
+
+   Rules of `searchExamples`:
+
+   - the test expects the first one to find the unique Harlequin Crest by its game name in that language (take it from `item-names.json`, key `Harlequin Crest`, column `deDE`);
+   - the list mirrors the English one: a word, an alternative (`ber|jah`), a quoted phrase taken from a real property text, several words, two attributes, an exclusion (`-normal rune`);
+   - check that each one finds items on the reference saves.
 2. **Tests first** (`frontend/src/i18n.test.ts`):
    - `liste des langues` / `donne pour chaque langue son nom dans sa propre langue et sa locale`: add `['de', 'Deutsch', 'de-DE']`;
    - `propose des exemples de recherche dans chaque langue des objets` and `le premier exemple cherche l'unique Harlequin Crest`: the German examples;
    - `formats`: the thousands separator and the date of the new locale (`settings('de')`);
-   - the parity test (`traduit dans chaque langue toutes les clés de l'anglais…`) and the examples / units test loop over `LANGUAGES`: nothing to change, they cover the new file at once.
+   - the parity test (`traduit dans chaque langue toutes les clés de l'anglais…`) and the examples / units test loop over `LANGUAGES`: nothing to change, they cover the new file at once;
    - `frontend/src/components/SettingsDialog.test.ts`: the two lists offer `['de', 'Deutsch']`.
-3. **Code**: `frontend/src/i18n.ts`, `import de from './locales/de'` and `export const LANGUAGES = { en, fr, de }` (the order of the object is the order of the lists). `Lang`, the types of `api.ts` (`Status.language`, `Settings.itemLanguage`…), the `<option>`s of `SettingsDialog.vue` and the examples of `ItemsView.vue` derive from it: never write the list of codes anywhere else (`'fr' | 'en'` is forbidden, `CLAUDE.md`). The default (`'en'`) does not change.
+3. **Code**, in `frontend/src/i18n.ts`: `import de from './locales/de'` and `export const LANGUAGES = { en, fr, de }`.
+   - The order of the object is the order of the lists.
+   - These derive from it: `Lang`, the types of `api.ts` (`Status.language`, `Settings.itemLanguage`…), the `<option>`s of `SettingsDialog.vue` and the examples of `ItemsView.vue`.
+   - Never write the list of codes anywhere else: `'fr' | 'en'` is forbidden (`CLAUDE.md`).
+   - The default (`'en'`) does not change.
 
 ### F2. Class names and status icons: nothing to do
 
-The front end reads no game text: the class comes with its identifier and its name in the interface language (`classId`, `className`), the status icons with their statistic and their value (`DescribedItem.badges`, chosen by `d2r-core` `describe/badges.rs`).
+The front end reads no game text:
+
+- the class comes with its identifier and its name in the interface language (`classId`, `className`);
+- the status icons come with their statistic and their value (`DescribedItem.badges`, chosen by `d2r-core` `describe/badges.rs`).
 
 ### F3. Search text
 
-Nothing is language-specific in the search: the backend normalises (`d2r_core::search::normalize`, `backend/crates/d2r-core/src/search.rs`: NFD, every combining mark removed, Unicode lower case, `’` → `'`, no-break space → space) and matches each term against the **start of a word** (`matches`); the front-end filters do the same (`frontend/src/searchText.ts`). This suits the languages written in the Latin alphabet, the only ones the application will offer (user decision, 2026-12-17: `RG-LANG-02`).
+Nothing is language-specific in the search.
+
+- The backend normalises the text (`d2r_core::search::normalize`, `backend/crates/d2r-core/src/search.rs`):
+  - NFD decomposition, every combining mark removed;
+  - Unicode lower case;
+  - `’` → `'`;
+  - no-break space → space.
+- It matches each term against the **start of a word** (`matches`).
+- The front-end filters do the same (`frontend/src/searchText.ts`).
+
+This suits the languages written in the Latin alphabet, the only ones the application will offer (`RG-LANG-02`).
 
 ### I1. Installer (`installer/windows/D2RSaveManager.iss`)
 
-1. `FillLangs`: one line, `AddLang('de', 'Deutsch');`, after the others (the first language is the default). Both lists, `/LANGUAGE=de`, `/ITEMLANGUAGE=de`, the value of a previous installation and the line written to `settings.json` follow.
-2. Header comment: the codes named for `/LANGUAGE=` and `/ITEMLANGUAGE=`.
-3. *Decision* wizard language: a `[Languages]` entry (`Name: "german"; MessagesFile: "compiler:Languages\German.isl"`) and a `german.<name>=` line for every `CustomMessages` entry (section `[CustomMessages]`).
-4. Pitfalls of the `.iss` (`CLAUDE.md`): `//` comments in `[Code]`, no continuation line starting with `[`. Build with `installer/windows/build.sh`; **never run the setup on the user's machine without their consent**.
+1. **`FillLangs`**: one line, `AddLang('de', 'Deutsch');`, after the others (the first language is the default). These follow: both lists, `/LANGUAGE=de`, `/ITEMLANGUAGE=de`, the value of a previous installation and the line written to `settings.json`.
+2. **Header comment**: the codes named for `/LANGUAGE=` and `/ITEMLANGUAGE=`.
+3. *Decision* **Wizard language**:
+   - a `[Languages]` entry: `Name: "german"; MessagesFile: "compiler:Languages\German.isl"`;
+   - a `german.<name>=` line for every `CustomMessages` entry (section `[CustomMessages]`).
+4. **Pitfalls of the `.iss`** (`CLAUDE.md`): `//` comments in `[Code]`; no continuation line starting with `[`.
+5. **Build** with `installer/windows/build.sh`. **Never run the setup on the user's machine without their consent.**
 
 ## Checks
 
-1. The tests: [Running the tests](game-data-update.md#running-the-tests) (`vue-tsc`, run by the build, is the check that the dictionary is complete).
-2. The application on a **copy** of the saves: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves), with two more arguments, `--d2r.language=de --d2r.item-language=de`.
-3. In the browser: both lists offer the new language; switching the item language rescans (`RG-LANG-01`); class names, mercenary, quests and waypoints in the interface language; item names, properties, set bonuses and the Skills tab in the item language; each search example finds items; status icons on charms, rings and resistances; dates, numbers and sizes formatted by the locale; the export (sheet names, headers, file name); an error message (for example `GET /api/character?name=Nobody`, 404 `NOT_FOUND`) in the interface language.
-4. Compare a few items with the game set to that language (names, property wording, gender agreement of magic and rare names).
+1. The tests: [Running the tests](game-data-update.md#running-the-tests). `vue-tsc`, run by the build, is the check that the dictionary is complete.
+2. The application on a **copy** of the saves: [Running on a copy of the saves](game-data-update.md#running-on-a-copy-of-the-saves), with two more arguments:
+   ```bash
+   --d2r.language=de --d2r.item-language=de
+   ```
+3. In the browser:
+   - both lists offer the new language;
+   - switching the item language rescans (`RG-LANG-01`);
+   - class names, mercenary, quests and waypoints are in the interface language;
+   - item names, properties, set bonuses and the Skills tab are in the item language;
+   - each search example finds items;
+   - status icons on charms, rings and resistances;
+   - dates, numbers and sizes formatted by the locale;
+   - the export: sheet names, headers, file name;
+   - an error message in the interface language, for example `GET /api/character?name=Nobody` (404 `NOT_FOUND`).
+4. Compare a few items with the game set to that language: names, property wording, gender agreement of magic and rare names.
 
 ## Documents to update
 
 | Document | What to write |
 |---|---|
 | [functional-specification.md](../functional/functional-specification.md) | `EF-LANG-01` ("English or French" → the list of languages, for which setting); `EF-RECH-02` if a search pitfall applies |
-| [user-guide.md](../functional/user-guide.md) | "Languages" (features), the Languages step of getting started, the search examples, the table of variables (`D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` values), troubleshooting; retake the settings screenshot only if it shows the lists open; regenerate the PDF (`npm run user-guide:pdf`), which stays in English |
+| [user-guide.md](../functional/user-guide.md) | "Languages" (features), the Languages step of getting started, the search examples, the table of variables (`D2R_LANGUAGE` / `D2R_ITEM_LANGUAGE` values), troubleshooting. Retake the settings screenshot only if it shows the lists open. Regenerate the PDF (`npm run user-guide:pdf`), which stays in English |
 | [configuration.md](../technical/configuration.md) | allowed values of `d2r.language` / `d2r.item-language` and of the settings; the default git message of the new language |
 | [api.md](../technical/api.md), [data-model.md](../technical/data-model.md) | the values of `Language` (with `openapi.yaml`, step C1) |
 | [storage.md](../technical/storage.md) | the values of `language` / `itemLanguage` in `settings.json` and `history/scans.json`; the downgrade effect on the scan history |
@@ -220,21 +462,28 @@ Nothing is language-specific in the search: the backend normalises (`d2r_core::s
 | [windows-installer.md](../installation/windows-installer.md) | the values of `/LANGUAGE=` and `/ITEMLANGUAGE=`, the wizard languages |
 | [game-data-update.md](game-data-update.md) | the string tables keep one more column (the reduction of step B3) |
 | `backend/testdata/golden/README.md` | the golden folders of the new language |
-| `README.md` | the summary ("in English or French") and the sources and licences if a new source is used |
+| `README.md` | the summary ("in English or French"), and the sources and licences if a new source is used |
 | `CLAUDE.md` | the i18n and "Two languages" conventions ("the game tables only hold `enUS` / `frFR`") |
 
 ## Pitfalls
 
-- **Two languages, two arguments**: `Languages { ui, items }` in the backend, `t()` / `tItem()` on the front end. A label of an item's card goes through `tItem()`; class, mercenary, quest and waypoint names are game texts in the **interface** language. Do not mix them.
-- **What fails by itself**: the compiler points at the exhaustive matches (`Language::key`, `translations::file`, `Entry::text`), `vue-tsc` at an incomplete dictionary, and the tests at a missing translation or golden file. What stays silent: an empty cell of the game column, shown in English; the golden files make it visible.
+- **Two languages, two arguments**: `Languages { ui, items }` in the backend, `t()` / `tItem()` on the front end.
+  - A label of an item's card goes through `tItem()`.
+  - Class, mercenary, quest and waypoint names are game texts in the **interface** language.
+  - Do not mix them.
+- **What fails by itself.**
+  - The compiler points at the exhaustive matches (`Language::key`, `translations::file`, `Entry::text`).
+  - `vue-tsc` points at an incomplete dictionary.
+  - The tests point at a missing translation or golden file.
+- **What stays silent**: an empty cell of the game column, shown in English. The golden files make it visible.
 - **Variant order**: append the new variant at the end of `Language` (fingerprint and revision of the existing languages).
-- **Translation files**: same order as `en.json`, keys sorted, same `{parameters}`: a key added later goes into every file in its sorted place.
-- **Golden files**: an unexpected difference under `en/` or `fr/` is a bug; a key added to a golden JSON written by a test goes in its alphabetical place (`CLAUDE.md`).
-- **Contract**: the server accepts the new code as soon as it is in `Language::ALL`; the enums of `openapi.yaml` are written by hand and must list it too, or the golden exchanges in that language fail the contract test.
-- **Same game version**: rebuilding the string tables from a newer source than the embedded tables changes English and French texts too; keep the two operations apart.
-- **Plurals**: `t()` has a singular key (`…One`) and a plural one; languages with more forms need a change of `t()` (and of the backend texts, which have no plural rule either).
-- **`settings.json` format**: one key per line, non-ASCII escaped, `\r\n`; the installer rewrites the `language` and `itemLanguage` lines itself.
-- **Windows only, no `unsafe`**: no change of platform code is needed for a language; keep the log messages in English.
+- **Translation files**: same order as `en.json`, keys sorted, same `{parameters}`. A key added later goes into every file in its sorted place.
+- **Golden files**: an unexpected difference under `en/` or `fr/` is a bug. A key added to a golden JSON written by a test goes in its alphabetical place (`CLAUDE.md`).
+- **Contract**: the server accepts the new code as soon as it is in `Language::ALL`. The enums of `openapi.yaml` are written by hand and must list it too, or the golden exchanges in that language fail the contract test.
+- **Same game version**: rebuilding the string tables from a newer source than the embedded tables changes English and French texts too. Keep the two operations apart.
+- **Plurals**: `t()` has a singular key (`…One`) and a plural one. Languages with more forms need a change of `t()`, and of the backend texts, which have no plural rule either.
+- **`settings.json` format**: one key per line, non-ASCII escaped, `\r\n`. The installer rewrites the `language` and `itemLanguage` lines itself.
+- **Windows only, no `unsafe`**: no change of platform code is needed for a language. Keep the log messages in English.
 
 ## Checklist
 
