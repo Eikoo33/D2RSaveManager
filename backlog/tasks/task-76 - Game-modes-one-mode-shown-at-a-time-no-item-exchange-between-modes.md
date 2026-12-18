@@ -4,7 +4,7 @@ title: 'Game modes: one mode shown at a time, no item exchange between modes'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T15:28:16Z'
-updated_date: '2026-12-18T18:48:22Z'
+updated_date: '2026-12-18T19:52:51Z'
 labels:
   - backend
   - frontend
@@ -169,4 +169,11 @@ Events to log: change of the mode (INFO, settings: 'Game mode: Expansion, hardco
 | 2026-12-18 | Every backup (startup, daily, while playing, button) fills the folders of all the modes at once | user |
 | 2026-12-18 | A file that belongs to no supported mode (Classic character, unreadable save, any other file) is not copied | user |
 | 2026-12-18 | The existing YYYYMMDD folders without a suffix are not taken into account: neither listed in Restore, nor renamed, nor deleted | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | Backup history: the folders filled by a backup are a real list, targetDirs, in the API and in backups.json; the older entries with a single targetDir stay read | user |
+| 2026-12-18 | Accepted: a save the disk refuses to read fails the backup, an unreadable format is only skipped; a linked folder is followed like an archive folder; an unreadable character of a copy cannot be restored; the text 'No backup of the day' is kept with the full folder name | developer, accepted by the user |
+| 2026-12-18 | Dead code removed: backup::is_left_out and its test (LEFT_OUT_EXTENSIONS stays, used by the git commit) | user |
+| 2026-12-18 | Leaks found by reading the code, closed by the backup per mode: a dated copy without a save of the mode listed another mode (fallback), a copy was read with the mode chosen instead of the mode shown, the count of a copy covered every mode, a restore did not check the mode | orchestrator |
 <!-- SECTION:NOTES:END -->
