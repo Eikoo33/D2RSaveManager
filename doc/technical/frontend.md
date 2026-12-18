@@ -26,7 +26,7 @@ It collapses. It scrolls on its own when there are many folders, so the page doe
 
 ### Character card (`CharacterCard`)
 
-`CharacterCard` is the card of one character. It was extracted from `CharactersView` (increment F3 of the restore from a backup), so that the Restore sub-tab of the Backups tab shows the characters of a backup with the same cards.
+`CharacterCard` is the card of one character. `CharactersView` and the Restore sub-tab of the Backups tab both use it, so the characters of a backup show with the same cards.
 
 | Prop or event | What it is |
 |---|---|
@@ -91,7 +91,7 @@ The toolbar always carries two buttons, gathered in `.select-actions` so that li
 | "Select all" | `selectAll()`: ticks the cards of `ordered`, so the filters are respected | everything is already selected, or the list is empty |
 | "Unselect all" | `unselectAll()` | the selection is empty |
 
-- They are framed buttons (`small`, not `ghost`), preceded by a decorative SVG icon (ticked box / empty box, `aria-hidden`).
+- They are `small` buttons, preceded by a decorative SVG icon (ticked box / empty box, `aria-hidden`). Look: [ui-design.md, Rules](ui-design.md#rules) (framed text button, decorative icon).
 - They have the height of the neighbouring drop-down lists, with the label on a single line (`white-space: nowrap`).
 - When a sheet is open, `.select-actions` takes its own line under the filters, left-aligned.
 
@@ -135,7 +135,7 @@ Under the header come, in order:
 
 ### Tabs of the sheet
 
-(character sheet in tabs, T1)
+(character sheet in tabs)
 
 The tab bar is a `div.tabs` with `role="tablist"`. Each tab is a button with `role="tab"` and `aria-selected`; the shown one has the class `on`. Its style is the one of the tabs of the application header, copied from `App.vue`.
 
@@ -144,8 +144,8 @@ The tab bar is a `div.tabs` with `role="tablist"`. Each tab is a button with `ro
 | Overview / Vue globale | `detail.tab.overview` | always |
 | Character / Personnage | `detail.tab.character` | always |
 | Mercenary / Mercenaire | `detail.tab.mercenary` | the character has a mercenary block (`showMercenary`: `mercenary`, `mercenaryStats`, `hasMercenary` or mercenary items); hidden otherwise, not disabled |
-| Skills / Compétences | `detail.tab.skills` | not a mule (`isMule`); skill trees, S6 |
-| Quests and Waypoints / Quêtes et points de passage | `detail.tab.quests` | not a mule (`isMule`); quests and waypoints, Q5, renamed in Q9 |
+| Skills / Compétences | `detail.tab.skills` | not a mule (`isMule`); skill trees |
+| Quests and Waypoints / Quêtes et points de passage | `detail.tab.quests` | not a mule (`isMule`); quests and waypoints |
 | Items / Objets | `detail.tab.items` | always |
 
 Under the tab bar come `MoveSelectionBar` (the bar of the move selection, see [Selection of the items to move](#selection-of-the-items-to-move)), then one panel (`div.tab-panel`, `role="tabpanel"`).
@@ -160,8 +160,6 @@ While the sheet is read, every tab but Items shows "Loading…" (`loading`).
 ### Panels
 
 #### Overview
-
-(T2)
 
 1. For a mule, the free-space strip (`FreeSpacePanel`) comes first.
 2. Then one whole `CharacterLayout`, with no `part` and no `movable`. It receives `hidden`, `hidden-items`, `has-mercenary`, `highlight`, `v-model:weapon-set`, `selected-id` and `@select`.
@@ -190,7 +188,7 @@ The mercenary's wearer block (`section.wearer.mercenary`).
 
 ### Skills
 
-(skill trees, S6)
+(skill trees)
 
 #### Components of the tab
 
@@ -205,7 +203,7 @@ The mercenary's wearer block (`section.wearer.mercenary`).
 
 - Above the trees stands the I / II toggle of the weapon set (`.swap`). Its buttons and titles are those of the equipment doll (`layout.weaponSet`).
 - It is right-aligned with the trees: the toggle and the trees share a `.trees-block` as wide as the trees.
-- The width of `.trees-block` is capped by `@container skill-trees` queries to the trees of the first row (S6e, see `ui-design.md`).
+- The width of `.trees-block` is capped by `@container skill-trees` queries to the trees of the first row (see [ui-design.md, Skills tab](ui-design.md#skills-tab)).
 - The list of skills from items stays outside `.trees-block`.
 
 #### Trees
@@ -214,7 +212,7 @@ The mercenary's wearer block (`section.wearer.mercenary`).
 - Each tree is a framed `.panel` titled with the tree name.
 - Its grid is fixed: 3 columns of 64 px × 6 rows of 84 px.
   - The row height is the `ROW` constant, passed to the CSS as the `--row` variable of `.grid`, so that the arrows and the grid share one row height.
-  - 72 px was too tight and 96 px too stretched.
+  - Why 84 px: [ui-design.md, Skills tab](ui-design.md#skills-tab).
 - Each skill is placed by `grid-area: row / column`.
 - Its icon measures 40 px (`skillIcon(icon)`, the skill name as `alt` and `title`).
 - Without an image, the name is written in the same frame (`.no-image`).
@@ -223,8 +221,8 @@ The mercenary's wearer block (`section.wearer.mercenary`).
 #### Arrows
 
 - An SVG of the size of the grid draws the arrows, under the skill cells.
-- One arrow (`line.arrow`, arrowhead `marker`) goes from the centre of the icon of each prerequisite (`requires`) to the point where the centre-to-centre segment enters the skill's icon (S6b).
-- An arrow whose target skill has no point invested gets `.inactive` (grey, `--faint`) and the tree's second marker, `skill-arrow-<k>-inactive`, with a grey head (S8). "No point invested" means `base` 0, even with a level from items, whatever the weapon set shown.
+- One arrow (`line.arrow`, arrowhead `marker`) goes from the centre of the icon of each prerequisite (`requires`) to the point where the centre-to-centre segment enters the skill's icon.
+- An arrow whose target skill has no point invested gets `.inactive` (grey, `--faint`) and the tree's second marker, `skill-arrow-<k>-inactive`, with a grey head. "No point invested" means `base` 0, even with a level from items, whatever the weapon set shown.
 - A prerequisite that is not in the tree has no arrow (TASK-55).
 
 #### Level square
@@ -265,8 +263,6 @@ The same skill id may come twice (the skill from items, then the aura). Each cel
 
 #### Selection of a skill
 
-(S6c)
-
 `SkillTreesPanel` has the prop `selectedId` and the event `select`.
 
 - The icon of each tree skill (learned or not), and the icon of each skill from items, are wrapped in a real `button.pick` (`type="button"`, `aria-pressed`). Enter and Space work natively.
@@ -291,8 +287,6 @@ So a skill and the aura of the same id, or a tree skill and an item aura of its 
 - a chosen skill from items hidden by a switch of weapon set stays detailed (it is still in `itemSkills`), and is shown chosen again in the frame when its set comes back.
 
 #### Right column on the Skills tab
-
-(S6c, S6g)
 
 | Case | Right column |
 |---|---|
@@ -334,7 +328,7 @@ Source of a bonus:
 - it uses the keys of the statistics detail: `stats.source.item` / `ownSetBonus` / `setBonus`, with `{name}` and `{pieces}`;
 - an own set bonus row is `.q-set`;
 - a whole set row is `.q-set-bonus`, in the game's gold (`ÿc4`, the colour code of the game texts);
-- the source of a bonus with an `itemId` (an item, or the own set bonus of an item) is a `button.link` that emits `pick` with that id (S6i);
+- the source of a bonus with an `itemId` (an item, or the own set bonus of an item) is a `button.link` that emits `pick` with that id;
 - a whole-set bonus (`itemId` null) stays plain text.
 
 #### `SkillDetails`
@@ -366,8 +360,6 @@ From top to bottom:
 
 #### Clickable items
 
-(S6i)
-
 - `SourceLine.itemId` and `SkillBonus.itemId` carry the `ItemRecord.id` of the item for the sources `item` and `ownSetBonus`. They are null for `setBonus` and `base`.
 - `CharacterDetail` handles the `pick` of `SkillsSummary` and `SkillDetails` with `showItem(itemId)`. This is the path shared with the `focus` prop (an item asked by another screen):
   1. the Items tab opens;
@@ -379,14 +371,12 @@ From top to bottom:
 
 #### Language
 
-(S6c)
-
 The site texts follow the interface language (`t`); the game texts follow the item language (`tItem`).
 
 | Text | Language |
 |---|---|
 | the title `skills.fromItems` | item |
-| the game texts of `SkillsSummary` (S6g): `skills.bonus.*`, `skills.class.*`, the source labels | item |
+| the game texts of `SkillsSummary`: `skills.bonus.*`, `skills.class.*`, the source labels | item |
 | the invitation of `SkillsSummary` and its titles and labels `skills.summary.*` (points, total, bonuses, noBonus) | interface |
 | the element value of `SkillDetails` (`skills.element.*`) | item |
 | the compositions, of the tooltips and of the detail | item: `StatSources` with its prop `itemTexts`, which renders all its labels with `tItem` instead of `t` |
@@ -399,24 +389,24 @@ The site texts follow the interface language (`t`); the game texts follow the it
 
 ### Quests
 
-(quests and waypoints, Q5)
+(quests and waypoints)
 
 `QuestsPanel` has the prop `quests`: `CharacterDetail.quests`, read with the sheet.
 
 #### Two tables
 
 - `table.quests` and `table.waypoints` stand side by side when the panel is wide enough, stacked otherwise (`flex-wrap`).
-- Each is framed like a `.panel`. The frame is written on the `table` in the scoped style (Q10, see `ui-design.md`).
+- Each is framed like a `.panel`. The frame is written on the `table` in the scoped style (see [ui-design.md, Quests tab](ui-design.md#quests-tab)).
 - Both have the style of the statistics tables:
   - `table-layout: fixed`;
-  - three difficulty columns of 64 px in both (Q13), headed `stats.normal` / `stats.nightmare` / `stats.hell`;
+  - three difficulty columns of 64 px in both, headed `stats.normal` / `stats.nightmare` / `stats.hell`;
   - names wrap onto a second line rather than being cut. The quest icon is absolutely positioned in the left padding of `th.name`.
 
 `table.quests` (first header `quests.quest`):
 
 - one `tbody` per act. Its first row `tr.act` is the act title (`quests.act`, Roman numeral: "Act I" / "Acte I");
 - then one row per quest:
-  1. its icon (`img.quest-icon`, `alt` = the name), 36 px since Q10 (24 px before);
+  1. its icon (`img.quest-icon`, `alt` = the name), 36 px;
   2. its name;
   3. one cell per difficulty, holding the state mark and, when `reward` is set, the reward mark.
 
@@ -430,15 +420,13 @@ The quest icon comes from `questIcon(id)` of `questIcons.ts`, built like `skillI
 | ★ | `span.reward` | a reward to collect |
 
 - The state mark has `role="img"`, and `title` and `aria-label` in words (`quests.state.*`).
-- The reward mark has `title` and `aria-label` `quests.reward.pending` / `imbue` / `socket` / `scroll` / `personalize`. The last one is Anya's personalization (Q7).
+- The reward mark has `title` and `aria-label` `quests.reward.pending` / `imbue` / `socket` / `scroll` / `personalize`. The last one is Anya's personalization.
 
 `table.waypoints` (first header `quests.waypoints`) is grouped by act the same way. An active waypoint has a cell ✔ (`title` / `aria-label` `quests.waypoint.active` / `inactive`).
 
 Empty `quests` (sections not read) gives the muted line `quests.none` "Quests unreadable for this character".
 
 #### Selection of a quest
-
-(Q11)
 
 `QuestsPanel` has the prop `selectedId` and the event `select`.
 
@@ -447,8 +435,6 @@ Empty `quests` (sections not read) gives the muted line `quests.none` "Quests un
 - `CharacterDetail` keeps the id (`selectedQuest`), reset by a watcher on `shownTab`. Leaving the tab forgets it, and so does a change of character (the sheet goes back to the Overview).
 
 #### Right column on the Quests tab
-
-(Q11)
 
 `QuestDetails` (props `quests`, `selectedId`; event `back`) replaces the item card (`ItemTooltip`…, or the invitation `detail.pick`).
 
@@ -480,7 +466,7 @@ The `.column` wraps the summary or detail and the legend: flex column, gap 10.
 5. what the quest gives and who gives it (`quests.rewardOf.<id>`, one key per quest `a1q1` … `a5q6`, see `business-rules.md`);
 6. one table row per difficulty: `stats.*`, and the state in words followed by the reward to collect (`Completed · Charsi’s imbue available`).
 
-**Legend** (`.legend` panel, Q12), below the summary or the detail, in both modes:
+**Legend** (`.legend` panel), below the summary or the detail, in both modes:
 
 - title `quests.legend` "Legend" / "Légende";
 - one `li` per mark: the mark (`span`, `aria-hidden="true"`, with the classes of the tables), then its label.
@@ -517,15 +503,14 @@ The up / down arrows are listened to on this panel only (`@keydown="onKey"`).
 | Element | Behaviour |
 |---|---|
 | the list (`.list.scroll`) | scrolls inside itself; takes the rest of the height of the Items tab, 200 px at least (`flex: 1 0 var(--list-min-height)`, `contain: size`) |
-| the whole sheet (`section.detail.scroll`) | scrolls when a tab does not fit in the window (S18) |
-| the preview column (`.preview-column`, `contain: size`) | spans the whole height of the body (M5) |
+| the whole sheet (`section.detail.scroll`) | scrolls when a tab does not fit in the window |
+| the preview column (`.preview-column`, `contain: size`) | spans the whole height of the body |
 | the preview (`.preview`) | sticks to the top of the visible part (`position: sticky`, `max-height: min(100%, 100cqh)`); scrolls inside itself when the item is longer |
 
 #### Widths
 
-- The left column takes all the width the preview leaves (`minmax(0, 1fr)`, M5).
+- The left column takes all the width the preview leaves (`minmax(0, 1fr)`).
 - The Layout grids keep cells from 18 to 34 px like every part (`MIN_CELL_PX` / `MAX_CELL_PX` of `CharacterLayout`).
-  - 64 px was tried in M5 and dropped in M13: too big, the list was pushed down.
   - Their columns grow by themselves to their maximum width, the left column having a width of its own.
 - The dolls of the wearer blocks keep their 34 px ideal width through the `.wearer-doll :deep(.column)` rule of `CharacterDetail`.
 
@@ -538,7 +523,7 @@ The preview has a fixed width of 360 px (300 px below 1200 px of width). The pre
 
 ### Backup mode
 
-(restore from a backup F4)
+(restore from a backup)
 
 A read-only sheet of a character of a dated backup, shown by the Restore sub-tab of the Backups tab.
 
@@ -564,7 +549,7 @@ The sheet is then read-only, decided once at set-up (`readOnly`).
 #### Layouts and panels
 
 - The sheet passes `readOnly` to its layouts: `CharacterLayout`, which hands it to `ItemGrid` and `EquipmentDoll`, and the mercenary's `EquipmentDoll`.
-- So their tiles carry neither `BufferMark` nor `FavouriteMark` (TASK-26 F8b). Until then, the buffer mark of the tiles still showed on a backup sheet.
+- So their tiles carry neither `BufferMark` nor `FavouriteMark` (TASK-26).
 - `SetPanel` / `UniquePanel` show without navigation. Their prop `readOnly` (passed `true`) renders the owners, who are those of the current saves, as plain text: `OwnerLink` with `plain` shows the name and the detail, with no `.owner-link`, no `role`, `tabindex`, `title`, click nor Enter.
 - The set members and the copies are still listed.
 - The layouts of the sheet are never `movable`, in either mode.
@@ -669,7 +654,7 @@ Hatched cells:
 
 #### Centred pages
 
-(TASK-26 F11)
+(TASK-26)
 
 `style.css` defines `--page-width` (1180 px) and the class `.centred-page`.
 
@@ -680,16 +665,15 @@ Hatched cells:
 
 #### Frames and columns
 
-- Every panel is framed by the global `.panel` rule of `style.css`: `--panel` background, `--border` border, radius `--radius`, padding 10 × 12.
-- The frame width `--panel-frame`, 26 px, is added to the widths computed from the cells, so that the cells keep their size.
+- Every panel is framed by the global `.panel` rule of `style.css`, and the frame width `--panel-frame` is added to the widths computed from the cells: see [ui-design.md, Panels](ui-design.md#panels).
 - The panels are laid out in columns (`.column`). The width of a column comes from the cell columns of its first panel, plus the frame. A panel under the first one takes its share of it, so its cells keep the same size.
-- The columns are [equipment + mercenary] [inventory + cube] [personal stash], on the Overview of the sheet as with `movable` (Transfer tab; T2).
+- The columns are [equipment + mercenary] [inventory + cube] [personal stash], on the Overview of the sheet as with `movable` (Transfer tab).
 - For a mule, the full layout has no doll on the sheet. With `movable`, it shows only the mercenary's doll, when it has one.
 - The `:deep(.column)` rule of `CharacterDetail` gives each column its ideal width.
 
 #### Parts
 
-(mercenary information, M2)
+(mercenary information)
 
 The optional prop `part: 'equipment' | 'mercenary'` renders one part only.
 
@@ -700,7 +684,6 @@ The optional prop `part: 'equipment' | 'mercenary'` renders one part only.
 | none | everything | Overview of the sheet, Transfer tab, `OwnerPanel`, `ItemMoveDialog` |
 
 - The sheet mounts one instance at a time and relays its `select` event.
-- The former `part="grids"`, unused since T2, was removed.
 
 #### Unusable items
 
@@ -734,23 +717,18 @@ Keyboard:
 
 ### Wearer blocks
 
-(mercenary information, M2)
+(mercenary information)
 
-Each wearer has its own tab since T1 (character sheet in tabs). These elements were removed then:
-
-- the collapsible block "Equipment and statistics" and its key `wearers.title`;
-- its fold toggle (key `stats` of the folded groups);
-- its `section.wearers-block` container;
-- the `.wearer-title` titles.
+Each wearer has its own tab (character sheet in tabs).
 
 #### Character tab
 
 From top to bottom:
 
-1. the character's level and experience (X2, character sheet in tabs), only when `CharacterDetail.experience` is not null:
+1. the character's level and experience (character sheet in tabs), only when `CharacterDetail.experience` is not null:
    - `div.character-xp`, with the flex column, 2 px gap, 13 px font and 460 px maximum width of the mercenary card, 10 px under it;
    - `ExperienceBar` with the level `character.level` and the three numbers of `experience`;
-2. `.wearer.character`, in two rows (T3):
+2. `.wearer.character`, in two rows:
    - first row, `.wearer-body`: the character's doll and its I / II toggle on the left, then its main statistics next to it (one `.stats-column.stats-main`, title "Statistics", `StatsPanel only="main"`);
    - second row, across the whole width of the tab and 12 px under the first: `div.stats-columns.stats-row`, with Resistances and Others side by side. They come from `STAT_ROW`, each a `.stats-column` with its title and `StatsPanel`, plus the class of its part, `stats-resistances` / `stats-others`.
 
@@ -758,29 +736,19 @@ For a mule: no doll, and the same two rows.
 
 #### Stat panels
 
-(T5)
-
-- Every stat column of the Character and Mercenary tabs is a framed panel like the equipment panel next to it (`.stats-column.panel`, global `.panel` frame of `style.css`).
-- Its title is inside it, as its first child: `h4.panel-title`. The global `.panel-title` rule of `style.css` is the equipment panel title: 11.5 px, upper case, `--muted`; margin and weight reset for an `h4`.
-- The panels are aligned at the top with the equipment panel.
-- The widths below include the frame (`box-sizing: border-box`).
+- Every stat column of the Character and Mercenary tabs is a `.stats-column.panel` (global `.panel` frame of `style.css`).
+- Its title is inside it, as its first child: `h4.panel-title`, the global `.panel-title` rule of `style.css`, with margin and weight reset for an `h4`.
+- The widths include the frame (`box-sizing: border-box`).
+- Look and alignment: [ui-design.md, Character tab](ui-design.md#character-tab).
 
 #### Widths of the stat columns
 
-(T4)
-
-The columns of the Character tab have a fixed width, left-aligned and never stretched, so that the "Base" / "With items" values stay close to their labels on a wide window. `.character .stats-columns` is a wrapping flex, `flex: 0 1 <width>`:
-
-| Column | Width |
-|---|---|
-| `stats-main` | 340 px |
-| `stats-resistances` | 440 px |
-| `stats-others` | 340 px |
-
+- `.character .stats-columns` is a wrapping flex. Each column is `flex: 0 1 <width>`, its width set by its class `stats-main`, `stats-resistances` or `stats-others`.
+- The widths, and why they are fixed: [ui-design.md, Character tab](ui-design.md#character-tab).
 - The container of the main statistics next to the doll is based on 340 px.
 - The columns wrap one under the other when the tab is narrower, without horizontal scroll.
 - A column shrinks below its width only when the tab itself is narrower.
-- Since the mercenary statistics layout, the Mercenary tab has the same rows and widths: the rules are shared by both tabs.
+- The Mercenary tab has the same rows and widths: the rules are shared by both tabs.
 - Inside each block, the doll and the statistics are a wrapping flex: `.stats-columns` is a wrapping flex in both tabs, and `.wearer-body > .stats-columns` is `flex: 0 1 340px`.
 
 #### Mercenary tab
@@ -801,12 +769,12 @@ Prop `mercenary: MercenaryInfo`. From top to bottom:
 
 1. the name (gold title, 17 px);
 2. the `badge dead` pill when the mercenary is dead;
-3. "{kind} · Act {act} · {difficulty}" (`.merc-kind`, `mercenary.kindLine`, M12). The hire difficulty is worded through `stats.normal` / `stats.nightmare` / `stats.hell`;
+3. "{kind} · Act {act} · {difficulty}" (`.merc-kind`, `mercenary.kindLine`). The hire difficulty is worded through `stats.normal` / `stats.nightmare` / `stats.hell`;
 4. the variant line (`.merc-hire`), not rendered when there is neither variant nor skill level:
-   - the icon of the variant skill (`img.skill-icon`, 32 px, `skillIcon(variantSkill)` of `skillIcons.ts`, the variant name as `title` and `alt`; M8);
+   - the icon of the variant skill (`img.skill-icon`, 32 px, `skillIcon(variantSkill)` of `skillIcons.ts`, the variant name as `title` and `alt`);
    - without an image, the variant name as text ("Jab lvl 20"); the variant is omitted when empty;
    - then the level of the variant skill with its items (`span.skill-level.detailed`, `chars.level` "lvl 20", `--text`). It is `raised`, in `--blue`, when above `variantSkillLevel`, and hidden at 0;
-   - hovering the level opens `StatSources` over `variantSkillLevelSources` (M10), with the `mouseenter` / `mouseleave` of `StatsPanel`. It opens to the right: `.skill-level :deep(.sources) { right: auto; left: 0 }`;
+   - hovering the level opens `StatSources` over `variantSkillLevelSources`, with the `mouseenter` / `mouseleave` of `StatsPanel`. It opens to the right: `.skill-level :deep(.sources) { right: auto; left: 0 }`;
 5. "Level {n}" (`experience.level`), then its `ExperienceBar`.
 
 #### `ExperienceBar`
@@ -818,9 +786,9 @@ Prop `mercenary: MercenaryInfo`. From top to bottom:
 | `levelExperience` | the experience at the start of the level |
 | `nextLevelExperience: number \| null` | the experience of the next level; null at the maximum level |
 
-- It is shared by `MercenaryCard` and the Character tab since X2.
+- It is shared by `MercenaryCard` and the Character tab.
 - It is a fragment: its elements are the direct children of its parent.
-- Its keys `experience.*` serve both (renamed from `mercenary.*`).
+- Its keys `experience.*` serve both.
 
 It renders:
 
@@ -837,9 +805,9 @@ At the maximum level (`nextLevelExperience` null): a full bar and "Experience: {
 | Prop or event | What it is |
 |---|---|
 | prop `auras: MercenaryAura[]` | the auras of the mercenary |
-| prop `selectedId?: string \| null` | the `skill` of the chosen aura, highlighted `.selected` (increment 5) |
+| prop `selectedId?: string \| null` | the `skill` of the chosen aura, highlighted `.selected` |
 | event `pick: [itemId]` | a source of an aura was clicked |
-| event `select: [skill: string \| null]` | an aura was chosen; `null` on the chosen aura again (increment 5) |
+| event `select: [skill: string \| null]` | an aura was chosen; `null` on the chosen aura again |
 
 Placement:
 
@@ -857,7 +825,7 @@ Content: a framed `div.panel.merc-auras`, titled `h4.panel-title` (`mercenary.au
 
 `CharacterDetail` answers `pick` with `selectItem(itemId)`: the item is selected on the mercenary doll and its card is shown in the right column. The tab is unchanged.
 
-Selection of an aura (increment 5):
+Selection of an aura:
 
 - the icon (or the name without an image) is a `button.pick` with `aria-pressed`;
 - `CharacterDetail` keeps `selectedAura`. It is cleared by the watch of `shownTab`, so on leaving the tab or changing character;
@@ -865,19 +833,11 @@ Selection of an aura (increment 5):
 - `chosenAura` reads it back from the reloaded sheet. When it is gone, the usual column comes back;
 - on the Mercenary tab, `.preview` shows `SkillDetails` instead of the item card.
 
-Width of the panel: it is the row's, never past the right edge of the statistics panel. `.merc-body` has an explicit width per tier of the tab. `fit-content` was not used: it counted Resistances (`flex: 0 1 440px`) at their content width, so Others wrapped under Resistances and the Auras panel passed the Statistics panel.
+Width of the panel:
 
-| Width of the container | Rows | Width of `.merc-body` | The Auras panel ends at |
-|---|---|---|---|
-| 796 px or more (default) | the second row (440 + 16 + 340) has Resistances and Others side by side | `min(100%, 796px)` | the right edge of Others |
-| under 796 px | the second row wraps | `min(100%, 586px)`: the first row (doll of 6 columns, 230 px, + 16 + 340) | |
-| under 796 px, mule without doll (`.merc-body:not(:has(.wearer-doll))`) | | `min(100%, 440px)`: the Resistances | the right edge of Resistances |
-| under 586 px | the first row wraps too: doll, then Statistics under it | `min(100%, 440px)`, with or without doll | the right edge of Resistances, or of the tab when it is narrower |
-
+- `.merc-body` has an explicit width per tier of the tab (widths, tiers and known limit: [ui-design.md, Auras of the mercenary](ui-design.md#auras-of-the-mercenary)).
 - `.mercenary` is the `merc-wearer` inline-size container.
 - The rule under 586 px is a second `@container merc-wearer (width < 586px)` rule, after the first, so that it wins.
-- Under 586 px, the Resistances are the widest panel: wider than the doll, even with 8 columns.
-- Known limit: with the full 8-column doll (298 px, when a mercenary item is outside its four slots) and a tab between 654 and 796 px wide, the doll is slightly shrunk to fit the 586 px.
 
 #### `SkillDetails` for an aura
 
@@ -892,14 +852,14 @@ Width of the panel: it is the row's, never past the right edge of the statistics
 
 ### Statistics
 
-(character statistics, S6a, S6c, S6d; inside the wearer blocks since M2, in the Character and Mercenary tabs since T1, no longer collapsible)
+(character statistics; in the Character and Mercenary tabs, not collapsible)
 
 #### Columns
 
 The statistics are rendered once the sheet is read, in sub-columns (`.stats-columns`).
 
 - `.stats-columns` is a fixed-width wrapping flex: in both tabs. It wraps on a narrow window.
-- Each sub-column is a framed `.stats-column.panel` with an `h4.panel-title` (T5).
+- Each sub-column is a framed `.stats-column.panel` with an `h4.panel-title`.
 - Each holds a `StatsPanel` with `only` set to its part.
 
 | Column | Key | Data |
@@ -919,7 +879,7 @@ The statistics are rendered once the sheet is read, in sub-columns (`.stats-colu
 | `base` | the values without items |
 | `equipped` | the values with items |
 | `points` (optional) | the unused stat and skill points |
-| `only: 'main' \| 'resistances' \| 'others'` (required) | renders that part alone. The stacked mode without `only` was removed, once every caller passed it |
+| `only: 'main' \| 'resistances' \| 'others'` (required) | renders that part alone |
 | `sources: StatBreakdown` (optional) | the detail by source, see below |
 | `defense`, `damage` (optional) | the mercenary's combat table, see [Defense and damage of the mercenary](#defense-and-damage-of-the-mercenary) |
 
@@ -952,7 +912,7 @@ Others: a last table, aligned on the first, with these rows:
 |---|---|
 | a row of this group is 0 both in base and with items | **the row is hidden** |
 | every row is hidden | the table is replaced by a faint dash `—` (`p.none`) |
-| `only: 'others'` (the "Others" panel of the Character and Mercenary tabs) | no "Base" column, since its base is always 0 (S17). Its own header has only "With items" (`stats.equipped`) over the values, still coloured `raised` / `lowered` against the base and detailed on hover |
+| `only: 'others'` (the "Others" panel of the Character and Mercenary tabs) | no "Base" column, since its base is always 0. Its own header has only "With items" (`stats.equipped`) over the values, still coloured `raised` / `lowered` against the base and detailed on hover |
 
 #### Formats and labels
 
@@ -970,8 +930,6 @@ The "With items" value (the cell, or the value before the parentheses of a resis
 The base in parentheses keeps the class `base` only.
 
 #### Detail by source
-
-(S10)
 
 `StatsPanel` takes an optional `sources: StatBreakdown`. The types `SourceKind`, `SourceLine` and `StatBreakdown` are in `api.ts`.
 
@@ -1001,7 +959,7 @@ Labels of the lines are `stats.source.<kind>`, with `{name}` / `{pieces}`:
 | `penalty` | "Difficulty penalty" | "Pénalité de difficulté" |
 | `cap` | "Cap" | "Plafond" |
 
-- `quest` is for resistances only: +10 per scroll of Anya's quest read, right after the base (S15).
+- `quest` is for resistances only: +10 per scroll of Anya's quest read, right after the base.
 - Item and set names are shown as received, already in the item language.
 
 Values:
@@ -1016,7 +974,7 @@ Colours of the rows:
 - `ownSetBonus` rows carry the global class `q-set` (set green);
 - `setBonus` rows carry `q-set-bonus` (`--q-set-bonus`, the game's gold `ÿc4`, in which the game writes the bonuses of a whole set).
 
-With the prop `pickable` (S6i, only the right column of the Skills tab), the label of a line with an `itemId` is a `button.link`, and a click emits `pick` with that id. Without it (statistics, mercenary card, tree tooltips), every label is text.
+With the prop `pickable` (only the right column of the Skills tab), the label of a line with an `itemId` is a `button.link`, and a click emits `pick` with that id. Without it (statistics, mercenary card, tree tooltips), every label is text.
 
 #### Charm sources
 
@@ -1043,7 +1001,7 @@ How the tone reaches the compositions:
 
 ### Defense and damage of the mercenary
 
-(mercenary information, M16)
+(mercenary information)
 
 `StatsPanel` takes two optional props, passed by `CharacterDetail` to the mercenary only:
 
@@ -1055,10 +1013,10 @@ They draw `table.stats.combat`, between the main table and the resistances:
 | Row | Content |
 |---|---|
 | "Defense" (`stats.defense`) | base and with items, `raised` / `lowered`; hover → `StatSources` with `enhanced="defense"` |
-| "Damage" (M17; `stats.damage.total` "Damage" / "Dégâts", M21) | the sum of the minimums and maximums of every `DamageLine`, poison with its total; `colspan="2"`, `detailed`; none without damage |
+| "Damage" (`stats.damage.total` "Damage" / "Dégâts") | the sum of the minimums and maximums of every `DamageLine`, poison with its total; `colspan="2"`, `detailed`; none without damage |
 
-- The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum (M18).
-- The Damage row has the classes `damage <kind>` of its largest elemental part (M20):
+- The damage range goes through `formatRange` (`i18n.ts`): `stats.damage.range` "{min}–{max}", or a single number when the minimum equals the maximum.
+- The Damage row has the classes `damage <kind>` of its largest elemental part:
   - the elements are fire, cold, lightning or poison, compared by `(min + max)`;
   - on a tie, the first of that order;
   - none without an elemental part.
@@ -1072,13 +1030,13 @@ They draw `table.stats.combat`, between the main table and the resistances:
 - or `damage: DamageLine[]`, one section per type;
 - and a `total` that is a number or `{ min, max }`. The second switches it to two value columns ("Min" / "Max" headers, `stats.source.min` / `max`).
 
-Each damage section (M21):
+Each damage section:
 
 1. `tr.section`, titled `stats.damage.<kind>` (`physical`: "Physical damage" / "Dégâts physiques"), or for poison `stats.damage.poisonLength` "Poison damage ({seconds} s)";
 2. its minimum and its maximum, in the Min and Max columns, each in its own `td.damage.<kind>` coloured by `--dmg-*`, through `formatNumber`. Both are shown even when equal;
 3. its sources, for the physical section only. The elemental and magic sections show their title alone.
 
-Style of the sections (M22):
+Style of the sections:
 
 - the section titles are semi-bold (600);
 - the physical source rows carry `tr.sub`: their label is indented 14 px and in `--muted`. A set bonus keeps its colour, `q-set` or `q-set-bonus`;
@@ -1163,7 +1121,7 @@ The selection is a `shallowReactive` `Map` of the API id to its `ItemRecord`, in
 
 It appears only with at least one picked item:
 
-- on the character sheet, right under the tab bar, whatever the tab (character sheet in tabs, T1);
+- on the character sheet, right under the tab bar, whatever the tab (character sheet in tabs);
 - on the stash sheet, under the action bar.
 
 It holds, in order:
@@ -1171,7 +1129,7 @@ It holds, in order:
 1. the count (`pick.count` / `pick.countOne`);
 2. a framed `small` button "Unselect all" (`chars.unselectAll`), which calls `clearPicks`;
 3. a framed `small` button "Move to…" (`move.to`), which opens `ItemMoveDialog` with the picked items;
-4. a framed `small` button "Add to a list…" (favourite lists, TASK-26 F6, `EF-FAV-06`; `favourite.addSelection`, `title` `favourite.addSelectionHint`, `aria-haspopup="menu"`, `aria-expanded`).
+4. a framed `small` button "Add to a list…" (favourite lists, TASK-26, `EF-FAV-06`; `favourite.addSelection`, `title` `favourite.addSelectionHint`, `aria-haspopup="menu"`, `aria-expanded`).
 
 "Add to a list…" opens `FavouriteListMenu` under it, without `checked`:
 
@@ -1187,8 +1145,6 @@ The bar calls `followFavourites()` to get the names of the lists.
 
 (`ItemMoveDialog`, keys `itemMove.*`)
 
-The labels 9aa, 9ag… are the increments of the item move feature.
-
 ### Window
 
 - A `div role="dialog"` over a backdrop.
@@ -1199,7 +1155,7 @@ The labels 9aa, 9ag… are the increments of the item move feature.
 
 Two `select` choose the destination.
 
-The owner is a single list in three `optgroup` (9ag):
+The owner is a single list in three `optgroup`:
 
 1. active characters (`activeCharacters`, names not matching `muleRegex`);
 2. mules (`chars.mules`, `isMule`);
@@ -1209,21 +1165,19 @@ The owner is a single list in three `optgroup` (9ag):
 - An empty group is not rendered.
 - Archived ones are shown as "Bob (Mules)".
 
-The place (9v, `group.*` keys), without one entry per slot:
+The place (`group.*` keys), without one entry per slot:
 
 | Owner | Places offered |
 |---|---|
 | a character | inventory, personal stash |
-| | the cube, only when it has one (`hasCube` of `CharacterSummary`, 9x) and is not a mule (9al) |
-| | "Equipment", except for a mule (9y: a name matching `muleRegex`, `isMule` of `store.ts`); its other places stay |
+| | the cube, only when it has one (`hasCube` of `CharacterSummary`) and is not a mule |
+| | "Equipment", except for a mule (a name matching `muleRegex`, `isMule` of `store.ts`); its other places stay |
 | | "Mercenary", only when it has one (`hasMercenary`) |
 | a stash | its tabs |
 
 Changing the owner empties the place, so a place the new owner lacks is never kept.
 
 ### Items of the series
-
-(9aa)
 
 Under the title there is always one tile per picked item, before a destination is chosen too.
 
@@ -1286,7 +1240,7 @@ Dragging in the layout preview:
 
 - only an arriving item can be dragged. `.preview-layout.dragging` makes the tiles transparent to the pointer, and `dragend` cancels;
 - dropped on a cell or slot, its `cell` / `slot` is kept and the series preview is asked again;
-- dropped on the cell or slot it already has in the preview, nothing is asked again (`isOwnSpot` against its `MovePreview`, 9u);
+- dropped on the cell or slot it already has in the preview, nothing is asked again (`isOwnSpot` against its `MovePreview`);
 - the chosen places are forgotten when the owner or the place changes.
 
 ### Messages
@@ -1299,7 +1253,7 @@ Dragging in the layout preview:
 
 ### Movable items and the "Move" button
 
-An **included** item is **movable** when its preview is accepted **without warning** (9z). A refused item, or one with warnings (which still block its own move), is not moved.
+An **included** item is **movable** when its preview is accepted **without warning**. A refused item, or one with warnings (which still block its own move), is not moved.
 
 | Case | "Move" button (`primary`, `type="button"`) |
 |---|---|
@@ -1312,7 +1266,7 @@ While only part of the **included** items is movable, a warning `.partial` sits 
 1. `itemMove.partialMoved`: "To be moved ({n} of {total}): {names}" / "À déplacer ({n} sur {total}) : {names}". The names are the movable items, in the order of the picks; `total` counts the included items only;
 2. `itemMove.partialNotMoved`: "Not moved (left in place, still selected): the greyed tiles, reason underneath." / "Non déplacés (laissés en place, toujours sélectionnés) : les tuiles grisées, raison dessous."
 
-The reasons are written once, under the greyed tiles (9aa: the former `.previews` list is gone).
+The reasons are written once, under the greyed tiles.
 
 ### Running the series
 
@@ -1334,8 +1288,6 @@ Only the arriving items leave the selection and count in the toast.
 
 ### Placing order
 
-(9an)
-
 `inPlacingOrder` sorts a copy of the series, with the key `placingKey`:
 
 1. chosen place first;
@@ -1349,8 +1301,6 @@ Only the arriving items leave the selection and count in the toast.
 - The tiles keep the order of the series, and so do the names of the partial-move warning.
 
 ### Rearrangements
-
-(9ap)
 
 Every item drawn in the preview is draggable: arriving or already at the place, hidden items included. The hidden cells left hatched are not.
 
@@ -1369,7 +1319,7 @@ Every item drawn in the preview is draggable: arriving or already at the place, 
 
 The tab "Transfer" / "Transfert" (id `transfer`, kept like the others) comes after Items.
 
-Since TASK-26, the tab is `TransferView`, with two sub-tabs (`EF-FAV-01`):
+The tab is `TransferView` (TASK-26), with two sub-tabs (`EF-FAV-01`):
 
 | Sub-tab | Component | i18n key |
 |---|---|---|
@@ -1377,14 +1327,12 @@ Since TASK-26, the tab is `TransferView`, with two sub-tabs (`EF-FAV-01`):
 | **Favourites** / « Favoris » | `FavouritesView`, see [Favourite lists](#favourite-lists) | `transfer.tab.favourites` |
 
 - The bar is a `div.tabs` (`role="tablist"`, buttons `role="tab"` with `aria-selected`, the shown one `on`), in the style of the sub-tabs of the Backups tab.
-- The bar is always centred with the global class `.centred-page` of `style.css`, on both sub-tabs (TASK-26 F11, F12). It lines up with the content of Favourites; Move keeps the whole width.
+- The bar is always centred with the global class `.centred-page` of `style.css`, on both sub-tabs (TASK-26). It lines up with the content of Favourites; Move keeps the whole width.
 - Then comes `div.tab-panel` (`role="tabpanel"`), holding both views in a `KeepAlive`: the owners chosen and the hovered card of Move survive a trip through Favourites.
 - The last sub-tab chosen is kept in `localStorage`, key `transferTab`: `move` or `favourites`. Any other value falls back on Move.
 - A request of `openFavourites` (`store.ts`) switches to Favourites, even made before the tab was mounted (`immediate` watch).
 
 ### Layout of the Move sub-tab
-
-(9r)
 
 `MoveView` has two columns.
 
@@ -1394,13 +1342,13 @@ The left column holds, in order:
 2. the `MoveSelectionBar`, with "Move to…" and "Add to a list…";
 3. the buffer panel;
 4. the favourites panel (`FavouritesPanel`, see [Favourite lists](#favourite-lists));
-5. two `OwnerPanel` side by side, separated by a vertical rule (9aj): a `--border-strong` border on the left of the right panel, which stretches to the height of the row, 24 px on each side.
+5. two `OwnerPanel` side by side, separated by a vertical rule: a `--border-strong` border on the left of the right panel, which stretches to the height of the row, 24 px on each side.
 
 The right column is the card column (see [Card column](#card-column)).
 
 ### Owner panels (`OwnerPanel`)
 
-Each panel is empty at opening (not remembered). It has one owner `select` per type, side by side on one row (9af):
+Each panel is empty at opening (not remembered). It has one owner `select` per type, side by side on one row:
 
 1. active characters (non-mules);
 2. mules (`isMule`);
@@ -1416,7 +1364,7 @@ What a panel draws:
 | Owner | Content |
 |---|---|
 | a character | `CharacterLayout` with `movable`: equipment with the mercenary below it, inventory with the cube below it, personal stash |
-| a mule (9al, `isMule` of the `name` prop) | no equipment panel nor cube; the mercenary alone in its column when it has one. Neither is a drop target, as in "Move to…" |
+| a mule (`isMule` of the `name` prop) | no equipment panel nor cube; the mercenary alone in its column when it has one. Neither is a drop target, as in "Move to…" |
 | a stash | one 10×10 grid per normal tab, empty ones included ("Tab N") |
 
 The Overview of the character sheet, without `movable`, shows no doll at all for a mule.
@@ -1430,7 +1378,7 @@ The Overview of the character sheet, without `movable`, shows no doll at all for
   - The hidden cells without a served item stay hatched and taken (red footprint).
   - `items(list)` includes the hidden items.
 
-**No blink** (9s):
+**No blink**:
 
 - a reread of the same owner (after a move, `changed()`) keeps the items and hidden cells shown until the answer, then replaces them. The read error too stays until the answer;
 - choosing another owner (or none) empties the grids and the error at once;
@@ -1457,8 +1405,6 @@ Native HTML5 drag and drop. With `movable`:
 | `OwnerPanel` | adds the `owner` |
 
 #### Footprint
-
-(9j)
 
 `itemDrag.ts` keeps a shared drag state:
 
@@ -1503,8 +1449,8 @@ The panels of `CharacterLayout` have fixed widths with 34 px cells, and wrap ins
 
 - The panel frame `--panel-frame` is added to these widths.
 - The stash tabs are framed panels whose grid is 340 px wide, and wrap.
-- An owner panel keeps its content in its half (`overflow-x: auto`) and centres it, wrapped rows included (9t): `justify-content: safe center` on `.tabs` and, through `:deep`, on the `.layout-panels` of its `CharacterLayout`. The owner lists stay above, across the width. The character sheet is unchanged.
-- An empty buffer keeps the size of three rows of tiles (9ae, see [Move buffer](#move-buffer)).
+- An owner panel keeps its content in its half (`overflow-x: auto`) and centres it, wrapped rows included: `justify-content: safe center` on `.tabs` and, through `:deep`, on the `.layout-panels` of its `CharacterLayout`. The owner lists stay above, across the width. The character sheet does not centre its panels this way.
+- An empty buffer keeps the size of three rows of tiles (see [Move buffer](#move-buffer)).
 
 #### What a drop does
 
@@ -1519,7 +1465,7 @@ Each drop is checked by `api.previewItemMove`.
 
 - A drop without a dragged item, or after `dragend`, is ignored.
 
-**A drop on its own place does nothing** (9u):
+**A drop on its own place does nothing**:
 
 - it is a drop where the destination has the owner (`ownerId`), the place (`location`) and the cell (`x`, `y`) or the slot (`x` of an equipped item) of the dragged item. The dragged item is a layout tile, or a buffer entry whose place is kept at `dragstart`;
 - no route is called: no preview, no move, no `changed()`, no toast, no message;
@@ -1530,13 +1476,11 @@ Each drop is checked by `api.previewItemMove`.
 
 ### Card column
 
-(9m, then 9r)
-
 The card column is the only frame of the tab that shows an item card.
 
 - `MoveView` is a CSS grid of two columns: `.main` (everything else) and, on the right, a framed column of 360 px plus the frame (`aside.item-card.panel`, `calc(360px + var(--panel-frame))`).
-- The column ends with its content and sticks to the top (`align-self: start`, `position: sticky; top: 0`). Until TASK-26 F12, it stretched to the bottom of the tab, with its content `.sticky` inside.
-- The scroll container of the tab is `.move-view` itself (`height: 100%`, `overflow: auto`, inside the `.content` of `App`; padding 14 × 18, the whole width). TASK-26 F12 put it back as before the centring of F11.
+- The column ends with its content and sticks to the top (`align-self: start`, `position: sticky; top: 0`).
+- The scroll container of the tab is `.move-view` itself (`height: 100%`, `overflow: auto`, inside the `.content` of `App`; padding 14 × 18, the whole width).
 - So the column stays in view while the tab scrolls.
 
 What it shows:
@@ -1568,7 +1512,7 @@ How the card follows the item:
 
 ## Carry-limit warnings
 
-(item move, 9ak; `RG-DEP-02`; `CarryConflicts`, key `itemMove.carryConflict`)
+(item move; `RG-DEP-02`; `CarryConflicts`, key `itemMove.carryConflict`)
 
 `api.character` returns `inventoryCarryConflicts`, always present:
 
@@ -1589,15 +1533,15 @@ Where it is shown:
 | `OwnerPanel`, for a character | under the owner lists and above the grids; emptied with the grids when the owner changes |
 | `OwnerPanel`, for a shared stash, no owner or a read failure | none |
 
-It is text only: no outline of the tiles (style: `ui-design.md`).
+It is text only: no outline of the tiles (style: [ui-design.md, Carry-limit warnings](ui-design.md#carry-limit-warnings)).
 
 ## Tooltips of the item move buttons
 
-(9ai; rule in `ui-design.md`)
+(rule in [ui-design.md, Rules](ui-design.md#rules))
 
 Every button of `MoveSelectionBar`, `BufferPanel` and `ItemMoveDialog` has a `title`.
 
-New keys:
+Keys:
 
 | Key | Button | English | French |
 |---|---|---|---|
@@ -1616,7 +1560,7 @@ The `title` of "Move" (`moveHint`, computed in `ItemMoveDialog`) follows its sta
 | no movable included item (no destination yet, or every included item refused or warned) | `itemMove.submitNoRoom` | "Choose a destination where at least one included item fits" | "Choisissez une destination où au moins un objet inclus a sa place" |
 | otherwise | `itemMove.submitHint` | "Move the included items to the chosen destination" | "Déplace les objets inclus vers la destination choisie" |
 
-Buttons that already had a `title` keep it:
+Other buttons with a `title`:
 
 | Button | `title` |
 |---|---|
@@ -1698,19 +1642,16 @@ Every route answers the whole view, applied as received:
 
 ### Buffer button (`BufferToggle`)
 
-(9f)
+An icon-only button `.buffer-toggle`:
 
-An icon-only **framed** button `.buffer-toggle`:
-
-- class `small`, not `ghost`: an exception to the rule of icon-only buttons;
-- inbox pictogram `BUFFER_ICON` of 18 px, about 28 px high;
-- grey; icon and border cyan `var(--buffer)` with the class `on` when the item is in the buffer, kept on hover;
+- class `small`, inbox pictogram `BUFFER_ICON`, class `on` when the item is in the buffer (colour `var(--buffer)`);
+- look, and why this icon-only button is framed: [ui-design.md, Rules](ui-design.md#rules);
 - `aria-pressed`, `title` / `aria-label` `buffer.put` or `buffer.remove`, `@click.stop`.
 
 It is rendered only for a movable item (`isPickable`):
 
 - after the item button of each row of the lists of `CharacterDetail` and `StashDetail`. In the sheets, the `.row` itself carries the frame and background (`.row:has(> .item.sel)`), and the list has a 12 px right padding;
-- after each result or unfolded copy of `ItemsView`. Each is wrapped in a `div.result` that carries the bottom rule, the right padding of 16 px that keeps the button away from the scroll bar, and the background (hover, copy, selection through `.result:has(> .row.sel)`), so the highlight covers the button (increment 9w).
+- after each result or unfolded copy of `ItemsView`. Each is wrapped in a `div.result` that carries the bottom rule, the right padding of 16 px that keeps the button away from the scroll bar, and the background (hover, copy, selection through `.result:has(> .row.sel)`), so the highlight covers the button.
 
 A click toggles (`toggleBuffer`):
 
@@ -1723,11 +1664,9 @@ A click toggles (`toggleBuffer`):
 - The selection is never touched: a checked item stays checked.
 - No `changed()`.
 - No alert while D2R runs.
-- The selection bar no longer has a buffer button.
+- The selection bar has no buffer button.
 
 ### Buffer mark (`BufferMark`)
-
-(9g)
 
 A cyan `span.buffer-mark` (`role="img"`, `title` / `aria-label` `buffer.in` "In the buffer" / "Dans le tampon").
 
@@ -1746,7 +1685,7 @@ The colour is the CSS variable `--buffer` (`#4fc3d9`, `style.css`).
 
 In the Transfer tab, `BufferPanel` stands above the two owner panels. Its title is "Buffer (N)" / "Tampon (N)".
 
-The entries are **tiles** side by side (9o):
+The entries are **tiles** side by side:
 
 - `ul.entries`, a CSS grid of `auto-fill` columns of 220 px at least, stretched to fill the width of the panel (`minmax(220px, 1fr)`), rows of 64 px, wrapping over the width;
 - each tile is draggable;
@@ -1756,10 +1695,10 @@ A tile holds:
 
 1. the reduced image (`ItemTypeIcon :item`, as in the item lists);
 2. the name of the described item (`item.name`, in today's item language), in its quality colour (`qualityClass`);
-3. the owner (`.owner`; the `ownerId` while the owners are not read) and, below it, the place (`.place`, `locationLabel`), on two lines (9r);
+3. the owner (`.owner`; the `ownerId` while the owners are not read) and, below it, the place (`.place`, `locationLabel`), on two lines;
 4. its ✕ (`ghost`).
 
-The image and three lines are the component `ItemTile` (9aa), shared with the item tiles of "Move to…" and of `FavouritesPanel`:
+The image and three lines are the component `ItemTile`, shared with the item tiles of "Move to…" and of `FavouritesPanel`:
 
 | Prop | What it is |
 |---|---|
@@ -1769,16 +1708,16 @@ The image and three lines are the component `ItemTile` (9aa), shared with the it
 | `duplicateId` (optional) | shows the `DuplicateMark` |
 | `times` (optional) | the ×N after the name |
 
-- The grid and the frame of the tiles are the global `.tile-grid` of `style.css`, with the sizes `--tile-width`, `--tile-height`, `--tile-gap` on `:root` (TASK-26 F14).
+- The grid and the frame of the tiles are the global `.tile-grid` of `style.css`, with the sizes `--tile-width`, `--tile-height`, `--tile-gap` on `:root` (TASK-26).
 - The fixed height, the drag and the ✕ stay in `BufferPanel`.
 - The list is 3 tile rows high (fixed height, rows plus gaps) and scrolls inside past that.
-- The panel has no card of its own (9r): hovering a tile emits `hover(entry)`, and `MoveView` shows its card in the card column of the tab.
+- The panel has no card of its own: hovering a tile emits `hover(entry)`, and `MoveView` shows its card in the card column of the tab.
 - A click on a tile chooses nothing.
 
 Empty buffer:
 
 - no tiles; the head keeps its line;
-- the invitation (`p.empty`, `buffer.empty`) is centred in an area of the height of the list (9ae: `--entries-height`, three tile rows plus two gaps, defined once on `.buffer-panel`);
+- the invitation (`p.empty`, `buffer.empty`) is centred in an area of the height of the list (`--entries-height`, three tile rows plus two gaps, defined once on `.buffer-panel`);
 - so the panel keeps the same size with or without items.
 
 Other content:
@@ -1794,7 +1733,7 @@ Other content:
 - An item dropped on the panel is put in the buffer. A refusal shows in `.drop-result .refused`.
 - An entry dropped back on it is ignored.
 
-Outline while an item of a layout is dragged over the panel (9ad):
+Outline while an item of a layout is dragged over the panel:
 
 - the panel is a drop zone of `itemDrag.ts`, with its own `Symbol`: `enterDropZone` on `dragenter`, `leaveDropZone` on `dragleave`. The enter / leave counter keeps the outline while the pointer crosses the tiles;
 - it carries the class `.drop-target`, a white frame (`var(--footprint)`): border colour plus a 1 px inset `box-shadow`, so 2 px without changing the size of the panel;
@@ -1887,20 +1826,20 @@ A refusal of the backend is an error toast and stops the series (no summary). Th
 
 #### Lists box under a card
 
-`ItemFavouriteLists` (TASK-26 F10) has the prop `itemId` (`ItemRecord.id`). It replaced the line "★ In: {lists}" that ended `ItemTooltip`, whose prop `itemId` was removed.
+`ItemFavouriteLists` (TASK-26) has the prop `itemId` (`ItemRecord.id`).
 
 It is placed right after the `ItemTooltip` of every view that shows a card of a read item:
 
 | View | Item | Position |
 |---|---|---|
-| `CharacterDetail`, `StashDetail` | the selected item | after `ItemSize`, before `SetPanel` / `UniquePanel` (TASK-26 F12) |
+| `CharacterDetail`, `StashDetail` | the selected item | after `ItemSize`, before `SetPanel` / `UniquePanel` (TASK-26) |
 | `ItemsView` | the selected item | after the owner, location and size lines `.where`, before `SetPanel` / `UniquePanel` |
 | Transfer › Move | the hovered item, buffer entry (`BufferedItem.itemId`) or first copy of a favourite | |
 | Transfer › Favourites | the hovered entry or search result | |
 
 Its content:
 
-- a framed `section.item-favourite-lists`, with the frame of the card: near-black background, 1 px `--border-strong`, radius 8, `--shadow`; padding 10 × 16, centred, 13 px, 8 px under the card;
+- a `section.item-favourite-lists`, framed like the card (look: [ui-design.md, `ItemFavouriteLists`](ui-design.md#itemfavouritelists));
 - a `h4.panel-title.title`: a gold `span.star` ★ (`aria-hidden`), then `t('favourite.listsTitle')`, in the interface language, since the box is not part of the card;
 - one `li` per list of `listsOf(itemId)`, in the order of the lists;
 - nothing when the item is in no list;
@@ -1983,7 +1922,7 @@ All three watch it with `immediate`, so a request made before a view was mounted
 
 (`FavouritesView`, `EF-FAV-02`)
 
-The sub-tab is a CSS grid of three columns (`240px minmax(0, 1fr) calc(360px + var(--panel-frame))`, gap 16) that scrolls as a whole. With `.centred-page` (TASK-26 F11), its content is centred, 1180 px at most.
+The sub-tab is a CSS grid of three columns (`240px minmax(0, 1fr) calc(360px + var(--panel-frame))`, gap 16) that scrolls as a whole. With `.centred-page` (TASK-26), its content is centred, 1180 px at most.
 
 #### Lists column
 
@@ -2018,7 +1957,7 @@ Renaming with ✎: the name becomes a field `.rename-input`.
 
 Deleting with the bin:
 
-- the bin is an inline `svg.bin`, 14 px, stroked in `currentColor`, instead of the 🗑 emoji, which kept its own colours;
+- the bin is an inline `svg.bin`, 14 px, stroked in `currentColor` (the 🗑 emoji would keep its own colours);
 - its hint is `favourites.deleteHint`;
 - it asks a `confirmDialog`: `favourites.deleteTitle` / `favourites.deleteText` / `favourites.delete`, `danger`.
 
@@ -2039,11 +1978,11 @@ An entry (`li.entry`) holds:
 - the name in its quality colour, with the global class `.item-name` (Georgia, weight 600, `style.css`);
 - `×N` (`.times`, `--duplicate`) when it has several copies;
 - one line per copy (`recordPlace(copy)`);
-- without a copy, `notFoundText(entry)` (TASK-26 F9: `favourites.notFoundLastSeen` with the last place, `favourites.notFound` without one) and the class `missing`;
+- without a copy, `notFoundText(entry)` (TASK-26: `favourites.notFoundLastSeen` with the last place, `favourites.notFound` without one) and the class `missing`;
 - the class `target` when it holds the filtered item;
 - a `ghost` ✕ (`favourites.remove`).
 
-`ItemSearchPicker` in this column (TASK-26 F13, which replaced the menu of the lists of F10):
+`ItemSearchPicker` in this column (TASK-26):
 
 - its default `exclude`: only a compact item is refused (`favourite.cannot`);
 - `marked` gives `favourites.alreadyInList` when one of the entries of the shown list has this copy (`ItemRecord.id`) among its copies;
@@ -2052,7 +1991,7 @@ An entry (`li.entry`) holds:
 
 #### Card column of the sub-tab
 
-`aside.item-card.panel`, itself `position: sticky; top: 0` and `align-self: start` (F12). It shows the `ItemTooltip` and `ItemFavouriteLists` of, by priority:
+`aside.item-card.panel`, itself `position: sticky; top: 0` and `align-self: start`. It shows the `ItemTooltip` and `ItemFavouriteLists` of, by priority:
 
 1. the search result hovered or focused (`hover` of the picker);
 2. otherwise, the first copy of the last hovered entry of the chosen list that has a copy;
@@ -2071,8 +2010,6 @@ Leaving the result gives back what was shown before.
 | `marked?` | the reason to mark an item | none |
 | event `pick(record)` | a result was chosen | |
 | event `hover(record \| null)` | a result is hovered or focused, or none | |
-
-TASK-26 F10 replaced the + of each row by the whole row. F13 replaced its menu slot `menu` by the event `pick` and the prop `marked`.
 
 #### Searching
 
@@ -2109,7 +2046,7 @@ The whole row is a `button.pick` (`type="button"`, so Enter and Space work). It 
 #### Head and state
 
 - A `section.panel` under `BufferPanel` in `MoveView`.
-- Head: a `ghost` ▸ / ▾ (not `small`, F8a; `favourites.panelShow` / `favourites.panelHide`, `aria-expanded`), then the `panel-title` `favourites.panelTitle`.
+- Head: a `ghost` ▸ / ▾ (not `small`; `favourites.panelShow` / `favourites.panelHide`, `aria-expanded`), then the `panel-title` `favourites.panelTitle`.
 - Its state is in `localStorage`, key `favouritesPanel`: `open`, anything else collapsed. So it is collapsed by default.
 
 #### Open panel
@@ -2123,7 +2060,7 @@ The whole row is a `button.pick` (`type="button"`, so Enter and Space work). It 
 - The list selector is a `select` of the lists (`title` `favourites.panelList`). The choice is kept in `localStorage`, key `favouritesPanelList`. The first list is taken when it no longer exists.
 - The `small` "Put in the buffer" (`buffer.put`, `favourites.toBufferHint`) is disabled when no entry has a copy. Its refusal (`.refused.error-text`) stays until another list is chosen or the next put.
 
-The entries are tiles laid out like those of the buffer (TASK-26 F14):
+The entries are tiles laid out like those of the buffer (TASK-26):
 
 - `ul.entries.tile-grid`, each `li.entry` holding an `ItemTile` with the favourite snapshot as `item`, no ✕;
 - the name in its quality colour (UI font, no `.item-name`), followed by `×N` (`times`, from two copies on);
@@ -2139,7 +2076,7 @@ Hovering a found entry emits `hover(entry)`, for the card column of `MoveView`.
 
 #### Favourite mark (`FavouriteMark`)
 
-(TASK-26 F8b)
+(TASK-26)
 
 Prop `itemId: string | string[]`. Built like `BufferMark`:
 
@@ -2168,7 +2105,7 @@ The header shows the file name and a "Gold in stash" pill (`stash.gold`, `StashI
 
 A collapsible "Layout" block shows the normal tabs as 10 × 10 grids (`ItemGrid`, shared with `CharacterLayout`): all of them, or the chosen tab.
 
-It is placed by the width of the sheet (Backlog task TASK-51), in CSS only: a container query `@container stash-sheet (width >= 766px)`, `.detail` being the `stash-sheet` size container (see `ui-design.md` 7.4).
+It is placed by the width of the sheet (Backlog task TASK-51), in CSS only: a container query `@container stash-sheet (width >= 766px)`, `.detail` being the `stash-sheet` size container (see [ui-design.md, 7.4 Shared stash sheet](ui-design.md#74-shared-stash-sheet-stashdetail)).
 
 | Width | Arrangement |
 |---|---|
@@ -2196,7 +2133,7 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 
 - The item preview has the width of that of the character sheet: 360 px (300 px below 1200 px of width). The list takes the rest.
 - As on the character sheet, the list scrolls inside itself (200 px at least).
-- The whole sheet scrolls when the layout and that minimum do not fit. The preview sticks at the top of the visible part (`.preview-column`, S18).
+- The whole sheet scrolls when the layout and that minimum do not fit. The preview sticks at the top of the visible part (`.preview-column`).
 
 ### Collapsible groups
 
@@ -2216,7 +2153,7 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 - For the Charms type, Small / Large / Grand Charm sub-filters (`code` parameter, `SUB_TYPE_CATEGORIES` list).
 - The empty filters are the constant `NO_FILTER`: the initial state of the query, restored by "Reset filters". The sort stays.
 
-The Options block holds, under "Ethereal only", the checkbox "In the buffer only" / "Dans le tampon uniquement" (`items.bufferedOnly`; 9ac):
+The Options block holds, under "Ethereal only", the checkbox "In the buffer only" / "Dans le tampon uniquement" (`items.bufferedOnly`):
 
 - it is sent as `buffered=true`, only when checked, like `ethereal`;
 - the server keeps only the items of the move buffer. The text and the other filters, the sort, the paging and the counts apply as usual;
@@ -2231,7 +2168,7 @@ The Options block holds, under "Ethereal only", the checkbox "In the buffer only
 Copies of the same unique, set item or runeword are grouped in an expandable banner:
 
 - its chevron is an inline SVG (`svg.chevron`, 14 px, stroked in `--faint`, turned −90° while closed);
-- it replaced the "▾" character (TASK-26 F8b), which is missing from Georgia, the font of `.item-name`, and read as a comma;
+- it is not the "▾" character, which is missing from Georgia, the font of `.item-name`, and reads as a comma (TASK-26);
 - after the name come `BufferMark` and `FavouriteMark`, given the ids of the copies.
 
 ### Keyboard
@@ -2255,7 +2192,7 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 
 ## Backups tab
 
-(`BackupView`, restore from a backup F2)
+(`BackupView`, restore from a backup)
 
 `BackupView` is a shell with two sub-tabs (`role="tablist"` / `tab` / `tabpanel`):
 
@@ -2270,7 +2207,7 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 
 ## Restore sub-tab of the Backups tab
 
-(`BackupRestore`, restore from a backup F5; `EF-RST-01`, `RG-RST-*`; keys `restore.*`)
+(`BackupRestore`, restore from a backup; `EF-RST-01`, `RG-RST-*`; keys `restore.*`)
 
 Three levels in one panel, none remembered:
 
@@ -2349,7 +2286,7 @@ Both lines are cleared when another character is opened.
 
 ## Settings sub-tab of the Backups tab
 
-(`BackupSettings`, everything the Backups tab showed before F2; `EF-COP-02`, `EF-COP-03`, `EF-GIT-02`, `EF-GIT-03`, `RG-GIT-01`)
+(`BackupSettings`; `EF-COP-02`, `EF-COP-03`, `EF-GIT-02`, `EF-GIT-03`, `RG-GIT-01`)
 
 ### Form
 
@@ -2372,7 +2309,7 @@ The "Git" block is a `fieldset`, greyed out as long as automatic backup is not t
 | "SSH key (push)" field `gitSshKey` | path of a private key without a passphrase; disabled like the message when `git` is not ticked; empty = the ssh configuration of the account running the application |
 | line of the detected repository `gitRepo` | root, branch, remote branch or "commit only" (in green); "not in a git repository" (in grey); "git not found" / detection error (in red, `error-text`) |
 
-The help text `backup.gitSshKeyHint` still says the SSH key is required for the Windows service, a service the application no longer has.
+Known limit: the help text `backup.gitSshKeyHint` says the SSH key is required for the Windows service, but the application has no Windows service.
 
 Default commit message:
 
@@ -2416,7 +2353,7 @@ The tab holds:
 Each scan expands, from `ScanRun.details`:
 
 1. saves re-read from disk / taken from the cache;
-2. "whole database rewritten" (`scans.fullRewrite`, wording kept from the former backend: every save counted as rewritten, see [storage.md](storage.md));
+2. "whole database rewritten" (`scans.fullRewrite`: every save counted as rewritten, see [storage.md](storage.md));
 3. folder read;
 4. one line per file: added, modified, rewritten, removed, unreadable with its error.
 
@@ -2441,7 +2378,7 @@ Each scan expands, from `ScanRun.details`:
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | the page read, the current page and the size; `load()` goes back to the last page when the current one became empty, and rejects when the API fails; `setPage` / `setSize` for `HistoryPager`, which show the error; `setSize` keeps the first displayed row visible |
 | `usePolling(load, refresh)` | `polling.ts` | `load()` on mount, then `refresh()` every 5 s; the timer stops when the tab is deactivated or unmounted, and the tab is refreshed at once when it comes back |
 
-The scan interval is no longer in ⚙ Settings: `SettingsDialog` points to the Scans tab.
+The scan interval is not in ⚙ Settings: `SettingsDialog` points to the Scans tab.
 
 ## Settings
 
@@ -2518,13 +2455,7 @@ Escape and a click on the backdrop close it too.
 
 ### The banner
 
-`.banner.update` has the shape of `.banner` in `App`, which applies to the root of the component.
-
-| Element | Colour | Contrast |
-|---|---|---|
-| background | `#0f3236` | |
-| text | `#8fe3dc` | 9.3:1 |
-| link | `#b5f0ea` | 10.9:1 |
+`.banner.update` has the shape of `.banner` in `App`, which applies to the root of the component. Its colours and contrasts: [ui-design.md, Banner](ui-design.md#banner).
 
 It holds:
 
@@ -2575,28 +2506,25 @@ The "?" is a link, not a button:
 - the browser downloads the PDF served with the front end (`frontend/public/user-guide.pdf`), without any script;
 - its `title` and `aria-label` are `userGuide`: "User guide (PDF)", "Guide utilisateur (PDF, en anglais)", since the guide exists only in English.
 
-`style.css` gives `a.ghost` the look of `button.ghost`: padding, radius, transparent frame, muted colour, framed on hover, gold focus outline.
+`style.css` gives `a.ghost` the look of `button.ghost` (see [ui-design.md, Header of the application](ui-design.md#header-of-the-application)).
 
 ## Buttons
 
-| Kind | Style | Examples |
-|---|---|---|
-| a button that carries text | framed (`button` style of `style.css`; `small` for the compact version; `white-space: nowrap` for a short label next to a field) | "Select all" / "Unselect all", "Default message", "Cancel" of the dialog boxes and of the settings, "Reset filters" and the search examples of the Items tab |
-| an icon-only button | the `ghost` class (transparent background and border) | ✎ / 🗑 of the folders and of the favourite lists, ★ / + of the favourites of a row, + of the item search, ▸ / ▾ of the favourites panel, ✕ to close (`ghost close`), ⟳, ? (a link styled as a ghost button), ⚙ and ⓘ of the header, I / II weapons of `CharacterLayout` |
+| Kind | Class |
+|---|---|
+| a button that carries text | the `button` style of `style.css`; `small` for the compact version |
+| an icon-only button | `ghost` |
 
-The tests check that a text button does not have the `ghost` class.
+- Which button takes which kind, and the exceptions: [ui-design.md, Buttons and controls](ui-design.md#5-buttons-and-controls).
+- The tests check that a text button does not have the `ghost` class.
 
 ## Error messages
 
 (`ENF-06`)
 
-- A single red is used for the text of an error: `--error` (`#ff6b5e`, contrast ≥ 5.7:1 on the panels) in `style.css`, applied by the global `.error-text` class.
-- It is used by: failed rows of the histories, sheet read errors, invalid mule regex, git repository line in error.
-- The "error" git badge and the "unreadable" status of the scans also use `var(--error)`.
-- On a red background (the "backend unreachable" banner, error toasts), the text stays light: `#ffb3ab`, `#ffd5d0`.
+- The text of an error takes the global class `.error-text`, which applies the variable `--error` of `style.css`.
 - Do not redefine a local red for an error message.
-- `--red` stays reserved for borders and the game's red ("Unidentified" in `ItemTooltip`).
-- Warnings (the "folder not found" banner, the "partial" badge) stay yellow.
+- The colours (`--error`, `--red`, the light text on a red background, the yellow of warnings) and where each is used: [ui-design.md, Colours with a meaning](ui-design.md#colours-with-a-meaning) and [Text of the messages](ui-design.md#text-of-the-messages).
 
 ## User guide as a PDF
 
@@ -2616,7 +2544,7 @@ The PDF is committed. It is generated again whenever the guide or its screenshot
 
 ## Skill icons
 
-(`skillIcons.ts`, skill trees S5)
+(`skillIcons.ts`, skill trees)
 
 `skillIcon(skill)` gives the image of a skill from its identifier (the `skill` column of `skills.txt`, or the icon key of the API), lower-cased and without spaces. It returns `undefined` without an image.
 
@@ -2647,10 +2575,10 @@ A function needed by several components lives in one module of `src/`, never cop
 |---|---|---|---|
 | `normalizeSearchText(s)` | `searchText.ts` | gives the text as the filters compare it: NFD, combining marks removed, lower case; spaces kept | the character filter of `CharactersView`, the item filters of `CharacterDetail` and `StashDetail` |
 | `ownerLabel(owner)` | `ownerLabel.ts` | names an owner in the owner lists: its name, or `itemMove.archivedOwner` ("name (folder)") when it is archived | `ItemMoveDialog`, `OwnerPanel`, `BufferPanel` |
-| `recordPlace(place)` | `ownerLabel.ts` (TASK-26 F8a, F9) | says where an item is, see below | `ItemSearchPicker` (its results), `FavouritesView` (each copy of an entry) |
+| `recordPlace(place)` | `ownerLabel.ts` (TASK-26) | says where an item is, see below | `ItemSearchPicker` (its results), `FavouritesView` (each copy of an entry) |
 | `recordOwner(place)` | `ownerLabel.ts` | the owner part of `recordPlace` alone | `recordPlace`, `FavouritesPanel` |
-| `locationLabel(location, x)` | `ownerLabel.ts` (F9) | names a location key, see below | |
-| `notFoundText(entry)` | `ownerLabel.ts` (F9) | the mention of a favourite without a copy, see below | |
+| `locationLabel(location, x)` | `ownerLabel.ts` | names a location key, see below | |
+| `notFoundText(entry)` | `ownerLabel.ts` | the mention of a favourite without a copy, see below | |
 | `startRecordDrag(event, record)` | `itemDrag.ts` | starts the drag of an `ItemRecord`: `startItemDrag` with its id, inventory size and equipment slots | `ItemGrid`, `EquipmentDoll`, which keep their own `drag` event |
 | `recordIcon(record)` | `itemTypeIcons.ts` | gives the icon of an `ItemRecord`: `itemTypeIcon` with its code, category and image hints | `ItemGrid`, `EquipmentDoll` |
 
@@ -2735,7 +2663,7 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `favouritesToBuffer(list)` | |
 
 - Each of the first six answers the whole `FavouritesView`: `{ lists: FavouriteList[] }`, a `FavouriteList` being `{ name, entries: FavouriteItem[] }`.
-- A `FavouriteItem` carries, besides its snapshot and its `copies`, `lastSeen: FavouriteLastSeen | null` (TASK-26 B7, F9):
+- A `FavouriteItem` carries, besides its snapshot and its `copies`, `lastSeen: FavouriteLastSeen | null` (TASK-26):
   - its fields are `ownerType`, `ownerId`, `ownerName`, `folder`, `archived`, `location`, `x`, `y`;
   - it is where the last scan that found it saw its first copy;
   - null until a scan finds it.
