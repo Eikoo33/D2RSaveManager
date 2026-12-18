@@ -72,7 +72,6 @@ const lists = computed(() =>
   [
     { key: 'active', prompt: t('itemMove.chooseActive'), owners: props.characters.filter((c) => !isMule(c.name)) },
     { key: 'mules', prompt: t('itemMove.chooseMule'), owners: props.characters.filter((c) => isMule(c.name)) },
-    { key: 'stashes', prompt: t('itemMove.chooseStash'), owners: props.stashes },
   ]
     .filter((l) => l.owners.length > 0)
     .map((l) => ({ ...l, value: l.owners.some((o) => o.id === owner.value) ? owner.value : '' })),
@@ -163,6 +162,18 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
         <option value="">{{ l.prompt }}</option>
         <option v-for="o in l.owners" :key="o.id" :value="o.id">{{ ownerLabel(o) }}</option>
       </select>
+      <!-- coffres partagés du mode affiché (un en pratique, aucun en Classique) : un bouton à leur nom -->
+      <button
+        v-for="s in stashes"
+        :key="s.id"
+        type="button"
+        class="stash-owner"
+        :class="{ on: owner === s.id }"
+        :aria-pressed="owner === s.id"
+        @click="owner = s.id"
+      >
+        {{ s.name }}
+      </button>
     </div>
     <!-- objets en double d'un personnage : jamais avec un message d'échec (lecture réussie seulement) -->
     <CarryConflicts :conflicts="carryConflicts" :items="items" />
@@ -227,6 +238,16 @@ const drop = (target: Omit<MoveDestination, 'owner'>) => emit('drop', { owner: o
 }
 .owner option {
   color: var(--text);
+}
+/* bouton d'un coffre partagé : à sa largeur, après les listes ; choisi, en or comme un onglet actif */
+.stash-owner {
+  flex: none;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.stash-owner.on {
+  color: var(--gold);
+  border-color: var(--gold-dim);
 }
 .load-error {
   margin: 0;

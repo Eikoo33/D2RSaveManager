@@ -295,7 +295,6 @@ const messages: Record<Key, string> = {
   'itemMove.chooseOwner': 'Choisir un personnage ou un coffre partagé…',
   'itemMove.chooseActive': 'Personnage actif…',
   'itemMove.chooseMule': 'Mule…',
-  'itemMove.chooseStash': 'Coffre partagé…',
   'itemMove.characters': 'Personnages',
   'itemMove.stashes': 'Coffres partagés',
   'itemMove.archivedOwner': '{name} ({folder})',

@@ -297,7 +297,6 @@ const messages = {
   'itemMove.chooseOwner': 'Choose a character or a shared stash…',
   'itemMove.chooseActive': 'Active character…',
   'itemMove.chooseMule': 'Mule…',
-  'itemMove.chooseStash': 'Shared stash…',
   'itemMove.characters': 'Characters',
   'itemMove.stashes': 'Shared stashes',
   'itemMove.archivedOwner': '{name} ({folder})',
