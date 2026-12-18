@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/backup/copies/20260101/restore",
+    "path": "/api/backup/copies/20260101-ROTW/restore",
     "params": {},
     "body": "{\"folder\":\"\",\"name\":\"Nope\"}"
   },
@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": {
       "code": "NOT_FOUND",
-      "message": "No save of Nope at this place of the backup of the day 20260101",
+      "message": "No save of Nope at this place of the backup of the day 20260101-ROTW",
       "timestamp": "<TIMESTAMP>"
     }
   }

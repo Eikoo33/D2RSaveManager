@@ -1,7 +1,7 @@
 {
   "request": {
     "method": "POST",
-    "path": "/api/backup/copies/20260101/restore",
+    "path": "/api/backup/copies/20260101-ROTW/restore",
     "params": {},
     "body": "{\"name\":\"Lydia\"}"
   },

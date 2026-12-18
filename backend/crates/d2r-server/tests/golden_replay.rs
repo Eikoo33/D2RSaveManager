@@ -29,12 +29,20 @@ const SAVED_AT_MILLIS: u64 = 1_767_225_600_000;
 /// Archive folder of the copy, which holds a second copy of [`ARCHIVED`].
 const ARCHIVE: &str = "Archive";
 const ARCHIVED: &str = "Lydia.d2s";
-/// Dated folder of the copies folder, a backup of the saves of 2026-01-01.
-const COPY_DAY: &str = "20260101";
+/// Dated folder of the copies folder, a backup of the saves of 2026-01-01 of Reign of the
+/// Warlock, softcore: the mode shown.
+const COPY_DAY: &str = "20260101-ROTW";
 /// The saves of [`COPY_DAY`], relative to it: two active characters and an archived one.
 const COPIED: [&str; 3] = ["Lydia.d2s", "Eikar.d2s", "Archive/Lydia.d2s"];
 /// A folder of the copies folder whose name is not a date, holding a save: not a backup.
 const NOT_A_DAY: &str = "notes";
+/// Folders of the copies folder that are not backups of the mode shown, each holding a save:
+/// a backup of the Expansion, softcore, and a dated folder without a mode (a backup made before
+/// the backups by mode).
+const OTHER_BACKUPS: [(&str, &str); 2] = [
+    ("20260101-EXPANSION", "Testexpension.d2s"),
+    ("20260101", "Lydia.d2s"),
+];
 
 /// Rewrites the golden files instead of comparing them when it is `1`.
 const UPDATE_VARIABLE: &str = "D2R_GOLDEN_UPDATE";
@@ -69,8 +77,8 @@ fn copy_saves(dir: &Path) {
     }
 }
 
-/// The copies folder `dir`: the saves of [`COPIED`] in [`COPY_DAY`], a save in [`NOT_A_DAY`],
-/// all dated [`SAVED_AT_MILLIS`].
+/// The copies folder `dir`: the saves of [`COPIED`] in [`COPY_DAY`], a save in [`NOT_A_DAY`] and
+/// in each of [`OTHER_BACKUPS`], all dated [`SAVED_AT_MILLIS`].
 fn copy_backups(dir: &Path) {
     let day = dir.join(COPY_DAY);
     fs::create_dir_all(day.join(ARCHIVE)).unwrap();
@@ -86,6 +94,11 @@ fn copy_backups(dir: &Path) {
     .unwrap();
     for folder in [day.clone(), day.join(ARCHIVE), dir.join(NOT_A_DAY)] {
         date_files(&folder);
+    }
+    for (folder, save) in OTHER_BACKUPS {
+        fs::create_dir_all(dir.join(folder)).unwrap();
+        fs::copy(testdata("saves").join(save), dir.join(folder).join(save)).unwrap();
+        date_files(&dir.join(folder));
     }
 }
 

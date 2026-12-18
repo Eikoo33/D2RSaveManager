@@ -1331,7 +1331,7 @@ fn filled_app() -> Arc<FakeApp> {
     app.backup_runs = vec![backup_record(1)];
     app.next_daily_at = Some(Timestamp::from_millis(1_767_301_200_000));
     app.restore.copies = vec![BackupCopy {
-        day: "20260101".to_owned(),
+        day: "20260101-ROTW".to_owned(),
         date: "2026-01-01".to_owned(),
         character_count: 3,
     }];
@@ -1357,18 +1357,18 @@ async fn the_answers_respect_the_contract() {
         ("GET", "/api/backup", &[]),
         ("GET", "/api/backup/runs", &[("page", "0"), ("size", "5")]),
         ("GET", "/api/backup/copies", &[]),
-        ("GET", "/api/backup/copies/20260101/characters", &[]),
+        ("GET", "/api/backup/copies/20260101-ROTW/characters", &[]),
         (
             "GET",
-            "/api/backup/copies/20260101/character",
+            "/api/backup/copies/20260101-ROTW/character",
             &[("folder", "Archive"), ("name", "Lydia")],
         ),
         (
             "GET",
-            "/api/backup/copies/20260101/character",
+            "/api/backup/copies/20260101-ROTW/character",
             &[("name", "Nope")],
         ),
-        ("GET", "/api/backup/copies/20260101/character", &[]),
+        ("GET", "/api/backup/copies/20260101-ROTW/character", &[]),
         ("GET", "/api/folders", &[]),
         ("GET", "/api/characters", &[("folder", "")]),
         ("GET", "/api/character", &[("name", "Bad")]),

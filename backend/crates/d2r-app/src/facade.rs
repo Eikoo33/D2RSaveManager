@@ -168,7 +168,13 @@ type ScanSchedule<P> = ScanScheduler<
 >;
 type Copies<P> = Arc<
     RecordedBackups<
-        BackupService<<P as Ports>::Target, Git<P>, <P as Ports>::Clock, <P as Ports>::Settings>,
+        BackupService<
+            <P as Ports>::Target,
+            Git<P>,
+            <P as Ports>::Clock,
+            <P as Ports>::Settings,
+            <P as Ports>::Saves,
+        >,
         <P as Ports>::Histories,
     >,
 >;
@@ -279,6 +285,7 @@ impl<P: Ports> AppFacade<P> {
         let copies = Arc::new(RecordedBackups::new(
             BackupService::new(
                 settings.clone(),
+                saves.clone(),
                 backup_target,
                 git.clone(),
                 clock.clone(),
@@ -343,12 +350,15 @@ impl<P: Ports> AppFacade<P> {
     }
 
     /// The snapshot of the backup `day` of the folder of the copies of the settings, in their
-    /// languages and with their miscellaneous items.
+    /// languages and with their miscellaneous items, read in the mode shown by the saves: a
+    /// backup of another mode is not found.
     fn backup_snapshot(&self, day: &str) -> Result<Arc<Snapshot>, RestoreError> {
         let settings = self.settings.current();
-        let dir = day_dir(&self.saves, &copies_dir(&settings)?, day)?;
+        let mode = self.snapshot_of(&settings).game_mode;
+        let dir = day_dir(&self.saves, &copies_dir(&settings)?, day, mode)?;
         Ok(self.backups.snapshot(&ScanSettings {
             saves_dir: dir,
+            game_mode: mode,
             ..ScanSettings::of(&settings)
         }))
     }
@@ -465,8 +475,15 @@ fn copies_dir(settings: &Settings) -> Result<PathBuf, RestoreError> {
 }
 
 impl<P: Ports> RestoreCommands for AppFacade<P> {
+    /// The backups of the mode shown by the saves.
     fn backup_copies(&self) -> Result<Vec<BackupCopy>, RestoreError> {
-        list_copies(&self.saves, &copies_dir(&self.settings.current())?)
+        let settings = self.settings.current();
+        let copies_dir = copies_dir(&settings)?;
+        list_copies(
+            &self.saves,
+            &copies_dir,
+            self.snapshot_of(&settings).game_mode,
+        )
     }
 
     fn backup_characters(&self, day: &str) -> Result<Vec<CharacterInfo>, RestoreError> {
@@ -494,8 +511,9 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
     ) -> Result<RestoreResult, RestoreError> {
         let settings = self.settings.current();
         let copies_dir = copies_dir(&settings)?;
+        let mode = self.snapshot_of(&settings).game_mode;
         self.restore
-            .restore(&settings.saves_dir, &copies_dir, request)
+            .restore(&settings.saves_dir, &copies_dir, mode, request)
     }
 }
 

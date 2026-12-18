@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": [
       {
-        "day": "20260101",
+        "day": "20260101-ROTW",
         "date": "2026-01-01",
         "characterCount": 3
       }

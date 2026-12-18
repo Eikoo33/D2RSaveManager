@@ -144,6 +144,7 @@
   "error.read.unsupportedVersion": "Version de sauvegarde non prise en charge : {version}",
   "error.restore.backupNotFound": "Aucune copie du jour {day}",
   "error.restore.characterNotFound": "Aucune sauvegarde de {name} à cet endroit de la copie du jour {day}",
+  "error.restore.differentGameMode": "{name}, dans la copie {day}, n'est pas un personnage du mode de jeu affiché : restauration refusée.",
   "error.restore.fileExists": "Le dossier cible contient déjà {file} : restauration de {name} annulée.",
   "error.restore.gameRunning": "Diablo II: Resurrected est lancé. Quittez le jeu avant de restaurer un personnage (sinon il risque de réécrire les fichiers).",
   "error.restore.interrupted": "Restauration interrompue ({reason}), fichiers remis en place",

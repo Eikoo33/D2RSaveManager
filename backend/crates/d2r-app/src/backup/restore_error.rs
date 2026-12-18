@@ -40,6 +40,15 @@ pub enum RestoreError {
         /// Day of the backup.
         day: String,
     },
+    /// The save of the character in the backup is not of the game mode shown (or cannot be
+    /// read).
+    #[error("{name} in the backup {day} is not of the game mode shown")]
+    DifferentGameMode {
+        /// Name of the character.
+        name: String,
+        /// Day of the backup.
+        day: String,
+    },
     /// Several characters of the saves have the name of the character.
     #[error("{name} is in several folders of the saves")]
     SeveralCharacters {
@@ -131,6 +140,13 @@ mod tests {
                     day: "20261216".to_owned(),
                 },
                 "no save of Lydia in the backup of the day 20261216",
+            ),
+            (
+                RestoreError::DifferentGameMode {
+                    name: "Lydia".to_owned(),
+                    day: "20261216-ROTW".to_owned(),
+                },
+                "Lydia in the backup 20261216-ROTW is not of the game mode shown",
             ),
             (
                 RestoreError::SeveralCharacters {

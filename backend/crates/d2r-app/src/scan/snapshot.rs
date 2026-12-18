@@ -139,6 +139,18 @@ pub fn scan_saves(
     scan_saves_and_characters(store, describer, clock, settings, cache).0
 }
 
+/// [`scan_saves`] in exactly the mode chosen by `settings`, even when no save of it exists:
+/// then only the characters of unknown mode are scanned. A dated backup of a mode is read so.
+pub fn scan_saves_of_mode(
+    store: &dyn SaveStore,
+    describer: &ItemDescriber<'_>,
+    clock: &dyn Clock,
+    settings: &ScanSettings,
+    cache: &mut SaveCache,
+) -> Snapshot {
+    walk_saves(store, describer, clock, settings, cache, ModeShown::Chosen).0
+}
+
 /// [`scan_saves`], with the folder and the name of every character found, whatever its mode,
 /// in the order of the walk.
 pub(crate) fn scan_saves_and_characters(
@@ -148,6 +160,36 @@ pub(crate) fn scan_saves_and_characters(
     settings: &ScanSettings,
     cache: &mut SaveCache,
 ) -> (Snapshot, Vec<OwnerId>) {
+    walk_saves(
+        store,
+        describer,
+        clock,
+        settings,
+        cache,
+        ModeShown::ChosenOrFirstFound,
+    )
+}
+
+/// Which mode a scan shows.
+#[derive(Clone, Copy)]
+enum ModeShown {
+    /// The chosen one when a save of it exists, otherwise the first mode found
+    /// ([`GameMode::shown_among`]).
+    ChosenOrFirstFound,
+    /// The chosen one, always.
+    Chosen,
+}
+
+/// [`scan_saves_and_characters`], the mode shown chosen as `shown` says.
+fn walk_saves(
+    store: &dyn SaveStore,
+    describer: &ItemDescriber<'_>,
+    clock: &dyn Clock,
+    settings: &ScanSettings,
+    cache: &mut SaveCache,
+    shown: ModeShown,
+) -> (Snapshot, Vec<OwnerId>) {
+    let mode_shown = shown;
     let root = settings.saves_dir.as_path();
     let ScanSettings {
         languages,
@@ -221,7 +263,10 @@ pub(crate) fn scan_saves_and_characters(
             .flat_map(|folder| &folder.saves)
             .filter_map(ReadSave::mode),
     );
-    let shown = game_mode.shown_among(&found);
+    let shown = match mode_shown {
+        ModeShown::ChosenOrFirstFound => game_mode.shown_among(&found),
+        ModeShown::Chosen => game_mode,
+    };
     walk.snapshot.game_mode = shown;
     walk.snapshot.game_modes = found;
     walk.snapshot.folders = read

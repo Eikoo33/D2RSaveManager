@@ -2,11 +2,13 @@
 
 use std::path::{Path, PathBuf};
 
+use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::extension;
 
 use crate::archive::Invalidate;
 use crate::backup::copies::day_dir;
 use crate::backup::game_process::GameProbe;
+use crate::backup::mode_files::character_mode;
 use crate::backup::restore_error::RestoreError;
 use crate::error_chain::ErrorChain;
 use crate::models::restore::RestoreResult;
@@ -23,7 +25,7 @@ const SET_ASIDE_DIR: &str = "set-aside";
 /// A character of a dated backup to restore.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RestoreRequest<'a> {
-    /// Dated folder of the backup, `YYYYMMDD`.
+    /// Dated folder of the backup, `YYYYMMDD-<suffix of its mode>`.
     pub day: &'a str,
     /// Archive folder of the character in the backup, none or blank for the top of it.
     pub folder: Option<&'a str>,
@@ -64,20 +66,21 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
         }
     }
 
-    /// Restores the character `request` of the backups of `copies_dir` into the saves folder
-    /// `saves_dir`; refused while the game runs. Everything is checked before the first
-    /// write.
+    /// Restores the character `request` of the backups of the mode `mode` of `copies_dir` into
+    /// the saves folder `saves_dir`; refused while the game runs. Everything is checked before
+    /// the first write.
     pub fn restore(
         &self,
         saves_dir: &Path,
         copies_dir: &Path,
+        mode: GameMode,
         request: RestoreRequest<'_>,
     ) -> Result<RestoreResult, RestoreError> {
         let _writes = self.writes.hold();
         if self.game.is_running() {
             return Err(RestoreError::GameRunning);
         }
-        let plan = self.plan(saves_dir, copies_dir, request)?;
+        let plan = self.plan(saves_dir, copies_dir, mode, request)?;
         let written = self.write(&plan);
         self.library.invalidate();
         written?;
@@ -114,9 +117,10 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
         &self,
         saves_dir: &Path,
         copies_dir: &Path,
+        mode: GameMode,
         request: RestoreRequest<'_>,
     ) -> Result<Plan, RestoreError> {
-        let sources = self.sources(copies_dir, request)?;
+        let sources = self.sources(copies_dir, mode, request)?;
         if !self.store.is_directory(saves_dir) {
             return Err(RestoreError::SavesDirNotFound {
                 dir: saves_dir.to_path_buf(),
@@ -163,21 +167,35 @@ impl<S: SaveWriter + SaveRewriter, G: GameProbe, C: Clock, L: Invalidate>
         })
     }
 
-    /// The files of the character `request` in its place of the backup, a save among them.
+    /// The files of the character `request` in its place of the backup of the mode `mode`, a
+    /// save among them; refused when that save is not of the mode `mode` (or cannot be read).
     fn sources(
         &self,
         copies_dir: &Path,
+        mode: GameMode,
         request: RestoreRequest<'_>,
     ) -> Result<Vec<PathBuf>, RestoreError> {
-        let backup_dir = day_dir(&self.store, copies_dir, request.day)?;
+        let backup_dir = day_dir(&self.store, copies_dir, request.day, mode)?;
         let source_dir = resolve_folder(&backup_dir, request.folder)?;
         let sources = if self.store.is_directory(&source_dir) {
             character_files(&self.store, &source_dir, request.name)?
         } else {
             Vec::new()
         };
-        if !sources.iter().any(|file| is_save(&file_name(file))) {
+        let Some(save) = sources.iter().find(|file| is_save(&file_name(file))) else {
             return Err(RestoreError::CharacterNotFound {
+                name: request.name.to_owned(),
+                day: request.day.to_owned(),
+            });
+        };
+        if character_mode(&self.store.read(save)?) != Some(mode) {
+            tracing::info!(
+                "Restore of {} from the backup {} refused: its save is not of the game mode \
+                 shown ({mode})",
+                request.name,
+                request.day
+            );
+            return Err(RestoreError::DifferentGameMode {
                 name: request.name.to_owned(),
                 day: request.day.to_owned(),
             });
@@ -409,6 +427,7 @@ mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
+    use d2r_core::game_mode::GameMode;
     use d2r_core::save_files::FolderNameError;
     use tracing::Level;
 
@@ -425,6 +444,7 @@ mod tests {
 
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
     const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
+    const HARDCORE: &[u8] = include_bytes!("../../../../testdata/saves/TestHardcore.d2s");
 
     /// Folder of the saves.
     const SAVES: &str = "saves";
@@ -433,9 +453,9 @@ mod tests {
     /// Data folder, where the replaced characters are set aside.
     const DATA: &str = "data";
     /// The backup of the day `DAY`.
-    const BACKUP: &str = "copies/20261210";
+    const BACKUP: &str = "copies/20261210-ROTW";
     /// Day of the backup.
-    const DAY: &str = "20261210";
+    const DAY: &str = "20261210-ROTW";
 
     /// 2026-12-16T13:30:12Z, 14:30:12 in the time zone of the tests (one hour ahead of UTC).
     const NOW: i64 = 1_797_427_812_000;
@@ -498,6 +518,7 @@ mod tests {
             .restore(
                 Path::new(SAVES),
                 Path::new(COPIES),
+                GameMode::default(),
                 RestoreRequest { day, folder, name },
             )
         }
@@ -530,7 +551,7 @@ mod tests {
             .with_folder(DATA)
             .with_moves_left(0);
         let disk = character(disk, BACKUP, "Lydia", LYDIA, "backup");
-        character(disk, "copies/20261210/Mules", "Eikar", EIKAR, "backup")
+        character(disk, "copies/20261210-ROTW/Mules", "Eikar", EIKAR, "backup")
     }
 
     fn strings(texts: &[&str]) -> Vec<String> {
@@ -694,9 +715,20 @@ mod tests {
     }
 
     #[test]
-    fn a_day_without_a_backup_is_not_found() {
-        let fixture = Fixture::new(disk().with_folder("copies/20261211"));
-        for day in ["20261212", "2026-12-10", "../20261211", "20261332"] {
+    fn a_day_without_a_backup_of_the_mode_is_not_found() {
+        let disk = character(disk(), "copies/20261210", "Lydia", LYDIA, "old")
+            .with_folder("copies/20261211-ROTW")
+            .with_folder("copies/20261210-ROTW-HC")
+            .with_file("copies/20261210-ROTW-HC/Lydia.d2s", LYDIA);
+        let fixture = Fixture::new(disk);
+        for day in [
+            "20261212-ROTW",
+            "2026-12-10-ROTW",
+            "../20261211-ROTW",
+            "20261332-ROTW",
+            "20261210",
+            "20261210-ROTW-HC",
+        ] {
             assert_refused(
                 &fixture,
                 |f| f.restore_from(day, None, "Lydia"),
@@ -705,6 +737,49 @@ mod tests {
                 },
             );
         }
+    }
+
+    #[test]
+    fn a_character_of_the_backup_of_another_mode_or_unreadable_is_not_restored() {
+        let disk = character(disk(), BACKUP, "Hard", HARDCORE, "backup")
+            .with_file("copies/20261210-ROTW/Broken.d2s", "not a save");
+        let fixture = Fixture::new(disk);
+        for name in ["Hard", "Broken"] {
+            let (_, logged) = captured(|| {
+                assert_refused(
+                    &fixture,
+                    |f| f.restore(None, name),
+                    RestoreError::DifferentGameMode {
+                        name: name.to_owned(),
+                        day: DAY.to_owned(),
+                    },
+                );
+            });
+            assert_eq!(
+                logged,
+                [(
+                    Level::INFO,
+                    format!(
+                        "Restore of {name} from the backup {DAY} refused: its save is not of the \
+                         game mode shown (Reign of the Warlock, softcore)"
+                    )
+                )]
+            );
+        }
+    }
+
+    #[test]
+    fn a_save_of_the_backup_that_cannot_be_read_refuses_the_restore() {
+        let fixture = Fixture::new(disk().with_unreadable("copies/20261210-ROTW/Lydia.d2s"));
+        assert_eq!(
+            fixture.restore(None, "Lydia"),
+            Err(RestoreError::Store(SaveStoreError::Unreadable {
+                file: PathBuf::from("copies/20261210-ROTW/Lydia.d2s"),
+                reason: "unreadable".to_owned(),
+            }))
+        );
+        assert_eq!(fixture.disk.names(SAVES), Vec::<String>::new());
+        assert_eq!(fixture.invalidations(), 0);
     }
 
     #[test]
@@ -722,8 +797,8 @@ mod tests {
     #[test]
     fn a_character_absent_from_its_place_in_the_backup_is_not_found() {
         let disk = disk()
-            .with_file("copies/20261210/Ghost.key", "no save")
-            .with_folder("copies/20261210/Ilda.d2s");
+            .with_file("copies/20261210-ROTW/Ghost.key", "no save")
+            .with_folder("copies/20261210-ROTW/Ilda.d2s");
         let fixture = Fixture::new(disk);
         for (folder, name) in [
             (None, "Eikar"),
@@ -755,6 +830,7 @@ mod tests {
             .restore(
                 Path::new("saves2"),
                 Path::new(COPIES),
+                GameMode::default(),
                 RestoreRequest {
                     day: DAY,
                     folder: None,
@@ -785,7 +861,15 @@ mod tests {
     #[test]
     fn a_character_archived_in_a_folder_named_backup_is_restored_like_any_other() {
         // absent from the saves: into its folder of the backup, created
-        let backup = || character(disk(), "copies/20261210/backup", "Ilda", EIKAR, "backup");
+        let backup = || {
+            character(
+                disk(),
+                "copies/20261210-ROTW/backup",
+                "Ilda",
+                EIKAR,
+                "backup",
+            )
+        };
         let fixture = Fixture::new(backup());
         assert_eq!(
             fixture.restore(Some("backup"), "Ilda").map(|r| r.folder),
@@ -1091,7 +1175,7 @@ mod tests {
             logged,
             [(
                 Level::INFO,
-                "Lydia restored from the backup 20261210 into (active), the current one set \
+                "Lydia restored from the backup 20261210-ROTW into (active), the current one set \
                  aside in data\\set-aside\\20261216\\Lydia-143012"
                     .to_owned()
             )]
@@ -1102,7 +1186,7 @@ mod tests {
             logged,
             [(
                 Level::INFO,
-                "Eikar restored from the backup 20261210 into Mules".to_owned()
+                "Eikar restored from the backup 20261210-ROTW into Mules".to_owned()
             )]
         );
     }
