@@ -1,5 +1,7 @@
-//! Logs of the backend: the events from `INFO` up, timed in local time, written to the console and to a
-//! file rolled by size in the `logs` folder of the data folder.
+//! Logs of the backend: the events from `INFO` up, written to the console and to a file rolled
+//! by size in the `logs` folder of the data folder, one line per event:
+//! `2026-12-18 13:20:56.508 INFO  [scan]       Scan (SCHEDULED): 89 characters…`, in local
+//! time, the level and the category aligned, each further line of the message indented.
 
 use std::fmt;
 use std::path::Path;
@@ -7,18 +9,42 @@ use std::sync::{Arc, Mutex};
 
 use d2r_app::time::clock::Clock;
 use d2r_infra::rolling_file::RollingFile;
-use tracing::Dispatch;
+use tracing::{Dispatch, Event, Subscriber};
 use tracing_subscriber::filter::LevelFilter;
 use tracing_subscriber::fmt::format::Writer;
-use tracing_subscriber::fmt::time::FormatTime;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
+use tracing_subscriber::fmt::{FmtContext, FormatEvent, FormatFields};
 use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::registry::LookupSpan;
 use tracing_subscriber::{Registry, fmt as format};
 
 /// Name of the log file, `d2r-save-manager.log` (then `.1.log`… once rolled).
 const NAME: &str = "d2r-save-manager";
 /// Rolled log files kept, like the 5 of the Windows service.
 const KEPT: usize = 5;
+
+/// The categories of the events, by the module that logs them: the first whose module is the
+/// target of the event, or one of its parents, gives it; `app` for any other target.
+const CATEGORIES: [(&str, &str); 11] = [
+    ("d2r_app::scan", "scan"),
+    ("d2r_app::backup::git_sync", "git"),
+    ("d2r_infra::git_process", "git"),
+    ("d2r_app::backup", "backup"),
+    ("d2r_app::item_move", "move"),
+    ("d2r_app::settings", "settings"),
+    ("d2r_app::archive", "archive"),
+    ("d2r_app::favourites", "favourites"),
+    ("d2r_app::history", "history"),
+    ("d2r_http", "http"),
+    ("d2r_server", "server"),
+];
+
+/// Width of the category between its brackets, that of the longest one (`[favourites]`): the
+/// messages start at the same column.
+const CATEGORY_WIDTH: usize = 12;
+
+/// Indentation of each further line of a message.
+const INDENT: &str = "    ";
 
 /// The clock that times the logs, in the local time zone.
 pub type LogClock = Arc<dyn Clock + Send + Sync>;
@@ -47,16 +73,16 @@ pub fn dispatch(file: Option<LogFile<'_>>, console: BoxMakeWriter, clock: LogClo
                 .ok()
         },
     );
-    let timer = LocalTimer(clock);
+    let lines = Lines(clock);
     // the file first: a line read on the console is already in the file
     let subscriber = Registry::default()
         .with(LevelFilter::INFO)
         .with(file.map(|file| {
             format::layer()
-                .with_timer(timer.clone())
+                .event_format(lines.clone())
                 .with_writer(Mutex::new(file))
         }))
-        .with(format::layer().with_timer(timer).with_writer(console));
+        .with(format::layer().event_format(lines).with_writer(console));
     let logs = Dispatch::new(subscriber);
     // reported on the console alone, the logs going on there
     if let Some((folder, error)) = refused {
@@ -67,20 +93,36 @@ pub fn dispatch(file: Option<LogFile<'_>>, console: BoxMakeWriter, clock: LogClo
     logs
 }
 
-/// Times a line of the logs in local time, with its offset: `2026-12-09T22:01:35.823+01:00`.
+/// Writes the line of an event, timed by its clock in local time.
 #[derive(Clone)]
-struct LocalTimer(LogClock);
+struct Lines(LogClock);
 
-impl FormatTime for LocalTimer {
-    fn format_time(&self, w: &mut Writer<'_>) -> fmt::Result {
+impl<S, N> FormatEvent<S, N> for Lines
+where
+    S: Subscriber + for<'a> LookupSpan<'a>,
+    N: for<'a> FormatFields<'a> + 'static,
+{
+    fn format_event(
+        &self,
+        context: &FmtContext<'_, S, N>,
+        mut writer: Writer<'_>,
+        event: &Event<'_>,
+    ) -> fmt::Result {
+        let mut message = String::new();
+        context.format_fields(Writer::new(&mut message), event)?;
+        let metadata = event.metadata();
+        writer.write_str(&self.line(metadata.level().as_str(), metadata.target(), &message))
+    }
+}
+
+impl Lines {
+    /// The line of an event of `level` logged by `target`: its time, its level and its
+    /// category aligned, then its `message`, each further line of it indented.
+    fn line(&self, level: &str, target: &str, message: &str) -> String {
         let now = self.0.now();
-        let offset = self.0.utc_offset_seconds(now);
         let local = self.0.local_date_time(now);
-        let sign = if offset < 0 { '-' } else { '+' };
-        let offset_minutes = offset.unsigned_abs() / 60;
-        write!(
-            w,
-            "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}.{:03}{sign}{:02}:{:02}",
+        let mut line = format!(
+            "{:04}-{:02}-{:02} {:02}:{:02}:{:02}.{:03} {level:<5} {:<CATEGORY_WIDTH$} ",
             local.year,
             local.month,
             local.day,
@@ -88,10 +130,31 @@ impl FormatTime for LocalTimer {
             local.minute,
             local.second,
             now.as_millis().rem_euclid(1000),
-            offset_minutes / 60,
-            offset_minutes % 60
-        )
+            format!("[{}]", category(target)),
+        );
+        for (number, part) in message.lines().enumerate() {
+            if number > 0 {
+                line.push('\n');
+                line.push_str(INDENT);
+            }
+            line.push_str(part);
+        }
+        line.push('\n');
+        line
     }
+}
+
+/// The short category of the events of `target`, the module that logs them (see
+/// [`CATEGORIES`]).
+fn category(target: &str) -> &'static str {
+    CATEGORIES
+        .iter()
+        .find(|(module, _)| {
+            target
+                .strip_prefix(module)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with("::"))
+        })
+        .map_or("app", |(_, category)| category)
 }
 
 /// Installs `logs` for the whole process: the logs of the executable.
@@ -110,7 +173,7 @@ mod tests {
     use d2r_app::time::timestamp::Timestamp;
     use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
-    use super::{LogClock, LogFile, dispatch};
+    use super::{LogClock, LogFile, category, dispatch};
     use tempfile::TempDir;
 
     /// A clock stopped at `millis`, `offset` seconds ahead of UTC.
@@ -153,12 +216,15 @@ mod tests {
         (path, BoxMakeWriter::new(Mutex::new(file)))
     }
 
-    /// The lines of the file `path` without the time that starts them.
+    /// Length of the time that starts a line, `2026-12-09 21:01:35.823 `.
+    const TIME: usize = 24;
+
+    /// The lines of the file `path`, without the time that starts each of them.
     fn untimed(path: &Path) -> Vec<String> {
         fs::read_to_string(path)
             .unwrap()
             .lines()
-            .map(|line| line.split_once(' ').unwrap().1.trim_start().to_owned())
+            .map(|line| line[TIME..].to_owned())
             .collect()
     }
 
@@ -174,10 +240,7 @@ mod tests {
         });
         drop(logs);
 
-        let expected = [
-            "INFO d2r_server::logging::tests: Listening",
-            "WARN d2r_server::logging::tests: Careful",
-        ];
+        let expected = ["INFO  [server]     Listening", "WARN  [server]     Careful"];
         assert_eq!(
             untimed(&dir.path().join("logs/d2r-save-manager.log")),
             expected
@@ -193,10 +256,7 @@ mod tests {
         tracing::dispatcher::with_default(&logs, || tracing::error!("Invalid value"));
         drop(logs);
 
-        assert_eq!(
-            untimed(&console),
-            ["ERROR d2r_server::logging::tests: Invalid value"]
-        );
+        assert_eq!(untimed(&console), ["ERROR [server]     Invalid value"]);
         assert!(!dir.path().join("logs").exists());
     }
 
@@ -213,11 +273,11 @@ mod tests {
         let lines = untimed(&console);
         assert_eq!(lines.len(), 2, "{lines:?}");
         let refusal = format!(
-            "WARN d2r_server::logging: Cannot write the logs to {}: ",
+            "WARN  [server]     Cannot write the logs to {}: ",
             folder.display()
         );
         assert!(lines[0].starts_with(&refusal), "{lines:?}");
-        assert_eq!(lines[1], "INFO d2r_server::logging::tests: Listening");
+        assert_eq!(lines[1], "INFO  [server]     Listening");
     }
 
     #[test]
@@ -238,20 +298,20 @@ mod tests {
         let logs = dir.path().join("logs");
         assert_eq!(
             untimed(&logs.join("d2r-save-manager.1.log")),
-            ["INFO d2r_server::logging::tests: First"]
+            ["INFO  [server]     First"]
         );
         assert_eq!(
             untimed(&logs.join("d2r-save-manager.log")),
-            ["INFO d2r_server::logging::tests: Second"]
+            ["INFO  [server]     Second"]
         );
     }
 
     #[test]
-    fn the_lines_are_timed_in_local_time_with_the_offset_of_the_zone() {
+    fn the_lines_are_timed_in_local_time_with_milliseconds_and_without_the_offset() {
         for (offset, time) in [
-            (3600, "2026-12-09T22:01:35.823+01:00"),
-            (0, "2026-12-09T21:01:35.823+00:00"),
-            (-9000, "2026-12-09T18:31:35.823-02:30"),
+            (3600, "2026-12-09 22:01:35.823 INFO "),
+            (0, "2026-12-09 21:01:35.823 INFO "),
+            (-9000, "2026-12-09 18:31:35.823 INFO "),
         ] {
             let dir = TempDir::new().expect("temporary folder");
             let (console, writer) = console(dir.path());
@@ -260,7 +320,76 @@ mod tests {
             drop(logs);
 
             let text = fs::read_to_string(&console).unwrap();
-            assert!(text.starts_with(&format!("{time}  INFO ")), "{text}");
+            assert!(text.starts_with(time), "{text}");
+        }
+    }
+
+    #[test]
+    fn the_message_starts_at_the_same_column_whatever_the_level_and_the_category() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (console, writer) = console(dir.path());
+        let logs = dispatch(None, writer, clock(0));
+        tracing::dispatcher::with_default(&logs, || {
+            tracing::info!(target: "d2r_app::scan::library", "Scan done");
+            tracing::warn!(target: "d2r_app::favourites::favourites_service", "Kept");
+            tracing::error!(target: "d2r_infra::git_process", "Failed");
+        });
+        drop(logs);
+
+        assert_eq!(
+            untimed(&console),
+            [
+                "INFO  [scan]       Scan done",
+                "WARN  [favourites] Kept",
+                "ERROR [git]        Failed",
+            ]
+        );
+    }
+
+    #[test]
+    fn each_further_line_of_a_message_is_indented_by_four_spaces() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (console, writer) = console(dir.path());
+        let logs = dispatch(None, writer, clock(0));
+        tracing::dispatcher::with_default(&logs, || {
+            tracing::warn!(
+                target: "d2r_infra::git_process",
+                "git push failed (128):\nfatal: unable to access\r\nCould not resolve host"
+            );
+        });
+        drop(logs);
+
+        let text = fs::read_to_string(&console).unwrap();
+        assert_eq!(
+            &text[TIME..],
+            "WARN  [git]        git push failed (128):\n    fatal: unable to access\n    Could \
+             not resolve host\n"
+        );
+    }
+
+    #[test]
+    fn the_category_is_the_part_of_the_application_that_logs() {
+        for (target, expected) in [
+            ("d2r_app::scan", "scan"),
+            ("d2r_app::scan::library", "scan"),
+            ("d2r_app::backup::git_sync", "git"),
+            ("d2r_infra::git_process", "git"),
+            ("d2r_app::backup", "backup"),
+            ("d2r_app::backup::copies", "backup"),
+            ("d2r_app::item_move::buffer", "move"),
+            ("d2r_app::settings", "settings"),
+            ("d2r_app::archive", "archive"),
+            ("d2r_app::favourites::favourites_service", "favourites"),
+            ("d2r_app::history::guarded", "history"),
+            ("d2r_http::api_error", "http"),
+            ("d2r_http", "http"),
+            ("d2r_server::startup", "server"),
+            ("d2r_infra::json_favourites_store", "app"),
+            ("d2r_app::scanner", "app"),
+            ("d2r_app::backup_more", "app"),
+            ("tower_http::trace", "app"),
+        ] {
+            assert_eq!(category(target), expected, "{target}");
         }
     }
 }
