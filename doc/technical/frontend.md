@@ -93,6 +93,7 @@ A name that is too long is cut with "…".
 The Shared stash view differs:
 
 - it stacks its cards in a single column, all as wide as the widest (at least 230 px), with the stash name in full on one line;
+- with a stash sheet open, that column is 300 px wide, as for the characters, and a long stash name wraps (`.layout.has-drawer .card.stash .name`);
 - under "N tabs · N items", a stash card carries `.badge` pills, which wrap (`stashBadges`, keys `stash.card.*`, fields of `StashInfo`, numbers through `formatNumber`). Each pill is shown only if its value is non-zero:
 
   | Pill | Value | Colour class |

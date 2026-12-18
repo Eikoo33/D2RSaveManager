@@ -622,7 +622,7 @@ A CSS grid, full height:
 |---|---|
 | list alone | menu 240 · list `minmax(0, 1fr)` · (no sheet) |
 | a character sheet open | menu 240 · list **300** · sheet `minmax(0, 1fr)` |
-| Shared stash view with a stash sheet open | menu 240 · list `max-content` · sheet `minmax(0, 1fr)` |
+| Shared stash view with a stash sheet open | menu 240 · list 300 · sheet `minmax(0, 1fr)`: the same columns as with a character sheet open, so that the layouts of the sheet get the width |
 
 There is no breakpoint: the menu stays 240 px and the list stays 300 px whatever the window width.
 
@@ -698,7 +698,9 @@ States of a card:
 **Shared stash view**:
 
 - the toolbar holds only its title;
-- the cards are in **one column as wide as the widest card, 230 px at least**, never truncating the name (no ellipsis);
+- without an open sheet, the cards are in **one column as wide as the widest card, 230 px at least**, with the name on one line;
+- with a stash sheet open, the cards take the **300 px** of the list column: the badges wrap on several lines, and a long name wraps inside the card;
+- the name is never truncated (no ellipsis);
 - dashed border;
 - a 30 px chest drawing instead of the portrait;
 - badges: archive folder, partial, then the quality-coloured counts.
