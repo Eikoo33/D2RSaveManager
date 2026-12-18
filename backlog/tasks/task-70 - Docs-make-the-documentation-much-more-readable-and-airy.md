@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-17T23:46:14Z'
+updated_date: '2026-12-18T07:13:29Z'
 labels:
   - docs
 milestone: m-9
@@ -48,4 +48,12 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 | 2026-12-18 | The user guide (doc/functional/user-guide.md, its screenshots and its PDF) is out of the scope for now | user |
 | 2026-12-18 | The criterion is a relevant division that eases reading (a list, a table, several sub-paragraphs…), not a length of paragraph | user |
 | 2026-12-18 | No loss of data: every fact, value, identifier, date and source of the documents is kept; only the layout changes | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | Every game code (type, item, column) is named and explained where it first appears | user |
+| 2026-12-18 | A module, function or type is never cited without what it does, and it is cited in the technical document, not in the business document (tables crate / module / role) | user |
+| 2026-12-18 | No long sentence chained with semicolons: a list, a table of cases or numbered steps | user |
+| 2026-12-18 | The attributions of decisions (user decision, orchestrator or developer choice, their dates, quoted requests) are removed from the documents: this replaces "every date is kept" and "decisions and their date" of the technical level for these mentions | user |
+| 2026-12-18 | The rest is treated with these rules without waiting; a control pass is made afterwards with the user | user |
 <!-- SECTION:NOTES:END -->
