@@ -23,9 +23,11 @@ The data folder is the folder of `settings.json`:
   settings.json              settings (one key per line, non-ASCII escaped; see configuration.md)
   d2r-save-manager.lock      lock of the running instance (single instance; harmless when left on disk)
   known_hosts                fingerprint of the git servers, only with an SSH key (backupGitSshKey)
-  move-buffer.json           buffer of the items to move (item move, references only)
+  move-buffer-<mode>.json    buffer of the items to move of a game mode (item move, references only)
   favourites/
-    <list name>.json         one favourite list per file (game identifiers, a snapshot of each item, where it was last seen)
+    <list name>.json         one favourite list per file (game identifiers, a snapshot of each item, where it was last seen): the lists of Reign of the Warlock softcore
+    <mode>/
+      <list name>.json       the lists of another game mode
   history/
     scans.json               history of the scans
     backups.json             history of the backups
@@ -100,7 +102,22 @@ The ERROR lines keep the typed error. Their text is written when the history is 
 
 ## Move buffer
 
-`move-buffer.json` keeps the **references** of the items put aside to be moved, never their content. An item stays in its save until it is dropped (decisions in the Backlog task TASK-8).
+A move buffer keeps the **references** of the items put aside to be moved, never their content. An item stays in its save until it is dropped (decisions in the Backlog task TASK-8).
+
+**One file per game mode.** Each game mode (the kind of game, and softcore or hardcore: see [business-rules.md](../functional/business-rules.md), "Game modes") has its own buffer, in its own file `move-buffer-<suffix>.json`:
+
+| Game mode | Suffix |
+|---|---|
+| Reign of the Warlock, softcore | `warlock` |
+| Reign of the Warlock, hardcore | `warlock-hardcore` |
+| Expansion, softcore | `expansion` |
+| Expansion, hardcore | `expansion-hardcore` |
+| Classic, softcore | `classic` |
+| Classic, hardcore | `classic-hardcore` |
+
+- The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
+- The application reads and writes the buffer of the mode shown. A write to one file never touches another, and an unreadable file only empties the buffer of its mode.
+- **The buffer from before the modes.** The file `move-buffer.json` of an older version is read as the buffer of Reign of the Warlock softcore, as long as `move-buffer-warlock.json` does not exist. The first successful write of that mode creates `move-buffer-warlock.json`, then deletes `move-buffer.json`. A failed write leaves the old file untouched.
 
 - It is written by `d2r-infra` `JsonMoveBufferStore`, the adapter of the port `MoveBufferStore` of `d2r-app` (the trait through which the item move reads and writes the buffer).
 - It belongs to the item move: created by the server in its data folder, served by the `/api/buffer` routes.
@@ -145,6 +162,22 @@ Each reference:
 ## Favourite lists
 
 The folder `favourites/` holds one file per favourite list (Backlog task TASK-26).
+
+**One folder per game mode.** The favourite lists are separate per game mode:
+
+| Game mode | Folder of its lists |
+|---|---|
+| Reign of the Warlock, softcore | `favourites/` itself |
+| Reign of the Warlock, hardcore | `favourites/warlock-hardcore/` |
+| Expansion, softcore | `favourites/expansion/` |
+| Expansion, hardcore | `favourites/expansion-hardcore/` |
+| Classic, softcore | `favourites/classic/` |
+| Classic, hardcore | `favourites/classic-hardcore/` |
+
+- The lists that existed before the modes are those of Reign of the Warlock softcore: they stay where they are, no file is moved.
+- The folder of another mode is created at the first write to that mode. It has no `.json` extension, so the reading of `favourites/` skips it.
+- The same list name can exist in two modes.
+- Everything below describes the folder of one mode.
 
 - It is written by `d2r-infra` `JsonFavouritesStore`, the adapter of the port `FavouritesStore` of `d2r-app` (the trait through which the favourite lists are read and written).
 - It is created by the server in its data folder at the first write, and served by the `/api/favourites` routes.

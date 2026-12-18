@@ -329,6 +329,7 @@ The pure domain.
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
+| `game_mode` | the game modes: `GameKind` (Classic, Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the mode shown among those found (`shown_among`, `in_order`) |
 | `save_files` | name rules: [below](#save_files) |
 | `text` | lengths counted in UTF-16, like Windows and the `maxlength` of the front end |
 | `placement` | free space, equipment and attributes of the item move: [below](#placement) |
@@ -390,7 +391,7 @@ The free space, the equipment and the attributes of the item move.
 
 | Submodule | Function or type | What it does |
 |---|---|---|
-| `placement` | `Grid` and its sizes | inventory 10×4, personal stash and shared stash tab 10×10, cube 3×4 |
+| `placement` | `Grid` and its sizes | inventory 10×4, personal stash and shared stash tab 10×10, cube 3×4; `Grid::personal_stash(kind)` gives 6×4 (`CLASSIC_PERSONAL_STASH`) to a Classic character |
 | `placement` | `check_cell` | refuses an item outside the grid before an occupied cell |
 | `placement` | `first_free_cell` | searches column by column, top to bottom |
 | `packing` | `pack(grid, occupied, sizes)` | the bounded search of a series, read by `move_service::series` |
@@ -693,8 +694,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `BackupTarget` | `backup` | the files of the copy of the saves | `FsBackupTarget` |
 | `CommitSaves` | `backup` | the commit after a backup | `GitSync` (in `d2r-app`) |
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
-| `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer | `JsonMoveBufferStore` |
-| `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists | `JsonFavouritesStore` |
+| `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
+| `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
 | `FolderOpener` | `logs::folder_opener` | `open` shows a folder to the user | `InExplorer` (in `d2r-server` `browser`) |
@@ -890,7 +891,7 @@ The item move.
 | `item_key` | `ItemKey`, the item id of the API (TASK-49); read by `parse`, written by `Display` (forms below) |
 | `reference_key` | the key of a buffer reference in the API, `<folder>/<file>\|<list>\|<start>-<end>\|<identifier>\|<hash>`, and its reading |
 | `move_request` | a move as the API asks it (below) |
-| `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer |
+| `buffer_store` | the port `MoveBufferStore`: load and save the references of the move buffer of a game mode |
 | `save_items` | shared by the move and the buffer (below) |
 | `buffer` | `BufferService` (below) |
 | `move_log` | the log lines of the moves and of the buffer: `moved`, `refused` (a refusal at `INFO`, a failure at `WARN`: `is_failure`, the codes `IO_ERROR` and `MOVE_FAILED`), `buffered`, `buffer_refused`; `item_at` writes an item as its English name, its owner and its place |
@@ -1037,7 +1038,7 @@ The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-
 
 | Module | What it does |
 |---|---|
-| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing; `log_level_update`: the same for a log level (both go through the private `keyed_update`, which finds a typed value by its key and builds the refusal of an unknown one); `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings |
+| `settings` | `AppSettings`; `detect_saves_dir`; `language_update`: a typed language, a blank one changes nothing; `game_kind_update`: the same for the kind of game of the mode chosen; `log_level_update`: the same for a log level (all three go through the private `keyed_update`, which finds a typed value by its key and builds the refusal of an unknown one); `applying_log_level` gives the level to a `LogLevelSwitch` when the settings are read, then after each change of the settings |
 | `settings::log_level` | `LogLevel` (`Error`, `Warn`, `Info` by default, `Debug`, ordered from the most to the least serious): its key in the settings (`key`, `from_key`: `info`) and its label in a log line (`label`, `from_label`: `INFO`); the port `LogLevelSwitch` |
 | `settings_store` | the port `SettingsStore` |
 | `time::clock` | the port `Clock`: `now`, `utc_offset_seconds`, `local_date_time` |
@@ -1057,8 +1058,8 @@ The outbound adapters.
 | `fs_backup_target` | `FsBackupTarget` | the files of the copy of the saves |
 | `json_settings_store` | `JsonSettingsStore` | `settings.json` |
 | `json_history_store` | `JsonHistoryStore` | the history files |
-| `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer.json` |
-| `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one file per list (below) |
+| `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the `move-buffer.json` of an older version as the buffer of Reign of the Warlock softcore |
+| `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one file per list, one sub-folder per game mode other than Reign of the Warlock softcore (below) |
 | `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer and the favourite lists |
 | `git_process` | `ProcessGit` | the git processes |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |

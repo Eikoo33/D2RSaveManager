@@ -168,7 +168,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 
 | File | Name | What it does |
 |---|---|---|
-| `backend/crates/d2r-infra/src/json_move_buffer_store.rs` | `list` | the list of a reference in `move-buffer.json`: `character`, `mercenary`, or `stashTab` + `tab` |
+| `backend/crates/d2r-infra/src/json_move_buffer_store.rs` | `list` | the list of a reference in `move-buffer-<mode>.json`: `character`, `mercenary`, or `stashTab` + `tab` |
 | `doc/technical/openapi.yaml` = `backend/testdata/openapi.yaml` | `ItemLocation` | the location keys: an enum + the pattern `^stash-tab-[1-9][0-9]*$` |
 | same | `OccupiedCells.location` | the location of hidden cells |
 | same | `MoveDestination.place`, `slot` | the destination of a move (`slot` maximum 12), the same in the series item |
@@ -655,7 +655,7 @@ This changes the layout of the file. First read [new-save-format.md](new-save-fo
    | `item_move/reference_key.rs` | — | the list name in a reference key (`character`, `mercenary`, `tab<index>`), with its parsing test |
 
    Tests: `character_scan.rs`, `save_items.rs`, `move_service/tests.rs`, `buffer.rs`, `reference_key.rs`.
-4. **`d2r-infra`** (`json_move_buffer_store.rs`): the `list` value in `move-buffer.json` (today `character`, `mercenary`, `stashTab`). An unknown list makes the whole buffer file unreadable: it starts empty (`storage.md`). Add the value and its round-trip test.
+4. **`d2r-infra`** (`json_move_buffer_store.rs`): the `list` value in `move-buffer-<mode>.json` (today `character`, `mercenary`, `stashTab`). An unknown list makes the whole buffer file unreadable: it starts empty (`storage.md`). Add the value and its round-trip test.
 5. **Contract, front end, documents**:
    - as in case E for the location;
    - `storage.md`, for the buffer list value;
@@ -696,7 +696,7 @@ When a location key, a `StashInfo` field or a move parameter changes:
 | [data-model.md](../technical/data-model.md) | values of `location`, meaning of `x` / `y`, slot table, `OccupiedCells`, `StashInfo`, `MoveDestination` |
 | [api.md](../technical/api.md) | the move destinations and their errors; `StashInfo` fields of `/stashes` |
 | `openapi.yaml` (both copies) | see [Contract and golden files](#contract-and-golden-files) |
-| [storage.md](../technical/storage.md) | `move-buffer.json` `list` values (case F) |
+| [storage.md](../technical/storage.md) | `move-buffer-<mode>.json` `list` values (case F) |
 | [architecture.md](../technical/architecture.md) | `placement` (grid sizes), `scan_labels`, `stash` / `character` reading, new modules |
 | [frontend.md](../technical/frontend.md) | the views touched (`CharacterLayout`, `StashDetail`, `OwnerPanel`, `ItemMoveDialog`, `dollSlots`), new i18n keys |
 | [ui-design.md](../technical/ui-design.md) | the place of the new slot on the doll, the new tab chip or grid |

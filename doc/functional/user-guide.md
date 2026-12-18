@@ -316,7 +316,7 @@ The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.j
 | `logs/d2r-save-manager.log` | log, rolled by size (10 MiB, 5 older files kept), see [Logs](#logs) |
 | `d2r-save-manager.lock` | lock of the running instance |
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
-| `move-buffer.json` | the move buffer (references to the items, never their content) |
+| `move-buffer-<mode>.json` | the move buffer of a game mode (references to the items, never their content), one file per mode |
 | `favourites/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content) |
 | `set-aside/YYYYMMDD/<Name>-HHMMSS/` | the files of each character replaced by a restore from a backup |
 

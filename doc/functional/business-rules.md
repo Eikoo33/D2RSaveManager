@@ -497,6 +497,96 @@ Names and case:
 - A deleted list deletes its file only, never an item of the saves.
 - An entry is removed by its identifier (how it is compared: [Implementation, Favourite lists](../technical/rules-implementation.md#favourite-lists)).
 
+## Game modes
+
+(Backlog task TASK-76)
+
+- **User-visible rules**: `EF-MOD-01` to `EF-MOD-05`, `RG-MOD-01` to `RG-MOD-09`.
+- **Where the code is**: [Implementation of the business rules](../technical/rules-implementation.md#game-modes).
+
+The game keeps its characters in separate modes. A game mode is a kind of game, and softcore or hardcore:
+
+| Kind of game | Softcore | Hardcore |
+|---|---|---|
+| Classic | a mode | a mode |
+| Expansion (Lord of Destruction) | a mode | a mode |
+| Reign of the Warlock | a mode | a mode |
+
+### Mode of a save
+
+| Save | Kind of game | Hardcore | Source |
+|---|---|---|---|
+| a character (`.d2s`) | its game version: 1 Classic, 2 Expansion, 3 Reign of the Warlock | its hardcore flag (`0x04` of the character flags) | read in the save |
+| a shared stash (`.d2i`) | Reign of the Warlock when the file name starts with `modern`, the Expansion otherwise | `hardcore` in the file name | deduced from the game: it writes `ModernSharedStash…V2.d2i` for Reign of the Warlock and `SharedStash…V2.d2i` for the Expansion |
+
+- The case of the file name does not count.
+- Classic has no shared stash: the game writes none when a Classic character is created.
+- A character whose file cannot be read, or whose game version is not 1, 2 or 3, has no known mode.
+
+### One mode at a time
+
+The application shows the saves of one mode, the mode shown.
+
+| Follows the mode shown | Covers every mode |
+|---|---|
+| the characters and the shared stashes listed | the backup of the saves and the restore of files |
+| the items, their search and their counts of copies | the moves of files between folders |
+| the count of characters of a folder | the warning of a character of the same name in another folder |
+| the move buffer and the favourite lists | the detection of a change of the saves |
+| the characters of a dated backup copy | |
+
+- A character without a known mode is listed in every mode, with its error.
+- The move buffer and the favourite lists are kept per mode. Those that existed before the modes belong to Reign of the Warlock softcore.
+
+### Which mode is shown
+
+1. The mode chosen, when at least one save (character or shared stash) of that mode exists.
+2. Otherwise the first mode that has saves, in this order: Reign of the Warlock softcore, Reign of the Warlock hardcore, Expansion softcore, Expansion hardcore, Classic softcore, Classic hardcore.
+3. Without any save, the mode chosen.
+
+The mode chosen is kept from one start to the next. While it is locked, it cannot be changed.
+
+### No exchange between modes
+
+Source: deduced from the game, which never lets two characters of different modes meet, and gives each mode its own shared stash.
+
+| Move | Result |
+|---|---|
+| between two saves of the same mode | allowed, under the rules of the [item move](#item-move) |
+| between two saves of different modes (two characters, a character and a shared stash, two shared stashes) | refused, in both directions |
+| with a character without a known mode and a save of a known mode | refused |
+| from or to a dead hardcore character, inside its own save included | refused |
+| from or to a dead softcore character | allowed |
+
+- The mode is checked as soon as both saves are read, before the other rules of the move.
+- The same refusals apply to the preview, to a series and to an item dropped from the buffer.
+- An item of a save of another mode than the one shown cannot be put into the buffer.
+
+### Personal stash
+
+Source: `inventory.txt`, columns `gridX` and `gridY` (the number of columns and of rows of a grid).
+
+| Kind of game | Row of `inventory.txt` | Personal stash |
+|---|---|---|
+| Classic | `Bank Page 1` | 6 columns × 4 rows |
+| Expansion, Reign of the Warlock | `Big Bank Page 1` | 10 columns × 10 rows |
+
+- A move into the personal stash of a Classic character is placed and refused on 6 × 4.
+- A character without a known kind of game keeps 10 × 10.
+
+### Shared stash of an archive folder
+
+Source: deduced from the game, which only keeps its shared stashes in the saves folder.
+
+- A shared stash file lying in an archive folder is ignored: not listed, not searched, not counted, never the origin nor the destination of a move.
+- The backup, the restore and the moves of files still treat it as a file.
+- The log says so once.
+
+### Archive folders
+
+- The count of characters of a folder counts the characters listed in the mode shown.
+- A folder that lists no character in the mode shown but holds saves of other modes cannot be deleted, and the refusal says why.
+
 ## Mules
 
 A mule is a character whose name matches the mule pattern, a regular expression set in the settings (`EF-MULE-01`):

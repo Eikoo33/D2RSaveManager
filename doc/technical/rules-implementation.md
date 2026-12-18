@@ -153,7 +153,7 @@ The codes from `GAME_RUNNING` to `SAVE_UNREADABLE` are all 409.
 
 | Rule | In the code and the API |
 |---|---|
-| where the references are kept | `move-buffer.json` of the data folder ([storage.md](storage.md#move-buffer)) |
+| where the references are kept | `move-buffer-<mode>.json` of the data folder ([storage.md](storage.md#move-buffer)) |
 | adding an item | `BufferService::add_item`, route `POST /api/buffer` |
 | an item whose save changed since the scan | refusal `ITEM_CHANGED`, checked first |
 | a source the move refuses | refusal `SOURCE_NOT_ALLOWED` |
@@ -197,6 +197,40 @@ Requirement: `RG-DEP-02`.
 | A list put in the buffer | one write through `BufferService::add_items`; the answer reports `alreadyInBuffer`, `notFound` and `firstCopyOnly` |
 | List names | `d2r_core::save_files::validate_windows_name` |
 | Removing an entry | `FavouritesService::remove` compares the identifier regardless of ASCII case: `F4A3BC82` removes `f4a3bc82` |
+
+## Game modes
+
+Rules: [business-rules.md](../functional/business-rules.md#game-modes).
+
+| What | Where |
+|---|---|
+| the kinds of game and the modes | `d2r-core` `game_mode`: `GameKind` (`Classic`, `Expansion`, `Warlock`; keys `classic`, `expansion`, `warlock`) and `GameMode { game_kind, hardcore }` |
+| mode of a character | `GameMode::of_character(game_version, hardcore)`, `None` for an unknown game version (`GameKind::of_game_version`) |
+| mode of a shared stash | `GameMode::of_shared_stash(file_name)` |
+| order of preference and mode shown | `GameMode::ALL`, `GameMode::shown_among` (the mode shown among the modes found), `GameMode::in_order` (the modes found, in that order) |
+| the mode chosen | settings `gameKind` and `hardcore` (`Settings.game_mode` of `d2r-app`), checked by `settings::game_kind_update` |
+| the lock | setting `gameModeLocked`; `AppSettings::update` refuses with `SettingsError::GameModeLocked` |
+| the mode as an input of the scan | `ScanSettings.game_mode` of `d2r-app` `scan/library.rs`, part of the fingerprint; `Snapshot.chosen_mode`, `Snapshot.game_mode` (shown) and `Snapshot.game_modes` (found) |
+| what the scan keeps | `scan/snapshot.rs`: every file is read, only the saves of the mode shown and the characters without a known mode are scanned; the item keys and the signatures cover every mode |
+| homonyms on every mode | `scan/homonyms.rs` `mark_homonyms`, fed by `scan_saves_and_characters` |
+| count of a folder | `FolderInfo.characterCount` and `holdsOtherModes`, built by `ReadFolder::info`; `Snapshot::holds_only_other_modes` |
+| shared stash of an archive folder | ignored by `Walk::read_folder`; logged once through `SaveCache::newly_ignored`; `save_items::owner_file` only finds a stash in the saves folder |
+| refusals of the move | `item_move::move_service`: `check_modes`, `save_mode`, `check_alive`; `ItemMoveError::DifferentGameMode`, `ItemMoveError::DeadHardcoreCharacter` |
+| refusals of the buffer | `item_move::buffer`: `ReadSave::is_of_mode`, `BufferError::DeadHardcoreCharacter` |
+| buffer and favourite lists per mode | ports `MoveBufferStore` and `FavouritesStore`, whose functions take the `GameMode`; `BufferService.mode`, `FavouritesService.mode`, set by the facade from `Snapshot.game_mode` |
+| personal stash | `d2r-core` `placement`: `Grid::personal_stash(kind)`, `Grid::CLASSIC_PERSONAL_STASH`, `Grid::PERSONAL_STASH`; used by `placement/occupancy.rs` `character_occupancy`; served as `CharacterDetail.personalStashSize` |
+
+API codes of the refusals:
+
+| Rule | Code | Status |
+|---|---|---|
+| move between two modes | `DIFFERENT_GAME_MODE` | 409 |
+| dead hardcore character, in a move or an addition to the buffer | `DEAD_HARDCORE_CHARACTER` | 409 |
+| item of a save of another mode put into the buffer | `NOT_FOUND` | 404 |
+| deletion of a folder holding saves of other modes only | `FOLDER_HOLDS_OTHER_MODES` | 409 |
+| unknown kind of game, change of a locked mode | `BAD_REQUEST` | 400 |
+
+Order of the checks of a move: game running, origin found, origin readable, destination found, destination readable, same mode, origin not a dead hardcore character, destination not a dead hardcore character, then the checks of the [item move](#check-order).
 
 ## Mules
 

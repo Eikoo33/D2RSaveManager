@@ -499,7 +499,7 @@ How each case shows today (read from the code):
 ### What a patch does not change
 
 - **The identifier of an item** is the game's own identifier, saved with the item (Backlog task TASK-49). So an item keeps its id across a patch.
-- Its favourite lists (`favourites/`) and its place in the move buffer (`move-buffer.json`) reference it by that id: they stay valid.
+- Its favourite lists (`favourites/`) and its place in the move buffer (`move-buffer-<mode>.json`) reference it by that id: they stay valid.
 - A favourite entry also keeps the snapshot of its name and image taken when it was added or last refreshed (refreshed after each scan). So an item made unreadable by a patch still shows in its lists as "Not found", with its last known place.
 
 ## General procedure after a patch

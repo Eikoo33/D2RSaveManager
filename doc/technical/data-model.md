@@ -193,7 +193,7 @@ The sub-sections below group the DTOs by domain. Each gives the shape, then the 
 
 ```ts
 CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, className, level, hardcore, dead, ladder,
-                  expansion, gameVersion, gameVersionLabel, saveVersion, lastModified, gold, stashGold,
+                  expansion, gameVersion, gameVersionLabel, gameKind, saveVersion, lastModified, gold, stashGold,
                   itemCount, files: string[], error?, hasCube, hasMercenary,
                   homonymFolders: string[] }
 ```
@@ -202,17 +202,19 @@ CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, classN
 |---|---|
 | `classId`, `className`, `level`, `error` | an unreadable file gives `classId` -1, `className` "?", `level` 0, and `error` set |
 | `hasCube` | a Horadric Cube (code `box`) in the inventory or the personal stash: the rule of the `NO_CUBE` refusal of the item move. Computed by `d2r-core` `placement::occupancy::has_cube`, which looks for the cube in these two places. False for an unreadable file |
+| `gameKind` | its kind of game, from `gameVersion`: `classic` (1), `expansion` (2) or `warlock` (3); `null` when its file cannot be read or its game version is unknown. With `hardcore`, its game mode (`RG-MOD-01`) |
 | `homonymFolders` | the OTHER folders of the saves holding a save of the same name, regardless of case (Backlog task TASK-50, `RG-ARC-06`). `""` is the active characters, first, then the archive folders in the order of the scan. `[]` when the name is unique, and always for the characters of a dated backup |
 
 ```ts
 CharacterDetail { character: CharacterInfo, items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[],
                   inventoryCarryConflicts: CarryConflict[], experience: CharacterExperience | null, stats: CharacterStats,
                   mercenaryStats: MercenaryStats | null, mercenary: MercenaryInfo | null, quests: QuestAct[],
-                  skills: SkillTrees }
+                  skills: SkillTrees, personalStashSize: GridSize }
 ```
 
 | Field | Meaning |
 |---|---|
+| `personalStashSize` | the grid of its personal stash, in columns and rows: 6 × 4 for a Classic character, 10 × 10 otherwise and when its save could not be read (`RG-MOD-09`) |
 | `hiddenItems` | see below |
 | `inventoryCarryConflicts` | always present. Empty when the inventory holds at most one unique of each `carry1` group (`RG-DEP-02`); one entry per group held more than once. Rule of the groups: [One unique per inventory](../functional/business-rules.md#one-unique-per-inventory) |
 | `experience` | its experience and the experience of its level and of the next one (`experience.txt`). Null when its save could not be read, or, for a save the game does not write, when its level is outside 1 to 99 |
@@ -529,10 +531,17 @@ MercenaryAura   { skill, name, element: SkillElement, level, sources: SourceLine
 ### Stashes
 
 ```ts
-StashInfo       { id, name, folder, archived, file, lastModified, tabCount, itemCount, error?, normalTabs, materialsTab,
-                  gold, runes, gems, materials, uniques, sets, runewords }
+StashInfo       { id, name, folder, archived, gameKind, hardcore, file, lastModified, tabCount, itemCount, error?,
+                  normalTabs, materialsTab, gold, runes, gems, materials, uniques, sets, runewords }
 StashDetail     { items: ItemRecord[], hiddenCells: OccupiedCells[], hiddenItems: ItemRecord[] }
 ```
+
+`StashInfo` mode and place:
+
+| Field | Meaning |
+|---|---|
+| `gameKind`, `hardcore` | the game mode of the stash, taken from its file name: a name starting with `modern` belongs to Reign of the Warlock (`warlock`), any other to the Expansion (`expansion`); `hardcore` in the name makes it hardcore. Classic has no shared stash |
+| `folder`, `archived` | always empty and false: only the shared stashes of the saves folder itself are listed |
 
 `StashInfo` counters. All of them are 0 if the file is unreadable.
 
@@ -556,7 +565,7 @@ For `runes`, `gems` and `materials`: a stack of the materials tab counts its qua
 ### Folders, search and export
 
 ```ts
-FolderInfo      { name, label, active, characterCount }
+FolderInfo      { name, label, active, characterCount, holdsOtherModes }
 ItemPage        { total, entryTotal, page, size, entries: ItemGroup[], categories: Facet[], qualities: Facet[], owners: Facet[],
                   codes: Facet[] }
 ItemGroup       { key, items: ItemRecord[] }
@@ -588,9 +597,11 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 ```ts
 Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
-                  liveScan, version }
+                  liveScan, version, gameMode, gameModes: GameMode[] }
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
-                  showMiscItems, logLevel }
+                  showMiscItems, logLevel, gameKind, hardcore, gameModeLocked }
+GameMode        { gameKind: 'classic' | 'expansion' | 'warlock', hardcore }
+GridSize        { width, height }
 RecentLogs      { entries: LogEntry[], categories }
 LogEntry        { time, level, category, message, details }
 ```
@@ -600,6 +611,11 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `liveScan` | the continuous scan is active (game running) |
 | `Status` | `lastScanTrigger` | `STARTUP`, `SCHEDULED`, `MANUAL`, `CHANGE` or `LIVE` |
 | `Status` | `version` | the version of the application (1.2.0, the version of the Cargo workspace) |
+| `Status` | `gameMode` | the game mode shown: the one of the settings when it has saves, otherwise the first mode that has some |
+| `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, Classic, softcore before hardcore |
+| `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
+| `Settings` | `gameKind`, `hardcore` | the game mode chosen; `warlock` and false by default |
+| `Settings` | `gameModeLocked` | the game mode cannot be changed while true; false by default |
 | `Settings` | `showMiscItems` | the miscellaneous items (potions, tomes, scrolls…) are listed; false by default |
 | `Settings` | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug` |
 | `RecentLogs` | `entries` | the last events of the logs, from the oldest to the newest |

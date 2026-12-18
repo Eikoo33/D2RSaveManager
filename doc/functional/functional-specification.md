@@ -413,7 +413,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.4 Shared stashes
 
-- **EF-COF-01** The *Shared stash* view lists all the `.d2i`, including those in archive folders (flagged by a badge). Each card gives, as pills hidden when zero:
+- **EF-COF-01** The *Shared stash* view lists the `.d2i` of the saves folder that belong to the game mode shown (`RG-MOD-01`, `RG-MOD-07`). Each card gives, as pills hidden when zero:
   - runes, gems, materials (a stack counts for its quantity);
   - uniques, sets, runewords;
   - gold.
@@ -584,7 +584,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 ### 4.8 Archiving characters
 
-- **EF-ARC-01** Create, rename and delete archive folders from the interface. Deletion is only possible for an empty folder.
+- **EF-ARC-01** Create, rename and delete archive folders from the interface. Deletion is only possible for an empty folder; a folder holding saves of other game modes is not empty (`RG-MOD-06`).
 
 - **EF-ARC-02** Move one or more characters to an archive folder, by drag and drop or through the "Move to…" menu, optionally creating the target folder. Put them back in play the same way, to *Active characters*.
 
@@ -1382,6 +1382,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | Event | Level |
   |---|---|
   | each scan, each backup of the saves, each change of settings | information |
+  | a change of the game mode shown, its lock and its unlock | information |
+  | a shared stash file ignored in an archive folder | warning |
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git; git that cannot be started | warning |
   | each item moved or put into the move buffer: the item, where it was, where it goes | information |
@@ -1413,6 +1415,56 @@ The application keeps a log of what it does, to understand a problem afterwards 
 - **RG-JRN-01** Personal data. The log stays on the machine. The folder of the Windows user is never written: it is replaced by `%USERPROFILE%`. A user name, a password or a token of the address of the git repository is never written. The names of the characters are written.
 
 - **RG-JRN-02** Size. The log is a single file, cut when it reaches its size limit; a limited number of older files is kept, the oldest being deleted. The size and the number are start-up properties ([configuration.md](../technical/configuration.md#rolling)).
+
+### 4.18 Game modes
+
+(Backlog task TASK-76)
+
+- **Rules and their sources**: [business-rules.md](business-rules.md) ("Game modes").
+
+A game mode is a kind of game (Classic, Expansion, Reign of the Warlock) and softcore or hardcore.
+
+- **EF-MOD-01** One mode at a time. The application shows the saves of one game mode. The header holds, visible from every tab:
+
+  | Element | Content |
+  |---|---|
+  | selector of the kind of game | "Classic" / "Classique", "Expansion", "Reign of the Warlock" |
+  | selector of the difficulty of death | "Softcore", "Hardcore", in both languages |
+  | button "Switch" / "Basculer" | shows the saves of the mode chosen in the two selectors |
+
+  - Choosing a value in a selector changes nothing until "Switch" is pressed.
+  - "Switch" is disabled while the selectors hold the mode shown, and during a switch.
+  - A mode without any save can be chosen: its lists are empty.
+  - After a switch, every tab shows the new mode: characters, shared stashes, items, search, transfer, move buffer, favourite lists, the open dated backup copy. An open sheet of a character that does not exist in the new mode is closed.
+  - The mode is not a field of the Settings window.
+
+- **EF-MOD-02** Mode shown. The header always writes the mode shown in full, for example "Reign of the Warlock · Softcore", whatever the selectors hold.
+
+- **EF-MOD-03** Lock. The setting "Lock the game mode" / "Verrouiller le mode de jeu" of the Settings window locks the mode shown. While it is locked, the two selectors and "Switch" are not in the header; the mode shown stays written. It is unlocked from the Settings window.
+
+- **EF-MOD-04** Hardcore banner. A hardcore character carries a small red banner with a white skull, hanging from the top right corner of its card and of the header of its sheet, as in the character list of the game. The card has no "HC" pill any more. A dead hardcore character keeps its "Dead" indication.
+
+- **EF-MOD-05** Classic. In the Classic mode:
+  - the personal stash of a character is drawn 6 columns by 4 rows (`RG-MOD-09`);
+  - no shared stash is shown: neither its location in the Characters tab, nor its button in the Transfer tab.
+
+- **RG-MOD-01** Mode of a save. The mode of a character is its kind of game and its hardcore flag, read in its save. The mode of a shared stash comes from its file name. Classic has no shared stash. A character whose file cannot be read has no known mode.
+
+- **RG-MOD-02** What follows the mode. The characters, the shared stashes, the items, the search and its counts, the count of characters of a folder, the move buffer, the favourite lists and the characters of a dated backup copy are those of the mode shown. The backups, the restores, the moves of characters between folders and the warning of a character of the same name in another folder cover every mode. A character without a known mode is listed in every mode, with its error.
+
+- **RG-MOD-03** Which mode is shown. The mode chosen when it has at least one save; otherwise the first mode that has some, in the order Reign of the Warlock, Expansion, Classic, softcore before hardcore; without any save, the mode chosen. The mode chosen is kept from one start to the next.
+
+- **RG-MOD-04** No exchange between modes. A move of an item between two saves of different modes is refused, in both directions: two characters, a character and a shared stash, two shared stashes. The refusal names both modes. It also applies to the preview, to a series and to an item dropped from the buffer. An item of a save of another mode than the one shown cannot be put into the buffer.
+
+- **RG-MOD-05** Dead hardcore character. No item leaves nor enters the save of a dead hardcore character, a move inside its own save included; none of its items can be put into the buffer. A dead softcore character moves its items as before.
+
+- **RG-MOD-06** Archive folders. The count of characters of a folder counts those listed in the mode shown. A folder that lists none but holds saves of other modes cannot be deleted: its delete button is disabled, and the refusal says that it holds saves of other game modes.
+
+- **RG-MOD-07** Shared stash of an archive folder. A shared stash file lying in an archive folder is ignored: not listed, not searched, never the origin nor the destination of a move. The log says so once (`EF-JRN-01`).
+
+- **RG-MOD-08** Buffer and favourite lists. Each mode has its own move buffer and its own favourite lists; a switch loses nothing. The buffer and the lists that existed before the modes belong to Reign of the Warlock softcore.
+
+- **RG-MOD-09** Personal stash. The personal stash of a Classic character has 6 columns and 4 rows, that of the other characters 10 columns and 10 rows. A move into it is placed and refused on that size.
 
 ## 5. Interface: screens
 
