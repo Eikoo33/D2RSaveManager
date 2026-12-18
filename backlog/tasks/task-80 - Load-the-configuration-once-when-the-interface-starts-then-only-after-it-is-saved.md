@@ -6,7 +6,7 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-12-18T20:55:39Z'
-updated_date: '2026-12-18T21:13:00Z'
+updated_date: '2026-12-18T22:14:34Z'
 labels:
   - backend
   - frontend
@@ -49,10 +49,11 @@ User decision (2026-12-18). Today the front end asks the backend for the configu
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | frontend-developer | Configuration kept in the front end, loaded once when the interface loads, replaced by the answer of a save; no request when a screen is shown, on a switch of mode nor by the periodic refresh | | | In progress |
-| 1 | 2 | rust-developer | Version number of the settings in memory, carried by the status and by the answers of the settings and backup routes; a save with an outdated number refused 409 SETTINGS_CHANGED and logged; contract and golden files | | | In progress |
-| 2 | 3 | frontend-developer | The interface follows the version number of the status (configuration read again by itself), sends it with each save, and handles the refusal with a message | | | To do |
-| 3 | 4 | orchestrator | Documents, user guide if needed, groma, final runners, merge into main | | | To do |
+| 1 | 1 | frontend-developer | Configuration kept in config.ts, loaded once when the interface loads, replaced by the answer of a save; no request when a screen is shown, on a switch of mode nor by the periodic refresh | 49a862ad / a5f848d4 | 87 files, 1538 tests, gate without any gap, build green | Done |
+| 1 | 2 | rust-developer | Version number of the settings in memory (VersionedSettings), carried by the status and by the answers of the settings and backup routes; a save with an outdated number refused 409 SETTINGS_CHANGED and logged; contract and golden files (190 exchanges per language) | 3d46b539 / a6aca647 | GATES OK, 2643 passed, 1 ignored | Done |
+| 2 | 3 | frontend-developer | The interface follows the version number of the status (configuration read again by itself), sends it with each save, and handles the refusal with a toast and the form filled again | 2137f298 / 3576249d | merged before the runner; validated by the run on the whole branch | Done |
+| 3 | 4 | orchestrator | main merged into the branch (045cbdf1, TASK-78), documents (1bcd6a02, f4a03084), user guide and PDF, groma (28 findings, 28 accepted), runners on 3576249d: GATES OK 2657 passed 1 ignored, front 87 files 1553 tests gate without any gap build green; check on a copy of the reference saves | | | Done |
+| 4 | 5 | orchestrator | Merge into main on the user's approval | | | To do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -65,4 +66,6 @@ User decision (2026-12-18). Today the front end asks the backend for the configu
 | 2026-12-18 | Protection against a change made elsewhere: a version number of the settings in the status, automatic reload of the configuration, refusal of a save made on an outdated version (rather than a date of last change, and rather than an error only at the save) | user, on the orchestrator's proposal |
 | 2026-12-18 | The version number is a counter in memory starting at 1, not written to settings.json; the saves send it in an optional field, absent = no check | orchestrator |
 | 2026-12-18 | Found in the code: GameModePicker read GET /settings at each change of the saves, hence at each switch of mode | orchestrator |
+
+Check on a copy of the reference saves (2026-12-18, debug log): status version 1 at start-up; a change of a value gives 2; a PUT /settings and a PUT /backup sent with version 1 are refused 409 SETTINGS_CHANGED, nothing changed, one INFO line each; a PUT of the values already set keeps the version. Interface driven headless (Settings window opened twice, Scans tab, Backups tab, switch of mode): one GET /api/settings in all, two GET /api/backup (initial reading and state of the Backups sub-tab). A form saved after a change made elsewhere: 409, error toast with the message, configuration read again, form filled again, window left open. Open question for the user: the Settings window is filled again entirely by an automatic reload, so a value typed and not saved is lost if the settings change elsewhere while it is open.
 <!-- SECTION:NOTES:END -->
