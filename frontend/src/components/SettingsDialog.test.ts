@@ -266,4 +266,18 @@ describe('onglets', () => {
     await tabs(w)[0].trigger('click')
     expect(value(w, 'input[type="text"]')).toBe('F:\\Saves')
   })
+
+  it('relit le journal et le niveau écrit à chaque retour sur le Journal', async () => {
+    const logs = vi.spyOn(api, 'logs').mockResolvedValue({ entries: [], categories: [] })
+    const w = await open()
+    await tabs(w)[1].trigger('click')
+    await flushPromises()
+    expect(w.get('p.written').text()).toBe('Level written at present: Warning')
+    vi.spyOn(api, 'settings').mockResolvedValue({ ...SETTINGS, logLevel: 'error' })
+    await tabs(w)[0].trigger('click')
+    await tabs(w)[1].trigger('click')
+    await flushPromises()
+    expect(logs).toHaveBeenCalledTimes(2)
+    expect(w.get('p.written').text()).toBe('Level written at present: Error')
+  })
 })

@@ -90,6 +90,8 @@ const messages = {
   'log.minLevel.info': 'Information and more serious',
   'log.minLevel.debug': 'Debug and more serious',
   'log.hierarchy': 'Levels, from the most to the least serious: Error > Warning > Information > Debug.',
+  'log.writtenLevel': 'Level written at present: {level}',
+  'log.notWritten': '{label} (not written at present)',
   'log.category': 'Category',
   'log.allCategories': 'All categories',
   'log.refresh': 'Refresh',
