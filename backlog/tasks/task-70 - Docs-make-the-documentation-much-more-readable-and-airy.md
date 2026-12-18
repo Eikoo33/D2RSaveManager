@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-18T07:40:04Z'
+updated_date: '2026-12-18T07:55:42Z'
 labels:
   - docs
 milestone: m-9
@@ -74,4 +74,11 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 |---|---|---|
 | 2026-12-18 | The whole documentation is taken up again with the rules of the review, ten agents in parallel, one lot of files each | user |
 | 2026-12-18 | CLAUDE.md is not restructured and keeps its attributions; it only receives the writing rules of the documentation at the end of the task (increment 6) | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-18 | The dates of history (delivery, change, former state) are removed; the dates of a check in the game or in the code, of a measurement and of a source commit are kept | user |
+| 2026-12-18 | The increment labels of the development (S6, T1, Q5, 9ak, F5, M19…) are removed; the feature name and the Backlog task id stay | user |
+| 2026-12-18 | Every passage at the wrong level moves to the document of its level and leaves a link: API codes, DTO fields and setting keys out of the functional and business documents, section 8 API mapping, game formulas repeated in data-model.md, visual choices in frontend.md | user |
+| 2026-12-18 | The whole history is removed: the documentation describes the current state; the requirements marked Removed or Withdrawn keep their line so that their identifier is not reused | user |
 <!-- SECTION:NOTES:END -->
