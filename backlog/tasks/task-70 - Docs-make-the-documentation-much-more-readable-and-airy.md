@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-18T07:55:42Z'
+updated_date: '2026-12-18T08:04:55Z'
 labels:
   - docs
 milestone: m-9
@@ -45,12 +45,12 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits (work / merge) | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | orchestrator | Trial: first half of business-rules.md restructured, twelve sections split into business text + doc/technical/rules-implementation.md, RG-OBJ-01, RG-DEP-01, RG-DEP-02 across the three levels | e6b51fa1 to fbc78697 / not merged | not run (documents only) | done, to review |
-| 1 | 2 | orchestrator | Review of the trial by the user: game codes explained, modules with their role in the technical document, no chained sentences, decision attributions removed | a3e3eb89 to dccc86ab / not merged | not run | done, to review |
-| 1 | 3 | orchestrator | Rest of business-rules.md with the rules of the review; statistics and properties explained | 6958ff6c to d038a5bc / not merged | not run | done, to review |
-| 2 | 4 | ten agents (general-purpose, Opus), one lot of files each | The whole documentation with the rules: first part of business-rules.md and rules-implementation.md (30f8e604); development, release, testing, installer, README, llm (59e0f859); procedures (1a6ec6e0, c4c5c78f, 0056731c); functional-specification.md (dcea0b1c); ui-design.md (1a67cdfc); api, data-model, configuration, storage (354d5139, fix 56248097); frontend.md (e11a1900); architecture.md, overview.md (082bcfee) | see content / not merged | not run; checked by script: identifiers and headings kept, 26 files, 0 broken link or anchor | done, to review |
-| 3 | 5 | orchestrator | Control pass with the user: passages to move between the three levels (API codes and setting keys in the functional and business documents, game formulas in data-model.md, visual choices in frontend.md), history sentences removed with the attributions, increment labels, long documents (frontend.md, ui-design.md), keywords left unexplained | | | to do |
-| 4 | 6 | orchestrator | Last increment (user request, 2026-12-18): record every writing rule of this task for the future changes of the documentation, in CLAUDE.md and the document of its category | | | to do |
+| 1 | 1 | orchestrator | Trial on business-rules.md, then the rules of the user's review applied to it; doc/technical/rules-implementation.md created | e6b51fa1 to d038a5bc / not merged | not run (documents only) | done |
+| 2 | 2 | ten agents (general-purpose, Opus), one lot of files each | The whole documentation with the rules (24 files; CLAUDE.md, the user guide, doc/archive, doc/versions and openapi.yaml untouched) | 30f8e604 to 082bcfee, fix 56248097 / not merged | not run; script: identifiers and headings kept, 0 broken link | done |
+| 3 | 3 | orchestrator | Control pass, checks: words, numbers and code names before / after compared for each document (AC 1), links and anchors, dates of history removed | d9b5a763 / not merged | not run | done |
+| 3 | 4 | five agents (general-purpose, Opus) | Control pass, decisions of the user: increment labels and history removed; each passage in the document of its level (functional specification without API code, field, key nor file name; business rules without key, code nor path; game formulas of data-model.md and visual choices of frontend.md linked); explanations checked in the game tables | 29cfec79, 0b2d5ea8, f1231071, 588e9df2, c5bf4ff0, 54e9d40b, dfa0b335 / not merged | not run; script: 26 files, 0 broken link, openapi.yaml copies identical, no code changed | done, to review by the user (AC 6) |
+| 4 | 5 | orchestrator | Writing rules recorded: doc/development/documentation.md, llm.md, CLAUDE.md | see git log / not merged | not run | done |
+| 5 | 6 | runners | Before the merge: cargo xtask verify, npm run test:coverage, npm run build on the merged result; groma scan and lint after the merge | | | to do, on the user's word that the task is finished |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
