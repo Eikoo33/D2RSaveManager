@@ -98,7 +98,7 @@ Full list: [user guide](doc/functional/user-guide.md#known-limitations).
 - **Strict TDD**: 100% of lines and branches, no surviving mutant, permissive licences only.
 - The backend is in Rust from version 1.0. The Java backend of the earlier versions is on the `legacy` branch.
 
-Start with [llm.md](llm.md), the index of the documentation: [overview](doc/technical/overview.md), [architecture](doc/technical/architecture.md), [REST API](doc/technical/api.md), [development](doc/development/development.md), [testing](doc/development/testing.md).
+Start with the [index of the documentation](doc/README.md): [overview](doc/technical/overview.md), [architecture](doc/technical/architecture.md), [REST API](doc/technical/api.md), [development](doc/development/development.md), [testing](doc/development/testing.md).
 
 Never run the development application on your real saves: use a copy of them.
 

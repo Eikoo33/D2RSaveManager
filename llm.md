@@ -94,6 +94,7 @@ What changed from one version to the next.
 
 ## Other documents
 
+- [doc/README.md](doc/README.md): index of the documentation for humans, one table per folder (document, subject), linked from the README.
 - [README.md](README.md): summary of the project for humans, sources and licences, last three versions (their release notes).
 - [CLAUDE.md](CLAUDE.md): working instructions for Claude Code (mandatory rules, conventions, pitfalls).
 - [backend/testdata/golden/README.md](backend/testdata/golden/README.md): the reference outputs (golden files) read by the Rust tests, their format, normalisations and update mode (`D2R_GOLDEN_UPDATE=1`).

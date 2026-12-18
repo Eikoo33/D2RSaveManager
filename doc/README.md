@@ -1,0 +1,89 @@
+# Documentation of D2R Save Manager
+
+[← README](../README.md)
+
+This page is the index of the documentation. Each document covers a single subject and is filed in a folder by nature.
+
+| Folder | What it holds |
+|---|---|
+| [functional/](functional/) | what the application does, for its user |
+| [technical/](technical/) | how the application is built |
+| [development/](development/) | building, testing, releasing, writing the documentation |
+| [installation/](installation/) | the Windows delivery |
+| [procedures/](procedures/) | the manual procedures, one file each |
+| [versions/](versions/) | what changed from one version to the next |
+
+The folder `archive/` holds old documents that are no longer maintained.
+
+## Where to start
+
+| You want to | Read |
+|---|---|
+| use the application | [User guide](functional/user-guide.md) |
+| know what the application does, requirement by requirement | [Functional specification](functional/functional-specification.md) |
+| understand how the code is organised | [Overview](technical/overview.md), then [Architecture](technical/architecture.md) |
+| call the API | [REST API](technical/api.md) and the [OpenAPI contract](technical/openapi.yaml) |
+| build and test | [Development](development/development.md) and [Test strategy](development/testing.md) |
+| follow a game patch | [Updating the game data after a D2R patch](procedures/game-data-update.md) |
+
+## Functional
+
+| Document | Subject |
+|---|---|
+| [User guide](functional/user-guide.md) | installation, getting started, usage, settings, troubleshooting and known limitations, with screenshots |
+| [Functional specification](functional/functional-specification.md) | what the application does from the user's point of view, as numbered requirements (`EF-…` for a feature, `RG-…` for a rule, `ENF-…` for a quality requirement) |
+| [Business rules](functional/business-rules.md) | the rules of the application and the rules of the game about items, each with its source |
+
+The ideas, features and bugs to come are the tasks of the Backlog board, in the folder [backlog/](../backlog/) at the root of the repository.
+
+## Technical
+
+| Document | Subject |
+|---|---|
+| [Overview](technical/overview.md) | technologies, ports, storage, formats read, general flow |
+| [Architecture](technical/architecture.md) | the crates and modules of the backend, the tree of the front end, the scan cycle |
+| [Data model](technical/data-model.md) | the JSON objects of the API and the meaning of their fields |
+| [REST API](technical/api.md) | the `/api/*` routes, their parameters, the error format, the search syntax |
+| [OpenAPI contract](technical/openapi.yaml) | the OpenAPI 3.1 contract of the API |
+| [Implementation of the business rules](technical/rules-implementation.md) | where the code realises each business rule, under the same titles |
+| [Storage](technical/storage.md) | the data folder: settings, histories, logs |
+| [Configuration](technical/configuration.md) | properties, environment variables, `settings.json` |
+| [Front end](technical/frontend.md) | views, components, navigation, translations |
+| [Front end: character sheet](technical/frontend-character-sheet.md) | the sheet of a character and its tabs |
+| [Front end: item move, buffer and favourite lists](technical/frontend-item-move.md) | selection, "Move to…" window, Transfer tab, move buffer, favourite lists |
+| [Interface design](technical/ui-design.md) | colours and their meaning, typography, buttons, layout, interaction patterns |
+| [Interface design: character sheet](technical/ui-design-character-sheet.md) | the layout of the character sheet and of its tabs |
+
+## Development
+
+| Document | Subject |
+|---|---|
+| [Development](development/development.md) | building and running, on Windows and from WSL, running on a copy of the saves, tools |
+| [Test strategy](development/testing.md) | test-driven development, coverage and mutation gates, test conventions, current figures |
+| [Release procedure](development/release.md) | the steps of a release and the `release.sh` script |
+| [Writing the documentation](development/documentation.md) | the rules every document follows |
+
+## Installation
+
+| Document | Subject |
+|---|---|
+| [Windows delivery](installation/windows-installer.md) | the two executables, the launch at logon, the installer |
+
+## Procedures
+
+| Document | When to follow it |
+|---|---|
+| [Updating the game data after a D2R patch](procedures/game-data-update.md) | after every game patch; the entry point of the other procedures |
+| [Adding a new item type or category](procedures/new-item-type.md) | the game adds a type or a category of items |
+| [New item quality or per-item field](procedures/new-item-quality-or-field.md) | the game adds a quality, or a field saved with each item |
+| [New item location](procedures/new-item-location.md) | the game adds stash tabs, bigger grids or an equipment slot |
+| [Adding a character class, skills or skill trees](procedures/new-class-or-skills.md) | the game adds a class, skills or a mercenary |
+| [Supporting a new save format version](procedures/new-save-format.md) | the game writes its saves in a new version |
+| [Adding a language](procedures/new-language.md) | the application is translated into one more language |
+
+## Versions
+
+| Document | Subject |
+|---|---|
+| [Version history](versions/version-history.md) | every tagged version, newest first, with a summary of its changes |
+| [Release notes](versions/release-notes/) | one file per version: its new features and bug fixes |
