@@ -1,10 +1,10 @@
 ---
 id: TASK-39
 title: Log management
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-16T19:02:15Z'
-updated_date: '2026-12-18T14:22:10Z'
+updated_date: '2026-12-18T15:04:26Z'
 labels:
   - backend
   - frontend
@@ -33,25 +33,25 @@ Questions to settle:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A setting 'log level' (error, warn, info, debug; info by default) of the Settings tab changes what is written at once, without a restart
-- [ ] #2 The number of rolled log files kept is a property (d2r.log.max-files, 5 by default), like the size of a file
-- [ ] #3 Every git command of the backup is logged with its exit code and its error output; the URL of the remote is never written with a user name, a password or a token
-- [ ] #4 Every HTTP request of the API writes one DEBUG line: method, path, status, duration
-- [ ] #5 Every item moved writes one INFO line (item, origin, destination) and every refused move one line with its code
-- [ ] #6 The folder of the Windows user is written %USERPROFILE% in every line of the log, in the file and on the console
-- [ ] #7 The Settings window has two tabs, Settings and Log; the Log tab shows the last lines of the log, with a filter by level and a refresh button
-- [ ] #8 A button of the Log tab and an entry of the menu of the notification-area icon open the logs folder in the Explorer
-- [ ] #9 There is still a single log file, in text lines of the same format, rolled by size
-- [ ] #10 configuration.md, storage.md, api.md, openapi.yaml, data-model.md, frontend.md, ui-design.md, architecture.md, functional-specification.md and the user guide (screenshots, PDF) describe the feature
+- [x] #1 A setting 'log level' (error, warn, info, debug; info by default) of the Settings tab changes what is written at once, without a restart
+- [x] #2 The number of rolled log files kept is a property (d2r.log.max-files, 5 by default), like the size of a file
+- [x] #3 Every git command of the backup is logged with its exit code and its error output; the URL of the remote is never written with a user name, a password or a token
+- [x] #4 Every HTTP request of the API writes one DEBUG line: method, path, status, duration
+- [x] #5 Every item moved writes one INFO line (item, origin, destination) and every refused move one line with its code
+- [x] #6 The folder of the Windows user is written %USERPROFILE% in every line of the log, in the file and on the console
+- [x] #7 The Settings window has two tabs, Settings and Log; the Log tab shows the last lines of the log, with a filter by level and a refresh button
+- [x] #8 A button of the Log tab and an entry of the menu of the notification-area icon open the logs folder in the Explorer
+- [x] #9 There is still a single log file, in text lines of the same format, rolled by size
+- [x] #10 configuration.md, storage.md, api.md, openapi.yaml, data-model.md, frontend.md, ui-design.md, architecture.md, functional-specification.md and the user guide (screenshots, PDF) describe the feature
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -75,8 +75,10 @@ Questions to settle:
 | 2 | 14 | frontend-developer | Settings window 1000 px wide on both tabs | 1492b935 / eb093795 | 84 files, 1488 tests, no gap, build OK | Done |
 | 2 | 15 | rust-developer | xtask compare never sends the opening of the logs folder; fake left out of the mutants | ad0b33a5 / 38e2e490 | final run on 38e2e490: GATES OK, 2547 passed; front end 84 files, 1488 tests | Done |
 | 3 | 16 | orchestrator | Documents, user guide | 75055a43 | | Done |
-| 3 | 17 | frontend-developer | Label 'Open the logs folder', buttons aligned with the filters | | | In progress |
-| 3 | 18 | orchestrator | Screenshots, PDF, README gallery | | | In progress |
+| 3 | 17 | frontend-developer | Label 'Open the logs folder', buttons aligned with the filters | 15a186df, 10b2a3b1 / 4d424c89 | 84 files, 1488 tests, no gap, build OK | Done |
+| 3 | 18 | orchestrator | Screenshots (settings.png retaken, log.png), PDF, README gallery | 33b7d2c9 | screenshots looked at on a test server (copy of the reference saves) | Done |
+| 3 | 19 | orchestrator | Merge of the feature branch into main; groma: 13 new components joined to Logging, Settings, Item move, REST API and the adapters, accepted finding extended | 01cafa70, 04f64f79, ca48d036 | backend tree = 38e2e490, front end tree = 10b2a3b1 (validated runs) | Done |
+| 4 | 20 | rust-developer | groma finding: one private `keyed_update` carries the form of `language_update` and `log_level_update` | e6475b5e / 3b971f2b (main), ae5eb07b (architecture.md) | GATES OK, 2547 passed, 0 failed, 1 ignored; groma scan created 0, lint 29 findings, 29 accepted, 0 new | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -112,3 +114,26 @@ Questions to settle:
 | 2026-12-18 | GET /api/logs: a line out of format joins the event before it; the reading stops at the first missing file; the folder is created before it is opened and the route answers 204 even when it cannot be | developer, accepted by the orchestrator |
 | 2026-12-18 | The English label of the button of the Log tab is the one of the tray menu, 'Open the logs folder' | orchestrator |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Log management, merged into `main` by `01cafa70` (feature branch `feature/log-management`), completed by `3b971f2b` (`keyed_update`); ships in release 1.6.
+
+**What changed**
+- One line format for the single log file and the console: local date to the millisecond, level, category (scan, backup, git, move, settings, archive, favourites, history, http, server, app), message; continuation lines indented. The folder of the Windows user is written `%USERPROFILE%`.
+- Setting `logLevel` (error, warn, info, debug; info by default), applied without a restart; property `d2r.log.max-files` (5).
+- Logged: every git command of the backup (exit code, error output, remote without credentials, git that does not start), every HTTP request (DEBUG), every item move, refusal and failure.
+- Settings window in two tabs (Settings, Log): the Log tab lists the last lines with filters by level and category, a refresh and a button that opens the logs folder; the menu of the notification-area icon has the same entry.
+- Routes `GET /api/logs` and `POST /api/logs/open-folder`; `xtask compare` never sends the second.
+
+**Checks**
+- Rust runner on `e6475b5e` (same backend tree as `main`): `GATES OK`, 2547 passed, 0 failed, 1 ignored; the two copies of `openapi.yaml` identical.
+- Front-end runner on `10b2a3b1` (same front-end tree as `main`, PDF of the guide apart): 84 files, 1488 tests, coverage gate without a gap, build OK.
+- groma after the merge: scan created 0, lint 29 findings, 29 accepted, 0 new.
+- On a test server (copy of the reference saves): new format written, `GET /api/logs` answered, both tabs looked at.
+
+**Not checked by hand**: the entry of the real notification-area icon, the Explorer really opening, the level changed live, the masking of a real profile path (all covered by tests only).
+
+**Documents modified**: `CLAUDE.md` (rule: the logs follow the features), `README.md`, `doc/technical/` configuration, storage, api, openapi.yaml, data-model, architecture, frontend, ui-design; `doc/functional/` functional-specification (EF-JRN-01 to 04, RG-JRN-01, RG-JRN-02), user-guide (screenshots, PDF); `doc/development/` development, testing; `doc/installation/windows-installer.md`; `doc/procedures/new-language.md`; `backend/testdata/golden/README.md`; `tools/groma-accepted.txt`.
+<!-- SECTION:FINAL_SUMMARY:END -->
