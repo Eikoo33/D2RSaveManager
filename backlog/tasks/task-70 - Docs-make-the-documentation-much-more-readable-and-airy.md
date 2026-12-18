@@ -4,7 +4,7 @@ title: 'Docs: make the documentation much more readable and airy'
 status: In Progress
 assignee: []
 created_date: '2026-12-17T23:43:30Z'
-updated_date: '2026-12-17T23:59:37Z'
+updated_date: '2026-12-18T00:04:12Z'
 labels:
   - docs
 milestone: m-9
@@ -55,4 +55,6 @@ User requests of 2026-12-18. The documentation packs many facts into single para
 | 2026-12-18 | Three levels of documents: business (the rule of the game or of the domain, true without the application, with its source in the game and what was checked in the game) > functional (what the application does with it: EF / RG / ENF requirements, screens, messages, refusals; it links the business rule and the technical section) > technical (code, API codes, DTO fields, byte layouts, decisions and their date) | user |
 | 2026-12-18 | The technical details of the rules go to a new document doc/technical/rules-implementation.md, with the titles of the business rules | user |
 | 2026-12-18 | The API refusal codes are technical only: the functional level names the refusal and its message | user |
+
+State on 2026-12-18 (end of day): trial on branch feature/readable-docs (worktree D2RSaveManager-wt/readable), commits e6b51fa1, acef0dc9, 4887d9cc, fbc78697; not merged, not pushed. Done: first half of business-rules.md restructured; twelve sections split into business text + doc/technical/rules-implementation.md (indexed in llm.md); RG-OBJ-01, RG-DEP-01, RG-DEP-02 redistributed across the three levels. Waiting: the user's validation of the three-level split before treating the rest (temporary headings 'Other rules', 'Other statistics', 'Other game rules' still in place).
 <!-- SECTION:NOTES:END -->
