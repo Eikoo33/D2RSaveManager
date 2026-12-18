@@ -12,6 +12,8 @@ groma:
       file: backend/crates/d2r-infra/src/fs_backup_target.rs
     - scanner: rust
       file: backend/crates/d2r-infra/src/lib.rs
+    - scanner: rust
+      file: backend/crates/d2r-infra/src/log_folder.rs
   technology: Rust, crate d2r-infra
 description: Real disk access for saves and backups
 ---

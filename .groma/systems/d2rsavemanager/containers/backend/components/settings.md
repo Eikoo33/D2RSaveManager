@@ -10,6 +10,8 @@ groma:
       file: backend/crates/d2r-app/src/settings.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/settings/settings_store.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/settings/log_level.rs
   technology: Rust, crate d2r-app
 description: Application settings and their validation
 ---

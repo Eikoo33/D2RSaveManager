@@ -8,6 +8,8 @@ groma:
   code:
     - scanner: vue
       file: frontend/src/components/SettingsDialog.vue
+    - scanner: vue
+      file: frontend/src/components/LogPanel.vue
   technology: Vue
 description: Edits the application settings
 ---
