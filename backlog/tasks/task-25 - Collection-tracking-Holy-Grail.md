@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T18:38:42Z'
+updated_date: '2026-12-19T19:03:15Z'
 labels:
   - backend
   - frontend
@@ -404,4 +404,6 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Answers on the open points: expand all / collapse all stay next to the filter but as two discreet icon buttons (increment 29); no such buttons on the character and stash sheets; no mention on the tile of a rune held but made in the cube; the "No longer owned" filter keeps its own counts per group; in the grids the cell of a rune has an ordinary border, only its name is orange (increment 30); tier headings of the wall stay muted | user |
 
 | 2026-12-19 | Increment 30: only the grid cell (ItemGrid) drew an orange border for a rune; it now asks the quality class without the category; the equipment doll is left as is (a rune cannot be equipped) | developer, accepted by the orchestrator |
+
+| 2026-12-19 | Protection of the collection files (backup, git sync): later, in its own task on main; a save that stays unreadable keeps blocking the rune recording of its mode (a false find is worse than a late one); texts of the start screen validated; feature declared finished ("merge") | user |
 <!-- SECTION:NOTES:END -->
