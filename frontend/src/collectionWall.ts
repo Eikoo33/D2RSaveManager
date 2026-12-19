@@ -1,4 +1,4 @@
-import type { CollectionEntry, CollectionGroup } from './api'
+import type { CollectionCopy, CollectionEntry, CollectionGroup } from './api'
 
 /** filtre du mur de la collection : tout, manquantes, trouvées (possédées ou non), plus possédées */
 export type WallFilter = 'all' | 'missing' | 'found' | 'notOwned'
@@ -34,4 +34,31 @@ export function findFound(groups: CollectionGroup[], key: string): CollectionEnt
     if (e) return e
   }
   return null
+}
+
+/** ligne du détail d'une entrée : un exemplaire, ou les `count` exemplaires sertis dans un même objet */
+export interface CopyLine {
+  copy: CollectionCopy
+  count: number
+}
+
+/**
+ * Exemplaires d'une entrée par ligne, dans l'ordre reçu : ceux sertis dans le même objet (même propriétaire, même
+ * `itemId`, qui est alors l'objet porteur) partagent la ligne du premier ; un exemplaire non serti a toujours la sienne.
+ */
+export function groupCopies(copies: CollectionCopy[]): CopyLine[] {
+  const lines: CopyLine[] = []
+  const carriers = new Map<string, CopyLine>()
+  for (const copy of copies) {
+    const carrier = copy.socketedIn === null ? '' : JSON.stringify([copy.ownerType, copy.ownerId, copy.itemId])
+    const line = carriers.get(carrier)
+    if (line) {
+      line.count++
+    } else {
+      const added = { copy, count: 1 }
+      lines.push(added)
+      if (carrier) carriers.set(carrier, added)
+    }
+  }
+  return lines
 }

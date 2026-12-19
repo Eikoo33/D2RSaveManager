@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import type { CollectionCopy, CollectionEntry, FindOrigin } from '../api'
-import { entryTone } from '../collectionWall'
+import { entryTone, groupCopies } from '../collectionWall'
 import { formatDate, t } from '../i18n'
 import FolderBadge from './FolderBadge.vue'
 import OwnerLink from './OwnerLink.vue'
 
 /**
  * Détail d'une entrée trouvée du mur de la collection : sa trouvaille (date, origine, source), puis où sont ses
- * exemplaires d'après le dernier scan. Chaque exemplaire ouvre la fiche de son propriétaire sur l'objet (`OwnerLink`) ;
+ * exemplaires d'après le dernier scan, ceux sertis dans le même objet sur une ligne suivie de « ×n » (`groupCopies`).
+ * Chaque ligne ouvre la fiche de son propriétaire sur l'objet (`OwnerLink`) ;
  * une entrée plus possédée dit qu'il n'en reste aucun. Le panneau prend le focus (`tabindex="-1"`) ; ✕ émet `close`.
  */
 const props = defineProps<{ entry: CollectionEntry; originLabels: Record<FindOrigin, string> }>()
@@ -16,6 +17,7 @@ const emit = defineEmits<{ close: [] }>()
 
 const titleId = useId()
 const find = computed(() => props.entry.find!)
+const lines = computed(() => groupCopies(props.entry.copies))
 
 /** emplacement d'un exemplaire ; celui d'un objet serti nomme l'objet qui le sertit */
 const place = (c: CollectionCopy) =>
@@ -47,7 +49,7 @@ const place = (c: CollectionCopy) =>
     <template v-if="entry.copies.length > 0">
       <h4 class="copies-title">{{ t('collection.detail.copies', { n: entry.copies.length }) }}</h4>
       <ul class="copies">
-        <li v-for="c in entry.copies" :key="c.itemId">
+        <li v-for="{ copy: c, count } in lines" :key="c.itemId">
           <OwnerLink
             :owner-type="c.ownerType"
             :owner-id="c.ownerId"
@@ -55,6 +57,7 @@ const place = (c: CollectionCopy) =>
             :item-id="c.itemId"
             :detail="place(c)"
           />
+          <span v-if="count > 1" class="times faint">{{ ' ' }}×{{ count }}</span>
           <span v-if="c.ownerClass" class="class faint">{{ ' ' }}({{ c.ownerClass }})</span>
           <FolderBadge v-if="c.archived">{{ c.folder }}</FolderBadge>
         </li>

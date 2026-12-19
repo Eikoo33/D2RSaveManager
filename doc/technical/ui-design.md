@@ -1673,7 +1673,7 @@ A missing tile opens nothing: its only information, its name, is already on the 
 - Top → bottom:
   1. the name (Georgia 15 px, colour of its quality) and the ✕ (`ghost`) on the right;
   2. the find: "Found on", "Origin", "Dropped by" (labels in `--muted`, values in text colour);
-  3. the title of the copies (11 px, upper case, faint), then one line per copy behind a 2 px `--border-strong` left border: the owner link with its place, the class in faint, the archive-folder badge;
+  3. the title of the copies (11 px, upper case, faint), then one line per copy behind a 2 px `--border-strong` left border: the owner link with its place, the class in faint, the archive-folder badge; the copies socketed in the same item share one line, followed by "×2" in faint, as a quantity of the Items tab;
   4. or "No copy left in the saves." in `--muted`.
 - The panel takes the focus when it opens (gold outline). Escape or ✕ closes it and gives the focus back to its tile.
 

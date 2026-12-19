@@ -255,7 +255,8 @@ frontend/src/
                     (real time scale on x, 0 to the total on y), stepLine(), stepArea()
   collectionWall.ts the wall of the Collection tab (TASK-25): filterGroups() (the tree reduced to the entries a filter
                     keeps), findFound() (a found entry by its key, at any depth), entryTone() (quality class of the
-                    name of an entry), shared by CollectionWall, CollectionTile and CollectionEntryDetail
+                    name of an entry), groupCopies() (the copies socketed in the same item on one line of the
+                    detail), shared by CollectionWall, CollectionTile and CollectionEntryDetail
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)

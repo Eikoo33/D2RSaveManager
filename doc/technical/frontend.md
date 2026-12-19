@@ -488,6 +488,7 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `filterGroups(groups, filter)` | the tree reduced to the entries the filter keeps; `all` returns the tree itself |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
+| `groupCopies(copies)` | the lines of the detail (`CopyLine`: a copy and its `count`), in the order received: the copies socketed in the same item share the line of the first one; a copy that is not socketed always has its own line |
 
 ### Tile of an entry
 
@@ -516,11 +517,13 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `.facts` "Found on" | `formatDate(find.foundAt)` | `collection.detail.foundAt` |
 | `.facts` "Origin" | `originLabels[find.origin]`, the label the backend gives (Chronicle, Scan, Found before) | `collection.detail.origin` |
 | `.facts` "Dropped by" | `find.source`, only when there is one | `collection.detail.source` |
-| `.copies-title` | "2 copy(ies) in the saves" | `collection.detail.copies` |
-| `.copies` | one line per copy: `OwnerLink` (owner name, then its place; `itemId` given, so the click opens the sheet on the item), the class of the owner in parentheses when known, `FolderBadge` with the folder of an archived owner | `collection.detail.socketedIn` |
+| `.copies-title` | "2 copy(ies) in the saves": the number of copies, not of lines | `collection.detail.copies` |
+| `.copies` | one line per copy, or per item holding several copies (`groupCopies`): `OwnerLink` (owner name, then its place; `itemId` given, so the click opens the sheet on the item), `.times` "×2" (faint, real text) when the line holds several copies, the class of the owner in parentheses when known, `FolderBadge` with the folder of an archived owner | `collection.detail.socketedIn` |
 | `.no-copy` | instead of the copies, when there is none: "No copy left in the saves." | `collection.detail.noCopy` |
 
 The place of a copy is its `locationLabel`. A copy in a socket adds "socketed in {item}", the name of the item that holds it (`socketedIn`, in the item language): "Equipped — Left hand · socketed in Spirit".
+
+Two copies are socketed in the same item when both are socketed (`socketedIn` not null) and share the owner (`ownerType`, `ownerId`) and the `itemId`: the `itemId` of a socketed copy is the identifier of the item that holds it. A runeword with the same rune twice (Infinity: Ber + Mal + Ber + Ist) thus gives one line "Eikrud · Mercenary · socketed in Infinity ×2". The name of the holding item is never used to tell two items apart: two Infinity of one owner stay on two lines. Copies that are not socketed are never grouped, since each one opens its own item.
 
 ## Backups tab
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { CollectionEntry, CollectionGroup, EntryState } from './api'
-import { entryTone, filterGroups, findFound } from './collectionWall'
+import type { CollectionCopy, CollectionEntry, CollectionGroup, EntryState } from './api'
+import { entryTone, filterGroups, findFound, groupCopies } from './collectionWall'
 
 /** entrée du mur dans l'état donné */
 const entry = (key: string, state: EntryState): CollectionEntry => ({
@@ -96,5 +96,57 @@ describe('entrée trouvée du mur, par sa clé', () => {
     expect(findFound(tree, 'unique:1')).toBeNull()
     expect(findFound(tree, 'rune:r01')).toBeNull()
     expect(findFound(tree, 'unique:99')).toBeNull()
+  })
+})
+
+/** exemplaire de l'objet `itemId` chez `ownerId`, serti dans `socketedIn` s'il est donné */
+const copy = (ownerId: string, itemId: string, socketedIn: string | null = null): CollectionCopy => ({
+  itemId,
+  ownerType: 'character',
+  ownerId,
+  ownerName: ownerId,
+  ownerClass: null,
+  folder: '',
+  archived: false,
+  location: 'equipped',
+  locationLabel: 'Equipped',
+  socketedIn,
+})
+
+/** lignes du détail : propriétaire, objet et nombre d'exemplaires de chacune */
+const lines = (copies: CollectionCopy[]) => groupCopies(copies).map((l) => [l.copy.ownerId, l.copy.itemId, l.count])
+
+describe('exemplaires d’une entrée, par ligne du détail', () => {
+  it('regroupe les exemplaires sertis dans le même objet, à la place du premier', () => {
+    const copies = [
+      copy('Eikrud', 'merc#1', 'Infinity'),
+      copy('Kara', 'kara#4', 'Infinity'),
+      copy('Eikrud', 'merc#1', 'Infinity'),
+      copy('Kara', 'kara#4', 'Infinity'),
+      copy('Kara', 'kara#4', 'Infinity'),
+    ]
+    expect(lines(copies)).toEqual([
+      ['Eikrud', 'merc#1', 2],
+      ['Kara', 'kara#4', 3],
+    ])
+  })
+
+  it('sépare les objets porteurs distincts, même de même nom, et ceux de deux propriétaires', () => {
+    const copies = [
+      copy('Eikrud', 'e#1', 'Infinity'),
+      copy('Eikrud', 'e#2', 'Infinity'),
+      copy('Kara', 'e#1', 'Infinity'),
+      { ...copy('Kara', 'e#1', 'Infinity'), ownerType: 'stash' },
+    ]
+    expect(groupCopies(copies).map((l) => l.count)).toEqual([1, 1, 1, 1])
+  })
+
+  it('laisse sur sa ligne chaque exemplaire non serti, même du même objet', () => {
+    const copies = [copy('Eikrud', 'e#1'), copy('Eikrud', 'e#1'), copy('Eikrud', 'e#1', 'Spirit')]
+    expect(lines(copies)).toEqual([
+      ['Eikrud', 'e#1', 1],
+      ['Eikrud', 'e#1', 1],
+      ['Eikrud', 'e#1', 1],
+    ])
   })
 })
