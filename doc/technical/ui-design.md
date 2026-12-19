@@ -1545,7 +1545,7 @@ While the collection of the game mode shown is not started, the card of the Coll
 3. the question "How do you want to start it?", in semi-bold;
 4. the two choices side by side, as two boxes of a grid (260 px wide at least, they go one under the other when the card is narrower; gap 14);
 5. while the start runs, the progress text (faint, `role="status"`);
-6. after a refusal, the message of the error (`.error-text`).
+6. after a refusal, the message of the error (`.error-text`), except for a collection already started (see below).
 
 Each choice is a box with a `--border` outline, radius 8, padding 12 × 14, holding:
 
@@ -1566,6 +1566,8 @@ The explanation of the take-over depends on the kind of game of the mode: in Rei
 **While the start runs**, both buttons are disabled, so that a second start cannot be sent; the take-over can take a moment, which the progress text says.
 
 **Success** is reported by a success toast (section 9), the way the other actions of the application report theirs; the tab then shows the started collection.
+
+**A collection already started elsewhere** (another window started it first) is refused. Its message goes into an error toast (section 9), then the tab shows the started collection. The message cannot stay in the `.error-text` line: that line belongs to the start screen, which the started collection replaces.
 
 ### 7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)
 

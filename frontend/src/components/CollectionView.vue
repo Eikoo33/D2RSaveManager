@@ -59,15 +59,7 @@ followCollection()
   max-width: 720px;
   font-size: 13px;
 }
-.card > p,
-.to-find {
+.card > p {
   margin: 14px 0 0;
-}
-.to-find {
-  padding-left: 20px;
-}
-.found {
-  font-size: 15px;
-  color: var(--gold);
 }
 </style>
