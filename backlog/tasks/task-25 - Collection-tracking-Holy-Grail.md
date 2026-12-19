@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T16:40:11Z'
+updated_date: '2026-12-19T16:51:24Z'
 labels:
   - backend
   - frontend
@@ -203,8 +203,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 8 | 19 | frontend-developer | Name of a rune in orange, as in the game, everywhere in the application (user decision) | 27181808 / ab5b26b7 | green: `npm run test:coverage` (1693 tests, gate without gap) and `npm run build` | Done |
 | 9 | 20 | frontend-developer | Detail of a found entry: copies socketed in the same item on one line, followed by ×n (user decision) | 8bd4d0f4 / 4201c459 | green: `npm run test:coverage` (1697 tests, gate without gap) and `npm run build` | Done |
 | 9 | 21 | frontend-developer | Wall: the count of each heading follows the filter (missing / total under the Missing filter; user request) | cf54af8d / cec758a0, repaired by 90be2c99 | green: `npm run test:coverage` (1696 tests in the worktree; merged result red at cec758a0, green at 90be2c99 with 1700 tests) and `npm run build` | Done |
-| 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | | | In progress |
-| 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | | | To do |
+| 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | c878b7ac / 5bc2a53d | green: `cargo xtask verify --without-mutants` GATES OK (2831 tests, golden replay run) | Done |
+| 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | | | In progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -343,4 +343,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Wall: weapons grouped by type like the armour (replaces the grouping by tier alone); in each type of weapon and of armour, one sub-group per tier (normal, exceptional, elite) with its own count | user |
 | 2026-12-19 | Labels: Équipement défensif becomes Armure, Armures becomes Armure de corps (body armour) | user |
 | 2026-12-19 | Increment 23 starts after the merge of increment 22: both change the collection views of the golden files | orchestrator |
+
+| 2026-12-19 | Increment 22: quest item = non-zero quest column of weapons.txt / armor.txt / misc.txt, new field ItemBase.quest_item (misc_item only marks the 14 real quest items); six uniques leave the catalogue (Amulet of the Viper, Staff of Kings, Horadric Staff, Hell Forge Hammer, Khalim's Flail, Khalim's Will): 682 entries in Reign of the Warlock, 651 in the Expansion; a novelty on a key the catalogue lost is no longer counted | developer |
+| 2026-12-19 | New collection: the first scan after the start records everything the saves and the Chronicle hold (560 finds on the reference saves). Global and dated collections discussed with the user and recorded with the open questions in TASK-86 on main (commit 7dc60daf) | user, orchestrator |
 <!-- SECTION:NOTES:END -->
