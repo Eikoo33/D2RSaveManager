@@ -1,0 +1,75 @@
+---
+id: TASK-86
+title: 'Collection: global collection and dated collections'
+status: To Do
+assignee: []
+created_date: '2026-12-19T16:51:00Z'
+labels:
+  - backend
+  - frontend
+  - docs
+dependencies:
+  - TASK-25
+type: feature
+ordinal: 94000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Idea discussed with the user on 2026-12-19 while testing TASK-25. Nothing here is decided beyond the lines marked "user".
+
+Why: in TASK-25 the choice "New collection" does not start from nothing. The first scan after the start sees everything the saves and the Chronicle already hold and records it at once (560 finds on the reference saves, as many as a take-over, all marked new). A collection that really starts at a date needs a rule of its own.
+
+Two kinds of collection per game mode (user):
+
+| | Global collection | Dated collection |
+|---|---|---|
+| Content | everything the saves and the Chronicle ever held | only what is found after its start date |
+| Start | automatic, by take-over of what exists; no choice screen any more | on request, button "New collection" |
+| Number | one, permanent | one in progress at a time |
+| End | never | complete at 100 %, or deleted by the user |
+
+Rule given by the user: a new dated collection can be started only when the previous one is complete, or after deleting it.
+
+Proposal of the orchestrator, not validated:
+
+- A selector at the top of the Collection tab switches between the global collection and the dated one ("Since 12/19/2026"). The wall, the statistics and the detail are the same for both.
+- "Found after the date" is decided by a snapshot taken at the start of the dated collection: the game identifier of every item present in the saves. Later, an item counts only if its identifier is not in the snapshot.
+  - Moving an old item from one character to another does not count (same identifier).
+  - Runes are compact items without identifier: the snapshot keeps how many of each rune the saves hold, and a rune counts when that number goes above the number of the snapshot. A rune made in the cube therefore counts; a rune spent then found again does not count until the number exceeds the start.
+  - A runeword made after the date counts (new item), even with old runes.
+- The Chronicle cannot date a second find: it seems to record only the first find of each item (to check in the game).
+- Alternative set aside: tie the dated collection to characters created after the date; the shared stash gets around it.
+- Finished dated collections kept as trophies (start date, end date, duration), read-only.
+- The novelties badge counts the dated collection when there is one, the global one otherwise.
+
+What it changes in TASK-25: the screen "New collection / Take over what exists" disappears (the global collection is always a take-over); TASK-85 (restart of a collection) becomes "delete the dated collection".
+
+Open questions for the user:
+
+1. Is the start snapshot by item identifier accepted, with its compromise on runes?
+2. Does a rune made in the cube count as found?
+3. Separate task after TASK-25 (TASK-25 delivered with the global collection alone and its automatic start), or inside TASK-25 before its merge?
+4. Are finished dated collections kept as trophies?
+5. Which milestone?
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The open questions of the description are answered by the user and recorded in the notes before any development
+- [ ] #2 Each game mode has one global collection, started without a choice screen by the take-over of what exists
+- [ ] #3 A dated collection counts only what is found after its start date, and nothing the saves held at that date
+- [ ] #4 A new dated collection is refused while another one is in progress and not complete, and allowed after its deletion
+- [ ] #5 The Collection tab lets the user switch between the global collection and the dated one
+- [ ] #6 The rules, the API, the storage and the user guide describe both kinds of collection
+<!-- AC:END -->
+
+## Definition of Done
+<!-- DOD:BEGIN -->
+- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [ ] #4 groma scan and groma lint run after the merge and reported
+- [ ] #5 Final Summary with the merge commit and the release it ships in
+<!-- DOD:END -->
