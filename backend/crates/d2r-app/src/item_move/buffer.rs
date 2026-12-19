@@ -818,7 +818,6 @@ mod tests {
                 &describer,
                 file,
                 metadata,
-                "",
                 view,
             )
             .items

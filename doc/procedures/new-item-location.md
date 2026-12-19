@@ -526,7 +526,7 @@ First ask the user:
       - a `Slot` variant, numbered as in the saves;
       - `Slot::ALL`: its length changes (`[Slot; 13]`);
       - `Slot::code`;
-      - `other_hand` / `is_swap`, if it is a hand;
+      - `other_hand`, if it is a hand;
       - whether a mercenary can use it: the `mercenary_slots` and `MercenarySlot` lists.
 
       Tests first, in its `tests` module:

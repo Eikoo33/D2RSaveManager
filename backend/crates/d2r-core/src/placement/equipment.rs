@@ -44,9 +44,9 @@ pub enum Slot {
     Feet,
     /// 10, `glov`.
     Gloves,
-    /// 11, `rarm` of the other weapon set (expansion only).
+    /// 11, `rarm` of the other weapon set.
     RightHandSwap,
-    /// 12, `larm` of the other weapon set (expansion only).
+    /// 12, `larm` of the other weapon set.
     LeftHandSwap,
 }
 
@@ -81,11 +81,6 @@ impl Slot {
             Slot::LeftHandSwap => Some(Slot::RightHandSwap),
             _ => None,
         }
-    }
-
-    /// A hand of the other weapon set.
-    fn is_swap(self) -> bool {
-        matches!(self, Slot::RightHandSwap | Slot::LeftHandSwap)
     }
 
     /// Code of the body location of the slot in `itemtypes.txt`; the slots 11 and 12 are
@@ -135,8 +130,6 @@ pub enum EquipRefusal {
     TwoWeaponsNotAllowed,
     /// Arrows go only with a bow, bolts only with a crossbow.
     QuiverMismatch,
-    /// The slots 11 and 12 only exist for an expansion character.
-    SwapSlotsNeedExpansion,
     /// The character has no mercenary (`Character.mercenary_type` is `None`).
     NoMercenary,
     /// The type of the mercenary is not a mercenary of `hireling.txt`.
@@ -216,9 +209,6 @@ pub fn check_equip(
     }
     if worn_on(&character.items, slot).is_some() {
         return Err(EquipRefusal::SlotTaken);
-    }
-    if slot.is_swap() && !character.expansion {
-        return Err(EquipRefusal::SwapSlotsNeedExpansion);
     }
     if let Some(other) = in_other_hand(tables, &character.items, slot) {
         check_hands(class_code(character.class_id), base, other)?;
@@ -682,12 +672,11 @@ mod tests {
         }
     }
 
-    /// Expansion character of class `class_id` wearing `items`, each on its slot, strong and
-    /// dexterous enough for every item.
+    /// Character of class `class_id` wearing `items`, each on its slot, strong and dexterous
+    /// enough for every item.
     fn character(class_id: u8, items: &[(&str, Slot)]) -> Character {
         Character {
             class_id,
-            expansion: true,
             strength: STRONG,
             dexterity: STRONG,
             items: items.iter().map(|&(code, slot)| worn(code, slot)).collect(),
@@ -695,7 +684,7 @@ mod tests {
         }
     }
 
-    /// Naked expansion character of class `class_id` with these base strength and dexterity.
+    /// Naked character of class `class_id` with these base strength and dexterity.
     fn with_stats(class_id: u8, strength: u32, dexterity: u32) -> Character {
         Character {
             strength,
@@ -704,8 +693,8 @@ mod tests {
         }
     }
 
-    /// Naked expansion character of class `class_id` and of level `level`, strong and
-    /// dexterous enough for every item.
+    /// Naked character of class `class_id` and of level `level`, strong and dexterous enough
+    /// for every item.
     fn at_level(class_id: u8, level: u8) -> Character {
         Character {
             level,
@@ -855,22 +844,6 @@ mod tests {
             check(&character(AMAZON, &[]), "zzz", Slot::Head),
             Err(EquipRefusal::UnknownItem)
         );
-    }
-
-    #[test]
-    fn swap_slots_are_refused_to_a_classic_character() {
-        let classic = Character {
-            expansion: false,
-            ..character(AMAZON, &[])
-        };
-        for slot in [Slot::RightHandSwap, Slot::LeftHandSwap] {
-            assert_eq!(
-                check(&classic, "hax", slot),
-                Err(EquipRefusal::SwapSlotsNeedExpansion)
-            );
-            assert_eq!(check(&character(AMAZON, &[]), "hax", slot), Ok(vec![]));
-        }
-        assert_eq!(check(&classic, "hax", Slot::RightHand), Ok(vec![]));
     }
 
     #[test]
@@ -2051,15 +2024,6 @@ mod tests {
         assert_eq!(
             first_free(&shielded, "lax", None, Wearer::Character),
             Ok((Slot::RightHandSwap, vec![]))
-        );
-        // a classic character has no other weapon set
-        let classic = Character {
-            expansion: false,
-            ..shielded
-        };
-        assert_eq!(
-            first_free(&classic, "lax", None, Wearer::Character),
-            Err(EquipRefusal::NeedsBothHands)
         );
     }
 

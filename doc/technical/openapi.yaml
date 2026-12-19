@@ -1658,7 +1658,7 @@ components:
     CharacterInfo:
       type: object
       additionalProperties: false
-      required: [id, name, folder, archived, classId, className, level, hardcore, dead, ladder, expansion,
+      required: [id, name, folder, archived, classId, className, level, hardcore, dead, ladder,
                  gameVersion, gameVersionLabel, gameKind, saveVersion, lastModified, gold, stashGold, itemCount, files, error,
                  hasCube, hasMercenary, homonymFolders]
       properties:
@@ -1672,7 +1672,6 @@ components:
         hardcore: { type: boolean }
         dead: { type: boolean }
         ladder: { type: boolean }
-        expansion: { type: boolean }
         gameVersion: { type: integer, format: int32, minimum: 0 }
         gameVersionLabel: { type: string, description: '"" if the version is unknown' }
         gameKind:

@@ -1012,7 +1012,6 @@ Moving items between saves, and inside one save.
   | a two-handed weapon needs the other hand of its weapon set free, except for its quiver; a barbarian holds a one-or-two-handed sword in one hand | "A two-handed weapon needs the other hand free." / "Une arme à deux mains demande l'autre main libre." |
   | two weapons only for a barbarian, two claws only for an assassin | "Only a barbarian holds two weapons, and only an assassin two claws." / "Seul un barbare tient deux armes, et seule une assassine deux griffes." |
   | arrows only with a bow, bolts only with a crossbow | "Arrows go with a bow, bolts with a crossbow." / "Les flèches vont avec un arc, les carreaux avec une arbalète." |
-  | the second weapon set (slots 11 and 12) only for an expansion character | "The second weapon set needs a Lord of Destruction character." / "Le second jeu d'armes demande un personnage de Lord of Destruction." |
 
   - **Slot chosen by "Move to…"**: the server chooses the first slot, in the order of the slot numbers (1 to 12), that takes the item by all these rules. The slots taken by the earlier items of the series count as taken. When none does, the item is refused with the refusal of the first slot that takes its type.
   - **Slot chosen by dragging**: it is checked as it is.
