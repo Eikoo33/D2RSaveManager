@@ -16,7 +16,7 @@
       "state": "notStarted",
       "startedAt": null,
       "found": 0,
-      "total": 682,
+      "total": 676,
       "novelties": 0,
       "originLabels": {
         "chronicle": "Chronicle",
@@ -28,7 +28,7 @@
           "key": "uniques",
           "label": "Uniques",
           "found": 0,
-          "total": 415,
+          "total": 409,
           "groups": [],
           "entries": []
         },

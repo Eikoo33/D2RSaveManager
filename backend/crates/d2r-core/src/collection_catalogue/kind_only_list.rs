@@ -1,17 +1,17 @@
-//! The list, kept by hand, of what only exists in Reign of the Warlock
-//! (`donnees/collection/reign-of-the-warlock-only.txt`): the game tables do not tell it. One
-//! entry per line, its catalogue key, one space, then its English name; `#` starts a comment
-//! line, blank lines are ignored.
+//! A list, kept by hand, of what only exists in one kind of game
+//! (`donnees/collection/expansion-only.txt`, `donnees/collection/reign-of-the-warlock-only.txt`):
+//! the game tables do not tell it. One entry per line, its catalogue key, one space, then its
+//! English name; `#` starts a comment line, blank lines are ignored.
 
 use std::collections::HashSet;
 
 use super::Catalogue;
 use crate::language::Language;
 
-/// What only exists in Reign of the Warlock: catalogue keys, each checked against the
-/// catalogue of Reign of the Warlock.
+/// What only exists in one kind of game: catalogue keys, each checked against the catalogue of
+/// the game tables.
 #[derive(Debug, PartialEq)]
-pub struct WarlockOnly {
+pub struct KindOnlyList {
     keys: HashSet<String>,
 }
 
@@ -48,10 +48,10 @@ pub enum ListError {
     },
 }
 
-impl WarlockOnly {
-    /// Reads the list `text`, each entry checked against `catalogue`, the catalogue of Reign of
-    /// the Warlock.
-    pub fn parse(text: &str, catalogue: &Catalogue) -> Result<WarlockOnly, ListError> {
+impl KindOnlyList {
+    /// Reads the list `text`, each entry checked against `catalogue`, the catalogue of the game
+    /// tables.
+    pub fn parse(text: &str, catalogue: &Catalogue) -> Result<KindOnlyList, ListError> {
         let mut keys = HashSet::new();
         for (index, text) in text.lines().enumerate() {
             let line = index + 1;
@@ -82,7 +82,7 @@ impl WarlockOnly {
                 });
             }
         }
-        Ok(WarlockOnly { keys })
+        Ok(KindOnlyList { keys })
     }
 
     /// Whether the list holds the key `key`.
@@ -93,12 +93,11 @@ impl WarlockOnly {
 
 #[cfg(test)]
 mod tests {
-    use super::{ListError, WarlockOnly};
-    use crate::collection_catalogue::{Catalogue, WARLOCK_ONLY_LIST};
-    use crate::game_mode::GameKind;
+    use super::{KindOnlyList, ListError};
+    use crate::collection_catalogue::{EXPANSION_ONLY_LIST, TABLES_CATALOGUE, WARLOCK_ONLY_LIST};
 
-    fn parse(text: &str) -> Result<WarlockOnly, ListError> {
-        WarlockOnly::parse(text, Catalogue::game(GameKind::Warlock))
+    fn parse(text: &str) -> Result<KindOnlyList, ListError> {
+        KindOnlyList::parse(text, &TABLES_CATALOGUE)
     }
 
     #[test]
@@ -167,9 +166,22 @@ mod tests {
     }
 
     #[test]
-    fn the_embedded_list_is_valid() {
-        let list = parse(WARLOCK_ONLY_LIST).expect("the embedded list is valid");
-        assert!(list.contains("unique:419"));
-        assert!(list.contains("runeword:ritual"));
+    fn the_embedded_lists_are_valid() {
+        let warlock = parse(WARLOCK_ONLY_LIST).expect("the list of Reign of the Warlock is valid");
+        assert!(warlock.contains("unique:419"));
+        assert!(warlock.contains("unique:437"));
+        assert!(warlock.contains("runeword:ritual"));
+        let expansion = parse(EXPANSION_ONLY_LIST).expect("the list of the Expansion is valid");
+        assert!(expansion.contains("unique:401"));
+        assert!(expansion.contains("unique:406"));
+        // no entry is left out of both kinds of game
+        let in_both: Vec<&str> = TABLES_CATALOGUE
+            .entries()
+            .iter()
+            .map(|entry| entry.key.as_str())
+            .filter(|key| warlock.contains(key))
+            .filter(|key| expansion.contains(key))
+            .collect();
+        assert_eq!(in_both, Vec::<&str>::new());
     }
 }

@@ -517,3 +517,35 @@ fn a_start_that_cannot_be_written_leaves_the_collection_not_started() {
     assert!(start().is_ok());
     assert_eq!(fixture.kept(EXPANSION), []);
 }
+
+#[test]
+fn a_find_the_catalogue_of_the_mode_no_longer_holds_stays_in_the_file_and_is_not_counted() {
+    // an original Cold Rupture, recorded before the catalogue of Reign of the Warlock left it out
+    let before = Find {
+        found_at: Timestamp::from_millis(NOW),
+        origin: Origin::Scan,
+        novelty: false,
+    };
+    let fixture = Fixture::new(FakeCollectionStore::default().with_collection(
+        WARLOCK,
+        Collection::restore(
+            Timestamp::from_millis(NOW),
+            [("unique:401".to_owned(), before)].into(),
+            None,
+        ),
+    ));
+    let items = vec![
+        held("/Azula", 0, Location::Inventory, unique(401, "cm3")),
+        held("/Azula", 1, Location::Inventory, described("r01")),
+    ];
+    let scan = scanned_at(FIRST_SCAN, snapshot(WARLOCK, items, Vec::new()));
+    fixture.scan(&scan);
+    assert_eq!(
+        fixture.kept(WARLOCK),
+        [
+            ("rune:r01".to_owned(), seen_by_a_scan(FIRST_SCAN)),
+            ("unique:401".to_owned(), before),
+        ]
+    );
+    assert_eq!(fixture.service().view(&scan).found, 1);
+}

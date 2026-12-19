@@ -192,7 +192,7 @@ Each find:
 
 | Field | Meaning |
 |---|---|
-| `key` | the key of the entry in the catalogue (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`). A key the catalogue of the mode no longer holds (a unique on a quest item, now left out) is read and written back as it is, but counted nowhere |
+| `key` | the key of the entry in the catalogue (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`). A key the catalogue of the mode no longer holds (a unique on a quest item, now left out, or an original sunder charm in Reign of the Warlock) is read and written back as it is, but counted nowhere |
 | `foundAt` | the first time it was found, in milliseconds since 1970 (UTC): the date of the Chronicle, otherwise the scan that saw it |
 | `origin` | `chronicle` (the Chronicle of the game), `scan` (a scan after the start) or `foundBefore` (the scan of the take-over: found at some time before) |
 | `source` | for a `chronicle` find only, the identifier of the monster or chest that dropped the item, as the game writes it; absent when the Chronicle gives none |

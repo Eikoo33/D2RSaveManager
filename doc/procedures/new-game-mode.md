@@ -57,7 +57,7 @@ Decisions to ask the user:
 | | | `GameMode::backup_suffix` | the suffix of the dated backup folder of a mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`) |
 | | `src/placement.rs` | `Grid::PERSONAL_STASH` | the size of the personal stash, the same for every kind |
 | | `src/scan_labels.rs` | `game_version_label`, `stash_name` | the label of a game version, the name of a shared stash |
-| | `src/collection_catalogue.rs` | `Catalogue::game` | the catalogue of the collection of each kind: everything the tables count for Reign of the Warlock, without the list kept by hand for the Expansion |
+| | `src/collection_catalogue.rs` | `Catalogue::game` | the catalogue of the collection of each kind: everything the tables count, without the list kept by hand of the other kind (`expansion-only.txt` for Reign of the Warlock, `reign-of-the-warlock-only.txt` for the Expansion) |
 | | `translations/en.json`, `fr.json` | `gameMode.kind.<kind>`, `gameVersion.*` | the texts |
 | `d2r-app` | `src/error_messages/item_move.rs` | `mode_label` | the name of a mode in a refusal |
 | | `src/settings/` | `game_kind_update` | checks the kind of a change of settings |
@@ -101,7 +101,7 @@ In `backend/crates/d2r-core/src/game_mode.rs`, tests of the same file first:
 1. `translations/en.json` and `fr.json`: the key `gameMode.kind.<kind>`, in its alphabetical place.
 2. `scan_labels.rs` `game_version_label`: the label of the new game version, with its key `gameVersion.*` (detailed in [new-save-format.md](new-save-format.md)).
 3. `scan_labels.rs` `stash_name`: only if the stashes of the new kind must be named otherwise than "hardcore" / "softcore".
-4. `collection_catalogue.rs` `Catalogue::game`: the catalogue of the collection of the new kind. The compiler points at this `match` as soon as the variant exists. Which entries the new kind holds is a decision of the user (the tables do not tell it, see [Keeping the list of what only exists in Reign of the Warlock](collection-warlock-only-list.md)): ask, then pin its counts in `collection_catalogue/tests.rs`.
+4. `collection_catalogue.rs` `Catalogue::game`: the catalogue of the collection of the new kind. The compiler points at this `match` as soon as the variant exists. Which entries the new kind holds is a decision of the user (the tables do not tell it, see [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)): ask, then pin its counts in `collection_catalogue/tests.rs`.
 5. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. The size is one constant today (`Grid::PERSONAL_STASH`), written again in the front end: it must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
 
 ### 4. `d2r-app`

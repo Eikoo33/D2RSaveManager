@@ -156,7 +156,7 @@ fn a_collection_not_started_gives_the_totals_of_its_catalogue_alone() {
             state: CollectionState::NotStarted,
             started_at: None,
             found: 0,
-            total: 682,
+            total: 676,
             novelties: 0,
             origin_labels: english_origins(),
             categories: Vec::new(),
@@ -183,13 +183,13 @@ fn a_collection_not_started_gives_the_totals_of_its_catalogue_alone() {
         ]
         .map(|(key, label, total)| (key.to_owned(), label.to_owned(), total))
     };
-    assert_eq!(totals(&categories), expected(415, 135, 99));
+    assert_eq!(totals(&categories), expected(409, 135, 99));
     let expansion = view(&store, &snapshot(EXPANSION, Vec::new(), Vec::new()));
     assert_eq!(
         (expansion.game_mode, expansion.total),
-        (EXPANSION, 397 + 127 + 33 + 94)
+        (EXPANSION, 385 + 127 + 33 + 94)
     );
-    assert_eq!(totals(&expansion.categories), expected(397, 127, 94));
+    assert_eq!(totals(&expansion.categories), expected(385, 127, 94));
     assert_eq!(store.writes(), 0);
 }
 
@@ -226,7 +226,7 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_the
             CollectionState::Started,
             Some(Timestamp::from_millis(NOW)),
             0,
-            682
+            676
         )
     );
     assert_eq!(
@@ -386,7 +386,7 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_the
     let in_armour: usize = armour.groups.iter().map(|group| group.total).sum();
     assert_eq!(
         (uniques.total, in_family, armour.total),
-        (415, 415, in_armour)
+        (409, 409, in_armour)
     );
     // the identifiers ascend in each group
     for group in uniques.groups.iter().flat_map(|family| {
@@ -762,7 +762,7 @@ fn the_counts_go_up_from_each_entry_to_its_groups_and_ignore_what_the_catalogue_
         ],
     );
     let shown = view(&store, &snapshot(EXPANSION, Vec::new(), Vec::new()));
-    assert_eq!((shown.found, shown.total), (5, 651));
+    assert_eq!((shown.found, shown.total), (5, 639));
     let counted = counts(&shown.categories);
     let count = |key: &str| {
         counted
@@ -783,7 +783,7 @@ fn the_counts_go_up_from_each_entry_to_its_groups_and_ignore_what_the_catalogue_
         ]
         .map(count),
         [
-            (2, 397),
+            (2, 385),
             (2, count("weapons").1),
             (0, count("armour").1),
             (1, 127),
@@ -995,7 +995,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
         .start(&reference, StartChoice::TakeOver)
         .expect("started");
     let shown = service.view(&reference);
-    assert_eq!((shown.found, shown.total, shown.novelties), (560, 682, 0));
+    assert_eq!((shown.found, shown.total, shown.novelties), (558, 676, 0));
     let found: Vec<(&str, usize, usize)> = shown
         .categories
         .iter()
@@ -1004,7 +1004,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
     assert_eq!(
         found,
         [
-            ("uniques", 373, 415),
+            ("uniques", 371, 409),
             ("setItems", 128, 135),
             ("runes", 33, 33),
             ("runewords", 26, 99),
@@ -1034,7 +1034,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
                 ("runes", (33, 0)),
                 ("runewords", (14, 12)),
                 ("setItems", (49, 79)),
-                ("uniques", (125, 248)),
+                ("uniques", (123, 248)),
             ]
             .map(|(key, tally)| (key.to_owned(), tally))
         )

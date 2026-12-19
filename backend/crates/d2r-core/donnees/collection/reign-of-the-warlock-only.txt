@@ -1,13 +1,13 @@
 # What only exists in Reign of the Warlock: the collections of the Expansion do not count it.
 #
 # Kept by hand: the game tables do not tell it (their column version is 100 everywhere).
-# Procedure after a game patch: doc/procedures/collection-warlock-only-list.md.
+# Procedure after a game patch: doc/procedures/collection-kind-only-lists.md.
 #
 # One entry per line: its key in the catalogue of the collection, one space, then its name in
 # English as the game shows it. The key is unique:<*ID of uniqueitems.txt>,
 # set:<*ID of setitems.txt>, rune:<code> or runeword:<English name in lower case>.
-# The tests of d2r-core refuse a line whose key is not in the catalogue, whose name is not the
-# name of that entry, a key listed twice and a line without a name.
+# The tests of d2r-core refuse a line whose key is not in the catalogue of the game tables,
+# whose name is not the name of that entry, a key listed twice and a line without a name.
 # Lines starting with # are comments; blank lines are ignored.
 
 # Uniques of the group "Warlock Class Pack" of uniqueitems.txt
@@ -31,6 +31,21 @@ unique:422 Protector's Frost
 unique:423 Defender's Fire
 unique:424 Protector's Stone
 unique:425 Guardian's Light
+
+# Sunder charms of Reign of the Warlock: the latent ones (index PreCrafted ...) and the renewed ones
+# (index Crafted ...) of uniqueitems.txt
+unique:426 Latent Cold Rupture
+unique:427 Renewed Cold Rupture
+unique:428 Latent Flame Rift
+unique:429 Latent Crack of the Heavens
+unique:430 Latent Rotting Fissure
+unique:431 Latent Bone Break
+unique:432 Latent Black Cleft
+unique:433 Renewed Flame Rift
+unique:434 Renewed Crack of the Heavens
+unique:435 Renewed Rotting Fissure
+unique:436 Renewed Bone Break
+unique:437 Renewed Black Cleft
 
 # Set Bane's Garments
 set:132 Bane's Oathmaker
