@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T15:03:02Z'
+updated_date: '2026-12-19T15:10:47Z'
 labels:
   - backend
   - frontend
@@ -108,10 +108,19 @@ modified_files:
   - frontend/src/api.ts
   - frontend/src/collection.test.ts
   - frontend/src/collection.ts
+  - frontend/src/collectionChart.test.ts
+  - frontend/src/collectionChart.ts
+  - frontend/src/components/CollectionBar.vue
+  - frontend/src/components/CollectionProgressChart.test.ts
+  - frontend/src/components/CollectionProgressChart.vue
   - frontend/src/components/CollectionStart.test.ts
   - frontend/src/components/CollectionStart.vue
+  - frontend/src/components/CollectionStats.test.ts
+  - frontend/src/components/CollectionStats.vue
   - frontend/src/components/CollectionView.test.ts
   - frontend/src/components/CollectionView.vue
+  - frontend/src/i18n.test.ts
+  - frontend/src/i18n.ts
   - frontend/src/locales/en.ts
   - frontend/src/locales/fr.ts
   - frontend/src/main.test.ts
@@ -163,7 +172,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 6 | 11 | frontend-developer | `api.ts` types and client, state of the collection, badge of the novelties on the tab, cleared when the tab is consulted | 4799d3a4 / 28145609 | green: `npm run test:coverage` (1613 tests, gate without gap) and `npm run build` | Done |
 | 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | e3d41d72 / b908b22a | green: `npm run test:coverage` (1629 tests, gate without gap) and `npm run build` | Done |
 | 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, found but no longer owned in colour with a discreet mark, filter missing / found / no longer owned; a click on a found entry opens a detail panel that lists where its copies are today, each line opening the sheet of the character or stash on the item; a runeword shown by its runes side by side; detail of a find (date, source, found before) | | | In progress |
-| 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | | | In progress |
+| 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | a99fe2d0 / a4a4a098 | green: `npm run test:coverage` (1638 tests in the worktree, 1654 on the merged result, gate without gap) and `npm run build` | Done |
 | 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
 <!-- SECTION:PLAN:END -->
 
@@ -259,4 +268,9 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Merged result checked at 43363f1b: cargo xtask verify --without-mutants GATES OK (2828 tests), npm run test:coverage (1613 tests) and npm run build green | orchestrator |
 | 2026-12-19 | Start screen: two framed buttons with their explanation (the take-over one depends on the kind of game), a confirmation that names the mode and says a started collection cannot be reset, a success toast; texts written by the developer, to be validated by the user on the screenshot | developer |
 | 2026-12-19 | To do before the end: a visible error when the collection was already started from another window; two CSS rules of CollectionView.vue left unused (.to-find, .card > p), candidates for removal to show to the user | orchestrator |
+
+| 2026-12-19 | Statistics: three panels (summary with a bar per category, last finds, progress chart); step chart on a real time scale, full height = total of the catalogue; completion in the success green #9fd49a; absolute dates in the last finds; new format formatDay | developer |
+| 2026-12-19 | Merge of increment 14: conflicts with the start screen resolved keeping both sides; statistics section of ui-design.md numbered 7.11; import of formatNumber removed from CollectionView.vue (no longer used) | orchestrator |
+| 2026-12-19 | Merged result checked at a4a4a098: npm run test:coverage (93 files, 1654 tests, gate without gap) and npm run build green | orchestrator |
+| 2026-12-19 | Open: no caption for the jump of the take-over day in the chart (the view does not say which day it was; would need a backend field); CSS rule .found of CollectionView.vue now unused, third candidate for removal to show to the user | orchestrator |
 <!-- SECTION:NOTES:END -->
