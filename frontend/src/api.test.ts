@@ -142,6 +142,13 @@ describe('routes', () => {
       '/api/backup/copies/20261216-ROTW/open-folder',
       undefined,
     ],
+    [
+      'deleteBackupCopy',
+      () => api.deleteBackupCopy('20261216-ROTW'),
+      'DELETE',
+      '/api/backup/copies/20261216-ROTW',
+      undefined,
+    ],
     ['folders', () => api.folders(), 'GET', '/api/folders', undefined],
     ['createFolder', () => api.createFolder('A'), 'POST', '/api/folders', { name: 'A' }],
     [

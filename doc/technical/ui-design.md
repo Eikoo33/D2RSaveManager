@@ -403,7 +403,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
   - ✕ that removes an entry from its list;
   - ✕ of the item filter;
   - ▸ / ▾ of the favourites panel (plain `ghost`, not `small`, so that it reads).
-  - 📂 of a dated copy, in the Restore sub-tab of the Backups tab.
+  - 📂 and 🗑 of a dated copy, in the Restore sub-tab of the Backups tab.
 - **Exception: the buffer button** *(item move)*. `BufferToggle` is icon-only but **framed** (`small buffer-toggle`):
   - an 18 px inbox icon, about 28 px high;
   - grey when the item is not in the buffer;
@@ -1029,10 +1029,11 @@ Top → bottom:
 
 - Each copy is a row (padding right 8):
   1. a button without its own frame (padding 9 × 14) that takes the rest of the row: the date in full on the left, the number of characters on the right (muted);
-  2. a 📂 icon-only `ghost` button that opens the folder of the copy, with a `title` and an `aria-label` naming its date.
+  2. a 📂 icon-only `ghost` button that opens the folder of the copy, with a `title` and an `aria-label` naming its date;
+  3. a 🗑 icon-only `ghost` button that deletes the copy, with a `title` and an `aria-label` naming its date. Its confirmation has a `danger` OK button, like the deletion of a folder: it names the day and says the copy goes to the Windows Recycle Bin.
 - Hover of the row: `--panel-3` background, and the date in gold.
 - The empty state is the `.empty` text.
-- An error is its `.error-text`, then the muted hint. A refused opening of a folder is its `.error-text` line under the header.
+- An error is its `.error-text`, then the muted hint. A refused opening of a folder or deletion of a copy is its `.error-text` line under the header, the same line for both.
 
 **Characters of a copy.**
 
@@ -1086,11 +1087,12 @@ A column (gap 14, padding 16 0 18, bottom border).
 
 1. The main checkbox "Back up the saves automatically" (bold).
 2. The backup folder: label, full-width field, hint with an example.
-3. The **"When"** fieldset: border, radius 8, padding 10 14 12, gap 10. It is at 50 % opacity and disabled while the automatic copy is off. It holds:
+3. The number of dated copies kept per game mode: label, number field (80 px), then its hint under it, always visible. The hint says that the count is per game mode, that the older copies are permanently deleted after each backup, and that 0 keeps them all. It is outside the fieldsets, never greyed out: **Back up now** also deletes the older copies.
+4. The **"When"** fieldset: border, radius 8, padding 10 14 12, gap 10. It is at 50 % opacity and disabled while the automatic copy is off. It holds:
    - the "at start-up" checkbox;
    - a line "While the game is running: at launch, every [number, 80 px] minutes and when it closes", with its hint;
    - a line "Every day at" (checkbox), then [hour] : [minute] (two lists), with its hint.
-4. The **Git** fieldset: the same frame, disabled while the automatic copy is off. It holds:
+5. The **Git** fieldset: the same frame, disabled while the automatic copy is off. It holds:
    - the checkbox;
    - the repository line (it breaks anywhere);
    - the commit message: a field taking the line, then a small "default" button on the same line, then the hint;

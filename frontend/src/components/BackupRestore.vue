@@ -50,17 +50,33 @@ const folderBlocked = computed(() => {
   return o.dir ? t('restore.folderMissing', { dir: o.dir }) : t('restore.folderNotSet')
 })
 
-/** ouverture d'un dossier dans l'Explorateur refusée : le message de l'API, effacé à l'essai suivant */
-const openError = ref('')
+/** action sur le dossier des copies refusée (ouverture, suppression) : le message de l'API, effacé à l'essai suivant */
+const actionError = ref('')
 
-/** ouvre un dossier dans l'Explorateur Windows : celui de sauvegarde, ou celui d'une copie datée */
-async function openFolder(open: () => Promise<void>) {
-  openError.value = ''
+/** lance une action sur un dossier des copies, son refus affiché au-dessus de la liste */
+async function act(action: () => Promise<void>) {
+  actionError.value = ''
   try {
-    await open()
+    await action()
   } catch (e) {
-    openError.value = (e as Error).message
+    actionError.value = (e as Error).message
   }
+}
+
+/** envoie une copie datée à la corbeille de Windows, après confirmation, puis relit la liste */
+async function deleteCopy(c: BackupCopy) {
+  const date = formatDay(c.date)
+  const ok = await confirmDialog(
+    t('restore.deleteTitle', { date }),
+    t('restore.deleteText', { date }),
+    t('restore.delete'),
+    true,
+  )
+  if (!ok) return
+  await act(async () => {
+    await api.deleteBackupCopy(c.day)
+    await loadCopies()
+  })
 }
 
 /** date d'une copie (`2026-12-16`) en toutes lettres, dans la langue de l'interface */
@@ -225,12 +241,12 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
           class="open-folder"
           :disabled="!!folderBlocked"
           :title="folderBlocked || undefined"
-          @click="openFolder(api.openBackupFolder)"
+          @click="act(api.openBackupFolder)"
         >
           {{ t('restore.openFolder') }}
         </button>
       </div>
-      <p v-if="openError" class="open-error error-text">{{ openError }}</p>
+      <p v-if="actionError" class="action-error error-text">{{ actionError }}</p>
       <div v-if="loading" class="empty">{{ t('loading') }}</div>
       <template v-else-if="error">
         <p class="error-text">{{ error }}</p>
@@ -250,9 +266,18 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
             class="ghost open-copy-folder"
             :title="t('restore.openCopyFolder', { date: formatDay(c.date) })"
             :aria-label="t('restore.openCopyFolder', { date: formatDay(c.date) })"
-            @click="openFolder(() => api.openBackupCopyFolder(c.day))"
+            @click="act(() => api.openBackupCopyFolder(c.day))"
           >
             📂
+          </button>
+          <button
+            type="button"
+            class="ghost delete-copy"
+            :title="t('restore.deleteCopy', { date: formatDay(c.date) })"
+            :aria-label="t('restore.deleteCopy', { date: formatDay(c.date) })"
+            @click="deleteCopy(c)"
+          >
+            🗑
           </button>
         </div>
       </div>
@@ -284,7 +309,7 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
   justify-content: flex-end;
   margin-bottom: 14px;
 }
-/* liste des copies : un cadre, une ligne par copie (date à gauche, nombre de personnages puis 📂 à droite) */
+/* liste des copies : un cadre, une ligne par copie (date à gauche, nombre de personnages, 📂 puis 🗑 à droite) */
 .copies {
   display: flex;
   flex-direction: column;

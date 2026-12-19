@@ -155,6 +155,11 @@ const messages: Record<Key, string> = {
   'restore.folderNotSet': 'Aucun dossier des copies n’est réglé : choisissez-en un dans le sous-onglet Paramétrage.',
   'restore.openCopyFolder': 'Ouvrir le dossier de la copie du {date}',
   'restore.openFolder': 'Ouvrir le dossier des copies',
+  'restore.deleteCopy': 'Supprimer la copie du {date}',
+  'restore.deleteTitle': 'Supprimer la copie du {date} ?',
+  'restore.deleteText':
+    'La copie du {date} est envoyée à la corbeille de Windows, d’où vous pouvez la remettre à la main. Ses personnages ne peuvent plus être restaurés depuis cette liste.',
+  'restore.delete': 'Supprimer',
   'restore.none':
     'Aucune copie pour le moment : les copies datées apparaissent ici après la première copie des sauvegardes.',
   'restore.backupOf': 'Copie du {date}',
@@ -169,10 +174,13 @@ const messages: Record<Key, string> = {
   'restore.setAside': 'Le personnage remplacé a été mis de côté dans {path}.',
   'restore.notReplaced': "Aucun personnage actuel n'a été remplacé.",
   'backup.title': 'Copie des sauvegardes',
-  'backup.intro': "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés sont copiés. Un personnage ne garde qu'une copie dans la sauvegarde du jour, la plus récente : son ancienne copie dans un autre dossier en est retirée. Rien d'autre n'est jamais supprimé.",
+  'backup.intro': "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, seuls les fichiers nouveaux ou modifiés sont copiés. Un personnage ne garde qu'une copie dans la sauvegarde du jour, la plus récente : son ancienne copie dans un autre dossier en est retirée. Au-delà du nombre de copies conservées, les plus anciennes copies datées de chaque mode de jeu sont supprimées.",
   'backup.enabled': 'Copier les sauvegardes automatiquement',
   'backup.dir': 'Dossier des copies',
   'backup.dirHint': 'Chemin absolu, en dehors du dossier des sauvegardes. Chaque copie va dans',
+  'backup.keptCopies': 'Copies datées conservées par mode de jeu',
+  'backup.keptCopiesHint':
+    'Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la corbeille). 0 = garder toutes les copies.',
   'backup.when': 'Quand',
   'backup.onStartup': "Au démarrage de l'application",
   'backup.game': 'Pendant le jeu : au lancement, toutes les',
