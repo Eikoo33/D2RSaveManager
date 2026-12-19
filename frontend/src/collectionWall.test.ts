@@ -148,6 +148,8 @@ describe('exemplaires d’une entrée, par ligne du détail', () => {
       ['Eikrud', 'e#1', 1],
       ['Eikrud', 'e#1', 1],
     ])
+  })
+})
 
 describe('nombre du titre d’un groupe, selon le filtre', () => {
   const uniques = tree[0]

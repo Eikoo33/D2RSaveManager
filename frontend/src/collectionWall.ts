@@ -61,6 +61,7 @@ export function groupCopies(copies: CollectionCopy[]): CopyLine[] {
     }
   }
   return lines
+}
 
 /** ce que compte le titre d'un groupe : les trouvés (« tout » et « trouvé »), les manquants ou les plus possédés */
 export type CountKind = 'found' | 'missing' | 'notOwned'
