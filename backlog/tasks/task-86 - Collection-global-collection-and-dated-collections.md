@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: To Do
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-19T16:56:41Z'
+updated_date: '2026-12-19T16:57:46Z'
 labels:
   - backend
   - frontend
@@ -87,4 +87,6 @@ Open questions for the user:
 
 | 2026-12-19 | The snapshot keeps the unique identifier of every item of the saves, so that none of them can enter the new collection | user |
 | 2026-12-19 | To handle in the design: an identifier is not always unique (two different runewords of the user's saves both carried the identifier 00000000 until they were fixed by hand on 2026-12-19, and two real pairs of copied items remain); a new item that carries an identifier of the snapshot would be taken for an old one | orchestrator |
+
+| 2026-12-19 | When the identifier of an item is zero, the snapshot also compares the content of the item: an item with identifier zero is an old one only if the snapshot holds an item with identifier zero and the same content | user |
 <!-- SECTION:NOTES:END -->
