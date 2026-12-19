@@ -19,11 +19,28 @@ const props = defineProps<{ view: CollectionView }>()
 const FILTERS: WallFilter[] = ['all', 'missing', 'found', 'notOwned']
 const filter = ref<WallFilter>('all')
 
-const { isCollapsed, toggle } = useCollapsedGroups(
+const { isCollapsed, toggle, setCollapsed } = useCollapsedGroups(
   () => 'd2r.collapsedGroups.collection',
   () => [],
   () => false,
 )
+
+/** chemin de clés d'un groupe (`uniques/weapons/elite`), unique dans l'arbre */
+const pathOf = (parent: string, group: CollectionGroup) => (parent ? `${parent}/${group.key}` : group.key)
+
+/** chemins de clés de tous les groupes de l'arbre reçu, à toute profondeur, quel que soit le filtre */
+const allPaths = computed(() => {
+  const out: string[] = []
+  const walk = (groups: CollectionGroup[], parent: string) => {
+    for (const group of groups) {
+      const path = pathOf(parent, group)
+      out.push(path)
+      walk(group.groups, path)
+    }
+  }
+  walk(props.view.categories, '')
+  return out
+})
 
 /**
  * nombre du titre d'un groupe : ce que montre le filtre (trouvés, manquants ou plus possédés) sur le total du groupe ;
@@ -51,7 +68,7 @@ const rows = computed(() => {
   const out: Row[] = []
   const walk = (groups: CollectionGroup[], depth: number, parent: string) => {
     for (const group of groups) {
-      const path = parent ? `${parent}/${group.key}` : group.key
+      const path = pathOf(parent, group)
       const collapsed = isCollapsed(path)
       out.push({ group, depth, path, collapsed, count: count(group) })
       if (!collapsed) walk(group.groups, depth + 1, path)
@@ -86,18 +103,28 @@ async function close() {
 
 <template>
   <div class="wall" @keydown.esc="close">
-    <div class="filter seg" role="group" :aria-label="t('collection.wall.filterLabel')">
-      <button
-        v-for="f in FILTERS"
-        :key="f"
-        type="button"
-        class="small"
-        :class="{ on: filter === f }"
-        :aria-pressed="filter === f"
-        @click="filter = f"
-      >
-        {{ t(`collection.wall.filter.${f}`) }}
-      </button>
+    <div class="bar">
+      <div class="filter seg" role="group" :aria-label="t('collection.wall.filterLabel')">
+        <button
+          v-for="f in FILTERS"
+          :key="f"
+          type="button"
+          class="small"
+          :class="{ on: filter === f }"
+          :aria-pressed="filter === f"
+          @click="filter = f"
+        >
+          {{ t(`collection.wall.filter.${f}`) }}
+        </button>
+      </div>
+      <div class="fold-all">
+        <button type="button" class="small" :disabled="!allPaths.some(isCollapsed)" @click="setCollapsed([])">
+          {{ t('collection.wall.expandAll') }}
+        </button>
+        <button type="button" class="small" :disabled="allPaths.every(isCollapsed)" @click="setCollapsed(allPaths)">
+          {{ t('collection.wall.collapseAll') }}
+        </button>
+      </div>
     </div>
     <div class="body" :class="{ open: shown }">
       <div class="groups">
@@ -248,5 +275,16 @@ async function close() {
   /* 10 px entre les rangées : la pastille « Nouveau » dépasse de 7 px en haut de sa tuile */
   gap: 10px 6px;
   margin: 6px 0 4px 22px;
+}
+/* ligne du filtre, suivi des boutons « tout déplier » et « tout replier » */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.fold-all {
+  display: inline-flex;
+  gap: 6px;
 }
 </style>

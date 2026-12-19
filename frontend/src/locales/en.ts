@@ -157,6 +157,8 @@ const messages = {
   'collection.wall.filter.missing': 'Missing',
   'collection.wall.filter.found': 'Found',
   'collection.wall.filter.notOwned': 'No longer owned',
+  'collection.wall.expandAll': 'Expand all',
+  'collection.wall.collapseAll': 'Collapse all',
   'collection.wall.empty': 'No entry matches this filter.',
   'collection.wall.count': '{count} / {total} ({percent}%)',
   'collection.wall.countTitle.found': '{count} / {total} found ({percent}%)',

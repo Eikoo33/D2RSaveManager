@@ -1741,6 +1741,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
     Hovering the heading of a group names what is counted ("3 / 10 missing (30%)"). The numbers of the statistics of the tab do not change with the filter.
   - Each category and each sub-group can be folded; the groups folded are remembered on this computer.
+  - Two buttons expand or collapse every group at once, whatever the filter shows; collapsing all leaves only the categories, folded, and a category unfolded afterwards shows its sub-groups folded. The result is remembered like a fold made by hand. A button that would change nothing is disabled.
   - A filter shows every entry, the missing ones, the found ones (owned or no longer owned), or those no longer owned. A group left without any entry is hidden.
   - A new find (EF-COL-04) is marked on the wall while the tab shows the collection read with it.
 
