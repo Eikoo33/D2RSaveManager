@@ -1,6 +1,7 @@
 //! Configuration of the executable: each property is read from the arguments
-//! (`--name=value`, then `-Dname=value` that the Windows setup passes), then from its
-//! environment variables, then takes its default. Any other argument is ignored.
+//! (`--name=value`, then `-Dname=value`), then from its environment variables, then takes
+//! its default. Any other argument is ignored. The Windows setup passes `--name=value`
+//! arguments and sets the user variable `D2R_SETTINGS_FILE`.
 
 use std::fmt;
 use std::path::PathBuf;

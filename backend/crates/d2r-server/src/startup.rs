@@ -126,6 +126,8 @@ fn start(
     };
     let (logs, log_levels) = logging::dispatch(Some(file), console(), clock(), user_profile);
     install_logs(logs);
+    // before the level of the settings applies: always written
+    tracing::info!("Data folder: {}", data_dir.display());
     // held until the end, after the work in progress
     let _instance = match single_instance::lock(&data_dir) {
         Ok(Some(instance)) => instance,
@@ -498,6 +500,11 @@ mod tests {
             logs.contains(r"Saves folder: %USERPROFILE%\saves"),
             "{logs}"
         );
+        // the data folder used, written at the start by the server
+        assert!(
+            logs.contains("INFO  [server]     Data folder: %USERPROFILE%\\data\n"),
+            "{logs}"
+        );
         assert!(!logs.contains(&profile), "{logs}");
     }
 
@@ -534,7 +541,9 @@ mod tests {
         assert_eq!(backend.join().unwrap(), ExitCode::SUCCESS);
 
         let logs = fs::read_to_string(dir.path().join("data/logs/d2r-save-manager.log")).unwrap();
-        // the folder of the saves is logged as the settings are read, before their level applies
+        // the data folder and the folder of the saves are logged before the level of the
+        // settings applies
+        assert!(logs.contains("Data folder: "), "{logs}");
         assert!(logs.contains("Saves folder: "), "{logs}");
         assert!(!logs.contains("Listening on"), "{logs}");
         assert!(!logs.contains("Server stopped"), "{logs}");

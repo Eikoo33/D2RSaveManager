@@ -259,4 +259,4 @@ Then report to the user, with the release link, the new beta version and the doc
 ## After the release
 
 - **Pending phrases**: documents that announced the release as pending are updated (`release.yml` "has not run yet", "first release on request"…).
-- **Installation**: the user installs the setup themselves. Never run it on their machine without their consent: it installs the real application, launched at logon, on port 8080 by default.
+- **Installation**: the user installs the setup themselves. Its manual test procedure is [installer-manual-test.md](../procedures/installer-manual-test.md), run on a test account. Never run it on their machine without their consent: it installs the real application, launched at logon, on port 8080 by default.

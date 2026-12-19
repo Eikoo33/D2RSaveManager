@@ -409,7 +409,7 @@ To run one share locally: `cargo.exe xtask mutants --shard 0/40`, then `cargo.ex
 5. It builds the setup of the Rust binary on `windows-latest` with `installer/windows/build.sh`: Rust toolchain, `cargo-about` 0.9.3 through `taiki-e/install-action`, Node 22, Inno Setup.
 6. It publishes the GitHub release, whose note is the file `doc/versions/release-notes/<tag>.md`.
 
-The installer it builds: [windows-installer.md](../installation/windows-installer.md). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.
+The installer it builds: [windows-installer.md](../installation/windows-installer.md). How to test it by hand: [installer-manual-test.md](../procedures/installer-manual-test.md). The full procedure is in [release.md](release.md). `release.sh` runs its mechanical steps.
 
 ### SHA-256 repository
 
