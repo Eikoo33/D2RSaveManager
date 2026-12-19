@@ -276,7 +276,7 @@ describe('CollectionStart', () => {
     expect(w.find('.error-text').exists()).toBe(false)
   })
 
-  it('déjà commencée (par une autre fenêtre) : le message, puis la collection relue', async () => {
+  it("déjà commencée (par une autre fenêtre) : le message dans un toast d'erreur, puis la collection relue", async () => {
     vi.spyOn(api, 'startCollection').mockRejectedValue(
       new ApiError(409, 'COLLECTION_ALREADY_STARTED', 'The collection of this game mode is already started.'),
     )
@@ -285,7 +285,8 @@ describe('CollectionStart', () => {
     const w = start()
     await button(w, 'takeOver').trigger('click')
     await answer(true)
-    expect(w.get('.error-text').text()).toBe('The collection of this game mode is already started.')
+    expect(toasts()).toEqual([['error', 'The collection of this game mode is already started.']])
+    expect(w.find('.error-text').exists()).toBe(false)
     expect(read).toHaveBeenCalledTimes(1)
     expect(collection.view).toEqual(started)
   })

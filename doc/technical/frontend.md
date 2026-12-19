@@ -375,7 +375,7 @@ A click on a button runs these steps:
 | success, new collection | a success toast, `collection.start.done.new`; the view read again shows the started collection |
 | success, take-over in Reign of the Warlock | a success toast, `collection.start.done.takeOver.rotw`: `{chronicle}` finds from the Chronicle (`fromChronicle`), `{before}` found before (`foundBefore`) |
 | success, take-over in the Expansion | a success toast, `collection.start.done.takeOver.expansion`: `{before}` found before |
-| refusal `COLLECTION_ALREADY_STARTED` (another window started it) | the message in `.error-text`, then the view is read again (`loadCollection()`), which shows the started collection |
+| refusal `COLLECTION_ALREADY_STARTED` (another window started it) | the message in an error toast (`toastError` of `store.ts`), then the view is read again (`loadCollection()`), which shows the started collection; the toast outlives the start screen that the started collection replaces |
 | any other refusal | the message in `.error-text`; the buttons are enabled again, nothing is read again |
 
 ### Statistics of the collection

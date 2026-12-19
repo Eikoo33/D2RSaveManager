@@ -4,7 +4,7 @@ import { ApiError, type CollectionStartChoice, type CollectionView } from '../ap
 import { loadCollection, startCollection } from '../collection'
 import { confirmDialog } from '../dialogs'
 import { formatNumber, t } from '../i18n'
-import { toast } from '../store'
+import { toast, toastError } from '../store'
 
 // Collection pas commencée : ce qu'il y a à trouver, puis le choix du démarrage (nouvelle collection ou reprise de
 // l'existant), confirmé car rien ne remet une collection à zéro. La réussite est dite dans un toast ; la vue relue
@@ -53,9 +53,12 @@ async function start(choice: CollectionStartChoice) {
     const result = await startCollection(choice)
     toast(done(choice, result.fromChronicle, result.foundBefore))
   } catch (e) {
-    error.value = (e as Error).message
-    // une autre fenêtre l'a commencée : la vue relue la montre
-    if (e instanceof ApiError && e.code === 'COLLECTION_ALREADY_STARTED') await loadCollection()
+    // une autre fenêtre l'a commencée : le refus dans un toast, qui survit à l'écran de démarrage que la vue relue
+    // remplace par la collection commencée
+    if (e instanceof ApiError && e.code === 'COLLECTION_ALREADY_STARTED') {
+      toastError(e)
+      await loadCollection()
+    } else error.value = (e as Error).message
   } finally {
     running.value = null
   }
