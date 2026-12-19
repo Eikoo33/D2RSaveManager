@@ -1,14 +1,18 @@
 ---
 id: TASK-74
 title: Measure the disk queries per file of the scan and of the other listings
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18T11:42:00Z'
-updated_date: '2026-12-19T07:08:50Z'
+updated_date: '2026-12-19T07:23:47Z'
 labels:
   - backend
 milestone: m-9
 dependencies: []
+modified_files:
+  - backend/crates/d2r-infra/tests/measure_store_queries.rs
+  - doc/development/development.md
+  - doc/development/testing.md
 type: spike
 ordinal: 82000
 ---
@@ -24,16 +28,16 @@ Follow-up of Backlog task TASK-73, which made the list of the backup copies use 
 - [x] #1 The number of disk queries and the time of a cold and of a warm scan are measured on a copy of the saves (cargo xtask measure), before any change, and written in the notes
 - [x] #2 For each caller listed in the description, the notes give the queries it makes per folder and per file and what a listing with kinds (or with metadata) would save
 - [x] #3 The figures and a recommendation per caller are shown to the user, who decides what is changed; each change decided becomes an increment of this task or a task of its own
-- [ ] #4 No behaviour changes without that decision: the golden files and the answers of the API are unchanged
+- [x] #4 No behaviour changes without that decision: the golden files and the answers of the API are unchanged
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -41,8 +45,9 @@ Follow-up of Backlog task TASK-73, which made the list of the backup copies use 
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | rust-developer | Copy of the saves, cold and warm scan timed, disk queries counted per method of SaveStore, queries per caller and what a listing with kinds or with metadata would save, recommendations; nothing committed | | | In progress |
-| 2 | 2 | orchestrator | Figures and recommendations shown to the user, who decides what is changed | | | To do |
+| 1 | 1 | rust-developer | Copy of the saves, cold and warm scan timed, disk queries counted per method of SaveStore, queries per caller and what a listing with kinds or with metadata would save, recommendations | not committed | measures in the notes | Done |
+| 2 | 2 | orchestrator | Figures and recommendations shown to the user: nothing changed in the code, the counting test kept | | | Done |
+| 3 | 3 | rust-developer | Ignored test measure_store_queries without the prototypes, development.md and testing.md, copy of the saves deleted | a5acbbf1 / aa254b91 | GATES OK, 2 ignored; on main 2666 passed 2 ignored | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -80,3 +85,9 @@ One query costs about 20 microseconds with the system cache warm. Recommendation
 | 2026-12-19 | No task for the warm scan at 56 ms; the measure of development.md is updated | user |
 | 2026-12-19 | The counting test is kept in the repository as a measuring tool, without the listing prototypes | user |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The disk queries of the scan and of the other listings were measured on a copy of the saves (340 cold, 241 warm and per quick check; under 1 ms per action for the other callers). Decision of the user: no change of the production code. Kept: the ignored test measure_store_queries of d2r-infra, which counts the queries per method of SaveStore, documented in development.md with the reference figures. No golden file nor API answer changed. Runners green on main (GATES OK, 2666 passed, 2 ignored); groma: 28 findings, all accepted. Merge commit aa254b91, ships in release 1.6.
+<!-- SECTION:FINAL_SUMMARY:END -->
