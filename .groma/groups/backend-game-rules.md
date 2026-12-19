@@ -18,3 +18,4 @@ Pure domain computations (crate d2r-core): item descriptions, placement and equi
 - [Quest and waypoint rules](../systems/d2rsavemanager/containers/backend/components/quest-rules.md "quest-rules")
 - [Backend texts and labels](../systems/d2rsavemanager/containers/backend/components/texts-and-labels.md "texts-and-labels")
 - [Skill levels](../systems/d2rsavemanager/containers/backend/components/skill-levels.md "skill-levels")
+- [Collection catalogue](../systems/d2rsavemanager/containers/backend/components/collection-catalogue.md "collection-catalogue")

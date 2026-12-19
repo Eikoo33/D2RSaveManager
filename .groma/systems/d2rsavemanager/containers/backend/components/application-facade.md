@@ -31,11 +31,13 @@ groma:
       file: backend/crates/d2r-app/src/inbound/restore_commands.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/inbound/favourites_commands.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/inbound/collection_commands.rs
   technology: Rust, crate d2r-app
 description: Entry point of every use case for HTTP, timers and the icon
 ---
 
-`AppFacade` builds the use cases from the outbound adapters it is given and implements the inbound ports: `Application` and its command traits (archive, backup, buffer, favourites, move, restore, settings) for HTTP, `Jobs` for the timers, `TrayFacade` for the notification-area icon. It sequences use cases (a scan, then its history, then the refresh of the favourite lists) so that the inbound adapters hold no logic, and reads the languages and the miscellaneous-items setting from the current settings for each call.
+AppFacade builds the use cases from the outbound adapters it is given and implements the inbound ports: Application and its command traits (archive, backup, buffer, collection, favourites, move, restore, settings) for HTTP, Jobs for the timers, TrayFacade for the notification-area icon. It sequences use cases (a scan, then its history, then the refresh of the favourite lists, then the record of what the collection of the game mode shown sees for the first time) so that the inbound adapters hold no logic, and reads the languages and the miscellaneous-items setting from the current settings for each call.
 
 ## Relationships
 
@@ -52,3 +54,4 @@ description: Entry point of every use case for HTTP, timers and the icon
 | [backend/crates/d2r-app/src/facade.rs](../../../../../../backend/crates/d2r-app/src/facade.rs) | [backend/crates/d2r-app/src/backup/game_process.rs](../../../../../../backend/crates/d2r-app/src/backup/game_process.rs) | Checks the game | Rust |
 | [backend/crates/d2r-app/src/facade.rs](../../../../../../backend/crates/d2r-app/src/facade.rs) | [backend/crates/d2r-app/src/saves_write_lock.rs](../../../../../../backend/crates/d2r-app/src/saves_write_lock.rs) | Serialises item moves | Rust |
 | [backend/crates/d2r-app/src/facade.rs](../../../../../../backend/crates/d2r-app/src/facade.rs) | [backend/crates/d2r-app/src/favourites/favourites_service.rs](../../../../../../backend/crates/d2r-app/src/favourites/favourites_service.rs) | Manages favourite lists | Rust |
+| [backend/crates/d2r-app/src/facade.rs](../../../../../../backend/crates/d2r-app/src/facade.rs) | [backend/crates/d2r-app/src/collection/collection_service.rs](../../../../../../backend/crates/d2r-app/src/collection/collection_service.rs) | Manages the collection | Rust |

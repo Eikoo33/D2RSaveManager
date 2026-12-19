@@ -25,8 +25,11 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-save/src/error.rs
       symbol: fmt
+    - scanner: rust
+      file: backend/crates/d2r-save/src/chronicle.rs
+      symbol: read_chronicle
   technology: Rust, crate d2r-save
 description: Parses .d2s characters and .d2i shared stashes into a model
 ---
 
-Bytes in, model out, without any file access: a bit reader, the Huffman coding of item codes and the embedded coding tables read the character saves of versions 97 to 105 (header, statistics, quests and waypoints, items of the character, of its mercenary, corpse and golem) and the shared stashes (normal tabs and the Reign of the Warlock materials tab). Each item keeps the byte range it occupies and its identifier, which the item move relies on. A save it cannot read gives a typed `ReadError`, never wrong values.
+Bytes in, model out, without any file access: a bit reader, the Huffman coding of item codes and the embedded coding tables read the character saves of versions 97 to 105 (header, statistics, quests and waypoints, items of the character, of its mercenary, corpse and golem) and the shared stashes (normal tabs, the Reign of the Warlock materials tab and its Chronicle, the record the game keeps of the uniques, set items and runewords found, with their date and what dropped them). Each item keeps the byte range it occupies and its identifier, which the item move relies on. A save it cannot read gives a typed ReadError, never wrong values.

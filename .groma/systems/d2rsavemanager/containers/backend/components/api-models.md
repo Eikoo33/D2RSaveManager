@@ -35,11 +35,13 @@ groma:
       file: backend/crates/d2r-app/src/models/restore.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/models/favourites.rs
+    - scanner: rust
+      file: backend/crates/d2r-app/src/models/collection.rs
   technology: Rust, crate d2r-app, serde
 description: Data transfer objects served by the API
 ---
 
-The serialisable structures the API returns: characters and their detail (layout, statistics, mercenary, quests, skills tab with its trees, out-of-class skills and item bonuses), shared stashes, item records, sets and uniques, archive results, export sheets, move previews, the buffer view and the favourite lists with their copies. They are built from the snapshot and the domain results in the requested languages.
+The serialisable structures the API returns: characters and their detail (layout, statistics, mercenary, quests, skills tab with its trees, out-of-class skills and item bonuses), shared stashes, item records, sets and uniques, archive results, export sheets, move previews, the buffer view, the favourite lists with their copies and the collection view (counts, wall, last finds, progress). They are built from the snapshot and the domain results in the requested languages.
 
 ## Relationships
 

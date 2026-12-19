@@ -16,8 +16,10 @@ groma:
       file: backend/crates/d2r-infra/src/versioned_json.rs
     - scanner: rust
       file: backend/crates/d2r-infra/src/json_favourites_store.rs
+    - scanner: rust
+      file: backend/crates/d2r-infra/src/json_collection_store.rs
   technology: Rust, crate d2r-infra, serde_json
-description: Settings, histories, move buffer and favourite lists as JSON files
+description: Settings, histories, move buffer, favourite lists and collections as JSON files
 ---
 
-Persist `settings.json` (one key per line, ASCII-escaped, CRLF, a format the installer also reads), the scan and backup histories, the move buffer and the favourite lists (folder `favourites/`, one `<list name>.json` file per list) in the data folder, with versioned JSON documents.
+Persist settings.json (one key per line, ASCII-escaped, CRLF, a format the installer also reads), the scan and backup histories, the move buffer, the favourite lists (folder favourites/, one <list name>.json file per list) and the collections (folder collection/, one file per game mode) in the data folder, with versioned JSON documents.

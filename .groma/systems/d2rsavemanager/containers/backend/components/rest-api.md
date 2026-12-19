@@ -53,6 +53,8 @@ groma:
       symbol: log_request
     - scanner: rust
       file: backend/crates/d2r-http/src/router/logs.rs
+    - scanner: rust
+      file: backend/crates/d2r-http/src/router/collection.rs
   technology: Rust, crate d2r-http, axum
 description: The /api/* routes, their parameters, views and errors
 ---

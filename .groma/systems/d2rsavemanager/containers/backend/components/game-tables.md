@@ -30,8 +30,11 @@ groma:
       file: backend/crates/d2r-core/src/mercenaries.rs
     - scanner: rust
       file: backend/crates/d2r-core/src/language.rs
+    - scanner: rust
+      file: backend/crates/d2r-core/src/chronicle_sources.rs
+      symbol: source_name
   technology: Rust, crate d2r-core, embedded JSON / TXT tables
 description: 'Embedded game data: items, affixes, sets, uniques, runewords, skills, mercenaries'
 ---
 
-Loads the game tables embedded in the binary (`donnees/`): item bases and types, magic affixes, runewords, uniques and sets, gems and runes, properties, experience levels, mercenary rows, skills and classes, and the English / French string tables of the game. Every other domain part reads its game facts here. A D2R patch that adds an item or a stat needs these tables updated by hand (procedure in `doc/procedures/game-data-update.md`).
+Loads the game tables embedded in the binary (donnees/): item bases and types, magic affixes, runewords, uniques and sets, gems and runes, properties, experience levels, mercenary rows, skills and classes, and the English / French string tables of the game. It also names what dropped a find of the Chronicle (a monster or an object) from its identifier. Every other domain part reads its game facts here. A D2R patch that adds an item or a stat needs these tables updated by hand (procedure in doc/procedures/game-data-update.md).
