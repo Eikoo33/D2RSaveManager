@@ -106,6 +106,8 @@ What git does, its options, the author of the commit and the SSH key: [business-
 
 The Inno Setup script `installer/windows/D2RSaveManager.iss` is built by `installer/windows/build.sh` into `installer/dist/D2RSaveManager-setup-<version>.exe`. The version is the `version` of `[workspace.package]` in `backend/Cargo.toml`.
 
+The script has no automated test. After every change of it, follow the manual procedure [installer-manual-test.md](../procedures/installer-manual-test.md) on a Windows test account.
+
 ### Installation per user
 
 - **Without administrator rights** (`PrivilegesRequired=lowest`).

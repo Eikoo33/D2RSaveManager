@@ -81,6 +81,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | [Supporting a new save format version](procedures/new-save-format.md) | the game writes its saves in a new version |
 | [New game mode](procedures/new-game-mode.md) | the game adds a kind of game, kept apart from the others like Reign of the Warlock |
 | [Adding a language](procedures/new-language.md) | the application is translated into one more language |
+| [Manual test of the Windows installer](procedures/installer-manual-test.md) | the script of the Windows setup changes: the cases to check by hand on a test account |
 
 ## Versions
 
