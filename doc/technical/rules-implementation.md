@@ -859,7 +859,7 @@ The game tables give no label to an item type (column `type`): the sub-groups of
 
 ### Last finds
 
-`last_finds` sorts the finds of the catalogue by `(Reverse(found_at), key)` and keeps the first 20 (`LAST_FINDS`), as `RecentFind`.
+`last_finds` (`collection/collection_view.rs`) leaves out the finds of the catalogue whose `Find::origin` is `Origin::FoundBefore`, sorts the others by `(Reverse(found_at), key)` and keeps the first 20 (`LAST_FINDS`), as `RecentFind`. The other parts of `CollectionView` (`found`, the wall, `progress`, `novelties`) are built from every find of the catalogue, found before included.
 
 ### Progress of the collection
 
@@ -869,7 +869,7 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/view_tests.rs` | built snapshots: not started (totals of both catalogues), unreadable, the tree of the wall and its order, a missing entry with its picture, owned and no longer owned with their copies (socketed ones included), the find with its origin and source, the two languages, the counts and a find outside the catalogue, the 20 last finds, the progress in two time zones, the view read from memory without writing; the reference saves after their take-over |
+| `collection/collection_service/view_tests.rs` | built snapshots: not started (totals of both catalogues), unreadable, the tree of the wall and its order, a missing entry with its picture, owned and no longer owned with their copies (socketed ones included), the find with its origin and source, the two languages, the counts and a find outside the catalogue, the 20 last finds and those found before left out of them, the progress in two time zones, the view read from memory without writing; the reference saves after their take-over |
 | `models/collection.rs` | the JSON names of every DTO |
 
 ### The routes of the collection

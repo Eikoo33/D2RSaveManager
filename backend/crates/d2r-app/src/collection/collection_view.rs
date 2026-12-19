@@ -357,9 +357,14 @@ fn origin(find: &Find, items: Language) -> (FindOrigin, Option<String>) {
     }
 }
 
-/// The [`LAST_FINDS`] most recent of `finds`, most recent first, then by key.
+/// The [`LAST_FINDS`] most recent of `finds` from the Chronicle or a scan, most recent first,
+/// then by key: the finds found before the collection began are left out.
 fn last_finds(finds: &[(&CatalogueEntry, &Find)], items: Language) -> Vec<RecentFind> {
-    let mut recent = finds.to_vec();
+    let mut recent: Vec<_> = finds
+        .iter()
+        .filter(|(_, find)| find.origin != Origin::FoundBefore)
+        .copied()
+        .collect();
     recent.sort_by_key(|(entry, find)| (Reverse(find.found_at), &entry.key));
     recent
         .into_iter()

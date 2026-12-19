@@ -2852,6 +2852,11 @@ A choice of the application.
 
 The 20 most recent finds, most recent first; two finds of the same date come by their key. Each gives its name, its date, its origin and its source. A choice of the application.
 
+- Only the finds of the Chronicle and those seen by a scan are listed.
+- The finds found before the start are left out: they all carry the date of the take-over, so they would hide the real last finds of the Chronicle.
+- Right after a take-over without any find of the Chronicle nor of a scan, the list is empty.
+- The counts, the wall, the progress and the novelties still hold the finds found before.
+
 ### Progress of the collection
 
 The number of entries found by the end of each day, from the first day of a find to the last. A choice of the application.

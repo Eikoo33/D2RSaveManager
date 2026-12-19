@@ -387,7 +387,7 @@ A click on a button runs these steps:
 | Panel | Content | Keys |
 |---|---|---|
 | `.summary` | `.found`: "687 / 688 found (99%)", then the bar of the whole collection; then `.categories`, one row per category in the order of `categories`: its label, its bar, `.count` "420 / 421", `.percent` "99%" | `collection.found`, `collection.stats.count`, `stats.percent` |
-| `.recent` | title "Last finds"; `.last-finds`, the `lastFinds` in the order received (most recent first), see below; when the list is empty, `.no-finds` "No find yet." | `collection.stats.lastFinds`, `collection.stats.noFinds` |
+| `.recent` | title "Last finds"; `.last-finds`, the `lastFinds` in the order received (most recent first; the backend leaves out the finds found before), see below; when the list is empty, `.no-finds` "No find yet.", as right after a take-over | `collection.stats.lastFinds`, `collection.stats.noFinds` |
 | `.progress` | title "Progress"; the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
 
 - Every percentage is `collectionPercent` (rounded down, 0 when the total is 0), written through `stats.percent`; numbers go through `formatNumber`.
@@ -426,7 +426,7 @@ Each row of `.last-finds` gives:
 - The SVG has `role="img"` and an `aria-label` that states the numbers: "From 12/01/2026 to 12/31/2026: 60 / 100 found", or "On 12/01/2026: 25 / 100 found". The same sentence is the visible `figcaption`.
 - Left of the chart: the total (`.y-total`, top) and 0 (`.y-zero`, bottom). Right of it: the found count of the last point (`.y-found`), at the height of that point.
 - Dates of the days go through `formatDay` (`i18n.ts`): a `YYYY-MM-DD` day in the date format of the language, without time nor time zone shift.
-- The chart gives no caption for the jump of a take-over day: the view does not say reliably which day a take-over was (the last finds hold only 20 finds).
+- The chart gives no caption for the jump of a take-over day: the view does not say reliably which day a take-over was (the last finds hold only 20 finds, and none found before).
 
 `collectionChart.ts` holds the pure functions of the chart, in the coordinates of the `viewBox` `0 0 CHART_WIDTH CHART_HEIGHT` (300 × 100):
 
