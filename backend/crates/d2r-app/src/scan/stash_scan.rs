@@ -161,16 +161,7 @@ fn readable(
         items
             .iter()
             .filter(|record| filter(record))
-            .map(|record| {
-                if matches!(
-                    record.location,
-                    Location::StashRunes | Location::StashGems | Location::StashMaterials
-                ) {
-                    u64::from(record.item.quantity.unwrap_or(0))
-                } else {
-                    1
-                }
-            })
+            .map(units)
             .sum()
     };
     let runes = count(|r| r.item.category == Category::Rune);
@@ -204,6 +195,18 @@ fn readable(
         hidden_cells,
         hidden_items,
         chronicle,
+    }
+}
+
+/// Number of items `record` holds: the quantity of a stack of the materials tab, otherwise 1.
+pub(crate) fn units(record: &ItemRecord) -> u64 {
+    if matches!(
+        record.location,
+        Location::StashRunes | Location::StashGems | Location::StashMaterials
+    ) {
+        u64::from(record.item.quantity.unwrap_or(0))
+    } else {
+        1
     }
 }
 

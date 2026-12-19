@@ -22,12 +22,12 @@ use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
 
 /// A minute after the start, then two: the ends of two scans.
-const FIRST_SCAN: i64 = NOW + 60_000;
-const SECOND_SCAN: i64 = NOW + 120_000;
+pub(super) const FIRST_SCAN: i64 = NOW + 60_000;
+pub(super) const SECOND_SCAN: i64 = NOW + 120_000;
 
 /// The store of the collections, and what the services over it share.
-struct Fixture {
-    store: FakeCollectionStore,
+pub(super) struct Fixture {
+    pub(super) store: FakeCollectionStore,
     clock: FakeClock,
     known: Mutex<KnownCollections>,
 }
@@ -43,7 +43,7 @@ impl Fixture {
     }
 
     /// The collection of `mode` started at [`NOW`], empty.
-    fn started(mode: GameMode) -> Self {
+    pub(super) fn started(mode: GameMode) -> Self {
         Self::new(FakeCollectionStore::default().with_collection(mode, started_now()))
     }
 
@@ -56,12 +56,12 @@ impl Fixture {
     }
 
     /// Records `snapshot`, what it logged.
-    fn scan(&self, snapshot: &Snapshot) -> Vec<(Level, String)> {
+    pub(super) fn scan(&self, snapshot: &Snapshot) -> Vec<(Level, String)> {
         captured(|| self.service().record_scan(snapshot)).1
     }
 
     /// The finds kept by the store for `mode`.
-    fn kept(&self, mode: GameMode) -> Vec<(String, Find)> {
+    pub(super) fn kept(&self, mode: GameMode) -> Vec<(String, Find)> {
         finds(&self.store.collection(mode).expect("started"))
     }
 }
@@ -72,7 +72,7 @@ fn started_now() -> Collection {
 }
 
 /// `snapshot`, its scan ended at `millis`.
-fn scanned_at(millis: i64, snapshot: Snapshot) -> Snapshot {
+pub(super) fn scanned_at(millis: i64, snapshot: Snapshot) -> Snapshot {
     Snapshot {
         scanned_at: Timestamp::from_millis(millis),
         ..snapshot
@@ -90,7 +90,7 @@ fn expansion_runes(millis: i64, codes: &[&str]) -> Snapshot {
 }
 
 /// A find of a scan ended at `millis`, not seen yet.
-fn seen_by_a_scan(millis: i64) -> Find {
+pub(super) fn seen_by_a_scan(millis: i64) -> Find {
     Find {
         found_at: Timestamp::from_millis(millis),
         origin: Origin::Scan,

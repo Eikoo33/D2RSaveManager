@@ -920,7 +920,7 @@ The tree of the wall:
 | `uniqueId` | integer or null | the identifier of a unique, for its own picture (`DescribedItem.uniqueId`) |
 | `setItemId` | integer or null | the identifier of a set item, for its own picture (`DescribedItem.setItemId`) |
 | `runes` | string[] | the codes of the runes of a runeword, in the order they go into the item: its picture is these runes side by side; `[]` for the other entries |
-| `state` | string | `missing` (never found), `owned` (found, and the last scan sees a copy), `notOwned` (found, but no copy in the last scan) |
+| `state` | string | `missing` (never found; a rune made in the Horadric Cube too, though the last scan holds it: it is not a find), `owned` (found, and the last scan sees a copy), `notOwned` (found, but no copy in the last scan) |
 | `find` | `EntryFind` or null | its find; null when `missing` |
 | `copies` | `CollectionCopy[]` | the copies of the last scan, active owners first, then by owner name (regardless of case and accents); `[]` unless `owned` |
 

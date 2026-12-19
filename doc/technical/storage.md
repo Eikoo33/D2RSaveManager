@@ -26,7 +26,7 @@ The data folder is the folder of `settings.json`:
   known_hosts                fingerprint of the git servers, only with an SSH key (backupGitSshKey)
   move-buffer-<mode>.json    buffer of the items to move of a game mode (item move, references only)
   collection/
-    <mode>.json              the collection of a game mode: its start date and the entries of the catalogue found
+    <mode>.json              the collection of a game mode: its start date, the entries of the catalogue found and the number of each rune of the last scan
   favourites/
     <list name>.json         one favourite list per file (game identifiers, a snapshot of each item, where it was last seen): the lists of Reign of the Warlock softcore
     <mode>/
@@ -186,6 +186,7 @@ The folder `collection/` holds the collection of each game mode, one file per mo
 | `version` | the version of the format, `1` |
 | `startedAt` | when the collection was started, in milliseconds since 1970 (UTC) |
 | `finds` | the entries of the catalogue found, sorted by key, so that writing the same collection again gives the same file |
+| `runeCounts` | the number of each rune the last recorded scan saw in the saves of the mode, by rune code (`r01` El … `r33` Zod), sorted by code; a rune not held is not written. It tells a rune picked up from a rune made in the Horadric Cube at the next scan (see [business-rules.md](../functional/business-rules.md#a-rune-made-in-the-horadric-cube-is-not-a-find)). Absent until a scan that read every save is recorded, and in a file written by a version that did not keep it: such a file is read as is, the next scan records every rune held and writes the numbers |
 
 Each find:
 
@@ -200,7 +201,7 @@ Each find:
 Example:
 
 ```json
-{"version":1,"startedAt":1767225600000,"finds":[{"key":"rune:r01","foundAt":1767225600000,"origin":"foundBefore","novelty":false},{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true},{"key":"unique:122","foundAt":1767231000000,"origin":"chronicle","source":517,"novelty":true}]}
+{"version":1,"startedAt":1767225600000,"finds":[{"key":"rune:r01","foundAt":1767225600000,"origin":"foundBefore","novelty":false},{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true},{"key":"unique:122","foundAt":1767231000000,"origin":"chronicle","source":517,"novelty":true}],"runeCounts":{"r01":2,"r25":1}}
 ```
 
 **Unreadable file.** A file that cannot be read makes the collection of its mode unreadable, with its reason:
@@ -209,7 +210,7 @@ Example:
 |---|---|
 | not JSON, or not a JSON object | the error of the JSON reader |
 | a `version` other than `1` | `unsupported version <version>` |
-| an unknown `origin`, a `source` of `0`, a missing field | the error of the JSON reader |
+| an unknown `origin`, a `source` of `0`, a missing field, a number of runes that is not a whole number of 0 or more | the error of the JSON reader |
 | a key written twice | `the find <key> is written twice` |
 | a folder in place of the file | `not a file` |
 | the file cannot be opened (held by another program, refused) | the error of the system |
@@ -224,7 +225,8 @@ Example:
 | the first need of a mode (its start, the first scan that shows it) | read |
 | the start of a collection | written |
 | a scan that records a new find, or a find that takes the date of the Chronicle | written; a failed write is tried again at the next scan |
-| a scan that changes nothing | untouched |
+| a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
+| a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |
 | the novelties cleared once seen | written, only when there were some |
 
 - A file repaired by hand while the application runs is read at the next start of the application.

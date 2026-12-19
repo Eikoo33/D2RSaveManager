@@ -643,14 +643,15 @@ The collection of a game mode is the module `collection` of `d2r-app`, pure and 
 | `CollectionStore::load(mode)`, `save(mode, &Collection)` | reads the collection of a mode, writes it in place of the one kept; a mode never touches another |
 | `Collection::start(at)` | a started collection with nothing found, dated `at` |
 | `Collection::started_at()` | its start date |
-| `Collection::restore(started_at, finds)` | the collection a store kept: its start date and its finds, a `BTreeMap` from the catalogue key to its `Find` |
+| `Collection::restore(started_at, finds, rune_counts)` | the collection a store kept: its start date, its finds (a `BTreeMap` from the catalogue key to its `Find`) and the numbers of runes of its last recorded scan (`Option<RuneCounts>`, none when the store kept none) |
+| `Collection::rune_counts()`, `keep_rune_counts(RuneCounts)` | the numbers of runes of the last recorded scan, none before the first one; replaced by `record_scan` (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 
 `d2r-infra` `JsonCollectionStore` is the adapter of `CollectionStore`: one file per mode in the folder `collection/` of the data folder (format in [storage.md](storage.md#collections)).
 
 | Case | `load` gives | What the file becomes |
 |---|---|---|
 | no file | `NotStarted` | nothing is created |
-| a file read whole | `Started`, the finds rebuilt through `Collection::restore` | untouched |
+| a file read whole | `Started`, the finds and the numbers of runes (`runeCounts`, none when the file has no such field) rebuilt through `Collection::restore` | untouched |
 | a file that cannot be read | `Unreadable { reason }`, the reason preceded by the path, logged as a warning | untouched: neither rewritten nor deleted |
 
 ### A find
@@ -777,9 +778,9 @@ The collections are kept in memory by `KnownCollections`, shared by every servic
 | `KnownCollections` holds | What happens |
 |---|---|
 | `NotStarted` or `Unreadable` | nothing |
-| `Started(collection)` | `record_snapshot` with `Recording::AfterStart`: each `Snapshot.chronicles`, then each `Snapshot.items` with its socketed items, the same mapping as the take-over; the items are recorded with `Sighting::scan(key, Snapshot.scanned_at)` |
+| `Started(collection)` | `record_snapshot` with `Recording::AfterStart`: each `Snapshot.chronicles`, then each `Snapshot.items` with its socketed items, the same mapping as the take-over; the items are recorded with `Sighting::scan(key, Snapshot.scanned_at)`, the runes only when `recorded_runes` lets them (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 
-`record_snapshot` is shared with `take_over`. It returns `SnapshotFinds`:
+`record_snapshot` is shared with `take_over`. It walks the keys `held_entries` gives, and records each one its `held` argument turns into a `Sighting` (the take-over: all of them). It returns `SnapshotFinds`:
 
 | Field | Counts |
 |---|---|
@@ -792,14 +793,54 @@ The write:
 | Case | `CollectionStore::save` | Then |
 |---|---|---|
 | a new or an updated find | yes | on failure, the collection marked unsaved |
+| new numbers of runes kept (`keep_rune_counts`) | yes | the same |
 | nothing new, the last write failed | yes | written again |
+| nothing new, the same numbers of runes, nothing unsaved | no | |
 
 A failed write after a scan is logged at `ERROR` the first time, then at `DEBUG` (`still cannot be written`) while the collection stays unsaved: with the live scan, a disk that keeps refusing would otherwise write an error every few seconds. The first successful write ends the streak (`unsaved` false again, also after a successful `mark_seen`); `start` and `mark_seen` always log their failure at `ERROR`, as the user asked for them.
-| nothing new, nothing unsaved | no | |
 
 An unreadable `StashChronicle` is logged at `DEBUG` after a scan (at `WARN` by the take-over).
 
 The date of a find of the scan is `Snapshot.scanned_at`, the end of the scan, not the clock.
+
+### A rune made in the Horadric Cube is not a find
+
+The cube recipe is `cube_upgrade(code) -> Option<(String, u32)>` of `d2r-core` `rune_upgrades.rs`: for a rune code `rNN`, the code of the rank just below and how many of it one rune takes (3 when that rune is `r01` to `r21`, 2 from `r22`); none for `r01` (El) and for a code that is not `r` followed by a number. The quantities are constants, deduced from the game: `cubemain.txt` is not embedded.
+
+The numbers and the deduction are `RuneCounts` of `d2r-app` `collection/rune_counts.rs`:
+
+| Type or function | What it does |
+|---|---|
+| `RuneCounts` | the number (`u64`) of each rune held, by code; a rune not held is not listed |
+| `RuneCounts::restore(BTreeMap<String, u64>)`, `counts()` | built from the numbers a store or a count gives; each code with its number, sorted by code |
+| `RuneCounts::gains(&before) -> Vec<(String, RuneGain)>` | each rune more numerous than in `before`, by code: `RuneGain::PickedUp` when the number gained is more than `made_in_cube` can explain, `RuneGain::MadeInCube` otherwise |
+| `made_in_cube(code, before, now)` | the most runes `code` the cube can have made: the runes of the rank below that are gone, plus those the cube made at that rank (recursively, for runes upgraded in a row), divided by the number one upgrade takes (`saturating_sub`: a rank that rose gives 0); 0 for El |
+
+What `CollectionService::record_scan` does with them, in `collection/collection_service.rs`:
+
+1. `held_runes(snapshot, catalogue)` counts the runes of `Snapshot.items`, from the same `held_entries` the recording walks: each catalogue key held, with its socketed items, and how many of it (`units` of `scan/stash_scan.rs`: the `quantity` of a stack of the materials tab, `StashRunes`, `StashGems` or `StashMaterials`; 1 otherwise, and 1 for a socketed item). A key `rune:<code>` counts for its code.
+2. `every_save_read(snapshot)`: `Snapshot.root_exists`, and no `CharacterInfo.error` nor `StashInfo.error` (a save that cannot be read, or one of its items).
+3. `recorded_runes(collection, held, every_save_read, catalogue, mode)` gives the codes of the runes recorded:
+
+| `Collection::rune_counts()` | `every_save_read` | Runes recorded |
+|---|---|---|
+| none | any | every rune held (none: `records` lets every key through) |
+| some | false | none: the numbers kept wait for a scan that reads every save |
+| some | true | the codes `RuneGain::PickedUp` of `held.gains(before)`; each `RuneGain::MadeInCube` whose `rune:<code>` is not a find yet is logged at `INFO` |
+
+4. `records(runes, key)`: a key `rune:<code>` is recorded only when `runes` is none or holds `code`; any other key always.
+5. When `every_save_read` and the numbers differ from those kept, `keep_rune_counts(held)`, and the collection is written (see the write table of [Finds after a scan](#finds-after-a-scan)).
+
+The view does not change: a rune taken as made in the cube has no find, so `collection_view` gives it `EntryState::Missing`, `find` null and `copies` `[]`, like any entry never found (see [States of an entry](#states-of-an-entry)).
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `d2r-core` `rune_upgrades.rs` | 3 runes up to Pul, 2 from Um, none for El and for what is not a rune code |
+| `collection/rune_counts.rs` | a rune picked up, a rune made from the runes just below, more new runes than the lost ones can make, runes lost further below through each rank between, runes upgraded in a row, El, the runes that did not rise |
+| `collection/collection_service/rune_tests.rs` | the first scan records every rune and keeps the numbers (a stack counts its quantity, a socketed rune one); 2 Ist into a Gul is not recorded and is logged; a Gul picked up is; 3 Ist lost and 2 Gul gained records the Gul; a rune made in the cube stays missing until one is picked up; a rune found and made again logs nothing; the runes taken from a stack; a character, a shared stash or the saves folder that cannot be read: no rune recorded, the numbers kept, and the next complete scan decides; without numbers, a scan that missed a save records every rune and keeps none |
+| `d2r-infra` `json_collection_store.rs` | `runeCounts` written and read back, a file without it read without numbers and written back without it, a negative number refused |
 
 ### Novelties consulted
 
@@ -839,7 +880,7 @@ The functions of `collection_view.rs`:
 | `tier_key` | the key and the text key of a tier |
 | `split_by` | a list split by a key, in the order each key first appears: the order of the sub-groups |
 | `group` | a `CollectionGroup` with `found` (entries with a find) and `total` summed over its entries and its sub-groups |
-| `copies` | the copies of each catalogue key in `Snapshot.items`: each record and the items socketed in it (`with_socketed`, shared with the recording), keyed by `Catalogue::key_of(item, languages.items)` |
+| `copies` | the copies of each catalogue key in `Snapshot.items`: each record and the items socketed in it (`with_socketed`, shared with the recording), keyed by `Catalogue::key_of(item, languages.items)`; a stack of the materials tab is one copy (the numbers of runes count its quantity) |
 | `origin_labels` | the texts `collection.origin.chronicle`, `collection.origin.scan`, `collection.origin.foundBefore` in `languages.ui` |
 
 The labels of the wall:

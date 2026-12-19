@@ -60,7 +60,7 @@ fn holding(mode: GameMode, finds: &[(&str, Find)]) -> FakeCollectionStore {
         .collect();
     FakeCollectionStore::default().with_collection(
         mode,
-        Collection::restore(Timestamp::from_millis(NOW), finds),
+        Collection::restore(Timestamp::from_millis(NOW), finds, None),
     )
 }
 

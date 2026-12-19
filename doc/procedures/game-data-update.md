@@ -764,6 +764,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
      | `MATERIALS` | the lists of material codes, one per sub-group |
 
    - A rune `r34` fits `/^r\d\d$/` (the runes are `r01` El to `r33` Zod).
+   - A rune `r34` also needs its Horadric Cube recipe checked: `cube_upgrade` (`d2r-core/src/rune_upgrades.rs`) takes 3 runes of the rank just below up to Pul (`r21`), 2 above, so `r34` would be made from 2 Zod. Compare with the rune upgrade rows of `cubemain.txt` of the patch, and change `cube_upgrade` and its tests when they differ (the collection relies on it to tell a rune made in the cube from one picked up).
    - A gem follows `g[cfslp][vybgrw]`: `g`, then the grade (c chipped, f flawed, s plain, l flawless, p perfect), then the colour (v amethyst, y topaz, b sapphire, g emerald, r ruby, w diamond).
    - A new material code falls into the `other` sub-group, sorted last, until it is added to a list of `MATERIALS` (or to a new list, with its `stash.sub.<key>` key in every `locales/<code>.ts`). Add a test in `StashDetail.test.ts`.
    - Its icon goes into `frontend/src/assets/items/<code>.png` (named by the code, see `assets/items/README.md`).

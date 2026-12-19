@@ -425,6 +425,7 @@ First ask the user, and record the answers in `business-rules.md`:
 3. **`d2r-app`**:
    1. `scan/stash_scan.rs` `readable`: a new arm of `match tab.kind` (today `TabKind::Chronicle` keeps the Chronicle in `ScannedStash.chronicle`, `TabKind::Unknown(_) => continue`), with its own numbering if needed. Decide:
       - whether its items enter the counters (`runes`, `gems`, `materials`, `uniques`…) and `tab_count`;
+      - whether its items are stacks that count their quantity: `units` (`stash_scan.rs`) gives the quantity for `StashRunes`, `StashGems` and `StashMaterials`, 1 otherwise. The stash counters and the numbers of runes of the collection share it (`held_entries` of `collection/collection_service.rs`): a stack of runes counted 1 would make a rune taken from it look like a rune picked up;
       - whether its hidden items are served (`hidden_items` keeps only `Location::StashTab(_)`).
 
       Add the fields of `StashInfo` the front end needs (e.g. `relicsTab: bool`, see step 4). Test first in the `tests` module of `stash_scan.rs` (helpers `stash(tabs, languages)`, `tab(kind, gold, items)`, `places(...)`).

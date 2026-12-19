@@ -1,12 +1,15 @@
 //! The collection of one game mode: when it was started, and each entry of the catalogue found
 //! at least once (a find), with the date of the first time, its origin and whether the user has
 //! seen it yet. A find is never removed. No carrier is kept: neither a character nor a stash.
+//! It also keeps the number of each rune its last recorded scan saw, to tell a rune picked up
+//! from a rune made in the Horadric Cube.
 
 use std::collections::BTreeMap;
 use std::num::NonZeroU16;
 
 use d2r_core::collection_catalogue::Catalogue;
 
+use crate::collection::rune_counts::RuneCounts;
 use crate::time::timestamp::Timestamp;
 
 /// Milliseconds in a minute.
@@ -110,6 +113,7 @@ pub enum Recorded {
 pub struct Collection {
     started_at: Timestamp,
     finds: BTreeMap<String, Find>,
+    rune_counts: Option<RuneCounts>,
 }
 
 impl Collection {
@@ -118,12 +122,23 @@ impl Collection {
         Self {
             started_at: at,
             finds: BTreeMap::new(),
+            rune_counts: None,
         }
     }
 
-    /// The collection started at `started_at` holding `finds`, by key, as a store kept them.
-    pub fn restore(started_at: Timestamp, finds: BTreeMap<String, Find>) -> Self {
-        Self { started_at, finds }
+    /// The collection started at `started_at` holding `finds`, by key, and the number of each
+    /// rune its last recorded scan saw (none when no scan was recorded with them), as a store
+    /// kept them.
+    pub fn restore(
+        started_at: Timestamp,
+        finds: BTreeMap<String, Find>,
+        rune_counts: Option<RuneCounts>,
+    ) -> Self {
+        Self {
+            started_at,
+            finds,
+            rune_counts,
+        }
     }
 
     /// When the collection was started.
@@ -139,6 +154,16 @@ impl Collection {
     /// Every find, by key.
     pub fn finds(&self) -> impl Iterator<Item = (&str, &Find)> {
         self.finds.iter().map(|(key, find)| (key.as_str(), find))
+    }
+
+    /// The number of each rune the last recorded scan saw; none before the first one.
+    pub fn rune_counts(&self) -> Option<&RuneCounts> {
+        self.rune_counts.as_ref()
+    }
+
+    /// Keeps `counts` as the number of each rune the last recorded scan saw.
+    pub fn keep_rune_counts(&mut self, counts: RuneCounts) {
+        self.rune_counts = Some(counts);
     }
 
     /// Records `sighting`, as a novelty if it is new and `recording` is
@@ -194,7 +219,16 @@ mod tests {
     use d2r_core::game_mode::GameKind;
 
     use super::{Collection, Find, Origin, Recorded, Recording, Sighting, chronicle_date};
+    use crate::collection::rune_counts::RuneCounts;
     use crate::time::timestamp::Timestamp;
+
+    /// One Gul and three Ist.
+    fn rune_counts() -> RuneCounts {
+        RuneCounts::restore(BTreeMap::from([
+            ("r24".to_owned(), 3),
+            ("r25".to_owned(), 1),
+        ]))
+    }
 
     /// The catalogue of Reign of the Warlock, which holds every key of these tests.
     fn catalogue() -> &'static Catalogue {
@@ -231,6 +265,17 @@ mod tests {
         assert_eq!(collection.finds().count(), 0);
         assert_eq!(collection.find("rune:r01"), None);
         assert_eq!(collection.novelties(catalogue()), 0);
+        assert_eq!(collection.rune_counts(), None);
+    }
+
+    #[test]
+    fn the_rune_counts_kept_replace_the_previous_ones() {
+        let mut collection = Collection::start(at(0));
+        collection.keep_rune_counts(RuneCounts::default());
+        assert_eq!(collection.rune_counts(), Some(&RuneCounts::default()));
+        collection.keep_rune_counts(rune_counts());
+        assert_eq!(collection.rune_counts(), Some(&rune_counts()));
+        assert_eq!(collection.finds().count(), 0);
     }
 
     #[test]
@@ -320,13 +365,18 @@ mod tests {
             .finds()
             .map(|(key, find)| (key.to_owned(), *find))
             .collect();
-        let restored = Collection::restore(at(0), finds);
+        let restored = Collection::restore(at(0), finds, None);
         assert_eq!(restored, kept);
         assert_eq!(restored.novelties(catalogue()), 2);
         assert_eq!(
-            Collection::restore(at(7), BTreeMap::new()),
+            Collection::restore(at(7), BTreeMap::new(), None),
             Collection::start(at(7))
         );
+        let mut counted = Collection::start(at(7));
+        counted.keep_rune_counts(rune_counts());
+        let restored = Collection::restore(at(7), BTreeMap::new(), Some(rune_counts()));
+        assert_eq!(restored, counted);
+        assert_eq!(restored.rune_counts(), Some(&rune_counts()));
     }
 
     #[test]

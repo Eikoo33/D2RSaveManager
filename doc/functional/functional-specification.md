@@ -1495,6 +1495,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a collection started, with what the take-over found; a start refused because the collection is already started | information |
   | a collection or a Chronicle that cannot be read when a collection starts | warning |
   | the new finds a scan records in a collection, and those that take the date of the Chronicle (EF-COL-03) | information |
+  | a rune a scan takes as made in the Horadric Cube and does not record (EF-COL-09) | information |
   | a collection that cannot be written; after a scan, only the first failure while the disk keeps refusing it, until it is written again | error |
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
   | each request the interface sends to the application | debug |
@@ -1699,7 +1700,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
 - **EF-COL-03** Finds after each scan. Once its collection is started, each scan of the game mode shown records what it sees for the first time:
   - in Reign of the Warlock, the game's Chronicle first, at every scan: each entry it holds is found at the date it gives, with what dropped it, even when a scan saw the item first;
-  - then every item of the mode, as for the take-over (EF-COL-02): each entry not found yet is found at the time of the scan, without who carries it. This covers the Expansion, the runes and what the Chronicle leaves out.
+  - then every item of the mode, as for the take-over (EF-COL-02): each entry not found yet is found at the time of the scan, without who carries it. This covers the Expansion, the runes and what the Chronicle leaves out. A rune made in the Horadric Cube is not a find (EF-COL-09).
 
   | Case | What happens |
   |---|---|
@@ -1747,7 +1748,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   | State | When |
   |---|---|
-  | missing | never found: shown greyed, with its name |
+  | missing | never found: shown greyed, with its name; a rune made in the Horadric Cube too, though the saves hold it (EF-COL-09) |
   | owned | found, and at least one copy is in the saves of the last scan |
   | no longer owned | found, but no copy is in the saves any more (sold, lost, destroyed): shown with a discreet mark |
 
@@ -1770,6 +1771,21 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - the number of new finds (EF-COL-04).
 
   A find of an item the catalogue of the mode no longer holds (a quest item found before it was left out, for instance) is not counted, nor new, nor listed; it is never removed from the collection.
+
+- **EF-COL-09** A rune made in the Horadric Cube is not a find. A rune counts only when it is picked up. A save does not say where a rune comes from, so the collection keeps how many of each rune the saves of the mode held at the last scan, and compares:
+
+  | Between two scans | What is recorded |
+  |---|---|
+  | a rune appears, and the runes just below it that are gone are enough for the cube to make it (2 Ist into a Gul, 3 El into an Eld) | nothing: it was made in the cube |
+  | more runes appear than the runes gone just below can make (3 Ist gone, 2 Gul appear) | the rune: at least one was picked up |
+  | a rune appears and no rune just below is gone | the rune |
+  | runes upgraded several times in a row (9 El into 3 Eld into a Tir) | nothing: each step counts |
+
+  - A rune in a socket counts, and so does each rune of a stack of the shared stash.
+  - The first scan after the start has nothing to compare with: it records every rune held, as before.
+  - When a save cannot be read at a scan (or the saves folder is missing), no rune is recorded at that scan; the next scan that reads every save decides, compared with the last one that read them all. A rune is found late rather than wrongly.
+  - The runes present at the take-over are found before (EF-COL-02), whatever their origin.
+  - A rune made in the cube stays missing on the wall even though the saves hold it (EF-COL-06), until one is picked up. A rune found stays found.
 
 ## 5. Interface: screens
 
