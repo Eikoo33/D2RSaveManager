@@ -319,11 +319,12 @@ The pure domain.
 
 | Module | What it does |
 |---|---|
-| `codec_tables` | the codec tables on the description side; families and categories from the `ItemTypes` of `d2r-save` |
+| `codec_tables` | the codec tables on the description side; families and categories from the `ItemTypes` of `d2r-save`; the base items of a category (`items_of`) |
 | `string_table` | en / fr strings of the game, indexed by key |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
-| `runewords` | the runewords of the game (`runes.txt`) |
-| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`) |
+| `runewords` | the runewords of the game (`runes.txt`), in the order of the table, with whether the game makes them (`complete`) |
+| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`) |
+| `collection_catalogue` | the catalogue of the collection: the uniques, set items, runes and runewords there are to find, their keys, and the key of a described item ([rules-implementation.md](rules-implementation.md#collection)) |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
 | `language` | the languages of the game texts |
 | `describe/` | description of an item: [submodules below](#describe) |

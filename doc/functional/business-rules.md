@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
+Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
 
 ## Archiving
 
@@ -2530,3 +2530,93 @@ An aura has one line per item, even when another item gives the same aura with a
 - Two copies of the same item are two lines.
 
 **Order.** By kind in the order above, then by value from the highest, then by the name of the source, then by the name of the target. Names are in the item language.
+
+## Collection
+
+The collection tracks, for each game mode, which items of the game have been found at least once (Backlog task TASK-25). Its catalogue is the list of everything there is to find, taken from the game tables.
+
+### What the collection counts
+
+| Category | What it holds | Source |
+|---|---|---|
+| uniques | each row with an identifier (`*ID`) and a known base item (`code`) | `uniqueitems.txt` |
+| set items | each row with an identifier (`*ID`) and a known base item (`item`) | `setitems.txt` |
+| runes | each base item whose type descends from `rune` (rune): El to Zod | `misc.txt`, `itemtypes.txt` |
+| runewords | each runeword the game makes: column `complete` (the runeword can be made) set to 1 | `runes.txt` |
+
+A runeword is counted once, whatever the base it is made in.
+
+### Rows left out of the collection
+
+| Case | What happens | Source |
+|---|---|---|
+| the game leaves the row out of its Chronicle: column `disableChronicle` set to 1 | left out, unless its base is a charm | `uniqueitems.txt`, `setitems.txt` |
+| the base is a charm: its type descends from `char` (charm) | kept, even when `disableChronicle` is 1 | `itemtypes.txt`; a choice of the application, not a rule of the game |
+| the row has no base item, or a base no item table knows | left out: no such item can exist in a save | `uniqueitems.txt`, `setitems.txt` |
+| the runeword is not made by the game (`complete` empty) | left out | `runes.txt` |
+
+The rows the Chronicle leaves out, and what the collection does with them:
+
+| Rows | Base | Collection |
+|---|---|---|
+| Azurewrath | Crystal Sword (`crs`) | left out |
+| Constricting Ring | Ring (`rin`) | left out |
+| Darkfear | Armet (`ulm`) | left out |
+| Gore Ripper, Zakarum's Salvation, Odium, Larzuk's Champion, Giantmaimer, Nethercrow, Warriv's Warder, Merman's Speed, Sigurd's Staunch | none | left out |
+| the five items of the set Warlord's Glory | Gauntlets, Great Helm…: no charm | left out |
+| Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft | Grand Charm (`cm3`, type `lcha`, Large Charm) | counted |
+| their six "Crafted" versions (Crafted Cold Rupture…) | Crafted Sunder Charm (`cs2`, type `csch`) | counted |
+
+### Size of the catalogue
+
+With the tables of the application (checked from the tables on 2026-12-19):
+
+| Category | Entries |
+|---|---|
+| uniques | 421 |
+| set items | 135 |
+| runes | 33 |
+| runewords | 99 |
+
+### Groups of the catalogue
+
+| Category | Sub-groups | Order |
+|---|---|---|
+| uniques | the family of the base, then the type of the base (column `type` of the item tables) | by identifier (`*ID`) |
+| set items | one sub-group per set (column `set`) | by identifier, which follows the sets in the order of the table |
+| runes | none | by code, from El (`r01`) to Zod (`r33`) |
+| runewords | none | the order of `runes.txt` |
+
+The family of a unique comes from the category of its base (see [Item types](#item-types)):
+
+| Family | Categories of the base |
+|---|---|
+| weapons | weapon |
+| armour | helm, body armour, shield, gloves, boots, belt |
+| jewellery and charms | ring, amulet, jewel, charm |
+
+Every unique of the game has a base of one of these categories. A base of another category would go to the weapons: a choice of the application.
+
+### Expansion and Reign of the Warlock share the catalogue
+
+The tables do not tell which items only exist in Reign of the Warlock. So the collection of the Expansion and that of Reign of the Warlock use the same catalogue. Known limit: the catalogue of the Expansion holds items that only drop in Reign of the Warlock.
+
+What the tables hold, checked on 2026-12-19:
+
+| Column or row | Table | Values |
+|---|---|---|
+| `version` | `uniqueitems.txt`, `sets.txt`, the item tables | 0 (Classic) or 100 (Expansion); the rows of Reign of the Warlock also have 100 |
+| `firstLadderSeason`, `lastLadderSeason` | `uniqueitems.txt` | filled only for the six sunder charms (season 2) |
+| `firstLadderSeason`, `lastLadderSeason` | `setitems.txt` | always empty |
+| `firstLadderSeason`, `lastLadderSeason` | `runes.txt` | ladder seasons 1 to 3 and 12, not the kind of game |
+| separator row `Warlock Class Pack` | `uniqueitems.txt` | a row without identifier before the uniques 408 to 437; nothing marks the rows themselves, and `setitems.txt` has no such row |
+| `*Patch Release` | `runes.txt` | a comment of the game designers (`109`, `D2R Ladder 3`…), empty for many rows |
+
+### An item and its entry
+
+| Item | Its entry | Source |
+|---|---|---|
+| a unique | its row of `uniqueitems.txt` | save format |
+| a set item | its row of `setitems.txt` | save format |
+| a rune | its base | save format |
+| a runeword | its name: the save holds the identifier of the name of the runeword in the strings | save format |

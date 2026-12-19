@@ -540,3 +540,60 @@ Names of the bits in the code:
 | Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
 
 Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
+
+## Collection
+
+The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, built once from the embedded tables (`Catalogue::game`).
+
+| Type or function | What it does |
+|---|---|
+| `Catalogue::build(&CatalogueTables)` | builds the catalogue from the uniques and sets, the codec tables, the runewords and the strings |
+| `Catalogue::game()` | the catalogue of the game tables, built on first use |
+| `Catalogue::entries()` | every entry: uniques, set items, runes, runewords |
+| `Catalogue::entry(key)` | the entry of a key, none if the catalogue has none |
+| `Catalogue::key_of(&DescribedItem, Language)` | the key of the entry of a described item, none for an item the catalogue does not hold |
+| `CatalogueEntry` | `key`, `name_key` (key of the name in the strings), `name` (`Localized`, the name in every language), `code` (the base, for the picture; none for a runeword), `kind` |
+| `EntryKind` | the category with its identifiers and sub-group: `Unique { id, family, item_type }`, `SetItem { id, set_key, set_name }`, `Rune`, `Runeword { name_id }` |
+| `UniqueFamily` | `Weapons`, `Armour`, `JewelleryAndCharms` |
+| `Localized::text(Language)` | a name in a language, without gender tags nor colour codes (`text_format::plain`) |
+
+### What the collection counts
+
+| Category | Read by | What it reads |
+|---|---|---|
+| uniques | `UniquesAndSets::uniques()` | `UniqueDef`, by `*ID`, with `chronicle_disabled` (`disableChronicle`) |
+| set items | `UniquesAndSets::set_items()` | `SetItemDef`, by `*ID`, with `chronicle_disabled` |
+| runes | `CodecTables::items_of(Category::Rune)` | the base items of the category, by code |
+| runewords | `Runewords::all()` | `RunewordDef`, in the order of `runes.txt`, with `complete` and `name_id` (the string id of its name) |
+
+### Rows left out of the collection
+
+`collected_base` keeps a unique or a set item when `CodecTables::item` knows its base and, if `chronicle_disabled` is set, when that base is a charm (`ItemBase.charm`). The runewords are filtered on `RunewordDef.complete`.
+
+### Groups of the catalogue
+
+| Category | Key | Identifiers |
+|---|---|---|
+| uniques | `unique:<*ID>` | `id`; `family` from `ItemBase.category` (`UniqueFamily::of`); `item_type` is `ItemBase.type_code` |
+| set items | `set:<*ID>` | `id`; `set_key` is the column `set`; `set_name` from `UniquesAndSets::set_name_key` |
+| runes | `rune:<code>` (`r01` … `r33`) | the code |
+| runewords | `runeword:<English name, normalized>` (`search::normalize`: lower case, no accents), such as `runeword:spirit` | `name_id`, the identifier of its name in `item-runes.json`, what a save and the game's Chronicle hold |
+
+The keys `unique:`, `set:` and `runeword:` are those of the grouping of the search results (`group_key` of `d2r-app` `scan/item_search.rs`). The grouping key of a runeword uses its name in the item language, so it equals the catalogue key only in English.
+
+### Expansion and Reign of the Warlock share the catalogue
+
+`Catalogue::game` takes no `GameKind`: one catalogue serves every game mode.
+
+### An item and its entry
+
+`Catalogue::key_of` looks, in this order, at `DescribedItem.unique_id`, `set_item_id`, then `runeword` and finally `code`:
+
+| Item | Lookup |
+|---|---|
+| unique | the entry `unique:<unique_id>` |
+| set item | the entry `set:<set_item_id>` |
+| runeword | its `name`, normalized, among the names of the runewords in the language of the description: `DescribedItem` holds no runeword identifier |
+| any other item | the entry `rune:<code>`, which only runes have |
+
+Tests: `collection_catalogue/tests.rs` (small tables for each rule, and the game tables for the counts, the rows left out and the unique names of the runewords).

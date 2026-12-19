@@ -20,6 +20,10 @@ static GAME_RUNEWORDS: LazyLock<Runewords> = LazyLock::new(|| {
 pub struct RunewordDef {
     /// Key of the name (`Name`).
     pub name_key: String,
+    /// Identifier of the name in the strings: what a save holds for the runeword (D2R).
+    pub name_id: i64,
+    /// Runeword the game makes (`complete`).
+    pub complete: bool,
 }
 
 /// Runewords.
@@ -53,12 +57,19 @@ impl Runewords {
             by_string_id.insert(string_id, runewords.len());
             runewords.push(RunewordDef {
                 name_key: name_key.to_owned(),
+                name_id: string_id,
+                complete: table.get_int(row, "complete") == 1,
             });
         }
         Runewords {
             runewords,
             by_string_id,
         }
+    }
+
+    /// Every runeword, in the order of `runes.txt`.
+    pub fn all(&self) -> &[RunewordDef] {
+        &self.runewords
     }
 
     /// Runeword saved as `saved_id`: the identifier of its name in the strings (D2R), else
@@ -82,9 +93,9 @@ mod tests {
             {"id":20507,"Key":"Runeword1","enUS":"Ancients' Pledge","frFR":""},
             {"id":20508,"Key":"Runeword2","enUS":"Armageddon","frFR":""}]"#]);
         Runewords::parse(
-            "Name\n\
-             Runeword1\n\
-             Runeword2\n",
+            "Name\tcomplete\n\
+             Runeword1\t1\n\
+             Runeword2\t\n",
             &strings,
         )
     }
@@ -95,7 +106,29 @@ mod tests {
             runewords().runeword(20508),
             Some(&RunewordDef {
                 name_key: "Runeword2".to_owned(),
+                name_id: 20508,
+                complete: false,
             })
+        );
+    }
+
+    #[test]
+    fn every_runeword_in_the_order_of_the_table_and_whether_the_game_makes_it() {
+        let runewords = runewords();
+        let all: Vec<(&str, i64, bool)> = runewords
+            .all()
+            .iter()
+            .map(|runeword| {
+                (
+                    runeword.name_key.as_str(),
+                    runeword.name_id,
+                    runeword.complete,
+                )
+            })
+            .collect();
+        assert_eq!(
+            all,
+            [("Runeword1", 20507, true), ("Runeword2", 20508, false)]
         );
     }
 
