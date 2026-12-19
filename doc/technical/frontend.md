@@ -248,7 +248,7 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 - Their state is kept in `localStorage`, under its own key `d2r.collapsedGroups.stash`.
 - As on the character sheet, a search expands every group, and the item asked for by another screen opens its group without remembering it.
 - The up / down arrows move the selection (`EF-COF-05`): `onKey` of `useListKeys`, listened to on the whole sheet (`section.detail`), walks through `navigable`, the items of the expanded groups in the displayed order. The stacks of the special tabs are left out, since a click does not select them either.
-- The collapsed-groups logic is shared by both sheets: `useCollapsedGroups` of `collapsedGroups.ts`. It handles the `localStorage` reading and writing, the groups opened by force, and the search.
+- The collapsed-groups logic is shared by both sheets: `useCollapsedGroups` of `collapsedGroups.ts`. It handles the `localStorage` reading and writing, the groups opened by force, and the search. Its `setCollapsed` (replacing every folded group at once) is used only by the wall of the collection.
 
 ## Items tab
 
@@ -457,6 +457,15 @@ In the `started` state, `CollectionView` shows `CollectionWall` under the statis
 The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/axes/elite`), so no tile has a watcher of its own.
 
 **Folded groups.** `useCollapsedGroups` of `collapsedGroups.ts`, under the `localStorage` key `d2r.collapsedGroups.collection`. A group is remembered by its path of keys, unique in the tree. None is folded by default. A folded group hides its tiles and its sub-groups, not its heading.
+
+**Expand all, collapse all.** Two buttons on the line of the filter, on its right. Both go through `setCollapsed` of `useCollapsedGroups`, which replaces the folded groups at once and remembers them under the same key, as a fold made by hand.
+
+| Button | Key | Folded groups afterwards | Disabled when |
+|---|---|---|---|
+| Expand all | `collection.wall.expandAll` | none | no group of the tree is folded |
+| Collapse all | `collection.wall.collapseAll` | every group of the tree, at every depth: only the categories are left, folded; a category unfolded by hand shows its sub-groups folded | every group of the tree is folded |
+
+The groups counted are those of the whole tree received (`view.categories`, `allPaths`), not only those the filter shows: a group hidden by the filter is folded too, and does not come back unfolded when the filter changes.
 
 **The filter.** Four buttons (`aria-pressed`) in a `role="group"` named "Show" (`collection.wall.filterLabel`):
 

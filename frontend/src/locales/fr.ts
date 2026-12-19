@@ -154,6 +154,8 @@ const messages: Record<Key, string> = {
   'collection.wall.filter.missing': 'Manquants',
   'collection.wall.filter.found': 'Trouvés',
   'collection.wall.filter.notOwned': 'Plus possédés',
+  'collection.wall.expandAll': 'Tout déplier',
+  'collection.wall.collapseAll': 'Tout replier',
   'collection.wall.empty': 'Aucune entrée ne correspond à ce filtre.',
   'collection.wall.count': '{count} / {total} ({percent} %)',
   'collection.wall.countTitle.found': '{count} / {total} trouvés ({percent} %)',
