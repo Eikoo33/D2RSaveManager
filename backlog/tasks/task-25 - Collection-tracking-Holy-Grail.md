@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T13:00:46Z'
+updated_date: '2026-12-19T13:11:56Z'
 labels:
   - backend
   - frontend
@@ -21,6 +21,7 @@ modified_files:
   - backend/crates/d2r-app/src/collection/mode_collection.rs
   - backend/crates/d2r-app/src/error_messages.rs
   - backend/crates/d2r-app/src/lib.rs
+  - backend/crates/d2r-app/src/logs/log_line.rs
   - backend/crates/d2r-app/src/scan/stash_scan.rs
   - backend/crates/d2r-app/src/testing.rs
   - backend/crates/d2r-app/src/testing/collection_store.rs
@@ -41,12 +42,20 @@ modified_files:
   - backend/crates/d2r-core/src/uniques_and_sets.rs
   - backend/crates/d2r-core/translations/en.json
   - backend/crates/d2r-core/translations/fr.json
+  - backend/crates/d2r-infra/src/json_collection_store.rs
+  - backend/crates/d2r-infra/src/lib.rs
+  - backend/crates/d2r-infra/src/versioned_json.rs
   - backend/crates/d2r-save/src/chronicle.rs
   - backend/crates/d2r-save/src/error.rs
   - backend/crates/d2r-save/src/lib.rs
   - backend/crates/d2r-save/src/stash.rs
   - backend/crates/d2r-save/tests/reference_saves.rs
+  - backend/testdata/golden/api/en/logs-level-category.json
+  - backend/testdata/golden/api/en/logs.json
+  - backend/testdata/golden/api/fr/logs-level-category.json
+  - backend/testdata/golden/api/fr/logs.json
   - doc/functional/business-rules.md
+  - doc/functional/functional-specification.md
   - doc/index.md
   - doc/procedures/collection-warlock-only-list.md
   - doc/procedures/game-data-update.md
@@ -55,9 +64,11 @@ modified_files:
   - doc/procedures/new-item-type.md
   - doc/procedures/new-language.md
   - doc/technical/architecture.md
+  - doc/technical/configuration.md
   - doc/technical/frontend.md
   - doc/technical/overview.md
   - doc/technical/rules-implementation.md
+  - doc/technical/storage.md
   - frontend/src/App.test.ts
   - frontend/src/App.vue
   - frontend/src/components/CollectionView.test.ts
@@ -105,8 +116,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 1 | 4 | frontend-developer | Tab `Collection` in the header (empty view), its i18n keys en / fr, kept in `localStorage` like the others | 30d30314 / dea9eb08 | green: `npm run test:coverage` (1578 tests, gate without gap) and `npm run build` | Done |
 | 2 | 16 | rust-developer | `d2r-core`: hand-kept list, in an embedded text file next to the game tables, of what only exists in Reign of the Warlock (uniques, set items, runewords), proposed to the user before it is merged; one catalogue per kind of game, the Expansion one without these entries; the runes of a runeword in its entry, for its image; procedure to keep the list after a game patch | 04b0f841, a50b8b36 / 3ffb50b8 | green: `cargo xtask verify --without-mutants`, GATES OK, 2742 tests | Done |
 | 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, novelty; no carrier), the port `collection_store` and its hand-written fake | 885b7fb1 / 72eaf2c0 | green: `cargo xtask verify --without-mutants`, GATES OK, 2745 tests | Done |
-| 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | | | To do |
-| 3 | 7 | rust-developer | `d2r-app`: start of a collection: new from scratch, or take-over of what exists (Chronicle of the shared stash of the mode with date and source, then the items of the snapshot: current saves, shared stashes, archive folders, status found before, date of the take-over, no carrier); logs `collection` | | | To do |
+| 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | aacd0e60, 1c1f28ba / c64f1d26 | green: `cargo xtask verify --without-mutants`, GATES OK, 2755 tests | Done |
+| 3 | 7 | rust-developer | `d2r-app`: start of a collection: new from scratch, or take-over of what exists (Chronicle of the shared stash of the mode with date and source, then the items of the snapshot: current saves, shared stashes, archive folders, status found before, date of the take-over, no carrier); logs `collection` | | | In progress |
 | 3 | 8 | rust-developer | `d2r-app`: step after each scan: every item of the catalogue seen for the first time in a started collection is recorded with the date of the scan and no carrier; in Reign of the Warlock the Chronicle of the shared stash is read again at each scan and stays the reference for what it holds (its date and its source); a find is never removed; count of novelties and its reset; logs | | | To do |
 | 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, missing, found and owned, or found and no longer owned; the copies owned today from the last scan (owner, location, item id to open its sheet), date, origin, source; the runes of a runeword for its image), percentages (global, category, sub-group), last finds, progress over time | | | To do |
 | 5 | 10 | rust-developer | `d2r-http` and `d2r-server`: routes `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, count of novelties in the status; assembly in the facade; golden files, `openapi.yaml`, `api.md`, `data-model.md` | | | To do |
@@ -182,4 +193,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 
 | 2026-12-19 | Given to increment 7, to confirm with the user: every item the scan knows counts for the collection wherever it is (equipped, inventory, stash, cube, belt, mercenary, shared stash tabs with the materials tab), items socketed in another item included (a unique jewel or a rune in a socket); a dead hardcore character and a mule count like any other | orchestrator |
 | 2026-12-19 | Given to increment 7: a Chronicle that cannot be read is logged and the take-over goes on with the scan alone; a start is refused when the collection is already started or its file unreadable | orchestrator |
+
+| 2026-12-19 | The collections are kept in a folder collection/ of the data folder, one compact JSON file per game mode (rotw.json, rotw-hardcore.json, expansion.json, expansion-hardcore.json), written like the other files of the data folder; a key written twice makes the file unreadable | developer, accepted by the orchestrator |
+| 2026-12-19 | The log category collection is added; it changes the list of categories of GET /api/logs, so four golden files gain one line | orchestrator |
 <!-- SECTION:NOTES:END -->
