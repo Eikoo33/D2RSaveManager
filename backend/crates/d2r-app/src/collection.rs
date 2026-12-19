@@ -1,7 +1,8 @@
 //! The collection of the items found (Backlog task TASK-25), one per game mode, kept in the
 //! data folder through the port `collection_store`: the finds of a mode and the rules that
-//! record them (`mode_collection`), and the use case that starts the collection of a mode, new
-//! or taken over from what exists (`collection_service`).
+//! record them (`mode_collection`), and the use cases (`collection_service`): start the
+//! collection of a mode, new or taken over from what exists, record the finds of each scan,
+//! count and clear the novelties.
 
 pub mod collection_service;
 pub mod collection_store;

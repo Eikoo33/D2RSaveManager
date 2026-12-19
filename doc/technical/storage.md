@@ -217,6 +217,18 @@ Example:
 - Each reason is preceded by the path of the file.
 - The reading logs it as a warning, and never rewrites nor deletes the file: the user can repair it by hand.
 
+**When the files are read and written.** The application reads the file of a mode once, the first time it needs it, then keeps the collection in memory:
+
+| Moment | File |
+|---|---|
+| the first need of a mode (its start, the first scan that shows it) | read |
+| the start of a collection | written |
+| a scan that records a new find, or a find that takes the date of the Chronicle | written; a failed write is tried again at the next scan |
+| a scan that changes nothing | untouched |
+| the novelties cleared once seen | written, only when there were some |
+
+- A file repaired by hand while the application runs is read at the next start of the application.
+
 ## Versions set aside by a restore
 
 `set-aside/YYYYMMDD/<Name>-HHMMSS/` (`RG-RST-04`) holds the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content. `d2r-app` `backup::restore` makes the restore and fills this folder.

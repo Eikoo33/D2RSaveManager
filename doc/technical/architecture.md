@@ -774,11 +774,11 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
-| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, number of writes), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
+| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
 
 **`AppFacade`.**
 
-- It builds the use cases from its outbound adapters (`Ports`, `Adapters`, `Setup`), the move buffer store and the favourites store included.
+- It builds the use cases from its outbound adapters (`Ports`, `Adapters`, `Setup`), the move buffer store, the favourites store and the collections store included.
 - It implements every inbound port.
 - It owns one `BackupSnapshots`: the snapshot of the last backup read, with its own describer, apart from the library.
 - It owns a `RestoreService` over the save store, the game probe, the clock, the library as `Invalidate` and the shared `SavesWriteLock`.
@@ -1052,7 +1052,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). Wit
 |---|---|
 | `mode_collection` | `Collection` (start date and finds of one mode), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
-| `collection_service` | `CollectionService::start`: starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included), under a lock shared by the changes of the collections; `StartChoice`, `CollectionStart`, `CollectionError`. No route calls it yet |
+| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the collection of its mode, run after each scan; `novelties` counts the novelties of a mode, `mark_seen` clears them; `StartChoice`, `CollectionStart`, `CollectionError`. No route calls it yet |
 
 `Collection`:
 
@@ -1258,7 +1258,7 @@ Assembly and life cycle.
 | Module or file | What it does |
 |---|---|
 | `config` | the configuration of the executable |
-| `services` | `ServerPorts`: the real outbound adapters, `JsonMoveBufferStore` and `JsonFavouritesStore` on the data folder included. `services(config, probe, log_levels, folders, trash)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener`, `trash` the Recycle Bin (`RecycleBins`: `RecycleBin` in `startup`, a fake in the tests) |
+| `services` | `ServerPorts`: the real outbound adapters, `JsonMoveBufferStore`, `JsonFavouritesStore` and `JsonCollectionStore` on the data folder included. `services(config, probe, log_levels, folders, trash)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener`, `trash` the Recycle Bin (`RecycleBins`: `RecycleBin` in `startup`, a fake in the tests) |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
 | `startup` | launch, `--open` |
@@ -1363,7 +1363,7 @@ flowchart LR
   read --> describe["character_scan / stash_scan: describe"]
   describe --> snapshot["immutable Snapshot"]
   snapshot --> history["ScanHistory::record: history/scans.json"]
-  history --> after["step after the scans: refresh of the favourite lists"]
+  history --> after["step after the scans: refresh of the favourite lists, then finds of the collection of the mode shown"]
   snapshot --> front["front end: polls /api/status, reloads on a new revision"]
 ```
 
@@ -1427,8 +1427,12 @@ flowchart LR
    - A fresh snapshot is served without any lock. The locks are taken in the order `recording`, `scanning`, `published`.
    - A history that cannot be written is logged and does not fail the scan.
    - Every path that scans goes through it: the facade (`snapshot`, `rescan`) and the scheduler (`LibraryScans`).
-   - **Step after the scans** (`after_each_scan`, set by `AppFacade::new`). Once a scan is recorded, still under `recording`, `RecordedScans` runs the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged.
-   - The library knows neither the history nor the favourites.
+   - **Step after the scans** (`after_each_scan`, set by `AppFacade::new`). Once a scan is recorded, still under `recording`, `RecordedScans` runs, one after the other:
+     1. the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
+     2. the finds of the collection of the mode shown (TASK-25): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. Only a changed collection is written; nothing for a collection not started or unreadable. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
+
+     Neither part returns an error, so neither stops the other.
+   - The library knows neither the history, nor the favourites, nor the collections.
    - The step takes the `writing` lock of the lists. The favourites commands take it only after they got their snapshot, so the two never wait for each other in reverse order.
 7. **Front end** (`EF-SCAN-07`, `ENF-03`). It polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes.
 

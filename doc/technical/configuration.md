@@ -237,8 +237,11 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A start refused because the collection is already started | `INFO` | `Collection start refused for <mode>: it is already started` (category `collection`) |
 | A start refused because the collection kept cannot be read | `WARN` | `Collection start refused for <mode>: the collection cannot be read, it is kept as it is: <reason>` (category `collection`) |
 | A Chronicle that cannot be read during a take-over | `WARN` | `The Chronicle of <stash> cannot be read, the take-over goes on with the scan alone: <error>` (category `collection`); `<stash>` is the identifier of the shared stash, `/<file>` |
-| Finds of a Chronicle that no entry of the catalogue holds | `DEBUG` | `<n> finds of the Chronicle of <stash> are not in the catalogue of <mode>, ignored` (category `collection`) |
-| A collection that cannot be written | `ERROR` | `The collection of <mode> cannot be written: <error>` (category `collection`) |
+| Finds of a Chronicle that no entry of the catalogue holds, at a take-over or after a scan | `DEBUG` | `<n> finds of the Chronicle of <stash> are not in the catalogue of <mode>, ignored` (category `collection`) |
+| A collection that cannot be written: at its start, after a scan (written again at the next scan), when its novelties are cleared | `ERROR` | `The collection of <mode> cannot be written: <error>` (category `collection`) |
+| A scan that records at least one new find, or a find that takes the date of the Chronicle, in the collection of the mode shown (`EF-COL-03`); nothing when nothing changes | `INFO` | `Collection of <mode>: <n> new finds, <n> updated from the Chronicle` (category `collection`) |
+| A Chronicle that cannot be read after a scan | `DEBUG` | `The Chronicle of <stash> cannot be read, the scan records the items alone: <error>` (category `collection`) |
+| The novelties of a collection cleared once seen (`EF-COL-04`) | `DEBUG` | `Collection of <mode>: <n> novelties seen` (category `collection`) |
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.

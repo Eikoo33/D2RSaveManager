@@ -696,14 +696,14 @@ The use case is `CollectionService` of `d2r-app` `collection/collection_service.
 
 | Type or function | What it does |
 |---|---|
-| `CollectionService { store, clock, writing }` | the store of the collections (`CollectionStore`), the clock that dates the start (`Clock`), and the lock shared by every service over the store (`&Mutex<()>`): a change loads, changes then writes a collection, and two changes never cross |
+| `CollectionService { store, clock, known }` | the store of the collections (`CollectionStore`), the clock that dates the start (`Clock`), and the collections known in memory, shared by every service over the store (`&Mutex<KnownCollections>`, see [Finds after a scan](#finds-after-a-scan)): its lock makes a change read, change then write a collection, and two changes never cross |
 | `CollectionService::start(&Snapshot, StartChoice)` | starts the collection of `Snapshot.game_mode`, the mode shown; returns a `CollectionStart` or a `CollectionError` |
 | `StartChoice` | `New` (an empty collection) or `TakeOver` |
 | `CollectionStart { from_chronicle, found_before }` | the number of finds recorded from the Chronicle, and found before by the scan |
 
 `start` takes the lock, then:
 
-| `CollectionStore::load` gives | Result | Written |
+| The collection in memory (`CollectionStore::load` the first time) | Result | Written |
 |---|---|---|
 | `NotStarted` | `Collection::start(clock.now())`, then the take-over if asked; the store writes it | yes |
 | `Started(_)` | `CollectionError::AlreadyStarted` | no |
@@ -747,3 +747,59 @@ Tests:
 | `collection/collection_service/tests.rs` | built snapshots for each rule (choices, refusals, Chronicle, socketed items, catalogue of the kind of game, logs, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 51 found before (33 runes, 6 runewords, 2 set items, 10 uniques), the same with `showMiscItems`; the other modes give none |
 | `error_messages/collection.rs` | the code and the messages of each `CollectionError` |
 | `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |
+
+### Finds after a scan
+
+The use case is `CollectionService::record_scan(&Snapshot)` of `d2r-app` `collection/collection_service.rs`, run by the facade after each scan (see [architecture.md](architecture.md)).
+
+The collections are kept in memory by `KnownCollections`, shared by every service through `CollectionService.known`:
+
+| Type or field | What it holds |
+|---|---|
+| `CollectionService { store, clock, known }` | the store of the collections (`CollectionStore`), the clock that dates the start (`Clock`), and the collections known in memory (`&Mutex<KnownCollections>`): its lock makes the changes one at a time |
+| `KnownCollections` | by `GameMode`, the collection as `CollectionStore::load` gave it the first time it was asked (`LoadedCollection`), then as changed since, and whether its last write failed |
+
+- The store is read once per mode for the whole run of the application; `start`, `record_scan`, `novelties` and `mark_seen` work on the copy in memory and write each change.
+- An unreadable collection stays unreadable until the application restarts: the adapter logs its `WARN` once per run.
+
+`record_scan` takes the lock, then, for `Snapshot.game_mode` only:
+
+| `KnownCollections` holds | What happens |
+|---|---|
+| `NotStarted` or `Unreadable` | nothing |
+| `Started(collection)` | `record_snapshot` with `Recording::AfterStart`: each `Snapshot.chronicles`, then each `Snapshot.items` with its socketed items, the same mapping as the take-over; the items are recorded with `Sighting::scan(key, Snapshot.scanned_at)` |
+
+`record_snapshot` is shared with `take_over`. It returns `SnapshotFinds`:
+
+| Field | Counts |
+|---|---|
+| `from_chronicle` | `Recorded::New` from the Chronicle |
+| `updated` | `Recorded::Updated` from the Chronicle: a find of origin `Scan` or `FoundBefore` that took the date and source of the Chronicle |
+| `from_items` | `Recorded::New` from the items |
+
+The write:
+
+| Case | `CollectionStore::save` | Then |
+|---|---|---|
+| a new or an updated find | yes | on failure, `ERROR` logged and the collection marked unsaved |
+| nothing new, the last write failed | yes | written again |
+| nothing new, nothing unsaved | no | |
+
+An unreadable `StashChronicle` is logged at `DEBUG` after a scan (at `WARN` by the take-over).
+
+The date of a find of the scan is `Snapshot.scanned_at`, the end of the scan, not the clock.
+
+### Novelties consulted
+
+| Function | What it does |
+|---|---|
+| `CollectionService::novelties(GameMode) -> usize` | `Collection::novelties()` of the collection in memory; 0 for `NotStarted` and `Unreadable` |
+| `CollectionService::mark_seen(GameMode) -> Result<usize, CollectionError>` | when the collection is started and has novelties, `Collection::clear_novelties()` on a copy, written, then kept in memory; returns how many were cleared, `Ok(0)` without writing otherwise. A failed write is `CollectionError::Unwritable`, logged at `ERROR`, and the novelties stay |
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the mode of the snapshot only, not started, unreadable (read once), a failed write then its retry, nothing written when nothing changes, the novelties counted and cleared, a failed clearing, the start and the scans sharing the collection in memory |
+| `facade/tests.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 41 from the items, all novelties; a collection that cannot be written does not stop the refresh of the favourite lists |
+| `testing/collection_store.rs` | the fake counts its reads and can be made writable again |

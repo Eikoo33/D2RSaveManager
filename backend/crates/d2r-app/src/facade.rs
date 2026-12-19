@@ -25,6 +25,8 @@ use crate::backup::restore::{RestoreRequest, RestoreService};
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
+use crate::collection::collection_service::{CollectionService, KnownCollections};
+use crate::collection::collection_store::CollectionStore;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
 use crate::export::table::{ExportWriteError, TableWriter};
@@ -100,6 +102,8 @@ pub trait Ports: 'static {
     type MoveBuffer: MoveBufferStore + Send + Sync + 'static;
     /// The files of the favourite lists.
     type Favourites: FavouritesStore + Send + Sync + 'static;
+    /// The files of the collections.
+    type Collections: CollectionStore + Send + Sync + 'static;
     /// The switch of the level of the logs.
     type LogLevels: LogLevelSwitch + Send + Sync + 'static;
     /// The log files, read back.
@@ -134,6 +138,8 @@ pub struct Adapters<P: Ports> {
     pub move_buffer: P::MoveBuffer,
     /// The files of the favourite lists.
     pub favourites: P::Favourites,
+    /// The files of the collections.
+    pub collections: P::Collections,
     /// The switch of the level of the logs.
     pub log_levels: P::LogLevels,
     /// The log files.
@@ -238,6 +244,7 @@ impl<P: Ports> AppFacade<P> {
             xlsx,
             move_buffer,
             favourites,
+            collections,
             log_levels,
             log_files,
             folders,
@@ -257,8 +264,12 @@ impl<P: Ports> AppFacade<P> {
         let favourite_lists = Arc::new(favourites);
         let favourites_writing = Arc::new(Mutex::new(()));
         let backups = BackupSnapshots::new(saves.clone(), clock.clone(), ItemDescriber::game());
-        // after each scan, the favourite lists take their items as found: "where is it now"
+        // after each scan, the favourite lists take their items as found ("where is it now"),
+        // then the collection of the mode shown records what the scan saw for the first time;
+        // neither step stops the other
         let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
+        let known_collections = Mutex::new(KnownCollections::default());
+        let collection_clock = clock.clone();
         let scans = Arc::new(
             RecordedScans::new(library.clone(), histories.clone()).after_each_scan(
                 move |snapshot| {
@@ -269,6 +280,12 @@ impl<P: Ports> AppFacade<P> {
                         writing,
                     }
                     .refresh(&|lists| refreshed(lists, snapshot));
+                    CollectionService {
+                        store: &collections,
+                        clock: &collection_clock,
+                        known: &known_collections,
+                    }
+                    .record_scan(snapshot);
                 },
             ),
         );
