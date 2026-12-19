@@ -310,6 +310,12 @@ mod tests {
         assert_eq!((copied_during_the_work, backups.state().runs), (0, 1));
     }
 
+    /// The work of the tests of `unless_running`: one function, so that one instantiation of
+    /// the generic `unless_running` goes through all its paths (its coverage keeps the best one).
+    fn seven() -> u8 {
+        7
+    }
+
     #[test]
     fn a_work_asked_during_a_copy_is_not_done() {
         let backups = FakeBackups::default();
@@ -320,12 +326,12 @@ mod tests {
         let done: Arc<Mutex<Vec<Option<u8>>>> = Arc::default();
         let (during, answers) = (recorded.clone(), done.clone());
         backups.state().during_run = Some(Box::new(move || {
-            let answer = during.unless_running(|| 7);
+            let answer = during.unless_running(seven);
             answers.lock().expect("done").push(answer);
         }));
         recorded.run(BackupTrigger::Manual).expect("copied");
         assert_eq!(*done.lock().expect("done"), [None]);
-        assert_eq!(recorded.unless_running(|| 7), Some(7));
+        assert_eq!(recorded.unless_running(seven), Some(7));
     }
 
     #[test]
@@ -339,7 +345,7 @@ mod tests {
         let panicking = recorded.clone();
         let copy = thread::spawn(move || panicking.run(BackupTrigger::Manual));
         assert!(copy.join().is_err());
-        assert_eq!(recorded.unless_running(|| 7), Some(7));
+        assert_eq!(recorded.unless_running(seven), Some(7));
     }
 
     #[test]
