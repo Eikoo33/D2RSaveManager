@@ -262,7 +262,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
 1. **Get the strings** from the source used for the existing tables: D2ItemToolkit `data/d2r/strings/`, see [game-data-update.md](game-data-update.md#sources-of-the-game-tables).
    - Take the **same game version** as the embedded tables. Otherwise the English and French columns change too: that is a game-data update, done separately.
    - The game's string files have one column per game locale (see [Game language columns](#game-language-columns)). Check the header of the source file.
-2. **Rebuild the nine files** of `backend/crates/d2r-core/donnees/strings/`:
+2. **Rebuild the twelve files** of `backend/crates/d2r-core/donnees/strings/`:
 
    | File | What it holds |
    |---|---|
@@ -275,6 +275,9 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    | `mercenaries.json` | mercenary names |
    | `quests.json` | the 27 quest titles (`qstsa<act>q<n>`) |
    | `levels.json` | the 39 waypoint areas |
+   | `monsters.json` | monster names (sources of the Chronicle finds) |
+   | `npcs.json` | character names (sources of the Chronicle finds) |
+   | `objects.json` | object names (sources of the Chronicle finds) |
 
    - Keep exactly the same objects, in the same order, with `id`, `Key`, `enUS`, `frFR` **plus the new column** (`deDE`).
    - Compact UTF-8 JSON without BOM.
@@ -313,7 +316,7 @@ Needed for the item language, and for the class, mercenary, quest and waypoint n
    - The describer (`backend/crates/d2r-core/src/describe/text_format.rs`) handles the gender tags of the game generically: `[ms]`, `[fs]`…, a `[` followed by two lower-case ASCII letters and `]`. It also removes the colour codes.
    - Look through the new column for markup the French one does not use: other tag shapes, `%` placeholders in another order. Anything unknown would show raw in a name or property.
    - The golden describe files of step C2 make it visible.
-6. **Binary size**: each column adds the size of its texts to the embedded tables (today about 780 KB for the nine files with two columns). Mention the growth to the user.
+6. **Binary size**: each column adds the size of its texts to the embedded tables (today about 840 KB for the twelve files with two columns). Mention the growth to the user.
 7. **Nothing else** reads a language column directly: no access to `entry.en` / `entry.fr` outside `Entry::text` (checked 2026-12-17). The item-move code describes items in `Language::En` on purpose (`item_move/move_service.rs`, `item_move/save_items.rs`): leave it.
 
 ### B4. Settings, storage, HTTP, server: nothing to write

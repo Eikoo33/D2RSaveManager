@@ -320,7 +320,7 @@ The pure domain.
 | Module | What it does |
 |---|---|
 | `codec_tables` | the codec tables on the description side; families and categories from the `ItemTypes` of `d2r-save` |
-| `string_table` | en / fr strings of the game, indexed by key |
+| `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
 | `runewords` | the runewords of the game (`runes.txt`) |
 | `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`) |
@@ -341,6 +341,7 @@ The pure domain.
 | `quest_status` | the state of a quest and its reward not collected yet, `RG-QUE-01`: [below](#quest_status) |
 | `statistics` | the statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`: [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
+| `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with` |
 | `donnees/excel/`, `donnees/strings/` | embedded tables (below) |
 | `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
@@ -349,6 +350,7 @@ Embedded tables of `donnees/`:
 
 - `mercenaries.json`: the mercenary names.
 - `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
+- `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Read by `chronicle_sources` only.
 - `gems.txt`, `properties.txt` and `experience.txt`: converted from blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`).
 
 #### skills_and_classes
@@ -674,6 +676,17 @@ Names of the quests and of the waypoints in a language, from `quests.json` and `
 
 - The key differs from the English name for some areas: `Kurast Docktown`, `Rigid Highlands`…
 - With `quest_status`, these are read by `d2r-app` `QuestAct::all` into `CharacterDetail.quests`, in the interface language.
+
+#### chronicle_sources
+
+The Chronicle of a shared stash saves, for each unique and set item found, a 16-bit source: the numeric identifier (`id`) of a game string, the name of the monster that dropped the item or of the object opened.
+
+| Function | What it gives |
+|---|---|
+| `source_name(source, language)` | the name of the source in the language, found by its `id` in `monsters.json`, `npcs.json` and `objects.json` (in this order: the first file that has the `id` wins); None for 0 (no source, as for a runeword) or an unknown `id` |
+
+- The three files have their own `StringTable`, apart from the texts of the item describer: some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`), which would change the describer's texts.
+- Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
 
 ### d2r-app modules
 
