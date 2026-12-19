@@ -191,13 +191,14 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | `info` (default) | the scans, the backups, each git command with its exit code, each item moved or refused, the changes of settings |
 | `debug` | one line per request received by the API: method, path with its query, status, duration (`GET /api/items?q=shako 200 12 ms`) |
 
-- The lines written while the settings are read at start-up (`Saves folder: …`) are written at `info` whatever the level.
+- The lines written at start-up before the settings are read (`Data folder: …`) and while they are read (`Saves folder: …`) are written at `info` whatever the level.
 - `debug` is for a diagnosis: the interface sends many requests.
 
 ### What the logs record
 
 | Event | Level | Line |
 |---|---|---|
+| The start of the application | `INFO` | `Data folder: <folder of settings.json>` (category `server`), the folder of the settings, the histories, the logs and the lock |
 | The game mode chosen changes | `INFO` | `Game mode: <Expansion or Reign of the Warlock>, <softcore or hardcore>` (category `settings`) |
 | The game mode is locked or unlocked | `INFO` | `Game mode locked` / `Game mode unlocked` (category `settings`) |
 | A change of the settings or of the backup settings sent with an outdated version number | `INFO` | `Settings change refused: the settings changed since they were read (version <sent> sent, version <current> current)` (category `settings`) |
