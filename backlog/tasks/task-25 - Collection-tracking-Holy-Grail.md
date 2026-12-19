@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T12:59:57Z'
+updated_date: '2026-12-19T13:00:46Z'
 labels:
   - backend
   - frontend
@@ -179,4 +179,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | A click on a found entry of the wall opens a detail panel: the date and the source of the find, then every copy owned according to the last scan (character or stash, location); a click on a line opens the sheet of the character or stash on that item, as in the Items tab. This is read from the scan, not kept in the collection: no carrier is stored | user |
 | 2026-12-19 | The wall shows three states: missing (greyed), found and owned (colour), found but no longer owned (colour with a discreet mark, the detail saying no copy is left); the filter gets the choice no longer owned | user |
 | 2026-12-19 | The fake of the collection store is left out of the mutations in backend/.cargo/mutants.toml, like the other fakes of testing/ | developer, accepted by the orchestrator |
+
+| 2026-12-19 | Given to increment 7, to confirm with the user: every item the scan knows counts for the collection wherever it is (equipped, inventory, stash, cube, belt, mercenary, shared stash tabs with the materials tab), items socketed in another item included (a unique jewel or a rune in a socket); a dead hardcore character and a mule count like any other | orchestrator |
+| 2026-12-19 | Given to increment 7: a Chronicle that cannot be read is logged and the take-over goes on with the scan alone; a start is refused when the collection is already started or its file unreadable | orchestrator |
 <!-- SECTION:NOTES:END -->
