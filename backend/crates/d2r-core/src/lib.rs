@@ -17,6 +17,7 @@ pub mod placement;
 pub mod properties;
 pub mod quest_names;
 pub mod quest_status;
+pub mod rune_upgrades;
 pub mod runewords;
 pub mod save_files;
 pub mod scan_labels;

@@ -3,7 +3,9 @@
 //! `expansion` or `rotw`), each `{"version":1,"startedAt":…,"finds":[…]}`, the finds sorted
 //! by key, each written as its key, the date it was found (`foundAt`), its origin
 //! (`chronicle`, `scan` or `foundBefore`), the source of a Chronicle find when there is one,
-//! and whether it is a novelty. A file that cannot be read is logged and left untouched.
+//! and whether it is a novelty; then, once a scan was recorded with them, `runeCounts`: the
+//! number of each rune that scan saw, by code. A file that cannot be read is logged and left
+//! untouched.
 
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
@@ -13,6 +15,7 @@ use std::path::{Path, PathBuf};
 
 use d2r_app::collection::collection_store::{CollectionStore, LoadedCollection};
 use d2r_app::collection::mode_collection::{Collection, Find, Origin};
+use d2r_app::collection::rune_counts::RuneCounts;
 use d2r_app::time::timestamp::Timestamp;
 use d2r_core::game_mode::GameMode;
 use serde::{Deserialize, Serialize};
@@ -81,6 +84,10 @@ struct StoredCollection {
     started_at: Timestamp,
     /// Sorted by key.
     finds: Vec<StoredFind>,
+    /// The number of each rune the last recorded scan saw, by code; absent before the first
+    /// one, and in a file written before the numbers were kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rune_counts: Option<BTreeMap<String, u64>>,
 }
 
 /// A find as its file holds it.
@@ -125,6 +132,12 @@ impl StoredCollection {
                     novelty: find.novelty,
                 })
                 .collect(),
+            rune_counts: collection.rune_counts().map(|counts| {
+                counts
+                    .counts()
+                    .map(|(code, count)| (code.to_owned(), count))
+                    .collect()
+            }),
         }
     }
 
@@ -150,18 +163,24 @@ impl StoredCollection {
                 }
             }
         }
-        Ok(Collection::restore(self.started_at, finds))
+        Ok(Collection::restore(
+            self.started_at,
+            finds,
+            self.rune_counts.map(RuneCounts::restore),
+        ))
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
     use std::fs::{self, OpenOptions};
     use std::os::windows::fs::OpenOptionsExt;
     use std::path::PathBuf;
 
     use d2r_app::collection::collection_store::{CollectionStore, LoadedCollection};
     use d2r_app::collection::mode_collection::{Collection, Recording, Sighting};
+    use d2r_app::collection::rune_counts::RuneCounts;
     use d2r_app::testing::log_capture::captured;
     use d2r_app::time::timestamp::Timestamp;
     use d2r_core::game_mode::GameKind::Warlock;
@@ -198,6 +217,10 @@ mod tests {
             Sighting::found_before("rune:r01", at(0)),
             Recording::TakeOver,
         );
+        collection.keep_rune_counts(RuneCounts::restore(BTreeMap::from([
+            ("r25".to_owned(), 1),
+            ("r01".to_owned(), 2),
+        ])));
         collection
     }
 
@@ -206,7 +229,8 @@ mod tests {
         r#"{"key":"rune:r01","foundAt":1767225600000,"origin":"foundBefore","novelty":false},"#,
         r#"{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true},"#,
         r#"{"key":"unique:122","foundAt":1767231000000,"origin":"chronicle","source":517,"novelty":true},"#,
-        r#"{"key":"unique:3","foundAt":1767222000000,"origin":"chronicle","novelty":false}]}"#
+        r#"{"key":"unique:3","foundAt":1767222000000,"origin":"chronicle","novelty":false}],"#,
+        r#""runeCounts":{"r01":2,"r25":1}}"#
     );
 
     fn folder(dir: &TempDir) -> PathBuf {
@@ -263,6 +287,29 @@ mod tests {
         assert_eq!(
             store.load(WARLOCK),
             LoadedCollection::Started(Collection::start(at(3)))
+        );
+    }
+
+    #[test]
+    fn a_collection_kept_without_rune_counts_is_read_without_them() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        let without = WRITTEN.replace(r#","runeCounts":{"r01":2,"r25":1}"#, "");
+        fs::write(warlock_file(&dir), &without).expect("written");
+        let store = JsonCollectionStore::new(dir.path());
+        let finds = collection()
+            .finds()
+            .map(|(key, find)| (key.to_owned(), *find))
+            .collect();
+        let uncounted = Collection::restore(at(0), finds, None);
+        assert_eq!(
+            store.load(WARLOCK),
+            LoadedCollection::Started(uncounted.clone())
+        );
+        store.save(WARLOCK, &uncounted).expect("written");
+        assert_eq!(
+            fs::read_to_string(warlock_file(&dir)).expect("read"),
+            without
         );
     }
 
@@ -357,6 +404,10 @@ mod tests {
         assert!(
             unreadable_reason(&WRITTEN.replace(r#""key":"set:7""#, r#""key":"rune:r01""#))
                 .ends_with(": the find rune:r01 is written twice")
+        );
+        assert!(
+            unreadable_reason(&WRITTEN.replace(r#""r01":2"#, r#""r01":-2"#))
+                .contains("invalid value")
         );
     }
 

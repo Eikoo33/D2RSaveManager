@@ -396,6 +396,7 @@ The pure domain.
 | `statistics` | the statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`: [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
 | `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
+| `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)`, the rune of the rank just below and how many of it make one rune `code` (3 up to Pul, 2 from Um; none for El), deduced from the game since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with` |
 | `donnees/excel/`, `donnees/strings/` | embedded tables (below) |
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
@@ -893,7 +894,7 @@ The facade keeps the store of the collections and `KnownCollections` behind an `
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
 | `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
-| `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located |
+| `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `cached_read` | reading of a save through the cache of the parsed files |
 | `parse_cache` | the cache, in memory. `ReadFile` keeps the bytes read with their analysis, for the fingerprints |
 | `snapshot` | the walk, the fingerprint, the signatures (below) |
@@ -1071,15 +1072,17 @@ The collection of the items found, one per game mode (Backlog task TASK-25). Wit
 
 | Module | What it does |
 |---|---|
-| `mode_collection` | `Collection` (start date and finds of one mode), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
+| `mode_collection` | `Collection` (start date, finds of one mode and the numbers of runes of its last recorded scan), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
+| `rune_counts` | `RuneCounts`, the number of each rune held, by code, and `RuneCounts::gains`: each rune more numerous than at the last recorded scan, `RuneGain::PickedUp` or `RuneGain::MadeInCube` (made in the Horadric Cube from the runes lost just below, runes upgraded in a row included) |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
-| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the collection of its mode, run after each scan; `novelties` counts the novelties of a mode, `mark_seen` clears them; `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. The routes reach it through `CollectionCommands` |
+| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the collection of its mode, run after each scan, a rune only when it was picked up, not made in the Horadric Cube, and keeps the numbers of runes of a scan that read every save; `novelties` counts the novelties of a mode, `mark_seen` clears them; `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. The routes reach it through `CollectionCommands` |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view`: the catalogue of the mode, its collection and the items of the snapshot give a `CollectionView` (`models/collection.rs`): the wall in four categories and their sub-groups, the state and the copies of each entry, the last finds and the progress day by day |
 
 `Collection`:
 
 - `start(at)` gives a started collection with nothing found.
-- `restore(started_at, finds)` gives back the collection a store kept.
+- `restore(started_at, finds, rune_counts)` gives back the collection a store kept.
+- `rune_counts()` gives the numbers of runes of the last recorded scan, `keep_rune_counts(counts)` replaces them.
 - `record(sighting, recording)` adds a find, or gives a find seen by a scan the date and source of the Chronicle. It returns `Recorded`: `New`, `Updated` or `Unchanged`.
 - `Recording::AfterStart` makes the new finds novelties, `Recording::TakeOver` does not.
 - `novelties()` counts the novelties, `clear_novelties()` clears them.

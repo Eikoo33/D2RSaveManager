@@ -2797,15 +2797,16 @@ What a started collection records, in this order:
 1. **The Chronicle** of the shared stash of the mode (Reign of the Warlock only), at every scan:
    - an entry not found yet becomes a find with the date and the source of the Chronicle (origin Chronicle);
    - a find first recorded by a scan or by the take-over takes the date, the source and the origin of the Chronicle (see [The Chronicle is the reference](#the-chronicle-is-the-reference)).
-2. **What the saves of the mode hold**: each entry of the catalogue an item stands for, and that is not found yet, becomes a find dated the end of the scan, without a carrier (origin scan). This covers the Expansion, the runes and what the Chronicle leaves out.
+2. **What the saves of the mode hold**: each entry of the catalogue an item stands for, and that is not found yet, becomes a find dated the end of the scan, without a carrier (origin scan). This covers the Expansion, the runes and what the Chronicle leaves out. A rune made in the Horadric Cube is the exception: it is not recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
 
 What counts in step 2 is what counts for the take-over (see [Taking over what exists](#taking-over-what-exists)).
 
 | Case | What happens |
 |---|---|
 | an item appears between two scans | its entry becomes a find, dated the scan that saw it |
+| a rune appears between two scans, made in the Horadric Cube | nothing is recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | an item disappears (sold, lost, destroyed) | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
-| nothing new | nothing is written |
+| nothing new, and the same number of each rune | nothing is written |
 | the collection cannot be written | its new finds are kept in memory and written at the next scan; nothing is lost |
 | a Chronicle cannot be read | the scan records the items of the saves alone |
 
@@ -2813,6 +2814,64 @@ What counts in step 2 is what counts for the take-over (see [Taking over what ex
 - Only the collection of the mode shown is recorded: the scan only holds the items and the Chronicle of that mode. The finds of the other modes are recorded when the user shows their mode.
 
 Sources: the Chronicle and the items read from the saves (save format); the order, the dates and the modes recorded are choices of the application.
+
+### A rune made in the Horadric Cube is not a find
+
+A rune counts only when it is picked up. A rune made in the Horadric Cube, from runes of the rank just below, is not a find. A choice of the user.
+
+A save holds neither an identifier nor an origin for a rune: a rune is a compact item, written as its code alone. So the two are told apart by deduction, between two scans.
+
+**The cube recipe.** The Horadric Cube turns runes of one rank into one rune of the rank just above. Deduced from the game: the recipes are in `cubemain.txt` (the cube recipes of the game), a table the application does not embed.
+
+| Runes put in the cube | Number taken | The rune made |
+|---|---|---|
+| El (`r01`) to Pul (`r21`) | 3 | the rune just above: Eld (`r02`) to Um (`r22`) |
+| Um (`r22`) to Cham (`r32`) | 2 | the rune just above: Mal (`r23`) to Zod (`r33`) |
+
+- El, the lowest rune, is never made in the cube.
+- Most of these recipes also take a gem. The collection does not follow gems: only the runes count in the deduction.
+
+**The numbers of runes.** The collection of a mode keeps, with its finds, the number of each rune the last recorded scan saw in the saves of the mode. They are counted where the take-over counts (see [Taking over what exists](#taking-over-what-exists)), every rune included:
+
+- a rune in a socket counts one;
+- a stack of runes in the materials tab of a shared stash of Reign of the Warlock counts its quantity;
+- any other rune counts one.
+
+**The deduction.** At each scan of a started collection that read every save of the mode:
+
+1. Without numbers kept (the first scan after the start, or a collection kept before the numbers were), there is nothing to compare: every rune held is recorded as before.
+2. Otherwise, for each rune whose number rose since the numbers kept (`gained` = now − before):
+   1. The runes of the rank just below that are gone (`lost` = before − now, 0 when it rose) are those the cube can have used.
+   2. The cube can have made `lost` ÷ the number one upgrade takes, rounded down. Runes upgraded in a row between two scans count too: the runes the cube made just below are added to those lost there (9 El make 3 Eld, which make a Tir, the Eld never being seen).
+   3. When `gained` is more than what the cube can have made, at least one rune was picked up: the rune becomes a find, as any item seen by a scan. Otherwise it is taken as made in the cube and is not recorded.
+3. The numbers of this scan replace those kept.
+
+| Case | Before | After | What is recorded |
+|---|---|---|---|
+| 2 Ist upgraded into a Gul | 2 Ist | 1 Gul | nothing: the Gul was made in the cube |
+| a Gul picked up | 2 Ist | 2 Ist, 1 Gul | the Gul |
+| 3 Ist lost and 2 Gul gained | 3 Ist | 2 Gul | the Gul: 3 Ist make one Gul only, so the other was picked up |
+| 2 El lost and an Eld gained | 2 El | 1 Eld | the Eld: an Eld takes 3 El |
+| 3 Mal lost and a Gul gained | 3 Mal | 1 Gul | the Gul: 3 Mal make one Ist, one short of a Gul |
+| 9 El lost and a Tir gained | 9 El | 1 Tir | nothing: 9 El make 3 Eld, which make a Tir |
+| a Gul made in the cube, then nothing more | 1 Gul | 1 Gul | nothing: the number did not rise |
+| a Gul made in the cube, then a second one picked up | 1 Gul | 2 Gul | the Gul |
+| a Gul already found, a second one made in the cube | 1 Gul, 2 Ist | 2 Gul | nothing new: the Gul stays found |
+
+- A rune found stays found: a find is never removed (see [A find is never removed](#a-find-is-never-removed)).
+- The take-over does not change: the runes present at the take-over are found before, in both kinds of game, since the Chronicle holds no rune (see [Taking over what exists](#taking-over-what-exists)). The deduction only applies to the runes that appear afterwards.
+- A rune made in the cube stays missing on the wall, even though the saves hold it (see [States of an entry](#states-of-an-entry)).
+
+**A scan that missed a save.** When a save of the scan cannot be read (a character or a shared stash, whole or one of its items), or the saves folder is missing, its runes are missing from the scan: they would come back at the next scan as a false rise. A false find is worse than a late one, so:
+
+| The collection keeps numbers | What a scan that missed a save does with the runes |
+|---|---|
+| no | records every rune held, as before; keeps no numbers |
+| yes | records no rune, and keeps the numbers of the last scan that read every save |
+
+The next scan that reads every save compares its numbers with those kept: a rune picked up meanwhile is recorded then, a rune made in the cube meanwhile is not.
+
+Sources: the rune upgrade recipes are deduced from the game (`cubemain.txt`); the rule that a rune made in the cube is not a find, and the deduction between two scans, are choices of the user; what a scan that missed a save does is a choice of the application.
 
 ### Novelties consulted
 
@@ -2906,6 +2965,7 @@ A choice of the application.
 | no longer owned | found, but the last scan sees no copy: sold, lost or destroyed | its picture with a discreet mark, and its find |
 
 - An item the last scan holds but that the collection has not recorded yet stays missing: the scan that follows records it (see [Finds after a scan](#finds-after-a-scan)).
+- A rune made in the Horadric Cube stays missing while the saves hold it, without its copies: it is not a find (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
 - A copy counts wherever the scan sees it, as for the take-over (see [Taking over what exists](#taking-over-what-exists)). A copy in a socket lies where the item that holds it lies.
 - The find of an entry gives its date, its origin and, for a find of the Chronicle, the name of what dropped it in the item language, when the game knows that source.
 

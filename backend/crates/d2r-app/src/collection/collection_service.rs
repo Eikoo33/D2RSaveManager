@@ -5,12 +5,13 @@
 //! collections are read once from the store and kept in memory; their changes are made one at
 //! a time.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use d2r_core::collection_catalogue::{Catalogue, EntryKind};
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::game_mode::GameMode;
+use d2r_core::language::Language;
 use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::error::ReadError;
 use thiserror::Error;
@@ -18,8 +19,10 @@ use thiserror::Error;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::collection_view::collection_view;
 use crate::collection::mode_collection::{Collection, Recorded, Recording, Sighting};
+use crate::collection::rune_counts::{RuneCounts, RuneGain};
 use crate::models::collection::CollectionView;
 use crate::scan::snapshot::Snapshot;
+use crate::scan::stash_scan::units;
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
@@ -139,7 +142,9 @@ impl CollectionService<'_> {
 
     /// Records in the collection of the mode of `snapshot`, if it is started, what the scan
     /// saw for the first time, as novelties: the finds of its Chronicles, then the entries its
-    /// items hold, dated the end of the scan.
+    /// items hold, dated the end of the scan. A rune is recorded only when it was picked up,
+    /// not made in the Horadric Cube ([`recorded_runes`]); when every save of the scan was
+    /// read, the number of each rune it holds is kept for the next scan.
     pub fn record_scan(&self, snapshot: &Snapshot) {
         let mut known = self.known();
         let mode = snapshot.game_mode;
@@ -151,11 +156,15 @@ impl CollectionService<'_> {
             return;
         };
         let at = snapshot.scanned_at;
+        let catalogue = Catalogue::game(mode.game_kind);
+        let held = held_runes(snapshot, catalogue);
+        let every_save_read = every_save_read(snapshot);
+        let runes = recorded_runes(collection, &held, every_save_read, catalogue, mode);
         let recorded = record_snapshot(
             collection,
             snapshot,
             Recording::AfterStart,
-            &|key| Sighting::scan(key, at),
+            &|key| records(runes.as_ref(), key).then(|| Sighting::scan(key, at)),
             &|stash, error| {
                 tracing::debug!(
                     "The Chronicle of {stash} cannot be read, the scan records the items alone: \
@@ -171,7 +180,11 @@ impl CollectionService<'_> {
                 recorded.updated
             );
         }
-        if changed || *unsaved {
+        let counted = every_save_read && collection.rune_counts() != Some(&held);
+        if counted {
+            collection.keep_rune_counts(held);
+        }
+        if changed || counted || *unsaved {
             *unsaved = self.write(mode, collection, *unsaved).is_err();
         }
     }
@@ -262,7 +275,7 @@ fn take_over(collection: &mut Collection, snapshot: &Snapshot, now: Timestamp) -
         collection,
         snapshot,
         Recording::TakeOver,
-        &|key| Sighting::found_before(key, now),
+        &|key| Some(Sighting::found_before(key, now)),
         &|stash, error| {
             tracing::warn!(
                 "The Chronicle of {stash} cannot be read, the take-over goes on with the scan \
@@ -296,12 +309,13 @@ impl SnapshotFinds {
 
 /// Records in `collection`, as `recording` says, the finds of the Chronicles of `snapshot`
 /// (each unreadable Chronicle given to `unreadable`, with its stash), then every entry of the
-/// catalogue of its mode that its items hold (socketed items included), seen as `held` says.
+/// catalogue of its mode that its items hold (socketed items included), seen as `held` says,
+/// none for an entry not to record.
 fn record_snapshot(
     collection: &mut Collection,
     snapshot: &Snapshot,
     recording: Recording,
-    held: &dyn Fn(&str) -> Sighting,
+    held: &dyn Fn(&str) -> Option<Sighting>,
     unreadable: &dyn Fn(&str, &ReadError),
 ) -> SnapshotFinds {
     let mode = snapshot.game_mode;
@@ -336,18 +350,104 @@ fn record_snapshot(
             );
         }
     }
-    let language = snapshot.languages.items;
-    for indexed in &snapshot.items {
-        for item in with_socketed(&indexed.record.item) {
-            let Some(key) = catalogue.key_of(item, language) else {
-                continue;
-            };
-            if collection.record(held(key), recording) == Recorded::New {
-                recorded.from_items += 1;
-            }
+    for (key, _) in held_entries(snapshot, catalogue) {
+        let Some(sighting) = held(key) else {
+            continue;
+        };
+        if collection.record(sighting, recording) == Recorded::New {
+            recorded.from_items += 1;
         }
     }
     recorded
+}
+
+/// The key of each entry of `catalogue` the items of `snapshot` hold (socketed items
+/// included), with how many of it: the quantity of a stack of the materials tab, otherwise 1.
+fn held_entries(snapshot: &Snapshot, catalogue: &'static Catalogue) -> Vec<(&'static str, u64)> {
+    let language = snapshot.languages.items;
+    let mut entries = Vec::new();
+    for indexed in &snapshot.items {
+        let record = &indexed.record;
+        for (depth, item) in with_socketed(&record.item).into_iter().enumerate() {
+            if let Some(key) = catalogue.key_of(item, language) {
+                entries.push((key, if depth == 0 { units(record) } else { 1 }));
+            }
+        }
+    }
+    entries
+}
+
+/// The number of each rune the items of `snapshot` hold, counted as [`held_entries`] counts
+/// them: every rune, socketed ones included.
+fn held_runes(snapshot: &Snapshot, catalogue: &'static Catalogue) -> RuneCounts {
+    let mut counts: BTreeMap<String, u64> = BTreeMap::new();
+    for (key, units) in held_entries(snapshot, catalogue) {
+        if let Some(code) = key.strip_prefix("rune:") {
+            *counts.entry(code.to_owned()).or_default() += units;
+        }
+    }
+    RuneCounts::restore(counts)
+}
+
+/// Every save of `snapshot` was read: its saves folder exists, and none of its characters and
+/// shared stashes has an error (a save that cannot be read, or one of its items).
+fn every_save_read(snapshot: &Snapshot) -> bool {
+    snapshot.root_exists
+        && snapshot
+            .characters
+            .iter()
+            .all(|character| character.error.is_none())
+        && snapshot.stashes.iter().all(|stash| stash.error.is_none())
+}
+
+/// The codes of the runes `held` by a scan that `collection` records, none for every one:
+///
+/// 1. without the numbers of a recorded scan, every rune held, as before the numbers were kept;
+/// 2. when a save of the scan could not be read (`every_save_read` false), no rune: its runes
+///    are missing from `held`, and would come back as a false rise; the runes wait for a scan
+///    that reads every save, compared with the numbers of the last one;
+/// 3. otherwise, each rune whose number rose because one was picked up; a rune that the
+///    Horadric Cube can have made from the runes lost just below is not recorded, and logged
+///    when it is not found yet (named in English from `catalogue`, the mode being `mode`).
+fn recorded_runes(
+    collection: &Collection,
+    held: &RuneCounts,
+    every_save_read: bool,
+    catalogue: &Catalogue,
+    mode: GameMode,
+) -> Option<BTreeSet<String>> {
+    let before = collection.rune_counts()?;
+    let mut picked_up = BTreeSet::new();
+    if !every_save_read {
+        return Some(picked_up);
+    }
+    for (code, gain) in held.gains(before) {
+        let key = format!("rune:{code}");
+        match gain {
+            RuneGain::PickedUp => {
+                picked_up.insert(code);
+            }
+            RuneGain::MadeInCube if collection.find(&key).is_none() => {
+                let name = catalogue
+                    .entry(&key)
+                    .map_or("", |entry| entry.name.text(Language::En));
+                tracing::info!(
+                    "Collection of {mode}: {name} ({code}) taken as made in the Horadric Cube, \
+                     not recorded"
+                );
+            }
+            RuneGain::MadeInCube => {}
+        }
+    }
+    Some(picked_up)
+}
+
+/// Whether the entry `key` is recorded when only the runes `runes` are (every one when none).
+fn records(runes: Option<&BTreeSet<String>>, key: &str) -> bool {
+    match (runes, key.strip_prefix("rune:")) {
+        (Some(runes), Some(code)) => runes.contains(code),
+        _ => true,
+    }
 }
 
 /// Each find of `chronicle` with the key of its entry in `catalogue`, none when the catalogue
@@ -393,6 +493,8 @@ pub(super) fn with_socketed(item: &DescribedItem) -> Vec<&DescribedItem> {
     items
 }
 
+#[cfg(test)]
+mod rune_tests;
 #[cfg(test)]
 mod scan_tests;
 #[cfg(test)]
