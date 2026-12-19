@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T16:51:24Z'
+updated_date: '2026-12-19T16:54:13Z'
 labels:
   - backend
   - frontend
@@ -205,6 +205,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 9 | 21 | frontend-developer | Wall: the count of each heading follows the filter (missing / total under the Missing filter; user request) | cf54af8d / cec758a0, repaired by 90be2c99 | green: `npm run test:coverage` (1696 tests in the worktree; merged result red at cec758a0, green at 90be2c99 with 1700 tests) and `npm run build` | Done |
 | 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | c878b7ac / 5bc2a53d | green: `cargo xtask verify --without-mutants` GATES OK (2831 tests, golden replay run) | Done |
 | 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | | | In progress |
+| 12 | 24 | rust-developer | A rune made in the cube is not a find: a rune that appears between two scans while the rune just below loses what the cube recipe takes is not recorded (user decision); after increment 23 | | | To do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -346,4 +347,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 
 | 2026-12-19 | Increment 22: quest item = non-zero quest column of weapons.txt / armor.txt / misc.txt, new field ItemBase.quest_item (misc_item only marks the 14 real quest items); six uniques leave the catalogue (Amulet of the Viper, Staff of Kings, Horadric Staff, Hell Forge Hammer, Khalim's Flail, Khalim's Will): 682 entries in Reign of the Warlock, 651 in the Expansion; a novelty on a key the catalogue lost is no longer counted | developer |
 | 2026-12-19 | New collection: the first scan after the start records everything the saves and the Chronicle hold (560 finds on the reference saves). Global and dated collections discussed with the user and recorded with the open questions in TASK-86 on main (commit 7dc60daf) | user, orchestrator |
+
+| 2026-12-19 | A rune made in the cube does not count as a find: a rune must be picked up | user |
+| 2026-12-19 | How it is told: deduction between two scans (a rune that appears while the rune just below loses what the cube recipe takes is taken as made in the cube), a save holding neither identifier nor origin for a rune | user, on the orchestrator's proposal |
+| 2026-12-19 | Take-over: the runes present are marked found before in both kinds of game (the Chronicle holds no rune); the cube rule applies to the runes that appear afterwards | user |
 <!-- SECTION:NOTES:END -->
