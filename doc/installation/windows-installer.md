@@ -205,7 +205,7 @@ flowchart TD
    - the previous backend is stopped;
    - its files, Run value and shortcuts are removed, then written again by the setup;
    - the data folder is kept. The uninstaller only asks about it when not silent;
-   - the user variable `D2R_SETTINGS_FILE` is removed, then written again by the setup. The setup has read it before, when the wizard started (see [Data folder](#data-folder)).
+   - the user variable `D2R_SETTINGS_FILE` is kept with the data folder, as this uninstallation is silent, then written again by the setup with the chosen folder. The setup has read it before, when the wizard started (see [Data folder](#data-folder)).
 
    If that uninstallation fails, the setup stops with a message asking to uninstall the previous version from the Windows settings.
 4. **Old folder** (another folder only): it is then deleted by `DeleteOldDir`.
@@ -271,7 +271,7 @@ The functions and variables of the script involved:
 
 - The setup writes the user variable `D2R_SETTINGS_FILE` = `<data folder>\settings.json` (value of `HKCU\Environment`, section `[Registry]`). The application reads it as its settings file (see [configuration.md](../technical/configuration.md#properties)).
 - It is always written, for the default folder too: the next setup and the uninstaller find the data folder in a single place.
-- The uninstaller removes it.
+- The uninstaller keeps it when the data folder is kept, and removes it otherwise (see [Uninstallation and the data folder](#uninstallation-and-the-data-folder)). The entry of `[Registry]` therefore has no `uninsdeletevalue` flag.
 - `ChangesEnvironment=yes`: the setup and the uninstaller tell the running programs that the environment changed. The Explorer, which starts the shortcut, then reads the variable again. A program that ignores this message only sees the variable once the session is opened again.
 - A process started before the change keeps its old environment, the setup included. So the setup never relies on the variable for what it runs itself: the launch at the end of the installation and every `--quit` name the settings file with `--d2r.settings-file`.
 
@@ -282,12 +282,13 @@ The functions and variables of the script involved:
 | Refused folder | Why |
 |---|---|
 | a path that is not absolute (no drive letter, nor `\\server\share`) | the application would read it from its working folder. Inno Setup's own check of the field may refuse it first, with its own message |
+| the root of a drive (`D:\`) or of a network share (`\\server\share`) | the uninstaller may delete the data folder |
 | the game saves folder typed on the first page, the default one `%USERPROFILE%\Saved Games\Diablo II Resurrected`, or a folder inside either | the scan would read the data folder as an archive folder |
 | the installation folder or a folder inside it | an update or an uninstallation removes it |
 | a folder that cannot be created or written to | `IsWritable` creates it, writes then deletes a test file, and removes the folders it created |
 | an existing folder that holds files or sub-folders but no `settings.json` | it is not a data folder, and the uninstaller may delete the data folder |
 
-The folder already in use is never refused for what it holds.
+The folder already in use is never refused for what it holds. It is refused for the other reasons, like any folder.
 
 #### Data move
 
@@ -330,13 +331,25 @@ When step 1 or 2 fails:
 - With `/DATADIR=<folder>`: that folder is used, after the same checks. A refused folder stops the setup.
 - Without it: the folder in use, else the default one.
 - No question is asked and nothing is moved, even when `/DATADIR` names another folder than the one in use: the application starts in the folder given, and the old one is left as it is.
+- No parameter asks for a data move: a silent installation never moves the data.
 
 #### Uninstallation and the data folder
 
-- The uninstaller reads the data folder from the user variable when it starts (`InitializeUninstall`), before the variable is removed.
-- It stops the instance of that folder (see [Update and uninstallation](#update-and-uninstallation)).
-- It asks whether to delete that folder, "No" by default. A silent uninstallation does not ask and keeps it.
-- The question names what the folder holds: settings, histories, logs, favourite lists and the characters set aside by a restore (`RG-RST-04`).
+The uninstaller (`InitializeUninstall`, `CurUninstallStepChanged`), in this order:
+
+1. reads the data folder from the user variable when it starts;
+2. stops the instance of that folder (see [Update and uninstallation](#update-and-uninstallation));
+3. asks whether to delete that folder, "No" by default, before it removes the files of the application. The question names what the folder holds: settings, histories, logs, favourite lists and the characters set aside by a restore (`RG-RST-04`);
+4. removes the files of the application, then the data folder if the user asked for it.
+
+| Case | Data folder | Variable `D2R_SETTINGS_FILE` |
+|---|---|---|
+| answer "No" | kept | kept: the next installation proposes this folder |
+| answer "Yes" | deleted | removed |
+| silent uninstallation (no question), the update by a new setup included | kept | kept |
+| the data folder does not exist | nothing to keep, no question | removed |
+
+The variable is removed by the script at step 3, before the uninstaller tells the running programs that the environment changed.
 
 ### Former backend
 

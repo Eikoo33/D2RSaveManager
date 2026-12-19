@@ -53,7 +53,7 @@ UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\{#AppExe}
 ; the running backend is stopped by the [Code] (StopRunning), not by the Restart Manager
 CloseApplications=no
-; the setup writes the user variable {#SettingsVar} and the uninstaller removes it: both tell the running
+; the setup writes the user variable {#SettingsVar} and the uninstaller may remove it: both tell the running
 ; programs (the Explorer, which starts the shortcuts) to read their environment again
 ChangesEnvironment=yes
 
@@ -98,6 +98,7 @@ french.DataPageTitle=Dossier de données
 french.DataPageDesc=Où l'application range ses réglages, ses historiques et ses journaux.
 french.DataPageMsg=L'application range dans ce dossier ses réglages, ses historiques, ses journaux, ses listes de favoris et les personnages mis de côté par une restauration. Il doit être hors du dossier des sauvegardes du jeu et hors du dossier d'installation.
 french.DataDirRelative=Le dossier de données doit être un chemin complet, avec sa lettre de lecteur (par exemple C:\Dossier) :%n%1
+french.DataDirRoot=Le dossier de données ne peut pas être la racine d'un lecteur ou d'un partage réseau. Choisissez un sous-dossier :%n%1
 french.DataDirInSaves=Le dossier de données ne peut pas être dans le dossier des sauvegardes du jeu :%n%1
 french.DataDirInApp=Le dossier de données ne peut pas être dans le dossier d'installation :%n%1
 french.DataDirNotWritable=Impossible d'écrire dans ce dossier :%n%1
@@ -143,6 +144,7 @@ english.DataPageTitle=Data folder
 english.DataPageDesc=Where the application keeps its settings, histories and logs.
 english.DataPageMsg=The application keeps its settings, histories, logs, favourite lists and the characters set aside by a restore in this folder. It must be outside the game save folder and outside the installation folder.
 english.DataDirRelative=The data folder must be a full path, with its drive letter (for example C:\Folder):%n%1
+english.DataDirRoot=The data folder cannot be the root of a drive or of a network share. Choose a sub-folder:%n%1
 english.DataDirInSaves=The data folder cannot be in the game save folder:%n%1
 english.DataDirInApp=The data folder cannot be in the installation folder:%n%1
 english.DataDirNotWritable=This folder cannot be written to:%n%1
@@ -176,9 +178,10 @@ Type: files; Name: "{app}\d2r-save-manager.ico"
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#RunValue}"; \
   ValueData: """{app}\{#AppExe}"" {code:ServerArgs}"; Flags: uninsdeletevalue
 ; the data folder chosen in the setup, found by the application through this user variable (also read back by
-; the next setup and by the uninstaller); removed by the uninstallation
+; the next setup and by the uninstaller). No uninsdeletevalue: the uninstaller keeps it with the data folder
+; and removes it in its [Code] only when no data folder is left (see CurUninstallStepChanged)
 Root: HKCU; Subkey: "Environment"; ValueType: string; ValueName: "{#SettingsVar}"; \
-  ValueData: "{code:SettingsFile}"; Flags: uninsdeletevalue
+  ValueData: "{code:SettingsFile}"
 
 [Icons]
 ; --open: the interface opens in the browser once the server listens, or that of the backend already running
@@ -210,14 +213,16 @@ var
   AppPage, LangPage, ScanPage: TWizardPage;
   DataPage: TInputDirWizardPage;
   // data folder in use before this setup (or this uninstallation) changes anything: the folder of the user
-  // variable, else the default one; read once at start-up, because the uninstallation of the previous
-  // installation removes the variable
+  // variable, else the default one; read once at start-up, before anything is changed (the uninstallation of
+  // the previous installation removes the variable when its data folder does not exist)
   OldDataDir: String;
   // answers of the data page: move the data of OldDataDir to the chosen folder, and replace the files that the
   // chosen folder already holds with those of OldDataDir
   MoveData, ReplaceConflicts: Boolean;
   // set when the data move failed: the installation goes on with OldDataDir
   MoveFailed: Boolean;
+  // uninstaller: the user asked to delete the data folder
+  DeleteData: Boolean;
   GitPage: TOutputMsgWizardPage;
   SavesEdit, PortEdit, IntervalEdit, LiveEdit, MuleEdit: TNewEdit;
   LangCombo, ItemLangCombo: TNewComboBox;
@@ -618,7 +623,15 @@ begin
   end;
 end;
 
-// why a data folder is refused, as a message; '' when it is accepted. Refused: a path that is not absolute, a
+// True for the root of a drive ("D:\") or of a network share ("\\server\share"), for an absolute path without
+// trailing backslash (but the one of a drive root)
+function IsRootDir(Dir: String): Boolean;
+begin
+  Result := CompareText(AddBackslash(Dir), AddBackslash(ExtractFileDrive(Dir))) = 0;
+end;
+
+// why a data folder is refused, as a message; '' when it is accepted. Refused: a path that is not absolute, the
+// root of a drive or of a network share (the uninstaller may delete the data folder), a
 // folder in the game saves (the folder typed in the setup and the default one: the scan would read it), a
 // folder in the installation folder (removed by an update or an uninstallation), a folder that cannot be
 // written to, and an existing folder that holds files but no settings file (not a data folder: the uninstaller
@@ -628,6 +641,8 @@ begin
   Result := '';
   if not IsAbsolutePath(Dir) then
     Result := 'DataDirRelative'
+  else if IsRootDir(Dir) then
+    Result := 'DataDirRoot'
   else if InFolder(Dir, NormalDir(SavesEdit.Text)) or InFolder(Dir, DefaultSavesDir()) then
     Result := 'DataDirInSaves'
   else if InFolder(Dir, ChosenDir()) then
@@ -1216,20 +1231,28 @@ begin
     WriteSettings();
 end;
 
-// at uninstallation: the data folder is read from the user variable before the uninstallation removes it
+// at uninstallation: the data folder is read from the user variable
 function InitializeUninstall(): Boolean;
 begin
   OldDataDir := ExistingDataDir();
   Result := True;
 end;
 
-// at uninstallation: the backend running on the data folder is stopped before its files are removed; the data
-// are kept, unless the user asks to delete them
+// at uninstallation, before the files are removed: the backend running on the data folder is stopped, then the
+// user is asked whether to delete the data folder ("No" by default; a silent uninstallation does not ask and
+// keeps it). The user variable is kept with the data folder, so that a later installation finds it again; it is
+// removed here, before the uninstaller tells the running programs that the environment changed, when the data
+// folder is to be deleted or does not exist. The data folder itself is deleted once the files are removed.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
-    StopRunning(OldDataDir)
-  else if (CurUninstallStep = usPostUninstall) and DirExists(OldDataDir) and not UninstallSilent then
-    if MsgBox(FmtMessage(CustomMessage('DeleteData'), [OldDataDir]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-      DelTree(OldDataDir, True, True, True);
+  begin
+    StopRunning(OldDataDir);
+    DeleteData := DirExists(OldDataDir) and not UninstallSilent
+      and (MsgBox(FmtMessage(CustomMessage('DeleteData'), [OldDataDir]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES);
+    if DeleteData or not DirExists(OldDataDir) then
+      RegDeleteValue(HKCU, 'Environment', '{#SettingsVar}');
+  end
+  else if (CurUninstallStep = usPostUninstall) and DeleteData then
+    DelTree(OldDataDir, True, True, True);
 end;
