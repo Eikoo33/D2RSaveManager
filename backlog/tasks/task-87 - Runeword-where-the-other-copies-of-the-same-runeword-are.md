@@ -4,7 +4,7 @@ title: 'Runeword: where the other copies of the same runeword are'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T17:12:40Z'
-updated_date: '2026-12-19T19:50:39Z'
+updated_date: '2026-12-19T20:16:52Z'
 labels:
   - backend
   - frontend
@@ -17,6 +17,56 @@ references:
   - backend/crates/d2r-app/src/scan/read_queries.rs
   - backend/crates/d2r-http/src/router.rs
   - frontend/src/components/UniquePanel.vue
+modified_files:
+  - CLAUDE.md
+  - backend/crates/d2r-app/src/error_messages.rs
+  - backend/crates/d2r-app/src/models/items.rs
+  - backend/crates/d2r-app/src/models/sets_and_uniques.rs
+  - backend/crates/d2r-app/src/scan/item_search.rs
+  - backend/crates/d2r-app/src/scan/read_queries.rs
+  - backend/crates/d2r-app/tests/golden_api.rs
+  - backend/crates/d2r-core/translations/en.json
+  - backend/crates/d2r-core/translations/fr.json
+  - backend/crates/d2r-http/src/router.rs
+  - backend/crates/d2r-http/src/router/tests.rs
+  - backend/crates/d2r-http/tests/contract_golden.rs
+  - backend/crates/d2r-replay/src/index.rs
+  - backend/testdata/openapi.yaml
+  - backend/xtask/src/compare.rs
+  - backend/xtask/src/compare/exhaustive.rs
+  - doc/development/development.md
+  - doc/development/testing.md
+  - doc/functional/business-rules.md
+  - doc/functional/functional-specification.md
+  - doc/functional/user-guide.md
+  - doc/procedures/new-item-quality-or-field.md
+  - doc/procedures/new-language.md
+  - doc/technical/api.md
+  - doc/technical/architecture.md
+  - doc/technical/data-model.md
+  - doc/technical/frontend-character-sheet.md
+  - doc/technical/frontend-item-move.md
+  - doc/technical/frontend.md
+  - doc/technical/openapi.yaml
+  - doc/technical/rules-implementation.md
+  - doc/technical/ui-design-character-sheet.md
+  - doc/technical/ui-design.md
+  - frontend/public/user-guide.pdf
+  - frontend/src/api.test.ts
+  - frontend/src/api.ts
+  - frontend/src/components/CharacterDetail.test.ts
+  - frontend/src/components/CharacterDetail.vue
+  - frontend/src/components/CopiesPanel.vue
+  - frontend/src/components/ItemsView.test.ts
+  - frontend/src/components/ItemsView.vue
+  - frontend/src/components/RunewordPanel.test.ts
+  - frontend/src/components/RunewordPanel.vue
+  - frontend/src/components/StashDetail.test.ts
+  - frontend/src/components/StashDetail.vue
+  - frontend/src/components/UniquePanel.test.ts
+  - frontend/src/components/UniquePanel.vue
+  - frontend/src/locales/en.ts
+  - frontend/src/locales/fr.ts
 type: feature
 ordinal: 95000
 ---
@@ -60,17 +110,18 @@ Open questions for the user before development:
 <!-- SECTION:PLAN:BEGIN -->
 Branch `feature/runeword-copies`, created from `main` (`f4a9a55b`).
 
-Contract fixed before development, so that the two developers work in parallel:
+Contract of the two increments:
 
-- `GET /api/runeword?name=<item name>&category=<category key>` answers `{ name, category, categoryLabel, owners }`, `owners` being the same records as those of `GET /api/unique`, in the same order (active owners first, then by normalized owner name); `RUNEWORD_NOT_FOUND` (404) when no copy matches; `MISSING_PARAMETER` (400) for a missing parameter.
-- A copy matches when the item carries a runeword, its normalized name equals the normalized `name` and its category key equals `category` (the category of the base comes from the item type of the game tables: `weapon`, `armor`, `helm`, `shield`).
-- Grouping key of the Items tab: `runeword:<normalized name>:<category key>`.
+- `GET /api/runeword?name=<item name>&category=<category key>` answers `{ name, category, categoryLabel, owners }`, `owners` being the same records as those of `GET /api/unique`, in the same order (active owners first, then by normalized owner name); `NOT_FOUND` (404) when no copy matches; `MISSING_PARAMETER` (400) for a missing parameter.
+- A copy matches when the item carries a runeword, its normalized name equals the normalized `name` and its category key equals `category` (the category of the base comes from the item type of the game tables: `weap`, `tors`, `helm`, `shld`).
+- Grouping key of the Items tab: `runeword:<normalized name>:<category key>`, such as `runeword:spirit:shld`.
 
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 1 | rust-developer | Grouping key of the runewords split by the category of the base; query `runeword_info`, DTO `RunewordInfo`, route `GET /api/runeword`, error `RUNEWORD_NOT_FOUND` with its texts en / fr; golden files and both `openapi.yaml`; backend documents (business-rules, rules-implementation, functional-specification, api, data-model, testing) | | | In progress |
-| 1 | 2 | frontend-developer | `api.runeword`, type `RunewordInfo`; component `RunewordPanel` on the model of `UniquePanel` (title, family, number of copies, lone copy, owners opening the item, read-only mode); shown in the Items tab, the character sheet and the stash sheet; i18n en / fr; frontend.md, ui-design.md | | | In progress |
-| 2 | 3 | orchestrator | User guide (sentence on the box, screenshot if one shows a runeword card), PDF, final checks on the merged result, groma scan and lint | | | To do |
+| 1 | 1 | rust-developer | Grouping key of the runewords split by the category of the base; query `runeword_info`, DTO `RunewordInfo`, route `GET /api/runeword`, `NotFound::Runeword` with its texts en / fr; `xtask compare --exhaustive` covers the route; 10 new golden files, 16 regenerated (runeword keys only); both `openapi.yaml`; backend documents | `894164ee` / `04606a5e` | GATES OK, 2865 passed, 2 ignored | Merged |
+| 1 | 2 | frontend-developer | `api.runeword`, type `RunewordInfo`; `RunewordPanel` and `CopiesPanel` (display shared with `UniquePanel`); shown in the Items tab, the character sheet and the stash sheet; i18n `runeword.copies`, `runeword.only`; front-end documents | `96ace330` / `16539af9` | 99 files, 1714 tests, 100% lines and branches, build OK | Merged |
+| 2 | 3 | orchestrator | User guide (two sentences, no new screenshot: no existing one shows a runeword card), PDF, `testing.md` figures, `CLAUDE.md` grouping key | `8d40c9c1` | Merged result: GATES OK, 2865 passed, 2 ignored, openapi copies identical; front end 99 files, 1714 tests, 100% lines and branches, build OK | Done |
+| 3 | 4 | orchestrator | Test by the user, then merge into `main`, groma scan and lint, Final Summary | | | To do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -83,4 +134,10 @@ Contract fixed before development, so that the two developers work in parallel:
 | 2026-12-19 | Milestone 1.7 | user |
 | 2026-12-19 | The box behaves exactly like the box of a unique: same look, the copy of the card listed with the others, same lone-copy case | user |
 | 2026-12-19 | The family is the category of the base item, read from the item type of the game tables; the route takes the name and the category rather than an item identifier, so that the box also works on the read-only sheet of a dated backup, as the box of a unique does | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-19 | A runeword that is not found answers `NOT_FOUND`, the code shared by every lookup that finds nothing (character, unique, set), not a code of its own | developer, accepted by the orchestrator |
+| 2026-12-19 | `CopiesPanel` holds the display shared by the boxes of a unique and of a runeword; each keeps its own loading | developer, accepted by the orchestrator |
+| 2026-12-19 | The title of the box names the family before the count ("Shield · 2 copies"): to be confirmed by the user when testing | developer |
 <!-- SECTION:NOTES:END -->
