@@ -130,7 +130,7 @@ describe('CollectionStats : dernières trouvailles', () => {
     expect(w.findAll('.last-finds .name').map((n) => n.classes())).toEqual([
       ['name', 'q-unique'],
       ['name', 'q-set'],
-      ['name', 'q-normal'],
+      ['name', 'q-rune'],
       ['name', 'q-runeword'],
     ])
   })

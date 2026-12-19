@@ -99,7 +99,7 @@ function pick(r: ItemRecord) {
         >
           <ItemTypeIcon :item="r.item" small />
           <span class="col-name">
-            <span :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">{{ r.item.name }}</span>
+            <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)" class="item-name">{{ r.item.name }}</span>
             <span class="place faint small">{{ recordPlace(r) }}</span>
           </span>
           <span v-if="marked(r)" class="mark small"><span aria-hidden="true">✓</span> {{ marked(r) }}</span>

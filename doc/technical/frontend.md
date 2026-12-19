@@ -410,7 +410,7 @@ Each row of `.last-finds` gives:
 |---|---|
 | `unique:` | `q-unique` |
 | `set:` | `q-set` |
-| `rune:` | `q-normal` |
+| `rune:` | `q-rune` |
 | `runeword:` | `q-runeword` |
 
 #### Progress chart
@@ -487,7 +487,7 @@ When the entry is no longer found in the view read (another game mode, for examp
 | `WallFilter` | `'all' \| 'missing' \| 'found' \| 'notOwned'` |
 | `filterGroups(groups, filter)` | the tree reduced to the entries the filter keeps; `all` returns the tree itself |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
-| `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-normal`, `runeword:` → `q-runeword` |
+| `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
 
 ### Tile of an entry
 
@@ -1150,7 +1150,7 @@ The reactive `store`:
 | `toast(text, kind, ms)` | shows a toast; `kind` is `ok`, `error` or `info`; 4.5 s by default |
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
-| `qualityClass(quality, runeword)` | the `q-*` class of a name |
+| `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>` |
 
 The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
 

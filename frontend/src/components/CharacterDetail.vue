@@ -449,7 +449,7 @@ async function restore() {
                 <button class="item" :class="{ sel: selected?.id === r.id }" @click="clickItem($event, r)">
                   <ItemTypeIcon :item="r.item" small />
                   <span class="item-text">
-                    <span :class="qualityClass(r.item.quality, r.item.runeword)"
+                    <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)"
                       >{{ r.item.name }}<template v-if="!readOnly"
                         >{{ ' ' }}<BufferMark :item-id="r.id" />{{ ' ' }}<FavouriteMark :item-id="r.id" /></template
                       ><template v-if="r.duplicateId">{{ ' ' }}<DuplicateMark /></template

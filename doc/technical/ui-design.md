@@ -203,7 +203,11 @@ They never carry the meaning "raised" of `--blue`.
 
 ### Item qualities
 
-Classes `.q-<quality>` of `style.css`, used for the names, the tile borders and the badges:
+Classes `.q-<quality>` of `style.css`, used for the names, the tile borders and the badges. The class of an item comes from `qualityClass` (`store.ts`), so every screen that shows an item name follows the same rule:
+
+1. a runeword takes `.q-runeword`;
+2. otherwise a rune (category `rune`) takes `.q-rune`, whatever its quality: the game writes rune names in orange;
+3. otherwise the item takes the class of its quality.
 
 | Quality | Class | Colour |
 |---|---|---|
@@ -214,7 +218,8 @@ Classes `.q-<quality>` of `style.css`, used for the names, the tile borders and 
 | crafted | `.q-crafted` | `#ffa53a` |
 | tempered | `.q-tempered` | `#e08cff` |
 | runeword | `.q-runeword` | `#c8b07a` |
-| normal and superior | `.q-normal`, `.q-superior` | `#e6e6e6` |
+| rune | `.q-rune` | `--q-rune`, which is `var(--q-crafted)`: the orange of crafted items, `#ffa53a` |
+| normal and superior (gems and other normal items included) | `.q-normal`, `.q-superior` | `#e6e6e6` |
 | inferior | `.q-inferior` | `#8d8d8d` |
 
 ### Character classes
@@ -1595,7 +1600,7 @@ The success green marks a complete collection or category: 100 % only means ever
 
 #### List of the last finds
 
-- One row per find, separated by a `--border` line: the name on its own line (13 px, in the colour of its kind: unique gold, set green, runeword gold, rune white), then the date and time (faint), the origin as a small `.badge` and the source (muted), 12 px, wrapping.
+- One row per find, separated by a `--border` line: the name on its own line (13 px, in the colour of its kind: unique gold, set green, runeword gold, rune orange), then the date and time (faint), the origin as a small `.badge` and the source (muted), 12 px, wrapping.
 - The date is absolute, date and time, as in the histories: the list holds finds of several months, and a relative form ("3 days ago") would change while the tab stays open.
 - The list scrolls inside its panel beyond 200 px (`.scroll`).
 - Empty: one short muted sentence, "No find yet.".
@@ -1640,7 +1645,7 @@ The wall of a started collection (`EF-COL-05` to `EF-COL-07`), under the summary
 A compact tile: 86 px wide, at least 86 px high, padding 6 × 4, radius 6, 1 px `--border` border, dark background `rgba(8, 7, 6, 0.55)`.
 
 - **Picture**: 44 px high, at most 64 px wide, kept in its proportions.
-- **Name under the picture**, always visible: Georgia 11.5 px semi-bold, two lines at most, centred, in the colour of its quality (unique gold `q-unique`, set green `q-set`, rune `q-normal`, runeword `q-runeword`).
+- **Name under the picture**, always visible: Georgia 11.5 px semi-bold, two lines at most, centred, in the colour of its quality (unique gold `q-unique`, set green `q-set`, rune orange `q-rune`, runeword `q-runeword`).
   - Most uniques have no picture of their own and show the picture of their base: the picture alone would not tell two uniques of the same base apart. The name is therefore under the picture rather than on hover.
   - The full name and the state are also its `title` and its accessible name.
 - **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them (six runes at most), its name below.

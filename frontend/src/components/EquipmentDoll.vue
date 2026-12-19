@@ -125,7 +125,7 @@ function tileSize(slot: DollSlot, r: ItemRecord) {
         v-if="slotItem(slot)"
         type="button"
         class="tile"
-        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id), unusable: unusable?.includes(slotItem(slot)!.id) }]"
+        :class="[qualityClass(slotItem(slot)!.item.quality, slotItem(slot)!.item.runeword, slotItem(slot)!.item.category), { sel: slotItem(slot)!.id === selectedId, picked: isPicked(slotItem(slot)!.id), eth: slotItem(slot)!.item.ethereal, arriving: arriving?.includes(slotItem(slot)!.id), unusable: unusable?.includes(slotItem(slot)!.id) }]"
         :title="slotItem(slot)!.item.name"
         :style="tileSize(slot, slotItem(slot)!)"
         :draggable="movable"

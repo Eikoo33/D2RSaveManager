@@ -99,7 +99,7 @@ describe('tuile du mur de la collection', () => {
     const rune = mount(CollectionTile, {
       props: { entry: missing({ key: 'rune:zzz', code: 'zzz', category: 'rune', uniqueId: null }) },
     })
-    expect(rune.get('.name').classes()).toContain('q-normal')
+    expect(rune.get('.name').classes()).toContain('q-rune')
     expect(rune.findAll('svg.pic-svg')).toHaveLength(1)
   })
 

@@ -297,7 +297,7 @@ Where: `openapi.yaml` (`Quality`, `QualityFacetKey`).
 
 Where: `frontend/src/store.ts`, `style.css`, `ItemsView.vue`, `ItemTypeIcon.vue`.
 
-- `qualityClass('unknown', false)` gives `q-unknown`, which **has no rule** in `style.css`.
+- `qualityClass('unknown', false, category)` gives `q-unknown` (except for a rune, always `q-rune`), which **has no rule** in `style.css`.
 - So the name, the tile border (`currentColor`), the type pictogram tint and the facet chip keep the inherited colour: the text colour `--text`.
 - The label shown is the backend's.
 
@@ -436,7 +436,7 @@ The golden files do not change unless a reference save holds such an item; see [
 
 ### A6. Front end
 
-The front end has no list of qualities. It receives `quality` (key) and `qualityLabel` (label, in the item language) from the backend. `qualityClass(quality, runeword)` (`frontend/src/store.ts`) returns `q-<key>` (`q-runeword` for a runeword).
+The front end has no list of qualities. It receives `quality` (key) and `qualityLabel` (label, in the item language) from the backend. `qualityClass(quality, runeword, category)` (`frontend/src/store.ts`) returns `q-<key>` (`q-runeword` for a runeword, `q-rune` for an item of category `rune`).
 
 1. `frontend/src/style.css`: a variable in `:root` next to the others (`--q-tempered: #e08cff;`), and a class next to `.q-tempered`:
 
