@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T17:30:17Z'
+updated_date: '2026-12-19T17:33:04Z'
 labels:
   - backend
   - frontend
@@ -18,12 +18,14 @@ modified_files:
   - backend/.gitattributes
   - backend/crates/d2r-app/src/collection.rs
   - backend/crates/d2r-app/src/collection/collection_service.rs
+  - backend/crates/d2r-app/src/collection/collection_service/rune_tests.rs
   - backend/crates/d2r-app/src/collection/collection_service/scan_tests.rs
   - backend/crates/d2r-app/src/collection/collection_service/tests.rs
   - backend/crates/d2r-app/src/collection/collection_service/view_tests.rs
   - backend/crates/d2r-app/src/collection/collection_store.rs
   - backend/crates/d2r-app/src/collection/collection_view.rs
   - backend/crates/d2r-app/src/collection/mode_collection.rs
+  - backend/crates/d2r-app/src/collection/rune_counts.rs
   - backend/crates/d2r-app/src/error_messages.rs
   - backend/crates/d2r-app/src/error_messages/collection.rs
   - backend/crates/d2r-app/src/export/inventory.rs
@@ -53,6 +55,7 @@ modified_files:
   - backend/crates/d2r-core/src/lib.rs
   - backend/crates/d2r-core/src/move_buffer.rs
   - backend/crates/d2r-core/src/placement/occupancy.rs
+  - backend/crates/d2r-core/src/rune_upgrades.rs
   - backend/crates/d2r-core/src/runewords.rs
   - backend/crates/d2r-core/src/string_table.rs
   - backend/crates/d2r-core/src/uniques_and_sets.rs
@@ -205,9 +208,9 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 9 | 21 | frontend-developer | Wall: the count of each heading follows the filter (missing / total under the Missing filter; user request) | cf54af8d / cec758a0, repaired by 90be2c99 | green: `npm run test:coverage` (1696 tests in the worktree; merged result red at cec758a0, green at 90be2c99 with 1700 tests) and `npm run build` | Done |
 | 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | c878b7ac / 5bc2a53d | green: `cargo xtask verify --without-mutants` GATES OK (2831 tests, golden replay run) | Done |
 | 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | cc017529 / 141c9583 | green: `cargo xtask verify --without-mutants` GATES OK (2833 tests, golden replay run) | Done |
-| 12 | 24 | rust-developer | A rune made in the cube is not a find: a rune that appears between two scans while the rune just below loses what the cube recipe takes is not recorded (user decision); after increment 23 | | | In progress |
+| 12 | 24 | rust-developer | A rune made in the cube is not a find: a rune that appears between two scans while the rune just below loses what the cube recipe takes is not recorded (user decision); after increment 23 | b384a820 / 4f560c81 | green: `cargo xtask verify --without-mutants` GATES OK (2857 tests, golden replay run, no golden file changed) | Done |
 | 12 | 25 | frontend-developer | Wall: fourth indent, the tier headings and their tiles one step under their type (user decision) | 7dfd15a3 / 19cff5e2 | green: `npm run test:coverage` (1701 tests, gate without gap) and `npm run build` | Done |
-| 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | | | To do |
+| 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | | | In progress |
 | 13 | 27 | rust-developer | Category of the body armour named Armures de corps everywhere in the application (filters, item cards, wall), the label of the wall alone removed (user decision); with increment 26 | | | To do |
 | 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request) | | | In progress |
 <!-- SECTION:PLAN:END -->
@@ -373,4 +376,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 
 | 2026-12-19 | Increment 25: step of 12 px per depth (12, 24, 36), capped at the fourth; the tier heading is 12 px, semi-bold, muted (choice of the developer, to be seen by the user on the screenshot) | developer |
 | 2026-12-19 | Increment 28 launched as a first draft at the user's request, in parallel with increment 25 | user |
+
+| 2026-12-19 | Increment 24, two changes to the orchestrator's design, accepted: the deduction cascades over several ranks (9 El made into 3 Eld then 1 Tir between two scans is not a find), and a stack of the materials tab counts its quantity | developer accepted by the orchestrator |
+| 2026-12-19 | Increment 24: recipe quantities are constants deduced from the game (cubemain.txt is not embedded): 3 runes up to Pul, 2 from Um; an incomplete scan (unreadable save or missing folder) records no rune and keeps the counts of the last complete scan; a rune taken as made in the cube stays missing, without copies | developer |
+| 2026-12-19 | Open, for the user: a mention on the tile of a rune held but made in the cube; a save unreadable for good stops the recording of the runes of its mode; a lower rune picked up and made into the next one before the game saves is still counted | orchestrator |
 <!-- SECTION:NOTES:END -->
