@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { collection, collectionPercent, followCollection } from '../collection'
 import { formatNumber, t } from '../i18n'
+import CollectionWall from './CollectionWall.vue'
 
 // Onglet Collection : les uniques, les objets de set, les runes et les mots runiques trouvés et manquants. La
 // collection est lue à chaque affichage, puis à chaque changement des sauvegardes ou du mode affiché ; la consulter
@@ -28,7 +29,8 @@ followCollection()
             </li>
           </ul>
         </template>
-        <p v-else class="found">
+        <template v-else>
+        <p class="found">
           {{
             t('collection.found', {
               found: formatNumber(collection.view.found),
@@ -37,6 +39,8 @@ followCollection()
             })
           }}
         </p>
+        <CollectionWall :view="collection.view" />
+        </template>
       </section>
     </div>
   </div>

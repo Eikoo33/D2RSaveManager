@@ -345,6 +345,92 @@ So the novelties are cleared only by a read that brought them: never at every po
 | `state` `notStarted` | `.state`: the collection of this mode is not started; then `.to-find`, one line per category, "Uniques: 421 to find" (label from the backend, number in the format of the language) | `collection.notStarted`, `collection.toFind` |
 | `state` `started` | `.found`: "687 / 688 found (99%)", the percentage of `collectionPercent` | `collection.found` |
 
+### Wall of the collection
+
+(`CollectionWall`, `EF-COL-05`, `EF-COL-06`; look in [ui-design.md](ui-design.md#710-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail))
+
+In the `started` state, `CollectionView` shows `CollectionWall` under the summary, with the view read (`collection.view`).
+
+| Component | Props | Events | What it shows |
+|---|---|---|---|
+| `CollectionWall` | `view: CollectionView` | none | the filter, the tree of `view.categories`, and the detail of the found entry opened |
+| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its detail is open) | `open(tile: HTMLElement)`: a found entry was clicked, with its button | one entry: its picture and its name |
+| `CollectionEntryDetail` | `entry: CollectionEntry` (a found one), `originLabels` (those of the view) | `close` | the find of the entry and where its copies are |
+
+**The tree.** The wall renders the groups the backend gives, at any depth, without naming any group in the code:
+
+- each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` below (`h6` at most);
+- the heading is a button that folds the group (`aria-expanded`): its label, then "found / total (percent%)" (`collection.wall.count`, percentage of `collectionPercent`);
+- a group's own entries follow its heading, as tiles, then its sub-groups.
+
+The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/elite`), so no tile has a watcher of its own.
+
+**Folded groups.** `useCollapsedGroups` of `collapsedGroups.ts`, under the `localStorage` key `d2r.collapsedGroups.collection`. A group is remembered by its path of keys, unique in the tree. None is folded by default. A folded group hides its tiles and its sub-groups, not its heading.
+
+**The filter.** Four buttons (`aria-pressed`) in a `role="group"` named "Show" (`collection.wall.filterLabel`):
+
+| Choice | Key | Entries kept |
+|---|---|---|
+| All | `collection.wall.filter.all` | every entry |
+| Missing | `collection.wall.filter.missing` | `state` `missing` |
+| Found | `collection.wall.filter.found` | `owned` and `notOwned` |
+| No longer owned | `collection.wall.filter.notOwned` | `notOwned` |
+
+- `filterGroups(groups, filter)` of `collectionWall.ts` prunes the tree: a group left without any entry, in itself or in its sub-groups, is removed.
+- The counts and percentages of the headings stay those of the view: they never follow the filter.
+- When no group is left, `.empty`: "No entry matches this filter." (`collection.wall.empty`).
+- The choice is not remembered: the wall opens on "All".
+
+**The detail.** A click on a found tile opens its detail in a column on the right (`aside.side`):
+
+1. the key of the entry is kept, and the entry is looked up again in each view read (`findFound` of `collectionWall.ts`), so that the detail follows the scans;
+2. the focus moves to the detail panel (`tabindex="-1"`);
+3. Escape anywhere in the wall, or the ✕ of the panel, closes it, and the focus goes back to the tile that opened it.
+
+When the entry is no longer found in the view read (another game mode, for example), the detail closes by itself.
+
+`collectionWall.ts`:
+
+| Export | What it does |
+|---|---|
+| `WallFilter` | `'all' \| 'missing' \| 'found' \| 'notOwned'` |
+| `filterGroups(groups, filter)` | the tree reduced to the entries the filter keeps; `all` returns the tree itself |
+| `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
+| `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-normal`, `runeword:` → `q-runeword` |
+
+### Tile of an entry
+
+(`CollectionTile`)
+
+| State | Element | Accessible name and `title` |
+|---|---|---|
+| `missing` | a `div` with `role="img"`: nothing to open | "Name (missing)" |
+| `owned` | a `button` that emits `open` | "Name (found)" |
+| `notOwned` | the same, with the mark `.gone` (`aria-hidden`) | "Name (found, no longer owned)" |
+| any, with `find.novelty` | the pill `.new`, "New" (`aria-hidden`) | "Name (found, new find)" |
+
+- The name is `collection.wall.tile` or, for a novelty, `collection.wall.tileNew`; the state is `collection.wall.state.<state>`.
+- The picture is `itemTypeIcon(code, category, entry)` of `itemTypeIcons.ts`: the own picture of the unique or set item (`uniqueId`, `setItemId`), else the picture of its base, else the pictogram of its category. An entry has no picture variant: a ring, an amulet, a jewel or a charm without an own picture shows its first variant.
+- A runeword (`runes` not empty) shows the pictures of its runes side by side, in the order of `runes` (`itemTypeIcon(code, 'rune')`), and gets the class `.runeword`.
+- The name is under the picture, in the class of `entryTone`, clamped to two lines.
+
+### Detail of a found entry
+
+(`CollectionEntryDetail`, `EF-COL-06`, `EF-COL-07`)
+
+| Element | Content | Key |
+|---|---|---|
+| `h3` | the name, in the class of `entryTone`; it names the panel (`aria-labelledby`) | none |
+| ✕ `button.close` | `ghost`, `title` and `aria-label` "Close"; emits `close` | `close` |
+| `.facts` "Found on" | `formatDate(find.foundAt)` | `collection.detail.foundAt` |
+| `.facts` "Origin" | `originLabels[find.origin]`, the label the backend gives (Chronicle, Scan, Found before) | `collection.detail.origin` |
+| `.facts` "Dropped by" | `find.source`, only when there is one | `collection.detail.source` |
+| `.copies-title` | "2 copy(ies) in the saves" | `collection.detail.copies` |
+| `.copies` | one line per copy: `OwnerLink` (owner name, then its place; `itemId` given, so the click opens the sheet on the item), the class of the owner in parentheses when known, `FolderBadge` with the folder of an archived owner | `collection.detail.socketedIn` |
+| `.no-copy` | instead of the copies, when there is none: "No copy left in the saves." | `collection.detail.noCopy` |
+
+The place of a copy is its `locationLabel`. A copy in a socket adds "socketed in {item}", the name of the item that holds it (`socketedIn`, in the item language): "Equipped — Left hand · socketed in Spirit".
+
 ## Backups tab
 
 (`BackupView`, restore from a backup)

@@ -1723,6 +1723,10 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The set items are split by set.
   - A unique, a set item or a rune is shown by its picture; a runeword by the pictures of its runes side by side, in the order they go into the item.
   - Names of items, sets and sources are in the item language; the other labels in the interface language.
+  - Each category and each sub-group gives its entries found, its entries and its percentage.
+  - Each category and each sub-group can be folded; the groups folded are remembered on this computer.
+  - A filter shows every entry, the missing ones, the found ones (owned or no longer owned), or those no longer owned. A group left without any entry is hidden. The numbers and percentages of the groups do not change with the filter.
+  - A new find (EF-COL-04) is marked on the wall while the tab shows the collection read with it.
 
 - **EF-COL-06** State of each entry of the wall:
 
@@ -1735,6 +1739,14 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   A found entry gives the date of the find, its origin (the game's Chronicle, a scan, or found before the collection started) and, for a find of the Chronicle, what dropped it.
 
 - **EF-COL-07** Where a found item is. For an owned entry, the tab lists each copy of the last scan: its owner (character or shared stash, archived or not) and where it lies, as the Items tab shows it. A copy in a socket is located by the item that holds it, whose name is given. Each copy opens the sheet of its owner on the item.
+
+  | Entry clicked | What opens |
+  |---|---|
+  | owned | its detail, next to the wall: its find (EF-COL-06), then its copies |
+  | no longer owned | its detail: its find, and that no copy is left in the saves |
+  | missing | nothing |
+
+  Escape or the close button closes the detail.
 
 - **EF-COL-08** Statistics of the collection:
   - the percentage found, for the whole collection, each category and each sub-group;

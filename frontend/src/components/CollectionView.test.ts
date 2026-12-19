@@ -4,6 +4,7 @@ import { api, ApiError, type CollectionGroup, type CollectionView as View, type 
 import { collection } from '../collection'
 import { store } from '../store'
 import CollectionView from './CollectionView.vue'
+import CollectionWall from './CollectionWall.vue'
 
 /** catégorie du mur, sans sous-groupe ni entrée */
 const category = (key: string, label: string, total: number, found = 0): CollectionGroup => ({
@@ -133,5 +134,18 @@ describe('CollectionView', () => {
     await flushPromises()
     expect(w.get('.error-text').text()).toBe('Backend unreachable: is it running?')
     expect(w.find('.found').exists()).toBe(false)
+  })
+})
+
+describe('CollectionView : mur', () => {
+  it('montre le mur de la collection commencée, sur la vue lue', async () => {
+    const v = view({ state: 'started', found: 3 })
+    const w = await open(v)
+    expect(w.getComponent(CollectionWall).props('view')).toEqual(v)
+  })
+
+  it('ne montre pas de mur avant le démarrage', async () => {
+    const w = await open(view())
+    expect(w.findComponent(CollectionWall).exists()).toBe(false)
   })
 })

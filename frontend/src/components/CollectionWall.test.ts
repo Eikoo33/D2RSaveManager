@@ -1,0 +1,199 @@
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { CollectionEntry, CollectionGroup, CollectionView, EntryState, Status } from '../api'
+import { store } from '../store'
+import CollectionEntryDetail from './CollectionEntryDetail.vue'
+import CollectionWall from './CollectionWall.vue'
+
+/** entrée du mur dans l'état donné */
+function entry(key: string, state: EntryState): CollectionEntry {
+  return {
+    key,
+    name: `Name ${key}`,
+    code: 'cap',
+    category: 'helm',
+    uniqueId: null,
+    setItemId: null,
+    runes: [],
+    state,
+    find: state === 'missing' ? null : { foundAt: 1, origin: 'scan', source: null, novelty: false },
+    copies: [],
+  }
+}
+
+const group = (
+  key: string,
+  label: string,
+  found: number,
+  total: number,
+  entries: CollectionEntry[],
+  groups: CollectionGroup[] = [],
+): CollectionGroup => ({ key, label, found, total, groups, entries })
+
+/** le mur : les uniques sur trois niveaux, puis les runes sans sous-groupe */
+function view(categories?: CollectionGroup[]): CollectionView {
+  return {
+    gameMode: { gameKind: 'rotw', hardcore: false },
+    state: 'started',
+    startedAt: 1,
+    found: 2,
+    total: 4,
+    novelties: 0,
+    originLabels: { chronicle: 'Chronicle', scan: 'Scan', foundBefore: 'Found before' },
+    categories: categories ?? [
+      group('uniques', 'Uniques', 2, 3, [], [
+        group('weapons', 'Weapons', 1, 2, [], [
+          group('normal', 'Normal', 1, 2, [entry('unique:1', 'missing'), entry('unique:2', 'owned')]),
+        ]),
+        group('armour', 'Defensive equipment', 1, 1, [], [
+          group('helm', 'Helms', 1, 1, [entry('unique:3', 'notOwned')]),
+        ]),
+      ]),
+      group('runes', 'Runes', 0, 1, [entry('rune:r01', 'missing')]),
+    ],
+    lastFinds: [],
+    progress: [],
+  }
+}
+
+const mountWall = (v = view()) => mount(CollectionWall, { props: { view: v }, attachTo: document.body })
+
+/** titres des groupes affichés, chacun avec son niveau de titre */
+const heads = (w: ReturnType<typeof mountWall>) =>
+  w.findAll('.group-head').map((h) => `${h.element.tagName} ${h.get('.label').text()} ${h.get('.count').text()}`)
+
+/** clés des tuiles affichées */
+const tiles = (w: ReturnType<typeof mountWall>) => w.findAll('.tile').map((t) => t.attributes('aria-label'))
+
+/** bouton du filtre de ce libellé */
+const filterButton = (w: ReturnType<typeof mountWall>, label: string) =>
+  w.findAll('.filter button').find((b) => b.text() === label)!
+
+/** tuile trouvée de cette clé */
+const tile = (w: ReturnType<typeof mountWall>, key: string) => w.get(`button.tile[aria-label^="Name ${key} "]`)
+
+enableAutoUnmount(afterEach)
+
+beforeEach(() => {
+  store.status = { language: 'en' } as Status
+  store.navigate = null
+  localStorage.clear()
+})
+
+describe('mur de la collection', () => {
+  it('rend l’arbre donné à toute profondeur, chaque groupe avec ses nombres et son pourcentage', () => {
+    const w = mountWall()
+    expect(heads(w)).toEqual([
+      'H3 Uniques 2 / 3 (66%)',
+      'H4 Weapons 1 / 2 (50%)',
+      'H5 Normal 1 / 2 (50%)',
+      'H4 Defensive equipment 1 / 1 (100%)',
+      'H5 Helms 1 / 1 (100%)',
+      'H3 Runes 0 / 1 (0%)',
+    ])
+    expect(tiles(w)).toEqual([
+      'Name unique:1 (missing)',
+      'Name unique:2 (found)',
+      'Name unique:3 (found, no longer owned)',
+      'Name rune:r01 (missing)',
+    ])
+  })
+
+  it('filtre les entrées, cache les groupes vides et garde les nombres', async () => {
+    const w = mountWall()
+    expect(filterButton(w, 'All').attributes('aria-pressed')).toBe('true')
+    await filterButton(w, 'Missing').trigger('click')
+    expect(filterButton(w, 'Missing').attributes('aria-pressed')).toBe('true')
+    expect(filterButton(w, 'All').attributes('aria-pressed')).toBe('false')
+    expect(tiles(w)).toEqual(['Name unique:1 (missing)', 'Name rune:r01 (missing)'])
+    expect(heads(w)).toEqual([
+      'H3 Uniques 2 / 3 (66%)',
+      'H4 Weapons 1 / 2 (50%)',
+      'H5 Normal 1 / 2 (50%)',
+      'H3 Runes 0 / 1 (0%)',
+    ])
+    await filterButton(w, 'Found').trigger('click')
+    expect(tiles(w)).toEqual(['Name unique:2 (found)', 'Name unique:3 (found, no longer owned)'])
+    await filterButton(w, 'No longer owned').trigger('click')
+    expect(tiles(w)).toEqual(['Name unique:3 (found, no longer owned)'])
+    expect(heads(w)).toEqual(['H3 Uniques 2 / 3 (66%)', 'H4 Defensive equipment 1 / 1 (100%)', 'H5 Helms 1 / 1 (100%)'])
+    expect(w.find('.empty').exists()).toBe(false)
+    await filterButton(w, 'All').trigger('click')
+    expect(tiles(w)).toHaveLength(4)
+  })
+
+  it('dit qu’aucune entrée ne correspond au filtre', async () => {
+    const w = mountWall(view([group('runes', 'Runes', 0, 1, [entry('rune:r01', 'missing')])]))
+    await filterButton(w, 'No longer owned').trigger('click')
+    expect(w.get('.empty').text()).toBe('No entry matches this filter.')
+    expect(w.findAll('.group-head')).toHaveLength(0)
+  })
+
+  it('replie un groupe et ses sous-groupes, et s’en souvient', async () => {
+    const w = mountWall()
+    const fold = w.findAll('.group-head button')[1]
+    expect(fold.attributes('aria-expanded')).toBe('true')
+    await fold.trigger('click')
+    expect(w.findAll('.group-head button')[1].attributes('aria-expanded')).toBe('false')
+    expect(heads(w).map((h) => h.split(' ')[1])).toEqual(['Uniques', 'Weapons', 'Defensive', 'Helms', 'Runes'])
+    expect(tiles(w)).not.toContain('Name unique:2 (found)')
+    w.unmount()
+    const again = mountWall()
+    expect(heads(again)).toHaveLength(5)
+    await again.findAll('.group-head button')[1].trigger('click')
+    expect(heads(again)).toHaveLength(6)
+  })
+
+  it('ouvre le détail d’une entrée trouvée à côté du mur, et y met le focus', async () => {
+    const w = mountWall()
+    expect(w.findComponent(CollectionEntryDetail).exists()).toBe(false)
+    await tile(w, 'unique:3').trigger('click')
+    await flushPromises()
+    const detail = w.getComponent(CollectionEntryDetail)
+    expect(detail.props('entry').key).toBe('unique:3')
+    expect(detail.props('originLabels')).toEqual(view().originLabels)
+    expect(w.get('.body').classes()).toContain('open')
+    expect(tile(w, 'unique:3').classes()).toContain('shown')
+    expect(document.activeElement).toBe(detail.element)
+  })
+
+  it('ferme le détail par Échap et rend le focus à la tuile', async () => {
+    const w = mountWall()
+    await tile(w, 'unique:2').trigger('click')
+    await flushPromises()
+    await w.get('.entry-detail').trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+    expect(w.findComponent(CollectionEntryDetail).exists()).toBe(false)
+    expect(document.activeElement).toBe(tile(w, 'unique:2').element)
+  })
+
+  it('ferme le détail par ✕ et rend le focus à la tuile', async () => {
+    const w = mountWall()
+    await tile(w, 'unique:2').trigger('click')
+    await flushPromises()
+    await w.get('button.close').trigger('click')
+    await flushPromises()
+    expect(w.findComponent(CollectionEntryDetail).exists()).toBe(false)
+    expect(document.activeElement).toBe(tile(w, 'unique:2').element)
+  })
+
+  it('ferme le détail d’une entrée qui n’est plus trouvée dans la vue relue', async () => {
+    const w = mountWall()
+    await tile(w, 'unique:2').trigger('click')
+    await flushPromises()
+    await w.setProps({ view: view([group('runes', 'Runes', 0, 1, [entry('unique:2', 'missing')])]) })
+    expect(w.findComponent(CollectionEntryDetail).exists()).toBe(false)
+    const before = document.activeElement
+    await w.get('.wall').trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+    expect(document.activeElement).toBe(before)
+  })
+
+  it('suit la langue de l’interface', () => {
+    store.status!.language = 'fr'
+    const w = mountWall()
+    expect(w.findAll('.filter button').map((b) => b.text())).toEqual(['Tout', 'Manquants', 'Trouvés', 'Plus possédés'])
+    expect(w.get('.filter').attributes('aria-label')).toBe('Afficher')
+    expect(heads(w)[0]).toBe('H3 Uniques 2 / 3 (66 %)')
+  })
+})

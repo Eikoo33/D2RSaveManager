@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import type { CollectionEntry, CollectionGroup, EntryState } from './api'
+import { entryTone, filterGroups, findFound } from './collectionWall'
+
+/** entrée du mur dans l'état donné */
+const entry = (key: string, state: EntryState): CollectionEntry => ({
+  key,
+  name: key,
+  code: 'cap',
+  category: 'helm',
+  uniqueId: null,
+  setItemId: null,
+  runes: [],
+  state,
+  find: state === 'missing' ? null : { foundAt: 1, origin: 'scan', source: null, novelty: false },
+  copies: [],
+})
+
+const group = (key: string, entries: CollectionEntry[], groups: CollectionGroup[] = []): CollectionGroup => ({
+  key,
+  label: key,
+  found: 1,
+  total: 9,
+  groups,
+  entries,
+})
+
+const tree = [
+  group('uniques', [], [
+    group('weapons', [], [group('normal', [entry('unique:1', 'missing'), entry('unique:2', 'owned')])]),
+    group('armour', [], [group('helm', [entry('unique:3', 'notOwned')])]),
+  ]),
+  group('runes', [entry('rune:r01', 'missing')]),
+]
+
+/** clés des groupes et des entrées gardés, à toute profondeur */
+const keys = (groups: CollectionGroup[]): string[] =>
+  groups.flatMap((g) => [g.key, ...g.entries.map((e) => e.key), ...keys(g.groups)])
+
+describe('filtre du mur de la collection', () => {
+  it('garde tout l’arbre avec « tout »', () => {
+    expect(filterGroups(tree, 'all')).toBe(tree)
+  })
+
+  it('ne garde que les entrées manquantes, et les groupes qui en ont', () => {
+    expect(keys(filterGroups(tree, 'missing'))).toEqual([
+      'uniques',
+      'weapons',
+      'normal',
+      'unique:1',
+      'runes',
+      'rune:r01',
+    ])
+  })
+
+  it('« trouvé » garde les entrées possédées et celles qui ne le sont plus', () => {
+    expect(keys(filterGroups(tree, 'found'))).toEqual([
+      'uniques',
+      'weapons',
+      'normal',
+      'unique:2',
+      'armour',
+      'helm',
+      'unique:3',
+    ])
+  })
+
+  it('ne garde que les entrées plus possédées', () => {
+    expect(keys(filterGroups(tree, 'notOwned'))).toEqual(['uniques', 'armour', 'helm', 'unique:3'])
+  })
+
+  it('garde les nombres de chaque groupe, quel que soit le filtre', () => {
+    const [uniques] = filterGroups(tree, 'notOwned')
+    expect([uniques.found, uniques.total, uniques.label]).toEqual([1, 9, 'uniques'])
+  })
+})
+
+describe('couleur du nom d’une entrée', () => {
+  it('suit la nature de l’entrée, donnée par le préfixe de sa clé', () => {
+    expect(['unique:3', 'set:139', 'rune:r01', 'runeword:spirit'].map(entryTone)).toEqual([
+      'q-unique',
+      'q-set',
+      'q-normal',
+      'q-runeword',
+    ])
+  })
+})
+
+describe('entrée trouvée du mur, par sa clé', () => {
+  it('cherche à toute profondeur', () => {
+    expect(findFound(tree, 'unique:3')?.state).toBe('notOwned')
+    expect(findFound(tree, 'unique:2')?.state).toBe('owned')
+  })
+
+  it('ne rend rien pour une entrée manquante ou absente du mur', () => {
+    expect(findFound(tree, 'unique:1')).toBeNull()
+    expect(findFound(tree, 'rune:r01')).toBeNull()
+    expect(findFound(tree, 'unique:99')).toBeNull()
+  })
+})

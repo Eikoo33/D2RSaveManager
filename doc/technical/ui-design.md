@@ -62,6 +62,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `BackupRestore`, `ScansView`, `HistoryPager`)](#77-backups-and-scans-tabs-backupview-backupsettings-backuprestore-scansview-historypager)
   - [7.8 Transfer tab *(item move)* (`TransferView`, `MoveView`, `BufferPanel`, `FavouritesPanel`, `OwnerPanel`, `FavouritesView`)](#78-transfer-tab-item-move-transferview-moveview-bufferpanel-favouritespanel-ownerpanel-favouritesview)
   - [7.9 Recurring blocks](#79-recurring-blocks)
+  - [7.10 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)](#710-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail)
 - [8. Images and icons](#8-images-and-icons)
   - [Item images](#item-images)
   - [Other icons](#other-icons)
@@ -163,6 +164,7 @@ Where each one is used:
 - **`--selected`**: the item shown (selected, its card displayed) in a layout.
   - A 2 px outline of its tile (`.sel` of `ItemGrid` and `EquipmentDoll`), over a dark blue background `rgba(24, 40, 78, 0.9)`.
   - It is distinct from the gold of picked items, the cyan of the buffer and of arriving items, the white footprint and the red of unusable items.
+  - The same outline marks the tile of the collection wall whose detail is open (section 7.10).
 - **`--blue`**: a secondary accent. *(character statistics)* A statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
@@ -528,6 +530,7 @@ All are files of `frontend/src/components/`.
 | `OwnerPanel` | one owner of the Move sub-tab: its lists and its layout |
 | `FavouritesView` | the Favourites sub-tab |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
+| `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the detail of a found entry |
 
 The recurring blocks are described in section 7.9.
 
@@ -1529,6 +1532,61 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - under "Add to a list…": one plain entry per list;
 - last, "New list…", which turns into a field and a small "Create" on one line (gap 4, padding 4);
 - the keyboard focus goes to its first entry at opening.
+
+### 7.10 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)
+
+The wall of a started collection (`EF-COL-05` to `EF-COL-07`), under the summary of the tab. Top → bottom:
+
+1. the **filter**: a segmented control of four `small` buttons, joined, like the Location control of the Items tab. The chosen one is gold on brown (`#4a3622`, gold-dim border);
+2. the **groups**, in the order of the tree, each a heading then its tiles;
+3. on the right, while an entry is open, the **detail** column.
+
+#### Group headings
+
+| Depth | Look | Indent |
+|---|---|---|
+| category | Georgia 16 px, gold | none |
+| sub-group | 14 px, semi-bold, text colour | 12 px |
+| deeper | 13 px, semi-bold | 24 px |
+
+- The heading is a button without a frame: a 14 px chevron (the one of the group banners of the Items tab, turned −90° while folded), the label, then "found / total (percent%)" in 12 px `--muted`.
+- Hovering the heading turns its label gold.
+- The tiles of a group follow its heading, 22 px in, wrapping, with gaps of 10 px between rows and 6 px between tiles.
+
+#### Tile
+
+A compact tile: 86 px wide, at least 86 px high, padding 6 × 4, radius 6, 1 px `--border` border, dark background `rgba(8, 7, 6, 0.55)`.
+
+- **Picture**: 44 px high, at most 64 px wide, kept in its proportions.
+- **Name under the picture**, always visible: Georgia 11.5 px semi-bold, two lines at most, centred, in the colour of its quality (unique gold `q-unique`, set green `q-set`, rune `q-normal`, runeword `q-runeword`).
+  - Most uniques have no picture of their own and show the picture of their base: the picture alone would not tell two uniques of the same base apart. The name is therefore under the picture rather than on hover.
+  - The full name and the state are also its `title` and its accessible name.
+- **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them (six runes at most), its name below.
+- A found tile is a button: hover gives a `--panel-2` background and a gold-dim border, focus the gold outline of every button.
+
+#### The three states, the novelty and the entry shown
+
+| State | Look | Why |
+|---|---|---|
+| missing | picture in grey (`filter: grayscale(1)`) at 40 % opacity; name in `--muted`, normal weight; not clickable | absent but still readable: the name keeps a 6.7:1 contrast on the tile |
+| found, owned | picture and name in colour | the ordinary look of an item |
+| found, no longer owned | in colour, dashed `--border-strong` border, and a 12 px circle crossed out in `--muted` in the top right corner | a discreet mark: the entry still counts as found |
+| new find (any found state) | gold border, and a "New" pill astride the top edge: 9.5 px gold text, gold-dim border, `--panel-2` background | the gold of the novelties badge of the tab, which draws the eye without meaning a warning |
+| detail open | **blue** 2 px outline (`--selected`, offset −1 px) on a dark blue background `rgba(24, 40, 78, 0.9)` | the meaning "item shown" of the layouts |
+
+A missing tile opens nothing: its only information, its name, is already on the tile.
+
+#### Detail column
+
+- A 300 px column on the right of the wall, 16 px apart; the wall keeps the rest and its tiles wrap again. Without an open entry, the wall takes the whole width.
+- The column sticks to the top of the page while the wall scrolls (`position: sticky`, 12 px from the top), and scrolls by itself when it is taller than the window.
+- A framed block, as the card column of the Items tab: radius 8, padding 14 × 16, dark background, 13 px.
+- Top → bottom:
+  1. the name (Georgia 15 px, colour of its quality) and the ✕ (`ghost`) on the right;
+  2. the find: "Found on", "Origin", "Dropped by" (labels in `--muted`, values in text colour);
+  3. the title of the copies (11 px, upper case, faint), then one line per copy behind a 2 px `--border-strong` left border: the owner link with its place, the class in faint, the archive-folder badge;
+  4. or "No copy left in the saves." in `--muted`.
+- The panel takes the focus when it opens (gold outline). Escape or ✕ closes it and gives the focus back to its tile.
 
 ## 8. Images and icons
 
