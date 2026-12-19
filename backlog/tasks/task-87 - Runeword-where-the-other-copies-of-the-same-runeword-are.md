@@ -1,10 +1,10 @@
 ---
 id: TASK-87
 title: 'Runeword: where the other copies of the same runeword are'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-19T17:12:40Z'
-updated_date: '2026-12-19T20:16:52Z'
+updated_date: '2026-12-19T20:36:43Z'
 labels:
   - backend
   - frontend
@@ -87,22 +87,22 @@ Open questions for the user before development:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The card of a runeword shows a box listing the other copies of the same runeword made in the same kind of base, with their owner and place
-- [ ] #2 A copy made in another kind of base is not listed: a Phoenix shield does not list a Phoenix weapon
-- [ ] #3 Each line of the box opens its owner on the item, as the boxes of the set items and of the uniques do
-- [ ] #4 The box is shown in the Items tab, in the item list of a character and in the item list of a stash
-- [ ] #5 A runeword that has no other copy of its kind of base shows no list of copies, as a unique without other copy does
-- [ ] #6 The kind of base comes from the game data, never from the name of the item
-- [ ] #7 business-rules.md, rules-implementation.md, functional-specification.md, api.md, openapi.yaml, data-model.md, frontend.md and the user guide describe the box
+- [x] #1 The card of a runeword shows a box listing the other copies of the same runeword made in the same kind of base, with their owner and place
+- [x] #2 A copy made in another kind of base is not listed: a Phoenix shield does not list a Phoenix weapon
+- [x] #3 Each line of the box opens its owner on the item, as the boxes of the set items and of the uniques do
+- [x] #4 The box is shown in the Items tab, in the item list of a character and in the item list of a stash
+- [x] #5 A runeword that has no other copy of its kind of base shows no list of copies, as a unique without other copy does
+- [x] #6 The kind of base comes from the game data, never from the name of the item
+- [x] #7 business-rules.md, rules-implementation.md, functional-specification.md, api.md, openapi.yaml, data-model.md, frontend.md and the user guide describe the box
 <!-- AC:END -->
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -140,4 +140,16 @@ Contract of the two increments:
 | 2026-12-19 | A runeword that is not found answers `NOT_FOUND`, the code shared by every lookup that finds nothing (character, unique, set), not a code of its own | developer, accepted by the orchestrator |
 | 2026-12-19 | `CopiesPanel` holds the display shared by the boxes of a unique and of a runeword; each keeps its own loading | developer, accepted by the orchestrator |
 | 2026-12-19 | The title of the box names the family before the count ("Shield · 2 copies"): to be confirmed by the user when testing | developer |
+
+| Check | Result |
+| --- | --- |
+| Final runners on `8d40c9c1` (same tree as the merge, `backlog/` apart) | Rust: GATES OK, 2865 passed, 2 ignored, openapi copies identical; front end: 99 files, 1714 tests, 100% lines and branches, build OK |
+| groma scan after the merge | created 2 (`RunewordPanel.vue`, `CopiesPanel.vue`), refreshed 89, findings 30 |
+| groma lint after the merge | 30 findings, 28 accepted, 2 new (routes `unique` / `runeword` / `set` of `router.rs` alike; `load` of `RunewordPanel.vue` and `UniquePanel.vue` alike), 1 stale line (`unique` + `set`); reported to the user, who decides |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The card of a runeword shows a box listing its copies made in the same family of base (weapon, body armour, helm, shield), in the Items tab, the character sheet and the stash sheet, each line opening its owner on the item; the result rows of the Items tab group the copies of a runeword by the same family. Backend: route GET /api/runeword, grouping key runeword:<name>:<category key>. Front end: RunewordPanel, with CopiesPanel shared with the box of a unique. Merge commit into main: 18add85d. Ships in release 1.7.
+<!-- SECTION:FINAL_SUMMARY:END -->
