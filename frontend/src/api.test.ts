@@ -187,6 +187,13 @@ describe('routes', () => {
     ['set', () => api.set('set:12'), 'GET', '/api/set?key=set%3A12', undefined],
     ['unique', () => api.unique(42), 'GET', '/api/unique?id=42', undefined],
     [
+      'runeword',
+      () => api.runeword('Cœur & Âme', 'shield'),
+      'GET',
+      '/api/runeword?name=C%C5%93ur%20%26%20%C3%82me&category=shield',
+      undefined,
+    ],
+    [
       'previewItemMove',
       () => api.previewItemMove('/Azula#3', { owner: '/Bob', place: 'inventory' }),
       'POST',

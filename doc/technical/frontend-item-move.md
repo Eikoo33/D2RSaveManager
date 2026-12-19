@@ -776,8 +776,8 @@ It is placed right after the `ItemTooltip` of every view that shows a card of a 
 
 | View | Item | Position |
 |---|---|---|
-| `CharacterDetail`, `StashDetail` | the selected item | after `ItemSize`, before `SetPanel` / `UniquePanel` (TASK-26) |
-| `ItemsView` | the selected item | after the owner, location and size lines `.where`, before `SetPanel` / `UniquePanel` |
+| `CharacterDetail`, `StashDetail` | the selected item | after `ItemSize`, before `SetPanel` / `UniquePanel` / `RunewordPanel` (TASK-26) |
+| `ItemsView` | the selected item | after the owner, location and size lines `.where`, before `SetPanel` / `UniquePanel` / `RunewordPanel` |
 | Transfer › Move | the hovered item, buffer entry (`BufferedItem.itemId`) or first copy of a favourite | |
 | Transfer › Favourites | the hovered entry or search result | |
 

@@ -12,6 +12,7 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
+import RunewordPanel from './RunewordPanel.vue'
 import ItemGrid from './ItemGrid.vue'
 import { unservedCells } from '../hiddenItems'
 import { useCollapsedGroups } from '../collapsedGroups'
@@ -404,6 +405,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
           <ItemFavouriteLists v-if="selected" :item-id="selected.id" />
           <SetPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
           <UniquePanel v-if="selected" :item="selected.item" :item-id="selected.id" />
+          <RunewordPanel v-if="selected" :item="selected.item" :item-id="selected.id" />
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>
         </div>
       </div>

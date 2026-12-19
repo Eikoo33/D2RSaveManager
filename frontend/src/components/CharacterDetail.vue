@@ -28,6 +28,7 @@ import ItemTypeIcon from './ItemTypeIcon.vue'
 import ItemBadges from './ItemBadges.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
+import RunewordPanel from './RunewordPanel.vue'
 import MoveMenu from './MoveMenu.vue'
 import MoveSelectionBar from './MoveSelectionBar.vue'
 import { isPickable, isPicked, prunePicks, togglePick } from '../selection'
@@ -657,6 +658,7 @@ async function restore() {
             <!-- ensembles et exemplaires des uniques : ceux des sauvegardes, sans lien vers eux pour une copie -->
             <SetPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
             <UniquePanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
+            <RunewordPanel :item="selected.item" :item-id="selected.id" :read-only="readOnly" />
           </template>
           <!-- invitation à choisir un objet -->
           <div v-else class="empty faint">{{ t('detail.pick') }}</div>

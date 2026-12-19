@@ -377,6 +377,16 @@ export interface UniqueInfo {
   owners: SetOwner[]
 }
 
+/** exemplaires d'un mot runique sur une même famille de base (arme, armure, heaume, bouclier) */
+export interface RunewordInfo {
+  name: string
+  /** clé de la famille de base, celle de `DescribedItem.category` */
+  category: string
+  categoryLabel: string
+  /** tous les exemplaires possédés : personnages actifs d'abord */
+  owners: SetOwner[]
+}
+
 export interface SetInfo {
   key: string
   name: string
@@ -769,8 +779,12 @@ export interface Facet {
   count: number
 }
 
-/** ligne de résultats : un objet, ou tous les exemplaires d'un même unique / objet de set */
+/**
+ * ligne de résultats : un objet, ou tous les exemplaires d'un même unique / objet de set / mot runique (celui-ci par
+ * famille de base : arme, armure, heaume, bouclier)
+ */
 export interface ItemGroup {
+  /** clé opaque : `unique:<id>`, `set:<id>`, `runeword:<nom normalisé>:<famille>` ou `item:<id>` */
   key: string
   items: ItemRecord[]
 }
@@ -778,7 +792,7 @@ export interface ItemGroup {
 export interface ItemPage {
   /** nombre d'objets */
   total: number
-  /** nombre de lignes (exemplaires d'un même unique / objet de set regroupés) */
+  /** nombre de lignes (exemplaires d'un même unique / objet de set / mot runique regroupés) */
   entryTotal: number
   page: number
   size: number
@@ -1265,6 +1279,9 @@ export const api = {
   set: (key: string) => request<SetInfo>('GET', `/api/set?key=${enc(key)}`),
 
   unique: (id: number) => request<UniqueInfo>('GET', `/api/unique?id=${id}`),
+  /** exemplaires d'un mot runique dont la base est de la même famille que `category` */
+  runeword: (name: string, category: string) =>
+    request<RunewordInfo>('GET', `/api/runeword?name=${enc(name)}&category=${enc(category)}`),
 
   /** aperçu du déplacement d'un objet : place d'arrivée et avertissements, rien n'est écrit */
   previewItemMove: (itemId: string, destination: MoveDestination) =>

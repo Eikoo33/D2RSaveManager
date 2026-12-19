@@ -464,6 +464,8 @@ const messages: Record<Key, string> = {
   'layout.slot.boots': 'Bottes',
   'unique.copies': '{n} exemplaires',
   'unique.only': 'Seul exemplaire possédé.',
+  'runeword.copies': '{category} · {n} exemplaires',
+  'runeword.only': 'Seul exemplaire possédé.',
   'link.openCharacter': 'Ouvrir la fiche du personnage',
   'link.openStash': 'Ouvrir le coffre partagé',
   'sidebar.collapse': 'Replier',
