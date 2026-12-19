@@ -450,7 +450,7 @@ The front end has no list of qualities. It receives `quality` (key) and `quality
 
    - The colour is the game's colour of that quality: its colour code in the strings, `ÿc<n>` (the code the game puts in a text to colour what follows).
    - Check its contrast on the tooltip background and on `--panel` (see the comment at the top of `style.css`).
-   - This class colours the item name everywhere: `ItemsView`, the `ItemGrid` and `EquipmentDoll` tiles and their border (via `currentColor`), the `ItemTooltip` name, picture and base line, the `ItemTypeIcon` tint, `ItemSearchPicker`, `StashDetail`, `CharacterDetail`, `FavouritesView`.
+   - This class colours the item name everywhere: `ItemsView`, the `ItemGrid` and `EquipmentDoll` tiles and their border (via `currentColor`; `ItemGrid` passes an empty category, so a rune tile keeps the border of its quality), the `ItemTooltip` name, picture and base line, the `ItemTypeIcon` tint, `ItemSearchPicker`, `StashDetail`, `CharacterDetail`, `FavouritesView`.
    - It also colours the facet chip of the Items tab (`ItemsView.vue`, `'q-' + f.key`).
 2. `ItemTooltip.vue`: the base line is grey (`q-inferior`) for a runeword or a normal item, otherwise in the quality's colour. Decide whether the new quality follows it.
 3. Tests and texts:

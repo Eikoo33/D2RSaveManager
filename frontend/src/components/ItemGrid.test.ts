@@ -58,6 +58,12 @@ describe("grille d'objets", () => {
     ])
   })
 
+  it("borde la case d'une rune comme celle d'un objet ordinaire : seul son nom est orange", () => {
+    const rune = record('k', 0, 0, { code: 'r01', category: 'rune', quality: 'normal', invHeight: 1 })
+    const tile = mount(ItemGrid, { props: { items: [rune], cols: 10, rows: 4 } }).get('button.tile')
+    expect(tile.classes()).toEqual(['tile', 'q-normal'])
+  })
+
   it("montre l'image réelle de l'objet, ou le pictogramme de sa catégorie", () => {
     const w = mount(ItemGrid, { props: { items: [AXE, RING], cols: 10, rows: 4 } })
     const [axe, ring] = w.findAll('button.tile')

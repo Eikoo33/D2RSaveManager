@@ -1173,7 +1173,7 @@ The reactive `store`:
 | `toast(text, kind, ms)` | shows a toast; `kind` is `ok`, `error` or `info`; 4.5 s by default |
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
-| `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>` |
+| `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>`; `ItemGrid` calls it with an empty category for the border of a tile, so a rune tile is not orange |
 
 The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
 
