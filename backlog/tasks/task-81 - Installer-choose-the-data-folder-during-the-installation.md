@@ -1,10 +1,10 @@
 ---
 id: TASK-81
 title: 'Installer: choose the data folder during the installation'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-18T22:30:32Z'
-updated_date: '2026-12-18T22:39:33Z'
+updated_date: '2026-12-19T06:47:04Z'
 labels:
   - installer
   - backend
@@ -61,4 +61,9 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 | 2026-12-18 | Move accepted: settings.json merged (old keys kept, only the new ones added), every other data copied to the new folder | user |
 | 2026-12-18 | Read by the orchestrator, to confirm at the start of the task: the files are copied, so the old folder stays in place; a file of the same name already in the new folder (history, favourite list) needs a rule | orchestrator |
 | 2026-12-18 | Pitfall of the environment variable: a process already running (Explorer, hence the shortcuts) only sees it after a new session; the launch made by the installer must pass the folder itself | orchestrator |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | Move accepted: the old data folder is deleted once the copy succeeded (a real move), replacing the reading of 2026-12-18 that left it in place | user |
+| 2026-12-19 | A file of the same name already in the new folder (settings.json apart, which is merged): the installer lists the conflicts and asks once for all, replace by the files of the old folder or keep those of the new one | user |
 <!-- SECTION:NOTES:END -->

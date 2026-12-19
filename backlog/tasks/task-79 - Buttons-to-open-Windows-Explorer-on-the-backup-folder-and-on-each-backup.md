@@ -1,9 +1,10 @@
 ---
 id: TASK-79
 title: Buttons to open Windows Explorer on the backup folder and on each backup
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-18T20:55:18Z'
+updated_date: '2026-12-19T06:47:03Z'
 labels:
   - backend
   - frontend
@@ -37,3 +38,12 @@ User request (2026-12-18). In the Backups tab, a button at the top opens Windows
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | The button that opens the backup folder is in the header of the Restore sub-tab (not in the Settings sub-tab) | user |
+| 2026-12-19 | No backup folder set, or folder missing on the disk: the button is disabled and its tooltip says why | user |
+<!-- SECTION:NOTES:END -->

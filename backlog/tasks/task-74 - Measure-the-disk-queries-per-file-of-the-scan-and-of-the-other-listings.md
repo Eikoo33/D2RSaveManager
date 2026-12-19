@@ -1,9 +1,10 @@
 ---
 id: TASK-74
 title: Measure the disk queries per file of the scan and of the other listings
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-18T11:42:00Z'
+updated_date: '2026-12-19T06:47:04Z'
 labels:
   - backend
 milestone: m-9

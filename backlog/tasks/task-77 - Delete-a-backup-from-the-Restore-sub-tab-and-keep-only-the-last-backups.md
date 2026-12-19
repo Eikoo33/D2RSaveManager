@@ -1,9 +1,10 @@
 ---
 id: TASK-77
 title: Delete a backup from the Restore sub-tab and keep only the last backups
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-18T20:46:20Z'
+updated_date: '2026-12-19T06:47:03Z'
 labels:
   - backend
   - frontend
@@ -38,3 +39,15 @@ User request (2026-12-18). The Restore sub-tab of the Backups tab lists the date
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | The number of backups kept counts the dated backups of each game mode: each mode keeps its N most recent dated folders | user |
+| 2026-12-19 | 0 (or an empty value, stored as 0) keeps everything: the automatic deletion is off; default 10 | user |
+| 2026-12-19 | The folders YYYYMMDD without a mode suffix (written before the game modes) are counted too, as a group of their own: the N most recent are kept; they have no button since they are not listed | user |
+| 2026-12-19 | The delete button sends the dated folder to the Windows recycle bin; the automatic deletion removes for good | user |
+| 2026-12-19 | The automatic deletion runs after each backup; the backup just written is never deleted | user (description of the task) |
+<!-- SECTION:NOTES:END -->

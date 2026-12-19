@@ -1,9 +1,10 @@
 ---
 id: TASK-83
 title: 'Dead code left by the game modes: five candidates to review'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-18T23:20:01Z'
+updated_date: '2026-12-19T06:47:04Z'
 labels:
   - backend
   - frontend
@@ -35,3 +36,12 @@ Candidates found during Backlog task TASK-76, after Classic stopped being suppor
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | The five candidates, checked again in the code, are all removed: (1) label Classic, (2) refusal SwapSlotsNeedExpansion, (3) field expansion of CharacterInfo and of the API, (4) parameter folder of scan_stash, (5) export of GRIDS | user |
+| 2026-12-19 | Evidence for (4): scan_stash has one caller outside the tests (Walk::stash of scan/snapshot.rs; the ones of item_move/buffer.rs and of snapshot.rs line 1334 are in mod tests), and Walk::read_folder drops a shared stash of an archive folder before it is scanned, so the folder is always empty | orchestrator |
+<!-- SECTION:NOTES:END -->
