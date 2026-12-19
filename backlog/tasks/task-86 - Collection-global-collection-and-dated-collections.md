@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: To Do
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-19T16:56:01Z'
+updated_date: '2026-12-19T16:56:41Z'
 labels:
   - backend
   - frontend
@@ -84,4 +84,7 @@ Open questions for the user:
 | 2026-12-19 | Difficulty to solve in the design: a rune is a compact item without identifier nor origin, so a save does not say whether a rune was picked up or made in the cube. Lead to study: between two scans, a rune that appears while the rune just below loses the number the cube recipe takes (3, or 2 for the high runes, with a gem) is taken as made in the cube and not counted | orchestrator |
 
 | 2026-12-19 | Question 1 answered: the start snapshot by item identifier is accepted; for the runes, the number of each rune and the deduction between two scans of TASK-25 (a rune that appears while the rune just below loses what the cube recipe takes is not counted) | user |
+
+| 2026-12-19 | The snapshot keeps the unique identifier of every item of the saves, so that none of them can enter the new collection | user |
+| 2026-12-19 | To handle in the design: an identifier is not always unique (two different runewords of the user's saves both carried the identifier 00000000 until they were fixed by hand on 2026-12-19, and two real pairs of copied items remain); a new item that carries an identifier of the snapshot would be taken for an old one | orchestrator |
 <!-- SECTION:NOTES:END -->
