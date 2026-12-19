@@ -210,7 +210,8 @@ frontend/src/
   api.ts            TypeScript types of the DTOs + REST client
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (Transfer › Favourites,
                     on the lists of an item), muleRegex()/isMule()
-  i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tItem(), formatNumber, formatDate…
+  i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tItem(), formatNumber, formatDate,
+                    formatDay (a calendar day YYYY-MM-DD)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
                     examples, size units
   itemIcons.ts      real images by item code: runes, gems, materials (assets/items), charms, rings, amulets and
@@ -250,6 +251,8 @@ frontend/src/
                     each showing of the tab, then at each store.revision or change of the mode shown while it is
                     shown; a read that brings novelties clears them), startCollection(), markCollectionSeen(),
                     collectionPercent()
+  collectionChart.ts  scales and paths of the progress chart of the collection (CollectionProgressChart): chartPoints()
+                    (real time scale on x, 0 to the total on y), stepLine(), stepArea()
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
@@ -1330,6 +1333,9 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemSize` | inventory size of an item |
 | Collection tab | `CollectionView` | Collection tab |
 | Collection tab | `CollectionStart` | collection not started: what there is to find and the two ways to start it (new collection, take-over of what exists) |
+| Collection tab | `CollectionStats` | statistics of a started collection, above the wall: summary with a bar per category, last finds, progress chart |
+| Collection tab | `CollectionBar` | bar of a percentage found, green when complete |
+| Collection tab | `CollectionProgressChart` | SVG step chart of the cumulative finds over time, with its numbers as text |
 | Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |

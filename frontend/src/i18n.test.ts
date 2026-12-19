@@ -3,6 +3,7 @@ import type { Status } from './api'
 import {
   formatBytes,
   formatDate,
+  formatDay,
   formatDuration,
   formatNumber,
   itemLang,
@@ -141,6 +142,13 @@ describe('formats', () => {
     settings('en')
     expect(formatDate(ms)).toBe('12/07/2026, 03:04 PM')
     expect(formatDate(0)).toBe('')
+  })
+
+  it('écrit un jour du calendrier sans heure, quel que soit le fuseau', () => {
+    settings('fr')
+    expect(formatDay('2026-12-07')).toBe('07/12/2026')
+    settings('en')
+    expect(formatDay('2026-12-07')).toBe('12/07/2026')
   })
 
   it("choisit l'unité de taille, avec une décimale au-delà de l'octet", () => {

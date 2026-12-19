@@ -80,6 +80,16 @@ export function formatDate(ms: number): string {
   })
 }
 
+/** jour du calendrier `YYYY-MM-DD` (sans heure ni fuseau), dans le format de date de la langue : 07/12/2026 */
+export function formatDay(day: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(locale.value, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
 /** taille lisible dans les unités de la langue : 512 o, 1,2 Ko, 3,4 Mo (B / KB / MB en anglais) */
 export function formatBytes(n: number): string {
   const units = LANGUAGES[lang.value].byteUnits

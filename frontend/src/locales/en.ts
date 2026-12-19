@@ -144,6 +144,13 @@ const messages = {
   'collection.start.done.new': 'Collection started: nothing found yet.',
   'collection.start.done.takeOver.rotw': 'Collection taken over: {chronicle} find(s) from the Chronicle, {before} found before.',
   'collection.start.done.takeOver.expansion': 'Collection taken over: {before} found before.',
+  'collection.stats.count': '{found} / {total}',
+  'collection.stats.lastFinds': 'Last finds',
+  'collection.stats.noFinds': 'No find yet.',
+  'collection.stats.progress': 'Progress',
+  'collection.stats.noProgress': 'No find to chart yet.',
+  'collection.stats.chart': 'From {from} to {to}: {found} / {total} found',
+  'collection.stats.chartOne': 'On {date}: {found} / {total} found',
   // sous-onglets de l'onglet Sauvegardes
   'backup.tab.restore': 'Restore',
   'backup.tab.settings': 'Settings',
