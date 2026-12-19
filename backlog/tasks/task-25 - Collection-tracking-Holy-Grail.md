@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T15:23:29Z'
+updated_date: '2026-12-19T15:28:32Z'
 labels:
   - backend
   - frontend
@@ -182,6 +182,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, found but no longer owned in colour with a discreet mark, filter missing / found / no longer owned; a click on a found entry opens a detail panel that lists where its copies are today, each line opening the sheet of the character or stash on the item; a runeword shown by its runes side by side; detail of a find (date, source, found before) | 6b8fe402 / 31b69eeb | green: `npm run test:coverage` (1650 tests in the worktree, 1691 on the merged result, gate without gap) and `npm run build` | Done |
 | 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | a99fe2d0 / a4a4a098 | green: `npm run test:coverage` (1638 tests in the worktree, 1654 on the merged result, gate without gap) and `npm run build` | Done |
 | 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
+| 8 | 17 | rust-developer | Last finds of the view without the found-before finds (user decision) | | | In progress |
+| 8 | 18 | frontend-developer | Two unused CSS rules of CollectionView.vue removed (.to-find, .found; approved by the user); refusal of an already started collection shown in a toast | | | In progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -286,4 +288,11 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Merge of increment 13: statistics then wall in the started state of CollectionView; ui-design.md sections 7.10 start, 7.11 statistics, 7.12 wall | orchestrator |
 | 2026-12-19 | Merged result checked at 31b69eeb: npm run test:coverage (97 files, 1691 tests, gate without gap) and npm run build green | orchestrator |
 | 2026-12-19 | Open, for the user: width of the page (1180 px, about 8 tiles per row with the detail open); name of a rune in white as elsewhere in the application rather than orange as in the game | orchestrator |
+
+| 2026-12-19 | The last finds do not list the found-before finds (they are all dated the day of the take-over and hide the real last finds) | user |
+| 2026-12-19 | Restart of a collection: not in this task, new Backlog task TASK-85 on main | user |
+| 2026-12-19 | The page of the Collection tab keeps its width of 1180 px | user |
+| 2026-12-19 | Dead code: removal of the CSS rules .to-find and .found of CollectionView.vue approved; .card > p is kept, it still styles the error and loading paragraphs (it was wrongly listed as unused) | user, corrected by the orchestrator |
+| 2026-12-19 | Refusal COLLECTION_ALREADY_STARTED shown in an error toast, since the view read again unmounts the start screen and its message | orchestrator |
+| 2026-12-19 | testing.md Current state updated: 1691 front-end tests in 97 files, 2828 Rust tests (commit 6ca24452) | orchestrator |
 <!-- SECTION:NOTES:END -->
