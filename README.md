@@ -1,4 +1,4 @@
-# D2R Save Manager — v1.5
+# D2R Save Manager — v1.6
 
 Local save manager for **Diablo II: Resurrected**, on Windows.
 
@@ -109,6 +109,32 @@ Never run the development application on your real saves: use a copy of them.
 
 The last three versions. The full history is in [version-history.md](doc/versions/version-history.md).
 
+### 1.6
+
+**New features**
+
+- **Game modes.** The application now shows one game mode at a time: Reign of the Warlock or Expansion, softcore or hardcore. Choose it in the header.
+  - Characters, shared stashes, searches, the move buffer and the favourite lists are those of the mode shown.
+  - An item cannot go from one mode to another, nor to or from a dead hardcore character: the application refuses it, as the game does.
+  - Each backup goes to one folder per game mode, and the Restore sub-tab lists the backups of the mode shown.
+  - Classic characters are not supported: they are ignored.
+- **Backups kept.** A new setting of the Backups tab gives the number of dated backups kept per game mode, 10 by default. After each backup, the older ones are deleted; 0 keeps them all.
+- **Delete a backup.** Each backup of the Restore sub-tab has a 🗑 button: after a confirmation, the backup goes to the Windows Recycle Bin.
+- **Open the backup folders.** The Restore sub-tab opens Windows Explorer in the backup folder, and in the folder of each backup (📂).
+- **Logs.** The Settings window has a new **Log** tab with the last lines of the log, filtered by level and by category, and a button that opens the logs folder (also in the menu of the notification-area icon).
+  - A new setting chooses the level written, applied at once.
+  - The log now records the item moves, the backups, the git commands and the refusals, in shorter lines; the folder of your Windows account is written `%USERPROFILE%`.
+- **Data folder chosen at the installation.** The installer has a new page for the data folder (settings, histories, logs, favourite lists). When you choose another folder during an update, it offers to move your data there. The uninstaller keeps your data unless you ask to delete them.
+- **Sheets.** The item list of a sheet always keeps a readable height, and the card column is narrower when a shared stash sheet is open.
+
+**Bug fixes**
+
+- A character moved from one folder to another no longer stays twice in the backup of the day.
+- The list of the backups of the Restore sub-tab opens much faster.
+- In the item list of a shared stash sheet, the up and down arrows move the selection again.
+- Settings saved from two windows no longer overwrite each other: the second window is told that the settings changed and shows the new ones.
+- A page size kept by the browser that the interface no longer offers is ignored instead of emptying a history.
+
 ### 1.5
 
 **New features**
@@ -145,31 +171,6 @@ The last three versions. The full history is in [version-history.md](doc/version
 **Bug fixes**
 
 - An equipped item whose requirements the character does not meet (level, strength, dexterity, class) no longer counts in its statistics, as in the game, and is drawn on a red background.
-
-### 1.3
-
-**New features**
-
-- **Mercenary on the character sheet.** Its card shows its name, kind, act and hire difficulty, the icon and level of its skill (hover it to see how its items raise it), a **Dead** badge when it must be resurrected, and its level with an experience bar. Its equipment and its statistics follow, with its **defense** and its **damage**: the total in the colour of its strongest element, and on hover each damage type with its minimum and maximum, and where its physical damage comes from.
-- **Character sheet in tabs.**
-  - **Overview** (the sheet opens on it): every item at once. The equipment of the character and of its mercenary, the inventory, the cube and the personal stash.
-  - **Character**: its level and experience, its equipment and its statistics.
-  - **Mercenary**: its card, equipment and statistics. The tab is hidden when the character has no mercenary.
-  - **Items**: the item list, with the "Archive to…" bar and the filter.
-  - The card of the selected item stays on the right whatever the tab.
-- **Socketed gems, runes and jewels count in the item's properties**, as in the game: a Harlequin Crest at 50 % magic find with a Perfect Topaz now shows 74 %, and a runeword shows the bonuses of its runes. The search and the export see them too.
-- **Checkboxes only when you need them.** The checkboxes of the character cards and of the item lists appear when you hover a card or a row, and all stay visible once something is ticked. **Ctrl+click** ticks a card or an item without opening it; Shift+click on a card ticks a range.
-- **Folder icon** before the name of the archive folder in the badges, to see at a glance that a character is archived.
-- **User guide.** The "?" button of the header downloads the user guide as a PDF, with screenshots of every screen.
-- **About window.** The ⓘ button of the header shows the version of the application, its licence, and links to the GitHub repository, to the releases, and to **report a problem or ask a question**.
-- **Installer.**
-  - The installer lets you choose the installation folder, updates included.
-  - When a version is already installed, it tells you which one and where before doing anything: **OK** uninstalls it, then installs the new version (the old folder is deleted if you chose another one), **Cancel** stops the installation. Your data and preferences are kept.
-  - Git is no longer included: to commit and push your saves after a backup, install Git for Windows.
-
-**Bug fixes**
-
-- The layout grids of a sheet wrap onto another line instead of shrinking their cells in a narrow window.
 
 ## Sources and licences
 
