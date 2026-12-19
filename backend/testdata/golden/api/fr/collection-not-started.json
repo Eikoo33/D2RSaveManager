@@ -1,0 +1,64 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/collection",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "gameMode": {
+        "gameKind": "rotw",
+        "hardcore": false
+      },
+      "state": "notStarted",
+      "startedAt": null,
+      "found": 0,
+      "total": 688,
+      "novelties": 0,
+      "originLabels": {
+        "chronicle": "Chronique",
+        "scan": "Scan",
+        "foundBefore": "Trouvé avant"
+      },
+      "categories": [
+        {
+          "key": "uniques",
+          "label": "Uniques",
+          "found": 0,
+          "total": 421,
+          "groups": [],
+          "entries": []
+        },
+        {
+          "key": "setItems",
+          "label": "Objets de set",
+          "found": 0,
+          "total": 135,
+          "groups": [],
+          "entries": []
+        },
+        {
+          "key": "runes",
+          "label": "Runes",
+          "found": 0,
+          "total": 33,
+          "groups": [],
+          "entries": []
+        },
+        {
+          "key": "runewords",
+          "label": "Mots runiques",
+          "found": 0,
+          "total": 99,
+          "groups": [],
+          "entries": []
+        }
+      ],
+      "lastFinds": [],
+      "progress": []
+    }
+  }
+}

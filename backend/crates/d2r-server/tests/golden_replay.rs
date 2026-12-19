@@ -10,6 +10,7 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
 use d2r_app::backup::game_process::GameProbe;
+use d2r_app::testing::clock::FakeClock;
 use d2r_app::testing::folder_opener::FakeFolderOpener;
 use d2r_app::testing::trash::FakeTrash;
 use d2r_core::describe::item_describer::ItemDescriber;
@@ -21,12 +22,16 @@ use d2r_infra::system_clock::SystemClock;
 use d2r_replay::{API_REQUESTS, Replay, replay};
 use d2r_server::config::Config;
 use d2r_server::logging::{self, LevelSwitch};
-use d2r_server::services::services;
+use d2r_server::services::services_at;
 use tempfile::TempDir;
 use tracing_subscriber::fmt::writer::BoxMakeWriter;
 
 /// Modification date of every save of the copy: 2026-01-01T00:00:00Z.
 const SAVED_AT_MILLIS: u64 = 1_767_225_600_000;
+/// Time of the stopped clock of the application, in UTC: 2026-12-01T00:00:00Z, after the last
+/// find of the Chronicle of the reference shared stash. The dates the application records (the
+/// start of the collection, its finds taken over) are this one.
+const NOW_MILLIS: i64 = 1_796_083_200_000;
 /// Archive folder of the copy, which holds a second copy of [`ARCHIVED`].
 const ARCHIVE: &str = "Archive";
 const ARCHIVED: &str = "Lydia.d2s";
@@ -158,12 +163,13 @@ async fn replay_language(language: &str) {
     copy_backups(&copies);
     // no window opened by the replay
     let folders = Arc::new(FakeFolderOpener::default());
-    let services = Arc::new(services(
+    let services = Arc::new(services_at(
         &config(dir.path(), &saves, &copies, language),
         Arc::new(StoppedGame),
         log_levels(),
         folders.clone(),
         Arc::new(FakeTrash::default()),
+        FakeClock::new(NOW_MILLIS, 0),
     ));
     // the startup scan and the startup copy (none: the copies are disabled)
     services.start_scans();

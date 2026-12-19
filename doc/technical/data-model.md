@@ -29,6 +29,7 @@ The JSON DTOs returned by the API.
 | `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint` |
 | `models/favourites.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
+| `backend/crates/d2r-http/src/router/collection.rs` | the answers of the start of a collection and of its novelties cleared: `CollectionStarted`, `CollectionSeen` |
 | `backend/crates/d2r-http/src/views.rs` | the DTOs of the state routes and of the histories: `Status`, `Settings` (`SettingsView`), `BackupOverview`, `ScanRun`, `BackupRun` (`BackupRunRow`), built from the records of the use cases. It declares its modules in `views/` (`state.rs`, `history.rs`) |
 | `backend/crates/d2r-app/src/history/history_store.rs` | `RunPage` |
 | `backend/crates/d2r-app/src/backup/git_sync.rs` | `GitRepo` |
@@ -595,7 +596,7 @@ SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, ar
 ```ts
 Status          { savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount, itemCount,
                   scannedAt, revision, lastScanTrigger, scanIntervalMinutes, nextScanAt, muleRegex,
-                  liveScan, version, gameMode, gameModes: GameMode[], settingsVersion }
+                  liveScan, version, gameMode, gameModes: GameMode[], settingsVersion, collectionNovelties }
 Settings        { savesDir, language, itemLanguage, scanIntervalMinutes, muleRegex, liveScanSeconds,
                   showMiscItems, logLevel, gameKind, hardcore, gameModeLocked, settingsVersion }
 GameMode        { gameKind: 'expansion' | 'rotw', hardcore }
@@ -611,6 +612,7 @@ LogEntry        { time, level, category, message, details }
 | `Status` | `gameMode` | the game mode shown: the one of the settings when it has saves, otherwise the first mode that has some |
 | `Status` | `gameModes` | the modes that have at least one save, in the order Reign of the Warlock, Expansion, softcore before hardcore |
 | `Status` | `characterCount`, `archivedCount`, `itemCount` | counted in the mode shown |
+| `Status` | `collectionNovelties` | the finds of the collection of the mode shown not seen by the user yet (`CollectionView.novelties`); 0 when it is not started or cannot be read. Read from memory, so that the interface polls it cheaply |
 | `Status`, `Settings`, `BackupOverview` | `settingsVersion` | the version number of the settings: 1 at start-up, plus 1 at each change of a value of the settings or of the backup settings; in a request of change, the number the client read them at (optional) |
 | `Settings` | `gameKind`, `hardcore` | the game mode chosen; `rotw` and false by default |
 | `Settings` | `gameModeLocked` | the game mode cannot be changed while true; false by default |
@@ -854,6 +856,8 @@ CollectionCopy  { itemId, ownerType, ownerId, ownerName, ownerClass, folder, arc
                   socketedIn }
 RecentFind      { key, name, foundAt, origin, source }
 ProgressPoint   { date, found }
+CollectionStarted { fromChronicle, foundBefore }
+CollectionSeen  { seen }
 ```
 
 **`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25; rules in [business-rules.md](../functional/business-rules.md#collection)). It is built from the catalogue of the kind of game of the mode, the collection kept in memory and the items of the last scan.
@@ -944,6 +948,19 @@ An entry has no picture variant (`DescribedItem.graphic`): a ring, an amulet, a 
 |---|---|---|
 | `date` | string | the local day, `YYYY-MM-DD`, in the time zone of the machine |
 | `found` | integer | the entries found by the end of that day; the last point gives `found` of the view |
+
+**`CollectionStarted`**: the answer of `POST /api/collection/start`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `fromChronicle` | integer | the finds taken from the Chronicle, with their date and source; 0 for a new collection |
+| `foundBefore` | integer | the entries the items of the last scan hold and the Chronicle does not; 0 for a new collection |
+
+**`CollectionSeen`**: the answer of `POST /api/collection/seen`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `seen` | integer | the novelties cleared; 0 when there was none or when the collection is not started |
 
 ### Error
 

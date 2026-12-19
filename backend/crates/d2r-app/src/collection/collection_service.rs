@@ -126,7 +126,7 @@ impl CollectionService<'_> {
             },
             StartChoice::TakeOver => take_over(&mut collection, snapshot, now),
         };
-        self.write(mode, &collection)?;
+        self.write(mode, &collection, false)?;
         kept.collection = LoadedCollection::Started(collection);
         tracing::info!(
             "Collection started for {mode} ({}): {} finds from the Chronicle, {} found before",
@@ -172,7 +172,7 @@ impl CollectionService<'_> {
             );
         }
         if changed || *unsaved {
-            *unsaved = self.write(mode, collection).is_err();
+            *unsaved = self.write(mode, collection, *unsaved).is_err();
         }
     }
 
@@ -198,7 +198,7 @@ impl CollectionService<'_> {
         }
         let mut seen = collection.clone();
         let cleared = seen.clear_novelties();
-        self.write(mode, &seen)?;
+        self.write(mode, &seen, false)?;
         *kept = Known {
             collection: LoadedCollection::Started(seen),
             unsaved: false,
@@ -215,10 +215,21 @@ impl CollectionService<'_> {
         collection_view(&kept.collection, snapshot, self.clock)
     }
 
-    /// Writes `collection` as the collection of `mode`; a failure is logged.
-    fn write(&self, mode: GameMode, collection: &Collection) -> Result<(), CollectionError> {
+    /// Writes `collection` as the collection of `mode`; a failure is logged as an error,
+    /// unless the last write of a scan failed too (`failing`): while the disk keeps failing,
+    /// each scan tries again and only the first failure is an error.
+    fn write(
+        &self,
+        mode: GameMode,
+        collection: &Collection,
+        failing: bool,
+    ) -> Result<(), CollectionError> {
         self.store.save(mode, collection).map_err(|error| {
-            tracing::error!("The collection of {mode} cannot be written: {error}");
+            if failing {
+                tracing::debug!("The collection of {mode} still cannot be written: {error}");
+            } else {
+                tracing::error!("The collection of {mode} cannot be written: {error}");
+            }
             CollectionError::Unwritable(error.to_string())
         })
     }

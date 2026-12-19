@@ -370,6 +370,40 @@ fn finds_that_cannot_be_written_are_kept_and_written_at_the_next_scan() {
 }
 
 #[test]
+fn a_write_that_keeps_failing_is_logged_as_an_error_once_per_streak() {
+    let fixture = Fixture::new(
+        FakeCollectionStore::default()
+            .with_collection(EXPANSION, started_now())
+            .unwritable(),
+    );
+    let failed = (
+        Level::ERROR,
+        "The collection of Expansion, softcore cannot be written: disk full".to_owned(),
+    );
+    let still_failing = (
+        Level::DEBUG,
+        "The collection of Expansion, softcore still cannot be written: disk full".to_owned(),
+    );
+    let new_finds = (
+        Level::INFO,
+        "Collection of Expansion, softcore: 1 new finds, 0 updated from the Chronicle".to_owned(),
+    );
+    let logged = fixture.scan(&expansion_runes(FIRST_SCAN, &["r01"]));
+    assert_eq!(logged, [new_finds.clone(), failed.clone()]);
+    // the disk still fails: each scan tries again, without a new error
+    let logged = fixture.scan(&expansion_runes(SECOND_SCAN, &["r01", "r02"]));
+    assert_eq!(logged, [new_finds.clone(), still_failing.clone()]);
+    let logged = fixture.scan(&expansion_runes(SECOND_SCAN, &["r01", "r02"]));
+    assert_eq!(logged, [still_failing]);
+    // written again: the next failure starts a new streak
+    fixture.store.make_writable();
+    assert_eq!(fixture.scan(&expansion_runes(SECOND_SCAN, &[])), []);
+    let _unwritable = fixture.store.clone().unwritable();
+    let logged = fixture.scan(&expansion_runes(SECOND_SCAN, &["r03"]));
+    assert_eq!(logged, [new_finds, failed]);
+}
+
+#[test]
 fn the_novelties_are_counted_and_cleared_once_seen() {
     let fixture = Fixture::started(EXPANSION);
     fixture.scan(&expansion_runes(FIRST_SCAN, &["r01", "r02"]));

@@ -710,7 +710,7 @@ The use case is `CollectionService` of `d2r-app` `collection/collection_service.
 | `Unreadable { reason }` | `CollectionError::Unreadable(reason)` | no |
 | `NotStarted`, but `save` fails | `CollectionError::Unwritable(error)` | no |
 
-The refusals as the API will answer them (`error_messages/collection.rs`, `ToErrorReport`):
+The refusals as the API answers them (`error_messages/collection.rs`, `ToErrorReport`):
 
 | `CollectionError` | Code | Message (en / fr) |
 |---|---|---|
@@ -781,8 +781,10 @@ The write:
 
 | Case | `CollectionStore::save` | Then |
 |---|---|---|
-| a new or an updated find | yes | on failure, `ERROR` logged and the collection marked unsaved |
+| a new or an updated find | yes | on failure, the collection marked unsaved |
 | nothing new, the last write failed | yes | written again |
+
+A failed write after a scan is logged at `ERROR` the first time, then at `DEBUG` (`still cannot be written`) while the collection stays unsaved: with the live scan, a disk that keeps refusing would otherwise write an error every few seconds. The first successful write ends the streak (`unsaved` false again, also after a successful `mark_seen`); `start` and `mark_seen` always log their failure at `ERROR`, as the user asked for them.
 | nothing new, nothing unsaved | no | |
 
 An unreadable `StashChronicle` is logged at `DEBUG` after a scan (at `WARN` by the take-over).
@@ -800,8 +802,8 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the mode of the snapshot only, not started, unreadable (read once), a failed write then its retry, nothing written when nothing changes, the novelties counted and cleared, a failed clearing, the start and the scans sharing the collection in memory |
-| `facade/tests.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 41 from the items, all novelties; a collection that cannot be written does not stop the refresh of the favourite lists |
+| `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the mode of the snapshot only, not started, unreadable (read once), a failed write then its retry, one `ERROR` per streak of failed writes, nothing written when nothing changes, the novelties counted and cleared, a failed clearing, the start and the scans sharing the collection in memory |
+| `facade/tests.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 41 from the items, all novelties; a collection that cannot be written does not stop the refresh of the favourite lists; the commands of the routes and the scans share the collection kept in memory |
 | `testing/collection_store.rs` | the fake counts its reads and can be made writable again |
 
 ### The wall of the collection
@@ -869,3 +871,25 @@ Tests:
 |---|---|
 | `collection/collection_service/view_tests.rs` | built snapshots: not started (totals of both catalogues), unreadable, the tree of the wall and its order, a missing entry with its picture, owned and no longer owned with their copies (socketed ones included), the find with its origin and source, the two languages, the counts and a find outside the catalogue, the 20 last finds, the progress in two time zones, the view read from memory without writing; the reference saves after their take-over |
 | `models/collection.rs` | the JSON names of every DTO |
+
+### The routes of the collection
+
+The routes reach the use case through the inbound port `CollectionCommands` (`d2r-app` `inbound/collection_commands.rs`), implemented by the facade on the snapshot of the current settings, whose `game_mode` is the mode shown:
+
+| Command | Route | Use case |
+|---|---|---|
+| `collection()` | `GET /api/collection` | `CollectionService::view` |
+| `start_collection(StartChoice)` | `POST /api/collection/start` | `CollectionService::start` |
+| `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
+| `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
+
+- The facade holds the store of the collections and `KnownCollections` behind an `Arc`, shared with the step after each scan: the routes and the scans see the same collections, read once per mode.
+- `d2r-http` `router/collection.rs` reads the body `{ choice }` (`new` → `StartChoice::New`, `takeOver` → `StartChoice::TakeOver`): an absent or null `choice` is `MISSING_PARAMETER`, another value `MALFORMED_BODY`, before any command.
+- A `CollectionError` is answered through `ApiError::unlogged`: its code and message as in [Starting a collection](#starting-a-collection), without a second log line, the use case having logged it.
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices refused before any command; each `CollectionError` with its status, code and French message, logged by no route; `collectionNovelties` of the mode of the snapshot |
+| golden files `collection-*` and `error-collection-*` | the routes on the reference saves, through the assembled application (see `backend/testdata/golden/README.md`) |

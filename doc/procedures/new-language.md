@@ -353,7 +353,7 @@ Then:
 
 1. **Create the folders.**
    - `backend/testdata/golden/describe/de/`, empty.
-   - `backend/testdata/golden/api/de/`, holding one file for each of the 200 names of `API_REQUESTS` (`d2r-replay`), with only its `request` (copy the `request` part of the `en/` file). The update mode writes the `response` (see `backend/testdata/golden/README.md`).
+   - `backend/testdata/golden/api/de/`, holding one file for each of the 208 names of `API_REQUESTS` (`d2r-replay`), with only its `request` (copy the `request` part of the `en/` file). The update mode writes the `response` (see `backend/testdata/golden/README.md`).
 2. **Regenerate**: [Golden files](game-data-update.md#golden-files).
 3. **Review.**
    - `git diff --stat backend/testdata/golden` must show **only new files** under `de/` (and `describe/stats/de.json`).

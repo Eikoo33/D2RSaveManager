@@ -1494,7 +1494,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a collection started, with what the take-over found; a start refused because the collection is already started | information |
   | a collection or a Chronicle that cannot be read when a collection starts | warning |
   | the new finds a scan records in a collection, and those that take the date of the Chronicle (EF-COL-03) | information |
-  | a collection that cannot be written | error |
+  | a collection that cannot be written; after a scan, only the first failure while the disk keeps refusing it, until it is written again | error |
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |

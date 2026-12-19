@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/collection/start",
+    "params": {},
+    "body": "{\"choice\":\"old\"}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "MALFORMED_BODY",
+      "message": "Invalid JSON body: unknown variant `old`, expected `new` or `takeOver` at line 1 column 15",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

@@ -32,6 +32,7 @@ tags:
   - name: stashes
   - name: items
   - name: favourites
+  - name: collection
   - name: logs
 
 paths:
@@ -1119,6 +1120,77 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/IoError' }
 
+  # ---------------------------------------------------------------- collection
+  /collection:
+    get:
+      operationId: getCollection
+      tags: [collection]
+      summary: The collection of the game mode shown, its wall of entries, where each entry owned lies, and its statistics
+      description: |
+        Built from the catalogue of the kind of game of the mode shown, the collection kept in memory (read once from
+        `collections/<mode>.json` of the data folder) and the items of the last scan. Records nothing; served while the
+        game runs.
+      responses:
+        '200':
+          description: The collection, started, not started or unreadable (`state`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionView' }
+  /collection/start:
+    post:
+      operationId: startCollection
+      tags: [collection]
+      summary: Starts the collection of the game mode shown, empty or taken over from what exists
+      description: |
+        `takeOver`: the finds of the Chronicle of the shared stashes of the mode (Reign of the Warlock), with their date
+        and source, then every entry held by the items of the last scan (socketed items included), found before the
+        start. Written to `collections/<mode>.json` of the data folder; no save is written, so it is served while the
+        game runs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CollectionStartRequest' }
+      responses:
+        '200':
+          description: The collection started, with the number of finds of each origin
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionStarted' }
+        '400': { $ref: '#/components/responses/BadRequestMove' }
+        '409':
+          description: The collection of the mode shown is already started
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: COLLECTION_ALREADY_STARTED } }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '500':
+          description: The collection of the mode shown is kept but cannot be read (it is left as it is), or it cannot be written
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: IO_ERROR } }
+  /collection/seen:
+    post:
+      operationId: markCollectionSeen
+      tags: [collection]
+      summary: The user has seen the collection of the game mode shown, none of its finds is a novelty any more
+      description: |
+        Written only when there were novelties; a collection not started has none. The body, if any, is ignored.
+      responses:
+        '200':
+          description: The number of novelties cleared
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CollectionSeen' }
+        '500': { $ref: '#/components/responses/IoError' }
+
   # ---------------------------------------------------------------- logs
   /logs:
     get:
@@ -1328,6 +1400,7 @@ components:
         - COMPACT_ITEM_NOT_FAVOURITE # 409: a compact item (without game identifier) cannot be a favourite
         - HIDDEN_ITEM_NOT_FAVOURITE # 409: a hidden item (a miscellaneous item while showMiscItems is false) cannot be a favourite
         - SETTINGS_CHANGED   # 409: the settings changed since the version sent with a change was read
+        - COLLECTION_ALREADY_STARTED # 409: the collection of the game mode shown is already started
         - BACKUP_RUNNING     # 409: a backup of the saves is running, a backup is not deleted meanwhile
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
@@ -1416,7 +1489,7 @@ components:
       additionalProperties: false
       required: [savesDir, savesDirExists, language, itemLanguage, gameRunning, characterCount, archivedCount,
                  itemCount, scannedAt, revision, gameMode, gameModes, lastScanTrigger, scanIntervalMinutes,
-                 nextScanAt, muleRegex, liveScan, version, settingsVersion]
+                 nextScanAt, muleRegex, liveScan, version, settingsVersion, collectionNovelties]
       properties:
         savesDir: { type: string }
         savesDirExists: { type: boolean }
@@ -1448,6 +1521,7 @@ components:
         liveScan: { type: boolean, description: "continuous scan active (game running)" }
         version: { type: string, description: 'version of the application (1.2.0)' }
         settingsVersion: { type: integer, format: int64, minimum: 1, description: 'version of the settings: 1 when the application starts, 1 more at each change of a value (an update that changes nothing keeps it); not saved' }
+        collectionNovelties: { type: integer, format: int32, minimum: 0, description: 'finds of the collection of the mode shown not seen by the user yet; 0 when it is not started or unreadable' }
     Settings:
       type: object
       additionalProperties: false
@@ -2830,3 +2904,130 @@ components:
         alreadyInBuffer: { type: array, items: { type: string }, description: 'names of the entries whose item the buffer already held' }
         notFound: { type: array, items: { type: string }, description: 'names of the entries whose item is in no save scanned, or that the buffer refused' }
         firstCopyOnly: { type: array, items: { type: string }, description: 'names of the entries whose game identifier is held by several items: only the first copy was taken' }
+
+    # ---------------------------------------------------------------- collection
+    CollectionStartRequest:
+      type: object
+      additionalProperties: false
+      required: [choice]
+      properties:
+        choice: { type: string, enum: [new, takeOver], description: '`new`: nothing found; `takeOver`: the Chronicle, then the items of the last scan, found before. Another value is refused (400 `MALFORMED_BODY`), an absent or null one too (400 `MISSING_PARAMETER`)' }
+    CollectionStarted:
+      type: object
+      additionalProperties: false
+      required: [fromChronicle, foundBefore]
+      properties:
+        fromChronicle: { type: integer, format: int32, minimum: 0, description: 'finds taken from the Chronicle, with their date and source; 0 for `new`' }
+        foundBefore: { type: integer, format: int32, minimum: 0, description: 'entries held by the items of the last scan and not in the Chronicle; 0 for `new`' }
+    CollectionSeen:
+      type: object
+      additionalProperties: false
+      required: [seen]
+      properties:
+        seen: { type: integer, format: int32, minimum: 0, description: 'novelties cleared; 0 when there was none or the collection is not started' }
+    CollectionView:
+      description: the collection of the game mode shown
+      type: object
+      additionalProperties: false
+      required: [gameMode, state, startedAt, found, total, novelties, originLabels, categories, lastFinds, progress]
+      properties:
+        gameMode: { $ref: '#/components/schemas/GameMode' }
+        state: { type: string, enum: [notStarted, started, unreadable] }
+        startedAt: { type: [integer, 'null'], format: int64, description: 'when the collection was started (ms since 1970); null unless started' }
+        found: { type: integer, format: int32, minimum: 0, description: 'entries found; 0 unless started' }
+        total: { type: integer, format: int32, minimum: 0, description: 'entries of the catalogue of the mode; 0 when unreadable' }
+        novelties: { type: integer, format: int32, minimum: 0, description: 'finds not seen yet; 0 unless started' }
+        originLabels: { $ref: '#/components/schemas/OriginLabels' }
+        categories: { type: array, items: { $ref: '#/components/schemas/CollectionGroup' }, description: 'uniques, setItems, runes, runewords; not started: their totals alone; unreadable: none' }
+        lastFinds: { type: array, items: { $ref: '#/components/schemas/RecentFind' }, description: 'the 20 most recent finds, most recent first; empty unless started' }
+        progress: { type: array, items: { $ref: '#/components/schemas/ProgressPoint' }, description: 'one point per local day holding a find, oldest first; empty unless started' }
+    OriginLabels:
+      description: the label of each origin of a find, in the interface language
+      type: object
+      additionalProperties: false
+      required: [chronicle, scan, foundBefore]
+      properties:
+        chronicle: { type: string }
+        scan: { type: string }
+        foundBefore: { type: string }
+    CollectionGroup:
+      description: a category of the wall or one of its sub-groups
+      type: object
+      additionalProperties: false
+      required: [key, label, found, total, groups, entries]
+      properties:
+        key: { type: string }
+        label: { type: string, description: 'in the interface language; the name of a set in the language of the items' }
+        found: { type: integer, format: int32, minimum: 0, description: 'entries found in the group and its sub-groups' }
+        total: { type: integer, format: int32, minimum: 0, description: 'entries of the group and its sub-groups' }
+        groups: { type: array, items: { $ref: '#/components/schemas/CollectionGroup' } }
+        entries: { type: array, items: { $ref: '#/components/schemas/CollectionEntry' } }
+    CollectionEntry:
+      description: something to find, found or not
+      type: object
+      additionalProperties: false
+      required: [key, name, code, category, uniqueId, setItemId, runes, state, find, copies]
+      properties:
+        key: { type: string, pattern: '^(unique|set|rune|runeword):.+$' }
+        name: { type: string, description: 'in the language of the items' }
+        code: { type: [string, 'null'], description: 'code of the base; null for a runeword' }
+        category:
+          description: 'category of the base; null for a runeword'
+          oneOf:
+            - $ref: '#/components/schemas/Category'
+            - type: 'null'
+        uniqueId: { type: [integer, 'null'], format: int32, minimum: 0 }
+        setItemId: { type: [integer, 'null'], format: int32, minimum: 0 }
+        runes: { type: array, items: { type: string }, description: 'codes of the runes of a runeword, in their order; empty for the other entries' }
+        state: { type: string, enum: [missing, owned, notOwned] }
+        find:
+          description: 'its find; null when missing'
+          oneOf:
+            - $ref: '#/components/schemas/EntryFind'
+            - type: 'null'
+        copies: { type: array, items: { $ref: '#/components/schemas/CollectionCopy' }, description: 'the copies of the last scan, active owners first, then by owner name; empty unless owned' }
+    EntryFind:
+      type: object
+      additionalProperties: false
+      required: [foundAt, origin, source, novelty]
+      properties:
+        foundAt: { type: integer, format: int64, description: 'the first time it was found (ms since 1970)' }
+        origin: { $ref: '#/components/schemas/FindOrigin' }
+        source: { type: [string, 'null'], description: 'the monster or object that dropped it, in the language of the items, when the Chronicle gives a known one' }
+        novelty: { type: boolean, description: 'not seen by the user yet' }
+    FindOrigin:
+      type: string
+      enum: [chronicle, scan, foundBefore]
+    CollectionCopy:
+      description: a copy of an entry owned, as the copy of a unique (`SetOwner`), and the item that holds it in a socket
+      type: object
+      additionalProperties: false
+      required: [itemId, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel, socketedIn]
+      properties:
+        itemId: { type: string, pattern: '^([0-9a-f]{8}|[^/]*/.+#([0-9]+|[0-9a-f]{8}))$', description: 'the item that lies in the save: the copy, or the item that holds it in a socket' }
+        ownerType: { $ref: '#/components/schemas/OwnerType' }
+        ownerId: { $ref: '#/components/schemas/OwnerId' }
+        ownerName: { type: string }
+        ownerClass: { type: [string, 'null'] }
+        folder: { type: string }
+        archived: { type: boolean }
+        location: { $ref: '#/components/schemas/ItemLocation' }
+        locationLabel: { type: string }
+        socketedIn: { type: [string, 'null'], description: 'name of the item that holds the copy in a socket, in the language of the items; null for a copy that is not socketed' }
+    RecentFind:
+      type: object
+      additionalProperties: false
+      required: [key, name, foundAt, origin, source]
+      properties:
+        key: { type: string, pattern: '^(unique|set|rune|runeword):.+$' }
+        name: { type: string }
+        foundAt: { type: integer, format: int64 }
+        origin: { $ref: '#/components/schemas/FindOrigin' }
+        source: { type: [string, 'null'] }
+    ProgressPoint:
+      type: object
+      additionalProperties: false
+      required: [date, found]
+      properties:
+        date: { type: string, pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$', description: 'local day' }
+        found: { type: integer, format: int32, minimum: 0, description: 'entries found by the end of that day' }
