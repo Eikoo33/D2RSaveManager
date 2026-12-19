@@ -24,6 +24,14 @@ unique:417 Entropy Locket
 unique:418 Gheed's Wager
 unique:419 Hellwarden's Will
 
+# Uniques on a Colossal Jewel
+unique:420 Defender's Bile
+unique:421 Guardian's Thunder
+unique:422 Protector's Frost
+unique:423 Defender's Fire
+unique:424 Protector's Stone
+unique:425 Guardian's Light
+
 # Set Bane's Garments
 set:132 Bane's Oathmaker
 set:133 Bane's Wraithskin

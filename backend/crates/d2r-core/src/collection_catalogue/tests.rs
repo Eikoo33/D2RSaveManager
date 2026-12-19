@@ -286,8 +286,8 @@ fn the_catalogue_of_reign_of_the_warlock_counts_421_uniques_135_set_items_33_run
 }
 
 #[test]
-fn the_catalogue_of_the_expansion_counts_409_uniques_127_set_items_33_runes_and_94_runewords() {
-    assert_eq!(counts(Expansion), [409, 127, 33, 94]);
+fn the_catalogue_of_the_expansion_counts_403_uniques_127_set_items_33_runes_and_94_runewords() {
+    assert_eq!(counts(Expansion), [403, 127, 33, 94]);
 }
 
 #[test]
@@ -296,6 +296,7 @@ fn the_catalogue_of_the_expansion_leaves_out_what_the_list_names() {
     for key in [
         "unique:408",
         "unique:419",
+        "unique:425",
         "set:132",
         "set:139",
         "runeword:coven",

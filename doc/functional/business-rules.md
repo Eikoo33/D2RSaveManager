@@ -2573,7 +2573,7 @@ Each kind of game has its own catalogue (see [One catalogue per kind of game](#o
 
 | Category | Reign of the Warlock | Expansion |
 |---|---|---|
-| uniques | 421 | 409 |
+| uniques | 421 | 403 |
 | set items | 135 | 127 |
 | runes | 33 | 33 |
 | runewords | 99 | 94 |
@@ -2618,6 +2618,7 @@ What the list holds, and why:
 | Entries | Identifiers | Why they only exist in Reign of the Warlock |
 |---|---|---|
 | the twelve uniques of the group `Warlock Class Pack`: Ars Al'Diabolos, Ars Tor'Baalos, Ars Dul'Mephistos, Measured Wrath, Dreadfang, Wraithstep, Bloodpact Shard, Sling, Opalvein, Entropy Locket, Gheed's Wager, Hellwarden's Will | `uniqueitems.txt` 408 to 419 | the group of the Warlock, the class of Reign of the Warlock; the first four are on grimoires and burnt texts, bases of the Warlock |
+| the six uniques on a Colossal Jewel (`cjw`): Defender's Bile, Guardian's Thunder, Protector's Frost, Defender's Fire, Protector's Stone, Guardian's Light | `uniqueitems.txt` 420 to 425 | the Colossal Jewel only exists in Reign of the Warlock |
 | the three items of the set Bane's Garments | `setitems.txt` 132 to 134 | a set added with the Warlock: its names come after his in the strings |
 | the five items of the set Horazon's Splendor | `setitems.txt` 135 to 139 | the same; Horazon's Secrets is on an Occult Codex, a base of the Warlock |
 | the runewords Authority, Void, Coven, Vigilance and Ritual | `runes.txt` | they give Warlock skills (Psychic Ward, Miasma Chains, Abyss, Sigil Lethargy, Sigil Death), or go into a grimoire (Vigilance) |

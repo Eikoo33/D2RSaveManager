@@ -38,6 +38,7 @@ The name is the English name the game shows (the `enUS` text of the strings), no
    |---|---|
    | a separator row of the table that names Reign of the Warlock content (`Warlock Class Pack`) | `uniqueitems.txt` |
    | a base item of the Warlock (grimoire, burnt text: item type `grim`) | `code` or `item` of the row, `type` of the base in `armor.txt` |
+   | a base item that only exists in Reign of the Warlock (Colossal Jewel, `cjw`) | `code` of the row; the bases already listed tell which ones |
    | a Warlock skill granted (`war` in the class column of `skills.txt`) | the properties of the row |
    | a name string added after the Warlock's | the `id` of the name in `item-names.json` or `item-runes.json` |
    | the patch notes of the game | the game's publisher |
