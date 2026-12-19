@@ -335,6 +335,8 @@ What happens to a Chronicle that cannot be read:
 
 In every case, the error goes into `StashTab.error`, `StashTab.chronicle` stays empty, and `read_d2i` goes on with the next tab. The body stops at the declared end of the tab, so the finds are never read from the next tab.
 
+The scan of a shared stash (`d2r-app` `scan/stash_scan.rs`) carries the Chronicle tab, read or its error, in `ScannedStash.chronicle`; the snapshot keeps it in `Snapshot.chronicles` for the collection. Its error is not the error of the stash (`StashInfo.error`).
+
 Where the last four lie in the save:
 
 - **Quests.**
@@ -769,7 +771,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `models.rs` + `models/` | API DTOs (below) |
 | `saves_write_lock` | `SavesWriteLock` (below) |
 | `page_size` | `PageSize<LARGEST, USUAL>`: the number of rows of a page, from 1 to `LARGEST`, `USUAL` by default; built by `new`, which gives nothing out of the range, so a page size is valid wherever it is held. Its two uses are `HistoryPageSize` (1 to 100, 20 by default, `history::history_store`) and `ItemPageSize` (1 to 1000, 100 by default, `scan::search_index`) |
-| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
+| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
 | `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, number of writes), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
@@ -1044,12 +1046,13 @@ The inventory export.
 
 #### collection/
 
-The collection of the items found, one per game mode (Backlog task TASK-25). Pure and without I/O: no use case reads a scan or a Chronicle yet. The adapter of its port is `d2r-infra` `json_collection_store`.
+The collection of the items found, one per game mode (Backlog task TASK-25). Without I/O: the collections go through the port `CollectionStore`, whose adapter is `d2r-infra` `json_collection_store`, and the scan comes as a `Snapshot`.
 
 | Module | What it does |
 |---|---|
 | `mode_collection` | `Collection` (start date and finds of one mode), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
+| `collection_service` | `CollectionService::start`: starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included), under a lock shared by the changes of the collections; `StartChoice`, `CollectionStart`, `CollectionError`. No route calls it yet |
 
 `Collection`:
 
@@ -1391,6 +1394,7 @@ flowchart LR
 4. **Snapshot.** The scan produces an immutable `Snapshot`, shared behind an `Arc` by `SaveLibrary`.
    - It holds:
      - the item keys, folders, characters, stashes, indexed items, signatures of the saves;
+     - the Chronicle of each shared stash of the mode shown that has one (`chronicles`), read from the parse cache, for the collection;
      - by owner, the hidden items and cells;
      - by character, the carry conflicts, the statistics, the quests and the skill trees.
    - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.

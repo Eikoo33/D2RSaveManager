@@ -233,8 +233,15 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A move refused by a rule | `INFO` | `Move refused (<API code>): <item> -> <destination>: <reason>` |
 | A move that failed (`IO_ERROR`, `MOVE_FAILED`) | `WARN` | `Move failed (<API code>): …` |
 | An item put into the move buffer | `INFO` | `Item added to the buffer: <English name>, <owner>/<place>` (`Buffer addition refused` / `failed` otherwise) |
+| A collection started (`EF-COL-01`) | `INFO` | `Collection started for <mode> (<new or take-over>): <n> finds from the Chronicle, <n> found before` (category `collection`) |
+| A start refused because the collection is already started | `INFO` | `Collection start refused for <mode>: it is already started` (category `collection`) |
+| A start refused because the collection kept cannot be read | `WARN` | `Collection start refused for <mode>: the collection cannot be read, it is kept as it is: <reason>` (category `collection`) |
+| A Chronicle that cannot be read during a take-over | `WARN` | `The Chronicle of <stash> cannot be read, the take-over goes on with the scan alone: <error>` (category `collection`); `<stash>` is the identifier of the shared stash, `/<file>` |
+| Finds of a Chronicle that no entry of the catalogue holds | `DEBUG` | `<n> finds of the Chronicle of <stash> are not in the catalogue of <mode>, ignored` (category `collection`) |
+| A collection that cannot be written | `ERROR` | `The collection of <mode> cannot be written: <error>` (category `collection`) |
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
+- A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.
 - An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
 - A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.
 - A refused or failed move names the item by its identifier (`Lydia#2`): its file may not have been read.

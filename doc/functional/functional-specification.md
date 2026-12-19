@@ -1491,6 +1491,8 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a move refused by a rule, with its reason | information |
   | a move that fails | warning |
   | the collection of a game mode that cannot be read; its file is left untouched | warning |
+  | a collection started, with what the take-over found; a start refused because the collection is already started | information |
+  | a collection or a Chronicle that cannot be read when a collection starts | warning |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
@@ -1669,6 +1671,25 @@ The data folder is the folder where the application keeps its settings, its hist
   | answer Yes | deleted | proposes the default folder |
   | silent uninstallation, the one an update runs included | kept, no question | proposes that folder |
   | the data folder does not exist | nothing to keep, no question | proposes the default folder |
+
+### 4.20 Collection
+
+The collection tracks, for each game mode, the uniques, set items, runes and runewords found at least once (Backlog task TASK-25).
+
+- **Rules and their sources**: [business-rules.md](business-rules.md) ("Collection").
+
+- **EF-COL-01** Start of a collection. The collection of the game mode shown is started by the user, with one of two choices:
+
+  | Choice | The collection starts with |
+  |---|---|
+  | new collection | nothing found |
+  | take-over of what exists | the finds of the game's Chronicle, with their date and what dropped them, then everything the saves of the mode hold, found before the start |
+
+  - Each game mode has its own collection; starting one never touches the others.
+  - A collection already started is never started again: the start is refused and the collection stays as it is.
+  - A collection that cannot be read is never overwritten: the start is refused.
+
+- **EF-COL-02** Take-over of what exists. It reads the Chronicle of the shared stash of the mode (Reign of the Warlock only), then every item of the mode: the active and archived characters, their mercenaries, the shared stash with its materials tab, and the items in sockets. Mules and dead hardcore characters count like the others. A Chronicle that cannot be read is skipped and the take-over goes on with the saves alone. Nothing it records is shown as new.
 
 ## 5. Interface: screens
 

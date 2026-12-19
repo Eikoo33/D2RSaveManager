@@ -141,7 +141,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `scan/character_scan.rs` | `readable` | locates each item of a character (`character_location`; `fixed(...)` for mercenary, corpse and golem: every item of the list at one location) and numbers them in that order |
 | `scan/character_scan.rs` | `is_grid` | whether a location is a grid of a character (inventory, personal stash, cube) |
 | `scan/character_scan.rs` | — | the hidden items of the grids and of the equipment |
-| `scan/stash_scan.rs` | `readable` | normal tabs → `StashTab(n)`; materials tab → stacks in `StashRunes` / `StashGems` / `StashMaterials`; chronicle and unknown tabs skipped |
+| `scan/stash_scan.rs` | `readable` | normal tabs → `StashTab(n)`; materials tab → stacks in `StashRunes` / `StashGems` / `StashMaterials`; chronicle tab kept apart in `ScannedStash.chronicle` (for the collection); unknown tabs skipped |
 | `scan/stash_scan.rs` | `StashInfo.normal_tabs`, `materials_tab`, `tab_count` | the tabs a stash has |
 | `scan.rs` | `position` | the `x` / `y` of a record: `(body_location, 0)` when equipped, else `(x, y)` |
 | `scan.rs` | `occupied_cells` | the cells of its grid taken by an item |
@@ -382,7 +382,7 @@ flowchart LR
 
 1. **Backend**: nothing to change.
    - Add a test only if a save with more tabs is approved as a reference save.
-   - In `backend/crates/d2r-app/src/scan/stash_scan.rs`, the test `the_normal_tabs_are_numbered_without_the_chronicle_and_the_gold_of_all_tabs_is_summed` already covers numbering. Extend it with more tabs only if the game numbers them differently (e.g. separate pages).
+   - In `backend/crates/d2r-app/src/scan/stash_scan.rs`, the test `the_normal_tabs_are_numbered_without_the_chronicle_nor_an_unknown_tab_and_the_gold_of_all_tabs_is_summed` already covers numbering. Extend it with more tabs only if the game numbers them differently (e.g. separate pages).
 2. **Front end**: check with the new number of tabs:
    - `StashDetail.vue`: the chips of the tabs and the "Layout" block;
    - `OwnerPanel.vue`: Transfer tab, one 10 × 10 panel per tab;
@@ -423,7 +423,7 @@ First ask the user, and record the answers in `business-rules.md`:
       - add a `Grid` constant in `placement.rs`;
       - add an arm in `placement/occupancy.rs` `stash_occupancy`, with a test in its `tests` module (which already builds `tab(TabKind::Unknown(7), …)`).
 3. **`d2r-app`**:
-   1. `scan/stash_scan.rs` `readable`: a new arm of `match tab.kind` (today `TabKind::Chronicle | TabKind::Unknown(_) => continue`), with its own numbering if needed. Decide:
+   1. `scan/stash_scan.rs` `readable`: a new arm of `match tab.kind` (today `TabKind::Chronicle` keeps the Chronicle in `ScannedStash.chronicle`, `TabKind::Unknown(_) => continue`), with its own numbering if needed. Decide:
       - whether its items enter the counters (`runes`, `gems`, `materials`, `uniques`…) and `tab_count`;
       - whether its hidden items are served (`hidden_items` keeps only `Location::StashTab(_)`).
 

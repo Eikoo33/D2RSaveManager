@@ -433,6 +433,7 @@ mod tests {
             folders: Vec::new(),
             characters,
             stashes: Vec::new(),
+            chronicles: Vec::new(),
             items,
             hidden_cells: HashMap::from([("/Azula".to_owned(), vec![cells(3)])]),
             hidden_items: HashMap::from([("/Azula".to_owned(), vec![plain("/Azula", 2).record])]),

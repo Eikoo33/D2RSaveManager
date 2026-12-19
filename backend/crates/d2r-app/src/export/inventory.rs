@@ -196,6 +196,7 @@ mod tests {
             folders: Vec::new(),
             characters: Vec::new(),
             stashes: Vec::new(),
+            chronicles: Vec::new(),
             items: items.iter().cloned().map(IndexedItem::new).collect(),
             hidden_cells: HashMap::new(),
             hidden_items: HashMap::new(),

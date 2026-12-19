@@ -94,6 +94,8 @@ pub enum ErrorCode {
     HiddenItemNotFavourite,
     /// The settings changed since the change was prepared.
     SettingsChanged,
+    /// The collection of the game mode is already started.
+    CollectionAlreadyStarted,
 }
 
 /// A refusal reported to the user: its code and its message in the interface language.
@@ -407,6 +409,7 @@ fn owned(language: Language, key: &str) -> String {
 }
 
 mod buffer;
+mod collection;
 mod favourites;
 mod item_move;
 mod restore;
