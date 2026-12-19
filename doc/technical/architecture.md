@@ -1329,6 +1329,7 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemTypeIcon` | icon of an item type |
 | Items | `ItemSize` | inventory size of an item |
 | Collection tab | `CollectionView` | Collection tab |
+| Collection tab | `CollectionStart` | collection not started: what there is to find and the two ways to start it (new collection, take-over of what exists) |
 | Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |

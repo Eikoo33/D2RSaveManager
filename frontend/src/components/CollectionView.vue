@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { collection, collectionPercent, followCollection } from '../collection'
 import { formatNumber, t } from '../i18n'
+import CollectionStart from './CollectionStart.vue'
 
 // Onglet Collection : les uniques, les objets de set, les runes et les mots runiques trouvés et manquants. La
 // collection est lue à chaque affichage, puis à chaque changement des sauvegardes ou du mode affiché ; la consulter
@@ -21,12 +22,7 @@ followCollection()
         <p v-else-if="!collection.view" class="loading muted">{{ t('loading') }}</p>
         <p v-else-if="collection.view.state === 'unreadable'" class="error-text">{{ t('collection.unreadable') }}</p>
         <template v-else-if="collection.view.state === 'notStarted'">
-          <p class="state">{{ t('collection.notStarted') }}</p>
-          <ul class="to-find">
-            <li v-for="c in collection.view.categories" :key="c.key">
-              {{ t('collection.toFind', { label: c.label, n: formatNumber(c.total) }) }}
-            </li>
-          </ul>
+          <CollectionStart :view="collection.view" />
         </template>
         <p v-else class="found">
           {{

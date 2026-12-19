@@ -342,8 +342,41 @@ So the novelties are cleared only by a read that brought them: never at every po
 | a read failed | the message of the error (`.error-text`), instead of the view read before, which may be of another mode | none: the message of `ApiError` |
 | nothing read yet | `.loading`: "Loading…" | `loading` |
 | `state` `unreadable` | an error text (`.error-text`) | `collection.unreadable` |
-| `state` `notStarted` | `.state`: the collection of this mode is not started; then `.to-find`, one line per category, "Uniques: 421 to find" (label from the backend, number in the format of the language) | `collection.notStarted`, `collection.toFind` |
+| `state` `notStarted` | the start screen `CollectionStart`, see [Start of a collection](#start-of-a-collection) | `collection.notStarted`, `collection.toFind`, `collection.start.*` |
 | `state` `started` | `.found`: "687 / 688 found (99%)", the percentage of `collectionPercent` | `collection.found` |
+
+### Start of a collection
+
+(`CollectionStart`, `EF-COL-01`, `EF-COL-02`)
+
+`CollectionView` shows it while the collection of the mode shown is not started; its prop `view` is the `CollectionView` read.
+
+| Element | Content | Keys |
+|---|---|---|
+| `.state` | the collection of this game mode is not started | `collection.notStarted` |
+| `.to-find` | one line per category, "Uniques: 421 to find" (label from the backend, number in the format of the language) | `collection.toFind` |
+| `.question` | "How do you want to start it?" | `collection.start.question` |
+| `button.new` | "New collection" | `collection.start.new` |
+| `button.takeOver` | "Take over what exists" | `collection.start.takeOver` |
+| `.hint` under each button | what the choice does, linked to its button by `aria-describedby` (identifier from `useId()`) | `collection.start.hint.new`; `collection.start.hint.takeOver.<kind>`, one text per kind of game (`GameKind`: `rotw` reads the Chronicle first, `expansion` says there is none) |
+| `.progress` (`role="status"`) | while the start runs | `collection.start.running.new`, `collection.start.running.takeOver` |
+| `.error-text` | the message of the last refusal | none: the message of `ApiError` |
+
+The kind of game is taken from `view.gameMode.gameKind`, never from a translated text.
+
+A click on a button runs these steps:
+
+1. **Confirmation** (`confirmDialog` of `dialogs.ts`), since nothing resets a started collection: title `collection.start.confirmTitle`; text `collection.start.confirm.new` or `collection.start.confirm.takeOver`, whose `{mode}` is `collection.start.mode` ("Reign of the Warlock, Hardcore", from `gameMode.kind.*` and `gameMode.hardcore.*`); confirm button with the label of the choice. Refused, nothing is sent.
+2. **Start**: `startCollection(choice)` of `collection.ts`. Until it ends, both buttons are disabled and `.progress` is shown; a previous error is cleared.
+3. **Outcome**:
+
+| Outcome | What the user sees |
+|---|---|
+| success, new collection | a success toast, `collection.start.done.new`; the view read again shows the started collection |
+| success, take-over in Reign of the Warlock | a success toast, `collection.start.done.takeOver.rotw`: `{chronicle}` finds from the Chronicle (`fromChronicle`), `{before}` found before (`foundBefore`) |
+| success, take-over in the Expansion | a success toast, `collection.start.done.takeOver.expansion`: `{before}` found before |
+| refusal `COLLECTION_ALREADY_STARTED` (another window started it) | the message in `.error-text`, then the view is read again (`loadCollection()`), which shows the started collection |
+| any other refusal | the message in `.error-text`; the buttons are enabled again, nothing is read again |
 
 ## Backups tab
 

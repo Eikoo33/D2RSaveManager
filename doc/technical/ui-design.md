@@ -62,6 +62,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `BackupRestore`, `ScansView`, `HistoryPager`)](#77-backups-and-scans-tabs-backupview-backupsettings-backuprestore-scansview-historypager)
   - [7.8 Transfer tab *(item move)* (`TransferView`, `MoveView`, `BufferPanel`, `FavouritesPanel`, `OwnerPanel`, `FavouritesView`)](#78-transfer-tab-item-move-transferview-moveview-bufferpanel-favouritespanel-ownerpanel-favouritesview)
   - [7.9 Recurring blocks](#79-recurring-blocks)
+  - [7.10 Collection tab: start of a collection (`CollectionStart`)](#710-collection-tab-start-of-a-collection-collectionstart)
 - [8. Images and icons](#8-images-and-icons)
   - [Item images](#item-images)
   - [Other icons](#other-icons)
@@ -528,6 +529,7 @@ All are files of `frontend/src/components/`.
 | `OwnerPanel` | one owner of the Move sub-tab: its lists and its layout |
 | `FavouritesView` | the Favourites sub-tab |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
+| `CollectionStart` | the Collection tab while the collection of the mode is not started: what there is to find, the two ways to start it |
 
 The recurring blocks are described in section 7.9.
 
@@ -1530,6 +1532,37 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - last, "New list…", which turns into a field and a small "Create" on one line (gap 4, padding 4);
 - the keyboard focus goes to its first entry at opening.
 
+### 7.10 Collection tab: start of a collection (`CollectionStart`)
+
+While the collection of the game mode shown is not started, the card of the Collection tab shows, under its title and introduction, from top to bottom (14 px between blocks):
+
+1. the sentence "The collection of this game mode is not started.";
+2. the list of what there is to find, one bulleted line per category ("Uniques: 421 to find");
+3. the question "How do you want to start it?", in semi-bold;
+4. the two choices side by side, as two boxes of a grid (260 px wide at least, they go one under the other when the card is narrower; gap 14);
+5. while the start runs, the progress text (faint, `role="status"`);
+6. after a refusal, the message of the error (`.error-text`).
+
+Each choice is a box with a `--border` outline, radius 8, padding 12 × 14, holding:
+
+| Part | Look |
+|---|---|
+| the button ("New collection", "Take over what exists") | a framed text button (`button` style), never `ghost`: it is an action with a text |
+| its explanation | faint text, 13 px, 520 px wide at most, under the button (gap 6); linked to the button by `aria-describedby`, so that a screen reader reads it with the button |
+
+The explanation of the take-over depends on the kind of game of the mode: in Reign of the Warlock it starts with the game's Chronicle, in the Expansion it says that there is no Chronicle.
+
+**Why a confirmation.** A started collection cannot be reset from the interface. Each button therefore opens the confirmation dialog (`DialogHost`, section 9) before anything is written:
+
+- its title is "Start the collection";
+- its text is specific to the choice and names the mode ("Reign of the Warlock, Hardcore");
+- its confirm button carries the label of the choice;
+- it is not a danger dialog: nothing existing is destroyed.
+
+**While the start runs**, both buttons are disabled, so that a second start cannot be sent; the take-over can take a moment, which the progress text says.
+
+**Success** is reported by a success toast (section 9), the way the other actions of the application report theirs; the tab then shows the started collection.
+
 ## 8. Images and icons
 
 ### Item images
@@ -1594,7 +1627,7 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 **Where the error text is used.**
 
-- The class `.error-text` is used by: the failed rows of the histories, the sheet read errors, the invalid mule regex, the git repository line in error.
+- The class `.error-text` is used by: the failed rows of the histories, the sheet read errors, the invalid mule regex, the git repository line in error, the refusal of the start of a collection.
 - The "unreadable" status of the scans also uses `var(--error)`.
 - Examples of yellow warnings: the "folder not found" banner, the "partial" badge.
 
