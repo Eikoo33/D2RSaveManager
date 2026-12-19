@@ -6,8 +6,9 @@
 //! real writes made for the comparison (`compare/writes.rs`), then the `GET` requests again. With
 //! `--exhaustive`, an exhaustive pass follows (`compare/exhaustive.rs`): every datum the reference
 //! serves, in the four combinations of languages. The responses are normalised like the replay of
-//! the golden files before being compared, and so are the time of the next scan and the backup
-//! folder, which depend on each server.
+//! the golden files before being compared, and so are the time of the next scan, the backup
+//! folder and the start of a collection (with its finds taken over then), which depend on each
+//! server.
 
 use std::path::Path;
 
@@ -451,8 +452,46 @@ fn gap(reference: (&Response, &Side), candidate: (&Response, &Side)) -> Option<S
 fn body(response: &Response, side: &Side) -> Value {
     let value = serde_json::from_slice(&response.body)
         .unwrap_or_else(|_| Value::from(String::from_utf8_lossy(&response.body)));
-    let value = environment(None, value);
+    let value = collection_start(environment(None, value));
     normalise(value, &side.saves_dir, side.backup_dir.as_deref(), None)
+}
+
+/// Field of the start of a collection, which each server records at its own time.
+const STARTED_AT: &str = "startedAt";
+
+/// Field of the date of a find of a collection.
+const FOUND_AT: &str = "foundAt";
+
+/// `value` made independent of the time each server started its collection: when it holds a
+/// numeric [`STARTED_AT`] at its root (`GET /api/collection`), that start and every date of a
+/// find equal to it (the finds taken over at the start) replaced by `<TIMESTAMP>`.
+fn collection_start(value: Value) -> Value {
+    match value.get(STARTED_AT).and_then(Value::as_i64) {
+        Some(start) => dated_at_start(None, value, start),
+        None => value,
+    }
+}
+
+/// `value`, held by the field `key` (`None` at the top or in an array), its [`STARTED_AT`] and
+/// [`FOUND_AT`] equal to `start` replaced by `<TIMESTAMP>`.
+fn dated_at_start(key: Option<&str>, value: Value, start: i64) -> Value {
+    match value {
+        Value::Array(elements) => elements
+            .into_iter()
+            .map(|element| dated_at_start(None, element, start))
+            .collect(),
+        Value::Object(members) => members
+            .into_iter()
+            .map(|(name, member)| {
+                let member = dated_at_start(Some(&name), member, start);
+                (name, member)
+            })
+            .collect(),
+        value if matches!(key, Some(STARTED_AT | FOUND_AT)) && value.as_i64() == Some(start) => {
+            Value::from("<TIMESTAMP>")
+        }
+        other => other,
+    }
 }
 
 /// Field of the time of the next scan, which each server plans from its own start.
@@ -666,6 +705,57 @@ mod tests {
                 2,
                 vec![
                     "GET /api/none: body at /nextScanAt: reference 0, candidate \"<TIMESTAMP>\""
+                        .to_owned()
+                ]
+            )
+        );
+    }
+
+    /// A collection started at `started_at`, holding an entry found before its start, dated
+    /// then, an entry of the Chronicle dated `chronicle_at`, and a missing one.
+    fn collection(started_at: i64, chronicle_at: i64) -> Vec<u8> {
+        let found = |key: &str, at: i64, origin: &str| json!({ "key": key, "find": { "foundAt": at, "origin": origin } });
+        json_response(
+            200,
+            &json!({
+                "startedAt": started_at,
+                "entries": [
+                    found("rune:r01", started_at, "foundBefore"),
+                    found("unique:3", chronicle_at, "chronicle"),
+                    { "key": "rune:r02", "find": null }
+                ],
+                "lastFinds": [{ "key": "rune:r01", "foundAt": started_at }],
+                "progress": [{ "date": "2026-12-19", "found": 2 }]
+            }),
+        )
+    }
+
+    #[test]
+    fn the_start_of_a_collection_and_its_finds_dated_then_are_normalised() {
+        let dir = goldens(&[
+            ("same", "GET", "/api/same", json!({})),
+            ("chronicle", "GET", "/api/chronicle", json!({})),
+        ]);
+        let (reference, candidate) = (
+            server(r"C:\reference", |_| collection(1_796_083_200_000, 50)),
+            server(r"C:\candidate", |target| {
+                let chronicle_at = if target == "/api/same" { 50 } else { 60 };
+                collection(1_796_083_201_234, chronicle_at)
+            }),
+        );
+        assert_eq!(
+            compared(
+                dir.path(),
+                &["same", "chronicle"],
+                &of(&reference),
+                &of(&candidate),
+                Mode::Reads
+            ),
+            (
+                2,
+                vec![
+                    "GET /api/chronicle: body at /entries/1/find/foundAt: reference 50, \
+                     candidate 60"
                         .to_owned()
                 ]
             )
@@ -901,13 +991,13 @@ mod tests {
             &of(&candidate),
             Mode::Reads,
         );
-        assert_eq!((count, gaps), (105, Vec::<String>::new()));
+        assert_eq!((count, gaps), (107, Vec::<String>::new()));
         let first = format!(
             "GET /api/status HTTP/1.0\r\nHost: {}\r\n",
             candidate.authority
         );
         assert!(candidate.requests()[2].starts_with(&first));
-        assert_eq!(candidate.requests().len(), 107);
+        assert_eq!(candidate.requests().len(), 109);
     }
 
     /// A folder of golden files whose requests are `(name, method, path, body)`.
@@ -1092,13 +1182,13 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (298, Vec::<String>::new()));
+        assert_eq!((count, gaps), (308, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[95].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[191].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[192].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[196].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 301);
+        assert!(requests[199].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[200].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[204].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 311);
         assert!(
             !requests
                 .iter()
@@ -1148,7 +1238,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (190 requests)\n".to_owned())
+            (0, "SAME RESPONSES (198 requests)\n".to_owned())
         );
     }
 
@@ -1169,7 +1259,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (383 requests)\n"
+                 SAME RESPONSES (399 requests)\n"
                     .to_owned()
             )
         );
@@ -1310,7 +1400,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (214 requests)\n";
+        expected += "SAME RESPONSES (222 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1353,12 +1443,12 @@ mod tests {
             lines[19].starts_with("GET /api/backup: body at /target: "),
             "{text}"
         );
-        assert!(lines[207].starts_with("POST /api/folders: "), "{text}");
+        assert!(lines[215].starts_with("POST /api/folders: "), "{text}");
         assert!(
-            lines[210].starts_with("after the writes: GET /api/backup: "),
+            lines[218].starts_with("after the writes: GET /api/backup: "),
             "{text}"
         );
-        assert_eq!(lines[219..], ["203 more gaps not shown", "403 gap(s)"]);
+        assert_eq!(lines[219..], ["219 more gaps not shown", "419 gap(s)"]);
     }
 
     #[test]

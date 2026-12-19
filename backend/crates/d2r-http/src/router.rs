@@ -234,6 +234,17 @@ pub(crate) fn routes() -> Vec<Route> {
             "/api/favourites/{name}/buffer",
             without_body(favourites::put_in_buffer),
         ),
+        read("/api/collection", collection::collection),
+        route(
+            Method::POST,
+            "/api/collection/start",
+            with_body(collection::start),
+        ),
+        route(
+            Method::POST,
+            "/api/collection/seen",
+            without_body(collection::seen),
+        ),
         read("/api/logs", logs::recent_logs),
         route(
             Method::POST,
@@ -390,6 +401,7 @@ fn status(state: &ApiState, (): ()) -> Result<Status, Failure> {
         live_scan: state.app.is_live_scan(),
         version: env!("CARGO_PKG_VERSION"),
         settings_version: version,
+        collection_novelties: state.app.collection_novelties(snapshot.game_mode),
     })
 }
 
@@ -771,6 +783,7 @@ mod archive;
 mod backup_writes;
 mod body;
 mod buffer;
+mod collection;
 mod export;
 mod favourites;
 mod item_move;

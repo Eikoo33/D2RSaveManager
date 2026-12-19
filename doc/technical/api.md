@@ -48,6 +48,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `MOVE_FAILED` | 500 | a write of the item move failed, the files left as they were | `RG-DEP-13` |
 | codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | `RG-DEP-15`, `RG-DEP-18`, `RG-DEP-19` |
 | codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
+| `COLLECTION_ALREADY_STARTED` | 409 | the collection of the game mode shown is already started: see [Collection](#collection) | `EF-COL-01` |
 
 The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, `RG-MOD-04`, `RG-MOD-05`, see [Game modes](#game-modes)); the addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
 
@@ -114,13 +115,13 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | Dates | Format | Example |
 |---|---|---|
 | written as text: `timestamp` of the errors, `startedAt` of the scan and backup histories | RFC 3339 in UTC, exactly three fraction digits | `2026-01-01T10:15:30.120Z`, `2026-01-01T00:00:00.000Z` |
-| the others: `scannedAt`, `nextScanAt`, `nextDailyAt`, `nextGameAt`, `lastModified` | a number of milliseconds since 1970 | |
+| the others: `scannedAt`, `nextScanAt`, `nextDailyAt`, `nextGameAt`, `lastModified`, and `startedAt`, `foundAt` of the collection | a number of milliseconds since 1970 | |
 
 ## Routes
 
 | Method | Route | Role |
 |---|---|---|
-| GET | `/status` | `Status`, including `version`, the version of the application (`1.2.0`, the version of the Cargo workspace) |
+| GET | `/status` | `Status`, including `version`, the version of the application (`1.2.0`, the version of the Cargo workspace), and `collectionNovelties`, the novelties of the collection of the mode shown (see [Collection](#collection)) |
 | GET / PUT | `/settings` | the settings, see [Settings](#settings) |
 | POST | `/rescan` | manual scan |
 | GET | `/scans?page=&size=` | page of the scan history, most recent first: `RunPage<ScanRun>`, see [Histories](#histories) |
@@ -155,6 +156,9 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | POST | `/favourites/{name}/items` | `{ itemId }` → `FavouritesView`: adds an item of the last scan at the end of the list |
 | DELETE | `/favourites/{name}/items/{id}` | → `FavouritesView`: removes the entry of game identifier `id` |
 | POST | `/favourites/{name}/buffer` | → `FavouritesBufferResult`: puts the items of the list in the move buffer |
+| GET | `/collection` | `CollectionView`: the collection of the game mode shown (see [Collection](#collection)) |
+| POST | `/collection/start` | `{ choice }` → `{ fromChronicle, foundBefore }`: starts the collection of the mode shown, new or taken over |
+| POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown |
 | GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
@@ -172,6 +176,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-EXP-01` to `EF-EXP-03` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
+| Collection | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08` |
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
@@ -951,3 +956,36 @@ Only a failure to write the buffer fails the request (`IO_ERROR`, 500).
 | 500 | `IO_ERROR` | the buffer cannot be written (put in the buffer) | `The buffer could not be written.` (the message of the buffer) |
 
 A 500 is logged once with its technical detail (`Favourite lists action failed: …`), which the message does not give. The golden files record 18 exchanges of the favourite lists, between `items-buffered-empty` and `item-move` (see `backend/testdata/golden/README.md`).
+
+### Collection
+
+Backlog task TASK-25. Rules: [business-rules.md](../functional/business-rules.md#collection). Storage: [storage.md](storage.md#collections). Types: [data-model.md](data-model.md#collection).
+
+The collection of the **game mode shown** (`Status.gameMode`): the mode of the snapshot of the settings, as for every other read.
+
+- The routes write no save: they are served while D2R runs.
+- The collections are read once per mode from the data folder, then kept in memory: the routes and the step after each scan share the same copy.
+
+**The routes:**
+
+| Route | Body | Answer | What it does |
+|---|---|---|---|
+| `GET /collection` | none | `CollectionView` | the collection, its wall, its statistics, the copies of the last scan; records nothing |
+| `POST /collection/start` | `{ "choice": "new" \| "takeOver" }` | `{ fromChronicle, foundBefore }` | starts the collection: `new` with nothing found, `takeOver` with the finds of the Chronicle, then every entry the items of the last scan hold, found before (`EF-COL-01`, `EF-COL-02`) |
+| `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more (`EF-COL-04`); `seen` is the number cleared, 0 when there was none or when the collection is not started, and nothing is written then |
+| `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, 0 when it is not started or cannot be read; read from memory |
+
+`fromChronicle` and `foundBefore` count the new finds of each origin; both are 0 for `new`.
+
+**Errors** (single format; messages in the interface language):
+
+| Status | Code | When | Message (en / fr) |
+|---|---|---|---|
+| 400 | `MISSING_PARAMETER` | `choice` absent or null | `Missing parameter: choice` / `Paramètre manquant : choice` |
+| 400 | `MALFORMED_BODY` | a `choice` other than `new` or `takeOver`, or of the wrong type | ``Invalid JSON body: unknown variant `old`, expected `new` or `takeOver` at line 1 column 15`` (the detail of serde_json) |
+| 400 | `MALFORMED_BODY`, 415 `UNSUPPORTED_MEDIA_TYPE`, 413 `PAYLOAD_TOO_LARGE` | a refused body, no body included | as for every route |
+| 409 | `COLLECTION_ALREADY_STARTED` | the collection of the mode is already started (`EF-COL-01`) | `The collection of this game mode is already started.` / `La collection de ce mode de jeu est déjà commencée.` |
+| 500 | `IO_ERROR` | the collection kept cannot be read: the start is refused, the file left as it is | `The collection of this game mode could not be read: it is kept as it is.` / `La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle quelle.` |
+| 500 | `IO_ERROR` | the collection cannot be written (start, novelties cleared) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
+
+The reason of a failed read or write is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)); the route logs nothing more. The golden files record 8 exchanges of the collection, between `favourites-buffer-cleared` and `logs`: the collection not started, its novelties cleared while not started, the two refused choices, the take-over of the reference saves (509 finds from the Chronicle, 51 found before), the start refused once started, the collection taken over (560 found of 688), its novelties cleared (see `backend/testdata/golden/README.md`).

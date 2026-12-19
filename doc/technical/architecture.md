@@ -796,6 +796,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `MoveCommands` | HTTP, routes of the move | preview and execute a move, the execution under the write lock. Part of Application |
 | `RestoreCommands` | HTTP, routes `/api/backup/copies/…` and `/api/backup/open-folder` | the dated backups, their restore, their deletion and the opening of the folders of the backups (below). Part of Application |
 | `FavouritesCommands` | HTTP, routes `/api/favourites…` | the favourite lists (below). Part of Application |
+| `CollectionCommands` | HTTP, routes `/api/collection…` and `collectionNovelties` of `GET /api/status` | the collection of the mode shown (below). Part of Application |
 | `Jobs` and its `Job`s | timers | the jobs the schedulers run |
 | `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs, `open_logs_folder` included |
 
@@ -813,6 +814,13 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 
 - list, create, rename and delete a list, add and remove an item. Each answers every list, seen through the snapshot of the settings;
 - put a list in the move buffer, through `BufferService::add_items`, in the item language of the settings.
+
+`CollectionCommands` (`inbound/collection_commands.rs`):
+
+- `collection`, `start_collection(StartChoice)` and `mark_collection_seen`: `CollectionService::view`, `start` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
+- `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status.
+
+The facade keeps the store of the collections and `KnownCollections` behind an `Arc`, shared with the step after each scan (`record_scan`): the routes and the scans work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
 
 **API DTOs** (`models.rs` + `models/`):
 
@@ -1053,7 +1061,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). Wit
 |---|---|
 | `mode_collection` | `Collection` (start date and finds of one mode), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
-| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the collection of its mode, run after each scan; `novelties` counts the novelties of a mode, `mark_seen` clears them; `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. No route calls it yet |
+| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the collection of its mode, run after each scan; `novelties` counts the novelties of a mode, `mark_seen` clears them; `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. The routes reach it through `CollectionCommands` |
 | `collection_view` | `collection_view`, the read model behind `CollectionService::view`: the catalogue of the mode, its collection and the items of the snapshot give a `CollectionView` (`models/collection.rs`): the wall in four categories and their sub-groups, the state and the copies of each entry, the last finds and the progress day by day |
 
 `Collection`:
@@ -1181,6 +1189,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters, the restore and the opening of the folders of the backups, through `RestoreCommands` (below) |
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
+| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection`, `POST /api/collection/start` and `POST /api/collection/seen`, through `CollectionCommands`; the answers `CollectionStarted` and `CollectionSeen` ([api.md](api.md#collection)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`; the second is a command answered 204 without a body (`without_answer`, whose command may also be refused: the refusal is answered like those of the other routes) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
 | `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |
@@ -1260,7 +1269,7 @@ Assembly and life cycle.
 | Module or file | What it does |
 |---|---|
 | `config` | the configuration of the executable |
-| `services` | `ServerPorts`: the real outbound adapters, `JsonMoveBufferStore`, `JsonFavouritesStore` and `JsonCollectionStore` on the data folder included. `services(config, probe, log_levels, folders, trash)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener`, `trash` the Recycle Bin (`RecycleBins`: `RecycleBin` in `startup`, a fake in the tests) |
+| `services` | `ServerPorts<C>`: the real outbound adapters, `JsonMoveBufferStore`, `JsonFavouritesStore` and `JsonCollectionStore` on the data folder included, over the clock `C` (`SystemClock` by default). `services(config, probe, log_levels, folders, trash)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener`, `trash` the Recycle Bin (`RecycleBins`: `RecycleBin` in `startup`, a fake in the tests). `services_at(…, clock)` builds the same services over another clock: the replay of the golden files gives a stopped one, so that the dates the application records are always the same |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
 | `startup` | launch, `--open` |

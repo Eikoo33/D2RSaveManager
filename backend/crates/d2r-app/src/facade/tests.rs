@@ -22,6 +22,7 @@ use crate::backup::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
 use crate::backup::restore::RestoreRequest;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTrigger};
+use crate::collection::collection_service::{CollectionError, StartChoice};
 use crate::collection::mode_collection::{Collection, Origin};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
@@ -29,8 +30,9 @@ use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite
 use crate::favourites::favourites_service::FavouritesError;
 use crate::history::history_store::HistoryPageSize;
 use crate::inbound::{
-    Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands, Job, Jobs,
-    LastCopy, LogCommands, MoveCommands, RestoreCommands, SettingsCommands, TrayFacade,
+    Application, ArchiveCommands, BackupCommands, BufferCommands, CollectionCommands,
+    FavouritesCommands, Job, Jobs, LastCopy, LogCommands, MoveCommands, RestoreCommands,
+    SettingsCommands, TrayFacade,
 };
 use crate::item_move::buffer::{BufferEntry, BufferError, ListedItem};
 use crate::item_move::item_id::{ItemId, OwnerId};
@@ -38,6 +40,7 @@ use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{Destination, ItemMoveError, MovePreview, SeriesMove, Target};
 use crate::logs::recent_logs::LogQuery;
 use crate::models::buffer::BufferView;
+use crate::models::collection::CollectionState;
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::{ContentHash, OwnerKind};
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -1397,6 +1400,50 @@ fn each_scan_records_the_new_finds_in_the_collection_of_the_mode_shown() {
     // a scan that changes nothing writes nothing
     facade.rescan_now();
     assert_eq!(fixture.collections.writes(), 1);
+}
+
+#[test]
+fn the_commands_of_the_collection_and_the_scans_share_the_collection_of_the_mode_shown() {
+    let fixture = with_lydia("en");
+    let facade = fixture.facade();
+    let mode = GameMode::default();
+    assert_eq!(facade.collection().state, CollectionState::NotStarted);
+    assert_eq!(facade.mark_collection_seen(), Ok(0));
+    assert_eq!(facade.collection_novelties(mode), 0);
+
+    let start = facade
+        .start_collection(StartChoice::TakeOver)
+        .expect("started");
+    assert_eq!(start.from_chronicle, 0);
+    assert!(start.found_before > 0);
+    let view = facade.collection();
+    assert_eq!(
+        (view.game_mode, view.state, view.found, view.novelties),
+        (mode, CollectionState::Started, start.found_before, 0)
+    );
+    assert_eq!(
+        facade.start_collection(StartChoice::New),
+        Err(CollectionError::AlreadyStarted)
+    );
+
+    // a save that comes in: the next scan records its new finds in the same collection
+    let _eikar = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\Eikar.d2s", EIKAR);
+    facade.rescan_now();
+    let novelties = facade.collection_novelties(mode);
+    assert!(novelties > 0);
+    assert_eq!(facade.collection().novelties, novelties);
+    assert_eq!(
+        facade.collection_novelties(GameMode::new(GameKind::Warlock, true)),
+        0
+    );
+    assert_eq!(facade.mark_collection_seen(), Ok(novelties));
+    assert_eq!(facade.collection_novelties(mode), 0);
+    // read once from the store, then kept in memory
+    assert_eq!(fixture.collections.loads(), 2);
+    assert_eq!(fixture.collections.writes(), 3);
 }
 
 #[test]
