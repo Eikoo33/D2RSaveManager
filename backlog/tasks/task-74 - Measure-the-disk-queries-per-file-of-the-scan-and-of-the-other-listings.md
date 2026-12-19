@@ -4,7 +4,7 @@ title: Measure the disk queries per file of the scan and of the other listings
 status: In Progress
 assignee: []
 created_date: '2026-12-18T11:42:00Z'
-updated_date: '2026-12-19T06:58:34Z'
+updated_date: '2026-12-19T07:08:50Z'
 labels:
   - backend
 milestone: m-9
@@ -23,7 +23,7 @@ Follow-up of Backlog task TASK-73, which made the list of the backup copies use 
 <!-- AC:BEGIN -->
 - [x] #1 The number of disk queries and the time of a cold and of a warm scan are measured on a copy of the saves (cargo xtask measure), before any change, and written in the notes
 - [x] #2 For each caller listed in the description, the notes give the queries it makes per folder and per file and what a listing with kinds (or with metadata) would save
-- [ ] #3 The figures and a recommendation per caller are shown to the user, who decides what is changed; each change decided becomes an increment of this task or a task of its own
+- [x] #3 The figures and a recommendation per caller are shown to the user, who decides what is changed; each change decided becomes an increment of this task or a task of its own
 - [ ] #4 No behaviour changes without that decision: the golden files and the answers of the API are unchanged
 <!-- AC:END -->
 
@@ -72,4 +72,11 @@ Measures of 2026-12-19 on a copy of the saves (628 files, 3 archive folders, 99 
 | item_move/save_items.rs owner_file | 1 is_directory + character_files (character) or 1 list + 1 is_regular_file (stash) | 10 / 3 | 2 / 2 | no further gain |
 
 One query costs about 20 microseconds with the system cache warm. Recommendation of the developer: a listing with metadata for the scan and the quick check (the caller where it counts: about 120 queries per second while the game runs), list_with_kinds for the others (low priority, under 1 ms per action). Risks of the listing with metadata: the size and date of a directory entry may lag on NTFS while the game keeps the file open (not checked), and DirEntry::metadata does not follow symbolic links (same fallback as list_with_kinds needed). Found beside: the warm scan takes 56 ms where development.md notes 15 ms (2026-12-09); the disk explains about 5 ms of it. Instrumentation: untracked test backend/crates/d2r-infra/tests/measure_store_queries.rs of the worktree 74-spike.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | Nothing is changed in the scan nor in the quick check: the gain is a few milliseconds | user |
+| 2026-12-19 | The other callers stay as they are | user |
+| 2026-12-19 | No task for the warm scan at 56 ms; the measure of development.md is updated | user |
+| 2026-12-19 | The counting test is kept in the repository as a measuring tool, without the listing prototypes | user |
 <!-- SECTION:NOTES:END -->

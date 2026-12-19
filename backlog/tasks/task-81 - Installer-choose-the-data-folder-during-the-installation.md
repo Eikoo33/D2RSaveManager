@@ -4,7 +4,7 @@ title: 'Installer: choose the data folder during the installation'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T22:30:32Z'
-updated_date: '2026-12-19T06:51:45Z'
+updated_date: '2026-12-19T07:08:48Z'
 labels:
   - installer
   - backend
@@ -76,4 +76,12 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 |---|---|---|
 | 2026-12-19 | Move accepted: the old data folder is deleted once the copy succeeded (a real move), replacing the reading of 2026-12-18 that left it in place | user |
 | 2026-12-19 | A file of the same name already in the new folder (settings.json apart, which is merged): the installer lists the conflicts and asks once for all, replace by the files of the old folder or keep those of the new one | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | Uninstallation: the variable D2R_SETTINGS_FILE is kept when the user keeps the data, removed only when the data folder is deleted (replaces: removed in every case) | user |
+| 2026-12-19 | Silent installation with /DATADIR different from the folder in use: never a move, no parameter for it | user |
+| 2026-12-19 | The root of a drive is refused as a data folder | user |
+| 2026-12-19 | The variable is always set, even for the default folder; the logon entry and the shortcut carry no argument, only the final launch and the --quit of the setup pass the settings file; a failed move lets the installation go on with the old folder | developer, accepted by the orchestrator |
+| 2026-12-19 | Category of the line Data folder at start-up: server, the data folder being known by the assembly only | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->

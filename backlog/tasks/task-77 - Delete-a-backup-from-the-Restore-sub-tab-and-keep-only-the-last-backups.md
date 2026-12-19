@@ -4,7 +4,7 @@ title: Delete a backup from the Restore sub-tab and keep only the last backups
 status: In Progress
 assignee: []
 created_date: '2026-12-18T20:46:20Z'
-updated_date: '2026-12-19T06:51:45Z'
+updated_date: '2026-12-19T07:12:47Z'
 labels:
   - backend
   - frontend
@@ -63,4 +63,8 @@ User request (2026-12-18). The Restore sub-tab of the Backups tab lists the date
 
 | 2026-12-19 | The manual deletion is refused while a backup runs; a failed automatic deletion is logged and does not fail the backup | orchestrator |
 | 2026-12-19 | Dependency: the trash crate (MIT) for the recycle bin, behind a new port of d2r-app | orchestrator |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | The interface says clearly, next to the field of the number of backups kept, that the count is per game mode | user |
 <!-- SECTION:NOTES:END -->
