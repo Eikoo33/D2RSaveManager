@@ -170,7 +170,26 @@ D2R_SAVES_DIR='C:\path\to\copy' WSLENV="D2R_SAVES_DIR:$WSLENV" \
   cargo.exe test --release -p d2r-infra --test measure_scan -- --ignored --nocapture
 ```
 
-Measurement of 2026-12-09 (91 files, 2,939 items): tables in 26 ms, cold scan in 40 ms, warm scan in 15 ms.
+The test `backend/crates/d2r-infra/tests/measure_store_queries.rs` is ignored by default and read-only too. It wraps the file system adapter in a decorator that counts the calls of each method of the `SaveStore` port (the port through which the application lists, inspects and reads the saves), then prints a table of these calls for:
+
+1. a cold scan, a warm scan, and a quick fingerprint (`refresh_if_changed`, the check made every `liveScanSeconds` seconds while the game runs, see [architecture.md](../technical/architecture.md)) that finds no change;
+2. the two lookups the other readers of the saves folder are built on: the listing of the archive folders (`is_archive_folder`, used by the restore and the buffer) and the files of the first active character (`character_files`, used by the restore and the lookup of an item's owner file).
+
+It is run like the first one, on a copy:
+
+```bash
+D2R_SAVES_DIR='C:\path\to\copy' WSLENV="D2R_SAVES_DIR:$WSLENV" \
+  cargo.exe test --release -p d2r-infra --test measure_store_queries -- --ignored --nocapture
+```
+
+Reference figures, on a copy of real saves (99 saves, 2,868 items, `--release`):
+
+| Measure | Value |
+|---|---|
+| Game tables loaded | 31 ms |
+| Cold scan | 96 ms, 340 queries of the port |
+| Warm scan | 56 ms, 241 queries of the port |
+| Quick fingerprint, no change | 241 queries of the port |
 
 ### Lints
 
