@@ -12,7 +12,6 @@ backend/crates/d2r-app/src/models/items.rs serialize + backend/crates/d2r-infra/
 backend/crates/d2r-app/src/scan/item_search.rs not_blank + backend/crates/d2r-app/src/scan/save_files.rs named | one line, a search text and a folder name
 backend/crates/d2r-app/src/scan/scan_scheduler.rs reschedule + backend/crates/d2r-app/src/scan/scan_scheduler.rs reschedule_live | two schedules with their own state and log
 backend/crates/d2r-core/src/affixes.rs magic_affixes + backend/crates/d2r-core/src/affixes.rs names | two row types of the affix tables
-backend/crates/d2r-core/src/skills_and_classes.rs class_skill_ids + backend/crates/d2r-core/src/uniques_and_sets.rs set_members | a list of identifiers and a list of definitions
 backend/crates/d2r-core/src/statistics.rs detail + backend/crates/d2r-core/src/statistics/damage.rs parts | a value and a range of damage
 backend/crates/d2r-http/src/params.rs deserialize_i32 + backend/crates/d2r-http/src/params.rs deserialize_bool | two types, the integer alone can be missing
 backend/crates/d2r-http/src/router.rs without_body + backend/crates/d2r-http/src/router.rs without_answer + backend/crates/d2r-http/src/router.rs download | three kinds of answers: a JSON body, no body, a file
