@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T16:35:24Z'
+updated_date: '2026-12-19T16:35:46Z'
 labels:
   - backend
   - frontend
@@ -201,8 +201,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 8 | 17 | rust-developer | Last finds of the view without the found-before finds (user decision) | 4e5e87a6 / 532f5737 | green: `cargo xtask verify --without-mutants` GATES OK (2829 tests, golden replay run) | Done |
 | 8 | 18 | frontend-developer | Two unused CSS rules of CollectionView.vue removed (.to-find, .found; approved by the user); refusal of an already started collection shown in a toast | 6a8a418d / dfff836d | green: `npm run test:coverage` (1691 tests, gate without gap) and `npm run build` | Done |
 | 8 | 19 | frontend-developer | Name of a rune in orange, as in the game, everywhere in the application (user decision) | 27181808 / ab5b26b7 | green: `npm run test:coverage` (1693 tests, gate without gap) and `npm run build` | Done |
-| 9 | 20 | frontend-developer | Detail of a found entry: copies socketed in the same item on one line, followed by ×n (user decision) | | | In progress |
-| 9 | 21 | frontend-developer | Wall: the count of each heading follows the filter (missing / total under the Missing filter; user request) | | | In progress |
+| 9 | 20 | frontend-developer | Detail of a found entry: copies socketed in the same item on one line, followed by ×n (user decision) | 8bd4d0f4 / 4201c459 | green: `npm run test:coverage` (1697 tests, gate without gap) and `npm run build` | Done |
+| 9 | 21 | frontend-developer | Wall: the count of each heading follows the filter (missing / total under the Missing filter; user request) | cf54af8d / cec758a0, repaired by 90be2c99 | green: `npm run test:coverage` (1696 tests in the worktree; merged result red at cec758a0, green at 90be2c99 with 1700 tests) and `npm run build` | Done |
 | 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | | | In progress |
 <!-- SECTION:PLAN:END -->
 
@@ -334,4 +334,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | The quest items (Horadric Staff, Hell Forge Hammer, Khalim's Flail, Khalim's Will and the like) do not belong to the collection; this replaces the earlier choice to keep every row as the game does | user |
 | 2026-12-19 | The exclusion is a rule read from the game tables (quest item of the base), never a list of names; it covers every quest item, Staff of Kings included | orchestrator |
 | 2026-12-19 | Merge of increment 21 repaired (commit 90be2c99): the manual resolution had lost the closing brace of groupCopies and the end of its test block, found by the runner on the merged result | orchestrator |
+
+| 2026-12-19 | Increment 20: two copies share a line when both are socketed and have the same owner and the same item identifier (the carrier), never by its name | developer |
+| 2026-12-19 | Increment 21: the heading keeps its short form; its title names what is counted (found, missing, no longer owned) | developer |
+| 2026-12-19 | Merged result checked at 90be2c99: npm run test:coverage (97 files, 1700 tests, gate without gap) and npm run build green | orchestrator |
 <!-- SECTION:NOTES:END -->
