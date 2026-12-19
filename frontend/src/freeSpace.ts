@@ -30,7 +30,7 @@ export interface FreeSpace {
   fits: { w: number; h: number; n: number; spots: Spot[] }[]
 }
 
-export const GRIDS = [
+const GRIDS = [
   { key: 'inventory' as const, cols: 10, rows: 4 },
   { key: 'stash' as const, cols: 10, rows: 10 },
 ]

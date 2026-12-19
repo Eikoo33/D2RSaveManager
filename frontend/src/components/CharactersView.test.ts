@@ -36,7 +36,6 @@ function character(name: string, over: Partial<CharacterInfo> = {}): CharacterIn
     hardcore: false,
     dead: false,
     ladder: false,
-    expansion: true,
     gameVersion: 2,
     gameVersionLabel: 'LoD',
     gameKind: 'expansion',
