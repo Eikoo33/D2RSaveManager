@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T12:56:36Z'
+updated_date: '2026-12-19T12:59:57Z'
 labels:
   - backend
   - frontend
@@ -15,6 +15,7 @@ dependencies: []
 modified_files:
   - README.md
   - backend/.cargo/mutants.toml
+  - backend/.gitattributes
   - backend/crates/d2r-app/src/collection.rs
   - backend/crates/d2r-app/src/collection/collection_store.rs
   - backend/crates/d2r-app/src/collection/mode_collection.rs
@@ -23,6 +24,7 @@ modified_files:
   - backend/crates/d2r-app/src/scan/stash_scan.rs
   - backend/crates/d2r-app/src/testing.rs
   - backend/crates/d2r-app/src/testing/collection_store.rs
+  - backend/crates/d2r-core/donnees/collection/reign-of-the-warlock-only.txt
   - backend/crates/d2r-core/donnees/strings/monsters.json
   - backend/crates/d2r-core/donnees/strings/npcs.json
   - backend/crates/d2r-core/donnees/strings/objects.json
@@ -30,6 +32,7 @@ modified_files:
   - backend/crates/d2r-core/src/codec_tables.rs
   - backend/crates/d2r-core/src/collection_catalogue.rs
   - backend/crates/d2r-core/src/collection_catalogue/tests.rs
+  - backend/crates/d2r-core/src/collection_catalogue/warlock_only.rs
   - backend/crates/d2r-core/src/lib.rs
   - backend/crates/d2r-core/src/move_buffer.rs
   - backend/crates/d2r-core/src/placement/occupancy.rs
@@ -44,7 +47,10 @@ modified_files:
   - backend/crates/d2r-save/src/stash.rs
   - backend/crates/d2r-save/tests/reference_saves.rs
   - doc/functional/business-rules.md
+  - doc/index.md
+  - doc/procedures/collection-warlock-only-list.md
   - doc/procedures/game-data-update.md
+  - doc/procedures/new-game-mode.md
   - doc/procedures/new-item-location.md
   - doc/procedures/new-item-type.md
   - doc/procedures/new-language.md
@@ -59,6 +65,7 @@ modified_files:
   - frontend/src/locales/en.ts
   - frontend/src/locales/fr.ts
   - frontend/src/main.test.ts
+  - llm.md
 type: feature
 ordinal: 25000
 ---
@@ -96,7 +103,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 1 | 2 | rust-developer | `d2r-core`: catalogue of the collection built from the embedded tables: 421 uniques (the `disableChronicle` ones left out, except the 12 unique charms), 135 set items, 33 runes, the runewords; 4 categories and their sub-groups (uniques: weapons, armour, jewellery and charms, then item type; set items: one per set); one key per entry (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`) | 144b8145 / 4096da4e | green: `cargo xtask verify --without-mutants`, GATES OK, 2717 tests | Done |
 | 1 | 3 | rust-developer | `d2r-core`: game string tables `monsters.json`, `npcs.json`, `objects.json` embedded (source and licence in `game-data-update.md` and the README); name of the source of a find from its string identifier, in a given language | 5890f122 / d9892ea2 | green: `cargo xtask verify --without-mutants`, GATES OK | Done |
 | 1 | 4 | frontend-developer | Tab `Collection` in the header (empty view), its i18n keys en / fr, kept in `localStorage` like the others | 30d30314 / dea9eb08 | green: `npm run test:coverage` (1578 tests, gate without gap) and `npm run build` | Done |
-| 2 | 16 | rust-developer | `d2r-core`: hand-kept list, in an embedded text file next to the game tables, of what only exists in Reign of the Warlock (uniques, set items, runewords), proposed to the user before it is merged; one catalogue per kind of game, the Expansion one without these entries; the runes of a runeword in its entry, for its image; procedure to keep the list after a game patch | 04b0f841 (list validated, 6 uniques on a Colossal Jewel being added) | green on 04b0f841: GATES OK, 2742 tests | In progress |
+| 2 | 16 | rust-developer | `d2r-core`: hand-kept list, in an embedded text file next to the game tables, of what only exists in Reign of the Warlock (uniques, set items, runewords), proposed to the user before it is merged; one catalogue per kind of game, the Expansion one without these entries; the runes of a runeword in its entry, for its image; procedure to keep the list after a game patch | 04b0f841, a50b8b36 / 3ffb50b8 | green: `cargo xtask verify --without-mutants`, GATES OK, 2742 tests | Done |
 | 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, novelty; no carrier), the port `collection_store` and its hand-written fake | 885b7fb1 / 72eaf2c0 | green: `cargo xtask verify --without-mutants`, GATES OK, 2745 tests | Done |
 | 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | | | To do |
 | 3 | 7 | rust-developer | `d2r-app`: start of a collection: new from scratch, or take-over of what exists (Chronicle of the shared stash of the mode with date and source, then the items of the snapshot: current saves, shared stashes, archive folders, status found before, date of the take-over, no carrier); logs `collection` | | | To do |
