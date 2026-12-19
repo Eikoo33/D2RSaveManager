@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T14:50:42Z'
+updated_date: '2026-12-19T15:03:02Z'
 labels:
   - backend
   - frontend
@@ -108,6 +108,8 @@ modified_files:
   - frontend/src/api.ts
   - frontend/src/collection.test.ts
   - frontend/src/collection.ts
+  - frontend/src/components/CollectionStart.test.ts
+  - frontend/src/components/CollectionStart.vue
   - frontend/src/components/CollectionView.test.ts
   - frontend/src/components/CollectionView.vue
   - frontend/src/locales/en.ts
@@ -159,7 +161,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, missing, found and owned, or found and no longer owned; the copies owned today from the last scan (owner, location, item id to open its sheet), date, origin, source; the runes of a runeword for its image), percentages (global, category, sub-group), last finds, progress over time | ca67d043, a9a2e3f0 / a25e00c3 | green: `cargo xtask verify --without-mutants`, GATES OK | Done |
 | 5 | 10 | rust-developer | `d2r-http` and `d2r-server`: routes `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, count of novelties in the status; assembly in the facade; golden files, `openapi.yaml`, `api.md`, `data-model.md` | 4aeacd4a / aadf38c8 | green: `cargo xtask verify --without-mutants`, GATES OK, 2828 tests | Done |
 | 6 | 11 | frontend-developer | `api.ts` types and client, state of the collection, badge of the novelties on the tab, cleared when the tab is consulted | 4799d3a4 / 28145609 | green: `npm run test:coverage` (1613 tests, gate without gap) and `npm run build` | Done |
-| 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | | | In progress |
+| 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | e3d41d72 / b908b22a | green: `npm run test:coverage` (1629 tests, gate without gap) and `npm run build` | Done |
 | 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, found but no longer owned in colour with a discreet mark, filter missing / found / no longer owned; a click on a found entry opens a detail panel that lists where its copies are today, each line opening the sheet of the character or stash on the item; a runeword shown by its runes side by side; detail of a find (date, source, found before) | | | In progress |
 | 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | | | In progress |
 | 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
@@ -253,4 +255,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | After a scan, only the first failed write of a streak is logged as an error, the next ones at debug until a write succeeds | orchestrator |
 | 2026-12-19 | Consulting the Collection tab clears the novelties, those that arrive while the tab is shown included; a refused clearing shows no message, the badge stays and the next consultation tries again | developer, accepted by the orchestrator |
 | 2026-12-19 | Increments 12, 13 and 14 run in parallel, each in its own components (CollectionStart, CollectionWall and CollectionEntryDetail, CollectionStats) | orchestrator |
+
+| 2026-12-19 | Merged result checked at 43363f1b: cargo xtask verify --without-mutants GATES OK (2828 tests), npm run test:coverage (1613 tests) and npm run build green | orchestrator |
+| 2026-12-19 | Start screen: two framed buttons with their explanation (the take-over one depends on the kind of game), a confirmation that names the mode and says a started collection cannot be reset, a success toast; texts written by the developer, to be validated by the user on the screenshot | developer |
+| 2026-12-19 | To do before the end: a visible error when the collection was already started from another window; two CSS rules of CollectionView.vue left unused (.to-find, .card > p), candidates for removal to show to the user | orchestrator |
 <!-- SECTION:NOTES:END -->
