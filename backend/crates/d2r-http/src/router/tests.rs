@@ -115,7 +115,6 @@ pub(super) fn character(folder: &str, name: &str) -> CharacterInfo {
         hardcore: false,
         dead: false,
         ladder: false,
-        expansion: true,
         game_version: 3,
         game_version_label: "Reign of the Warlock".to_owned(),
         game_kind: Some(GameKind::Warlock),
@@ -1224,6 +1223,7 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     app.backup_runs = vec![backup_record(1), backup_record(2)];
     app.git_repo.repo = Some("C:/saves".to_owned());
     app.settings_version = 5;
+    app.existing_backup_dir = Some("D:/copies".to_owned());
     let app = Arc::new(app);
     let answer = get(&app, "/api/backup").await;
     assert_eq!(answer.status, 200);
@@ -1232,7 +1232,8 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     assert_eq!(
         answer.body,
         json!({
-            "enabled": true, "dir": "D:/copies", "onStartup": true, "gameIntervalMinutes": 30,
+            "enabled": true, "dir": "D:/copies", "dirExists": true, "onStartup": true,
+            "gameIntervalMinutes": 30,
             "dailyTime": "07:05", "git": false, "gitMessage": "{date}",
             "defaultGitMessage": "D2R backup of {date} at {time} ({trigger})", "gitSshKey": "",
             "keptCopies": 7, "running": true, "gameRunning": true, "nextDailyAt": 1_767_301_200_000_i64,
@@ -1244,8 +1245,8 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     );
     // golden `api/en/backup.json`: the fields in their order
     let keys: Vec<&String> = answer.body.as_object().unwrap().keys().collect();
-    assert_eq!(keys[..3], ["enabled", "dir", "onStartup"]);
-    assert_eq!(keys[5..8], ["git", "gitMessage", "defaultGitMessage"]);
+    assert_eq!(keys[..4], ["enabled", "dir", "dirExists", "onStartup"]);
+    assert_eq!(keys[6..9], ["git", "gitMessage", "defaultGitMessage"]);
     // the repository of the absolute, normalized save folder
     assert_eq!(*app.git_asked.lock().unwrap(), [PathBuf::from(r"C:\saves")]);
 }

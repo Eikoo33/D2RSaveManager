@@ -99,6 +99,9 @@ pub trait Application:
     /// Next copy while the game runs; none if there is none (`BackupScheduler`).
     fn next_game_backup_at(&self) -> Option<Timestamp>;
 
+    /// Whether the folder of the copies of `settings` is set and exists.
+    fn backup_dir_exists(&self, settings: &Settings) -> bool;
+
     /// The git repository that holds `dir`, the detection cached for a while (`GitSync`).
     fn git_repo(&self, dir: &Path) -> GitRepo;
 

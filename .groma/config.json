@@ -1,21 +1,4 @@
 {
-  "exclude": [
-    "/backend/xtask/",
-    "/backend/crates/d2r-replay/",
-    "/backend/crates/*/tests/",
-    "/backend/testdata/",
-    "**/tests.rs",
-    "**/tests/",
-    "/backend/crates/d2r-app/src/testing.rs",
-    "/backend/crates/d2r-app/src/testing/",
-    "/backend/crates/d2r-http/src/fakes.rs",
-    "/backend/crates/d2r-http/src/fakes/",
-    "/frontend/scripts/",
-    "**/*.test.ts",
-    "**/*.fixture.ts",
-    "/frontend/vitest.config.ts",
-    "/frontend/vite.config.ts"
-  ],
   "scanners": [
     {
       "id": "javascript",
@@ -43,7 +26,7 @@
     },
     {
       "id": "rust",
-      "source": "@groma/scanner-rust@0.2.6",
+      "source": "@groma/scanner-rust@0.2.7",
       "include": [
         "**/*.rs",
         "**/Cargo.toml"
@@ -55,7 +38,7 @@
     },
     {
       "id": "typescript",
-      "source": "@groma/scanner-typescript@0.2.7",
+      "source": "@groma/scanner-typescript@0.2.8",
       "include": [
         "**/*.ts",
         "**/*.tsx",
@@ -80,7 +63,7 @@
     },
     {
       "id": "vue",
-      "source": "@groma/scanner-vue@0.2.9",
+      "source": "@groma/scanner-vue@0.2.10",
       "include": [
         "**/*.vue",
         "**/*.ts",
@@ -115,6 +98,23 @@
       "id": "backlog",
       "version": "1.57.4"
     }
+  ],
+  "exclude": [
+    "/backend/xtask/",
+    "/backend/crates/d2r-replay/",
+    "/backend/crates/*/tests/",
+    "/backend/testdata/",
+    "**/tests.rs",
+    "**/tests/",
+    "/backend/crates/d2r-app/src/testing.rs",
+    "/backend/crates/d2r-app/src/testing/",
+    "/backend/crates/d2r-http/src/fakes.rs",
+    "/backend/crates/d2r-http/src/fakes/",
+    "/frontend/scripts/",
+    "**/*.test.ts",
+    "**/*.fixture.ts",
+    "/frontend/vitest.config.ts",
+    "/frontend/vite.config.ts"
   ],
   "webHost": "127.0.0.1"
 }

@@ -1257,7 +1257,7 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
 | `glov` | gloves | 10 |
 
 - So a shield goes in either hand, and a ring on either ring slot.
-- Slots 11 and 12 are the hands of the second weapon set, which only an expansion (Lord of Destruction) character has (D2R behaviour).
+- Slots 11 and 12 are the hands of the second weapon set. Every character the application reads has one: only a Classic character lacks it (D2R behaviour), and Classic is not supported (see [Classic is not supported](#classic-is-not-supported)).
 
 **First free slot.** A choice of the application. When the slot is not chosen (by dragging, or by the destination), the item goes to the first free slot that takes it:
 
@@ -1268,7 +1268,6 @@ The slots that take a type are those whose code is in the columns `BodyLoc1` or 
    - the two-handed weapons and the other hand;
    - two weapons;
    - the quivers;
-   - slots 11 and 12 for an expansion character only;
    - the slots and item types of the mercenary, and the class items it refuses.
 
 When no slot is both free and accepted, the item is refused:

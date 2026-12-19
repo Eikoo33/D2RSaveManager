@@ -318,10 +318,25 @@ fn json(response: &Response) -> Value {
     serde_json::from_slice(&response.body).unwrap_or(Value::Null)
 }
 
-/// Golden exchanges that `compare` never sends, though the golden replay plays them with fakes.
-/// `logs-open-folder` (`POST /api/logs/open-folder`) opens a window of the Windows Explorer on the
-/// machine of the compared servers.
-const NOT_REPLAYED: [&str; 1] = ["logs-open-folder"];
+/// Golden exchanges that `compare` never sends, though the golden replay plays them with fakes:
+/// each asks to open a folder in the Windows Explorer (`POST /api/backup/open-folder`,
+/// `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`), which would open a
+/// window on the machine of the compared servers, or to delete a backup
+/// (`DELETE /api/backup/copies/{day}`), which would send a folder of their copies to the real
+/// Recycle Bin; a refusal of the golden files too, since a server whose backup folder or game
+/// mode differs could accept it.
+const NOT_REPLAYED: [&str; 10] = [
+    "backup-open-folder",
+    "backup-copies-open-folder",
+    "error-backup-copies-open-folder-other-mode",
+    "error-backup-copies-open-folder-without-mode",
+    "error-backup-open-folder-without-dir",
+    "logs-open-folder",
+    "error-backup-delete-unknown-day",
+    "error-backup-delete-other-mode",
+    "error-backup-delete-without-mode",
+    "backup-delete",
+];
 
 /// Route of the settings, which give the saves folder of a server.
 const SETTINGS: &str = "/api/settings";
@@ -1077,17 +1092,23 @@ mod tests {
             &of(&candidate),
             Mode::Writes,
         );
-        assert_eq!((count, gaps), (302, Vec::<String>::new()));
+        assert_eq!((count, gaps), (298, Vec::<String>::new()));
         let requests = candidate.requests();
         assert!(requests[95].starts_with("DELETE /api/characters HTTP/1.0\r\n"));
-        assert!(requests[195].starts_with("POST /api/rescan HTTP/1.0\r\n"));
-        assert!(requests[196].starts_with("GET /api/characters HTTP/1.0\r\n"));
-        assert!(requests[200].starts_with("GET /api/status HTTP/1.0\r\n"));
-        assert_eq!(requests.len(), 305);
+        assert!(requests[191].starts_with("POST /api/rescan HTTP/1.0\r\n"));
+        assert!(requests[192].starts_with("GET /api/characters HTTP/1.0\r\n"));
+        assert!(requests[196].starts_with("GET /api/status HTTP/1.0\r\n"));
+        assert_eq!(requests.len(), 301);
         assert!(
             !requests
                 .iter()
-                .any(|request| request.starts_with("POST /api/logs/open-folder ")),
+                .any(|request| request.contains("/open-folder ")),
+            "{requests:?}"
+        );
+        assert!(
+            !requests
+                .iter()
+                .any(|request| request.starts_with("DELETE /api/backup/copies/")),
             "{requests:?}"
         );
     }
@@ -1127,7 +1148,7 @@ mod tests {
                 "--candidate",
                 &url(&candidate)
             ]),
-            (0, "SAME RESPONSES (194 requests)\n".to_owned())
+            (0, "SAME RESPONSES (190 requests)\n".to_owned())
         );
     }
 
@@ -1148,7 +1169,7 @@ mod tests {
                 "POST /api/characters/move skipped: no active character in both copies\n\
                  PUT /api/settings skipped: muleRegex missing from the settings\n\
                  POST /api/backup/run skipped: the backup folder is not set on both servers\n\
-                 SAME RESPONSES (391 requests)\n"
+                 SAME RESPONSES (383 requests)\n"
                     .to_owned()
             )
         );
@@ -1289,7 +1310,7 @@ mod tests {
                 );
             }
         }
-        expected += "SAME RESPONSES (218 requests)\n";
+        expected += "SAME RESPONSES (214 requests)\n";
         assert_eq!(
             xtask(&[
                 "compare",
@@ -1332,12 +1353,12 @@ mod tests {
             lines[19].starts_with("GET /api/backup: body at /target: "),
             "{text}"
         );
-        assert!(lines[211].starts_with("POST /api/folders: "), "{text}");
+        assert!(lines[207].starts_with("POST /api/folders: "), "{text}");
         assert!(
-            lines[214].starts_with("after the writes: GET /api/backup: "),
+            lines[210].starts_with("after the writes: GET /api/backup: "),
             "{text}"
         );
-        assert_eq!(lines[219..], ["211 more gaps not shown", "411 gap(s)"]);
+        assert_eq!(lines[219..], ["203 more gaps not shown", "403 gap(s)"]);
     }
 
     #[test]

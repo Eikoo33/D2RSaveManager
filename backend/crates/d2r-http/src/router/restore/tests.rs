@@ -344,13 +344,18 @@ async fn a_refused_restore_is_answered_with_the_code_and_status_of_its_error() {
     }
 }
 
-// ------------------------------------------------------------------ deletion of a backup
+// ------------------------------------------------------------------ requests without a body
 
-/// `DELETE /api/backup/copies/{day}` on `app`: its status, its Content-Type and its body.
-async fn delete(app: &Arc<FakeApp>, day: &str) -> (u16, Option<String>, Vec<u8>) {
+/// The answer of the router on `app` to `method uri`, without a body: its status, its content
+/// type and its body.
+async fn without_body(
+    app: &Arc<FakeApp>,
+    method: &str,
+    uri: &str,
+) -> (u16, Option<String>, Vec<u8>) {
     let request = Request::builder()
-        .method("DELETE")
-        .uri(format!("/api/backup/copies/{day}"))
+        .method(method)
+        .uri(uri)
         .body(Body::empty())
         .unwrap();
     let response = router(FakeApp::state(app)).oneshot(request).await.unwrap();
@@ -361,6 +366,13 @@ async fn delete(app: &Arc<FakeApp>, day: &str) -> (u16, Option<String>, Vec<u8>)
         .map(|value| value.to_str().unwrap().to_owned());
     let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
     (status, content_type, bytes.to_vec())
+}
+
+// ------------------------------------------------------------------ deletion of a backup
+
+/// `DELETE /api/backup/copies/{day}` on `app`: its status, its Content-Type and its body.
+async fn delete(app: &Arc<FakeApp>, day: &str) -> (u16, Option<String>, Vec<u8>) {
+    without_body(app, "DELETE", &format!("/api/backup/copies/{day}")).await
 }
 
 #[tokio::test]
@@ -452,5 +464,75 @@ async fn the_answers_of_a_deletion_respect_the_contract() {
         });
         let errors = contract.check(&exchange).unwrap();
         assert!(errors.is_empty(), "{status}: {errors:?}");
+    }
+}
+
+// ------------------------------------------------------------------ folders opened
+
+/// The answer of the router on `app` to `POST uri`, without a body: its status, its content
+/// type and its body as text.
+async fn open(app: &Arc<FakeApp>, uri: &str) -> (u16, Option<String>, String) {
+    let (status, content_type, bytes) = without_body(app, "POST", uri).await;
+    (status, content_type, String::from_utf8(bytes).unwrap())
+}
+
+#[tokio::test]
+async fn the_folder_of_the_copies_and_a_backup_are_opened_without_an_answer_body() {
+    let app = Arc::new(FakeApp::new());
+    let opened = (204, None, String::new());
+    assert_eq!(open(&app, "/api/backup/open-folder").await, opened);
+    assert_eq!(
+        open(&app, "/api/backup/copies/20260101-ROTW/open-folder").await,
+        opened
+    );
+    assert_eq!(
+        received(&app),
+        [
+            RestoreCommand::OpenFolder,
+            RestoreCommand::OpenCopyFolder {
+                day: day("20260101-ROTW")
+            }
+        ]
+    );
+}
+
+#[tokio::test]
+async fn a_folder_that_cannot_be_opened_is_answered_with_the_code_and_status_of_its_error() {
+    let refusals = [
+        (
+            "/api/backup/open-folder",
+            RestoreError::NoBackupFolder,
+            400,
+            "BAD_REQUEST",
+            "No backup folder configured",
+        ),
+        (
+            "/api/backup/open-folder",
+            RestoreError::BackupDirNotFound {
+                dir: PathBuf::from(r"D:\copies"),
+            },
+            404,
+            "NOT_FOUND",
+            r"Backup folder not found: D:\copies",
+        ),
+        (
+            "/api/backup/copies/20260101-EXPANSION/open-folder",
+            RestoreError::BackupNotFound {
+                day: day("20260101-EXPANSION"),
+            },
+            404,
+            "NOT_FOUND",
+            "No backup of the day 20260101-EXPANSION",
+        ),
+    ];
+    for (uri, refusal, status, code, message) in refusals {
+        let app = refusing(app_in(Language::En), refusal);
+        let (answered, content_type, body) = open(&app, uri).await;
+        let body: Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(
+            (answered, content_type.as_deref(), body),
+            (status, Some("application/json"), error_now(code, message)),
+            "{uri}"
+        );
     }
 }

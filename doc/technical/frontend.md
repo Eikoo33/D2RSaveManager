@@ -332,10 +332,12 @@ flowchart LR
 - The backend only gives the copies of the game mode shown (`RG-MOD-10`). When the mode shown changes (`store.status.gameMode`), the open copy and its sheet are closed and the list is read again.
 - A copy is named by its `date`, never by its `day`: `day` is the name of its folder (`20261216-ROTW`), used as the key of the list and as the parameter of the routes.
 
-It shows a framed list, one button `.copy` per copy, in the order received (newest first):
+It shows a framed list, one row `.copy-row` per copy, in the order received (newest first). The row holds:
 
-- its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
-- its number of characters (`.count`, `restore.characters` / `restore.charactersOne`).
+1. a button `.copy` that opens the copy, with:
+   - its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
+   - its number of characters (`.count`, `restore.characters` / `restore.charactersOne`);
+2. a 📂 button (`button.ghost.open-copy-folder`) that opens the folder of that copy in the Windows Explorer (`api.openBackupCopyFolder(day)`), without opening the copy. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}".
 
 | Case | Display |
 |---|---|
@@ -343,6 +345,21 @@ It shows a framed list, one button `.copy` per copy, in the order received (newe
 | refused read | the API message in `.error-text` |
 | refused with `BAD_REQUEST` (no copies folder set) | the API message, followed by the hint `restore.noFolder` (`.hint`: "Choose the backup folder in the Settings sub-tab.") |
 | no copy | `restore.none` (`.empty`) |
+
+#### Header: open the backup folder
+
+Above the list (whatever its state: reading, refused, empty), the header `.restore-head` holds the framed text button `button.open-folder`, "Open the backup folder" (`restore.openFolder`). It opens the backup folder of the settings in the Windows Explorer (`api.openBackupFolder()`).
+
+Whether the folder can be opened comes from `BackupOverview.dirExists`. `api.backup()` is read each time the copies are read (mount, return to the sub-tab, change of the mode shown), because the folder can appear on the disk at any time (first backup) and the configuration kept by the front end ([Configuration kept by the front end](#configuration-kept-by-the-front-end)) holds only the settings, not this state.
+
+| State of the backups | Button |
+|---|---|
+| not read yet, or read refused (backend stopped) | enabled, no `title`: the opening answers with its own refusal |
+| `dirExists` true | enabled, no `title` |
+| no folder set (`dir` empty) | disabled, `title` `restore.folderNotSet`: "No backup folder is set: choose one in the Settings sub-tab." |
+| folder set but missing on the disk | disabled, `title` `restore.folderMissing`: "The backup folder {dir} was not found on the disk." |
+
+A refused opening, from the header or from the 📂 of a copy, shows the API message in `p.open-error.error-text` under the header. The next attempt clears it.
 
 ### Characters of a copy
 
@@ -874,6 +891,8 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `backupCharacters(day)` | the `CharacterInfo[]` of that copy |
 | `backupCharacter(day, folder, name)` | the `CharacterDetail` of a character of the copy |
 | `restoreCharacter(day, folder, name)` | POST `{ folder, name }`; `RestoreResult` `{ name, folder, replaced, setAside, files }` |
+| `openBackupFolder()` | POST `/api/backup/open-folder`, 204: opens the backup folder of the settings in the Windows Explorer |
+| `openBackupCopyFolder(day)` | POST `/api/backup/copies/{day}/open-folder`, 204: opens the folder of that copy in the Windows Explorer |
 
 `day`, `folder` and `name` are encoded with `encodeURIComponent`.
 

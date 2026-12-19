@@ -219,6 +219,9 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A backup deleted by the user | `INFO` | `Backup <day> deleted by the user: sent to the Recycle Bin` (category `backup`) |
 | A backup that the Recycle Bin refuses | `WARN` | `The backup <day> could not be sent to the Recycle Bin: <reason>` (category `backup`) |
 | A deletion of a backup refused while a backup runs | `INFO` | `Deletion of the backup <day> refused: a backup is running` (category `backup`) |
+| The backup folder or a dated backup opened in the Explorer | `INFO` | `Backup folder opened in the Explorer: <folder>` (category `backup`) |
+| The same opening refused: no backup folder set, a backup folder missing on the disk, or a day that is not a backup listed | `INFO` | `Backup folder not opened in the Explorer: <reason>`, the reason being `no folder of the copies is set`, `backup folder not found: <folder>` or `no backup of the day <day>` (category `backup`) |
+| The Explorer that cannot be launched on a folder (logs or backups) | `WARN` | `Cannot open <folder> with explorer.exe: <error>` (category `server`) |
 | A restore refused because of the game mode | `INFO` | `Restore of <name> from the backup <folder> refused: its save is not of the game mode shown (<mode>)` (category `backup`) |
 | A git command that ended | `INFO` | `git <arguments>: <exit code>`. A code other than 0 can be a normal answer (`git diff --cached --quiet` answers 1 when there are changes) |
 | A git command that made the synchronisation fail | `WARN` | `<command> failed (<code>):` followed by the error output of git, after the `INFO` line of the command |

@@ -33,6 +33,10 @@ impl ToErrorReport for RestoreError {
             RestoreError::NoBackupFolder => {
                 bad_request(owned(language, "error.backup.noBackupFolder"))
             }
+            RestoreError::BackupDirNotFound { dir } => not_found(with(
+                "error.backup.folderNotFound",
+                &[("dir", &dir.display())],
+            )),
             RestoreError::BackupNotFound { day } => {
                 not_found(with("error.restore.backupNotFound", &[("day", day)]))
             }
@@ -171,6 +175,13 @@ mod tests {
                 },
                 r"Saves folder not found: C:\saves",
                 r"Dossier des sauvegardes introuvable : C:\saves",
+            ),
+            (
+                RestoreError::BackupDirNotFound {
+                    dir: PathBuf::from(r"C:\copies"),
+                },
+                r"Backup folder not found: C:\copies",
+                r"Dossier de copie introuvable : C:\copies",
             ),
             (
                 RestoreError::BackupNotFound {

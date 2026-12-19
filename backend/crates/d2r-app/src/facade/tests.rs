@@ -1934,6 +1934,140 @@ fn the_backups_are_the_dated_folders_of_the_folder_of_the_copies_of_the_settings
 }
 
 #[test]
+fn the_folder_of_the_copies_is_opened_in_the_explorer() {
+    let fixture = with_backups();
+    let facade = fixture.facade();
+    let (opened, logged) = captured(|| facade.open_backup_folder());
+    assert_eq!(opened, Ok(()));
+    assert_eq!(fixture.folders.opened(), [PathBuf::from(COPIES)]);
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Backup folder opened in the Explorer: C:\\D2R\\copies".to_owned()
+        )]
+    );
+}
+
+#[test]
+fn a_folder_of_the_copies_unset_or_missing_is_neither_opened_nor_created() {
+    let mut unset = with_backups();
+    unset.configured.backup_dir = " ".to_owned();
+    let missing = with_lydia("en").with_copies(false);
+    let (refusals, logged) =
+        captured(|| [unset.facade(), missing.facade()].map(|facade| facade.open_backup_folder()));
+    assert_eq!(
+        refusals,
+        [
+            Err(RestoreError::NoBackupFolder),
+            Err(RestoreError::BackupDirNotFound {
+                dir: PathBuf::from(COPIES)
+            })
+        ]
+    );
+    assert_eq!(unset.folders.opened(), Vec::<PathBuf>::new());
+    assert_eq!(missing.folders.opened(), Vec::<PathBuf>::new());
+    assert!(!missing.disk.is_directory(Path::new(COPIES)));
+    let refused: Vec<_> = logged
+        .into_iter()
+        .filter(|(_, message)| message.starts_with("Backup folder"))
+        .collect();
+    assert_eq!(
+        refused,
+        [
+            (
+                Level::INFO,
+                "Backup folder not opened in the Explorer: no folder of the copies is set"
+                    .to_owned()
+            ),
+            (
+                Level::INFO,
+                "Backup folder not opened in the Explorer: backup folder not found: C:\\D2R\\copies"
+                    .to_owned()
+            )
+        ]
+    );
+}
+
+#[test]
+fn a_backup_of_the_mode_shown_is_opened_in_the_explorer() {
+    let fixture = with_backups();
+    let facade = fixture.facade();
+    // the saves scanned first: their mode is the mode shown
+    let _ = facade.snapshot(&scan_settings(&facade));
+    let (opened, logged) = captured(|| facade.open_backup_copy_folder("20261216-ROTW"));
+    assert_eq!(opened, Ok(()));
+    assert_eq!(
+        fixture.folders.opened(),
+        [PathBuf::from("C:\\D2R\\copies\\20261216-ROTW")]
+    );
+    assert_eq!(
+        logged,
+        [(
+            Level::INFO,
+            "Backup folder opened in the Explorer: C:\\D2R\\copies\\20261216-ROTW".to_owned()
+        )]
+    );
+}
+
+#[test]
+fn only_a_backup_listed_for_the_mode_shown_is_opened() {
+    let fixture = with_backups();
+    let facade = fixture.facade();
+    let _ = facade.snapshot(&scan_settings(&facade));
+    let refused = [
+        "20261217-EXPANSION-HC",
+        "20261216",
+        "notes",
+        "20261218-ROTW",
+        "..\\copies\\20261216-ROTW",
+        "C:\\D2R\\copies\\20261216-ROTW",
+    ];
+    let (refusals, logged) = captured(|| {
+        refused
+            .iter()
+            .map(|day| facade.open_backup_copy_folder(day))
+            .collect::<Vec<_>>()
+    });
+    assert_eq!(
+        refusals,
+        refused.map(|day| Err(RestoreError::BackupNotFound {
+            day: day.to_owned()
+        }))
+    );
+    assert_eq!(fixture.folders.opened(), Vec::<PathBuf>::new());
+    assert_eq!(
+        logged.first(),
+        Some(&(
+            Level::INFO,
+            "Backup folder not opened in the Explorer: no backup of the day 20261217-EXPANSION-HC"
+                .to_owned()
+        ))
+    );
+    assert_eq!(logged.len(), refused.len(), "{logged:?}");
+    let mut unset = with_backups();
+    unset.configured.backup_dir = String::new();
+    assert_eq!(
+        unset.facade().open_backup_copy_folder("20261216-ROTW"),
+        Err(RestoreError::NoBackupFolder)
+    );
+    assert_eq!(unset.folders.opened(), Vec::<PathBuf>::new());
+}
+
+#[test]
+fn the_folder_of_the_copies_exists_when_it_is_set_and_found() {
+    let found = with_backups().facade();
+    let missing = with_lydia("en").with_copies(false).facade();
+    let mut unset = with_backups();
+    unset.configured.backup_dir = " ".to_owned();
+    let unset = unset.facade();
+    assert_eq!(
+        [found, missing, unset].map(|facade| facade.backup_dir_exists(&facade.settings())),
+        [true, false, false]
+    );
+}
+
+#[test]
 fn without_a_folder_of_the_copies_the_backups_are_refused() {
     let mut fixture = with_backups();
     fixture.configured.backup_dir = " ".to_owned();

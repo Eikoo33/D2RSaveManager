@@ -149,11 +149,10 @@ pub fn materials_location(category: Category) -> Location {
     }
 }
 
-/// Name of the game version of a character (1 classic, 2 Lord of Destruction, 3 Reign of the
-/// Warlock), empty when unknown.
+/// Name of the game version of a character (2 Lord of Destruction, 3 Reign of the Warlock),
+/// empty otherwise: a Classic character (1) is left out by the scan.
 pub fn game_version_label(version: u8, language: Language) -> &'static str {
     match version {
-        1 => text(language, "gameVersion.classic"),
         2 => text(language, "gameVersion.lordOfDestruction"),
         3 => text(language, "gameVersion.reignOfTheWarlock"),
         _ => "",
@@ -431,23 +430,11 @@ mod tests {
         };
         assert_eq!(
             versions(Language::En),
-            [
-                "",
-                "Classic",
-                "Lord of Destruction",
-                "Reign of the Warlock",
-                ""
-            ]
+            ["", "", "Lord of Destruction", "Reign of the Warlock", ""]
         );
         assert_eq!(
             versions(Language::Fr),
-            [
-                "",
-                "Classique",
-                "Lord of Destruction",
-                "Reign of the Warlock",
-                ""
-            ]
+            ["", "", "Lord of Destruction", "Reign of the Warlock", ""]
         );
     }
 

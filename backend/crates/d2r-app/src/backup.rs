@@ -13,6 +13,7 @@
 
 pub mod backup_scheduler;
 pub mod copies;
+pub mod explorer;
 pub mod game_process;
 pub mod git_sync;
 mod kept_copies;

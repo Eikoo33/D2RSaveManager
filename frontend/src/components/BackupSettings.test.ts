@@ -40,6 +40,7 @@ function overview(gitRepo: Partial<GitRepo>): BackupOverview {
     lastRun: null,
     gitRepo: { gitFound: true, repo: null, branch: null, upstream: null, error: null, ...gitRepo },
     settingsVersion: 1,
+    dirExists: true,
   }
 }
 

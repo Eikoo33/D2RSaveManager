@@ -1,6 +1,7 @@
-//! The reading and the deletion of the dated backups and the restore of a character from one of
-//! them, given to the application by the routes `/api/backup/copies/…`. A backup is read through its own
-//! snapshot (`BackupSnapshots`), never through the library of the saves.
+//! The reading and the deletion of the dated backups, the restore of a character from one of
+//! them, and the folder of the copies or of a backup opened in the file explorer, given to the
+//! application by the routes `/api/backup/copies/…` and `/api/backup/open-folder`. A backup is
+//! read through its own snapshot (`BackupSnapshots`), never through the library of the saves.
 
 use crate::backup::restore::RestoreRequest;
 use crate::backup::restore_error::RestoreError;
@@ -36,4 +37,12 @@ pub trait RestoreCommands {
     /// Sends the backup `day` of the mode shown by the saves to the Recycle Bin (`delete_copy`);
     /// refused while a copy of the saves runs (`BackupRunning`).
     fn delete_backup(&self, day: &str) -> Result<(), RestoreError>;
+
+    /// Opens the folder of the copies in the file explorer; refused (`BackupDirNotFound`) when
+    /// it does not exist, never created.
+    fn open_backup_folder(&self) -> Result<(), RestoreError>;
+
+    /// Opens the folder of the backup `day` in the file explorer: only a backup that
+    /// [`RestoreCommands::backup_copies`] lists, refused otherwise (`BackupNotFound`).
+    fn open_backup_copy_folder(&self, day: &str) -> Result<(), RestoreError>;
 }

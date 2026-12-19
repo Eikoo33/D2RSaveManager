@@ -6,7 +6,7 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::Arc;
 
-use d2r_app::logs::folder_opener::FolderOpener;
+use d2r_app::folder_opener::FolderOpener;
 
 /// What opens an address of the interface, or a folder.
 pub trait Browser {
@@ -52,7 +52,7 @@ mod tests {
     use std::fs;
     use std::sync::Arc;
 
-    use d2r_app::logs::folder_opener::FolderOpener;
+    use d2r_app::folder_opener::FolderOpener;
     use d2r_app::testing::log_capture::captured;
     use tempfile::TempDir;
     use tracing::Level;

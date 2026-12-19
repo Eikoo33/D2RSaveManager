@@ -11,6 +11,7 @@
     "body": {
       "enabled": false,
       "dir": "",
+      "dirExists": false,
       "onStartup": true,
       "gameIntervalMinutes": 30,
       "dailyTime": "22:00",

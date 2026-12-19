@@ -200,6 +200,8 @@ export interface BackupOverview extends BackupSettings {
   gitRepo: GitRepo
   /** version des réglages renvoyés (voir `Settings.settingsVersion`) */
   settingsVersion: number
+  /** vrai quand le dossier de sauvegarde est réglé et existe sur le disque */
+  dirExists: boolean
 }
 
 /** page d'un historique (du plus récent au plus ancien) */
@@ -236,7 +238,6 @@ export interface CharacterInfo {
   hardcore: boolean
   dead: boolean
   ladder: boolean
-  expansion: boolean
   gameVersion: number
   gameVersionLabel: string
   /** type de partie, null quand la sauvegarde n'a pas pu être lue (le personnage est alors listé dans tous les modes) */
@@ -1135,6 +1136,10 @@ export const api = {
    */
   restoreCharacter: (day: string, folder: string, name: string) =>
     request<RestoreResult>('POST', `/api/backup/copies/${enc(day)}/restore`, { folder, name }),
+  /** ouvre le dossier de sauvegarde des réglages dans l'Explorateur Windows */
+  openBackupFolder: () => request<void>('POST', '/api/backup/open-folder'),
+  /** ouvre le dossier d'une copie datée dans l'Explorateur Windows */
+  openBackupCopyFolder: (day: string) => request<void>('POST', `/api/backup/copies/${enc(day)}/open-folder`),
 
   folders: () => request<FolderInfo[]>('GET', '/api/folders'),
   createFolder: (name: string) => request<FolderInfo[]>('POST', '/api/folders', { name }),
