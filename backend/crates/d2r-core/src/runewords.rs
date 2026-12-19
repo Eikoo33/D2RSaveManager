@@ -24,6 +24,8 @@ pub struct RunewordDef {
     pub name_id: i64,
     /// Runeword the game makes (`complete`).
     pub complete: bool,
+    /// Codes of its runes, in the order they go into the item (`Rune1` to `Rune6`).
+    pub runes: Vec<String>,
 }
 
 /// Runewords.
@@ -59,6 +61,11 @@ impl Runewords {
                 name_key: name_key.to_owned(),
                 name_id: string_id,
                 complete: table.get_int(row, "complete") == 1,
+                runes: (1..=6)
+                    .map(|slot| table.get(row, &format!("Rune{slot}")))
+                    .filter(|code| !code.is_empty())
+                    .map(str::to_owned)
+                    .collect(),
             });
         }
         Runewords {
@@ -93,9 +100,9 @@ mod tests {
             {"id":20507,"Key":"Runeword1","enUS":"Ancients' Pledge","frFR":""},
             {"id":20508,"Key":"Runeword2","enUS":"Armageddon","frFR":""}]"#]);
         Runewords::parse(
-            "Name\tcomplete\n\
-             Runeword1\t1\n\
-             Runeword2\t\n",
+            "Name\tcomplete\tRune1\tRune2\tRune3\n\
+             Runeword1\t1\tr31\tr06\tr08\n\
+             Runeword2\t\t\t\t\n",
             &strings,
         )
     }
@@ -108,6 +115,7 @@ mod tests {
                 name_key: "Runeword2".to_owned(),
                 name_id: 20508,
                 complete: false,
+                runes: Vec::new(),
             })
         );
     }
@@ -130,6 +138,17 @@ mod tests {
             all,
             [("Runeword1", 20507, true), ("Runeword2", 20508, false)]
         );
+    }
+
+    #[test]
+    fn the_runes_of_a_runeword_in_their_order() {
+        let runewords = runewords();
+        let runes = |saved_id| runewords.runeword(saved_id).map(|r| r.runes.clone());
+        assert_eq!(
+            runes(20507),
+            Some(vec!["r31".into(), "r06".into(), "r08".into()])
+        );
+        assert_eq!(runes(20508), Some(Vec::new()));
     }
 
     #[test]
@@ -167,5 +186,18 @@ mod tests {
         assert_eq!(name_key(1), Some("Runeword2"));
         assert_eq!(name_key(180), Some("Runeword182"));
         assert_eq!(name_key(181), None);
+    }
+
+    #[test]
+    fn the_runes_of_runewords_of_the_game() {
+        let runes = |saved_id| {
+            Runewords::game()
+                .runeword(saved_id)
+                .map(|runeword| runeword.runes.join(" "))
+        };
+        // Spirit (Tal Thul Ort Amn), Last Wish (six runes) and Coven (Ist Ral Io)
+        assert_eq!(runes(20635).as_deref(), Some("r07 r10 r09 r11"));
+        assert_eq!(runes(20575).as_deref(), Some("r31 r23 r31 r29 r31 r30"));
+        assert_eq!(runes(27650).as_deref(), Some("r24 r08 r16"));
     }
 }

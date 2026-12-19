@@ -1,8 +1,9 @@
 //! Catalogue of the collection ("Holy Grail"): everything there is to find, built from the
 //! game tables. Four categories: the uniques (`uniqueitems.txt`), the set items
 //! (`setitems.txt`), the runes (base items of type `rune`) and the runewords (`runes.txt`).
-//! One catalogue serves both kinds of game: the tables do not tell what only exists in Reign
-//! of the Warlock.
+//! One catalogue per kind of game: the tables do not tell what only exists in Reign of the
+//! Warlock, so a list kept by hand ([`WarlockOnly`]) names it, and the catalogue of the
+//! Expansion leaves it out.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -10,20 +11,36 @@ use std::sync::LazyLock;
 use crate::codec_tables::{Category, CodecTables, ItemBase};
 use crate::describe::described_item::DescribedItem;
 use crate::describe::text_format::plain;
+use crate::game_mode::GameKind;
 use crate::language::Language;
 use crate::runewords::Runewords;
 use crate::search::normalize;
 use crate::string_table::StringTable;
 use crate::uniques_and_sets::UniquesAndSets;
 
-/// Catalogue of the game tables, built on first use.
-static GAME_CATALOGUE: LazyLock<Catalogue> = LazyLock::new(|| {
+mod warlock_only;
+
+pub use warlock_only::{ListError, WarlockOnly};
+
+/// The list, kept by hand, of what only exists in Reign of the Warlock.
+const WARLOCK_ONLY_LIST: &str = include_str!("../donnees/collection/reign-of-the-warlock-only.txt");
+
+/// Catalogue of Reign of the Warlock: everything in the game tables, built on first use.
+static WARLOCK_CATALOGUE: LazyLock<Catalogue> = LazyLock::new(|| {
     Catalogue::build(&CatalogueTables {
         uniques_and_sets: UniquesAndSets::game(),
         codec: CodecTables::game(),
         runewords: Runewords::game(),
         strings: StringTable::game(),
     })
+});
+
+/// Catalogue of the Expansion: the one of Reign of the Warlock without its list, built on
+/// first use.
+static EXPANSION_CATALOGUE: LazyLock<Catalogue> = LazyLock::new(|| {
+    let list = WarlockOnly::parse(WARLOCK_ONLY_LIST, &WARLOCK_CATALOGUE)
+        .expect("the list of what only exists in Reign of the Warlock is checked by its tests");
+    WARLOCK_CATALOGUE.without(&list)
 });
 
 /// The game tables a catalogue is built from.
@@ -98,6 +115,8 @@ pub enum EntryKind {
     Runeword {
         /// Identifier of its name in the strings, what a save holds for the runeword.
         name_id: i64,
+        /// Codes of its runes, in the order they go into the item: its picture.
+        runes: Vec<String>,
     },
 }
 
@@ -127,9 +146,12 @@ pub struct Catalogue {
 }
 
 impl Catalogue {
-    /// Catalogue of the game tables, built on first use.
-    pub fn game() -> &'static Catalogue {
-        &GAME_CATALOGUE
+    /// Catalogue of the kind of game `kind`, built on first use.
+    pub fn game(kind: GameKind) -> &'static Catalogue {
+        match kind {
+            GameKind::Expansion => &EXPANSION_CATALOGUE,
+            GameKind::Warlock => &WARLOCK_CATALOGUE,
+        }
     }
 
     /// Builds the catalogue of `tables`.
@@ -180,14 +202,32 @@ impl Catalogue {
                 let key = format!("runeword:{}", normalize(&english));
                 let kind = EntryKind::Runeword {
                     name_id: runeword.name_id,
+                    runes: runeword.runes.clone(),
                 };
                 entry(key, &runeword.name_key, None, kind)
             });
-        let entries: Vec<CatalogueEntry> = uniques
-            .chain(set_items)
-            .chain(runes)
-            .chain(runeword_entries)
-            .collect();
+        Catalogue::of_entries(
+            uniques
+                .chain(set_items)
+                .chain(runes)
+                .chain(runeword_entries)
+                .collect(),
+        )
+    }
+
+    /// This catalogue without the entries of `list`.
+    pub fn without(&self, list: &WarlockOnly) -> Catalogue {
+        Catalogue::of_entries(
+            self.entries
+                .iter()
+                .filter(|entry| !list.contains(&entry.key))
+                .cloned()
+                .collect(),
+        )
+    }
+
+    /// The catalogue of `entries`, indexed.
+    fn of_entries(entries: Vec<CatalogueEntry>) -> Catalogue {
         let by_key = entries
             .iter()
             .enumerate()

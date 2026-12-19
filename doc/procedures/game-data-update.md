@@ -54,6 +54,7 @@ What it is: a unique, a set item, a set, a runeword, a magic / rare affix, chang
 - **Backend internal**: data only.
   - The tables of `backend/crates/d2r-core/donnees/excel/` and `strings/`.
   - The tests that pin game values (`*_of_the_game` tests) are extended.
+  - A new unique, set item or runeword: decide with the user whether it only exists in Reign of the Warlock ([collection-warlock-only-list.md](collection-warlock-only-list.md)).
 - **Front / back interface**: no DTO change.
   - Golden files change only where the reference saves or the tables show the new data: `describe/`, `describe/stats/`, `api/*/set-*.json`, `api/*/items-*.json`.
 - **Front internal**: optional.
@@ -683,7 +684,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game().unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group` |
    | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)`, `set_members("<set index>")`, `set_bonuses("<set index>")` |
    | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game().runeword(<string id>)` gives the new `name_key` |
-   | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete` | `the_game_catalogue_counts_421_uniques_135_set_items_33_runes_and_99_runewords` (rename it with the new counts), `the_game_catalogue_leaves_out_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogue of the collection, and the exact rows left out |
+   | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete` | `the_catalogue_of_reign_of_the_warlock_counts_421_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_403_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_game_catalogue_leaves_out_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the list of what only exists in Reign of the Warlock](collection-warlock-only-list.md) |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
@@ -1048,8 +1049,9 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
   - Replace `runes.txt` and `item-runes.json` together.
 - **The collection follows the tables** (`collection_catalogue.rs`): every new unique, set item, rune or complete runeword joins its catalogue.
   - A new row with `disableChronicle` set is left out, unless its base is a charm: which rows the collection counts is a user decision, ask before changing the rule.
-  - The tables do not tell what only exists in Reign of the Warlock: the new rows of a Reign of the Warlock patch also join the catalogue of the Expansion.
-  - The tests `the_game_catalogue_counts_…` and `the_game_catalogue_leaves_out_…` of `collection_catalogue/tests.rs` fail on any such change: report the new counts and rows to the user.
+  - The tables do not tell what only exists in Reign of the Warlock: a new row also joins the catalogue of the Expansion until it is added to the list kept by hand ([collection-warlock-only-list.md](collection-warlock-only-list.md)).
+  - A row of the list that moved or was renamed makes `the_embedded_list_is_valid` (`collection_catalogue/warlock_only.rs`) fail, and the application would stop at its first use of the catalogue of the Expansion: never ship with this test red.
+  - The tests `the_catalogue_of_…_counts_…` and `the_game_catalogue_leaves_out_…` of `collection_catalogue/tests.rs` fail on any such change: report the new counts and rows to the user.
 - **A read item or a set item whose base is unknown to the codec panics** in the description.
   - Where: `describe/described_item.rs` (`describe_item` and `set_members`) and `name.rs`, with `expect("base of a read item")` and `expect("base of a set item")`.
   - Update the codec tables before or with `setitems.txt`.
@@ -1083,6 +1085,7 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
 - [ ] Feature branch created; tests written first (red), then the tables replaced (green)
 - [ ] Row order kept for the position-keyed tables; CRLF / JSON format kept
 - [ ] Strings added with the rows that need them (names, property texts, runeword `id`)
+- [ ] List of what only exists in Reign of the Warlock kept ([collection-warlock-only-list.md](collection-warlock-only-list.md)), each new line approved by the user
 - [ ] Code for the exceptions: `paired_stats`, a new `descfunc` arm, `REAL_QUEST_ITEMS`, a per-level stat not named `perlevel`, the material lists
 - [ ] Images added (`assets/bases/`, `assets/uniques/`, `assets/charms/`, `assets/jewelry/`, `assets/items/`) with their `index.json` and README
 - [ ] Golden files regenerated (stats cases added by hand when needed), diff reviewed; the two `openapi.yaml` identical

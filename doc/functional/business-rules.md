@@ -2569,14 +2569,14 @@ The rows the Chronicle leaves out, and what the collection does with them:
 
 ### Size of the catalogue
 
-With the tables of the application (checked from the tables on 2026-12-19):
+Each kind of game has its own catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)):
 
-| Category | Entries |
-|---|---|
-| uniques | 421 |
-| set items | 135 |
-| runes | 33 |
-| runewords | 99 |
+| Category | Reign of the Warlock | Expansion |
+|---|---|---|
+| uniques | 421 | 403 |
+| set items | 135 | 127 |
+| runes | 33 | 33 |
+| runewords | 99 | 94 |
 
 ### Groups of the catalogue
 
@@ -2586,6 +2586,13 @@ With the tables of the application (checked from the tables on 2026-12-19):
 | set items | one sub-group per set (column `set`) | by identifier, which follows the sets in the order of the table |
 | runes | none | by code, from El (`r01`) to Zod (`r33`) |
 | runewords | none | the order of `runes.txt` |
+
+The picture of an entry:
+
+| Category | Picture | Source |
+|---|---|---|
+| uniques, set items, runes | the base item (`code` of `uniqueitems.txt`, `item` of `setitems.txt`, the code of the rune) | the tables |
+| runewords | its runes side by side, in the order they go into the item: a runeword has no base of its own | columns `Rune1` to `Rune6` of `runes.txt` |
 
 The family of a unique comes from the category of its base (see [Item types](#item-types)):
 
@@ -2597,11 +2604,30 @@ The family of a unique comes from the category of its base (see [Item types](#it
 
 Every unique of the game has a base of one of these categories. A base of another category would go to the weapons: a choice of the application.
 
-### Expansion and Reign of the Warlock share the catalogue
+### One catalogue per kind of game
 
-The tables do not tell which items only exist in Reign of the Warlock. So the collection of the Expansion and that of Reign of the Warlock use the same catalogue. Known limit: the catalogue of the Expansion holds items that only drop in Reign of the Warlock.
+The tables do not tell which items only exist in Reign of the Warlock. So a list kept by hand names them: the file `reign-of-the-warlock-only.txt`, embedded with the game tables.
 
-What the tables hold, checked on 2026-12-19:
+| Kind of game | Its catalogue |
+|---|---|
+| Reign of the Warlock | everything the rules above count |
+| Expansion | the same, without the entries of the list |
+
+What the list holds, and why:
+
+| Entries | Identifiers | Why they only exist in Reign of the Warlock |
+|---|---|---|
+| the twelve uniques of the group `Warlock Class Pack`: Ars Al'Diabolos, Ars Tor'Baalos, Ars Dul'Mephistos, Measured Wrath, Dreadfang, Wraithstep, Bloodpact Shard, Sling, Opalvein, Entropy Locket, Gheed's Wager, Hellwarden's Will | `uniqueitems.txt` 408 to 419 | the group of the Warlock, the class of Reign of the Warlock; the first four are on grimoires and burnt texts, bases of the Warlock |
+| the six uniques on a Colossal Jewel (`cjw`): Defender's Bile, Guardian's Thunder, Protector's Frost, Defender's Fire, Protector's Stone, Guardian's Light | `uniqueitems.txt` 420 to 425 | the Colossal Jewel only exists in Reign of the Warlock |
+| the three items of the set Bane's Garments | `setitems.txt` 132 to 134 | a set added with the Warlock: its names come after his in the strings |
+| the five items of the set Horazon's Splendor | `setitems.txt` 135 to 139 | the same; Horazon's Secrets is on an Occult Codex, a base of the Warlock |
+| the runewords Authority, Void, Coven, Vigilance and Ritual | `runes.txt` | they give Warlock skills (Psychic Ward, Miasma Chains, Abyss, Sigil Lethargy, Sigil Death), or go into a grimoire (Vigilance) |
+
+The runes exist in both kinds of game: the list names none.
+
+The list is checked against the catalogue of Reign of the Warlock. Each line gives the key of an entry and its English name. A key the catalogue does not hold, a name that is not the name of that entry, or a key listed twice is refused. After a game patch, the list is kept by hand: see [Keeping the list of what only exists in Reign of the Warlock](../procedures/collection-warlock-only-list.md).
+
+What the tables hold, and why they cannot tell the kind of game:
 
 | Column or row | Table | Values |
 |---|---|---|

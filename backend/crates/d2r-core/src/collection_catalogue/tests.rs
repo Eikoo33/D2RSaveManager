@@ -6,6 +6,7 @@ use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
 use super::{Catalogue, CatalogueEntry, CatalogueTables, EntryKind, Localized, UniqueFamily};
 use crate::codec_tables::CodecTables;
 use crate::describe::item_describer::ItemDescriber;
+use crate::game_mode::GameKind::{self, Expansion, Warlock};
 use crate::language::Language::{self, En, Fr};
 use crate::runewords::Runewords;
 use crate::string_table::StringTable;
@@ -31,7 +32,8 @@ const SET_ITEMS: &str = "index\t*ID\tset\titem\tdisableChronicle\n\
                          Warlord's Conquest\t127\tWarlord's Glory\tcap\t1\n\
                          Unknown Base\t3\tCiverb's Vestments\txxx\t\n";
 const SETS: &str = "index\tname\nCiverb's Vestments\tCiverbs\n";
-const RUNES: &str = "Name\tcomplete\nRuneword1\t1\nRuneword2\t\n";
+const RUNES: &str = "Name\tcomplete\tRune1\tRune2\n\
+                     Runeword1\t1\tr02\tr01\nRuneword2\t\t\t\n";
 const STRINGS: &str = r#"[
     {"id":1,"Key":"Harlequin Crest","enUS":"Harlequin Crest","frFR":"Crête d'arlequin"},
     {"id":2,"Key":"Civerbs","enUS":"Civerb's Vestments","frFR":"Habits de Civerb"},
@@ -160,7 +162,10 @@ fn an_entry_by_its_key() {
             name_key: "Runeword1".to_owned(),
             name: localized("Ancients' Pledge", "Anathème des Anciens"),
             code: None,
-            kind: EntryKind::Runeword { name_id: 20507 },
+            kind: EntryKind::Runeword {
+                name_id: 20507,
+                runes: vec!["r02".to_owned(), "r01".to_owned()],
+            },
         })
     );
     assert_eq!(catalogue.entry("unique:1"), None);
@@ -179,10 +184,15 @@ fn a_unique_is_in_the_family_of_its_base() {
     assert_eq!(family("unique:401"), Some(UniqueFamily::JewelleryAndCharms));
 }
 
-/// Key of the game catalogue for `item`, described in `language`.
+/// Key of the catalogue of Reign of the Warlock for `item`, described in `language`.
 fn game_key(item: &Item, language: Language) -> Option<&'static str> {
+    kind_key(Warlock, item, language)
+}
+
+/// Key of the catalogue of the kind of game `kind` for `item`, described in `language`.
+fn kind_key(kind: GameKind, item: &Item, language: Language) -> Option<&'static str> {
     let described = ItemDescriber::game().describe_item(item, 50, language);
-    Catalogue::game().key_of(&described, language)
+    Catalogue::game(kind).key_of(&described, language)
 }
 
 fn item(code: &str, quality: QualityData) -> Item {
@@ -233,9 +243,10 @@ fn an_item_the_catalogue_does_not_hold_has_no_key() {
     assert_eq!(game_key(&unknown, En), None);
 }
 
-/// Identifiers of the entries of the game catalogue whose kind `id` gives one.
+/// Identifiers of the entries of the catalogue of Reign of the Warlock whose kind `id` gives
+/// one.
 fn game_ids(id: impl Fn(&EntryKind) -> Option<i32>) -> BTreeSet<i32> {
-    Catalogue::game()
+    Catalogue::game(Warlock)
         .entries()
         .iter()
         .filter_map(|entry| id(&entry.kind))
@@ -256,14 +267,76 @@ fn set_item_id(kind: &EntryKind) -> Option<i32> {
     }
 }
 
-#[test]
-fn the_game_catalogue_counts_421_uniques_135_set_items_33_runes_and_99_runewords() {
-    let entries = Catalogue::game().entries();
+/// Number of uniques, set items, runes and runewords of the catalogue of `kind`.
+fn counts(kind: GameKind) -> [usize; 4] {
+    let entries = Catalogue::game(kind).entries();
     let count = |kind: fn(&EntryKind) -> bool| entries.iter().filter(|e| kind(&e.kind)).count();
-    assert_eq!(count(|kind| matches!(kind, EntryKind::Unique { .. })), 421);
-    assert_eq!(count(|kind| matches!(kind, EntryKind::SetItem { .. })), 135);
-    assert_eq!(count(|kind| matches!(kind, EntryKind::Rune)), 33);
-    assert_eq!(count(|kind| matches!(kind, EntryKind::Runeword { .. })), 99);
+    [
+        count(|kind| matches!(kind, EntryKind::Unique { .. })),
+        count(|kind| matches!(kind, EntryKind::SetItem { .. })),
+        count(|kind| matches!(kind, EntryKind::Rune)),
+        count(|kind| matches!(kind, EntryKind::Runeword { .. })),
+    ]
+}
+
+#[test]
+fn the_catalogue_of_reign_of_the_warlock_counts_421_uniques_135_set_items_33_runes_and_99_runewords()
+ {
+    assert_eq!(counts(Warlock), [421, 135, 33, 99]);
+}
+
+#[test]
+fn the_catalogue_of_the_expansion_counts_403_uniques_127_set_items_33_runes_and_94_runewords() {
+    assert_eq!(counts(Expansion), [403, 127, 33, 94]);
+}
+
+#[test]
+fn the_catalogue_of_the_expansion_leaves_out_what_the_list_names() {
+    let expansion = Catalogue::game(Expansion);
+    for key in [
+        "unique:408",
+        "unique:419",
+        "unique:425",
+        "set:132",
+        "set:139",
+        "runeword:coven",
+    ] {
+        assert!(expansion.entry(key).is_none(), "{key}");
+        assert!(Catalogue::game(Warlock).entry(key).is_some(), "{key}");
+    }
+    // the rest is the same, in the same order
+    let warlock_keys: Vec<&str> = keys(Catalogue::game(Warlock))
+        .into_iter()
+        .filter(|key| expansion.entry(key).is_some())
+        .collect();
+    assert_eq!(keys(expansion), warlock_keys);
+    // Coven is not found in the Expansion, Spirit is
+    let runeword = |runeword_id| Item {
+        flags: ItemFlags::new(FLAG_RUNEWORD),
+        runeword_id: Some(runeword_id),
+        ..item("cap", NORMAL)
+    };
+    assert_eq!(kind_key(Expansion, &runeword(27650), En), None);
+    assert_eq!(
+        kind_key(Warlock, &runeword(27650), En),
+        Some("runeword:coven")
+    );
+    assert_eq!(
+        kind_key(Expansion, &runeword(20635), Fr),
+        Some("runeword:spirit")
+    );
+}
+
+#[test]
+fn a_runeword_entry_gives_its_runes_in_order() {
+    let runes = |key| match Catalogue::game(Warlock).entry(key).map(|entry| &entry.kind) {
+        Some(EntryKind::Runeword { runes, .. }) => runes.join(" "),
+        _ => String::new(),
+    };
+    // Spirit: Tal Thul Ort Amn
+    assert_eq!(runes("runeword:spirit"), "r07 r10 r09 r11");
+    // Enigma: Jah Ith Ber
+    assert_eq!(runes("runeword:enigma"), "r31 r06 r30");
 }
 
 #[test]
@@ -297,7 +370,7 @@ fn the_game_catalogue_leaves_out_what_the_chronicle_leaves_out_but_the_twelve_ch
 
 #[test]
 fn the_game_catalogue_names_its_entries_and_their_sets() {
-    let catalogue = Catalogue::game();
+    let catalogue = Catalogue::game(Warlock);
     let entry = |key| catalogue.entry(key).expect("an entry");
     assert_eq!(entry("unique:248").name.text(Fr), "Cimier arlequin");
     assert_eq!(entry("rune:r33").name.text(Fr), "Rune Zod");
@@ -309,9 +382,14 @@ fn the_game_catalogue_names_its_entries_and_their_sets() {
 }
 
 #[test]
-fn the_keys_of_the_game_catalogue_and_the_names_of_its_runewords_are_unique() {
-    let catalogue = Catalogue::game();
-    assert_eq!(catalogue.by_key.len(), catalogue.entries().len());
-    // 99 runewords, each with a name of its own in every language
-    assert_eq!(catalogue.runewords_by_name.len(), 99 * Language::ALL.len());
+fn the_keys_of_the_game_catalogues_and_the_names_of_their_runewords_are_unique() {
+    for (kind, runewords) in [(Warlock, 99), (Expansion, 94)] {
+        let catalogue = Catalogue::game(kind);
+        assert_eq!(catalogue.by_key.len(), catalogue.entries().len());
+        // each runeword with a name of its own in every language
+        assert_eq!(
+            catalogue.runewords_by_name.len(),
+            runewords * Language::ALL.len()
+        );
+    }
 }

@@ -1,0 +1,52 @@
+# What only exists in Reign of the Warlock: the collections of the Expansion do not count it.
+#
+# Kept by hand: the game tables do not tell it (their column version is 100 everywhere).
+# Procedure after a game patch: doc/procedures/collection-warlock-only-list.md.
+#
+# One entry per line: its key in the catalogue of the collection, one space, then its name in
+# English as the game shows it. The key is unique:<*ID of uniqueitems.txt>,
+# set:<*ID of setitems.txt>, rune:<code> or runeword:<English name in lower case>.
+# The tests of d2r-core refuse a line whose key is not in the catalogue, whose name is not the
+# name of that entry, a key listed twice and a line without a name.
+# Lines starting with # are comments; blank lines are ignored.
+
+# Uniques of the group "Warlock Class Pack" of uniqueitems.txt
+unique:408 Ars Al'Diabolos
+unique:409 Ars Tor'Baalos
+unique:410 Ars Dul'Mephistos
+unique:411 Measured Wrath
+unique:412 Dreadfang
+unique:413 Wraithstep
+unique:414 Bloodpact Shard
+unique:415 Sling
+unique:416 Opalvein
+unique:417 Entropy Locket
+unique:418 Gheed's Wager
+unique:419 Hellwarden's Will
+
+# Uniques on a Colossal Jewel
+unique:420 Defender's Bile
+unique:421 Guardian's Thunder
+unique:422 Protector's Frost
+unique:423 Defender's Fire
+unique:424 Protector's Stone
+unique:425 Guardian's Light
+
+# Set Bane's Garments
+set:132 Bane's Oathmaker
+set:133 Bane's Wraithskin
+set:134 Bane's Authority
+
+# Set Horazon's Splendor
+set:135 Horazon's Countenance
+set:136 Horazon's Dominion
+set:137 Horazon's Hold
+set:138 Horazon's Legacy
+set:139 Horazon's Secrets
+
+# Runewords that give Warlock skills or go into a grimoire
+runeword:authority Authority
+runeword:void Void
+runeword:coven Coven
+runeword:vigilance Vigilance
+runeword:ritual Ritual
