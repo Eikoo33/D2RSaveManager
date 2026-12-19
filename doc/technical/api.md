@@ -41,7 +41,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `FILE_EXISTS` | 409 | the target already holds a file of the character | `RG-ARC-02`, `RG-RST-03`, `RG-RST-04`, `RG-RST-06` |
 | `FOLDER_EXISTS` | 409 | an archive folder of that name already exists | `EF-ARC-01` |
 | `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | `EF-ARC-01` |
-| `BACKUP_RUNNING` | 409 | a backup to delete while a backup runs | |
+| `BACKUP_RUNNING` | 409 | a backup to delete while a backup runs | `RG-RST-08` |
 | `FOLDER_HOLDS_OTHER_MODES` | 409 | an archive folder to delete shows no character in the game mode shown, but holds saves of other game modes | `RG-MOD-06` |
 | `IO_ERROR` | 500 | the disk refused a read or a write | `RG-DEP-13`, `RG-RST-07` |
 | codes of the item move | 409 | see [Item move](#item-move) | `RG-DEP-01` to `RG-DEP-19` |
@@ -172,8 +172,8 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-EXP-01` to `EF-EXP-03` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
-| Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-03`, `EF-GIT-01` to `EF-GIT-03` |
-| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01`, `EF-RST-02` |
+| Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
+| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
 
 ### Settings
@@ -311,7 +311,7 @@ It reschedules the daily backup and answers `BackupOverview`.
 
 #### Backups kept
 
-After each backup that ends without error, the oldest dated folders of the copies folder are deleted for good (no Recycle Bin), so that `keptCopies` remain in each group:
+After each backup that ends without error, the oldest dated folders of the copies folder are deleted for good (no Recycle Bin), so that `keptCopies` remain in each group (`EF-COP-04`, `RG-COP-08`):
 
 | Group | Folders |
 |---|---|
@@ -589,7 +589,7 @@ The response is `RestoreResult { name, folder, replaced, setAside, files }`. `se
 
 The whole restore is checked end to end on real files by `d2r-server` `tests/restore.rs`: a real backup run, the restore, the set-aside folder, the next scan and the next backup run, a missing character, a refusal for two homonyms.
 
-**`DELETE /backup/copies/{day}`** sends the folder of the backup `day` to the Windows Recycle Bin, from where the user can put it back. `day` is checked like in the other routes: only a dated backup that `GET /backup/copies` lists can be deleted. It answers **204** without a body. Refused cases, beyond those of the table below:
+**`DELETE /backup/copies/{day}`** sends the folder of the backup `day` to the Windows Recycle Bin, from where the user can put it back (`EF-RST-04`, `RG-RST-08`). `day` is checked like in the other routes: only a dated backup that `GET /backup/copies` lists can be deleted. It answers **204** without a body. Refused cases, beyond those of the table below:
 
 | Status | Code | When | Message |
 |---|---|---|---|
@@ -617,7 +617,7 @@ Errors of these routes (no code of their own, except `BACKUP_RUNNING` of the del
 
 ### Opening a backup folder
 
-Two routes open a folder of the backups in the Explorer of Windows. Both answer **204** without a body once the opening is asked, without waiting for the window.
+Two routes open a folder of the backups in the Explorer of Windows (`EF-RST-03`). Both answer **204** without a body once the opening is asked, without waiting for the window.
 
 | Route | Folder opened |
 |---|---|

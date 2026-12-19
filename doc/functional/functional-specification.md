@@ -630,9 +630,27 @@ The interface is a web application, served on the user's machine by the backend,
 
   A row expands to the list of files copied and the git message.
 
+- **EF-COP-04** Number of dated copies kept. The setting "Dated copies kept per game mode" / "Copies datées conservées par mode de jeu" of the Settings sub-tab gives how many dated copies each game mode keeps (RG-COP-08).
+
+  | Value | What it means |
+  |---|---|
+  | 10 | the default |
+  | a whole number above 0 | each game mode keeps that many dated copies, the most recent ones |
+  | 0, or the field left empty | every copy is kept |
+  | a negative number | refused when the settings are saved |
+
+  - A help text, always shown under the field, says how the copies are counted:
+    - English: "Counted per game mode: each game mode keeps its most recent dated copies, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all copies."
+    - French: "Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la corbeille). 0 = garder toutes les copies."
+  - The introduction of the tab also says that the oldest dated copies of each game mode are deleted beyond this number.
+  - The field stays editable while automatic copy is disabled: the manual copy removes the oldest copies too.
+
 - **RG-COP-01** Only the files missing from the copy, or whose size or date differs (tolerance of one second), are copied. The original date is kept.
 
-- **RG-COP-02** Nothing is ever deleted in the saves. In the copies, the only files removed are the older copies of a character in the copy of the day (RG-COP-07).
+- **RG-COP-02** Nothing is ever deleted in the saves. In the copies, the application removes only:
+  - the older copies of a character in the copy of the day (RG-COP-07);
+  - the oldest dated copies, beyond the number of copies kept (RG-COP-08);
+  - a dated copy that the user deletes (EF-RST-04).
 
 - **RG-COP-03** Safe writing: copy to a temporary file then rename, and no truncated file. The failure of one file is noted without stopping the others.
   - **Temporary file that cannot be deleted**: when the copy or the rename of a file fails and its temporary file cannot be deleted, the failure reason of the file says so, in the interface language:
@@ -651,7 +669,21 @@ The interface is a web application, served on the user's machine by the backend,
   - When the same name is in several folders of the saves, only the character saved most recently is copied; at the same date, the active character, then the archive folders in the order of their names.
   - After a copy, the files of that character lying in another folder of the copy of the day are removed from it. This is the case of a character archived, given back to the game or moved between two archive folders since the last copy of the day.
   - A character that is no longer in the saves stays in the copy. Nothing is removed for a character whose copy failed, nor when a save could not be read during the copy.
-  - The copies of the other days, the shared stashes and the other files are never touched. Each removal is written to the log (EF-JRN-01).
+  - The copies of the other days, the shared stashes and the other files are never touched by this rule. Each removal is written to the log (EF-JRN-01).
+
+- **RG-COP-08** Copies kept. After each copy that ends without error, whatever triggered it, the oldest dated copies are deleted, so that each group keeps at most the number of copies of the setting (EF-COP-04).
+
+  | Group | Dated folders | Kept |
+  |---|---|---|
+  | each game mode, counted on its own | `YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION`, `YYYYMMDD-EXPANSION-HC` (`RG-MOD-10`) | its most recent ones, by the date of their name |
+  | the dated folders without a mode, a group of their own | `YYYYMMDD`, written before the game modes and not listed by the application | its most recent ones, by the date of their name |
+
+  - **Deleted for good**: a copy removed this way does not go to the Windows Recycle Bin.
+  - **The copy just written** is never deleted.
+  - **0** keeps every copy.
+  - **A copy that ends with an error** deletes nothing.
+  - **Anything else in the copies folder** is left alone: only a folder whose name is exactly a valid date, with or without the suffix of a mode, is counted and deleted.
+  - **A dated copy that cannot be deleted** does not make the copy of the saves fail. It is written to the log, like each removal (EF-JRN-01).
 
 - **EF-GIT-01** Git option, active only with automatic copy.
   - **Commit**: after each copy, even a failed one, if the saves folder is in a git repository, its changes are committed: only its own, without the files of `RG-COP-05`.
@@ -1204,10 +1236,42 @@ Moving items between saves, and inside one save.
 - **EF-RST-02** The **Backups** tab has two sub-tabs.
   - **Settings**, shown first and opened by default: the copy and git settings, the next copy, the history of the copies, git.
   - **Restore**: the dated backups, newest first, with their number of characters.
+    - Above the list, a button opens the backup folder in the Explorer of Windows (EF-RST-03).
+    - The row of a backup has a 📂 button that opens its folder (EF-RST-03) and a 🗑 button that deletes it (EF-RST-04).
     - A backup shows its characters as cards, grouped by folder: active, then archive folders.
     - A character opens its sheet **read-only**, under a banner naming the backup: every tab, the items and their detail; no move, no buffer, no buffer nor favourite mark on its rows and tiles, no box of the favourite lists under the card of an item, owners without links.
     - A **Restore** button asks for a confirmation (the current character set aside, not deleted). It then shows where the character was restored and the full path of the folder where the current one was set aside, or the reason of a refusal.
   - What is typed and not saved in Settings is kept while switching sub-tabs.
+
+- **EF-RST-03** Opening the folders of the backups in the Explorer of Windows, from the Restore sub-tab.
+
+  | Button | Where | Folder opened |
+  |---|---|---|
+  | "Open the backup folder" / "Ouvrir le dossier des copies" | above the list of the dated backups, whatever the list shows | the backup folder of the settings |
+  | 📂, "Open the folder of the backup of {date}" / "Ouvrir le dossier de la copie du {date}" | on the row of each dated backup | the dated folder of that backup |
+
+  - The 📂 button does not open the list of the characters of the backup.
+  - Only these folders can be opened: the backup folder of the settings, and a dated backup that the list shows. No other path is ever opened.
+  - A folder is never created by its opening.
+  - The button above the list is disabled when the backup folder cannot be opened. Its tooltip gives the reason:
+
+    | Case | Tooltip |
+    |---|---|
+    | no backup folder is set | "No backup folder is set: choose one in the Settings sub-tab." / "Aucun dossier des copies n’est réglé : choisissez-en un dans le sous-onglet Paramétrage." |
+    | the backup folder is set but does not exist on the disk | "The backup folder {dir} was not found on the disk." / "Le dossier des copies {dir} est introuvable sur le disque." |
+
+  - A refused opening shows its reason under the button: no backup folder set ("No backup folder configured" / "Aucun dossier de copie n'est configuré"), a backup folder that is not on the disk ("Backup folder not found: {folder}" / "Dossier de copie introuvable : {folder}"), a dated backup that is no longer there ("No backup of the day {day}" / "Aucune copie du jour {day}").
+  - Each opening, done or refused, is written to the log (EF-JRN-01).
+
+- **EF-RST-04** Deleting a dated backup. The 🗑 button of the row of a dated backup, "Delete the backup of {date}" / "Supprimer la copie du {date}", deletes that backup, one at a time.
+  1. A confirmation is asked: "Delete the backup of {date}?" / "Supprimer la copie du {date} ?". It says that the backup goes to the Windows Recycle Bin, from where it can be put back by hand, and that its characters can no longer be restored from the list. Its button is "Delete" / "Supprimer".
+  2. Once confirmed, the whole dated folder of the backup is sent to the Windows Recycle Bin.
+  3. The list of the dated backups is read again.
+
+  - Without the confirmation, nothing happens.
+  - A refused deletion shows its reason under the button of EF-RST-03, and the list stays as it was (RG-RST-08).
+  - Each deletion, done or refused, is written to the log (EF-JRN-01).
+  - The oldest backups removed after a copy of the saves follow another rule: they are deleted for good, without the Recycle Bin (RG-COP-08).
 
 - **RG-RST-01** The restore is refused while `D2R.exe` is running, and cannot be forced.
 
@@ -1243,6 +1307,16 @@ Moving items between saves, and inside one save.
   - **A file of the current character cannot be put back**: its set-aside copy is kept, and the message gives its folder.
   - **A set-aside copy differs from its original**: the restore is cancelled before anything is deleted.
   - **Not found**: an unknown day of backup, or a character absent from the place asked in the backup.
+
+- **RG-RST-08** Refusals of the deletion of a dated backup (EF-RST-04):
+
+  | Case | What happens |
+  |---|---|
+  | a copy of the saves is running | refused, and cannot be forced: "A backup is running: wait for its end before deleting a backup." / "Une copie est en cours : attendez sa fin avant de supprimer une copie." |
+  | the folder is not a dated backup that the list shows: another game mode, a dated folder without a mode, any other name | refused as unknown: "No backup of the day {day}" / "Aucune copie du jour {day}" |
+  | the Windows Recycle Bin refuses the folder | the deletion fails and the folder stays: "The backup {day} could not be sent to the Recycle Bin: {reason}" / "La copie {day} n'a pas pu être envoyée à la corbeille : {reason}" |
+
+  A copy of the saves asked during a deletion waits for its end.
   - **Invalid folder name**: refused.
 
 ### 4.16 Favourite lists
@@ -1403,6 +1477,13 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | a change of settings refused because they changed elsewhere since the page read them (EF-REG-03) | information |
   | the older copy of a character removed from the backup of the day (RG-COP-07) | information |
   | a file of an older copy that cannot be removed | warning |
+  | the oldest dated backups removed after a backup, beyond the number of copies kept (RG-COP-08) | information |
+  | an older dated backup that cannot be removed; the backup folder that cannot be listed to remove them | warning |
+  | a dated backup deleted by the user, sent to the Recycle Bin (EF-RST-04) | information |
+  | a deletion of a dated backup refused while a backup runs (RG-RST-08) | information |
+  | a dated backup that the Recycle Bin refuses | warning |
+  | the backup folder or a dated backup opened in the Explorer, and an opening refused with its reason (EF-RST-03) | information |
+  | the Explorer that cannot be started on a folder | warning |
   | a shared stash file ignored in an archive folder, a Classic character ignored | warning |
   | each git command of the backup, with its result | information |
   | a git command that fails, with the error text of git; git that cannot be started | warning |
@@ -1495,7 +1576,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
   - The files of a readable character go to the folder of its mode, at the same place as in the saves; a shared stash of the saves folder goes to the folder of its mode.
   - A file that belongs to no supported mode is not copied: a Classic character, a save that cannot be read, a shared stash of an archive folder, any other file.
   - The Restore sub-tab only lists the dated folders of the mode shown, and only restores a character of that mode.
-  - A dated folder without a mode in its name (`YYYYMMDD`) is left alone: neither listed, nor completed, nor renamed, nor deleted.
+  - A dated folder without a mode in its name (`YYYYMMDD`) is neither listed, nor completed, nor renamed. Only the removal of the oldest copies can delete it (RG-COP-08).
 
 ### 4.19 Installation and data folder
 

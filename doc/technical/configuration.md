@@ -114,7 +114,7 @@ Stored in `settings.json` of the data folder. The labels are those of the Englis
 | **Backups** tab | "After each backup, commit and push the game saves folder" | `backupGit` | commit and push after each backup |
 | **Backups** tab | "Commit message" | `backupGitMessage` | the template of the commit message |
 | **Backups** tab | "SSH key (push)" | `backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
-| **Backups** tab | the number of backups kept | `backupKeptCopies` | the number of dated backups kept for each game mode, the folders without a mode forming a group of their own; `10` by default, `0` = keep everything; no property. A negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
+| **Backups** tab | "Dated copies kept per game mode" | `backupKeptCopies` | the number of dated backups kept for each game mode (`EF-COP-04`, `RG-COP-08`), the folders without a mode forming a group of their own; `10` by default, `0` = keep everything; no property. A negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
 
 ### Priority
 
@@ -214,13 +214,13 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A backup of the saves | `INFO` (`WARN` when it failed) | `Backup of the saves (<trigger>) to <dated folders filled, one per game mode>: <n> file(s) copied, <n> unchanged`; the folder of the copies alone when no mode had files (category `backup`) |
 | The older copy of a character removed from the backup of the day | `INFO` | `Older copy of <name> removed from the backup <dated folder>: <folder> (<n> file(s)), kept in <folder>`; the root is written `the active characters` (category `backup`) |
 | A file of an older copy that cannot be removed | `WARN` | `Older copy of <name> not removed from the backup <dated folder>: <file>: <reason>` (category `backup`) |
-| The older backups removed after a backup | `INFO` | `Older backups removed, the <n> newest of each game mode kept: <folders removed, separated by commas>` (category `backup`) |
+| The older backups removed after a backup (`RG-COP-08`) | `INFO` | `Older backups removed, the <n> newest of each game mode kept: <folders removed, separated by commas>` (category `backup`) |
 | An older backup that cannot be removed | `WARN` | `The older backup <folder> could not be removed: <reason>` (category `backup`) |
 | The copies folder that cannot be listed to remove the older backups | `WARN` | `Older backups not removed: <cause>` (category `backup`) |
-| A backup deleted by the user | `INFO` | `Backup <day> deleted by the user: sent to the Recycle Bin` (category `backup`) |
+| A backup deleted by the user (`EF-RST-04`) | `INFO` | `Backup <day> deleted by the user: sent to the Recycle Bin` (category `backup`) |
 | A backup that the Recycle Bin refuses | `WARN` | `The backup <day> could not be sent to the Recycle Bin: <reason>` (category `backup`) |
-| A deletion of a backup refused while a backup runs | `INFO` | `Deletion of the backup <day> refused: a backup is running` (category `backup`) |
-| The backup folder or a dated backup opened in the Explorer | `INFO` | `Backup folder opened in the Explorer: <folder>` (category `backup`) |
+| A deletion of a backup refused while a backup runs (`RG-RST-08`) | `INFO` | `Deletion of the backup <day> refused: a backup is running` (category `backup`) |
+| The backup folder or a dated backup opened in the Explorer (`EF-RST-03`) | `INFO` | `Backup folder opened in the Explorer: <folder>` (category `backup`) |
 | The same opening refused: no backup folder set, a backup folder missing on the disk, or a day that is not a backup listed | `INFO` | `Backup folder not opened in the Explorer: <reason>`, the reason being `no folder of the copies is set`, `backup folder not found: <folder>` or `no backup of the day <day>` (category `backup`) |
 | The Explorer that cannot be launched on a folder (logs or backups) | `WARN` | `Cannot open <folder> with explorer.exe: <error>` (category `server`) |
 | A restore refused because of the game mode | `INFO` | `Restore of <name> from the backup <folder> refused: its save is not of the game mode shown (<mode>)` (category `backup`) |

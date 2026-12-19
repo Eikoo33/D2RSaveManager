@@ -313,7 +313,7 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 
 ## Restore sub-tab of the Backups tab
 
-(`BackupRestore`, restore from a backup; `EF-RST-01`, `RG-RST-*`; keys `restore.*`)
+(`BackupRestore`, restore from a backup; `EF-RST-01` to `EF-RST-04`, `RG-RST-*`; keys `restore.*`)
 
 Three levels in one panel, none remembered:
 
@@ -349,6 +349,8 @@ It shows a framed list, one row `.copy-row` per copy, in the order received (new
 
 #### Header: open the backup folder
 
+(`EF-RST-03`, Backlog task TASK-79)
+
 Above the list (whatever its state: reading, refused, empty), the header `.restore-head` holds the framed text button `button.open-folder`, "Open the backup folder" (`restore.openFolder`). It opens the backup folder of the settings in the Windows Explorer (`api.openBackupFolder()`).
 
 Whether the folder can be opened comes from `BackupOverview.dirExists`. `api.backup()` is read each time the copies are read (mount, return to the sub-tab, change of the mode shown), because the folder can appear on the disk at any time (first backup) and the configuration kept by the front end ([Configuration kept by the front end](#configuration-kept-by-the-front-end)) holds only the settings, not this state.
@@ -364,7 +366,7 @@ A refused action on a folder (opening from the header or from the 📂 of a copy
 
 #### Delete a copy
 
-(`EF-RST-01`, Backlog task TASK-77)
+(`EF-RST-04`, `RG-RST-08`, Backlog task TASK-77)
 
 The 🗑 of a copy opens a `confirmDialog`:
 
@@ -429,7 +431,7 @@ Both lines are cleared when another character is opened.
 
 ## Settings sub-tab of the Backups tab
 
-(`BackupSettings`; `EF-COP-02`, `EF-COP-03`, `EF-GIT-02`, `EF-GIT-03`, `RG-GIT-01`)
+(`BackupSettings`; `EF-COP-02` to `EF-COP-04`, `EF-GIT-02`, `EF-GIT-03`, `RG-GIT-01`)
 
 ### Form
 
@@ -444,7 +446,7 @@ At the top right: the next backup during the game, the next daily backup, or "di
 
 ### Copies kept
 
-(Backlog task TASK-77)
+(`EF-COP-04`, `RG-COP-08`, Backlog task TASK-77)
 
 The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`), outside the greyed-out "When" and "Git" blocks: the deletion also follows **Back up now**, so it stays editable while automatic backup is not ticked.
 

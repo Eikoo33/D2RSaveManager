@@ -609,7 +609,7 @@ What a backup copies:
 
 - Every backup, whatever triggers it, fills the folders of all the modes that have files. A mode without any file gets no folder.
 - A restore only offers the dated folders of the mode shown, and only restores a character of that mode.
-- A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is neither listed, nor completed, nor renamed. Only the removal of the oldest backups can delete it ([Backups kept](#backups-kept)).
+- A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is neither listed, nor completed, nor renamed. Only the removal of the oldest backups can delete it ([Backups kept](#backups-kept), `RG-COP-08`).
 
 ### One copy of a character per backup of the day
 
@@ -640,7 +640,7 @@ The files of the other characters of that name are not copied. The choice is mad
 
 ### Backups kept
 
-After each backup that ends without error, only the most recent dated folders are kept, the number of backups kept being a setting (10 by default):
+After each backup that ends without error, only the most recent dated folders are kept, the number of backups kept being a setting (10 by default) (`RG-COP-08`, `EF-COP-04`):
 
 | Group | Kept |
 |---|---|
@@ -656,7 +656,7 @@ After each backup that ends without error, only the most recent dated folders ar
 
 ### Deleting a backup
 
-The user can delete a dated backup of the mode shown, one at a time:
+The user can delete a dated backup of the mode shown, one at a time (`EF-RST-04`, `RG-RST-08`):
 
 - the folder goes to the Windows Recycle Bin, from where it can be put back;
 - only a backup the restore lists can be deleted: a folder of another mode, without a mode or that is not a date is refused as unknown;
@@ -680,7 +680,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 - The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD`, today's local date (`EF-COP-01`).
 - A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
 - The copy keeps the original date of the file (`RG-COP-01`).
-- A file that has disappeared from the saves stays in the day's backup. The only files a backup removes are the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-02`, `RG-COP-07`), and the whole dated folders beyond the number of backups kept ([Backups kept](#backups-kept)).
+- A file that has disappeared from the saves stays in the day's backup. The only files a backup removes are the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-02`, `RG-COP-07`), and the whole dated folders beyond the number of backups kept ([Backups kept](#backups-kept), `RG-COP-08`).
 
 ### What is left out
 
