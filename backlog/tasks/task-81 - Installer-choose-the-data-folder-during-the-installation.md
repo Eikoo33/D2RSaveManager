@@ -4,13 +4,29 @@ title: 'Installer: choose the data folder during the installation'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T22:30:32Z'
-updated_date: '2026-12-19T07:08:48Z'
+updated_date: '2026-12-19T07:36:38Z'
 labels:
   - installer
   - backend
   - docs
 milestone: m-9
 dependencies: []
+modified_files:
+  - CLAUDE.md
+  - backend/crates/d2r-server/src/config.rs
+  - backend/crates/d2r-server/src/startup.rs
+  - doc/development/development.md
+  - doc/development/release.md
+  - doc/functional/functional-specification.md
+  - doc/functional/user-guide.md
+  - doc/index.md
+  - doc/installation/windows-installer.md
+  - doc/procedures/installer-manual-test.md
+  - doc/technical/configuration.md
+  - doc/technical/storage.md
+  - installer/windows/D2RSaveManager.iss
+  - llm.md
+  - frontend/public/user-guide.pdf
 type: feature
 ordinal: 89000
 ---
@@ -23,7 +39,7 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The open questions of the description are answered by the user and recorded in the decisions table before the first increment
+- [x] #1 The open questions of the description are answered by the user and recorded in the decisions table before the first increment
 - [ ] #2 A page of the installer proposes the data folder, with the current folder (or %USERPROFILE%\.d2r-save-manager at a first installation) as its default, and refuses the folders decided as forbidden with a message
 - [ ] #3 After the installation, the application launched at logon and by the shortcuts reads and writes its settings, histories and logs in the folder chosen
 - [ ] #4 The installer and the uninstaller stop the running instance of the folder chosen (--quit with its settings file), and the uninstaller asks about that folder
@@ -40,10 +56,10 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
+- [x] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 - [ ] #6 The setup is tried only with the user's consent, on their machine or on a test account
 <!-- DOD:END -->
@@ -53,9 +69,13 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 <!-- SECTION:PLAN:BEGIN -->
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | general-purpose | Page of the data folder in the .iss (default, refusals, move with merge of settings.json and conflicts asked once, old folder deleted after the copy), variable D2R_SETTINGS_FILE set and removed, --quit and launch with the folder chosen, silent parameter, windows-installer.md, manual test plan | | | In progress |
-| 2 | 2 | rust-developer | Data folder in use logged at start-up, if not already | | | To do |
-| 3 | 3 | orchestrator | User guide (installation, data), setup built, tried only with the consent of the user, merge into main, groma | | | To do |
+| 1 | 1 | general-purpose | Page of the data folder in the .iss (default, refusals, move with merge of settings.json and conflicts asked once, old folder deleted after the copy), variable D2R_SETTINGS_FILE, --quit and launch with the folder chosen, /DATADIR, windows-installer.md, configuration.md, storage.md | 47936fc2 / 1d344f56 | compiled with ISCC without a warning, never run | Done |
+| 1 | 2 | rust-developer | Line Data folder logged at start-up (category server), configuration.md | 096c79ab | GATES OK, 2667 passed, 1 ignored | Done |
+| 2 | 3 | general-purpose | Variable kept when the data are kept, root of a drive refused, no move in a silent installation | e3fb49d2 | compiled with ISCC without a warning, never run | Done |
+| 2 | 4 | general-purpose | user-guide.md, functional-specification.md (EF-INS-01 to 04, RG-INS-01 to 03, ENF-05), header comment of config.rs | 5d26c08f | | Done |
+| 3 | 5 | general-purpose and orchestrator | Procedure doc/procedures/installer-manual-test.md (29 cases) indexed in llm.md and doc/index.md, CLAUDE.md, user guide PDF | 9316c855 | | Done |
+| 3 | 6 | orchestrator | main merged into the branch (293f3a52): GATES OK 2666 passed 2 ignored; merge into main 74b19754; groma 28 findings 28 accepted | 74b19754 | green | Done |
+| 4 | 7 | user | Setup built with build.sh and tried on a test Windows account with installer-manual-test.md, before release 1.6 | | | To do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -84,4 +104,10 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 | 2026-12-19 | The root of a drive is refused as a data folder | user |
 | 2026-12-19 | The variable is always set, even for the default folder; the logon entry and the shortcut carry no argument, only the final launch and the --quit of the setup pass the settings file; a failed move lets the installation go on with the old folder | developer, accepted by the orchestrator |
 | 2026-12-19 | Category of the line Data folder at start-up: server, the data folder being known by the assembly only | developer, accepted by the orchestrator |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | The branch is merged into main without the setup having been run; the manual test is done later, before release 1.6, and the task stays open until then | user |
+
+State on 2026-12-19: the script of the setup compiles with ISCC but was never executed; build.sh was not run on the merged result; none of the behaviours of the acceptance criteria 2 to 13 is proven. They are checked with doc/procedures/installer-manual-test.md.
 <!-- SECTION:NOTES:END -->
