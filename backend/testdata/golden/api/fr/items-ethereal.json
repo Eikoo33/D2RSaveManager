@@ -687,7 +687,7 @@
                 "baseName": "Linceul crépusculaire",
                 "code": "uui",
                 "category": "tors",
-                "categoryLabel": "Armures",
+                "categoryLabel": "Armures de corps",
                 "quality": "normal",
                 "qualityLabel": "Normal",
                 "tier": "elite",
@@ -1495,7 +1495,7 @@
                 "baseName": "Carapace de kraken",
                 "code": "uld",
                 "category": "tors",
-                "categoryLabel": "Armures",
+                "categoryLabel": "Armures de corps",
                 "quality": "normal",
                 "qualityLabel": "Mot runique",
                 "tier": "elite",
@@ -1654,7 +1654,7 @@
                 "baseName": "Lorica de mailles",
                 "code": "ucl",
                 "category": "tors",
-                "categoryLabel": "Armures",
+                "categoryLabel": "Armures de corps",
                 "quality": "normal",
                 "qualityLabel": "Mot runique",
                 "tier": "elite",
@@ -1884,7 +1884,7 @@
         },
         {
           "key": "tors",
-          "label": "Armures",
+          "label": "Armures de corps",
           "count": 3
         },
         {

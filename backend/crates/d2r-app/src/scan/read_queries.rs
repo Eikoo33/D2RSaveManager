@@ -745,7 +745,7 @@ mod tests {
                     "Étreinte de M’avina",
                     "Carapace de kraken",
                     "uld",
-                    "Armures"
+                    "Armures de corps"
                 ),
             ]
         );

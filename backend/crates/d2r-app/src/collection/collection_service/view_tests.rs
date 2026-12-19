@@ -686,7 +686,7 @@ fn names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface() 
         labels(&french_ui.categories[0].groups[1].groups),
         [
             ("helms", "Heaumes"),
-            ("armor", "Armure de corps"),
+            ("armor", "Armures de corps"),
             ("shlds", "Boucliers"),
             ("glove", "Gants"),
             ("boots", "Bottes"),

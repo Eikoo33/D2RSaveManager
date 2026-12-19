@@ -1651,7 +1651,7 @@
     {
       "baseName": "Harnois laqué",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "uth",
       "defense": 527,
       "dexterityReq": null,
@@ -2015,7 +2015,7 @@
     {
       "baseName": "Lorica de mailles",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "ucl",
       "defense": 721,
       "dexterityReq": null,

@@ -183,7 +183,7 @@
     {
       "baseName": "Harnois gothique",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "gth",
       "defense": 136,
       "dexterityReq": null,
@@ -267,7 +267,7 @@
     {
       "baseName": "Armure fantôme",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "xui",
       "defense": 118,
       "dexterityReq": null,
@@ -353,7 +353,7 @@
     {
       "baseName": "Brigandine",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "spl",
       "defense": 90,
       "dexterityReq": null,
@@ -1098,7 +1098,7 @@
     {
       "baseName": "Cotte de mailles tigulée",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "xcl",
       "defense": 191,
       "dexterityReq": null,

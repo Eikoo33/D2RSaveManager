@@ -1083,7 +1083,7 @@ mod tests {
                 ("Anneaux", "Rings"),
                 ("Amulettes", "Amulets"),
                 ("Casques", "Helms"),
-                ("Armures", "Body armor"),
+                ("Armures de corps", "Body armor"),
                 ("Boucliers", "Shields"),
                 ("Gants", "Gloves"),
                 ("Bottes", "Boots"),

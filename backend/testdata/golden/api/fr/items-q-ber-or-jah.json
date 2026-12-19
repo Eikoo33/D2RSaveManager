@@ -681,7 +681,7 @@
                 "baseName": "Brigandine",
                 "code": "spl",
                 "category": "tors",
-                "categoryLabel": "Armures",
+                "categoryLabel": "Armures de corps",
                 "quality": "set",
                 "qualityLabel": "Ensemble",
                 "tier": "normal",
@@ -795,7 +795,7 @@
         },
         {
           "key": "tors",
-          "label": "Armures",
+          "label": "Armures de corps",
           "count": 1
         },
         {

@@ -1001,7 +1001,7 @@
     {
       "baseName": "Armure maillée",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "xhn",
       "defense": 214,
       "dexterityReq": null,
@@ -1512,7 +1512,7 @@
     {
       "baseName": "Harnois d’Archonte",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "utp",
       "defense": 507,
       "dexterityReq": null,

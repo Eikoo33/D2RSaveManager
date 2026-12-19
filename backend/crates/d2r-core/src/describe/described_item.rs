@@ -1178,7 +1178,7 @@ mod tests {
                     91,
                     ("Étreinte de M’avina", "Carapace de kraken", "uld"),
                     Category::BodyArmor,
-                    "Armures"
+                    "Armures de corps"
                 ),
                 member(
                     92,

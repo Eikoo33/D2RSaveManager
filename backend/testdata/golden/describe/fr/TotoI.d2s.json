@@ -442,7 +442,7 @@
     {
       "baseName": "Armure en écaille",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "scl",
       "defense": 61,
       "dexterityReq": null,
@@ -528,7 +528,7 @@
     {
       "baseName": "Armure ancienne",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "aar",
       "defense": 234,
       "dexterityReq": null,
@@ -699,7 +699,7 @@
     {
       "baseName": "Cuirasse",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "brs",
       "defense": 69,
       "dexterityReq": null,
@@ -828,7 +828,7 @@
     {
       "baseName": "Tunique de mailles",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "chn",
       "defense": 73,
       "dexterityReq": null,

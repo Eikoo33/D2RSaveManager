@@ -295,15 +295,15 @@ enum Kind {
     Category(Category),
 }
 
-/// Interface category of the body armour, labelled by the wall itself: the game names it
-/// "Armor", as the family that holds it.
+/// Interface category of the body armour, labelled by the body armour category of the
+/// application: the game names it "Armor", as the family that holds it.
 const BODY_ARMOR: &str = "armor";
 
 impl Kind {
     /// Key and label in `ui`.
     fn key_and_label(self, ui: Language) -> (&'static str, &'static str) {
         match self {
-            Kind::UiCategory(BODY_ARMOR) => (BODY_ARMOR, text(ui, "collection.type.bodyArmor")),
+            Kind::UiCategory(BODY_ARMOR) => (BODY_ARMOR, Category::BodyArmor.label(ui)),
             Kind::UiCategory(ui_category) => {
                 (ui_category, StringTable::game().get(ui_category, ui))
             }
@@ -512,6 +512,22 @@ mod tests {
         assert_eq!(
             kind(UniqueFamily::Weapons, base(Category::Weapon, "")),
             ("weap", "Weapons")
+        );
+    }
+
+    #[test]
+    fn the_body_armour_is_labelled_by_the_body_armour_category_of_the_application() {
+        let body_armour = Place::of(
+            UniqueFamily::Armour,
+            Some(base(Category::BodyArmor, "armor")),
+        );
+        assert_eq!(
+            body_armour.kind.key_and_label(Language::Fr),
+            ("armor", "Armures de corps")
+        );
+        assert_eq!(
+            body_armour.kind.key_and_label(Language::En),
+            ("armor", "Body armor")
         );
     }
 }

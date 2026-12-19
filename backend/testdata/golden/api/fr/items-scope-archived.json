@@ -1150,7 +1150,7 @@
                 "baseName": "Carapace de kraken",
                 "code": "uld",
                 "category": "tors",
-                "categoryLabel": "Armures",
+                "categoryLabel": "Armures de corps",
                 "quality": "set",
                 "qualityLabel": "Ensemble",
                 "tier": "elite",
@@ -2676,7 +2676,7 @@
         },
         {
           "key": "tors",
-          "label": "Armures",
+          "label": "Armures de corps",
           "count": 1
         },
         {
