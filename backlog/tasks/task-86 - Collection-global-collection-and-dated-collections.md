@@ -4,6 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: To Do
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
+updated_date: '2026-12-19T16:51:45Z'
 labels:
   - backend
   - frontend
@@ -73,3 +74,12 @@ Open questions for the user:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision or finding | By |
+|---|---|---|
+| 2026-12-19 | Question 2 answered: a rune made in the cube does not count; a rune must be picked up to be valid | user |
+| 2026-12-19 | Difficulty to solve in the design: a rune is a compact item without identifier nor origin, so a save does not say whether a rune was picked up or made in the cube. Lead to study: between two scans, a rune that appears while the rune just below loses the number the cube recipe takes (3, or 2 for the high runes, with a gem) is taken as made in the cube and not counted | orchestrator |
+<!-- SECTION:NOTES:END -->
