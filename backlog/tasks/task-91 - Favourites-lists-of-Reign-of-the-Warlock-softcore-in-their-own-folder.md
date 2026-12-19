@@ -4,6 +4,7 @@ title: 'Favourites: lists of Reign of the Warlock softcore in their own folder'
 status: To Do
 assignee: []
 created_date: '2026-12-19T22:55:58Z'
+updated_date: '2026-12-19T22:57:12Z'
 labels:
   - backend
   - docs
@@ -39,6 +40,7 @@ Proposals of the orchestrator for what the request does not say, to confirm befo
 - [ ] #4 The folders of the other game modes and their lists are unchanged
 - [ ] #5 The migration is logged at INFO in the favourites category and checked by a test with log_capture
 - [ ] #6 storage.md, business-rules.md, rules-implementation.md, functional-specification.md and configuration.md (table of the logs) describe the folder and the migration
+- [ ] #7 The proposals of the description (folder, moment of the migration, name already taken, file that cannot be moved, logs) and the milestone are asked to the user through the question dialog and recorded in the notes before any development
 <!-- AC:END -->
 
 ## Definition of Done
@@ -49,3 +51,11 @@ Proposals of the orchestrator for what the request does not say, to confirm befo
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-19 | The open points of the description are not decided at the creation of the task: they are asked when the task is started | user |
+<!-- SECTION:NOTES:END -->
