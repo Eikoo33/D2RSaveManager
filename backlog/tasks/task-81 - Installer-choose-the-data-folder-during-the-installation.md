@@ -1,10 +1,10 @@
 ---
 id: TASK-81
 title: 'Installer: choose the data folder during the installation'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-18T22:30:32Z'
-updated_date: '2026-12-19T07:36:38Z'
+updated_date: '2026-12-19T08:17:39Z'
 labels:
   - installer
   - backend
@@ -44,7 +44,7 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 - [ ] #3 After the installation, the application launched at logon and by the shortcuts reads and writes its settings, histories and logs in the folder chosen
 - [ ] #4 The installer and the uninstaller stop the running instance of the folder chosen (--quit with its settings file), and the uninstaller asks about that folder
 - [ ] #5 A silent installation accepts the folder on its command line and keeps the default without it
-- [ ] #6 windows-installer.md, configuration.md, storage.md, the user guide (installation, settings and data) and release.md if the build changes describe the choice; build.sh still builds the setup
+- [x] #6 windows-installer.md, configuration.md, storage.md, the user guide (installation, settings and data) and release.md if the build changes describe the choice; build.sh still builds the setup
 - [ ] #7 The installer looks for an existing data folder (the one of the previous installation, or %USERPROFILE%\.d2r-save-manager) and proposes it as the default of the page
 - [ ] #8 When a later installation chooses another folder than the existing one, the installer proposes to move the data and the settings to the new folder; accepted: every file of the old folder (settings.json, histories, logs, move buffer, favourite lists, set-aside versions) is in the new one and the application uses it; declined: the old folder is left untouched and the application starts in the new one
 - [ ] #9 The move is made with the application stopped, loses no file, replaces nothing already present in the new folder without asking, and leaves the old folder as it was if it fails, with a message
@@ -58,10 +58,10 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 <!-- DOD:BEGIN -->
 - [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
 - [x] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
-- [ ] #6 The setup is tried only with the user's consent, on their machine or on a test account
+- [x] #5 Final Summary with the merge commit and the release it ships in
+- [x] #6 The setup is tried only with the user's consent, on their machine or on a test account
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -110,4 +110,16 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 | 2026-12-19 | The branch is merged into main without the setup having been run; the manual test is done later, before release 1.6, and the task stays open until then | user |
 
 State on 2026-12-19: the script of the setup compiles with ISCC but was never executed; build.sh was not run on the merged result; none of the behaviours of the acceptance criteria 2 to 13 is proven. They are checked with doc/procedures/installer-manual-test.md.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | The setup 1.6.0-beta, built with build.sh from main, was tried by the user, who found it functional; the trial covered part of installer-manual-test.md and the task is closed on that basis | user |
+
+State at the closing (2026-12-19): build.sh builds the setup on the merged result (installer/dist/D2RSaveManager-setup-1.6.0-beta.exe). The acceptance criteria 2 to 5 and 7 to 13 are left unchecked: the cases tried by the user were not listed, so none of them is recorded as proven one by one. The remaining cases of doc/procedures/installer-manual-test.md can still be run before the release.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The Windows installer has a page that chooses the data folder (the folder in use or the default proposed, forbidden folders refused, /DATADIR for a silent installation), offers to move the data when the folder changes (settings.json merged, conflicts asked once, old folder deleted after the copy), gives the folder to the application through the user variable D2R_SETTINGS_FILE, kept by the uninstaller with the data, and passes it to every --quit and to the final launch. The server logs its data folder at start-up. Requirements EF-INS-01 to 04 and RG-INS-01 to 03; manual test procedure doc/procedures/installer-manual-test.md. Runners green on the merged branch (GATES OK, 2666 passed, 2 ignored); setup built and tried by the user, partially, and found functional. Merge commit 74b19754, ships in release 1.6.
+<!-- SECTION:FINAL_SUMMARY:END -->
