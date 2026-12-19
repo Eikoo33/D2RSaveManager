@@ -298,7 +298,7 @@ What the columns are:
 | `Equiv1`, `Equiv2` | `itemtypes.txt` | parent types (the type tree) |
 | `BodyLoc1`, `BodyLoc2` | `itemtypes.txt` | body slots the type can be worn on |
 | `Class` | `itemtypes.txt` | class the type is restricted to, empty for all classes |
-| `UICategory` | `itemtypes.txt` | category the game sorts the type under in its interface, also the key of its label in `item-names.json`: the type of a unique weapon on the wall of the collection |
+| `UICategory` | `itemtypes.txt` | category the game sorts the type under in its interface, also the key of its label in `item-names.json`: the type of a unique weapon or armour on the wall of the collection |
 | `code`, `type` | item tables | base code, code of its item type |
 | `stackable` | item tables | non-zero for a stackable base |
 | `quest`, `questdiffcheck` | item tables | non-zero for a quest item (a unique or a set item on such a base is left out of the collection), and for one saved with its quest difficulty |
@@ -686,7 +686,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)`, `set_members("<set index>")`, `set_bonuses("<set index>")` |
    | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game().runeword(<string id>)` gives the new `name_key` |
    | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_415_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_397_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_game_catalogue_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the list of what only exists in Reign of the Warlock](collection-warlock-only-list.md) |
-   | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon type keeps a `UICategory` with a label |
+   | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon and armour type keeps a `UICategory` with a label |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |

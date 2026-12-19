@@ -875,7 +875,7 @@ The functions of `collection_view.rs`:
 | `wall` | each `CatalogueEntry`, in catalogue order, as a `CollectionEntry` (`name` by `Localized::text(languages.items)`, `category` from `CodecTables::item(code)`), sorted by its `EntryKind`, then the four categories |
 | `families` | the uniques split by `UniqueFamily`, then by the `Kind` of their `Place`, then each type by `tiers` |
 | `Place::of(family, base)` | the place of a unique: its `UniqueFamily`, its `Kind` and the tier of its base (`ItemBase.tier`) |
-| `Kind` | the type of a unique: `Kind::WeaponType(ItemBase.ui_category)` for a unique of `UniqueFamily::Weapons`; `Kind::Category(ItemBase.category)` otherwise |
+| `Kind` | the type of a unique: `Kind::UiCategory(ItemBase.ui_category)` for a unique of `UniqueFamily::Weapons` or `UniqueFamily::Armour` whose base has a non-empty `ui_category`; `Kind::Category(ItemBase.category)` otherwise: the jewellery and charms, and the fallback of a weapon or armour base whose type has no `UICategory` (`Category::Misc` when the base is unknown) |
 | `tiers` | the uniques of a type split into one group per tier, sorted normal, exceptional, elite (`Tier` is ordered so); the uniques whose base has no tier stay apart, as the own entries of the type |
 | `tier_key` | the key and the text key of a tier |
 | `split_by` | a list split by a key, in the order each key first appears: the order of the sub-groups |
@@ -889,8 +889,8 @@ The labels of the wall:
 |---|---|---|
 | category | `uniques`, `setItems`, `runes`, `runewords` | the texts `collection.category.<key>` of `d2r-core/translations/<language>.json`, in `languages.ui` |
 | family | `weapons`, `armour`, `jewelleryAndCharms` (`family_key`) | the texts `collection.family.<key>`, in `languages.ui` |
-| type of weapon | `ItemBase.ui_category` (`Kind::key_and_label`) | the game string of that key (`StringTable::game().get(key, languages.ui)`, from `item-names.json`) |
-| type of armour or of jewellery | `Category::code()` | `Category::label(languages.ui)`, the labels of the category facet; for body armour (`tors`), the text `collection.type.bodyArmor` ("Body armor" / "Armure de corps") |
+| type of weapon or of armour | `ItemBase.ui_category` (`Kind::key_and_label`) | the game string of that key (`StringTable::game().get(key, languages.ui)`, from `item-names.json`); for body armour (`armor`, the constant `BODY_ARMOR`), the text `collection.type.bodyArmor` ("Body armor" / "Armure de corps") instead of the game's "Armor" / "Armures" |
+| type of jewellery, or of a weapon or armour without `UICategory` | `Category::code()` (`helm`, `weap`…) | `Category::label(languages.ui)`, the labels of the category facet |
 | tier | `normal`, `exceptional`, `elite` (`tier_key`) | the texts `tier.normal`, `tier.exceptional`, `tier.elite`, in `languages.ui` |
 | set | `EntryKind::SetItem.set_key` | `set_name.text(languages.items)` |
 
@@ -906,9 +906,10 @@ The tests:
 | Test | What it checks |
 |---|---|
 | `the_ui_category_is_that_of_the_item_type_empty_without_one` (`d2r-core` `codec_tables.rs`) | `ItemBase.ui_category` comes from the `UICategory` of the type of the base, not from a parent type, and is empty for a type without one or unknown |
-| `every_weapon_of_the_game_has_a_ui_category_the_strings_name` (same file) | every weapon base of the game has a `UICategory` whose label the game strings hold: a patch that breaks it fails here |
+| `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (same file) | every weapon base and every armour base (helm, body armour, shield, gloves, boots, belt) of the game has a `UICategory` whose label the game strings hold: a patch that breaks it fails here |
 | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` (`d2r-app` `collection_service/view_tests.rs`) | the types of each family, their order, the tiers of each type with their totals, in both kinds of game |
-| `names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface` (same file) | the French labels: "Armure", "Armure de corps", "Haches"… |
+| `a_weapon_or_an_armour_whose_type_has_no_ui_category_goes_in_the_category_of_its_base` (`d2r-app` `collection_view.rs`) | the fallback: a weapon or armour base with an empty `ui_category` goes to the type of its `Category` (`weap`, `helm`…), a base with one to its `UICategory` |
+| `names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface` (`collection_service/view_tests.rs`) | the French labels: "Armure", every armour type ("Heaumes", "Armure de corps", "Bandeaux", "Démoniste"…), "Haches"… |
 
 ### States of an entry
 

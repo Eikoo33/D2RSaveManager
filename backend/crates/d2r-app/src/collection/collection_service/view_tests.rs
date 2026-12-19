@@ -311,7 +311,7 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_the
         &holding(EXPANSION, &[]),
         &snapshot(EXPANSION, Vec::new(), Vec::new()),
     );
-    // the Expansion lacks an elite sword and dagger, a helm, four shields, boots and a belt
+    // the Expansion lacks an elite sword and dagger, a helm, boots, a belt and the grimoires
     let mut expansion_weapons = tiers(weapons);
     expansion_weapons[4].1[2].1 = 8;
     expansion_weapons[5].1[2].1 = 3;
@@ -319,36 +319,55 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_the
     assert_eq!(
         tiers(&expansion.categories[0].groups[1]),
         [
-            ("helm", vec![(n, 8), (x, 11), (e, 14)]),
-            ("tors", vec![(n, 15), (x, 15), (e, 7)]),
-            ("shld", vec![(n, 8), (x, 10), (e, 10)]),
-            ("glov", vec![(n, 5), (x, 5), (e, 3)]),
-            ("boot", vec![(n, 5), (x, 5), (e, 3)]),
-            ("belt", vec![(n, 5), (x, 5), (e, 3)]),
+            ("helms", vec![(n, 8), (x, 8), (e, 7)]),
+            ("armor", vec![(n, 15), (x, 15), (e, 7)]),
+            ("shlds", vec![(n, 8), (x, 8), (e, 6)]),
+            ("glove", vec![(n, 5), (x, 5), (e, 3)]),
+            ("boots", vec![(n, 5), (x, 5), (e, 3)]),
+            ("belts", vec![(n, 5), (x, 5), (e, 3)]),
+            ("barbh", vec![(x, 1), (e, 3)]),
+            ("necro", vec![(x, 1), (e, 2)]),
+            ("palad", vec![(x, 1), (e, 2)]),
+            ("druid", vec![(x, 1), (e, 3)]),
+            ("circl", vec![(x, 1), (e, 1)]),
         ]
     );
+    // the armour, like the weapons, by the category of their item type in the interface of
+    // the game: the class items in their own types
     let armour = &uniques.groups[1];
     assert!(armour.entries.is_empty());
     assert_eq!(
         labels(&armour.groups),
         [
-            ("helm", "Helms"),
-            ("tors", "Body armor"),
-            ("shld", "Shields"),
-            ("glov", "Gloves"),
-            ("boot", "Boots"),
-            ("belt", "Belts"),
+            ("helms", "Helms"),
+            ("armor", "Body armor"),
+            ("shlds", "Shields"),
+            ("glove", "Gloves"),
+            ("boots", "Boots"),
+            ("belts", "Belts"),
+            ("barbh", "Barbarian"),
+            ("necro", "Necromancer"),
+            ("palad", "Paladin"),
+            ("druid", "Druid"),
+            ("circl", "Circlets"),
+            ("warlo", "Warlock"),
         ]
     );
     assert_eq!(
         tiers(armour),
         [
-            ("helm", vec![(n, 8), (x, 12), (e, 14)]),
-            ("tors", vec![(n, 15), (x, 15), (e, 7)]),
-            ("shld", vec![(n, 8), (x, 11), (e, 13)]),
-            ("glov", vec![(n, 5), (x, 5), (e, 3)]),
-            ("boot", vec![(n, 5), (x, 5), (e, 4)]),
-            ("belt", vec![(n, 5), (x, 5), (e, 4)]),
+            ("helms", vec![(n, 8), (x, 9), (e, 7)]),
+            ("armor", vec![(n, 15), (x, 15), (e, 7)]),
+            ("shlds", vec![(n, 8), (x, 8), (e, 6)]),
+            ("glove", vec![(n, 5), (x, 5), (e, 3)]),
+            ("boots", vec![(n, 5), (x, 5), (e, 4)]),
+            ("belts", vec![(n, 5), (x, 5), (e, 4)]),
+            ("barbh", vec![(x, 1), (e, 3)]),
+            ("necro", vec![(x, 1), (e, 2)]),
+            ("palad", vec![(x, 1), (e, 2)]),
+            ("druid", vec![(x, 1), (e, 3)]),
+            ("circl", vec![(x, 1), (e, 1)]),
+            ("warlo", vec![(x, 1), (e, 3)]),
         ]
     );
     // jewellery and charms by the category of their base, without tier
@@ -664,8 +683,21 @@ fn names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface() 
         ]
     );
     assert_eq!(
-        labels(&french_ui.categories[0].groups[1].groups)[..2],
-        [("helm", "Casques"), ("tors", "Armure de corps")]
+        labels(&french_ui.categories[0].groups[1].groups),
+        [
+            ("helms", "Heaumes"),
+            ("armor", "Armure de corps"),
+            ("shlds", "Boucliers"),
+            ("glove", "Gants"),
+            ("boots", "Bottes"),
+            ("belts", "Ceintures"),
+            ("barbh", "Barbare"),
+            ("necro", "Nécromancien"),
+            ("palad", "Paladin"),
+            ("druid", "Druide"),
+            ("circl", "Bandeaux"),
+            ("warlo", "Démoniste"),
+        ]
     );
     assert_eq!(
         labels(&french_ui.categories[0].groups[0].groups)[..3],
