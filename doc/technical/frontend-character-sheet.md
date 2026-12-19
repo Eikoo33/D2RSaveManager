@@ -513,7 +513,7 @@ The sheet is then read-only, decided once at set-up (`readOnly`).
 
 - The sheet passes `readOnly` to its layouts: `CharacterLayout`, which hands it to `ItemGrid` and `EquipmentDoll`, and the mercenary's `EquipmentDoll`.
 - So their tiles carry neither `BufferMark` nor `FavouriteMark` (TASK-26).
-- `SetPanel` / `UniquePanel` show without navigation. Their prop `readOnly` (passed `true`) renders the owners, who are those of the current saves, as plain text: `OwnerLink` with `plain` shows the name and the detail, with no `.owner-link`, no `role`, `tabindex`, `title`, click nor Enter.
+- `SetPanel`, `UniquePanel` and `RunewordPanel` show without navigation. Their prop `readOnly` (passed `true`) renders the owners, who are those of the current saves, as plain text: `OwnerLink` with `plain` shows the name and the detail, with no `.owner-link`, no `role`, `tabindex`, `title`, click nor Enter.
 - The set members and the copies are still listed.
 - The layouts of the sheet are never `movable`, in either mode.
 
@@ -1021,6 +1021,7 @@ The preview of the selected item is made of:
 | `ItemSize` | the size of the item in the inventory, under its card |
 | `SetPanel` | the items of the set of the item, and who owns them (characters and stashes, active and archived) |
 | `UniquePanel` | every copy of the unique item, and where they are (characters and stashes, active and archived) |
+| `RunewordPanel` | every copy of the runeword whose base is of the same family (weapon, body armour, helm, shield), and where they are |
 
 #### `ItemTooltip`
 

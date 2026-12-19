@@ -896,7 +896,8 @@ On the right: a framed block (radius 8, padding 16, margin 12). It takes the hei
 1. `ItemTooltip`;
 2. the "where" block (13 px, gap 4, 12 px above): owner link and class, location, size, archive badge;
 3. `SetPanel`;
-4. `UniquePanel`.
+4. `UniquePanel`;
+5. `RunewordPanel`.
 
 Before a choice, the invitation.
 
@@ -1465,7 +1466,7 @@ The item card. A framed block: near-black background, `--border-strong`, radius 
 | sheets | `ItemSize` |
 | Transfer | right under the card |
 
-It always comes before `SetPanel` / `UniquePanel`.
+It always comes before `SetPanel` / `UniquePanel` / `RunewordPanel`.
 
 **Shown** only when the item is in at least one list.
 
@@ -1475,14 +1476,14 @@ It always comes before `SetPanel` / `UniquePanel`.
 
 It is read-only: no button, since the card follows the hover.
 
-#### `SetPanel` / `UniquePanel`
+#### `SetPanel` / `UniquePanel` / `RunewordPanel`
 
 Under the card (12 px above), framed: radius 8, padding 10 × 12, dark background, 13 px.
 
 **Title line**:
 
-- the name on the left: set green / unique gold, Georgia 14.5 px. The unique has its 26 px icon;
-- the count on the right: "n of N owned" / "N copies".
+- the name on the left: set green / unique gold / runeword colour, Georgia 14.5 px. The unique and the runeword have their 26 px icon;
+- the count on the right: "n of N owned" / "N copies" / "Family · N copies" (the family of the base: weapon, body armour, helm, shield).
 
 **`SetPanel`** (the members of a set): one block per member (gap 8), each with a 2 px left border (set green for the shown item):
 
@@ -1490,6 +1491,8 @@ Under the card (12 px above), framed: radius 8, padding 10 × 12, dark backgroun
 - then its owners (12.5 px), or "none".
 
 **`UniquePanel`** (the copies of a unique): "only copy" when alone, then the owners, behind a 2 px left border in the unique colour.
+
+**`RunewordPanel`** (the copies of a runeword on a base of the same family): the same box, with the runeword colour for the name and the left border.
 
 **An owner line** is an `OwnerLink` (a link that opens the owner's sheet) with its location and an archive-folder badge. The shown copy is gold and bold.
 

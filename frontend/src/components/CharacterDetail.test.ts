@@ -194,7 +194,16 @@ const record = (id: string, location: string) =>
   ({ id, location, locationLabel: location, item: { name: id, baseName: id, properties: [] } }) as unknown as ItemRecord
 
 describe('navigation au clavier dans la liste des objets', () => {
-  const STUBS = ['ItemTypeIcon', 'ItemBadges', 'ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel', 'CharacterLayout']
+  const STUBS = [
+    'ItemTypeIcon',
+    'ItemBadges',
+    'ItemTooltip',
+    'ItemSize',
+    'SetPanel',
+    'UniquePanel',
+    'RunewordPanel',
+    'CharacterLayout',
+  ]
   let scrolled: Element[]
 
   beforeEach(() => {
@@ -317,6 +326,7 @@ const STUBS = [
   'ItemSize',
   'SetPanel',
   'UniquePanel',
+  'RunewordPanel',
   'CharacterLayout',
   'FreeSpacePanel',
 ]
@@ -1046,12 +1056,13 @@ describe('fiche du personnage', () => {
       const w = await sheet()
       await w.findAll('.list .item')[2].trigger('click')
       expect(w.get('.list .item.sel').text()).toContain('Anneau')
-      for (const name of ['ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel'])
+      for (const name of ['ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel', 'RunewordPanel'])
         expect(w.findComponent({ name }).props('item')).toMatchObject({ name: 'Anneau' })
       expect(w.findComponent({ name: 'SetPanel' }).props('itemId')).toBe('Anneau')
+      expect(w.findComponent({ name: 'RunewordPanel' }).props('itemId')).toBe('Anneau')
       // liens vers les propriétaires
-      expect(w.findComponent({ name: 'SetPanel' }).props('readOnly')).toBe(false)
-      expect(w.findComponent({ name: 'UniquePanel' }).props('readOnly')).toBe(false)
+      for (const name of ['SetPanel', 'UniquePanel', 'RunewordPanel'])
+        expect(w.findComponent({ name }).props('readOnly'), name).toBe(false)
       expect(w.find('.preview .empty').exists()).toBe(false)
     })
 
@@ -2255,7 +2266,7 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
     const w = await backupSheet()
     await w.findAll('.list .item')[0].trigger('click')
     expect(w.findComponent({ name: 'ItemTooltip' }).props('item')).toMatchObject({ name: 'Shako' })
-    for (const name of ['SetPanel', 'UniquePanel']) {
+    for (const name of ['SetPanel', 'UniquePanel', 'RunewordPanel']) {
       expect(w.findComponent({ name }).props('item'), name).toMatchObject({ name: 'Shako' })
       expect(w.findComponent({ name }).props('readOnly'), name).toBe(true)
     }

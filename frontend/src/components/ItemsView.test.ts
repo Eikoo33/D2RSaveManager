@@ -123,7 +123,7 @@ describe('navigation au clavier', () => {
   })
 })
 
-const STUBS = ['ItemTooltip', 'SetPanel', 'UniquePanel', 'ItemBadges', 'ItemTypeIcon']
+const STUBS = ['ItemTooltip', 'SetPanel', 'UniquePanel', 'RunewordPanel', 'ItemBadges', 'ItemTypeIcon']
 
 /** paramètres de la recherche par défaut, première page */
 const DEFAULTS = {
@@ -507,6 +507,10 @@ describe('recherche', () => {
       expect(w.get('.where').element.compareDocumentPosition(lists) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
       expect(w.findComponent({ name: 'SetPanel' }).props()).toMatchObject({ itemId: 'Shako' })
       expect(w.findComponent({ name: 'UniquePanel' }).props()).toMatchObject({ itemId: 'Shako' })
+      expect(w.findComponent({ name: 'RunewordPanel' }).props()).toMatchObject({
+        item: expect.objectContaining({ name: 'Shako' }),
+        itemId: 'Shako',
+      })
       expect(preview(w)).toEqual(['Owner: Lydia (Sorceress)', 'Location: Inventory'])
 
       await r[1].trigger('click')

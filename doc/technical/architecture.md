@@ -1334,7 +1334,8 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemsView` | Items tab |
 | Items | `ExportMenu` | menu of the inventory export |
 | Items | `ItemTooltip` | card of an item |
-| Items | `SetPanel` and `UniquePanel` | a set, a unique and their owners |
+| Items | `SetPanel`, `UniquePanel` and `RunewordPanel` | a set, a unique, a runeword and their owners |
+| Items | `CopiesPanel` | box of the copies of a unique or a runeword |
 | Items | `OwnerLink` | name of an owner, link to its sheet |
 | Items | `ItemBadges` | status icons of an item |
 | Items | `ItemTypeIcon` | icon of an item type |
