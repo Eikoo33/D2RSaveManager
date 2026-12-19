@@ -41,8 +41,8 @@ const rec = (ownerId: string, n: number, location: string, x = 0, y = 0, code = 
   }) as ItemRecord
 
 const CHARACTERS = [
-  { id: '/Azula', name: 'Azula', folder: '', archived: false, expansion: true, hasMercenary: true, hasCube: true },
-  { id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true, expansion: false, hasMercenary: false, hasCube: false },
+  { id: '/Azula', name: 'Azula', folder: '', archived: false, hasMercenary: true, hasCube: true },
+  { id: 'Mules/Bob', name: 'Bob', folder: 'Mules', archived: true, hasMercenary: false, hasCube: false },
 ] as CharacterInfo[]
 const STASHES = [{ id: '/Shared.d2i', name: 'Shared stash', normalTabs: 3 }] as StashInfo[]
 
