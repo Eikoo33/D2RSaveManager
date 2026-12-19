@@ -33,22 +33,20 @@ pub struct ScannedStash {
     pub hidden_items: Vec<ItemRecord>,
 }
 
-/// Scans the shared stash saved in `file`, of the archive `folder` (empty for the active
-/// stashes), as read from its file (`read`: the tabs and the bytes of the file); `metadata`
-/// are those of the file.
+/// Scans the shared stash saved in `file`, in the saves folder (the scan ignores the shared
+/// stashes of the archive folders), as read from its file (`read`: the tabs and the bytes of
+/// the file); `metadata` are those of the file.
 pub fn scan_stash(
     read: Result<(&[StashTab], &[u8]), SaveStoreError>,
     describer: &ItemDescriber<'_>,
     file: &Path,
     metadata: FileMetadata,
-    folder: &str,
     view: ScanView<'_>,
 ) -> ScannedStash {
     let file_name = file_name(file);
     let source = Source {
-        id: format!("{folder}/{file_name}"),
+        id: format!("/{file_name}"),
         name: stash_name(&file_name, view.languages.ui),
-        folder: folder.to_owned(),
         mode: GameMode::of_shared_stash(&file_name),
         file: file_name,
         last_modified: metadata.modified,
@@ -77,7 +75,7 @@ fn readable(
         id: &source.id,
         name: &source.name,
         class_name: None,
-        folder: &source.folder,
+        folder: "",
         key_name: &source.file,
         keys,
         ui: languages.ui,
@@ -224,11 +222,10 @@ pub(crate) const STASH_LEVEL: i32 = 99;
 
 /// What the scan knows of a stash before reading its file.
 struct Source {
-    /// `<folder>/<file name>`.
+    /// `/<file name>`: the stash is in the saves folder.
     id: String,
     /// Name of the stash in the interface language.
     name: String,
-    folder: String,
     /// Name of the file.
     file: String,
     /// Its mode, read from the name of its file.
@@ -293,8 +290,8 @@ mod tests {
         items: Language::En,
     };
 
-    /// Scans the stash `file` of the fake store, its folder being `folder`.
-    fn scan(store: &FakeStore, file: &str, folder: &str, languages: Languages) -> ScannedStash {
+    /// Scans the stash `file` of the fake store.
+    fn scan(store: &FakeStore, file: &str, languages: Languages) -> ScannedStash {
         let path = saves(file);
         let read = store.read(&path).map(|bytes| (read_d2i(&bytes), bytes));
         scan_stash(
@@ -304,7 +301,6 @@ mod tests {
             &ItemDescriber::game(),
             &path,
             store.metadata(&path).expect("metadata"),
-            folder,
             ScanView {
                 languages,
                 misc_items: MiscItems::Hidden,
@@ -315,16 +311,16 @@ mod tests {
 
     #[test]
     fn an_unreadable_file_is_a_stash_with_the_store_error() {
-        let store = FakeStore::new(&[], &["Mules"]).with_file(
-            "Mules/SharedStashHardCoreV2.d2i",
+        let store = FakeStore::new(&[], &[]).with_file(
+            "SharedStashHardCoreV2.d2i",
             Err("access denied"),
             1_767_225_600_000,
         );
         assert_eq!(
-            scan(&store, "Mules/SharedStashHardCoreV2.d2i", "Mules", ENGLISH),
+            scan(&store, "SharedStashHardCoreV2.d2i", ENGLISH),
             ScannedStash {
                 stash: StashInfo {
-                    id: "Mules/SharedStashHardCoreV2.d2i".to_owned(),
+                    id: "/SharedStashHardCoreV2.d2i".to_owned(),
                     name: "Shared stash HC".to_owned(),
                     file: "SharedStashHardCoreV2.d2i".to_owned(),
                     game_kind: GameKind::Expansion,
@@ -333,7 +329,7 @@ mod tests {
                     tab_count: 0,
                     item_count: 0,
                     error: Some(SaveError::Store(SaveStoreError::Unreadable {
-                        file: saves("Mules/SharedStashHardCoreV2.d2i"),
+                        file: saves("SharedStashHardCoreV2.d2i"),
                         reason: "access denied".to_owned(),
                     })),
                     normal_tabs: 0,
@@ -372,7 +368,6 @@ mod tests {
         let source = Source {
             id: "/SharedStashSoftCoreV2.d2i".to_owned(),
             name: "Shared stash SC".to_owned(),
-            folder: String::new(),
             file: "SharedStashSoftCoreV2.d2i".to_owned(),
             mode: GameMode::new(GameKind::Expansion, false),
             last_modified: Timestamp::from_millis(0),
@@ -773,7 +768,7 @@ mod tests {
             Ok(MODERN.to_vec()),
             1_767_225_600_000,
         );
-        scan(&store, "ModernSharedStashSoftCoreV2.d2i", "", languages)
+        scan(&store, "ModernSharedStashSoftCoreV2.d2i", languages)
     }
 
     /// Listed records numbered `numbers`, in that order.

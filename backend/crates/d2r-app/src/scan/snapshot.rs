@@ -525,7 +525,7 @@ impl Walk<'_> {
             SaveContent::Character(analysis) => {
                 self.character(save, analysis, folder, view);
             }
-            SaveContent::Stash(analysis) => self.stash(save, analysis, &folder.name, view),
+            SaveContent::Stash(analysis) => self.stash(save, analysis, view),
         }
     }
 
@@ -596,12 +596,11 @@ impl Walk<'_> {
         snapshot.characters.push(detail.character);
     }
 
-    /// Scans the shared stash saved in `save`, read as `analysis`, of the folder `folder`.
+    /// Scans the shared stash saved in `save`, read as `analysis`.
     fn stash(
         &mut self,
         save: &ReadSave,
         analysis: &Result<Arc<ReadFile<Vec<StashTab>>>, SaveStoreError>,
-        folder: &str,
         view: ScanView<'_>,
     ) {
         let metadata = save.metadata;
@@ -613,7 +612,6 @@ impl Walk<'_> {
             self.describer,
             &save.file,
             metadata,
-            folder,
             view,
         );
         let snapshot = &mut self.snapshot;
@@ -1336,7 +1334,6 @@ mod tests {
             &describer,
             &file,
             store.metadata(&file).expect("metadata"),
-            "",
             hidden(&ItemKeys::default()),
         );
         assert_ne!(eikar.items, []);

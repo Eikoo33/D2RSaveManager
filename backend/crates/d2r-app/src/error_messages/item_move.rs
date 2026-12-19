@@ -240,7 +240,6 @@ fn equip_message(refusal: &EquipRefusal, language: Language) -> String {
         EquipRefusal::NeedsBothHands => "error.itemMove.equip.needsBothHands",
         EquipRefusal::TwoWeaponsNotAllowed => "error.itemMove.equip.twoWeaponsNotAllowed",
         EquipRefusal::QuiverMismatch => "error.itemMove.equip.quiverMismatch",
-        EquipRefusal::SwapSlotsNeedExpansion => "error.itemMove.equip.swapSlotsNeedExpansion",
         EquipRefusal::NoMercenary => "error.itemMove.equip.noMercenary",
         EquipRefusal::UnknownMercenary => "error.itemMove.equip.unknownMercenary",
         EquipRefusal::NotAMercenarySlot => "error.itemMove.equip.notAMercenarySlot",
@@ -732,11 +731,6 @@ mod tests {
                 EquipRefusal::QuiverMismatch,
                 "Arrows go with a bow, bolts with a crossbow.",
                 "Les flèches vont avec un arc, les carreaux avec une arbalète.",
-            ),
-            (
-                EquipRefusal::SwapSlotsNeedExpansion,
-                "The second weapon set needs a Lord of Destruction character.",
-                "Le second jeu d'armes demande un personnage de Lord of Destruction.",
             ),
             (
                 EquipRefusal::NoMercenary,

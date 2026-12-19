@@ -4,7 +4,7 @@ title: 'Installer: choose the data folder during the installation'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T22:30:32Z'
-updated_date: '2026-12-19T06:47:04Z'
+updated_date: '2026-12-19T07:08:48Z'
 labels:
   - installer
   - backend
@@ -48,6 +48,16 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 - [ ] #6 The setup is tried only with the user's consent, on their machine or on a test account
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | general-purpose | Page of the data folder in the .iss (default, refusals, move with merge of settings.json and conflicts asked once, old folder deleted after the copy), variable D2R_SETTINGS_FILE set and removed, --quit and launch with the folder chosen, silent parameter, windows-installer.md, manual test plan | | | In progress |
+| 2 | 2 | rust-developer | Data folder in use logged at start-up, if not already | | | To do |
+| 3 | 3 | orchestrator | User guide (installation, data), setup built, tried only with the consent of the user, merge into main, groma | | | To do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -66,4 +76,12 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 |---|---|---|
 | 2026-12-19 | Move accepted: the old data folder is deleted once the copy succeeded (a real move), replacing the reading of 2026-12-18 that left it in place | user |
 | 2026-12-19 | A file of the same name already in the new folder (settings.json apart, which is merged): the installer lists the conflicts and asks once for all, replace by the files of the old folder or keep those of the new one | user |
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-19 | Uninstallation: the variable D2R_SETTINGS_FILE is kept when the user keeps the data, removed only when the data folder is deleted (replaces: removed in every case) | user |
+| 2026-12-19 | Silent installation with /DATADIR different from the folder in use: never a move, no parameter for it | user |
+| 2026-12-19 | The root of a drive is refused as a data folder | user |
+| 2026-12-19 | The variable is always set, even for the default folder; the logon entry and the shortcut carry no argument, only the final launch and the --quit of the setup pass the settings file; a failed move lets the installation go on with the old folder | developer, accepted by the orchestrator |
+| 2026-12-19 | Category of the line Data folder at start-up: server, the data folder being known by the assembly only | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->

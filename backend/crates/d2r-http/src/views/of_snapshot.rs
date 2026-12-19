@@ -162,7 +162,6 @@ mod tests {
             hardcore: false,
             dead: false,
             ladder: false,
-            expansion: true,
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
             game_kind: Some(GameKind::Warlock),

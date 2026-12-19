@@ -23,7 +23,6 @@
         "hardcore": false,
         "dead": true,
         "ladder": false,
-        "expansion": true,
         "gameVersion": 3,
         "gameVersionLabel": "Reign of the Warlock",
         "gameKind": "rotw",

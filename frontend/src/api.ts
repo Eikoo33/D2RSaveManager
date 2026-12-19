@@ -238,7 +238,6 @@ export interface CharacterInfo {
   hardcore: boolean
   dead: boolean
   ladder: boolean
-  expansion: boolean
   gameVersion: number
   gameVersionLabel: string
   /** type de partie, null quand la sauvegarde n'a pas pu être lue (le personnage est alors listé dans tous les modes) */

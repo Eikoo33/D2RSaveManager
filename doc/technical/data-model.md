@@ -193,9 +193,8 @@ The sub-sections below group the DTOs by domain. Each gives the shape, then the 
 
 ```ts
 CharacterInfo   { id: "<folder>/<name>", name, folder, archived, classId, className, level, hardcore, dead, ladder,
-                  expansion, gameVersion, gameVersionLabel, gameKind, saveVersion, lastModified, gold, stashGold,
-                  itemCount, files: string[], error?, hasCube, hasMercenary,
-                  homonymFolders: string[] }
+                  gameVersion, gameVersionLabel, gameKind, saveVersion, lastModified, gold, stashGold, itemCount,
+                  files: string[], error?, hasCube, hasMercenary, homonymFolders: string[] }
 ```
 
 | Field | Meaning |
