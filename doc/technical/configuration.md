@@ -8,7 +8,7 @@ The properties of the backend and the file `settings.json`. The properties are r
 
 Each property is read, in this order:
 1. its last `--name=value` argument;
-2. else its last `-Dname=value` argument (the form the Windows setup uses to pass the settings file);
+2. else its last `-Dname=value` argument;
 3. else its environment variable;
 4. else its default.
 
@@ -43,7 +43,7 @@ The configuration is tested without starting the server.
 | `d2r.backup.git` | `D2R_BACKUP_GIT` | `false`: commit and push of the saves folder after each backup, if it is in a git repository; only if automatic backup is enabled |
 | `d2r.backup.git-message` | `D2R_BACKUP_GIT_MESSAGE` | empty = the default message: the template of the commit message, see [Commit message](#commit-message) |
 | `d2r.git` | `D2R_GIT` | empty = `git` from the `PATH`: the git executable for the commit / push |
-| `d2r.settings-file` | `D2R_SETTINGS_FILE` | `%USERPROFILE%\.d2r-save-manager\settings.json`. Its folder is the **data folder** (see [storage.md](storage.md)) |
+| `d2r.settings-file` | `D2R_SETTINGS_FILE` | `%USERPROFILE%\.d2r-save-manager\settings.json`. Its folder is the **data folder** (see [storage.md](storage.md)). The Windows setup sets this variable for the user, to the data folder chosen during the installation (see [windows-installer.md](../installation/windows-installer.md#data-folder)) |
 | `d2r.log.max-size-mb` | `D2R_LOG_MAX_SIZE_MB` | `10`: the size of the log file before it rolls, in MiB, at least 1 |
 | `d2r.log.max-files` | `D2R_LOG_MAX_FILES` | `5`: the number of rolled log files kept, at least 1 |
 | `d2r.tray` | `D2R_TRAY` | `true`: the notification-area icon; `false` for the tests or a run without a session |
