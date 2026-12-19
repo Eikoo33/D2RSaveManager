@@ -171,6 +171,11 @@ export interface BackupSettings {
   gitMessage: string
   /** clé SSH privée (sans phrase de passe) du push ; vide = configuration ssh du compte qui fait tourner l'application */
   gitSshKey: string
+  /**
+   * copies datées gardées par mode de jeu : après chaque copie réussie, les plus anciennes au-delà de ce nombre sont
+   * supprimées définitivement ; 0 = toutes gardées
+   */
+  keptCopies: number
 }
 
 /** dépôt git qui contient le dossier des sauvegardes */
@@ -1140,6 +1145,8 @@ export const api = {
   openBackupFolder: () => request<void>('POST', '/api/backup/open-folder'),
   /** ouvre le dossier d'une copie datée dans l'Explorateur Windows */
   openBackupCopyFolder: (day: string) => request<void>('POST', `/api/backup/copies/${enc(day)}/open-folder`),
+  /** envoie une copie datée à la corbeille de Windows */
+  deleteBackupCopy: (day: string) => request<void>('DELETE', `/api/backup/copies/${enc(day)}`),
 
   folders: () => request<FolderInfo[]>('GET', '/api/folders'),
   createFolder: (name: string) => request<FolderInfo[]>('POST', '/api/folders', { name }),

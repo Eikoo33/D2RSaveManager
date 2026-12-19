@@ -20,6 +20,8 @@ const enabled = ref(false)
 const dir = ref('')
 const onStartup = ref(true)
 const gameInterval = ref(30)
+/** copies datées gardées par mode de jeu ; vide = 0, toutes gardées */
+const keptCopies = ref(10)
 const dailyOn = ref(true)
 const dailyTime = ref('22:00')
 const git = ref(false)
@@ -87,6 +89,7 @@ function fillBackupForm(o: BackupSettings) {
   dir.value = o.dir
   onStartup.value = o.onStartup
   gameInterval.value = o.gameIntervalMinutes
+  keptCopies.value = o.keptCopies
   dailyOn.value = !!o.dailyTime
   if (o.dailyTime) dailyTime.value = o.dailyTime.padStart(5, '0')
   git.value = o.git
@@ -188,6 +191,7 @@ async function saveBackup() {
       git: git.value,
       gitMessage: gitMessage.value.trim(),
       gitSshKey: gitSshKey.value.trim(),
+      keptCopies: Number(keptCopies.value) || 0,
     })
     overview.value = o
     fillBackupForm(o)
@@ -269,6 +273,13 @@ function copiedList(names: string): string[] {
             <small class="faint">
               {{ t('backup.dirHint') }} <code>{{ example }}</code>.
             </small>
+          </label>
+
+          <!-- hors des cadres grisés : la copie immédiate supprime aussi les plus anciennes copies -->
+          <label class="field kept">
+            <span class="label">{{ t('backup.keptCopies') }}</span>
+            <input v-model.number="keptCopies" type="number" min="0" step="1" class="num" />
+            <small class="faint">{{ t('backup.keptCopiesHint') }}</small>
           </label>
 
           <fieldset class="when" :disabled="!enabled">

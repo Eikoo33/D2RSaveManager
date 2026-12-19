@@ -592,13 +592,13 @@ describe('ouverture du dossier de sauvegarde', () => {
     const w = await view()
     await w.find('button.open-folder').trigger('click')
     await flushPromises()
-    expect(w.find('.open-error').text()).toBe('The Explorer could not be started.')
-    expect(w.find('.open-error').classes()).toContain('error-text')
+    expect(w.find('.action-error').text()).toBe('The Explorer could not be started.')
+    expect(w.find('.action-error').classes()).toContain('error-text')
     expect(w.findAll('.copy')).toHaveLength(2)
     await w.find('button.open-folder').trigger('click')
     await flushPromises()
     expect(open).toHaveBeenCalledTimes(2)
-    expect(w.find('.open-error').exists()).toBe(false)
+    expect(w.find('.action-error').exists()).toBe(false)
   })
 
   it('aucun dossier réglé : le bouton de l’en-tête est désactivé et son infobulle dit pourquoi', async () => {
@@ -674,7 +674,105 @@ describe('ouverture du dossier de sauvegarde', () => {
     const w = await view()
     await w.find('button.open-copy-folder').trigger('click')
     await flushPromises()
-    expect(w.find('.open-error.error-text').text()).toBe('Backup not found: 20261216-ROTW')
+    expect(w.find('.action-error.error-text').text()).toBe('Backup not found: 20261216-ROTW')
     expect(w.findAll('.copy')).toHaveLength(2)
+  })
+})
+
+describe('suppression d’une copie', () => {
+  /** liste de deux copies, et la relecture qui suit une suppression : celle du 1er décembre seule */
+  function twoCopies() {
+    return vi.spyOn(api, 'backupCopies').mockResolvedValueOnce(COPIES).mockResolvedValueOnce([COPIES[1]])
+  }
+  const deleteButtons = (w: Awaited<ReturnType<typeof view>>) => w.findAll('.copy-row button.delete-copy')
+
+  it('chaque copie datée a son bouton 🗑, icône seule, qui nomme la date', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const w = await view()
+    const buttons = deleteButtons(w)
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0].text()).toBe('🗑')
+    expect(buttons[0].classes()).toContain('ghost')
+    expect(buttons[0].attributes('title')).toBe('Delete the backup of Wednesday, December 16, 2026')
+    expect(buttons[0].attributes('aria-label')).toBe('Delete the backup of Wednesday, December 16, 2026')
+  })
+
+  it('demande confirmation, en nommant le jour et la corbeille de Windows, sans ouvrir la copie', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const read = vi.spyOn(api, 'backupCharacters')
+    const remove = vi.spyOn(api, 'deleteBackupCopy')
+    const w = await view()
+    await deleteButtons(w)[0].trigger('click')
+    expect(dialog.current).toMatchObject({
+      kind: 'confirm',
+      title: 'Delete the backup of Wednesday, December 16, 2026?',
+      message:
+        'The backup of Wednesday, December 16, 2026 is sent to the Windows Recycle Bin, from where you can put it ' +
+        'back by hand. Its characters can no longer be restored from this list.',
+      okLabel: 'Delete',
+      danger: true,
+    })
+    expect(remove).not.toHaveBeenCalled()
+    expect(read).not.toHaveBeenCalled()
+    expect(w.findAll('.copy')).toHaveLength(2)
+  })
+
+  it('en français : la confirmation et le bouton nomment la copie et la corbeille', async () => {
+    store.status = { language: 'fr', muleRegex: '' } as Status
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const w = await view()
+    expect(deleteButtons(w)[1].attributes('title')).toBe('Supprimer la copie du mardi 1 décembre 2026')
+    await deleteButtons(w)[1].trigger('click')
+    expect(dialog.current).toMatchObject({
+      title: 'Supprimer la copie du mardi 1 décembre 2026 ?',
+      message:
+        'La copie du mardi 1 décembre 2026 est envoyée à la corbeille de Windows, d’où vous pouvez la remettre à la ' +
+        'main. Ses personnages ne peuvent plus être restaurés depuis cette liste.',
+      okLabel: 'Supprimer',
+    })
+  })
+
+  it('confirmation refusée : rien n’est supprimé ni relu', async () => {
+    const read = twoCopies()
+    const remove = vi.spyOn(api, 'deleteBackupCopy')
+    const w = await view()
+    await deleteButtons(w)[0].trigger('click')
+    dialog.current!.resolve(null)
+    await flushPromises()
+    expect(remove).not.toHaveBeenCalled()
+    expect(read).toHaveBeenCalledOnce()
+    expect(w.findAll('.copy')).toHaveLength(2)
+  })
+
+  it('confirmée : envoie la copie à la corbeille, puis relit la liste', async () => {
+    const read = twoCopies()
+    const remove = vi.spyOn(api, 'deleteBackupCopy').mockResolvedValue(undefined)
+    const w = await view()
+    await deleteButtons(w)[0].trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(remove).toHaveBeenCalledWith('20261216-ROTW')
+    expect(read).toHaveBeenCalledTimes(2)
+    expect(w.findAll('.copy .date').map((d) => d.text())).toEqual(['Tuesday, December 1, 2026'])
+    expect(w.find('.error-text').exists()).toBe(false)
+  })
+
+  it('un refus : le message du backend à la place des erreurs d’ouverture, effacé au prochain essai réussi', async () => {
+    vi.spyOn(api, 'backupCopies').mockResolvedValue(COPIES)
+    const remove = vi
+      .spyOn(api, 'deleteBackupCopy')
+      .mockRejectedValueOnce(new ApiError(409, 'BACKUP_RUNNING', 'A backup is in progress.'))
+      .mockResolvedValueOnce(undefined)
+    const w = await view()
+    await deleteButtons(w)[0].trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(w.find('.action-error.error-text').text()).toBe('A backup is in progress.')
+    expect(w.findAll('.copy')).toHaveLength(2)
+    await deleteButtons(w)[0].trigger('click')
+    dialog.current!.resolve('ok')
+    await flushPromises()
+    expect(remove).toHaveBeenCalledTimes(2)
+    expect(w.find('.action-error').exists()).toBe(false)
   })
 })
