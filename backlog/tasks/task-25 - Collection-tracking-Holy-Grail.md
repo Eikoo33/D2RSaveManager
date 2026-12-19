@@ -5,13 +5,24 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T11:23:29Z'
+updated_date: '2026-12-19T11:37:20Z'
 labels:
   - backend
   - frontend
   - game-data
 milestone: m-10
 dependencies: []
+modified_files:
+  - README.md
+  - backend/crates/d2r-core/donnees/strings/monsters.json
+  - backend/crates/d2r-core/donnees/strings/npcs.json
+  - backend/crates/d2r-core/donnees/strings/objects.json
+  - backend/crates/d2r-core/src/chronicle_sources.rs
+  - backend/crates/d2r-core/src/lib.rs
+  - backend/crates/d2r-core/src/string_table.rs
+  - doc/procedures/game-data-update.md
+  - doc/procedures/new-language.md
+  - doc/technical/architecture.md
 type: feature
 ordinal: 25000
 ---
@@ -40,13 +51,13 @@ Show the uniques, set items, runes and runewords found and missing, with a perce
 ## Implementation Plan
 
 <!-- SECTION:PLAN:BEGIN -->
-Branch `feature/collection`, created from `main` (36ff8c71). State of the plan: proposed, waiting for the user's approval.
+Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by the user on 2026-12-19.
 
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
 | 1 | 1 | rust-developer | `d2r-save`: reading of the Chronicle tab of a shared stash (20-byte header, three blocks of 10-byte records: identifier, source, date in minutes), given by `read_d2i` in the tab; checked on the two reference stashes of Reign of the Warlock (126 / 363 / 20 finds, and the empty hardcore one) | | | To do |
 | 1 | 2 | rust-developer | `d2r-core`: catalogue of the collection built from the embedded tables: 421 uniques (the `disableChronicle` ones left out, except the 12 unique charms), 135 set items, 33 runes, the runewords; 4 categories and their sub-groups (uniques: weapons, armour, jewellery and charms, then item type; set items: one per set); one key per entry (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`) | | | To do |
-| 1 | 3 | rust-developer | `d2r-core`: game string tables `monsters.json`, `npcs.json`, `objects.json` embedded (source and licence in `game-data-update.md` and the README); name of the source of a find from its string identifier, in a given language | | | To do |
+| 1 | 3 | rust-developer | `d2r-core`: game string tables `monsters.json`, `npcs.json`, `objects.json` embedded (source and licence in `game-data-update.md` and the README); name of the source of a find from its string identifier, in a given language | 5890f122 / d9892ea2 | green: `cargo xtask verify --without-mutants`, GATES OK | Done |
 | 1 | 4 | frontend-developer | Tab `Collection` in the header (empty view), its i18n keys en / fr, kept in `localStorage` like the others | | | To do |
 | 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, where it was seen, novelty), the port `collection_store` and its hand-written fake | | | To do |
 | 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | | | To do |
