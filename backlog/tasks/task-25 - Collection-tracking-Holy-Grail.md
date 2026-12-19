@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T11:37:20Z'
+updated_date: '2026-12-19T11:42:04Z'
 labels:
   - backend
   - frontend
@@ -14,15 +14,29 @@ milestone: m-10
 dependencies: []
 modified_files:
   - README.md
+  - backend/crates/d2r-app/src/error_messages.rs
+  - backend/crates/d2r-app/src/scan/stash_scan.rs
   - backend/crates/d2r-core/donnees/strings/monsters.json
   - backend/crates/d2r-core/donnees/strings/npcs.json
   - backend/crates/d2r-core/donnees/strings/objects.json
   - backend/crates/d2r-core/src/chronicle_sources.rs
   - backend/crates/d2r-core/src/lib.rs
+  - backend/crates/d2r-core/src/move_buffer.rs
+  - backend/crates/d2r-core/src/placement/occupancy.rs
   - backend/crates/d2r-core/src/string_table.rs
+  - backend/crates/d2r-core/translations/en.json
+  - backend/crates/d2r-core/translations/fr.json
+  - backend/crates/d2r-save/src/chronicle.rs
+  - backend/crates/d2r-save/src/error.rs
+  - backend/crates/d2r-save/src/lib.rs
+  - backend/crates/d2r-save/src/stash.rs
+  - backend/crates/d2r-save/tests/reference_saves.rs
   - doc/procedures/game-data-update.md
+  - doc/procedures/new-item-location.md
   - doc/procedures/new-language.md
   - doc/technical/architecture.md
+  - doc/technical/overview.md
+  - doc/technical/rules-implementation.md
 type: feature
 ordinal: 25000
 ---
@@ -55,7 +69,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
-| 1 | 1 | rust-developer | `d2r-save`: reading of the Chronicle tab of a shared stash (20-byte header, three blocks of 10-byte records: identifier, source, date in minutes), given by `read_d2i` in the tab; checked on the two reference stashes of Reign of the Warlock (126 / 363 / 20 finds, and the empty hardcore one) | | | To do |
+| 1 | 1 | rust-developer | `d2r-save`: reading of the Chronicle tab of a shared stash (20-byte header, three blocks of 10-byte records: identifier, source, date in minutes), given by `read_d2i` in the tab; checked on the two reference stashes of Reign of the Warlock (126 / 363 / 20 finds, and the empty hardcore one) | 8c84c984 / 52b8e339 | green: `cargo xtask verify --without-mutants`, GATES OK, 2711 tests | Done |
 | 1 | 2 | rust-developer | `d2r-core`: catalogue of the collection built from the embedded tables: 421 uniques (the `disableChronicle` ones left out, except the 12 unique charms), 135 set items, 33 runes, the runewords; 4 categories and their sub-groups (uniques: weapons, armour, jewellery and charms, then item type; set items: one per set); one key per entry (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`) | | | To do |
 | 1 | 3 | rust-developer | `d2r-core`: game string tables `monsters.json`, `npcs.json`, `objects.json` embedded (source and licence in `game-data-update.md` and the README); name of the source of a find from its string identifier, in a given language | 5890f122 / d9892ea2 | green: `cargo xtask verify --without-mutants`, GATES OK | Done |
 | 1 | 4 | frontend-developer | Tab `Collection` in the header (empty view), its i18n keys en / fr, kept in `localStorage` like the others | | | To do |
@@ -110,4 +124,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Plan of 15 increments in 8 waves approved | user |
 | 2026-12-19 | No carrier is ever kept for a find. In Reign of the Warlock the Chronicle of the game stays the reference at every scan for what it holds (uniques, set items, runewords: its date and its source); everything else (the Expansion, the runes, the unique charms) only gets a date. Orchestrator's reading of the answer 'on RotW always take the Chronicle as reference, otherwise nothing, only the date', to confirm with the user before increment 8 | user |
 | 2026-12-19 | The catalogue is specific to each kind of game when the game tables tell what only exists in Reign of the Warlock; the developer of increment 2 checks it first and the question comes back to the user otherwise | user |
+
+| 2026-12-19 | Correction of the study of 2026-12-18: the Chronicle tab of the softcore reference stash is 5238 bytes (64 + 20 + 509 records of 10 bytes + 64); 5174 was its content without the 64-byte tab header. Confirmed by the test on the reference stashes (increment 1) | developer |
+| 2026-12-19 | A Chronicle that cannot be read leaves its error in the tab (StashTab.error) and the reading of the stash goes on; the scan does not show this error yet: to decide in the increment of the take-over | developer |
 <!-- SECTION:NOTES:END -->
