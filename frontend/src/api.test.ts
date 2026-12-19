@@ -134,6 +134,14 @@ describe('routes', () => {
       '/api/backup/copies/20261216-ROTW/restore',
       { folder: 'Mules #1', name: 'Azula' },
     ],
+    ['openBackupFolder', () => api.openBackupFolder(), 'POST', '/api/backup/open-folder', undefined],
+    [
+      'openBackupCopyFolder',
+      () => api.openBackupCopyFolder('20261216-ROTW'),
+      'POST',
+      '/api/backup/copies/20261216-ROTW/open-folder',
+      undefined,
+    ],
     ['folders', () => api.folders(), 'GET', '/api/folders', undefined],
     ['createFolder', () => api.createFolder('A'), 'POST', '/api/folders', { name: 'A' }],
     [

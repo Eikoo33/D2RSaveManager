@@ -403,6 +403,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
   - ✕ that removes an entry from its list;
   - ✕ of the item filter;
   - ▸ / ▾ of the favourites panel (plain `ghost`, not `small`, so that it reads).
+  - 📂 of a dated copy, in the Restore sub-tab of the Backups tab.
 - **Exception: the buffer button** *(item move)*. `BufferToggle` is icon-only but **framed** (`small buffer-toggle`):
   - an 18 px inbox icon, about 28 px high;
   - grey when the item is not in the buffer;
@@ -1022,12 +1023,16 @@ Top → bottom:
 
 *(restore from a backup)* The lists use the page frame of the Settings sub-tab (1180 px at most, centred, padding 20 22 40), which scrolls on its own, without the card.
 
+**Header.** One line above the list, 14 px below, aligned right: the framed text button "Open the backup folder", like "Open the logs folder" of the Logs tab. When the folder cannot be opened (none set, or missing on the disk), it is disabled and its `title` says why.
+
 **Dated copies.** One framed list: `--panel` background, `--border` border, radius 8, one `--border` separator per copy.
 
-- Each copy is a whole-row button without its own frame (padding 9 × 14): the date in full on the left, the number of characters on the right (muted).
-- Hover: `--panel-3` background, and the date in gold.
+- Each copy is a row (padding right 8):
+  1. a button without its own frame (padding 9 × 14) that takes the rest of the row: the date in full on the left, the number of characters on the right (muted);
+  2. a 📂 icon-only `ghost` button that opens the folder of the copy, with a `title` and an `aria-label` naming its date.
+- Hover of the row: `--panel-3` background, and the date in gold.
 - The empty state is the `.empty` text.
-- An error is its `.error-text`, then the muted hint.
+- An error is its `.error-text`, then the muted hint. A refused opening of a folder is its `.error-text` line under the header.
 
 **Characters of a copy.**
 
