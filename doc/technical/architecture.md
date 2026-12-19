@@ -225,7 +225,7 @@ frontend/src/
   skillKeys.ts      skillKey(): selection key of a skill of the Skills tab (tree-, item- or aura-<id>)
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
-  collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search; shared by CharacterDetail and StashDetail
+  collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search; shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view; shared by the two sheets and the Items view
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by BackupSettings (Settings sub-tab of BackupView) and ScansView
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupSettings and ScansView
@@ -253,6 +253,9 @@ frontend/src/
                     collectionPercent()
   collectionChart.ts  scales and paths of the progress chart of the collection (CollectionProgressChart): chartPoints()
                     (real time scale on x, 0 to the total on y), stepLine(), stepArea()
+  collectionWall.ts the wall of the Collection tab (TASK-25): filterGroups() (the tree reduced to the entries a filter
+                    keeps), findFound() (a found entry by its key, at any depth), entryTone() (quality class of the
+                    name of an entry), shared by CollectionWall, CollectionTile and CollectionEntryDetail
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
@@ -1336,6 +1339,9 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Collection tab | `CollectionStats` | statistics of a started collection, above the wall: summary with a bar per category, last finds, progress chart |
 | Collection tab | `CollectionBar` | bar of a percentage found, green when complete |
 | Collection tab | `CollectionProgressChart` | SVG step chart of the cumulative finds over time, with its numbers as text |
+| Collection tab | `CollectionWall` | wall of a started collection: filter, groups at any depth, detail column |
+| Collection tab | `CollectionTile` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
+| Collection tab | `CollectionEntryDetail` | a found entry: its find and where its copies are, each opening its owner on the item |
 | Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |

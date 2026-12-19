@@ -3,6 +3,7 @@ import { collection, followCollection } from '../collection'
 import { t } from '../i18n'
 import CollectionStart from './CollectionStart.vue'
 import CollectionStats from './CollectionStats.vue'
+import CollectionWall from './CollectionWall.vue'
 
 // Onglet Collection : les uniques, les objets de set, les runes et les mots runiques trouvés et manquants. La
 // collection est lue à chaque affichage, puis à chaque changement des sauvegardes ou du mode affiché ; la consulter
@@ -25,7 +26,10 @@ followCollection()
         <template v-else-if="collection.view.state === 'notStarted'">
           <CollectionStart :view="collection.view" />
         </template>
-        <CollectionStats v-else :view="collection.view" />
+        <template v-else>
+          <CollectionStats :view="collection.view" />
+          <CollectionWall :view="collection.view" />
+        </template>
       </section>
     </div>
   </div>
