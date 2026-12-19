@@ -616,7 +616,7 @@ It comes after the red and yellow banners.
 
 #### Content
 
-- The five tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left.
+- The six tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
 
