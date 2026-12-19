@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T18:14:30Z'
+updated_date: '2026-12-19T18:28:31Z'
 labels:
   - backend
   - frontend
@@ -146,6 +146,7 @@ modified_files:
   - frontend/src/components/CollectionWall.vue
   - frontend/src/components/EquipmentDoll.vue
   - frontend/src/components/FavouritesView.vue
+  - frontend/src/components/ItemGrid.test.ts
   - frontend/src/components/ItemGrid.vue
   - frontend/src/components/ItemSearchPicker.vue
   - frontend/src/components/ItemTile.vue
@@ -225,7 +226,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 13 | 27 | rust-developer | Category of the body armour named Armures de corps everywhere in the application (filters, item cards, wall), the label of the wall alone removed (user decision); with increment 26 | 40917a74 / 3f513dbe | Rust runner green on the whole branch: GATES OK, 2859 tests, 2 ignored; 43 golden files, label only (script: 113 replacements, no other difference) | Done |
 | 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request) | 0637e891 / e7a1ebcb | Front runner green: worktree 1702 tests, merged result 1703 tests in 98 files, 100% coverage, build OK | Done |
 | 14 | 29 | frontend-developer | Wall: expand all and collapse all as two discreet icon buttons (double chevrons, text as tooltip), same place (user decision) | | | In progress |
-| 14 | 30 | frontend-developer | Grids: ordinary border for the cell of a rune, only its name stays orange (user decision) | | | In progress |
+| 14 | 30 | frontend-developer | Grids: ordinary border for the cell of a rune, only its name stays orange (user decision) | ad55b500 / e1b8e133 | Front runner green: 1704 tests in 98 files, 100% coverage, build OK | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -401,4 +402,6 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Increment 27: the body armour category is "Armures de corps" in French everywhere (filters, item cards, sets, wall); the wall uses the text of the category, its own text is removed; English unchanged ("Body armor"), so the user-guide screenshots (English) are not concerned | user |
 
 | 2026-12-19 | Answers on the open points: expand all / collapse all stay next to the filter but as two discreet icon buttons (increment 29); no such buttons on the character and stash sheets; no mention on the tile of a rune held but made in the cube; the "No longer owned" filter keeps its own counts per group; in the grids the cell of a rune has an ordinary border, only its name is orange (increment 30); tier headings of the wall stay muted | user |
+
+| 2026-12-19 | Increment 30: only the grid cell (ItemGrid) drew an orange border for a rune; it now asks the quality class without the category; the equipment doll is left as is (a rune cannot be equipped) | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
