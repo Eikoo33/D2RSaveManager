@@ -116,6 +116,8 @@ const messages: Record<Key, string> = {
 
   'tab.backup': 'Sauvegardes',
   'tab.scans': 'Scans',
+  'tab.collection': 'Collection',
+  'collection.intro': 'La collection montre les uniques, les objets de set, les runes et les mots runiques trouvés et manquants.',
   'backup.tab.restore': 'Restauration',
   'backup.tab.settings': 'Paramétrage',
   'transfer.tab.move': 'Déplacer',

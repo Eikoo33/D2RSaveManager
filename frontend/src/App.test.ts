@@ -7,6 +7,7 @@ import { formatDate } from './i18n'
 import App from './App.vue'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
+import CollectionView from './components/CollectionView.vue'
 import BackupView from './components/BackupView.vue'
 import ScansView from './components/ScansView.vue'
 import TransferView from './components/TransferView.vue'
@@ -20,6 +21,7 @@ import favicon from '/favicon.svg'
 const VIEWS = {
   characters: CharactersView,
   items: ItemsView,
+  collection: CollectionView,
   transfer: TransferView,
   backup: BackupView,
   scans: ScansView,
@@ -119,7 +121,7 @@ describe('en-tête', () => {
     const w = await open()
     expect(w.get('.stats').text()).toBe('12 active · 3 archived · 4,567 items')
     const tabs = w.findAll('[role="tab"]').map((b) => b.text())
-    expect(tabs).toEqual(['Characters', 'Items', 'Transfer', 'Backups', 'Scans'])
+    expect(tabs).toEqual(['Characters', 'Items', 'Collection', 'Transfer', 'Backups', 'Scans'])
   })
 
   it('les affiche en français et règle la langue du document', async () => {
@@ -253,6 +255,7 @@ describe('onglets', () => {
     const w = await open()
     for (const [label, view] of [
       ['Items', 'items'],
+      ['Collection', 'collection'],
       ['Transfer', 'transfer'],
       ['Backups', 'backup'],
       ['Scans', 'scans'],
@@ -268,9 +271,16 @@ describe('onglets', () => {
 
   it("place l'onglet Transfert après les objets, dans la langue de l'interface", async () => {
     const labels = async () => (await open()).findAll('[role="tab"]').map((b) => b.text())
-    expect(await labels()).toEqual(['Characters', 'Items', 'Transfer', 'Backups', 'Scans'])
+    expect(await labels()).toEqual(['Characters', 'Items', 'Collection', 'Transfer', 'Backups', 'Scans'])
     vi.mocked(api.status).mockResolvedValue(status({ language: 'fr' }))
-    expect(await labels()).toEqual(['Personnages', 'Objets', 'Transfert', 'Sauvegardes', 'Scans'])
+    expect(await labels()).toEqual(['Personnages', 'Objets', 'Collection', 'Transfert', 'Sauvegardes', 'Scans'])
+  })
+
+  it("rouvre l'onglet Collection retenu", async () => {
+    localStorage.setItem('tab', 'collection')
+    const w = await open()
+    expect(shownView(w)).toEqual(['collection'])
+    expect(tabButton(w, 'Collection').classes()).toContain('on')
   })
 
   it("rouvre l'onglet Transfert retenu", async () => {

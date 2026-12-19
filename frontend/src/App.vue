@@ -6,6 +6,7 @@ import { ensureConfig } from './config'
 import { formatDate, formatNumber, lang, t } from './i18n'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
+import CollectionView from './components/CollectionView.vue'
 import BackupView from './components/BackupView.vue'
 import ScansView from './components/ScansView.vue'
 import TransferView from './components/TransferView.vue'
@@ -15,8 +16,9 @@ import DialogHost from './components/DialogHost.vue'
 import UpdateBanner from './components/UpdateBanner.vue'
 import GameModePicker from './components/GameModePicker.vue'
 
-type Tab = 'characters' | 'items' | 'transfer' | 'backup' | 'scans'
-const TABS: Tab[] = ['characters', 'items', 'transfer', 'backup', 'scans']
+type Tab = 'characters' | 'items' | 'collection' | 'transfer' | 'backup' | 'scans'
+/** onglets de l'en-tête, dans leur ordre d'affichage */
+const TABS: Tab[] = ['characters', 'items', 'collection', 'transfer', 'backup', 'scans']
 const savedTab = localStorage.getItem('tab') as Tab | null
 const tab = ref<Tab>(savedTab && TABS.includes(savedTab) ? savedTab : 'characters')
 const showSettings = ref(false)
@@ -106,11 +108,13 @@ onUnmounted(() => clearTimeout(poll))
         <h1>D2R Save Manager</h1>
       </div>
       <nav class="tabs" role="tablist">
-        <button role="tab" :class="{ on: tab === 'characters' }" @click="setTab('characters')">{{ t('tab.characters') }}</button>
-        <button role="tab" :class="{ on: tab === 'items' }" @click="setTab('items')">{{ t('tab.items') }}</button>
-        <button role="tab" :class="{ on: tab === 'transfer' }" @click="setTab('transfer')">{{ t('tab.transfer') }}</button>
-        <button role="tab" :class="{ on: tab === 'backup' }" @click="setTab('backup')">{{ t('tab.backup') }}</button>
-        <button role="tab" :class="{ on: tab === 'scans' }" @click="setTab('scans')">{{ t('tab.scans') }}</button>
+        <button
+          v-for="k in TABS"
+          :key="k"
+          role="tab"
+          :class="{ on: tab === k }"
+          @click="setTab(k)"
+        >{{ t(`tab.${k}`) }}</button>
       </nav>
       <div class="spacer" />
       <!-- mode du jeu affiché par toute l'application, ses compteurs dessous : un bloc étroit, l'en-tête tient à 1440 px -->
@@ -158,6 +162,7 @@ onUnmounted(() => clearTimeout(poll))
       <KeepAlive>
         <CharactersView v-if="tab === 'characters'" />
         <ItemsView v-else-if="tab === 'items'" />
+        <CollectionView v-else-if="tab === 'collection'" />
         <TransferView v-else-if="tab === 'transfer'" />
         <BackupView v-else-if="tab === 'backup'" />
         <ScansView v-else />

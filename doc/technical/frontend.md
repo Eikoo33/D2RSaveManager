@@ -25,6 +25,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [Favourite lists](#favourite-lists)
 - [Shared stash](#shared-stash)
 - [Items tab](#items-tab)
+- [Collection tab](#collection-tab)
 - [Backups tab](#backups-tab)
 - [Restore sub-tab of the Backups tab](#restore-sub-tab-of-the-backups-tab)
 - [Settings sub-tab of the Backups tab](#settings-sub-tab-of-the-backups-tab)
@@ -295,6 +296,19 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 - The menu closes on a second click, Escape, a click elsewhere, or the choice of a format.
 - Each format of `EXPORT_FORMATS` (`api.ts`: `csv`, `json`, `xlsx`, type `ExportFormat`) is a download link `<a :href="api.exportUrl(format)" download>` to `/api/items/export?format=…`, without `fetch`: the backend names the file.
 - Keys `items.export`, `items.exportHint`, `items.exportFormat.*`.
+
+## Collection tab
+
+(`CollectionView`)
+
+The tab of the collection: the uniques, set items, runes and runewords found and missing.
+
+| Element | Content | Key |
+|---|---|---|
+| title `h2` | "Collection", in both languages | `tab.collection` |
+| `.intro` | one sentence: what the collection shows | `collection.intro` |
+
+The view reads nothing yet: it calls no route of the API.
 
 ## Backups tab
 
@@ -744,6 +758,23 @@ It is used by:
 (`App.vue`, `EF-ETAT-01`, `EF-ETAT-02`)
 
 The header carries ⟳ (rescan), ⚙ (settings), ⓘ (about, `EF-ETAT-03`) and the "?" of the user guide.
+
+### Tabs
+
+The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per entry of `TABS` of `App.vue`, in this order:
+
+| Tab | View | Key of its label |
+|---|---|---|
+| Characters | `CharactersView` | `tab.characters` |
+| Items | `ItemsView` | `tab.items` |
+| Collection | `CollectionView` | `tab.collection` |
+| Transfer | `TransferView` | `tab.transfer` |
+| Backups | `BackupView` | `tab.backup` |
+| Scans | `ScansView` | `tab.scans` |
+
+- The tab shown has the class `on`. The views stay alive between two tabs (`KeepAlive`).
+- The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
+- A request to open a sheet (`store.navigate`) switches to Characters, a request to open the favourites (`store.openFavourites`) to Transfer.
 
 The "?" is a link, not a button:
 

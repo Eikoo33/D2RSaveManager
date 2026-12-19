@@ -12,6 +12,7 @@ it("monte l'application dans l'élément #app de la page", async () => {
   expect([...root.querySelectorAll('[role="tab"]')].map((b) => b.textContent)).toEqual([
     'Characters',
     'Items',
+    'Collection',
     'Transfer',
     'Backups',
     'Scans',
