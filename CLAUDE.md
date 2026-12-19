@@ -154,6 +154,8 @@ Details: [doc/technical/architecture.md](doc/technical/architecture.md).
   - in a command line of the `.iss`, a `\` just before a closing quote escapes it: write folder arguments with `/`;
   - the icon exists twice (`installer/windows/` and `backend/crates/d2r-server/icons/`): regenerate both with `installer/windows/make_icon.py`, `build.sh` refuses different copies;
   - do not run the setup on the user's machine without their consent: it installs the real application, launched at logon, on port 8080 by default;
+  - the setup lets the user choose the data folder (TASK-81, user decisions of 2026-12-18 and 2026-12-19) and gives it to the application through the **user environment variable `D2R_SETTINGS_FILE`**, kept by the uninstaller when the data are kept: on a machine where the setup was installed, every launch without `--d2r.settings-file` (a development build, `start.sh`) uses that folder, so a test server always passes its own `--d2r.settings-file`; the installer and the uninstaller pass it to every `--quit` and to the final launch;
+  - the setup is checked by hand with `doc/procedures/installer-manual-test.md`, on a test Windows account, never on the user's own; a change of the `.iss` updates that procedure in the same task;
   - from WSL, `curl` cannot reach Windows' `127.0.0.1`: use `/mnt/c/Windows/System32/curl.exe`.
 - **Rust from WSL** (`cargo.exe`, see `doc/development/development.md`):
   - Ctrl+C typed in a WSL terminal does not stop a Windows process cleanly (ignored or killed outright, depending on the terminal): `start.sh` runs the server under `setsid` and stops it with `--quit` on Ctrl+C;
