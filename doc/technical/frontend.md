@@ -288,11 +288,19 @@ Under the card of the selected item, two boxes list every copy of the same item 
 | `UniquePanel` | a unique (`uniqueId` not null) | `api.unique(uniqueId)` (`GET /api/unique`) | `unique.copies` ("N copies") | `unique.only` |
 | `RunewordPanel` | an item with a runeword (`runeword` true) | `api.runeword(name, category)` (`GET /api/runeword`): the copies of the runeword whose base is of the same family | `runeword.copies` ("Family · N copies", the family being `categoryLabel` of the answer) | `runeword.only` |
 
-An item is never both, so at most one of the two shows. Both:
+An item is never both, so at most one of the two shows. Both load their copies through `useCopiesLoading(key, fetch)` of `copiesLoading.ts`, each giving only its request key and its API call:
 
-1. load on a change of the item (its `uniqueId`, or its runeword `name` and `category`) and of `store.revision`;
-2. show the loading text until the answer, then drop an answer that arrives after the item changed;
-3. report a failure with `toastError` and stay empty.
+| Panel | Request key (`key`) | API call (`fetch`) |
+|---|---|---|
+| `UniquePanel` | `uniqueId`, null for an item that is not a unique | `api.unique(uniqueId)` |
+| `RunewordPanel` | the runeword `name` and the `category` of its base, null for an item without a runeword | `api.runeword(name, category)` |
+
+The composable returns the answer (`info`) and the loading flag (`loading`), given to `CopiesPanel`. It:
+
+1. empties the answer, then asks nothing while the key is null;
+2. loads again when the key changes and at each `store.revision` (a scan or a write);
+3. shows the loading text until the answer, then drops an answer that arrives after the key changed;
+4. reports a failure with `toastError` (an error toast) and stays empty.
 
 The box itself is `CopiesPanel` (presentational): the title (the item type icon, the name in the quality colour `tone`, the count, faint), the "only copy" sentence when there is a single copy, then one `OwnerLink` per copy (plain text with `readOnly`), with a `FolderBadge` for an archived owner. The copy shown on the card (`itemId`) is marked `self`.
 
@@ -806,6 +814,7 @@ Each scan expands, from `ScanRun.details`:
 
 | Composable | File | What it does |
 |---|---|---|
+| `useCopiesLoading(key, fetch)` | `copiesLoading.ts` | the copies of the item under its card: `fetch(key())` when the key is not null, again on a new key and at each `store.revision`; a late answer is dropped, a failure goes to `toastError`. Used by `UniquePanel` and `RunewordPanel` ([Copies of a unique or a runeword](#copies-of-a-unique-or-a-runeword)) |
 | `useListKeys(navigable, selected, listEl, rowSelector)` | `listKeys.ts` | the `onKey` handler of the up / down arrows on a list of items: selects the previous or the next item of `navigable()`, stops at the first and at the last, takes the first when nothing is selected, and scrolls the row `rowSelector` of `listEl` into view; a drop-down list (`SELECT`) keeps its arrows. Used by `CharacterDetail`, `StashDetail` and `ItemsView` |
 | `usePagedHistory(storageKey, fetchPage)` | `pagedHistory.ts` | the page read, the current page and the size; `load()` goes back to the last page when the current one became empty, and rejects when the API fails; `setPage` / `setSize` for `HistoryPager`, which show the error; `setSize` keeps the first displayed row visible |
 | `usePolling(load, refresh)` | `polling.ts` | `load()` on mount, then `refresh()` every 5 s; the timer stops when the tab is deactivated or unmounted, and the tab is refreshed at once when it comes back |
