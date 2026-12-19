@@ -4,8 +4,10 @@ title: 'Collection: finds of every game mode recorded at each scan'
 status: To Do
 assignee: []
 created_date: '2026-12-19T13:48:37Z'
+updated_date: '2026-12-19T15:35:37Z'
 labels:
   - backend
+milestone: m-10
 dependencies:
   - TASK-25
 type: enhancement
