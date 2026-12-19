@@ -62,6 +62,9 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `BackupRestore`, `ScansView`, `HistoryPager`)](#77-backups-and-scans-tabs-backupview-backupsettings-backuprestore-scansview-historypager)
   - [7.8 Transfer tab *(item move)* (`TransferView`, `MoveView`, `BufferPanel`, `FavouritesPanel`, `OwnerPanel`, `FavouritesView`)](#78-transfer-tab-item-move-transferview-moveview-bufferpanel-favouritespanel-ownerpanel-favouritesview)
   - [7.9 Recurring blocks](#79-recurring-blocks)
+  - [7.10 Collection tab: start of a collection (`CollectionStart`)](#710-collection-tab-start-of-a-collection-collectionstart)
+  - [7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)](#711-collection-tab-statistics-collectionstats-collectionbar-collectionprogresschart)
+  - [7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)](#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail)
 - [8. Images and icons](#8-images-and-icons)
   - [Item images](#item-images)
   - [Other icons](#other-icons)
@@ -163,6 +166,7 @@ Where each one is used:
 - **`--selected`**: the item shown (selected, its card displayed) in a layout.
   - A 2 px outline of its tile (`.sel` of `ItemGrid` and `EquipmentDoll`), over a dark blue background `rgba(24, 40, 78, 0.9)`.
   - It is distinct from the gold of picked items, the cyan of the buffer and of arriving items, the white footprint and the red of unusable items.
+  - The same outline marks the tile of the collection wall whose detail is open (section 7.12).
 - **`--blue`**: a secondary accent. *(character statistics)* A statistic raised by the items: "With items" column of `StatsPanel`, like the blue of the game's character screen.
 - **`--q-set-bonus`**: the bonus of a whole set, which depends on the number of pieces worn ("Tal Rasha's Wrappings (3 pieces)").
   - Used in the compositions: detail of a statistic, composition of a skill level, skills summary. Global class `.q-set-bonus`.
@@ -199,7 +203,13 @@ They never carry the meaning "raised" of `--blue`.
 
 ### Item qualities
 
-Classes `.q-<quality>` of `style.css`, used for the names, the tile borders and the badges:
+Classes `.q-<quality>` of `style.css`, used for the names, the tile borders and the badges. The class of an item comes from `qualityClass` (`store.ts`), so every screen that shows an item name follows the same rule:
+
+1. a runeword takes `.q-runeword`;
+2. otherwise a rune (category `rune`) takes `.q-rune`, whatever its quality: the game writes rune names in orange;
+3. otherwise the item takes the class of its quality.
+
+The tile of an item in a grid (`ItemGrid`: inventory, personal stash, cube, shared stash tabs, Transfer tab, Move to preview) takes its border from `qualityClass` called without the category: a rune keeps the border of an ordinary item (`.q-normal`), only its name is orange.
 
 | Quality | Class | Colour |
 |---|---|---|
@@ -210,7 +220,8 @@ Classes `.q-<quality>` of `style.css`, used for the names, the tile borders and 
 | crafted | `.q-crafted` | `#ffa53a` |
 | tempered | `.q-tempered` | `#e08cff` |
 | runeword | `.q-runeword` | `#c8b07a` |
-| normal and superior | `.q-normal`, `.q-superior` | `#e6e6e6` |
+| rune | `.q-rune` | `--q-rune`, which is `var(--q-crafted)`: the orange of crafted items, `#ffa53a` |
+| normal and superior (gems and other normal items included) | `.q-normal`, `.q-superior` | `#e6e6e6` |
 | inferior | `.q-inferior` | `#8d8d8d` |
 
 ### Character classes
@@ -226,7 +237,7 @@ The name of a character is in the colour of its class, on the cards and in the t
 | `#ffcc66` | ★ mark of a quest reward still to collect (*quests and waypoints*) | something to do in the game, never the gold of what is chosen |
 | `#2f7a3a` dashed border, `rgba(24, 92, 38, 0.45)` background | free spots of a mule (dark green, dotted) | free room, distinct from the bright green of sets |
 | `#ffb3ab`, `#ffd5d0` | text on a red background: banner "backend unreachable", error toast | the text stays light |
-| `#9fd49a` | the detected git repository of the Backups settings, the outcome of a restore | a success: a soft green, paler than the green of sets |
+| `#9fd49a` | the detected git repository of the Backups settings, the outcome of a restore, the bar and the percentage of a complete collection or category | a success: a soft green, paler than the green of sets |
 
 ## 3. Typography and general shapes
 
@@ -299,7 +310,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 
 | State | Mark | Where |
 |---|---|---|
-| Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background; hover lightens the background | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
+| Ordinary item | 1 px border in the colour of its quality (`currentColor`; a rune keeps the white border of a normal item), dark background; hover lightens the background | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
 | Item shown (selected, its card displayed) | **blue** outline in a layout, warm background in a list (details below) | sheets, layouts, Items tab |
 | Ethereal item | tile at 70 % opacity | layouts |
 | Hidden item of a grid, of the equipment or of a shared stash tab | a tile like any item (details below) | layouts |
@@ -465,6 +476,7 @@ A badge that names an archive folder (`FolderBadge`) starts with the folder pict
 | `homonym` | `HomonymBadge` | a character present in several folders (section 4) | `--duplicate` |
 | `space` | `CharactersView` | free-room count of a mule card, with the item shape | light green on the dark green of the free spots |
 | `copies` | Items tab | "N copies" of a group | gold on gold-dim |
+| `novelties` | header (`App.vue`) | number of finds of the collection not seen yet, on the Collection tab; its tooltip and label say "N new find(s)" | gold on gold-dim, like `copies`: a count that draws the eye without meaning a warning |
 | `trig` | `ScansView`, `BackupSettings` | trigger of a history row | see below |
 | `new` | backup history | "new folder" of a backup run | soft green `#9fd49a` |
 | `git` | backup history | git outcome of a backup run | soft green when committed or pushed, `--error` on an error |
@@ -527,6 +539,8 @@ All are files of `frontend/src/components/`.
 | `OwnerPanel` | one owner of the Move sub-tab: its lists and its layout |
 | `FavouritesView` | the Favourites sub-tab |
 | `ItemTile` | the content of an item tile (buffer, favourites panel, "Move to…") |
+| `CollectionStart` | the Collection tab while the collection of the mode is not started: what there is to find, the two ways to start it |
+| `CollectionWall`, `CollectionTile`, `CollectionEntryDetail` | the wall of the Collection tab, one of its tiles, the detail of a found entry |
 
 The recurring blocks are described in section 7.9.
 
@@ -561,9 +575,10 @@ On a sheet, the item list keeps a minimum height (`--list-min-height`, 300 px, `
 Left → right, vertically centred, gap 16 (8 between lines), padding 10 × 18, bottom border, brown gradient:
 
 1. **Brand**: 32 px logo, then the gold title (19 px), gap 10.
-2. **Tabs** (12 px from the brand, gap 4): Characters, Items, *(item move)* Transfer, Backups, Scans.
+2. **Tabs** (12 px from the brand, gap 4): Characters, Items, Collection, *(item move)* Transfer, Backups, Scans.
    - Each tab is a button padded 6 × 14, muted and unframed.
    - The active one is gold, framed (`--border-strong`), on a `--panel-3` background.
+   - Collection carries, after its label and a space, the badge of its **novelties** (`novelties`, section 6): the number of finds of the collection of the mode shown that the user has not seen yet. It is absent at 0, and disappears as soon as the user consults the tab, including when a scan records a find while the tab is shown.
 3. A spacer pushes the rest to the right.
 4. **The game mode block** (`.mode`), three lines:
    1. the mode shown, written in full ("Reign of the Warlock · Softcore"): gold, 12.5 px;
@@ -601,7 +616,7 @@ It comes after the red and yellow banners.
 
 #### Content
 
-- The five tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left.
+- The six tabs are kept alive (`KeepAlive`): coming back to a tab finds it as it was left.
 - The active tab is remembered (`localStorage`).
 - A click on an owner name anywhere switches to Characters.
 
@@ -1528,6 +1543,153 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - last, "New list…", which turns into a field and a small "Create" on one line (gap 4, padding 4);
 - the keyboard focus goes to its first entry at opening.
 
+### 7.10 Collection tab: start of a collection (`CollectionStart`)
+
+While the collection of the game mode shown is not started, the card of the Collection tab shows, under its title and introduction, from top to bottom (14 px between blocks):
+
+1. the sentence "The collection of this game mode is not started.";
+2. the list of what there is to find, one bulleted line per category ("Uniques: 415 to find");
+3. the question "How do you want to start it?", in semi-bold;
+4. the two choices side by side, as two boxes of a grid (260 px wide at least, they go one under the other when the card is narrower; gap 14);
+5. while the start runs, the progress text (faint, `role="status"`);
+6. after a refusal, the message of the error (`.error-text`), except for a collection already started (see below).
+
+Each choice is a box with a `--border` outline, radius 8, padding 12 × 14, holding:
+
+| Part | Look |
+|---|---|
+| the button ("New collection", "Take over what exists") | a framed text button (`button` style), never `ghost`: it is an action with a text |
+| its explanation | faint text, 13 px, 520 px wide at most, under the button (gap 6); linked to the button by `aria-describedby`, so that a screen reader reads it with the button |
+
+The explanation of the take-over depends on the kind of game of the mode: in Reign of the Warlock it starts with the game's Chronicle, in the Expansion it says that there is no Chronicle.
+
+**Why a confirmation.** A started collection cannot be reset from the interface. Each button therefore opens the confirmation dialog (`DialogHost`, section 9) before anything is written:
+
+- its title is "Start the collection";
+- its text is specific to the choice and names the mode ("Reign of the Warlock, Hardcore");
+- its confirm button carries the label of the choice;
+- it is not a danger dialog: nothing existing is destroyed.
+
+**While the start runs**, both buttons are disabled, so that a second start cannot be sent; the take-over can take a moment, which the progress text says.
+
+**Success** is reported by a success toast (section 9), the way the other actions of the application report theirs; the tab then shows the started collection.
+
+**A collection already started elsewhere** (another window started it first) is refused. Its message goes into an error toast (section 9), then the tab shows the started collection. The message cannot stay in the `.error-text` line: that line belongs to the start screen, which the started collection replaces.
+
+### 7.11 Collection tab: statistics (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)
+
+The statistics of a started collection sit above the wall, in the card of the tab (`EF-COL-08`). They stay compact, so that the wall is reached without a long scroll.
+
+#### Layout of the statistics
+
+Three panels (`.panel`, gap 12, 14 under the intro), left → right:
+
+1. the summary: the found count and its bar, then the bars of the categories;
+2. the last finds;
+3. the progress chart.
+
+- The panels sit side by side while each keeps 280 px (`repeat(auto-fit, minmax(280px, 1fr))`), and stack on a narrow window.
+- They align at the top; each keeps its own height.
+
+#### Bars of the collection
+
+| Part | Look |
+|---|---|
+| found count | "681 / 682 found (99%)", 15 px, gold, like the summary of the tab |
+| bar | 6 px high, pill, `--border` border, `--panel-2` background, filled in `--gold-dim` up to the percentage, as the experience bar |
+| category row | a four-column grid shared by the rows, so that they align: label, bar, count (muted), percentage; 12.5 px, numbers in tabular figures |
+| complete (100 %) | the fill of the bar and the percentage in the success green `#9fd49a` |
+
+The success green marks a complete collection or category: 100 % only means everything is found, since the percentage is rounded down. No new colour: completion is a success, and the green of sets stays for set items.
+
+#### List of the last finds
+
+- One row per find, separated by a `--border` line: the name on its own line (13 px, in the colour of its kind: unique gold, set green, runeword gold, rune orange), then the date and time (faint), the origin as a small `.badge` and the source (muted), 12 px, wrapping.
+- The date is absolute, date and time, as in the histories: the list holds finds of several months, and a relative form ("3 days ago") would change while the tab stays open.
+- The list scrolls inside its panel beyond 200 px (`.scroll`).
+- Empty: one short muted sentence, "No find yet.".
+
+#### Progress chart
+
+| Part | Look |
+|---|---|
+| curve | a step line, 1.5 px gold, over its area in `--gold-dim` at 35 % opacity; the last point a gold dot |
+| frame | two dashed `--border` lines: the total at the top, 0 at the bottom |
+| labels | 11.5 px, faint, tabular figures: the total and 0 on the left, the found count of the last point on the right at its height (gold), the first and last dates under the chart |
+| caption | the numbers in a sentence, 12 px, muted, under the dates |
+| size | the SVG takes the width of its panel through its `viewBox` (300 × 100), its height follows |
+
+- **A step curve**: the count is cumulative and only rises on the days that hold a find. A sloped line would show finds between two days where there were none.
+- **A real time scale**: two points a month apart are a month apart, so that a pause in the hunt reads as a flat step.
+- **The full height is the total of the catalogue**: the height of the curve reads as the share of the collection found, not as a growth that always fills the chart.
+- One day only: the dot alone, in the middle, with its value. No day: one short muted sentence.
+
+### 7.12 Collection tab: the wall (`CollectionWall`, `CollectionTile`, `CollectionEntryDetail`)
+
+The wall of a started collection (`EF-COL-05` to `EF-COL-07`), under the summary of the tab. Top → bottom:
+
+1. the **filter**: a segmented control of four `small` buttons, joined, like the Location control of the Items tab. The chosen one is gold on brown (`#4a3622`, gold-dim border). On the same line, 16 px to its right, the two icon buttons "Expand all" and "Collapse all" (see below), 2 px apart; the line wraps on a narrow window;
+2. the **groups**, in the order of the tree, each a heading then its tiles;
+3. on the right, while an entry is open, the **detail** column.
+
+#### Expand all, collapse all
+
+| Aspect | Choice |
+|---|---|
+| Button | icon only, `ghost small` (no frame until hovered), 3 px × 5 px padding, centred on the line of the filter |
+| Icon | inline SVG, 16 px: a double chevron down for "Expand all", a double chevron up for "Collapse all"; the same 2.5 stroke with round caps as the chevron of the group headings, in the colour of the button (`--muted`, `--text` on hover) |
+| Text | none visible: the label is the tooltip (`title`) and the accessible name (`aria-label`) |
+| Disabled | when it can change nothing; the icon is dimmed by the global disabled opacity |
+
+#### Group headings
+
+| Depth | Look | Indent |
+|---|---|---|
+| category | Georgia 16 px, gold | none |
+| sub-group: a family of the uniques, a set | 14 px, semi-bold, text colour | 12 px |
+| type: a type of the uniques (axes, helms…) | 13 px, semi-bold | 24 px |
+| tier and deeper: the tier of a type (normal, exceptional, elite); a deeper group keeps this look | 12 px, semi-bold, `--muted` | 36 px |
+
+- The heading is a button without a frame: a 14 px chevron (the one of the group banners of the Items tab, turned −90° while folded), the label, then "count / total (percent%)" in 12 px `--muted`.
+- The count follows the filter: the found ones under All and Found, the missing ones under Missing, those no longer owned under No longer owned; the percentage is that of the count shown. The text keeps the same short form under every filter (the pressed filter button says what is shown); the `title` of the heading names what is counted ("3 / 10 missing (30%)"), on hover and for a screen reader.
+- Hovering the heading turns its label gold.
+- The tiles of a group follow its heading, 22 px in, wrapping, with gaps of 10 px between rows and 6 px between tiles.
+
+#### Tile
+
+A compact tile: 86 px wide, at least 86 px high, padding 6 × 4, radius 6, 1 px `--border` border, dark background `rgba(8, 7, 6, 0.55)`.
+
+- **Picture**: 44 px high, at most 64 px wide, kept in its proportions.
+- **Name under the picture**, always visible: Georgia 11.5 px semi-bold, two lines at most, centred, in the colour of its quality (unique gold `q-unique`, set green `q-set`, rune orange `q-rune`, runeword `q-runeword`).
+  - Most uniques have no picture of their own and show the picture of their base: the picture alone would not tell two uniques of the same base apart. The name is therefore under the picture rather than on hover.
+  - The full name and the state are also its `title` and its accessible name.
+- **Runeword**: no picture of its own. Its runes are shown side by side, in the order they go into the item, at 24 px each. The tile widens to hold them (six runes at most), its name below.
+- A found tile is a button: hover gives a `--panel-2` background and a gold-dim border, focus the gold outline of every button.
+
+#### The three states, the novelty and the entry shown
+
+| State | Look | Why |
+|---|---|---|
+| missing | picture in grey (`filter: grayscale(1)`) at 40 % opacity; name in `--muted`, normal weight; not clickable | absent but still readable: the name keeps a 6.7:1 contrast on the tile |
+| found, owned | picture and name in colour | the ordinary look of an item |
+| found, no longer owned | in colour, dashed `--border-strong` border, and a 12 px circle crossed out in `--muted` in the top right corner | a discreet mark: the entry still counts as found |
+| new find (any found state) | gold border, and a "New" pill astride the top edge: 9.5 px gold text, gold-dim border, `--panel-2` background | the gold of the novelties badge of the tab, which draws the eye without meaning a warning |
+| detail open | **blue** 2 px outline (`--selected`, offset −1 px) on a dark blue background `rgba(24, 40, 78, 0.9)` | the meaning "item shown" of the layouts |
+
+A missing tile opens nothing: its only information, its name, is already on the tile.
+
+#### Detail column
+
+- A 300 px column on the right of the wall, 16 px apart; the wall keeps the rest and its tiles wrap again. Without an open entry, the wall takes the whole width.
+- The column sticks to the top of the page while the wall scrolls (`position: sticky`, 12 px from the top), and scrolls by itself when it is taller than the window.
+- A framed block, as the card column of the Items tab: radius 8, padding 14 × 16, dark background, 13 px.
+- Top → bottom:
+  1. the name (Georgia 15 px, colour of its quality) and the ✕ (`ghost`) on the right;
+  2. the find: "Found on", "Origin", "Dropped by" (labels in `--muted`, values in text colour);
+  3. the title of the copies (11 px, upper case, faint), then one line per copy behind a 2 px `--border-strong` left border: the owner link with its place, the class in faint, the archive-folder badge; the copies socketed in the same item share one line, followed by "×2" in faint, as a quantity of the Items tab;
+  4. or "No copy left in the saves." in `--muted`.
+- The panel takes the focus when it opens (gold outline). Escape or ✕ closes it and gives the focus back to its tile.
+
 ## 8. Images and icons
 
 ### Item images
@@ -1592,7 +1754,7 @@ Otherwise, a line **pictogram** per category: SVG, stroke 1.5, round caps, in th
 
 **Where the error text is used.**
 
-- The class `.error-text` is used by: the failed rows of the histories, the sheet read errors, the invalid mule regex, the git repository line in error.
+- The class `.error-text` is used by: the failed rows of the histories, the sheet read errors, the invalid mule regex, the git repository line in error, the refusal of the start of a collection.
 - The "unreadable" status of the scans also uses `var(--error)`.
 - Examples of yellow warnings: the "folder not found" banner, the "partial" badge.
 

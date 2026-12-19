@@ -23,6 +23,7 @@ exclude_globs = [
     "xtask/src/main.rs",
     "crates/d2r-app/src/testing/backup_target.rs",
     "crates/d2r-app/src/testing/clock.rs",
+    "crates/d2r-app/src/testing/collection_store.rs",
     "crates/d2r-app/src/testing/disk.rs",
     "crates/d2r-app/src/testing/favourites_store.rs",
     "crates/d2r-app/src/testing/folder_opener.rs",

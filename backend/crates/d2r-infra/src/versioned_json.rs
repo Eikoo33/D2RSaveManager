@@ -1,6 +1,6 @@
 //! JSON files of the data folder that start with their version (`"version": 1`): the
-//! histories and the move buffer. A file is read whole and written through a temporary file
-//! of its folder, then renamed.
+//! histories, the move buffer, the favourite lists and the collections. A file is read whole
+//! and written through a temporary file of its folder, then renamed.
 
 use std::fs;
 use std::io;

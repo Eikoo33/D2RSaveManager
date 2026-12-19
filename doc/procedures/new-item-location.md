@@ -64,7 +64,8 @@ Markers of a `.d2s` named below: `JM` starts an item list (then a 16-bit count o
 | `error.rs` | `Section` | names the section whose marker is missing |
 | `stash.rs` | `read_d2i` | reads the tabs of a `.d2i`, each behind a 64-byte header (see below) |
 | `stash.rs` | `TabKind` | the type of a tab: `Normal`, `Materials`, `Chronicle`, `Unknown(u8)` |
-| `stash.rs` | `StashTab` | one tab read: kind, gold, items |
+| `stash.rs` | `StashTab` | one tab read: kind, gold, items, and the finds of a Chronicle tab (`chronicle`) |
+| `chronicle.rs` | `read_chronicle` | reads the body of a Chronicle tab instead of an item list (layout: [The Chronicle tab](../technical/architecture.md#the-chronicle-tab)) |
 | `item_position.rs` | `StoragePage` | the grids an item can be written to: `Inventory` page 0, `Cube` 3, `Stash` 4 |
 | `item_position.rs` | `Placement` | where an item is written: `Stored { page, x, y }` or `Equipped { slot }` |
 | `item_position.rs` | `position_fields` | values and widths of the position fields to write |
@@ -140,7 +141,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `scan/character_scan.rs` | `readable` | locates each item of a character (`character_location`; `fixed(...)` for mercenary, corpse and golem: every item of the list at one location) and numbers them in that order |
 | `scan/character_scan.rs` | `is_grid` | whether a location is a grid of a character (inventory, personal stash, cube) |
 | `scan/character_scan.rs` | — | the hidden items of the grids and of the equipment |
-| `scan/stash_scan.rs` | `readable` | normal tabs → `StashTab(n)`; materials tab → stacks in `StashRunes` / `StashGems` / `StashMaterials`; chronicle and unknown tabs skipped |
+| `scan/stash_scan.rs` | `readable` | normal tabs → `StashTab(n)`; materials tab → stacks in `StashRunes` / `StashGems` / `StashMaterials`; chronicle tab kept apart in `ScannedStash.chronicle` (for the collection); unknown tabs skipped |
 | `scan/stash_scan.rs` | `StashInfo.normal_tabs`, `materials_tab`, `tab_count` | the tabs a stash has |
 | `scan.rs` | `position` | the `x` / `y` of a record: `(body_location, 0)` when equipped, else `(x, y)` |
 | `scan.rs` | `occupied_cells` | the cells of its grid taken by an item |
@@ -240,7 +241,7 @@ Found by reading the code (no run). API codes named below (details in [api.md](.
 Backend:
 
 - `TabKind::from_byte` gives `Unknown(byte)` (`d2r-save/src/stash.rs`).
-- Its item list is still read: only a chronicle tab is skipped (`stash.rs`, `read_d2i`).
+- Its item list is still read: only a chronicle tab is read otherwise, as a Chronicle (`stash.rs`, `read_d2i`).
 - The scan adds its gold (`d2r-app/src/scan/stash_scan.rs`, `readable`), then skips it (`stash_scan.rs`). Its items are **neither listed, numbered nor counted**.
 - A read error of its list is not reported in `StashInfo.error`: the `continue` skips it.
 - `save_items::stash_items` skips it too (`d2r-app/src/item_move/save_items.rs`), so numbering stays consistent.
@@ -381,7 +382,7 @@ flowchart LR
 
 1. **Backend**: nothing to change.
    - Add a test only if a save with more tabs is approved as a reference save.
-   - In `backend/crates/d2r-app/src/scan/stash_scan.rs`, the test `the_normal_tabs_are_numbered_without_the_chronicle_and_the_gold_of_all_tabs_is_summed` already covers numbering. Extend it with more tabs only if the game numbers them differently (e.g. separate pages).
+   - In `backend/crates/d2r-app/src/scan/stash_scan.rs`, the test `the_normal_tabs_are_numbered_without_the_chronicle_nor_an_unknown_tab_and_the_gold_of_all_tabs_is_summed` already covers numbering. Extend it with more tabs only if the game numbers them differently (e.g. separate pages).
 2. **Front end**: check with the new number of tabs:
    - `StashDetail.vue`: the chips of the tabs and the "Layout" block;
    - `OwnerPanel.vue`: Transfer tab, one 10 × 10 panel per tab;
@@ -411,7 +412,7 @@ First ask the user, and record the answers in `business-rules.md`:
       Relics,
       // from_byte: 3 => Self::Relics,   byte: Self::Relics => 3,
       ```
-   3. If the tab has no item list (like `Chronicle`), add it to the `if kind == TabKind::Chronicle` branch of `read_d2i`.
+   3. If the tab has no item list (like `Chronicle`, whose branch of `read_d2i` reads its body with `chronicle::read_chronicle`), give it its own branch in `read_d2i`, which reads nothing or its own content.
    4. If it may give or receive items: `stash_graft::read_tab` refuses every kind but `Normal` (`stash_graft.rs`). Widen it, and extend `backend/crates/d2r-save/tests/stash_graft.rs`: a graft into and out of the new tab, the size of the tab corrected.
    5. The `parse/ModernSharedStashSoftCoreV2.d2i.json` golden file writes the type as a number: nothing changes unless a reference save holds the new tab.
 2. **`d2r-core`** (`backend/crates/d2r-core/src/scan_labels.rs`):
@@ -422,8 +423,9 @@ First ask the user, and record the answers in `business-rules.md`:
       - add a `Grid` constant in `placement.rs`;
       - add an arm in `placement/occupancy.rs` `stash_occupancy`, with a test in its `tests` module (which already builds `tab(TabKind::Unknown(7), …)`).
 3. **`d2r-app`**:
-   1. `scan/stash_scan.rs` `readable`: a new arm of `match tab.kind` (today `TabKind::Chronicle | TabKind::Unknown(_) => continue`), with its own numbering if needed. Decide:
+   1. `scan/stash_scan.rs` `readable`: a new arm of `match tab.kind` (today `TabKind::Chronicle` keeps the Chronicle in `ScannedStash.chronicle`, `TabKind::Unknown(_) => continue`), with its own numbering if needed. Decide:
       - whether its items enter the counters (`runes`, `gems`, `materials`, `uniques`…) and `tab_count`;
+      - whether its items are stacks that count their quantity: `units` (`stash_scan.rs`) gives the quantity for `StashRunes`, `StashGems` and `StashMaterials`, 1 otherwise. The stash counters and the numbers of runes of the collection share it (`held_entries` of `collection/collection_service.rs`): a stack of runes counted 1 would make a rune taken from it look like a rune picked up;
       - whether its hidden items are served (`hidden_items` keeps only `Location::StashTab(_)`).
 
       Add the fields of `StashInfo` the front end needs (e.g. `relicsTab: bool`, see step 4). Test first in the `tests` module of `stash_scan.rs` (helpers `stash(tabs, languages)`, `tab(kind, gold, items)`, `places(...)`).

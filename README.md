@@ -5,6 +5,7 @@ Local save manager for **Diablo II: Resurrected**, on Windows.
 It reads your characters and your shared stashes, and lets you:
 - find any item in a few keystrokes, described as in the game, with its real image;
 - see each character's sheet: its layout as in the game, its statistics and those of its mercenary, its skill trees and its quests;
+- follow your collection of uniques, set items, runes and runewords (the "Holy Grail"): what is found, what is missing, and where each found item is;
 - move items between your characters and shared stashes, and keep your favourite items in named lists;
 - put away the characters you no longer play, with no risk to your saves;
 - back up your saves automatically, keeping the most recent backups of each game mode, with an optional push to a git repository;
@@ -64,6 +65,11 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/new-version.png"><img src="doc/functional/images/user-guide/new-version.png" alt="The new version banner"></a><br><sub>The new version banner</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/log.png"><img src="doc/functional/images/user-guide/log.png" alt="The Log tab of the Settings window"></a><br><sub>The Log tab of the Settings window</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-copies.png"><img src="doc/functional/images/user-guide/restore-copies.png" alt="The dated backups of the Restore sub-tab"></a><br><sub>The dated backups of the Restore sub-tab</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-start.png"><img src="doc/functional/images/user-guide/collection-start.png" alt="The start of a collection"></a><br><sub>The start of a collection</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection.png"><img src="doc/functional/images/user-guide/collection.png" alt="The Collection tab"></a><br><sub>The Collection tab</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/collection-entry.png"><img src="doc/functional/images/user-guide/collection-entry.png" alt="The detail of a found entry"></a><br><sub>The detail of a found entry</sub></td>
   </tr>
 </table>
 
@@ -180,7 +186,7 @@ The game tables (`backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core
 
 - [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT):
   - the Excel tables, copied whole except `lowqualityitems.txt` (its `Name` column only);
-  - the RotW strings, mercenary names, quest titles and area names included. Each string keeps only its `id`, `Key`, `enUS` and `frFR`.
+  - the RotW strings, mercenary names, quest titles, area names and the names of monsters, characters and objects included. Each string keeps only its `id`, `Key`, `enUS` and `frFR`.
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions.
 - [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables.
 - The game's own archives (D2R 3.4.95032), extracted whole with [CascLib](https://github.com/ladislav-zezula/CascLib) (MIT): `hireling.txt` (the mercenaries) and `automagic.txt` (the automagic affixes, for the required level), in `backend/crates/d2r-core/donnees/excel/`.

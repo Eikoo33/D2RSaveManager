@@ -56,6 +56,8 @@ function dragStart(e: DragEvent, r: ItemRecord) {
 const cells = computed(() =>
   Array.from({ length: props.cols * props.rows }, (_, i) => ({ x: i % props.cols, y: Math.floor(i / props.cols) })),
 )
+/** teinte de la bordure d'une case : celle de la qualité, sans l'orange des runes (réservé à leur nom) */
+const tileTone = (r: ItemRecord) => qualityClass(r.item.quality, r.item.runeword, '')
 /** place de l'objet : taille inconnue, une case */
 const rect = (r: ItemRecord) => ({ x: r.x, y: r.y, w: r.item.invWidth ?? 1, h: r.item.invHeight ?? 1 })
 const placed = (r: ItemRecord) => {
@@ -123,7 +125,7 @@ const footprint = computed(() => {
       :key="r.id"
       type="button"
       class="tile"
-      :class="[qualityClass(r.item.quality, r.item.runeword), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
+      :class="[tileTone(r), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
       :style="placed(r)"
       :title="r.item.name"
       :draggable="movable"

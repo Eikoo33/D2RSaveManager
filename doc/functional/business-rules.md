@@ -2,7 +2,7 @@
 
 [← Index](../../llm.md)
 
-Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
+Rules the code must always respect: lossless archiving, hidden miscellaneous items, restore from a backup, mules, languages, settings priority, item move, favourite lists. Then come the rules about items taken from the game (its tables, the save format, outside sources), each with its source. The [collection](#collection) closes the document. They detail the `RG-…` business rules of the [functional specification](functional-specification.md).
 
 ## Archiving
 
@@ -1145,6 +1145,44 @@ The types of `itemtypes.txt` form a tree: a type derives from the types of its c
 | 13 | `weap` | weapon |
 | 14 | `poti` | potion |
 | 15 | `misc` | miscellaneous |
+
+**Category of a type in the interface of the game.** The column `UICategory` of `itemtypes.txt` gives a type the category the game uses to sort items in its interface; its value is also the key of the label of that category in the game strings (`item-names.json`). Each type has its own value, not inherited from its parent types; a type without one has none. The collection sorts the unique weapons and armour by it (see [The wall of the collection](#the-wall-of-the-collection)). Every weapon type and every armour type of the game has one. The weapon types:
+
+| `UICategory` | Label (en / fr) | Weapon types (`type`) |
+|---|---|---|
+| `axes` | Axes / Haches | `axe` |
+| `wands` | Wands / Baguettes | `wand` |
+| `maces` | Maces / Masses | `club`, `mace`, `hamm` |
+| `scept` | Scepters / Sceptres | `scep` |
+| `sword` | Swords / Épées | `swor` |
+| `daggs` | Daggers / Dagues | `knif` |
+| `spear` | Spears / Lances | `spea` |
+| `poles` | Polearms / Armes d’hast | `pole` |
+| `stave` | Staves / Bâtons | `staf` |
+| `bows` | Bows / Arcs | `bow` |
+| `xbows` | Crossbows / Arbalètes | `xbow` |
+| `amazo` | Amazon / Amazone | `abow`, `aspe`, `ajav` (Amazon bows, spears and javelins) |
+| `sorce` | Sorceress / Sorcière | `orb` |
+| `assas` | Assassin / Assassin | `h2h`, `h2h2` (claws) |
+| `throw` | Throwing / Lancer | `tkni`, `taxe`, `tpot` (throwing knives, axes and potions) |
+| `javel` | Javelins / Javelots | `jave` |
+
+The armour types, in the order of `armor.txt`. The column `Class` of the type (see the class of a type below) restricts five of them to a class: `pelt` (`dru`), `phlm` (`bar`), `ashd` (`pal`), `head` (`nec`) and `grim` (`war`). Circlets (`circ`) belong to no class, but have their own `UICategory`:
+
+| `UICategory` | Label (en / fr) | Armour types (`type`) | Category of the base |
+|---|---|---|---|
+| `helms` | Helms / Heaumes | `helm` | helm |
+| `armor` | Armor / Armures | `tors` (body armour) | body armour |
+| `shlds` | Shields / Boucliers | `shie` | shield |
+| `glove` | Gloves / Gants | `glov` | gloves |
+| `boots` | Boots / Bottes | `boot` | boots |
+| `belts` | Belts / Ceintures | `belt` | belt |
+| `druid` | Druid / Druide | `pelt` (druid pelts) | helm |
+| `barbh` | Barbarian / Barbare | `phlm` (barbarian primal helms) | helm |
+| `palad` | Paladin / Paladin | `ashd` (paladin auric shields) | shield |
+| `necro` | Necromancer / Nécromancien | `head` (necromancer voodoo heads) | shield |
+| `circl` | Circlets / Bandeaux | `circ` (circlets) | helm |
+| `warlo` | Warlock / Démoniste | `grim` (warlock grimoires) | shield |
 
 **Families.** The rules below name families of items. A family is a type and all its descendants:
 
@@ -2530,3 +2568,454 @@ An aura has one line per item, even when another item gives the same aura with a
 - Two copies of the same item are two lines.
 
 **Order.** By kind in the order above, then by value from the highest, then by the name of the source, then by the name of the target. Names are in the item language.
+
+## Collection
+
+The collection tracks, for each game mode, which items of the game have been found at least once (Backlog task TASK-25). Its catalogue is the list of everything there is to find, taken from the game tables.
+
+### What the collection counts
+
+| Category | What it holds | Source |
+|---|---|---|
+| uniques | each row with an identifier (`*ID`) and a known base item (`code`) | `uniqueitems.txt` |
+| set items | each row with an identifier (`*ID`) and a known base item (`item`) | `setitems.txt` |
+| runes | each base item whose type descends from `rune` (rune): El to Zod | `misc.txt`, `itemtypes.txt` |
+| runewords | each runeword the game makes: column `complete` (the runeword can be made) set to 1 | `runes.txt` |
+
+A runeword is counted once, whatever the base it is made in.
+
+### Rows left out of the collection
+
+| Case | What happens | Source |
+|---|---|---|
+| the game leaves the row out of its Chronicle: column `disableChronicle` set to 1 | left out, unless its base is a charm | `uniqueitems.txt`, `setitems.txt` |
+| the base is a charm: its type descends from `char` (charm) | kept, even when `disableChronicle` is 1 | `itemtypes.txt`; a choice of the application, not a rule of the game |
+| the row has no base item, or a base no item table knows | left out: no such item can exist in a save | `uniqueitems.txt`, `setitems.txt` |
+| the base is a quest item: column `quest` (the quest the item belongs to) not 0 | left out, whatever `disableChronicle` says | `weapons.txt`, `armor.txt`, `misc.txt`; a choice of the application, not a rule of the game |
+| the runeword is not made by the game (`complete` empty) | left out | `runes.txt` |
+
+The rows the Chronicle leaves out, and what the collection does with them:
+
+| Rows | Base | Collection |
+|---|---|---|
+| Azurewrath | Crystal Sword (`crs`) | left out |
+| Constricting Ring | Ring (`rin`) | left out |
+| Darkfear | Armet (`ulm`) | left out |
+| Gore Ripper, Zakarum's Salvation, Odium, Larzuk's Champion, Giantmaimer, Nethercrow, Warriv's Warder, Merman's Speed, Sigurd's Staunch | none | left out |
+| the five items of the set Warlord's Glory | Gauntlets, Great Helm…: no charm | left out |
+| Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft | Grand Charm (`cm3`, type `lcha`, Large Charm) | counted |
+| their six "Crafted" versions (Crafted Cold Rupture…) | Crafted Sunder Charm (`cs2`, type `csch`) | counted |
+
+The uniques whose base is a quest item, left out of the catalogue of every kind of game (no set item has such a base):
+
+| Unique | Identifier (`*ID`) | Base | `quest` of the base |
+|---|---|---|---|
+| Amulet of the Viper | 123 | Amulet of the Viper (`vip`, `misc.txt`) | 10 |
+| Staff of Kings | 124 | Staff of Kings (`msf`, `weapons.txt`) | 10 |
+| Horadric Staff | 125 | Horadric Staff (`hst`, `weapons.txt`) | 10 |
+| Hell Forge Hammer | 126 | Hellforge Hammer (`hfh`, `weapons.txt`) | 25 |
+| Khalim's Flail | 127 | Khalim's Flail (`qf1`, `weapons.txt`) | 17 |
+| Khalim's Will | 128 | Khalim's Will (`qf2`, `weapons.txt`) | 17 |
+
+### Size of the catalogue
+
+Each kind of game has its own catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)):
+
+| Category | Reign of the Warlock | Expansion |
+|---|---|---|
+| uniques | 415 | 397 |
+| set items | 135 | 127 |
+| runes | 33 | 33 |
+| runewords | 99 | 94 |
+
+### Groups of the catalogue
+
+| Category | Sub-groups | Order |
+|---|---|---|
+| uniques | the family of the base, then its type, then the tier of the base (see [The wall of the collection](#the-wall-of-the-collection)) | by identifier (`*ID`) |
+| set items | one sub-group per set (column `set`) | by identifier, which follows the sets in the order of the table |
+| runes | none | by code, from El (`r01`) to Zod (`r33`) |
+| runewords | none | the order of `runes.txt` |
+
+The picture of an entry:
+
+| Category | Picture | Source |
+|---|---|---|
+| uniques, set items, runes | the base item (`code` of `uniqueitems.txt`, `item` of `setitems.txt`, the code of the rune) | the tables |
+| runewords | its runes side by side, in the order they go into the item: a runeword has no base of its own | columns `Rune1` to `Rune6` of `runes.txt` |
+
+The family of a unique comes from the category of its base (see [Item types](#item-types)):
+
+| Family | Categories of the base |
+|---|---|
+| weapons | weapon |
+| armour | helm, body armour, shield, gloves, boots, belt |
+| jewellery and charms | ring, amulet, jewel, charm |
+
+Every unique of the game has a base of one of these categories. A base of another category would go to the weapons: a choice of the application.
+
+### One catalogue per kind of game
+
+The tables do not tell which items only exist in Reign of the Warlock. So a list kept by hand names them: the file `reign-of-the-warlock-only.txt`, embedded with the game tables.
+
+| Kind of game | Its catalogue |
+|---|---|
+| Reign of the Warlock | everything the rules above count |
+| Expansion | the same, without the entries of the list |
+
+What the list holds, and why:
+
+| Entries | Identifiers | Why they only exist in Reign of the Warlock |
+|---|---|---|
+| the twelve uniques of the group `Warlock Class Pack`: Ars Al'Diabolos, Ars Tor'Baalos, Ars Dul'Mephistos, Measured Wrath, Dreadfang, Wraithstep, Bloodpact Shard, Sling, Opalvein, Entropy Locket, Gheed's Wager, Hellwarden's Will | `uniqueitems.txt` 408 to 419 | the group of the Warlock, the class of Reign of the Warlock; the first four are on grimoires and burnt texts, bases of the Warlock |
+| the six uniques on a Colossal Jewel (`cjw`): Defender's Bile, Guardian's Thunder, Protector's Frost, Defender's Fire, Protector's Stone, Guardian's Light | `uniqueitems.txt` 420 to 425 | the Colossal Jewel only exists in Reign of the Warlock |
+| the three items of the set Bane's Garments | `setitems.txt` 132 to 134 | a set added with the Warlock: its names come after his in the strings |
+| the five items of the set Horazon's Splendor | `setitems.txt` 135 to 139 | the same; Horazon's Secrets is on an Occult Codex, a base of the Warlock |
+| the runewords Authority, Void, Coven, Vigilance and Ritual | `runes.txt` | they give Warlock skills (Psychic Ward, Miasma Chains, Abyss, Sigil Lethargy, Sigil Death), or go into a grimoire (Vigilance) |
+
+The runes exist in both kinds of game: the list names none.
+
+The list is checked against the catalogue of Reign of the Warlock. Each line gives the key of an entry and its English name. A key the catalogue does not hold, a name that is not the name of that entry, or a key listed twice is refused. After a game patch, the list is kept by hand: see [Keeping the list of what only exists in Reign of the Warlock](../procedures/collection-warlock-only-list.md).
+
+What the tables hold, and why they cannot tell the kind of game:
+
+| Column or row | Table | Values |
+|---|---|---|
+| `version` | `uniqueitems.txt`, `sets.txt`, the item tables | 0 (Classic) or 100 (Expansion); the rows of Reign of the Warlock also have 100 |
+| `firstLadderSeason`, `lastLadderSeason` | `uniqueitems.txt` | filled only for the six sunder charms (season 2) |
+| `firstLadderSeason`, `lastLadderSeason` | `setitems.txt` | always empty |
+| `firstLadderSeason`, `lastLadderSeason` | `runes.txt` | ladder seasons 1 to 3 and 12, not the kind of game |
+| separator row `Warlock Class Pack` | `uniqueitems.txt` | a row without identifier before the uniques 408 to 437; nothing marks the rows themselves, and `setitems.txt` has no such row |
+| `*Patch Release` | `runes.txt` | a comment of the game designers (`109`, `D2R Ladder 3`…), empty for many rows |
+
+### An item and its entry
+
+| Item | Its entry | Source |
+|---|---|---|
+| a unique | its row of `uniqueitems.txt` | save format |
+| a set item | its row of `setitems.txt` | save format |
+| a rune | its base | save format |
+| a runeword | its name: the save holds the identifier of the name of the runeword in the strings | save format |
+
+### A collection is started by the user
+
+Each game mode has its own collection: the kind of game (Expansion or Reign of the Warlock) crossed with softcore or hardcore, four collections in all.
+
+| State | What it means | Source |
+|---|---|---|
+| not started | the user has not started the collection of this mode: nothing is counted | a choice of the application |
+| started | the collection counts the finds from its start date, even when nothing is found yet | a choice of the application |
+| unreadable | the collection is kept in the data folder but cannot be read: it is neither rewritten nor deleted, so that it can be repaired by hand | a choice of the application |
+
+The start date is kept with the collection, in the data folder (see [storage.md](../technical/storage.md#collections)).
+
+### A find
+
+A find is an entry of the catalogue seen for the first time in a game mode. It keeps:
+
+- the entry;
+- the date of the first time;
+- its origin (below);
+- for a find of the Chronicle, the source the Chronicle gives: the monster or chest that dropped the item, none when the Chronicle gives 0.
+
+A find never keeps who carries the item: neither a character nor a stash. A choice of the application.
+
+### Origins of a find
+
+| Origin | When | Date | Source |
+|---|---|---|---|
+| Chronicle | the Chronicle of a shared stash of Reign of the Warlock holds the entry | the date the Chronicle gives | save format |
+| scan | a scan after the start sees an item of the entry in a save | the scan that saw it | a choice of the application |
+| found before | the scan of the take-over of what exists, when the collection starts, sees an item of the entry | the take-over | a choice of the application |
+
+The Chronicle gives a date in minutes since 1970-01-01 00:00 UTC (save format).
+
+### The Chronicle is the reference
+
+The Chronicle is the reference for what it holds. A choice of the application.
+
+| The find kept | Seen again by | What happens |
+|---|---|---|
+| none | any origin | the entry becomes a find |
+| scan or found before | the Chronicle | the find takes the date, the source and the origin of the Chronicle |
+| scan or found before | a scan or the take-over | nothing changes: the first time stays |
+| Chronicle | any origin | nothing changes: a find of the Chronicle is never replaced |
+
+### A find is never removed
+
+An item sold, lost or destroyed stays counted. A choice of the application.
+
+A find whose entry the catalogue of the mode no longer holds stays in the collection file too, but nothing counts it (see [Percentages of the collection](#percentages-of-the-collection)).
+
+### Novelties
+
+A choice of the application.
+
+- Each find recorded after the start is a novelty until the user looks at the collection.
+- The finds of the take-over are never novelties.
+- A find that takes the date of the Chronicle keeps its state: it does not become a novelty again.
+- Looking at the collection clears the novelties. The finds stay.
+- Only the finds of entries of the catalogue of the mode are counted as novelties.
+
+### Starting a collection
+
+The user starts the collection of the game mode shown, with one of two choices. A choice of the application.
+
+| Choice | What the collection holds at its start | Start date |
+|---|---|---|
+| new | nothing: every entry is still to find | the moment of the start |
+| take-over of what exists | the finds of the Chronicle, then every entry the saves of the mode hold (below) | the moment of the start |
+
+| Case | What happens |
+|---|---|
+| the collection of the mode is not started | it starts |
+| the collection of the mode is already started | the start is refused: the collection stays as it is |
+| the collection of the mode is kept but cannot be read | the start is refused: the kept collection is never overwritten |
+
+Starting the collection of a mode never touches the collections of the other modes.
+
+### Taking over what exists
+
+The take-over records, in this order:
+
+1. **The Chronicle** of the shared stash of the mode. Only the shared stashes of Reign of the Warlock have one, and softcore and hardcore each have their own file. Each find of the Chronicle keeps its date and its source (origin Chronicle).
+2. **What the saves of the mode hold**: each entry of the catalogue that an item of the mode stands for, and that the Chronicle did not give, is found before (origin found before), dated the take-over, without a carrier.
+
+What counts in step 2:
+
+| Where | Counted |
+|---|---|
+| the active characters and the characters of the archive folders | yes: equipped, inventory, personal stash, cube, belt and mercenary |
+| the shared stash of the mode | yes: its normal tabs and its materials tab (runes in stacks) |
+| an item in a socket of another item (a rune, a unique jewel) | yes, like the item that holds it |
+| a mule, a dead hardcore character | yes, like any character |
+| the saves of the other modes, the shared stashes of the archive folders, the dated backups | no |
+| an item whose entry the catalogue of the kind of game does not hold | no (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) |
+
+- A find of the Chronicle whose identifier is in no entry of the catalogue (a row the collection leaves out) is ignored.
+- A Chronicle that cannot be read is skipped: the take-over goes on with the saves alone.
+- The setting that shows the miscellaneous items changes nothing: the catalogue holds none of them.
+- No find of the take-over is a novelty (see [Novelties](#novelties)).
+
+Sources: the Chronicle and the items read from the saves (save format); the order and what counts are choices of the application.
+
+### Finds after a scan
+
+After each scan, the collection of the game mode shown records what the scan saw for the first time. A choice of the application.
+
+| The collection of the mode | What a scan does |
+|---|---|
+| not started | nothing: the user starts it first |
+| started | records, in this order, the finds of the Chronicle, then the entries the saves of the mode hold |
+| unreadable | nothing: it is neither read again nor rewritten until the application restarts |
+
+What a started collection records, in this order:
+
+1. **The Chronicle** of the shared stash of the mode (Reign of the Warlock only), at every scan:
+   - an entry not found yet becomes a find with the date and the source of the Chronicle (origin Chronicle);
+   - a find first recorded by a scan or by the take-over takes the date, the source and the origin of the Chronicle (see [The Chronicle is the reference](#the-chronicle-is-the-reference)).
+2. **What the saves of the mode hold**: each entry of the catalogue an item stands for, and that is not found yet, becomes a find dated the end of the scan, without a carrier (origin scan). This covers the Expansion, the runes and what the Chronicle leaves out. A rune made in the Horadric Cube is the exception: it is not recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
+
+What counts in step 2 is what counts for the take-over (see [Taking over what exists](#taking-over-what-exists)).
+
+| Case | What happens |
+|---|---|
+| an item appears between two scans | its entry becomes a find, dated the scan that saw it |
+| a rune appears between two scans, made in the Horadric Cube | nothing is recorded (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
+| an item disappears (sold, lost, destroyed) | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
+| nothing new, and the same number of each rune | nothing is written |
+| the collection cannot be written | its new finds are kept in memory and written at the next scan; nothing is lost |
+| a Chronicle cannot be read | the scan records the items of the saves alone |
+
+- Each new find is a novelty (see [Novelties](#novelties)).
+- Only the collection of the mode shown is recorded: the scan only holds the items and the Chronicle of that mode. The finds of the other modes are recorded when the user shows their mode.
+
+Sources: the Chronicle and the items read from the saves (save format); the order, the dates and the modes recorded are choices of the application.
+
+### A rune made in the Horadric Cube is not a find
+
+A rune counts only when it is picked up. A rune made in the Horadric Cube, from runes of the rank just below, is not a find. A choice of the user.
+
+A save holds neither an identifier nor an origin for a rune: a rune is a compact item, written as its code alone. So the two are told apart by deduction, between two scans.
+
+**The cube recipe.** The Horadric Cube turns runes of one rank into one rune of the rank just above. Deduced from the game: the recipes are in `cubemain.txt` (the cube recipes of the game), a table the application does not embed.
+
+| Runes put in the cube | Number taken | The rune made |
+|---|---|---|
+| El (`r01`) to Pul (`r21`) | 3 | the rune just above: Eld (`r02`) to Um (`r22`) |
+| Um (`r22`) to Cham (`r32`) | 2 | the rune just above: Mal (`r23`) to Zod (`r33`) |
+
+- El, the lowest rune, is never made in the cube.
+- Most of these recipes also take a gem. The collection does not follow gems: only the runes count in the deduction.
+
+**The numbers of runes.** The collection of a mode keeps, with its finds, the number of each rune the last recorded scan saw in the saves of the mode. They are counted where the take-over counts (see [Taking over what exists](#taking-over-what-exists)), every rune included:
+
+- a rune in a socket counts one;
+- a stack of runes in the materials tab of a shared stash of Reign of the Warlock counts its quantity;
+- any other rune counts one.
+
+**The deduction.** At each scan of a started collection that read every save of the mode:
+
+1. Without numbers kept (the first scan after the start, or a collection kept before the numbers were), there is nothing to compare: every rune held is recorded as before.
+2. Otherwise, for each rune whose number rose since the numbers kept (`gained` = now − before):
+   1. The runes of the rank just below that are gone (`lost` = before − now, 0 when it rose) are those the cube can have used.
+   2. The cube can have made `lost` ÷ the number one upgrade takes, rounded down. Runes upgraded in a row between two scans count too: the runes the cube made just below are added to those lost there (9 El make 3 Eld, which make a Tir, the Eld never being seen).
+   3. When `gained` is more than what the cube can have made, at least one rune was picked up: the rune becomes a find, as any item seen by a scan. Otherwise it is taken as made in the cube and is not recorded.
+3. The numbers of this scan replace those kept.
+
+| Case | Before | After | What is recorded |
+|---|---|---|---|
+| 2 Ist upgraded into a Gul | 2 Ist | 1 Gul | nothing: the Gul was made in the cube |
+| a Gul picked up | 2 Ist | 2 Ist, 1 Gul | the Gul |
+| 3 Ist lost and 2 Gul gained | 3 Ist | 2 Gul | the Gul: 3 Ist make one Gul only, so the other was picked up |
+| 2 El lost and an Eld gained | 2 El | 1 Eld | the Eld: an Eld takes 3 El |
+| 3 Mal lost and a Gul gained | 3 Mal | 1 Gul | the Gul: 3 Mal make one Ist, one short of a Gul |
+| 9 El lost and a Tir gained | 9 El | 1 Tir | nothing: 9 El make 3 Eld, which make a Tir |
+| a Gul made in the cube, then nothing more | 1 Gul | 1 Gul | nothing: the number did not rise |
+| a Gul made in the cube, then a second one picked up | 1 Gul | 2 Gul | the Gul |
+| a Gul already found, a second one made in the cube | 1 Gul, 2 Ist | 2 Gul | nothing new: the Gul stays found |
+
+- A rune found stays found: a find is never removed (see [A find is never removed](#a-find-is-never-removed)).
+- The take-over does not change: the runes present at the take-over are found before, in both kinds of game, since the Chronicle holds no rune (see [Taking over what exists](#taking-over-what-exists)). The deduction only applies to the runes that appear afterwards.
+- A rune made in the cube stays missing on the wall, even though the saves hold it (see [States of an entry](#states-of-an-entry)).
+
+**A scan that missed a save.** When a save of the scan cannot be read (a character or a shared stash, whole or one of its items), or the saves folder is missing, its runes are missing from the scan: they would come back at the next scan as a false rise. A false find is worse than a late one, so:
+
+| The collection keeps numbers | What a scan that missed a save does with the runes |
+|---|---|
+| no | records every rune held, as before; keeps no numbers |
+| yes | records no rune, and keeps the numbers of the last scan that read every save |
+
+The next scan that reads every save compares its numbers with those kept: a rune picked up meanwhile is recorded then, a rune made in the cube meanwhile is not.
+
+Sources: the rune upgrade recipes are deduced from the game (`cubemain.txt`); the rule that a rune made in the cube is not a find, and the deduction between two scans, are choices of the user; what a scan that missed a save does is a choice of the application.
+
+### Novelties consulted
+
+A choice of the application.
+
+| Action | What happens |
+|---|---|
+| the number of novelties is asked | the number of finds of entries of the catalogue that are novelties; 0 when the collection is not started or cannot be read |
+| the user consults the collection | every novelty is cleared; the finds stay |
+| the user consults a collection without novelty | nothing changes, nothing is written |
+| the clearing cannot be written | the novelties stay |
+
+### The wall of the collection
+
+The Collection tab shows the collection of the game mode shown. A choice of the application.
+
+| The collection of the mode | What the tab shows |
+|---|---|
+| not started | what there is to find: the number of entries of each category, and the offer to start it |
+| started | the wall of every entry of the catalogue, its percentages and its statistics |
+| unreadable | that it cannot be read, nothing else |
+
+The wall follows the groups of the catalogue (see [Groups of the catalogue](#groups-of-the-catalogue)):
+
+| Level | Uniques | Set items | Runes | Runewords |
+|---|---|---|---|---|
+| category | uniques | set items | runes | runewords |
+| sub-group | the family: weapons, armour, jewellery and charms | the set | none | none |
+| second sub-group | the type of the base (see the table below) | none | none | none |
+| third sub-group | weapons and armour: the tier of the base (normal, exceptional, elite); jewellery and charms: none | none | none | none |
+
+The family and the type of a unique, from its base:
+
+| Family | Label (en / fr) | Bases | Type | Source of the type |
+|---|---|---|---|---|
+| weapons | Weapons / Armes | the category weapon | the category of the type of the base in the interface of the game: axes, wands, maces, scepters, swords, daggers, spears, polearms, staves, bows, crossbows, Amazon, Sorceress, Assassin, throwing, javelins | `itemtypes.txt`, column `UICategory` of the `type` of the base; its label in the game strings (see [Item types](#item-types)) |
+| armour | Armor / Armure | the categories helm, body armour, shield, gloves, boots, belt | the category of the type of the base in the interface of the game: helms, body armour, shields, gloves, boots, belts, then the class items in their own types: Barbarian, Necromancer, Paladin, Druid, circlets, Warlock | `itemtypes.txt`, column `UICategory` of the `type` of the base; its label in the game strings, except body armour (see [Item types](#item-types)) |
+| jewellery and charms | Jewelry and charms / Bijoux et charmes | the categories amulet, ring, charm, jewel | the category of the base: amulets, rings, charms, jewels | the category of the base (see [Item types](#item-types)) |
+
+The tier of a base (see [Item bases](#item-bases)):
+
+| Tier | When | Source |
+|---|---|---|
+| normal | the base has a `normcode` and its code is neither the `ubercode` nor the `ultracode` of its row | `weapons.txt` and `armor.txt`, columns `normcode`, `ubercode`, `ultracode` |
+| exceptional | its code is the `ubercode` of its row | the same |
+| elite | its code is the `ultracode` of its row | the same |
+| none | the base has no `normcode`: rings, amulets, charms, jewels | the same |
+
+- Categories come in this order: uniques, set items, runes, runewords.
+- The families and the types come in the order of their first entry in the catalogue.
+- The body armour type is labelled as the body armour category of the application, "Body armor" / "Armures de corps": the game names its `UICategory` "Armor" / "Armures", as the family that holds it.
+- A weapon or armour base whose type has no `UICategory` lies in the type of its category instead (helms, shields… for the armour, weapons for a weapon), labelled as the category facet. No base of the game is in that case: a test fails when a patch breaks it.
+- The tiers come in the order normal, exceptional, elite. A tier without entry has no group.
+- An entry whose base has no tier lies in its type directly, outside any tier: all the jewellery and charms. Every weapon and armour base of a unique has a tier.
+- The entries come in the order of the catalogue, in each group.
+- The label of a category, a family, a type or a tier is in the interface language; the name of a set or of an entry is in the item language.
+
+The unique weapons and armour, by type and tier (normal / exceptional / elite):
+
+| Family | Type | Reign of the Warlock | Expansion |
+|---|---|---|---|
+| weapons | axes | 10 / 10 / 8 | 10 / 10 / 8 |
+| weapons | wands | 4 / 4 / 2 | 4 / 4 / 2 |
+| weapons | maces | 8 / 8 / 10 | 8 / 8 / 10 |
+| weapons | scepters | 3 / 3 / 3 | 3 / 3 / 3 |
+| weapons | swords | 13 / 14 / 9 | 13 / 14 / 8 |
+| weapons | daggers | 4 / 4 / 4 | 4 / 4 / 3 |
+| weapons | spears | 5 / 5 / 3 | 5 / 5 / 3 |
+| weapons | polearms | 6 / 6 / 4 | 6 / 6 / 4 |
+| weapons | staves | 5 / 5 / 2 | 5 / 5 / 2 |
+| weapons | bows | 8 / 8 / 3 | 8 / 8 / 3 |
+| weapons | crossbows | 4 / 4 / 2 | 4 / 4 / 2 |
+| weapons | Amazon | 0 / 3 / 3 | 0 / 3 / 3 |
+| weapons | Sorceress | 0 / 1 / 2 | 0 / 1 / 2 |
+| weapons | Assassin | 0 / 1 / 3 | 0 / 1 / 3 |
+| weapons | throwing | 0 / 2 / 3 | 0 / 2 / 3 |
+| weapons | javelins | 0 / 0 / 3 | 0 / 0 / 3 |
+| armour | helms | 8 / 9 / 7 | 8 / 8 / 7 |
+| armour | body armour | 15 / 15 / 7 | 15 / 15 / 7 |
+| armour | shields | 8 / 8 / 6 | 8 / 8 / 6 |
+| armour | gloves | 5 / 5 / 3 | 5 / 5 / 3 |
+| armour | boots | 5 / 5 / 4 | 5 / 5 / 3 |
+| armour | belts | 5 / 5 / 4 | 5 / 5 / 3 |
+| armour | Barbarian | 0 / 1 / 3 | 0 / 1 / 3 |
+| armour | Necromancer | 0 / 1 / 2 | 0 / 1 / 2 |
+| armour | Paladin | 0 / 1 / 2 | 0 / 1 / 2 |
+| armour | Druid | 0 / 1 / 3 | 0 / 1 / 3 |
+| armour | circlets | 0 / 1 / 1 | 0 / 1 / 1 |
+| armour | Warlock | 0 / 1 / 3 | none: the Expansion has no grimoire |
+
+### States of an entry
+
+A choice of the application.
+
+| State | When | What the wall shows |
+|---|---|---|
+| missing | never found | its picture, greyed, and its name |
+| owned | found, and the last scan sees at least one copy | its picture, its find and where each copy lies |
+| no longer owned | found, but the last scan sees no copy: sold, lost or destroyed | its picture with a discreet mark, and its find |
+
+- An item the last scan holds but that the collection has not recorded yet stays missing: the scan that follows records it (see [Finds after a scan](#finds-after-a-scan)).
+- A rune made in the Horadric Cube stays missing while the saves hold it, without its copies: it is not a find (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)).
+- A copy counts wherever the scan sees it, as for the take-over (see [Taking over what exists](#taking-over-what-exists)). A copy in a socket lies where the item that holds it lies.
+- The find of an entry gives its date, its origin and, for a find of the Chronicle, the name of what dropped it in the item language, when the game knows that source.
+
+### Percentages of the collection
+
+A choice of the application.
+
+- The percentage of a group is its entries found divided by its entries, its sub-groups included.
+- It is given for the whole collection, for each category and for each sub-group.
+- A find whose entry is no longer in the catalogue of the mode is not counted: neither found, nor in the last finds, nor in the progress, nor in the novelties. It happens for a row a game patch removed, a row the collection now leaves out (a unique on a quest item, see [Rows left out of the collection](#rows-left-out-of-the-collection)), or a file changed by hand.
+
+### Last finds
+
+The 20 most recent finds, most recent first; two finds of the same date come by their key. Each gives its name, its date, its origin and its source. A choice of the application.
+
+- Only the finds of the Chronicle and those seen by a scan are listed.
+- The finds found before the start are left out: they all carry the date of the take-over, so they would hide the real last finds of the Chronicle.
+- Right after a take-over without any find of the Chronicle nor of a scan, the list is empty.
+- The counts, the wall, the progress and the novelties still hold the finds found before.
+
+### Progress of the collection
+
+The number of entries found by the end of each day, from the first day of a find to the last. A choice of the application.
+
+- A day is the local day of the machine.
+- Only the days holding at least one find have a point.
+- The finds found before the start count on the day of the take-over: their date is the take-over.
+- The finds of the Chronicle count on the day the Chronicle gives.

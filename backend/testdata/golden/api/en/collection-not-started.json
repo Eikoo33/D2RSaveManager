@@ -1,0 +1,64 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/collection",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "gameMode": {
+        "gameKind": "rotw",
+        "hardcore": false
+      },
+      "state": "notStarted",
+      "startedAt": null,
+      "found": 0,
+      "total": 682,
+      "novelties": 0,
+      "originLabels": {
+        "chronicle": "Chronicle",
+        "scan": "Scan",
+        "foundBefore": "Found before"
+      },
+      "categories": [
+        {
+          "key": "uniques",
+          "label": "Uniques",
+          "found": 0,
+          "total": 415,
+          "groups": [],
+          "entries": []
+        },
+        {
+          "key": "setItems",
+          "label": "Set items",
+          "found": 0,
+          "total": 135,
+          "groups": [],
+          "entries": []
+        },
+        {
+          "key": "runes",
+          "label": "Runes",
+          "found": 0,
+          "total": 33,
+          "groups": [],
+          "entries": []
+        },
+        {
+          "key": "runewords",
+          "label": "Runewords",
+          "found": 0,
+          "total": 99,
+          "groups": [],
+          "entries": []
+        }
+      ],
+      "lastFinds": [],
+      "progress": []
+    }
+  }
+}

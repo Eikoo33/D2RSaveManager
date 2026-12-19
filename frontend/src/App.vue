@@ -6,6 +6,7 @@ import { ensureConfig } from './config'
 import { formatDate, formatNumber, lang, t } from './i18n'
 import CharactersView from './components/CharactersView.vue'
 import ItemsView from './components/ItemsView.vue'
+import CollectionView from './components/CollectionView.vue'
 import BackupView from './components/BackupView.vue'
 import ScansView from './components/ScansView.vue'
 import TransferView from './components/TransferView.vue'
@@ -15,8 +16,9 @@ import DialogHost from './components/DialogHost.vue'
 import UpdateBanner from './components/UpdateBanner.vue'
 import GameModePicker from './components/GameModePicker.vue'
 
-type Tab = 'characters' | 'items' | 'transfer' | 'backup' | 'scans'
-const TABS: Tab[] = ['characters', 'items', 'transfer', 'backup', 'scans']
+type Tab = 'characters' | 'items' | 'collection' | 'transfer' | 'backup' | 'scans'
+/** onglets de l'en-tête, dans leur ordre d'affichage */
+const TABS: Tab[] = ['characters', 'items', 'collection', 'transfer', 'backup', 'scans']
 const savedTab = localStorage.getItem('tab') as Tab | null
 const tab = ref<Tab>(savedTab && TABS.includes(savedTab) ? savedTab : 'characters')
 const showSettings = ref(false)
@@ -38,6 +40,9 @@ const scanTitle = computed(() => {
       : t('scan.off')
   return `${t('rescan')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
 })
+
+/** trouvailles de la collection du mode affiché pas encore vues, d'après le statut */
+const novelties = computed(() => store.status?.collectionNovelties ?? 0)
 
 function setTab(t: Tab) {
   tab.value = t
@@ -105,12 +110,23 @@ onUnmounted(() => clearTimeout(poll))
         <img class="logo" src="/favicon.svg" alt="" aria-hidden="true" />
         <h1>D2R Save Manager</h1>
       </div>
+      <!-- pastille de Collection : ses trouvailles pas encore vues, effacées en consultant l'onglet (collection.ts) -->
       <nav class="tabs" role="tablist">
-        <button role="tab" :class="{ on: tab === 'characters' }" @click="setTab('characters')">{{ t('tab.characters') }}</button>
-        <button role="tab" :class="{ on: tab === 'items' }" @click="setTab('items')">{{ t('tab.items') }}</button>
-        <button role="tab" :class="{ on: tab === 'transfer' }" @click="setTab('transfer')">{{ t('tab.transfer') }}</button>
-        <button role="tab" :class="{ on: tab === 'backup' }" @click="setTab('backup')">{{ t('tab.backup') }}</button>
-        <button role="tab" :class="{ on: tab === 'scans' }" @click="setTab('scans')">{{ t('tab.scans') }}</button>
+        <button
+          v-for="k in TABS"
+          :key="k"
+          role="tab"
+          :class="{ on: tab === k }"
+          @click="setTab(k)"
+        >{{ t(`tab.${k}`) }}<template v-if="k === 'collection' && novelties > 0"
+            >{{ ' ' }}<span
+              class="badge novelties"
+              role="img"
+              :title="t('collection.novelties', { n: novelties })"
+              :aria-label="t('collection.novelties', { n: novelties })"
+              >{{ novelties }}</span
+            ></template
+          ></button>
       </nav>
       <div class="spacer" />
       <!-- mode du jeu affiché par toute l'application, ses compteurs dessous : un bloc étroit, l'en-tête tient à 1440 px -->
@@ -158,6 +174,7 @@ onUnmounted(() => clearTimeout(poll))
       <KeepAlive>
         <CharactersView v-if="tab === 'characters'" />
         <ItemsView v-else-if="tab === 'items'" />
+        <CollectionView v-else-if="tab === 'collection'" />
         <TransferView v-else-if="tab === 'transfer'" />
         <BackupView v-else-if="tab === 'backup'" />
         <ScansView v-else />
@@ -222,6 +239,12 @@ onUnmounted(() => clearTimeout(poll))
   color: var(--gold);
   border-color: var(--border-strong);
   background: var(--panel-3);
+}
+/* pastille des nouveautés de la collection : or sur bordure or atténué, comme le nombre d'exemplaires de l'onglet
+   Objets */
+.badge.novelties {
+  color: var(--gold);
+  border-color: var(--gold-dim);
 }
 .spacer {
   flex: 1;

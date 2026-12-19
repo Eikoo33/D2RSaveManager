@@ -2,6 +2,7 @@
 //! injection): the facade holds the use cases and their sequences, this module only chooses
 //! the adapters and their configuration.
 
+use std::marker::PhantomData;
 use std::sync::Arc;
 
 use d2r_app::backup::game_process::GameProbe;
@@ -9,10 +10,12 @@ use d2r_app::backup::trash::Trash;
 use d2r_app::facade::{Adapters, AppFacade, Ports, Setup};
 use d2r_app::folder_opener::FolderOpener;
 use d2r_app::logs::logs_folder;
+use d2r_app::time::clock::Clock;
 use d2r_infra::csv_zip_writer::CsvZipWriter;
 use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::git_process::ProcessGit;
+use d2r_infra::json_collection_store::JsonCollectionStore;
 use d2r_infra::json_favourites_store::JsonFavouritesStore;
 use d2r_infra::json_history_store::JsonHistoryStore;
 use d2r_infra::json_move_buffer_store::JsonMoveBufferStore;
@@ -33,21 +36,23 @@ pub type Folders = Arc<dyn FolderOpener + Send + Sync>;
 /// The Recycle Bin, where a backup deleted by the user goes.
 pub type RecycleBins = Arc<dyn Trash + Send + Sync>;
 
-/// The adapters of the server: the disk, the clock and the processes of the system.
-pub struct ServerPorts;
+/// The adapters of the server: the disk, the clock `C` (the clock of the system, but for the
+/// replay of the golden files) and the processes of the system.
+pub struct ServerPorts<C = SystemClock>(PhantomData<C>);
 
-impl Ports for ServerPorts {
+impl<C: Clock + Clone + Send + Sync + 'static> Ports for ServerPorts<C> {
     type Saves = FsSaveStore;
-    type Clock = SystemClock;
+    type Clock = C;
     type Histories = JsonHistoryStore;
     type Settings = JsonSettingsStore;
     type Game = Probe;
     type Target = FsBackupTarget;
     type Git = ProcessGit;
     type Csv = CsvZipWriter;
-    type Xlsx = XlsxWriter<SystemClock>;
+    type Xlsx = XlsxWriter<C>;
     type MoveBuffer = JsonMoveBufferStore;
     type Favourites = JsonFavouritesStore;
+    type Collections = JsonCollectionStore;
     type LogLevels = LevelSwitch;
     type LogFiles = LogFolder;
     type Folders = Folders;
@@ -68,7 +73,27 @@ pub fn services(
     folders: Folders,
     trash: RecycleBins,
 ) -> Services {
-    let clock = SystemClock::local();
+    services_at(
+        config,
+        probe,
+        log_levels,
+        folders,
+        trash,
+        SystemClock::local(),
+    )
+}
+
+/// The [`services`] read on `clock` instead of the clock of the system: the replay of the
+/// golden files reads a stopped clock, so that the dates the application records (the start
+/// of a collection) are always the same.
+pub fn services_at<C: Clock + Clone + Send + Sync + 'static>(
+    config: &Config,
+    probe: Probe,
+    log_levels: LevelSwitch,
+    folders: Folders,
+    trash: RecycleBins,
+    clock: C,
+) -> AppFacade<ServerPorts<C>> {
     let settings = JsonSettingsStore::new(config.settings_file.clone());
     let data_dir = settings.data_dir();
     AppFacade::new(
@@ -84,6 +109,7 @@ pub fn services(
             xlsx: XlsxWriter::new(clock),
             move_buffer: JsonMoveBufferStore::new(&data_dir),
             favourites: JsonFavouritesStore::new(&data_dir),
+            collections: JsonCollectionStore::new(&data_dir),
             log_levels,
             log_files: LogFolder::new(logs_folder(&data_dir), logging::NAME),
             folders,

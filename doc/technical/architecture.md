@@ -42,8 +42,8 @@ The domain knows neither HTTP, nor the files, nor the system.
                     ▼                      ▼                       ▼
         ┌──────────────────────────────────────────────────────────────────────┐
         │ d2r-app: use cases (scan, list, search, archive, back up, configure, │
-        │ histories, item move, favourite lists) + ports (traits) + API DTOs + │
-        │ typed errors                                                         │
+        │ histories, item move, favourite lists), collection of a game mode +  │
+        │ ports (traits) + API DTOs + typed errors                             │
         └───────────┬──────────────────────────────────────────────┬───────────┘
                     ▼                                              ▼
         ┌──────────────────────────┐            ┌──────────────────────────────┐
@@ -85,7 +85,7 @@ graph TD
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
-| `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
+| `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
 | `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment). Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app`, `d2r-core` | `jiff`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
@@ -97,6 +97,7 @@ graph TD
 #### Content of d2r-app
 
 - **Use cases**: scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists.
+- **Domain of its own**: the collection of a game mode (`collection`).
 - **Their ports**: [Ports of d2r-app](#ports-of-d2r-app).
 - **API DTOs**: module `models`.
 - **Typed errors** and their en / fr texts.
@@ -182,6 +183,7 @@ backend/
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, defense, damage)
       donnees/excel/, donnees/strings/   embedded tables
+      donnees/collection/     list kept by hand of what only exists in Reign of the Warlock
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
                   holds the use case and declares the submodules of its folder)   → d2r-app modules
@@ -192,6 +194,7 @@ backend/
       src/item_move/          item move and move buffer
       src/export/             inventory export
       src/favourites/         favourite lists
+      src/collection/         collection of the items found, per game mode
       src/settings/           settings
       src/logs/               format of the log lines, reading of the logs
       src/time/               clock, instants and durations
@@ -207,7 +210,8 @@ frontend/src/
   api.ts            TypeScript types of the DTOs + REST client
   store.ts          global state: status, offline, revision, toasts, navigate/openOwner, openFavourites (Transfer › Favourites,
                     on the lists of an item), muleRegex()/isMule()
-  i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tItem(), formatNumber, formatDate…
+  i18n.ts           LANGUAGES (single list of the languages, Lang type), t(), tItem(), formatNumber, formatDate,
+                    formatDay (a calendar day YYYY-MM-DD)…
   locales/          one file per language (en.ts: reference of the keys, fr.ts): name, locale, dictionary, search
                     examples, size units
   itemIcons.ts      real images by item code: runes, gems, materials (assets/items), charms, rings, amulets and
@@ -221,7 +225,7 @@ frontend/src/
   skillKeys.ts      skillKey(): selection key of a skill of the Skills tab (tree-, item- or aura-<id>)
   questIcons.ts     questIcon(): image of a quest (assets/quests, file = API quest id a1q1 … a5q6), Quests tab
   freeSpace.ts      free cells and number of storable items per size (inventory + personal stash)
-  collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search; shared by CharacterDetail and StashDetail
+  collapsedGroups.ts collapsed groups of a sheet (useCollapsedGroups): localStorage key and defaults, groups opened by force, all expanded during a search, all replaced at once (setCollapsed); shared by CharacterDetail, StashDetail and CollectionWall
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view; shared by the two sheets and the Items view
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by BackupSettings (Settings sub-tab of BackupView) and ScansView
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupSettings and ScansView
@@ -243,6 +247,17 @@ frontend/src/
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
                     actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
                     thrown), favouritesToBuffer() and its summary toast
+  collection.ts     collection of the game mode shown, for the Collection tab (TASK-25): followCollection() (read at
+                    each showing of the tab, then at each store.revision or change of the mode shown while it is
+                    shown; a read that brings novelties clears them), startCollection(), markCollectionSeen(),
+                    collectionPercent()
+  collectionChart.ts  scales and paths of the progress chart of the collection (CollectionProgressChart): chartPoints()
+                    (real time scale on x, 0 to the total on y), stepLine(), stepArea()
+  collectionWall.ts the wall of the Collection tab (TASK-25): filterGroups() (the tree reduced to the entries a filter
+                    keeps), groupCount() (the number of the heading of a group under a filter), findFound() (a found
+                    entry by its key, at any depth), entryTone() (quality class of the name of an entry), groupCopies()
+                    (the copies socketed in the same item on one line of the detail), shared by CollectionWall,
+                    CollectionTile and CollectionEntryDetail
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)
@@ -269,7 +284,8 @@ The save format, without input / output: bytes in, model out.
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `item` | the items of a save and the reading of an item |
 | `character` | `read_d2s`, v97 to v105: the character, its quests, waypoints, base stats and skills section (points invested per class skill) |
-| `stash` | `read_d2i`, materials tab included |
+| `stash` | `read_d2i`, materials tab included; the Chronicle tab is read by `chronicle` |
+| `chronicle` | `read_chronicle`: the finds of the Chronicle tab of a `.d2i` (set items, uniques, runewords), see [The Chronicle tab](#the-chronicle-tab) |
 | `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item` |
 | `graft` | item move: `remove_item`, `insert_item`, `move_item` graft the bytes of an item into an item list of a `.d2s`, then rewrite the count, the size and the checksum; `d2s_checksum` |
 | `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
@@ -288,6 +304,7 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `ItemListSpan` | where an item list lies: count and items | the item move |
 | `Character.item_list`, `merc_item_list` | the item lists of the character and of its mercenary | |
 | `StashTab` | for each tab: its version, its range and its list | |
+| `StashTab.chronicle` | for the Chronicle tab: its finds (`Chronicle`, three lists of `ChronicleFind`) | the collection |
 | `Character.mercenary_type`, `mercenary_experience` | the type and the experience of the mercenary | |
 | `Character.strength`, `dexterity` | the base strength and dexterity | the equipment checks of the item move |
 | `energy`, `vitality`, `unused_stat_points`, `unused_skill_points`, `experience` | the other base statistics of the character | its statistics |
@@ -296,6 +313,41 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
 | `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
+
+#### The Chronicle tab
+
+The Chronicle tab (type byte 2 of a tab header, `TabKind::Chronicle`) is the game's record of the set items, uniques and runewords the account has found. It exists in the shared stashes of Reign of the Warlock. It holds no item list. After its 64-byte tab header, its body is read by `chronicle::read_chronicle`. All values are little-endian.
+
+| Offset in the body | Size (bytes) | Field |
+|---|---|---|
+| 0 | 4 | magic `c0 ed ea c0` |
+| 4 | 2 | version (1 in the game's files, not checked) |
+| 6 | 2 | number of set items found |
+| 8 | 2 | number of uniques found |
+| 10 | 2 | number of runewords made |
+| 12 | 8 | zeros |
+| 20 | 10 per find | the finds: the set items, then the uniques, then the runewords |
+| after the finds | 64 in the game's files | trailer of unknown meaning, ignored |
+
+Each find (`ChronicleFind`):
+
+| Offset in the find | Size (bytes) | Field | What it holds |
+|---|---|---|---|
+| 0 | 4 | `id` | set item: column `*ID` of `setitems.txt`; unique: column `*ID` of `uniqueitems.txt`; runeword: identifier of its name string (the one a save holds for a runeword) |
+| 4 | 2 | `source` | identifier of the game string naming what dropped the item (a monster or an object such as a chest); 0 for a runeword |
+| 6 | 4 | `minutes` | date of the find, in minutes since 1970-01-01 00:00 UTC |
+
+What happens to a Chronicle that cannot be read:
+
+| Case | Result |
+|---|---|
+| fewer than 20 bytes in the body | `ReadError::EndOfFile` at the start of the body |
+| wrong magic | `ReadError::ChronicleExpected`, with the 32 bits read |
+| a find that does not fit in the tab (counts larger than the data) | `ReadError::EndOfFile` at the start of that find |
+
+In every case, the error goes into `StashTab.error`, `StashTab.chronicle` stays empty, and `read_d2i` goes on with the next tab. The body stops at the declared end of the tab, so the finds are never read from the next tab.
+
+The scan of a shared stash (`d2r-app` `scan/stash_scan.rs`) carries the Chronicle tab, read or its error, in `ScannedStash.chronicle`; the snapshot keeps it in `Snapshot.chronicles` for the collection. Its error is not the error of the stash (`StashInfo.error`).
 
 Where the last four lie in the save:
 
@@ -319,11 +371,13 @@ The pure domain.
 
 | Module | What it does |
 |---|---|
-| `codec_tables` | the codec tables on the description side; families and categories from the `ItemTypes` of `d2r-save` |
-| `string_table` | en / fr strings of the game, indexed by key |
+| `codec_tables` | the codec tables on the description side; families and categories from the `ItemTypes` of `d2r-save`; the base items of a category (`items_of`) |
+| `string_table` | en / fr strings of the game, indexed by key and by numeric identifier (`entry_by_id`) |
 | `affixes` | the affixes of the items; reads the `levelreq` (required level column) of the magic affixes and of `automagic.txt` |
-| `runewords` | the runewords of the game (`runes.txt`) |
-| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`) |
+| `runewords` | the runewords of the game (`runes.txt`), in the order of the table, with whether the game makes them (`complete`) and their runes in order (`Rune1` to `Rune6`) |
+| `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`) |
+| `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item ([rules-implementation.md](rules-implementation.md#collection)) |
+| `collection_catalogue/warlock_only` | the list kept by hand of what only exists in Reign of the Warlock (`WarlockOnly`), read from `donnees/collection/` and checked against the catalogue |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
 | `language` | the languages of the game texts |
 | `describe/` | description of an item: [submodules below](#describe) |
@@ -341,14 +395,18 @@ The pure domain.
 | `quest_status` | the state of a quest and its reward not collected yet, `RG-QUE-01`: [below](#quest_status) |
 | `statistics` | the statistics of a wearer, `EF-PERS-08` / `EF-PERS-09`: [below](#statistics) |
 | `quest_names` | names of the quests and of the waypoints in a language: [below](#quest_names) |
+| `chronicle_sources` | names of the sources of the Chronicle finds in a language: [below](#chronicle_sources) |
+| `rune_upgrades` | the rune upgrades of the Horadric Cube: `cube_upgrade(code)`, the rune of the rank just below and how many of it make one rune `code` (3 up to Pul, 2 from Um; none for El), deduced from the game since `cubemain.txt` is not embedded ([rules-implementation.md](rules-implementation.md#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with` |
 | `donnees/excel/`, `donnees/strings/` | embedded tables (below) |
+| `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
 
 Embedded tables of `donnees/`:
 
 - `mercenaries.json`: the mercenary names.
 - `quests.json` and `levels.json`: the 27 quest titles and the 39 waypoint area names, reduced from D2ItemToolkit to these entries and to the fields `id`, `Key`, `enUS`, `frFR`. Compact JSON without BOM, like the other string tables.
+- `monsters.json`, `npcs.json` and `objects.json`: the names of the monsters, of the characters and of the objects of the game, every entry kept, reduced to the fields `id`, `Key`, `enUS`, `frFR`. Read by `chronicle_sources` only.
 - `gems.txt`, `properties.txt` and `experience.txt`: converted from blizzhackers/d2data (MIT, `donnees/LICENSE-d2data.txt`).
 
 #### skills_and_classes
@@ -675,6 +733,17 @@ Names of the quests and of the waypoints in a language, from `quests.json` and `
 - The key differs from the English name for some areas: `Kurast Docktown`, `Rigid Highlands`…
 - With `quest_status`, these are read by `d2r-app` `QuestAct::all` into `CharacterDetail.quests`, in the interface language.
 
+#### chronicle_sources
+
+The Chronicle of a shared stash saves, for each unique and set item found, a 16-bit source: the numeric identifier (`id`) of a game string, the name of the monster that dropped the item or of the object opened.
+
+| Function | What it gives |
+|---|---|
+| `source_name(source, language)` | the name of the source in the language, found by its `id` in `monsters.json`, `npcs.json` and `objects.json` (in this order: the first file that has the `id` wins); None for 0 (no source, as for a runeword) or an unknown `id` |
+
+- The three files have their own `StringTable`, apart from the texts of the item describer: some of their keys are also keys of the item tables (`Urn`, `Wolf`, `Maggot`, `Fire`, `Corpse`), which would change the describer's texts.
+- Examples: 3021 Andariel, 3062 Mephisto, 22447 Baal (`monsters.json`), 22483 Nihlathak (`npcs.json`), 3261 Chest (`objects.json`).
+
 ### d2r-app modules
 
 Use cases and ports, one folder per domain. A parent file such as `scan.rs` holds the use case and declares the submodules of its folder.
@@ -697,6 +766,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
+| `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | `JsonCollectionStore` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
 | `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
@@ -714,14 +784,14 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `models.rs` + `models/` | API DTOs (below) |
 | `saves_write_lock` | `SavesWriteLock` (below) |
 | `page_size` | `PageSize<LARGEST, USUAL>`: the number of rows of a page, from 1 to `LARGEST`, `USUAL` by default; built by `new`, which gives nothing out of the range, so a page size is valid wherever it is held. Its two uses are `HistoryPageSize` (1 to 100, 20 by default, `history::history_store`) and `ItemPageSize` (1 to 1000, 100 by default, `scan::search_index`) |
-| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
+| `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs`, `error_messages/collection.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
-| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
+| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, writable again, number of reads and writes), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
 
 **`AppFacade`.**
 
-- It builds the use cases from its outbound adapters (`Ports`, `Adapters`, `Setup`), the move buffer store and the favourites store included.
+- It builds the use cases from its outbound adapters (`Ports`, `Adapters`, `Setup`), the move buffer store, the favourites store and the collections store included.
 - It implements every inbound port.
 - It owns one `BackupSnapshots`: the snapshot of the last backup read, with its own describer, apart from the library.
 - It owns a `RestoreService` over the save store, the game probe, the clock, the library as `Invalidate` and the shared `SavesWriteLock`.
@@ -739,6 +809,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `MoveCommands` | HTTP, routes of the move | preview and execute a move, the execution under the write lock. Part of Application |
 | `RestoreCommands` | HTTP, routes `/api/backup/copies/…` and `/api/backup/open-folder` | the dated backups, their restore, their deletion and the opening of the folders of the backups (below). Part of Application |
 | `FavouritesCommands` | HTTP, routes `/api/favourites…` | the favourite lists (below). Part of Application |
+| `CollectionCommands` | HTTP, routes `/api/collection…` and `collectionNovelties` of `GET /api/status` | the collection of the mode shown (below). Part of Application |
 | `Jobs` and its `Job`s | timers | the jobs the schedulers run |
 | `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs, `open_logs_folder` included |
 
@@ -757,6 +828,13 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - list, create, rename and delete a list, add and remove an item. Each answers every list, seen through the snapshot of the settings;
 - put a list in the move buffer, through `BufferService::add_items`, in the item language of the settings.
 
+`CollectionCommands` (`inbound/collection_commands.rs`):
+
+- `collection`, `start_collection(StartChoice)` and `mark_collection_seen`: `CollectionService::view`, `start` and `mark_seen` on the snapshot of the current settings, whose mode is the mode shown;
+- `collection_novelties(GameMode)`: `CollectionService::novelties` of a mode, read from memory, for the status.
+
+The facade keeps the store of the collections and `KnownCollections` behind an `Arc`, shared with the step after each scan (`record_scan`): the routes and the scans work on the same collections, read once per mode ([rules-implementation.md](rules-implementation.md#the-routes-of-the-collection)).
+
 **API DTOs** (`models.rs` + `models/`):
 
 | Module | DTOs |
@@ -773,6 +851,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `item_move` | `MovePreview` and its warnings in the interface language |
 | `buffer` | `BufferView` and its entries |
 | `favourites` | `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
+| `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s ([data-model.md](data-model.md#collection)) |
 
 `models/statistics`:
 
@@ -815,7 +894,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `item_keys` | `ItemKeys`: the game identifiers of the snapshot, the duplicates and the item each `ItemKey` names (TASK-49) |
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
 | `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
-| `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located |
+| `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
 | `cached_read` | reading of a save through the cache of the parsed files |
 | `parse_cache` | the cache, in memory. `ReadFile` keeps the bytes read with their analysis, for the fingerprints |
 | `snapshot` | the walk, the fingerprint, the signatures (below) |
@@ -987,6 +1066,30 @@ The inventory export.
 | `format` | `ExportFormat`: key, extension, media type, `parse`. Its refusal `UnknownExportFormat` only carries the value; the route names the `format` parameter |
 | `inventory` | `InventoryExport<Z, X, C>`: the two writers and the clock. `export` gives the `ExportFile` of a format: dated name, media type, bytes of the writer or sheets of the JSON; `tables`, `file_name` |
 
+#### collection/
+
+The collection of the items found, one per game mode (Backlog task TASK-25). Without I/O: the collections go through the port `CollectionStore`, whose adapter is `d2r-infra` `json_collection_store`, and the scan comes as a `Snapshot`.
+
+| Module | What it does |
+|---|---|
+| `mode_collection` | `Collection` (start date, finds of one mode and the numbers of runes of its last recorded scan), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
+| `rune_counts` | `RuneCounts`, the number of each rune held, by code, and `RuneCounts::gains`: each rune more numerous than at the last recorded scan, `RuneGain::PickedUp` or `RuneGain::MadeInCube` (made in the Horadric Cube from the runes lost just below, runes upgraded in a row included) |
+| `collection_store` | the port `CollectionStore` and `LoadedCollection` |
+| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the collection of its mode, run after each scan, a rune only when it was picked up, not made in the Horadric Cube, and keeps the numbers of runes of a scan that read every save; `novelties` counts the novelties of a mode, `mark_seen` clears them; `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. The routes reach it through `CollectionCommands` |
+| `collection_view` | `collection_view`, the read model behind `CollectionService::view`: the catalogue of the mode, its collection and the items of the snapshot give a `CollectionView` (`models/collection.rs`): the wall in four categories and their sub-groups, the state and the copies of each entry, the last finds and the progress day by day |
+
+`Collection`:
+
+- `start(at)` gives a started collection with nothing found.
+- `restore(started_at, finds, rune_counts)` gives back the collection a store kept.
+- `rune_counts()` gives the numbers of runes of the last recorded scan, `keep_rune_counts(counts)` replaces them.
+- `record(sighting, recording)` adds a find, or gives a find seen by a scan the date and source of the Chronicle. It returns `Recorded`: `New`, `Updated` or `Unchanged`.
+- `Recording::AfterStart` makes the new finds novelties, `Recording::TakeOver` does not.
+- `novelties()` counts the novelties, `clear_novelties()` clears them.
+- The finds are in a private map sorted by catalogue key: no find is ever removed.
+
+The rules: [Collection](rules-implementation.md#collection).
+
 #### favourites/
 
 The favourite lists (Backlog task TASK-26).
@@ -1043,7 +1146,7 @@ The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-
 | `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>` |
 | `log_files` | the port `LogFiles` |
 
-- A module of `d2r-infra` takes the category of the module of `d2r-app` whose port it serves: `json_favourites_store` is `favourites`, `json_settings_store` `settings`, `json_history_store` `history`, `json_move_buffer_store` `move`, `fs_backup_target` and `game_probe` `backup`, `git_process` `git`.
+- A module of `d2r-infra` takes the category of the module of `d2r-app` whose port it serves: `json_favourites_store` is `favourites`, `json_collection_store` `collection`, `json_settings_store` `settings`, `json_history_store` `history`, `json_move_buffer_store` `move`, `fs_backup_target` and `game_probe` `backup`, `git_process` `git`.
 - A test of `d2r-server` `logging` reads back with `read_line` a line written by the real format.
 
 #### settings/ and time/
@@ -1073,7 +1176,8 @@ The outbound adapters.
 | `json_history_store` | `JsonHistoryStore` | the history files |
 | `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the files of older versions (`move-buffer-warlock….json`, `move-buffer.json`) while the file of the mode does not exist, and deletes them after its first write (`old_files`, `remove_replaced`) |
 | `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one file per list, one sub-folder per game mode other than Reign of the Warlock softcore (below) |
-| `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer and the favourite lists |
+| `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode; a file that cannot be read is logged and left untouched |
+| `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer, the favourite lists and the collections |
 | `git_process` | `ProcessGit` | the git processes |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
@@ -1100,6 +1204,7 @@ The inbound HTTP adapter (axum `Router`).
 | `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters, the restore and the opening of the folders of the backups, through `RestoreCommands` (below) |
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
+| `router/collection.rs` + `router/collection/tests.rs` | `GET /api/collection`, `POST /api/collection/start` and `POST /api/collection/seen`, through `CollectionCommands`; the answers `CollectionStarted` and `CollectionSeen` ([api.md](api.md#collection)) |
 | `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`; the second is a command answered 204 without a body (`without_answer`, whose command may also be refused: the refusal is answered like those of the other routes) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
 | `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |
@@ -1179,7 +1284,7 @@ Assembly and life cycle.
 | Module or file | What it does |
 |---|---|
 | `config` | the configuration of the executable |
-| `services` | `ServerPorts`: the real outbound adapters, `JsonMoveBufferStore` and `JsonFavouritesStore` on the data folder included. `services(config, probe, log_levels, folders, trash)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener`, `trash` the Recycle Bin (`RecycleBins`: `RecycleBin` in `startup`, a fake in the tests) |
+| `services` | `ServerPorts<C>`: the real outbound adapters, `JsonMoveBufferStore`, `JsonFavouritesStore` and `JsonCollectionStore` on the data folder included, over the clock `C` (`SystemClock` by default). `services(config, probe, log_levels, folders, trash)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener`, `trash` the Recycle Bin (`RecycleBins`: `RecycleBin` in `startup`, a fake in the tests). `services_at(…, clock)` builds the same services over another clock: the replay of the golden files gives a stopped one, so that the dates the application records are always the same |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
 | `startup` | launch, `--open` |
@@ -1234,6 +1339,14 @@ The views of `frontend/src/components/`. Their detail: [frontend.md](frontend.md
 | Items | `ItemBadges` | status icons of an item |
 | Items | `ItemTypeIcon` | icon of an item type |
 | Items | `ItemSize` | inventory size of an item |
+| Collection tab | `CollectionView` | Collection tab |
+| Collection tab | `CollectionStart` | collection not started: what there is to find and the two ways to start it (new collection, take-over of what exists) |
+| Collection tab | `CollectionStats` | statistics of a started collection, above the wall: summary with a bar per category, last finds, progress chart |
+| Collection tab | `CollectionBar` | bar of a percentage found, green when complete |
+| Collection tab | `CollectionProgressChart` | SVG step chart of the cumulative finds over time, with its numbers as text |
+| Collection tab | `CollectionWall` | wall of a started collection: filter, groups at any depth, detail column |
+| Collection tab | `CollectionTile` | one entry of the wall: picture (the runes of a runeword), name, state, novelty |
+| Collection tab | `CollectionEntryDetail` | a found entry: its find and where its copies are, each opening its owner on the item |
 | Badges and marks | `FolderBadge` and `FolderIcon` | badge of an archive folder, folder pictogram |
 | Badges and marks | `HomonymBadge` | character in several folders |
 | Badges and marks | `DuplicateMark` | mark of a duplicated identifier |
@@ -1283,7 +1396,7 @@ flowchart LR
   read --> describe["character_scan / stash_scan: describe"]
   describe --> snapshot["immutable Snapshot"]
   snapshot --> history["ScanHistory::record: history/scans.json"]
-  history --> after["step after the scans: refresh of the favourite lists"]
+  history --> after["step after the scans: refresh of the favourite lists, then finds of the collection of the mode shown"]
   snapshot --> front["front end: polls /api/status, reloads on a new revision"]
 ```
 
@@ -1314,6 +1427,7 @@ flowchart LR
 4. **Snapshot.** The scan produces an immutable `Snapshot`, shared behind an `Arc` by `SaveLibrary`.
    - It holds:
      - the item keys, folders, characters, stashes, indexed items, signatures of the saves;
+     - the Chronicle of each shared stash of the mode shown that has one (`chronicles`), read from the parse cache, for the collection;
      - by owner, the hidden items and cells;
      - by character, the carry conflicts, the statistics, the quests and the skill trees.
    - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.
@@ -1351,8 +1465,12 @@ flowchart LR
    - A fresh snapshot is served without any lock. The locks are taken in the order `recording`, `scanning`, `published`.
    - A history that cannot be written is logged and does not fail the scan.
    - Every path that scans goes through it: the facade (`snapshot`, `rescan`) and the scheduler (`LibraryScans`).
-   - **Step after the scans** (`after_each_scan`, set by `AppFacade::new`). Once a scan is recorded, still under `recording`, `RecordedScans` runs the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged.
-   - The library knows neither the history nor the favourites.
+   - **Step after the scans** (`after_each_scan`, set by `AppFacade::new`). Once a scan is recorded, still under `recording`, `RecordedScans` runs, one after the other:
+     1. the refresh of the favourite lists (TASK-26): `FavouritesService::refresh` with `favourite_items::refreshed`. The snapshot and `lastSeen` of each entry are taken from its first copy. Only the changed lists are written. A failure is logged;
+     2. the finds of the collection of the mode shown (TASK-25): `CollectionService::record_scan`, over the `KnownCollections` the facade creates. Only a changed collection is written; nothing for a collection not started or unreadable. A failure is logged and written again at the next scan (see [rules-implementation.md](rules-implementation.md#finds-after-a-scan)).
+
+     Neither part returns an error, so neither stops the other.
+   - The library knows neither the history, nor the favourites, nor the collections.
    - The step takes the `writing` lock of the lists. The favourites commands take it only after they got their snapshot, so the two never wait for each other in reverse order.
 7. **Front end** (`EF-SCAN-07`, `ENF-03`). It polls `/api/status` every 10 s, or every 2 s if `gameRunning`, and reloads the views when `revision` changes.
 

@@ -53,6 +53,8 @@ pub(crate) struct Status {
     /// Version of the settings (1 at start-up, 1 more at each change): a change sent with
     /// another version is refused.
     pub settings_version: u64,
+    /// Novelties of the collection of the mode shown: 0 when it is not started.
+    pub collection_novelties: usize,
 }
 
 /// The settings (`GET /api/settings`).
@@ -164,10 +166,11 @@ mod tests {
             live_scan: false,
             version: "1.2.0",
             settings_version: 4,
+            collection_novelties: 3,
         };
         assert_eq!(
             serde_json::to_string(&status).expect("serializable"),
-            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","gameMode":{"gameKind":"expansion","hardcore":true},"gameModes":[{"gameKind":"rotw","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":"1.2.0","settingsVersion":4}"#
+            r#"{"savesDir":"C:/saves","savesDirExists":true,"language":"en","itemLanguage":"fr","gameRunning":false,"characterCount":7,"archivedCount":1,"itemCount":439,"scannedAt":1767225600000,"revision":"-1f","gameMode":{"gameKind":"expansion","hardcore":true},"gameModes":[{"gameKind":"rotw","hardcore":false},{"gameKind":"expansion","hardcore":true}],"lastScanTrigger":"STARTUP","scanIntervalMinutes":0,"nextScanAt":0,"muleRegex":"^(Mule|Toto)","liveScan":false,"version":"1.2.0","settingsVersion":4,"collectionNovelties":3}"#
         );
     }
 

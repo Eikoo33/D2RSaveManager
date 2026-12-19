@@ -86,7 +86,11 @@ export function changed() {
   void refreshStatus()
 }
 
-/** Couleurs des qualités, inspirées du jeu. */
-export function qualityClass(quality: string, runeword: boolean): string {
-  return runeword ? 'q-runeword' : `q-${quality}`
+/**
+ * Couleurs des qualités, inspirées du jeu : un mot runique dans la sienne, une rune (catégorie `rune`) en orange,
+ * sinon la couleur de sa qualité.
+ */
+export function qualityClass(quality: string, runeword: boolean, category: string): string {
+  if (runeword) return 'q-runeword'
+  return category === 'rune' ? 'q-rune' : `q-${quality}`
 }

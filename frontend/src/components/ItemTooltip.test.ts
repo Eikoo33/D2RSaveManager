@@ -99,6 +99,12 @@ describe("fiche d'un objet", () => {
     expect(tip(item({ name: 'Gladius', quality: 'normal' })).find('.base').exists()).toBe(false)
   })
 
+  it("écrit le nom d'une rune en orange, son image teintée de même", () => {
+    const w = tip(rune('r07', 'Tal Rune'))
+    expect(w.get('.name').classes()).toEqual(['name', 'q-rune'])
+    expect(w.get('.picture').classes()).toEqual(['picture', 'q-rune'])
+  })
+
   it("grise la base d'un objet normal", () => {
     const w = tip(item({ name: 'Superior Gladius', quality: 'normal' }))
     expect(w.get('.base').classes()).toEqual(['base', 'q-inferior'])
@@ -224,7 +230,7 @@ describe("fiche d'un objet", () => {
       'Rainbow Facet — +5% to Fire Skill Damage, -5% Enemy Fire Resistance',
       'Tal Rune',
     ])
-    expect(sockets.map((s) => s.get('span').classes())).toEqual([['q-unique'], ['q-normal']])
+    expect(sockets.map((s) => s.get('span').classes())).toEqual([['q-unique'], ['q-rune']])
     expect(sockets[1].find('.faint').exists()).toBe(false)
     expect(tip(item()).find('.sockets').exists()).toBe(false)
   })

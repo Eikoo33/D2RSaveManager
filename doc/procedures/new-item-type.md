@@ -80,11 +80,13 @@ Columns of the game tables read in this procedure:
 | `itemtypes.txt` | `Shoots` / `Quiver` | the ammunition type a launcher shoots (`bow` → `bowq`) / the launcher of an ammunition type (`bowq` → `bow`) |
 | `itemtypes.txt` | `VarInvGfx` | the number of inventory pictures of the type (5 for rings, 3 for charms) |
 | `itemtypes.txt` | `Throwable` | 1 for a thrown type (`tpot`, javelins) |
+| `itemtypes.txt` | `UICategory` | the category the game sorts the type under in its interface (`axes`, `bows`, `throw`…), also the key of its label in `item-names.json`; the type of a unique weapon or armour in the collection |
 | `itemtypes.txt` | `Beltable` | 1 for a type that goes in the belt (potions, scrolls) |
 | `weapons.txt` / `armor.txt` / `misc.txt` | `code`, `type`, `type2` | the base code, its item type and an optional second type |
 | same | `namestr` | the key of its name in the string tables |
 | same | `invwidth`, `invheight` | its size in inventory cells |
-| `misc.txt` | `stackable`, `quest` | whether it stacks, whether it is a quest item |
+| `misc.txt` | `stackable` | whether it stacks |
+| `weapons.txt` / `armor.txt` / `misc.txt` | `quest` | whether it is a quest item (the number of its quest, 0 otherwise) |
 | `weapons.txt` / `armor.txt` | `normcode` / `ubercode` / `ultracode` | the codes of the normal, exceptional and elite versions (they give the tier) |
 | `gems.txt` | weapon / shield / armour columns | the properties a rune or gem gives in each kind of item |
 
@@ -168,7 +170,9 @@ flowchart TD
 | [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) | `Category` (enum, `PRIORITY`, `code()`, `label()`) | the categories, their order, their API code and their text key |
 | same | `ItemBase.category`, `charm`, `throwing_potion` | the category and the families of a base |
 | same | `ItemBase.misc_item` (`MISC_ITEM_TYPES`, `REAL_QUEST_ITEMS`) | whether the base is a hidden miscellaneous item |
+| same | `ItemBase.quest_item` (column `quest` not 0) | whether the base is a quest item: a unique or a set item on it is left out of the collection (`collected_base` of `collection_catalogue.rs`) |
 | same | `inv_width` / `inv_height`, `tier` | the size in cells and the tier of a base |
+| same | `ItemBase.ui_category` (`UICategory` of the type) | the type of a unique weapon or armour in the collection, and the key of its label |
 | [`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs) | slots (`BodyLoc1` / `BodyLoc2`), class (`Class`) | where a type can be equipped, and by which class |
 | same | `weap` / `h2h` families, quiver pairs | two-weapon rules, ammunition with its launcher |
 | same | `MERCENARY_FAMILIES` and `mercenary_slots` | what a mercenary can hold |
@@ -178,6 +182,7 @@ flowchart TD
 | [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs) | `materials_location` | the tab of a materials stack |
 | [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs) | `category`, `category_label`, `equip_slots`, `required_class`, `inv_width`, `inv_height` | the fields of the described item |
 | [`translations/en.json`, `fr.json`](../../backend/crates/d2r-core/translations/en.json) | `category.*` | the category labels |
+| [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs) | `UniqueFamily::of`, `EntryKind::Unique.item_type`, `CodecTables::items_of(Category::Rune)` | the family of a unique in the collection (weapons, armour, jewellery and charms) and its sub-group by type; the runes of the collection |
 
 #### `d2r-app`
 
@@ -190,6 +195,7 @@ flowchart TD
 | [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs) | `Sheet::of` | the export sheet: potions and throwing potions never exported, charms, runes / gems / normal misc as materials |
 | [`item_move/save_items.rs`](../../backend/crates/d2r-app/src/item_move/save_items.rs) | move | the materials-tab location by category |
 | [`favourites/`](../../backend/crates/d2r-app/src/favourites/favourite_list.rs) | `StoredFavourite.category` | the code, stored as a string |
+| [`collection/collection_view.rs`](../../backend/crates/d2r-app/src/collection/collection_view.rs) | `Place::of`, `Kind`, `tiers` | the type of a unique on the wall of the collection (`ItemBase.ui_category` for a weapon or an armour, `ItemBase.category` for jewellery and charms or when the `ui_category` is empty), then its tier |
 
 #### `d2r-infra`, `d2r-http`, `d2r-server`
 
@@ -257,6 +263,8 @@ Found by reading the code (2026-12-17).
 | equipment | type without a row, or without `BodyLoc1` / `BodyLoc2` | `EquipmentTypes::slots` returns no slot ([`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs)): `equip_slots` is `[]`, a move to a doll is refused `NotEquippable` |
 | equipment | type whose `Class` is not in `CLASS_CODES` (the class codes) | no class restriction (`class_id`) |
 | sockets | category other than `Weapon` / `Shield` | runes and gems give their **armour** properties (`_ => Socketed::InArmor`, [`placement/attributes.rs`](../../backend/crates/d2r-core/src/placement/attributes.rs), `socketed_properties`) |
+| collection | a new base whose `quest` is not 0 | a unique or a set item on it is left out of the catalogue of the collection (`ItemBase.quest_item`, `collected_base` of [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs)); the counts of the catalogue tests change |
+| collection | category other than the armour (helm, body armour, shield, gloves, boots, belt) and jewellery (ring, amulet, jewel, charm) ones | a unique on such a base is in the weapons family (`_ => UniqueFamily::Weapons`, [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs), `UniqueFamily::of`) |
 | materials tab | category other than `Rune` / `Gem` | the stack goes to the "Materials" tab (`_ => Location::StashMaterials`, [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs), `materials_location`) |
 | description | base code unknown to the description tables | `describe_item` panics (`expect("base of a read item")`, [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs)). Cannot happen while both crates read the same `SOURCES_105`: the description reads the codec files of `d2r-save` |
 
@@ -265,6 +273,7 @@ Found by reading the code (2026-12-17).
 | Where | Unknown value | What happens |
 |---|---|---|
 | export | category `Misc` | normal quality → sheet "Runes, gems and materials"; other qualities → the sheet of the quality (`Sheet::of`, [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs)) |
+| collection | a weapon or armour type without `UICategory`, or whose `UICategory` has no string | without `UICategory`, its uniques go to the type group of the category of their base (`weap`, `helm`, `shld`…, labelled as the category facet; `Place::of` of [`collection/collection_view.rs`](../../backend/crates/d2r-app/src/collection/collection_view.rs)); with a `UICategory` the strings lack, to a type group whose key and label are that `UICategory` (`Kind::key_and_label`). The test `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` of `d2r-core` `codec_tables.rs` fails first: decide the type with the user |
 | search | `category=` value that is no category | no item matches (`category == item.category.code()`, [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs), `search_items`): an empty page, no error |
 | facet order | category key not in `Category::PRIORITY` | last (`ordered`, `unwrap_or(usize::MAX)`). Cannot happen with the enum |
 
@@ -306,7 +315,7 @@ Steps:
 3. For the new type, write down (columns explained in [Game codes named in this file](#game-codes-named-in-this-file)):
    - its roots (`Equiv1` / `Equiv2` chain);
    - `BodyLoc1` / `BodyLoc2`, `Class`;
-   - `Shoots` / `Quiver`, `VarInvGfx`, `Throwable`, `Beltable`.
+   - `Shoots` / `Quiver`, `VarInvGfx`, `Throwable`, `Beltable`, `UICategory` (for a weapon or armour type, with its label in `item-names.json`).
 4. For each new base, write down: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`.
 
 Tests to write or update:
@@ -332,6 +341,7 @@ These lists are **not** derived from the tables. Reread each one against the new
 | quiver pairs `(bowq, bow)`, `(xboq, xbow)` | same, `quivers` | ammunition only with its launcher | a new launcher / ammunition pair |
 | `MERCENARY_FAMILIES` and `mercenary_slots` | same | what each mercenary holds | a new type a mercenary can hold |
 | `BARBARIAN`, `ASSASSIN` | same | class rules of the hands | a new class: [new-class-or-skills.md](new-class-or-skills.md) |
+| families of the collection: armour and jewellery categories, the rest weapons | `d2r-core/src/collection_catalogue.rs` `UniqueFamily::of` | where a unique goes on the collection wall | a new category of armour or jewellery that can be unique |
 | `Socketed::InWeapon` / `InShield` / `InArmor` | `d2r-core/src/placement/attributes.rs` `socketed_properties` | which column of `gems.txt` | a new category that the game treats as a weapon or shield (`gems.txt` only knows the three kinds) |
 | `materials_location` | `d2r-core/src/scan_labels.rs` | tab of a materials stack | a new stack category with its own tab ([new-item-location.md](new-item-location.md)) |
 | `Sheet::of` | `d2r-app/src/export/sheet.rs` | export sheet | a new category that should not follow "normal misc = materials" |

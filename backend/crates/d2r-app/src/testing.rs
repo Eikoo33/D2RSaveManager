@@ -4,6 +4,7 @@
 
 pub mod backup_target;
 pub mod clock;
+pub mod collection_store;
 pub mod disk;
 pub mod favourites_store;
 pub mod folder_opener;

@@ -1,0 +1,477 @@
+//! The collections (`CollectionStore` port): folder `collection/` of the data folder, one file
+//! per game mode, `<kind>.json`, `-hardcore` before `.json` for hardcore (`<kind>` being
+//! `expansion` or `rotw`), each `{"version":1,"startedAt":…,"finds":[…]}`, the finds sorted
+//! by key, each written as its key, the date it was found (`foundAt`), its origin
+//! (`chronicle`, `scan` or `foundBefore`), the source of a Chronicle find when there is one,
+//! and whether it is a novelty; then, once a scan was recorded with them, `runeCounts`: the
+//! number of each rune that scan saw, by code. A file that cannot be read is logged and left
+//! untouched.
+
+use std::collections::BTreeMap;
+use std::collections::btree_map::Entry;
+use std::io;
+use std::num::NonZeroU16;
+use std::path::{Path, PathBuf};
+
+use d2r_app::collection::collection_store::{CollectionStore, LoadedCollection};
+use d2r_app::collection::mode_collection::{Collection, Find, Origin};
+use d2r_app::collection::rune_counts::RuneCounts;
+use d2r_app::time::timestamp::Timestamp;
+use d2r_core::game_mode::GameMode;
+use serde::{Deserialize, Serialize};
+
+use crate::versioned_json;
+
+/// Folder of the collections, in the data folder.
+const FOLDER: &str = "collection";
+
+/// The collections of a data folder, one per game mode.
+#[derive(Clone, Debug)]
+pub struct JsonCollectionStore {
+    folder: PathBuf,
+}
+
+impl JsonCollectionStore {
+    /// The collections of the data folder `data_dir` (`JsonSettingsStore::data_dir`).
+    pub fn new(data_dir: &Path) -> Self {
+        JsonCollectionStore {
+            folder: data_dir.join(FOLDER),
+        }
+    }
+
+    /// The file of the collection of `mode`.
+    fn file(&self, mode: GameMode) -> PathBuf {
+        let hardcore = if mode.hardcore { "-hardcore" } else { "" };
+        self.folder
+            .join(format!("{}{hardcore}.json", mode.game_kind.key()))
+    }
+
+    /// The collection kept in `file`, none when there is no file; why it cannot be read
+    /// otherwise.
+    fn read(file: &Path) -> Result<Option<Collection>, String> {
+        match versioned_json::load::<StoredCollection>(file)? {
+            Some(stored) => stored
+                .into_collection()
+                .map(Some)
+                .map_err(|reason| format!("{}: {reason}", file.display())),
+            None if file.exists() => Err(format!("{}: not a file", file.display())),
+            None => Ok(None),
+        }
+    }
+}
+
+impl CollectionStore for JsonCollectionStore {
+    fn load(&self, mode: GameMode) -> LoadedCollection {
+        match Self::read(&self.file(mode)) {
+            Ok(Some(collection)) => LoadedCollection::Started(collection),
+            Ok(None) => LoadedCollection::NotStarted,
+            Err(reason) => {
+                tracing::warn!("The collection of {mode} cannot be read: {reason}");
+                LoadedCollection::Unreadable { reason }
+            }
+        }
+    }
+
+    fn save(&self, mode: GameMode, collection: &Collection) -> io::Result<()> {
+        versioned_json::save(&self.file(mode), &StoredCollection::of(collection))
+    }
+}
+
+/// A collection as its file holds it.
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct StoredCollection {
+    started_at: Timestamp,
+    /// Sorted by key.
+    finds: Vec<StoredFind>,
+    /// The number of each rune the last recorded scan saw, by code; absent before the first
+    /// one, and in a file written before the numbers were kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    rune_counts: Option<BTreeMap<String, u64>>,
+}
+
+/// A find as its file holds it.
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct StoredFind {
+    key: String,
+    found_at: Timestamp,
+    #[serde(flatten)]
+    origin: StoredOrigin,
+    novelty: bool,
+}
+
+/// The origin of a find, field `origin` of its object, with the field `source` of a Chronicle
+/// find that has one.
+#[derive(Serialize, Deserialize)]
+#[serde(tag = "origin", rename_all = "camelCase")]
+enum StoredOrigin {
+    Chronicle {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        source: Option<NonZeroU16>,
+    },
+    Scan,
+    FoundBefore,
+}
+
+impl StoredCollection {
+    /// The file content of `collection`.
+    fn of(collection: &Collection) -> Self {
+        StoredCollection {
+            started_at: collection.started_at(),
+            finds: collection
+                .finds()
+                .map(|(key, find)| StoredFind {
+                    key: key.to_owned(),
+                    found_at: find.found_at,
+                    origin: match find.origin {
+                        Origin::Chronicle { source } => StoredOrigin::Chronicle { source },
+                        Origin::Scan => StoredOrigin::Scan,
+                        Origin::FoundBefore => StoredOrigin::FoundBefore,
+                    },
+                    novelty: find.novelty,
+                })
+                .collect(),
+            rune_counts: collection.rune_counts().map(|counts| {
+                counts
+                    .counts()
+                    .map(|(code, count)| (code.to_owned(), count))
+                    .collect()
+            }),
+        }
+    }
+
+    /// The collection of the file; why it cannot be one otherwise (a key written twice).
+    fn into_collection(self) -> Result<Collection, String> {
+        let mut finds = BTreeMap::new();
+        for stored in self.finds {
+            let find = Find {
+                found_at: stored.found_at,
+                origin: match stored.origin {
+                    StoredOrigin::Chronicle { source } => Origin::Chronicle { source },
+                    StoredOrigin::Scan => Origin::Scan,
+                    StoredOrigin::FoundBefore => Origin::FoundBefore,
+                },
+                novelty: stored.novelty,
+            };
+            match finds.entry(stored.key) {
+                Entry::Vacant(entry) => {
+                    entry.insert(find);
+                }
+                Entry::Occupied(entry) => {
+                    return Err(format!("the find {} is written twice", entry.key()));
+                }
+            }
+        }
+        Ok(Collection::restore(
+            self.started_at,
+            finds,
+            self.rune_counts.map(RuneCounts::restore),
+        ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+    use std::fs::{self, OpenOptions};
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::path::PathBuf;
+
+    use d2r_app::collection::collection_store::{CollectionStore, LoadedCollection};
+    use d2r_app::collection::mode_collection::{Collection, Recording, Sighting};
+    use d2r_app::collection::rune_counts::RuneCounts;
+    use d2r_app::testing::log_capture::captured;
+    use d2r_app::time::timestamp::Timestamp;
+    use d2r_core::game_mode::GameKind::Warlock;
+    use d2r_core::game_mode::GameMode;
+    use tempfile::TempDir;
+    use tracing::Level;
+
+    use super::JsonCollectionStore;
+
+    /// Reign of the Warlock, softcore.
+    const WARLOCK: GameMode = GameMode::new(Warlock, false);
+
+    /// 2026-01-01T00:00:00Z.
+    const NEW_YEAR: i64 = 1_767_225_600_000;
+
+    fn at(minutes: i64) -> Timestamp {
+        Timestamp::from_millis(NEW_YEAR + minutes * 60_000)
+    }
+
+    /// A collection with a find of each origin, a Chronicle find with and without source, and
+    /// novelties or not.
+    fn collection() -> Collection {
+        let mut collection = Collection::start(at(0));
+        collection.record(Sighting::scan("set:7", at(4)), Recording::AfterStart);
+        collection.record(
+            Sighting::chronicle("unique:122", 517, 29_453_760 + 90),
+            Recording::AfterStart,
+        );
+        collection.record(
+            Sighting::chronicle("unique:3", 0, 29_453_760 - 60),
+            Recording::TakeOver,
+        );
+        collection.record(
+            Sighting::found_before("rune:r01", at(0)),
+            Recording::TakeOver,
+        );
+        collection.keep_rune_counts(RuneCounts::restore(BTreeMap::from([
+            ("r25".to_owned(), 1),
+            ("r01".to_owned(), 2),
+        ])));
+        collection
+    }
+
+    const WRITTEN: &str = concat!(
+        r#"{"version":1,"startedAt":1767225600000,"finds":["#,
+        r#"{"key":"rune:r01","foundAt":1767225600000,"origin":"foundBefore","novelty":false},"#,
+        r#"{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true},"#,
+        r#"{"key":"unique:122","foundAt":1767231000000,"origin":"chronicle","source":517,"novelty":true},"#,
+        r#"{"key":"unique:3","foundAt":1767222000000,"origin":"chronicle","novelty":false}],"#,
+        r#""runeCounts":{"r01":2,"r25":1}}"#
+    );
+
+    fn folder(dir: &TempDir) -> PathBuf {
+        dir.path().join("collection")
+    }
+
+    /// The file of the collection of Reign of the Warlock, softcore.
+    fn warlock_file(dir: &TempDir) -> PathBuf {
+        folder(dir).join("rotw.json")
+    }
+
+    /// The names of the files of the folder of the collections, sorted.
+    fn files(dir: &TempDir) -> Vec<String> {
+        let mut names: Vec<_> = fs::read_dir(folder(dir))
+            .expect("listed")
+            .map(|entry| {
+                entry
+                    .expect("entry")
+                    .file_name()
+                    .to_string_lossy()
+                    .into_owned()
+            })
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn a_collection_is_written_sorted_by_key_and_read_back() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        store.save(WARLOCK, &collection()).expect("written");
+        assert_eq!(files(&dir), ["rotw.json"]);
+        assert_eq!(
+            fs::read_to_string(warlock_file(&dir)).expect("read"),
+            WRITTEN
+        );
+        let (loaded, logs) = captured(|| store.load(WARLOCK));
+        assert_eq!(loaded, LoadedCollection::Started(collection()));
+        assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn a_collection_with_nothing_found_is_read_back_started() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        store
+            .save(WARLOCK, &Collection::start(at(3)))
+            .expect("written");
+        assert_eq!(
+            fs::read_to_string(warlock_file(&dir)).expect("read"),
+            r#"{"version":1,"startedAt":1767225780000,"finds":[]}"#
+        );
+        assert_eq!(
+            store.load(WARLOCK),
+            LoadedCollection::Started(Collection::start(at(3)))
+        );
+    }
+
+    #[test]
+    fn a_collection_kept_without_rune_counts_is_read_without_them() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        let without = WRITTEN.replace(r#","runeCounts":{"r01":2,"r25":1}"#, "");
+        fs::write(warlock_file(&dir), &without).expect("written");
+        let store = JsonCollectionStore::new(dir.path());
+        let finds = collection()
+            .finds()
+            .map(|(key, find)| (key.to_owned(), *find))
+            .collect();
+        let uncounted = Collection::restore(at(0), finds, None);
+        assert_eq!(
+            store.load(WARLOCK),
+            LoadedCollection::Started(uncounted.clone())
+        );
+        store.save(WARLOCK, &uncounted).expect("written");
+        assert_eq!(
+            fs::read_to_string(warlock_file(&dir)).expect("read"),
+            without
+        );
+    }
+
+    #[test]
+    fn a_collection_without_file_is_not_started() {
+        let dir = TempDir::new().expect("temporary folder");
+        let (loaded, logs) = captured(|| JsonCollectionStore::new(dir.path()).load(WARLOCK));
+        assert_eq!(loaded, LoadedCollection::NotStarted);
+        assert_eq!(logs, []);
+    }
+
+    #[test]
+    fn each_mode_keeps_its_collection_in_its_own_file() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        let collection_of = |index: i64| Collection::start(at(index));
+        for (index, mode) in (0..).zip(GameMode::ALL) {
+            store.save(mode, &collection_of(index)).expect("written");
+        }
+        assert_eq!(
+            files(&dir),
+            [
+                "expansion-hardcore.json",
+                "expansion.json",
+                "rotw-hardcore.json",
+                "rotw.json"
+            ]
+        );
+        for (index, mode) in (0..).zip(GameMode::ALL) {
+            assert_eq!(
+                store.load(mode),
+                LoadedCollection::Started(collection_of(index)),
+                "{mode}"
+            );
+        }
+    }
+
+    /// The reason the collection of Reign of the Warlock, softcore, written as `content`,
+    /// cannot be read, after checking that it is logged and that the file is left untouched.
+    fn unreadable_reason(content: &str) -> String {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        fs::write(warlock_file(&dir), content).expect("written");
+        let reason = logged_reason(&dir);
+        assert_eq!(
+            fs::read_to_string(warlock_file(&dir)).expect("kept"),
+            content
+        );
+        assert_eq!(files(&dir), ["rotw.json"]);
+        assert!(
+            reason.starts_with(&format!("{}: ", warlock_file(&dir).display())),
+            "{reason}"
+        );
+        reason
+    }
+
+    /// The reason the collection of Reign of the Warlock, softcore, of `dir` cannot be read,
+    /// after checking that it is logged once as a warning.
+    fn logged_reason(dir: &TempDir) -> String {
+        let (loaded, logs) = captured(|| JsonCollectionStore::new(dir.path()).load(WARLOCK));
+        assert_eq!(logs.len(), 1, "{logs:?}");
+        assert_eq!(logs[0].0, Level::WARN);
+        let reason = logs[0]
+            .1
+            .strip_prefix("The collection of Reign of the Warlock, softcore cannot be read: ")
+            .expect("the warning")
+            .to_owned();
+        assert_eq!(
+            loaded,
+            LoadedCollection::Unreadable {
+                reason: reason.clone()
+            }
+        );
+        reason
+    }
+
+    #[test]
+    fn a_file_that_is_not_a_collection_is_reported_logged_and_kept() {
+        assert!(unreadable_reason("{").contains("EOF"));
+        assert!(
+            unreadable_reason(&WRITTEN.replace(r#""version":1"#, r#""version":2"#))
+                .ends_with(": unsupported version 2")
+        );
+        assert!(
+            unreadable_reason(&WRITTEN.replace(r#""scan""#, r#""trade""#))
+                .contains("unknown variant `trade`")
+        );
+        assert!(
+            unreadable_reason(&WRITTEN.replace(r#""source":517"#, r#""source":0"#))
+                .contains("nonzero")
+        );
+        assert!(
+            unreadable_reason(&WRITTEN.replace(r#""key":"set:7""#, r#""key":"rune:r01""#))
+                .ends_with(": the find rune:r01 is written twice")
+        );
+        assert!(
+            unreadable_reason(&WRITTEN.replace(r#""r01":2"#, r#""r01":-2"#))
+                .contains("invalid value")
+        );
+    }
+
+    #[test]
+    fn a_folder_in_place_of_the_file_is_reported_and_kept() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::create_dir_all(warlock_file(&dir)).expect("a folder in the way");
+        let reason = logged_reason(&dir);
+        assert_eq!(
+            reason,
+            format!("{}: not a file", warlock_file(&dir).display())
+        );
+        assert!(warlock_file(&dir).is_dir());
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_opened_is_reported_and_kept() {
+        let dir = TempDir::new().expect("temporary folder");
+        JsonCollectionStore::new(dir.path())
+            .save(WARLOCK, &collection())
+            .expect("written");
+        // opened without sharing: Windows refuses to read it
+        let held = OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(warlock_file(&dir))
+            .expect("held");
+        let reason = logged_reason(&dir);
+        drop(held);
+        assert!(
+            reason.starts_with(&format!("{}: ", warlock_file(&dir).display())),
+            "{reason}"
+        );
+        assert_eq!(
+            fs::read_to_string(warlock_file(&dir)).expect("kept"),
+            WRITTEN
+        );
+    }
+
+    #[test]
+    fn a_folder_that_cannot_be_created_fails_the_write() {
+        let dir = TempDir::new().expect("temporary folder");
+        fs::write(folder(&dir), "").expect("a file in the way");
+        let store = JsonCollectionStore::new(dir.path());
+        assert!(store.save(WARLOCK, &collection()).is_err());
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_replaced_fails_the_write_without_leaving_a_temporary_one() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        store.save(WARLOCK, &collection()).expect("written");
+        let held = OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(warlock_file(&dir))
+            .expect("held");
+        let written = store.save(WARLOCK, &Collection::start(at(9)));
+        drop(held);
+        assert!(written.is_err());
+        assert_eq!(files(&dir), ["rotw.json"]);
+        assert_eq!(
+            fs::read_to_string(warlock_file(&dir)).expect("kept"),
+            WRITTEN
+        );
+    }
+}

@@ -25,6 +25,7 @@ Behaviour of the web application (`frontend/src/`): its components, its global s
 - [Favourite lists](#favourite-lists)
 - [Shared stash](#shared-stash)
 - [Items tab](#items-tab)
+- [Collection tab](#collection-tab)
 - [Backups tab](#backups-tab)
 - [Restore sub-tab of the Backups tab](#restore-sub-tab-of-the-backups-tab)
 - [Settings sub-tab of the Backups tab](#settings-sub-tab-of-the-backups-tab)
@@ -247,7 +248,7 @@ The body has no layout variant class, only `.full` for the Runes, Gems and Mater
 - Their state is kept in `localStorage`, under its own key `d2r.collapsedGroups.stash`.
 - As on the character sheet, a search expands every group, and the item asked for by another screen opens its group without remembering it.
 - The up / down arrows move the selection (`EF-COF-05`): `onKey` of `useListKeys`, listened to on the whole sheet (`section.detail`), walks through `navigable`, the items of the expanded groups in the displayed order. The stacks of the special tabs are left out, since a click does not select them either.
-- The collapsed-groups logic is shared by both sheets: `useCollapsedGroups` of `collapsedGroups.ts`. It handles the `localStorage` reading and writing, the groups opened by force, and the search.
+- The collapsed-groups logic is shared by both sheets: `useCollapsedGroups` of `collapsedGroups.ts`. It handles the `localStorage` reading and writing, the groups opened by force, and the search. Its `setCollapsed` (replacing every folded group at once) is used only by the wall of the collection.
 
 ## Items tab
 
@@ -295,6 +296,254 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 - The menu closes on a second click, Escape, a click elsewhere, or the choice of a format.
 - Each format of `EXPORT_FORMATS` (`api.ts`: `csv`, `json`, `xlsx`, type `ExportFormat`) is a download link `<a :href="api.exportUrl(format)" download>` to `/api/items/export?format=…`, without `fetch`: the backend names the file.
 - Keys `items.export`, `items.exportHint`, `items.exportFormat.*`.
+
+## Collection tab
+
+(`CollectionView`)
+
+The tab of the collection: the uniques, set items, runes and runewords found and missing.
+
+| Element | Content | Key |
+|---|---|---|
+| title `h2` | "Collection", in both languages | `tab.collection` |
+| `.intro` | one sentence: what the collection shows | `collection.intro` |
+
+### State of the collection
+
+(`collection.ts`, `EF-COL-04`, `EF-COL-05`)
+
+The view never calls the API itself: it goes through `collection.ts`, in the style of `favourites.ts`.
+
+| Export | What it does |
+|---|---|
+| `collection` | reactive state: `view` (the last `CollectionView` read, null until a read succeeds), `loading` (a read is running), `error` (the message of the last failed read, in the interface language; null after a read that succeeds) |
+| `loadCollection()` | reads `GET /api/collection` (`api.collection()`). A failure keeps its message in `error` and leaves the previous view in place |
+| `startCollection(choice)` | `POST /api/collection/start` with `{ choice }` (`'new'` or `'takeOver'`, type `CollectionStartChoice`), then reads the view again; returns `{ fromChronicle, foundBefore }` (`CollectionStart`). A refusal (`COLLECTION_ALREADY_STARTED`, a disk error) is thrown, without a new read |
+| `markCollectionSeen()` | `POST /api/collection/seen` (`api.markCollectionSeen()`), then sets `collectionNovelties` of the status to 0, so that the badge of the tab disappears without waiting for the next status. The view read keeps the novelties it shows. A refusal is thrown and the count stays |
+| `followCollection()` | called in the `setup` of `CollectionView`, see below |
+| `collectionPercent(found, total)` | the percentage found, **rounded down** to a whole number, so that 100 % only means everything is found (681 / 682 gives 99); 0 when there is nothing to find |
+
+`followCollection()` **consults** the collection: it reads the view, then, when the read succeeded and the view has novelties (`novelties > 0`), clears them with `markCollectionSeen()`.
+
+| When | What happens |
+|---|---|
+| the tab is shown (first mount, or return to the kept-alive view) | one consultation |
+| the saves change (`store.revision`) or the game mode shown changes, while the tab is shown | one consultation |
+| the same, while another tab is shown | nothing; the next showing consults |
+| the view read has no novelty, or the read failed | nothing is cleared |
+| the clearing is refused | no message; the count of the status stays, the next consultation tries again |
+
+So the novelties are cleared only by a read that brought them: never at every poll of the status, never when there is nothing to clear, and a find recorded by a scan while the tab is shown is cleared by the read that follows that scan.
+
+### States of the view
+
+| Condition | The view shows | Keys |
+|---|---|---|
+| a read failed | the message of the error (`.error-text`), instead of the view read before, which may be of another mode | none: the message of `ApiError` |
+| nothing read yet | `.loading`: "Loading…" | `loading` |
+| `state` `unreadable` | an error text (`.error-text`) | `collection.unreadable` |
+| `state` `notStarted` | the start screen `CollectionStart`, see [Start of a collection](#start-of-a-collection) | `collection.notStarted`, `collection.toFind`, `collection.start.*` |
+| `state` `started` | the statistics of the collection (`CollectionStats`), see [Statistics of the collection](#statistics-of-the-collection), then the wall (`CollectionWall`), see [Wall of the collection](#wall-of-the-collection) | `collection.found`, `collection.stats.*`, `collection.wall.*`, `collection.detail.*` |
+
+### Start of a collection
+
+(`CollectionStart`, `EF-COL-01`, `EF-COL-02`)
+
+`CollectionView` shows it while the collection of the mode shown is not started; its prop `view` is the `CollectionView` read.
+
+| Element | Content | Keys |
+|---|---|---|
+| `.state` | the collection of this game mode is not started | `collection.notStarted` |
+| `.to-find` | one line per category, "Uniques: 415 to find" (label from the backend, number in the format of the language) | `collection.toFind` |
+| `.question` | "How do you want to start it?" | `collection.start.question` |
+| `button.new` | "New collection" | `collection.start.new` |
+| `button.takeOver` | "Take over what exists" | `collection.start.takeOver` |
+| `.hint` under each button | what the choice does, linked to its button by `aria-describedby` (identifier from `useId()`) | `collection.start.hint.new`; `collection.start.hint.takeOver.<kind>`, one text per kind of game (`GameKind`: `rotw` reads the Chronicle first, `expansion` says there is none) |
+| `.progress` (`role="status"`) | while the start runs | `collection.start.running.new`, `collection.start.running.takeOver` |
+| `.error-text` | the message of the last refusal | none: the message of `ApiError` |
+
+The kind of game is taken from `view.gameMode.gameKind`, never from a translated text.
+
+A click on a button runs these steps:
+
+1. **Confirmation** (`confirmDialog` of `dialogs.ts`), since nothing resets a started collection: title `collection.start.confirmTitle`; text `collection.start.confirm.new` or `collection.start.confirm.takeOver`, whose `{mode}` is `collection.start.mode` ("Reign of the Warlock, Hardcore", from `gameMode.kind.*` and `gameMode.hardcore.*`); confirm button with the label of the choice. Refused, nothing is sent.
+2. **Start**: `startCollection(choice)` of `collection.ts`. Until it ends, both buttons are disabled and `.progress` is shown; a previous error is cleared.
+3. **Outcome**:
+
+| Outcome | What the user sees |
+|---|---|
+| success, new collection | a success toast, `collection.start.done.new`; the view read again shows the started collection |
+| success, take-over in Reign of the Warlock | a success toast, `collection.start.done.takeOver.rotw`: `{chronicle}` finds from the Chronicle (`fromChronicle`), `{before}` found before (`foundBefore`) |
+| success, take-over in the Expansion | a success toast, `collection.start.done.takeOver.expansion`: `{before}` found before |
+| refusal `COLLECTION_ALREADY_STARTED` (another window started it) | the message in an error toast (`toastError` of `store.ts`), then the view is read again (`loadCollection()`), which shows the started collection; the toast outlives the start screen that the started collection replaces |
+| any other refusal | the message in `.error-text`; the buttons are enabled again, nothing is read again |
+
+### Statistics of the collection
+
+(`CollectionStats`, `CollectionBar`, `CollectionProgressChart`, `collectionChart.ts`, `EF-COL-08`)
+
+`CollectionStats` (prop `view`: the `CollectionView` read) shows the statistics of a started collection, above the wall. It has three panels (`.panel`):
+
+| Panel | Content | Keys |
+|---|---|---|
+| `.summary` | `.found`: "681 / 682 found (99%)", then the bar of the whole collection; then `.categories`, one row per category in the order of `categories`: its label, its bar, `.count` "414 / 415", `.percent` "99%" | `collection.found`, `collection.stats.count`, `stats.percent` |
+| `.recent` | title "Last finds"; `.last-finds`, the `lastFinds` in the order received (most recent first; the backend leaves out the finds found before), see below; when the list is empty, `.no-finds` "No find yet.", as right after a take-over | `collection.stats.lastFinds`, `collection.stats.noFinds` |
+| `.progress` | title "Progress"; the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
+
+- Every percentage is `collectionPercent` (rounded down, 0 when the total is 0), written through `stats.percent`; numbers go through `formatNumber`.
+- A category whose percentage is 100 gets the class `complete` on its row: its bar and its percentage turn to the success green.
+
+#### Bar of a percentage
+
+`CollectionBar` (props `label`, `percent`) is a `role="progressbar"` (`aria-valuemin` 0, `aria-valuemax` 100, `aria-valuenow` the percentage, `aria-label` the label: "Collection" for the whole, the category label otherwise). At 100 it gets the class `complete`. The whole collection uses the label of the tab (`tab.collection`).
+
+#### Last finds
+
+Each row of `.last-finds` gives:
+
+1. `.name`: the name of the find (item language), in the colour of its kind, read from the prefix of its `key`;
+2. `time`: its date and time, `formatDate(foundAt)`, the absolute format of the histories;
+3. `.badge.origin`: its origin, the label of `originLabels` (interface language);
+4. `.source`: its source (item language), only when `source` is not null.
+
+| Prefix of `key` | Class of the name |
+|---|---|
+| `unique:` | `q-unique` |
+| `set:` | `q-set` |
+| `rune:` | `q-rune` |
+| `runeword:` | `q-runeword` |
+
+#### Progress chart
+
+`CollectionProgressChart` (props `progress`, `total`) draws the cumulative finds over time.
+
+| `progress` | The chart shows | Keys |
+|---|---|---|
+| empty | `.no-progress`: "No find to chart yet.", no SVG | `collection.stats.noProgress` |
+| one day | the point alone, in the middle, without line; one date under it | `collection.stats.chartOne` |
+| several days | the area and the step line, the last point marked; the first and the last date under it | `collection.stats.chart` |
+
+- The SVG has `role="img"` and an `aria-label` that states the numbers: "From 12/01/2026 to 12/31/2026: 60 / 100 found", or "On 12/01/2026: 25 / 100 found". The same sentence is the visible `figcaption`.
+- Left of the chart: the total (`.y-total`, top) and 0 (`.y-zero`, bottom). Right of it: the found count of the last point (`.y-found`), at the height of that point.
+- Dates of the days go through `formatDay` (`i18n.ts`): a `YYYY-MM-DD` day in the date format of the language, without time nor time zone shift.
+- The chart gives no caption for the jump of a take-over day: the view does not say reliably which day a take-over was (the last finds hold only 20 finds, and none found before).
+
+`collectionChart.ts` holds the pure functions of the chart, in the coordinates of the `viewBox` `0 0 CHART_WIDTH CHART_HEIGHT` (300 × 100):
+
+| Function | What it does |
+|---|---|
+| `chartPoints(progress, total)` | one point per day. `x`: a real time scale, the first day at 0, the last at `CHART_WIDTH`, by the number of calendar days (UTC, so that a change of the clock does not shift a day); a single day in the middle. `y`: `CHART_HEIGHT` for 0 found, 0 for `total`. Values rounded to the hundredth |
+| `stepLine(points)` | the step path: `M x0 y0`, then `H x V y` per point (the count of a day holds until the next day, then rises) |
+| `stepArea(points)` | the same path closed on the base line: `… V 100 H x0 Z` |
+
+### Wall of the collection
+
+(`CollectionWall`, `EF-COL-05`, `EF-COL-06`; look in [ui-design.md](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail))
+
+In the `started` state, `CollectionView` shows `CollectionWall` under the statistics, with the view read (`collection.view`).
+
+| Component | Props | Events | What it shows |
+|---|---|---|---|
+| `CollectionWall` | `view: CollectionView` | none | the filter, the tree of `view.categories`, and the detail of the found entry opened |
+| `CollectionTile` | `entry: CollectionEntry`, `shown?: boolean` (its detail is open) | `open(tile: HTMLElement)`: a found entry was clicked, with its button | one entry: its picture and its name |
+| `CollectionEntryDetail` | `entry: CollectionEntry` (a found one), `originLabels` (those of the view) | `close` | the find of the entry and where its copies are |
+
+**The tree.** The wall renders the groups the backend gives, at any depth, without naming any group in the code:
+
+- each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` and `h6` below (`h6` at most). The uniques use all four: category, family (weapons), type (axes), tier (elite);
+- each group carries the class of its depth, `depth-0` to `depth-3`: a category, a family, a type, a tier, each one step further in, its tiles with it; a deeper group keeps `depth-3` (look and indent of each: [ui-design.md, 7.12 Collection tab: the wall](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail));
+- the heading is a button that folds the group (`aria-expanded`): its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercent` on the count shown); what the count is follows the filter (see the table of the filter below);
+- a group's own entries follow its heading, as tiles, then its sub-groups.
+
+The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/axes/elite`), so no tile has a watcher of its own.
+
+**Folded groups.** `useCollapsedGroups` of `collapsedGroups.ts`, under the `localStorage` key `d2r.collapsedGroups.collection`. A group is remembered by its path of keys, unique in the tree. None is folded by default. A folded group hides its tiles and its sub-groups, not its heading.
+
+**Expand all, collapse all.** Two icon-only `ghost` buttons on the line of the filter, on its right: an inline SVG double chevron (down to expand, up to collapse), the label of the key below as `title` and `aria-label`. Both go through `setCollapsed` of `useCollapsedGroups`, which replaces the folded groups at once and remembers them under the same key, as a fold made by hand.
+
+| Button | Key | Folded groups afterwards | Disabled when |
+|---|---|---|---|
+| Expand all | `collection.wall.expandAll` | none | no group of the tree is folded |
+| Collapse all | `collection.wall.collapseAll` | every group of the tree, at every depth: only the categories are left, folded; a category unfolded by hand shows its sub-groups folded | every group of the tree is folded |
+
+The groups counted are those of the whole tree received (`view.categories`, `allPaths`), not only those the filter shows: a group hidden by the filter is folded too, and does not come back unfolded when the filter changes.
+
+**The filter.** Four buttons (`aria-pressed`) in a `role="group"` named "Show" (`collection.wall.filterLabel`):
+
+| Choice | Key | Entries kept |
+|---|---|---|
+| All | `collection.wall.filter.all` | every entry |
+| Missing | `collection.wall.filter.missing` | `state` `missing` |
+| Found | `collection.wall.filter.found` | `owned` and `notOwned` |
+| No longer owned | `collection.wall.filter.notOwned` | `notOwned` |
+
+- `filterGroups(groups, filter)` of `collectionWall.ts` prunes the tree: a group left without any entry, in itself or in its sub-groups, is removed.
+- The number of each heading follows the filter (`groupCount` of `collectionWall.ts`), on the `total` of the group:
+
+  | Filter | Count of the heading | Percentage | `title` of the heading (`kind`) |
+  |---|---|---|---|
+  | All, Found | `found` of the group | of the found ones | `collection.wall.countTitle.found`: "7 / 10 found (70%)" |
+  | Missing | `total - found` of the group | of the missing ones: 3 / 10 gives 30%, recomputed on the count shown | `collection.wall.countTitle.missing`: "3 / 10 missing (30%)" |
+  | No longer owned | entries `notOwned` of the group and of all its sub-groups, at any depth | of those no longer owned | `collection.wall.countTitle.notOwned`: "2 / 10 no longer owned (20%)" |
+
+  The visible text stays "count / total (percent%)" whatever the filter; the `title` of the heading button names what is counted, shown on hover and read by a screen reader as the description of the button. The numbers of the statistics (`CollectionStats`) never follow the filter.
+- When no group is left, `.empty`: "No entry matches this filter." (`collection.wall.empty`).
+- The choice is not remembered: the wall opens on "All".
+
+**The detail.** A click on a found tile opens its detail in a column on the right (`aside.side`):
+
+1. the key of the entry is kept, and the entry is looked up again in each view read (`findFound` of `collectionWall.ts`), so that the detail follows the scans;
+2. the focus moves to the detail panel (`tabindex="-1"`);
+3. Escape anywhere in the wall, or the ✕ of the panel, closes it, and the focus goes back to the tile that opened it.
+
+When the entry is no longer found in the view read (another game mode, for example), the detail closes by itself.
+
+`collectionWall.ts`:
+
+| Export | What it does |
+|---|---|
+| `WallFilter` | `'all' \| 'missing' \| 'found' \| 'notOwned'` |
+| `filterGroups(groups, filter)` | the tree reduced to the entries the filter keeps; `all` returns the tree itself |
+| `CountKind` | `'found' \| 'missing' \| 'notOwned'`: what the heading of a group counts |
+| `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
+| `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
+| `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
+| `groupCopies(copies)` | the lines of the detail (`CopyLine`: a copy and its `count`), in the order received: the copies socketed in the same item share the line of the first one; a copy that is not socketed always has its own line |
+
+### Tile of an entry
+
+(`CollectionTile`)
+
+| State | Element | Accessible name and `title` |
+|---|---|---|
+| `missing` | a `div` with `role="img"`: nothing to open | "Name (missing)" |
+| `owned` | a `button` that emits `open` | "Name (found)" |
+| `notOwned` | the same, with the mark `.gone` (`aria-hidden`) | "Name (found, no longer owned)" |
+| any, with `find.novelty` | the pill `.new`, "New" (`aria-hidden`) | "Name (found, new find)" |
+
+- The name is `collection.wall.tile` or, for a novelty, `collection.wall.tileNew`; the state is `collection.wall.state.<state>`.
+- The picture is `itemTypeIcon(code, category, entry)` of `itemTypeIcons.ts`: the own picture of the unique or set item (`uniqueId`, `setItemId`), else the picture of its base, else the pictogram of its category. An entry has no picture variant: a ring, an amulet, a jewel or a charm without an own picture shows its first variant.
+- A runeword (`runes` not empty) shows the pictures of its runes side by side, in the order of `runes` (`itemTypeIcon(code, 'rune')`), and gets the class `.runeword`.
+- The name is under the picture, in the class of `entryTone`, clamped to two lines.
+
+### Detail of a found entry
+
+(`CollectionEntryDetail`, `EF-COL-06`, `EF-COL-07`)
+
+| Element | Content | Key |
+|---|---|---|
+| `h3` | the name, in the class of `entryTone`; it names the panel (`aria-labelledby`) | none |
+| ✕ `button.close` | `ghost`, `title` and `aria-label` "Close"; emits `close` | `close` |
+| `.facts` "Found on" | `formatDate(find.foundAt)` | `collection.detail.foundAt` |
+| `.facts` "Origin" | `originLabels[find.origin]`, the label the backend gives (Chronicle, Scan, Found before) | `collection.detail.origin` |
+| `.facts` "Dropped by" | `find.source`, only when there is one | `collection.detail.source` |
+| `.copies-title` | "2 copy(ies) in the saves": the number of copies, not of lines | `collection.detail.copies` |
+| `.copies` | one line per copy, or per item holding several copies (`groupCopies`): `OwnerLink` (owner name, then its place; `itemId` given, so the click opens the sheet on the item), `.times` "×2" (faint, real text) when the line holds several copies, the class of the owner in parentheses when known, `FolderBadge` with the folder of an archived owner | `collection.detail.socketedIn` |
+| `.no-copy` | instead of the copies, when there is none: "No copy left in the saves." | `collection.detail.noCopy` |
+
+The place of a copy is its `locationLabel`. A copy in a socket adds "socketed in {item}", the name of the item that holds it (`socketedIn`, in the item language): "Equipped — Left hand · socketed in Spirit".
+
+Two copies are socketed in the same item when both are socketed (`socketedIn` not null) and share the owner (`ownerType`, `ownerId`) and the `itemId`: the `itemId` of a socketed copy is the identifier of the item that holds it. A runeword with the same rune twice (Infinity: Ber + Mal + Ber + Ist) thus gives one line "Eikrud · Mercenary · socketed in Infinity ×2". The name of the holding item is never used to tell two items apart: two Infinity of one owner stay on two lines. Copies that are not socketed are never grouped, since each one opens its own item.
 
 ## Backups tab
 
@@ -745,6 +994,24 @@ It is used by:
 
 The header carries ⟳ (rescan), ⚙ (settings), ⓘ (about, `EF-ETAT-03`) and the "?" of the user guide.
 
+### Tabs
+
+The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per entry of `TABS` of `App.vue`, in this order:
+
+| Tab | View | Key of its label |
+|---|---|---|
+| Characters | `CharactersView` | `tab.characters` |
+| Items | `ItemsView` | `tab.items` |
+| Collection | `CollectionView` | `tab.collection` |
+| Transfer | `TransferView` | `tab.transfer` |
+| Backups | `BackupView` | `tab.backup` |
+| Scans | `ScansView` | `tab.scans` |
+
+- The tab shown has the class `on`. The views stay alive between two tabs (`KeepAlive`).
+- The Collection tab carries the **badge of the novelties** of the collection of the mode shown: `collectionNovelties` of the status, shown only when it is greater than 0, as a `span.badge.novelties` with `role="img"` after the label and a space. Its text is the number; its `title` and `aria-label` say it in words (`collection.novelties`: "3 new find(s)"), so that the name of the tab reads "Collection 3 new find(s)". Consulting the tab clears it (see [State of the collection](#state-of-the-collection)).
+- The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
+- A request to open a sheet (`store.navigate`) switches to Characters, a request to open the favourites (`store.openFavourites`) to Transfer.
+
 The "?" is a link, not a button:
 
 - `<a class="ghost" href="/user-guide.pdf" download="D2R-Save-Manager-user-guide.pdf">`;
@@ -906,7 +1173,7 @@ The reactive `store`:
 | `toast(text, kind, ms)` | shows a toast; `kind` is `ok`, `error` or `info`; 4.5 s by default |
 | `toastError(e)` | shows an error toast (7 s) |
 | `muleRegex()` / `isMule(name)` | the mule pattern of the status, case-insensitive, cached while the setting does not change; `null` when blank or invalid |
-| `qualityClass(quality, runeword)` | the `q-*` class of a name |
+| `qualityClass(quality, runeword, category)` | the `q-*` class of a name: `q-runeword` for a runeword, `q-rune` for an item of category `rune`, otherwise `q-<quality>`; `ItemGrid` calls it with an empty category for the border of a tile, so a rune tile is not orange |
 
 The polling of the status is in `App.vue`: every 10 s, every 2 s while the game runs.
 

@@ -439,6 +439,7 @@ Where the rules come from, in the repository:
 | Horadric Cube | | `hasCube`, `NO_CUBE` | the field that says a character has a cube grid; the API code of a move to a cube that is not there |
 | One unique per inventory | `d2r-core` | `placement::limited_charms` | the groups of `carry1` and the check of an inventory |
 | Shared stashes | `d2r-save` | `stash` | reads a `.d2i`; the offset of the size of a tab is `TAB_SIZE_OFFSET` |
+| Shared stashes | `d2r-save` | `chronicle::read_chronicle`, `StashTab.chronicle` | reads the finds of the Chronicle tab (set items, uniques, runewords, each with its source and date) |
 | Shared stashes | `d2r-save` | `item::STACKABLE_V100`, `Item.stack_size` | the codes whose stack size is saved in versions 100 and 101; the stack size read |
 | Read error in an item list | `d2r-save` | `item::read_item_list`, `character::read_items`, `stash::read_d2i` | read an item list, the lists of a `.d2s`, the tabs of a `.d2i` |
 | Read error in an item list | `d2r-save` | `Character.item_error`, `Quality::Unknown` | the error kept with a save; the quality of an item whose quality is unknown |
@@ -540,3 +541,426 @@ Names of the bits in the code:
 | Skill bonuses of the items | | `CharacterSkills.bonuses`, `SkillTrees.bonuses` | the lines of the summary |
 
 Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elementSkills`, `skill`, `otherSkill`, `aura`.
+
+## Collection
+
+The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, built once per kind of game from the embedded tables (`Catalogue::game`).
+
+| Type or function | What it does |
+|---|---|
+| `Catalogue::build(&CatalogueTables)` | builds the catalogue from the uniques and sets, the codec tables, the runewords and the strings |
+| `Catalogue::game(GameKind)` | the catalogue of a kind of game, built on first use: everything the tables count for `Warlock`, without the list of `WarlockOnly` for `Expansion` |
+| `Catalogue::without(&WarlockOnly)` | a copy of the catalogue without the entries of the list |
+| `Catalogue::entries()` | every entry: uniques, set items, runes, runewords |
+| `Catalogue::entry(key)` | the entry of a key, none if the catalogue has none |
+| `Catalogue::key_of(&DescribedItem, Language)` | the key of the entry of a described item, none for an item the catalogue does not hold |
+| `CatalogueEntry` | `key`, `name_key` (key of the name in the strings), `name` (`Localized`, the name in every language), `code` (the base, for the picture; none for a runeword), `kind` |
+| `EntryKind` | the category with its identifiers and sub-group: `Unique { id, family, item_type }`, `SetItem { id, set_key, set_name }`, `Rune`, `Runeword { name_id, runes }` (`runes`: the codes of its runes, `r01` to `r33`, in the order they go into the item) |
+| `WarlockOnly::parse(text, &Catalogue)` | reads the list of what only exists in Reign of the Warlock, each line checked against the catalogue given; `ListError` otherwise |
+| `WarlockOnly::contains(key)` | whether the list names a key |
+| `UniqueFamily` | `Weapons`, `Armour`, `JewelleryAndCharms` |
+| `Localized::text(Language)` | a name in a language, without gender tags nor colour codes (`text_format::plain`) |
+
+### What the collection counts
+
+| Category | Read by | What it reads |
+|---|---|---|
+| uniques | `UniquesAndSets::uniques()` | `UniqueDef`, by `*ID`, with `chronicle_disabled` (`disableChronicle`) |
+| set items | `UniquesAndSets::set_items()` | `SetItemDef`, by `*ID`, with `chronicle_disabled` |
+| runes | `CodecTables::items_of(Category::Rune)` | the base items of the category, by code |
+| runewords | `Runewords::all()` | `RunewordDef`, in the order of `runes.txt`, with `complete`, `name_id` (the string id of its name) and `runes` (the non-empty columns `Rune1` to `Rune6`) |
+
+### Rows left out of the collection
+
+`collected_base` (`collection_catalogue.rs`) keeps a unique or a set item when all of these hold:
+
+1. `CodecTables::item` knows its base;
+2. that base is not a quest item: `ItemBase.quest_item`, read by `parse_items` of `codec_tables.rs` from the column `quest` of `weapons.txt`, `armor.txt` and `misc.txt` (true when not 0);
+3. `chronicle_disabled` is not set, or the base is a charm (`ItemBase.charm`).
+
+The runewords are filtered on `RunewordDef.complete`.
+
+`ItemBase.quest_item` is not `ItemBase.misc_item`: `misc_item` hides from the item lists only the 14 codes of `REAL_QUEST_ITEMS` among the quest items, and none of the bases of a unique; `quest_item` is true for every row whose `quest` is not 0, such as the Horadric Staff (`hst`) or the Horadric Cube (`box`).
+
+Tests: `a_row_whose_base_is_a_quest_item_is_left_out` (small tables) and `the_game_catalogue_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` (the game tables: the identifiers left out) of `collection_catalogue/tests.rs`; `reads_every_column_of_an_item` of `codec_tables.rs` reads the column `quest`.
+
+### Groups of the catalogue
+
+| Category | Key | Identifiers |
+|---|---|---|
+| uniques | `unique:<*ID>` | `id`; `family` from `ItemBase.category` (`UniqueFamily::of`); `item_type` is `ItemBase.type_code` |
+| set items | `set:<*ID>` | `id`; `set_key` is the column `set`; `set_name` from `UniquesAndSets::set_name_key` |
+| runes | `rune:<code>` (`r01` … `r33`) | the code |
+| runewords | `runeword:<English name, normalized>` (`search::normalize`: lower case, no accents), such as `runeword:spirit` | `name_id`, the identifier of its name in `item-runes.json`, what a save and the game's Chronicle hold |
+
+The keys `unique:`, `set:` and `runeword:` are those of the grouping of the search results (`group_key` of `d2r-app` `scan/item_search.rs`). The grouping key of a runeword uses its name in the item language, so it equals the catalogue key only in English.
+
+### One catalogue per kind of game
+
+The list is the file `backend/crates/d2r-core/donnees/collection/reign-of-the-warlock-only.txt`, embedded with `include_str!` (`WARLOCK_ONLY_LIST`). Its format:
+
+| Line | Meaning |
+|---|---|
+| empty, or starting with `#` | ignored |
+| `<key> <English name>` | an entry: its catalogue key, one space, then the English name of the entry (`Localized::text(Language::En)`), which guards against an identifier that moved to another row |
+
+`WarlockOnly::parse` refuses the list at its first wrong line, numbered from 1:
+
+| `ListError` | Line |
+|---|---|
+| `Malformed { line }` | no name after the key |
+| `UnknownKey { line, key }` | a key the catalogue does not hold |
+| `WrongName { line, key, expected }` | a name that is not the English name of the entry |
+| `Duplicate { line, key }` | a key already listed |
+
+The catalogue of the Expansion (`EXPANSION_CATALOGUE`) reads the list against the catalogue of Reign of the Warlock (`WARLOCK_CATALOGUE`) and stops the application on a `ListError`. A wrong embedded list cannot ship: the test `the_embedded_list_is_valid` of `collection_catalogue/warlock_only.rs` and the tests that build both catalogues fail first.
+
+### An item and its entry
+
+`Catalogue::key_of` looks, in this order, at `DescribedItem.unique_id`, `set_item_id`, then `runeword` and finally `code`:
+
+| Item | Lookup |
+|---|---|
+| unique | the entry `unique:<unique_id>` |
+| set item | the entry `set:<set_item_id>` |
+| runeword | its `name`, normalized, among the names of the runewords in the language of the description: `DescribedItem` holds no runeword identifier |
+| any other item | the entry `rune:<code>`, which only runes have |
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection_catalogue/tests.rs` | small tables for each rule; the game tables for the counts of each kind of game, the rows left out, the entries the Expansion leaves out, the runes of a runeword and the unique names of the runewords |
+| `collection_catalogue/warlock_only.rs` | the format of the list and each `ListError`; the embedded list is valid |
+
+### A collection is started by the user
+
+The collection of a game mode is the module `collection` of `d2r-app`, pure and without I/O, kept through the port `CollectionStore` (`collection::collection_store`).
+
+| Type or function | What it does |
+|---|---|
+| `LoadedCollection` | what the store gives for a `GameMode`: `NotStarted`, `Started(Collection)`, or `Unreadable { reason }` (kept, never overwritten silently) |
+| `CollectionStore::load(mode)`, `save(mode, &Collection)` | reads the collection of a mode, writes it in place of the one kept; a mode never touches another |
+| `Collection::start(at)` | a started collection with nothing found, dated `at` |
+| `Collection::started_at()` | its start date |
+| `Collection::restore(started_at, finds, rune_counts)` | the collection a store kept: its start date, its finds (a `BTreeMap` from the catalogue key to its `Find`) and the numbers of runes of its last recorded scan (`Option<RuneCounts>`, none when the store kept none) |
+| `Collection::rune_counts()`, `keep_rune_counts(RuneCounts)` | the numbers of runes of the last recorded scan, none before the first one; replaced by `record_scan` (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
+
+`d2r-infra` `JsonCollectionStore` is the adapter of `CollectionStore`: one file per mode in the folder `collection/` of the data folder (format in [storage.md](storage.md#collections)).
+
+| Case | `load` gives | What the file becomes |
+|---|---|---|
+| no file | `NotStarted` | nothing is created |
+| a file read whole | `Started`, the finds and the numbers of runes (`runeCounts`, none when the file has no such field) rebuilt through `Collection::restore` | untouched |
+| a file that cannot be read | `Unreadable { reason }`, the reason preceded by the path, logged as a warning | untouched: neither rewritten nor deleted |
+
+### A find
+
+| Type or function | What it does |
+|---|---|
+| `Find` | `found_at` (a `Timestamp`), `origin`, `novelty` |
+| `Collection::find(key)` | the find of a catalogue key (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`), none when never found |
+| `Collection::finds()` | every find with its key, sorted by key |
+
+The finds are held in a private map, keyed by the catalogue key: only `record` and `clear_novelties` change them.
+
+### Origins of a find
+
+| Origin | Built by | Date |
+|---|---|---|
+| `Origin::Chronicle { source }` | `Sighting::chronicle(key, source, minutes)` | `chronicle_date(minutes)` |
+| `Origin::Scan` | `Sighting::scan(key, at)` | `at` |
+| `Origin::FoundBefore` | `Sighting::found_before(key, at)` | `at`, the take-over |
+
+- `source` is an `Option<NonZeroU16>`: the 16-bit identifier of the Chronicle (`ChronicleFind.source` of `d2r_save::chronicle`), kept as is; 0 becomes none.
+- `chronicle_date(minutes)` turns the `u32` minutes of the Chronicle (`ChronicleFind.minutes`) into a `Timestamp`: milliseconds since 1970 UTC, the instant type of the clock and of the histories. Both are UTC: the local time is only added when a date is shown (`Clock::local_date_time`).
+
+### The Chronicle is the reference
+
+`Collection::record(sighting, recording)` returns what it changed (`Recorded`):
+
+| The find kept | Sighting | `Recorded` |
+|---|---|---|
+| none | any | `New` |
+| `Scan` or `FoundBefore` | `Chronicle` | `Updated`: `found_at` and `origin` replaced, `novelty` kept |
+| `Scan` or `FoundBefore` | `Scan` or `FoundBefore` | `Unchanged` |
+| `Chronicle` | any | `Unchanged` |
+
+### A find is never removed
+
+`Collection` has no operation that removes a find.
+
+### Novelties
+
+| Operation | What it does |
+|---|---|
+| `record(…, Recording::AfterStart)` | a new find is a novelty |
+| `record(…, Recording::TakeOver)` | a new find is not a novelty: the take-over records all its finds with it, those of the Chronicle and those dated the take-over |
+| `Collection::novelties(&Catalogue)` | the number of novelties among the entries of the catalogue given: a find whose key `Catalogue::entry` does not know is not counted |
+| `Collection::clear_novelties()` | no find is a novelty any more, whatever its key |
+
+Tests: `collection/mode_collection.rs` (the rules above), `testing/collection_store.rs` (the fake `FakeCollectionStore`) and `d2r-infra` `json_collection_store.rs` (the files, read back, unreadable, failed writes).
+
+### Starting a collection
+
+The use case is `CollectionService` of `d2r-app` `collection/collection_service.rs`.
+
+| Type or function | What it does |
+|---|---|
+| `CollectionService { store, clock, known }` | the store of the collections (`CollectionStore`), the clock that dates the start (`Clock`), and the collections known in memory, shared by every service over the store (`&Mutex<KnownCollections>`, see [Finds after a scan](#finds-after-a-scan)): its lock makes a change read, change then write a collection, and two changes never cross |
+| `CollectionService::start(&Snapshot, StartChoice)` | starts the collection of `Snapshot.game_mode`, the mode shown; returns a `CollectionStart` or a `CollectionError` |
+| `StartChoice` | `New` (an empty collection) or `TakeOver` |
+| `CollectionStart { from_chronicle, found_before }` | the number of finds recorded from the Chronicle, and found before by the scan |
+
+`start` takes the lock, then:
+
+| The collection in memory (`CollectionStore::load` the first time) | Result | Written |
+|---|---|---|
+| `NotStarted` | `Collection::start(clock.now())`, then the take-over if asked; the store writes it | yes |
+| `Started(_)` | `CollectionError::AlreadyStarted` | no |
+| `Unreadable { reason }` | `CollectionError::Unreadable(reason)` | no |
+| `NotStarted`, but `save` fails | `CollectionError::Unwritable(error)` | no |
+
+The refusals as the API answers them (`error_messages/collection.rs`, `ToErrorReport`):
+
+| `CollectionError` | Code | Message (en / fr) |
+|---|---|---|
+| `AlreadyStarted` | `COLLECTION_ALREADY_STARTED` (409) | `The collection of this game mode is already started.` / `La collection de ce mode de jeu est déjà commencée.` |
+| `Unreadable` | `IO_ERROR` (500) | `The collection of this game mode could not be read: it is kept as it is.` / `La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle quelle.` |
+| `Unwritable` | `IO_ERROR` (500) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
+
+The reason of a failed read or write stays in the logs.
+
+### Taking over what exists
+
+`take_over` fills the new collection with `Recording::TakeOver`, from the snapshot of the mode shown and the catalogue `Catalogue::game(mode.game_kind)`:
+
+1. each `StashChronicle` of `Snapshot.chronicles`:
+   - `Err(ReadError)`: logged (`WARN`), skipped;
+   - `Ok(Chronicle)`: each find recorded with `Sighting::chronicle(key, source, minutes)`. The key comes from `chronicle_keys`: `set:<id>` for `Chronicle.set_items`, `unique:<id>` for `Chronicle.uniques`, and for `Chronicle.runewords` the entry whose `EntryKind::Runeword.name_id` is the identifier. A find without an entry is counted and the count logged (`DEBUG`);
+2. each `IndexedItem` of `Snapshot.items`, with its socketed items at every depth (`with_socketed`, `DescribedItem.socketed`): `Catalogue::key_of(item, Snapshot.languages.items)`, recorded with `Sighting::found_before(key, now)` when it has a key.
+
+Each count of `CollectionStart` adds one per `Recorded::New`: an entry seen twice, or already given by the Chronicle, counts once.
+
+What the snapshot carries for it:
+
+| Field | Filled by | Content |
+|---|---|---|
+| `Snapshot.chronicles` | `Walk::stash` of `scan/snapshot.rs` | one `StashChronicle { stash_id, chronicle }` per shared stash of the mode shown that has a Chronicle tab, in the order of `Snapshot.stashes` |
+| `ScannedStash.chronicle` | `scan_stash` of `scan/stash_scan.rs` | the Chronicle tab (`TabKind::Chronicle`) of the stash: `Ok(StashTab.chronicle)`, or `Err(StashTab.error)`; none without a Chronicle tab. Its error is not that of the stash (`StashInfo.error`) |
+
+The Chronicle comes from the tabs the parse cache keeps (`ReadFile<Vec<StashTab>>`): no file is read again. `Snapshot.items` holds the listed items only: the hidden miscellaneous items are none of the catalogue, so the setting `showMiscItems` does not change the take-over.
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection/collection_service/tests.rs` | built snapshots for each rule (choices, refusals, Chronicle, socketed items, catalogue of the kind of game, logs, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 51 found before (33 runes, 6 runewords, 2 set items, 10 uniques), the same with `showMiscItems`; the other modes give none |
+| `error_messages/collection.rs` | the code and the messages of each `CollectionError` |
+| `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |
+
+### Finds after a scan
+
+The use case is `CollectionService::record_scan(&Snapshot)` of `d2r-app` `collection/collection_service.rs`, run by the facade after each scan (see [architecture.md](architecture.md)).
+
+The collections are kept in memory by `KnownCollections`, shared by every service through `CollectionService.known`:
+
+| Type or field | What it holds |
+|---|---|
+| `CollectionService { store, clock, known }` | the store of the collections (`CollectionStore`), the clock that dates the start (`Clock`), and the collections known in memory (`&Mutex<KnownCollections>`): its lock makes the changes one at a time |
+| `KnownCollections` | by `GameMode`, the collection as `CollectionStore::load` gave it the first time it was asked (`LoadedCollection`), then as changed since, and whether its last write failed |
+
+- The store is read once per mode for the whole run of the application; `start`, `record_scan`, `novelties` and `mark_seen` work on the copy in memory and write each change.
+- An unreadable collection stays unreadable until the application restarts: the adapter logs its `WARN` once per run.
+
+`record_scan` takes the lock, then, for `Snapshot.game_mode` only:
+
+| `KnownCollections` holds | What happens |
+|---|---|
+| `NotStarted` or `Unreadable` | nothing |
+| `Started(collection)` | `record_snapshot` with `Recording::AfterStart`: each `Snapshot.chronicles`, then each `Snapshot.items` with its socketed items, the same mapping as the take-over; the items are recorded with `Sighting::scan(key, Snapshot.scanned_at)`, the runes only when `recorded_runes` lets them (see [A rune made in the Horadric Cube is not a find](#a-rune-made-in-the-horadric-cube-is-not-a-find)) |
+
+`record_snapshot` is shared with `take_over`. It walks the keys `held_entries` gives, and records each one its `held` argument turns into a `Sighting` (the take-over: all of them). It returns `SnapshotFinds`:
+
+| Field | Counts |
+|---|---|
+| `from_chronicle` | `Recorded::New` from the Chronicle |
+| `updated` | `Recorded::Updated` from the Chronicle: a find of origin `Scan` or `FoundBefore` that took the date and source of the Chronicle |
+| `from_items` | `Recorded::New` from the items |
+
+The write:
+
+| Case | `CollectionStore::save` | Then |
+|---|---|---|
+| a new or an updated find | yes | on failure, the collection marked unsaved |
+| new numbers of runes kept (`keep_rune_counts`) | yes | the same |
+| nothing new, the last write failed | yes | written again |
+| nothing new, the same numbers of runes, nothing unsaved | no | |
+
+A failed write after a scan is logged at `ERROR` the first time, then at `DEBUG` (`still cannot be written`) while the collection stays unsaved: with the live scan, a disk that keeps refusing would otherwise write an error every few seconds. The first successful write ends the streak (`unsaved` false again, also after a successful `mark_seen`); `start` and `mark_seen` always log their failure at `ERROR`, as the user asked for them.
+
+An unreadable `StashChronicle` is logged at `DEBUG` after a scan (at `WARN` by the take-over).
+
+The date of a find of the scan is `Snapshot.scanned_at`, the end of the scan, not the clock.
+
+### A rune made in the Horadric Cube is not a find
+
+The cube recipe is `cube_upgrade(code) -> Option<(String, u32)>` of `d2r-core` `rune_upgrades.rs`: for a rune code `rNN`, the code of the rank just below and how many of it one rune takes (3 when that rune is `r01` to `r21`, 2 from `r22`); none for `r01` (El) and for a code that is not `r` followed by a number. The quantities are constants, deduced from the game: `cubemain.txt` is not embedded.
+
+The numbers and the deduction are `RuneCounts` of `d2r-app` `collection/rune_counts.rs`:
+
+| Type or function | What it does |
+|---|---|
+| `RuneCounts` | the number (`u64`) of each rune held, by code; a rune not held is not listed |
+| `RuneCounts::restore(BTreeMap<String, u64>)`, `counts()` | built from the numbers a store or a count gives; each code with its number, sorted by code |
+| `RuneCounts::gains(&before) -> Vec<(String, RuneGain)>` | each rune more numerous than in `before`, by code: `RuneGain::PickedUp` when the number gained is more than `made_in_cube` can explain, `RuneGain::MadeInCube` otherwise |
+| `made_in_cube(code, before, now)` | the most runes `code` the cube can have made: the runes of the rank below that are gone, plus those the cube made at that rank (recursively, for runes upgraded in a row), divided by the number one upgrade takes (`saturating_sub`: a rank that rose gives 0); 0 for El |
+
+What `CollectionService::record_scan` does with them, in `collection/collection_service.rs`:
+
+1. `held_runes(snapshot, catalogue)` counts the runes of `Snapshot.items`, from the same `held_entries` the recording walks: each catalogue key held, with its socketed items, and how many of it (`units` of `scan/stash_scan.rs`: the `quantity` of a stack of the materials tab, `StashRunes`, `StashGems` or `StashMaterials`; 1 otherwise, and 1 for a socketed item). A key `rune:<code>` counts for its code.
+2. `every_save_read(snapshot)`: `Snapshot.root_exists`, and no `CharacterInfo.error` nor `StashInfo.error` (a save that cannot be read, or one of its items).
+3. `recorded_runes(collection, held, every_save_read, catalogue, mode)` gives the codes of the runes recorded:
+
+| `Collection::rune_counts()` | `every_save_read` | Runes recorded |
+|---|---|---|
+| none | any | every rune held (none: `records` lets every key through) |
+| some | false | none: the numbers kept wait for a scan that reads every save |
+| some | true | the codes `RuneGain::PickedUp` of `held.gains(before)`; each `RuneGain::MadeInCube` whose `rune:<code>` is not a find yet is logged at `INFO` |
+
+4. `records(runes, key)`: a key `rune:<code>` is recorded only when `runes` is none or holds `code`; any other key always.
+5. When `every_save_read` and the numbers differ from those kept, `keep_rune_counts(held)`, and the collection is written (see the write table of [Finds after a scan](#finds-after-a-scan)).
+
+The view does not change: a rune taken as made in the cube has no find, so `collection_view` gives it `EntryState::Missing`, `find` null and `copies` `[]`, like any entry never found (see [States of an entry](#states-of-an-entry)).
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `d2r-core` `rune_upgrades.rs` | 3 runes up to Pul, 2 from Um, none for El and for what is not a rune code |
+| `collection/rune_counts.rs` | a rune picked up, a rune made from the runes just below, more new runes than the lost ones can make, runes lost further below through each rank between, runes upgraded in a row, El, the runes that did not rise |
+| `collection/collection_service/rune_tests.rs` | the first scan records every rune and keeps the numbers (a stack counts its quantity, a socketed rune one); 2 Ist into a Gul is not recorded and is logged; a Gul picked up is; 3 Ist lost and 2 Gul gained records the Gul; a rune made in the cube stays missing until one is picked up; a rune found and made again logs nothing; the runes taken from a stack; a character, a shared stash or the saves folder that cannot be read: no rune recorded, the numbers kept, and the next complete scan decides; without numbers, a scan that missed a save records every rune and keeps none |
+| `d2r-infra` `json_collection_store.rs` | `runeCounts` written and read back, a file without it read without numbers and written back without it, a negative number refused |
+
+### Novelties consulted
+
+| Function | What it does |
+|---|---|
+| `CollectionService::novelties(GameMode) -> usize` | `Collection::novelties(Catalogue::game(game_kind))` of the collection in memory; 0 for `NotStarted` and `Unreadable` |
+| `CollectionService::mark_seen(GameMode) -> Result<usize, CollectionError>` | when the collection is started and has novelties among the entries of the catalogue of the mode, `Collection::clear_novelties()` on a copy, written, then kept in memory; returns that number of novelties, `Ok(0)` without writing otherwise. A failed write is `CollectionError::Unwritable`, logged at `ERROR`, and the novelties stay |
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the mode of the snapshot only, not started, unreadable (read once), a failed write then its retry, one `ERROR` per streak of failed writes, nothing written when nothing changes, the novelties counted and cleared, a failed clearing, the start and the scans sharing the collection in memory |
+| `facade/tests.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 41 from the items, all novelties; a collection that cannot be written does not stop the refresh of the favourite lists; the commands of the routes and the scans share the collection kept in memory |
+| `testing/collection_store.rs` | the fake counts its reads and can be made writable again |
+
+### The wall of the collection
+
+The read model is `CollectionService::view(&Snapshot) -> CollectionView` of `d2r-app` `collection/collection_service.rs`. It takes the lock of `KnownCollections`, reads the collection of `Snapshot.game_mode` from memory (the store is read only the first time the mode is asked) and gives it to `collection_view(&LoadedCollection, &Snapshot, &dyn Clock)` of `collection/collection_view.rs`. It writes nothing and records nothing. The DTOs are in `models/collection.rs` (see [data-model.md](data-model.md#collection)).
+
+| `LoadedCollection` | `CollectionView` |
+|---|---|
+| `NotStarted` | `state` `notStarted`, `total` the number of entries of `Catalogue::game(game_kind)`, `categories` the four categories with their `total` alone |
+| `Started(collection)` | `state` `started`, the full wall, `lastFinds` and `progress` |
+| `Unreadable { .. }` | `state` `unreadable`, `total` 0, every list empty |
+
+The functions of `collection_view.rs`:
+
+| Function | What it does |
+|---|---|
+| `collection_view` | the view of each state, above |
+| `wall` | each `CatalogueEntry`, in catalogue order, as a `CollectionEntry` (`name` by `Localized::text(languages.items)`, `category` from `CodecTables::item(code)`), sorted by its `EntryKind`, then the four categories |
+| `families` | the uniques split by `UniqueFamily`, then by the `Kind` of their `Place`, then each type by `tiers` |
+| `Place::of(family, base)` | the place of a unique: its `UniqueFamily`, its `Kind` and the tier of its base (`ItemBase.tier`) |
+| `Kind` | the type of a unique: `Kind::UiCategory(ItemBase.ui_category)` for a unique of `UniqueFamily::Weapons` or `UniqueFamily::Armour` whose base has a non-empty `ui_category`; `Kind::Category(ItemBase.category)` otherwise: the jewellery and charms, and the fallback of a weapon or armour base whose type has no `UICategory` (`Category::Misc` when the base is unknown) |
+| `tiers` | the uniques of a type split into one group per tier, sorted normal, exceptional, elite (`Tier` is ordered so); the uniques whose base has no tier stay apart, as the own entries of the type |
+| `tier_key` | the key and the text key of a tier |
+| `split_by` | a list split by a key, in the order each key first appears: the order of the sub-groups |
+| `group` | a `CollectionGroup` with `found` (entries with a find) and `total` summed over its entries and its sub-groups |
+| `copies` | the copies of each catalogue key in `Snapshot.items`: each record and the items socketed in it (`with_socketed`, shared with the recording), keyed by `Catalogue::key_of(item, languages.items)`; a stack of the materials tab is one copy (the numbers of runes count its quantity) |
+| `origin_labels` | the texts `collection.origin.chronicle`, `collection.origin.scan`, `collection.origin.foundBefore` in `languages.ui` |
+
+The labels of the wall:
+
+| Group | `key` | `label` |
+|---|---|---|
+| category | `uniques`, `setItems`, `runes`, `runewords` | the texts `collection.category.<key>` of `d2r-core/translations/<language>.json`, in `languages.ui` |
+| family | `weapons`, `armour`, `jewelleryAndCharms` (`family_key`) | the texts `collection.family.<key>`, in `languages.ui` |
+| type of weapon or of armour | `ItemBase.ui_category` (`Kind::key_and_label`) | the game string of that key (`StringTable::game().get(key, languages.ui)`, from `item-names.json`); for body armour (`armor`, the constant `BODY_ARMOR`), the label of the category `Category::BodyArmor` (`Category::label`, text `category.bodyArmor`: "Body armor" / "Armures de corps") instead of the game's "Armor" / "Armures" |
+| type of jewellery, or of a weapon or armour without `UICategory` | `Category::code()` (`helm`, `weap`…) | `Category::label(languages.ui)`, the labels of the category facet |
+| tier | `normal`, `exceptional`, `elite` (`tier_key`) | the texts `tier.normal`, `tier.exceptional`, `tier.elite`, in `languages.ui` |
+| set | `EntryKind::SetItem.set_key` | `set_name.text(languages.items)` |
+
+Where the type and the tier come from:
+
+| Value | Read by | Source |
+|---|---|---|
+| `ItemBase.ui_category` | `parse_items` of `d2r-core` `codec_tables.rs`, from the item type of the base | `itemtypes.txt`, column `UICategory` of the row of the `type`; empty when the type has none |
+| `ItemBase.tier` | `codec_tables::tier` | `weapons.txt` / `armor.txt`, columns `normcode`, `ubercode`, `ultracode` |
+
+The tests:
+
+| Test | What it checks |
+|---|---|
+| `the_ui_category_is_that_of_the_item_type_empty_without_one` (`d2r-core` `codec_tables.rs`) | `ItemBase.ui_category` comes from the `UICategory` of the type of the base, not from a parent type, and is empty for a type without one or unknown |
+| `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (same file) | every weapon base and every armour base (helm, body armour, shield, gloves, boots, belt) of the game has a `UICategory` whose label the game strings hold: a patch that breaks it fails here |
+| `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` (`d2r-app` `collection_service/view_tests.rs`) | the types of each family, their order, the tiers of each type with their totals, in both kinds of game |
+| `a_weapon_or_an_armour_whose_type_has_no_ui_category_goes_in_the_category_of_its_base` (`d2r-app` `collection_view.rs`) | the fallback: a weapon or armour base with an empty `ui_category` goes to the type of its `Category` (`weap`, `helm`…), a base with one to its `UICategory` |
+| `the_body_armour_is_labelled_by_the_body_armour_category_of_the_application` (`d2r-app` `collection_view.rs`) | the body armour type (`armor`) takes the label of the body armour category: "Body armor" / "Armures de corps" |
+| `names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface` (`collection_service/view_tests.rs`) | the French labels: "Armure", every armour type ("Heaumes", "Armures de corps", "Bandeaux", "Démoniste"…), "Haches"… |
+
+### States of an entry
+
+| `Collection::find(key)` | Copies in `Snapshot.items` | `EntryState` | `find` | `copies` |
+|---|---|---|---|---|
+| none | any | `Missing` | null | `[]` |
+| some | at least one | `Owned` | `EntryFind` | the copies |
+| some | none | `NotOwned` | `EntryFind` | `[]` |
+
+- A copy is a `CollectionCopy`: the `SetOwner` fields of the `ItemRecord` that lies in the save, and `socketed_in`, the `DescribedItem.name` of that record when the copy is one of its socketed items (at any depth).
+- The copies are sorted by `(archived, search::normalize(owner_name))`, as `unique_info` does.
+- `EntryFind.source` is `chronicle_sources::source_name(source, languages.items)` for `Origin::Chronicle { source: Some(_) }`; null for a source the strings do not know, and for the other origins.
+
+### Percentages of the collection
+
+`found` and `total` of each `CollectionGroup` count the entries of the group and of all its sub-groups; `CollectionView.found` counts the finds of `Collection::finds()` whose key `Catalogue::entry` knows. `CollectionView.novelties` is `Collection::novelties(catalogue)`, the number `CollectionService::novelties` gives. A find of a key the catalogue no longer holds (a unique on a quest item, recorded before the catalogue left it out) is counted nowhere, and stays in the file: test `a_novelty_the_catalogue_no_longer_holds_is_not_counted` and the key `unique:125` of `the_counts_go_up_from_each_entry_to_its_groups_and_ignore_what_the_catalogue_lost` (`collection/collection_service/view_tests.rs`).
+
+### Last finds
+
+`last_finds` (`collection/collection_view.rs`) leaves out the finds of the catalogue whose `Find::origin` is `Origin::FoundBefore`, sorts the others by `(Reverse(found_at), key)` and keeps the first 20 (`LAST_FINDS`), as `RecentFind`. The other parts of `CollectionView` (`found`, the wall, `progress`, `novelties`) are built from every find of the catalogue, found before included.
+
+### Progress of the collection
+
+`progress` counts the finds of the catalogue by the local date of `Clock::local_date_time(found_at)` (the offset of the machine at that instant), in a `BTreeMap` by `(year, month, day)`, then gives the running total of each day as a `ProgressPoint` (`date` written `YYYY-MM-DD`).
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection/collection_service/view_tests.rs` | built snapshots: not started (totals of both catalogues), unreadable, the tree of the wall and its order, a missing entry with its picture, owned and no longer owned with their copies (socketed ones included), the find with its origin and source, the two languages, the counts and a find outside the catalogue, the 20 last finds and those found before left out of them, the progress in two time zones, the view read from memory without writing; the reference saves after their take-over |
+| `models/collection.rs` | the JSON names of every DTO |
+
+### The routes of the collection
+
+The routes reach the use case through the inbound port `CollectionCommands` (`d2r-app` `inbound/collection_commands.rs`), implemented by the facade on the snapshot of the current settings, whose `game_mode` is the mode shown:
+
+| Command | Route | Use case |
+|---|---|---|
+| `collection()` | `GET /api/collection` | `CollectionService::view` |
+| `start_collection(StartChoice)` | `POST /api/collection/start` | `CollectionService::start` |
+| `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
+| `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
+
+- The facade holds the store of the collections and `KnownCollections` behind an `Arc`, shared with the step after each scan: the routes and the scans see the same collections, read once per mode.
+- `d2r-http` `router/collection.rs` reads the body `{ choice }` (`new` → `StartChoice::New`, `takeOver` → `StartChoice::TakeOver`): an absent or null `choice` is `MISSING_PARAMETER`, another value `MALFORMED_BODY`, before any command.
+- A `CollectionError` is answered through `ApiError::unlogged`: its code and message as in [Starting a collection](#starting-a-collection), without a second log line, the use case having logged it.
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices refused before any command; each `CollectionError` with its status, code and French message, logged by no route; `collectionNovelties` of the mode of the snapshot |
+| golden files `collection-*` and `error-collection-*` | the routes on the reference saves, through the assembled application (see `backend/testdata/golden/README.md`) |

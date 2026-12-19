@@ -103,6 +103,7 @@ Before the comparison, the body is normalised like the golden replay:
 |---|---|
 | `<TIMESTAMP>` | a `timestamp` or `startedAt`, only in the date format of the API (`2026-01-01T10:15:30.120Z`). A server that writes its dates in another format shows them as gaps |
 | `<TIMESTAMP>` | `nextScanAt` other than 0. The value 0 means no scan planned, and stays |
+| `<TIMESTAMP>` | in a body with a numeric `startedAt` at its root (`GET /api/collection` of a started collection), that `startedAt` and every `foundAt` equal to it: the start of the collection and the finds taken over then, dated by each server at its own time. The other dates of the finds (Chronicle, scans) are compared |
 | `<DURATION>` | the `durationMs` of a scan |
 | `<REVISION>` | the `revision` of the status, the `fingerprint` of a scan |
 | `<BACKUP_DIR>` | the backup folder of each server, wherever it appears in a string. It is replaced before the saves folder. An empty backup folder replaces nothing |
@@ -114,7 +115,7 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 200 of the index (105 GET and 95 writes), in the order of the index, but ten of them, refusals included:
+1. **The golden requests**: the 208 of the index (107 GET and 101 writes), in the order of the index, but ten of them, refusals included:
    - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`), which would open a window on the machine;
    - the four deletions of a backup (`DELETE /api/backup/copies/{day}`), which would send a folder of the copies of a server to the real Recycle Bin.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server, or by an empty string when there is no backup folder.
@@ -125,7 +126,7 @@ The run has three parts:
    - archive, then restore, the first character active on both sides;
    - `PUT /api/settings` with `|^XtaskCompare$` added to the mule pattern, then restored;
    - `POST /api/backup/run`.
-3. **The 91 GET again**. Their gaps are prefixed `after the writes: `.
+3. **The 93 GET again**. Their gaps are prefixed `after the writes: `.
 
 A step without its precondition is skipped and shown. It does not count as a gap.
 
@@ -307,7 +308,7 @@ Steps:
    - serving a copy of `frontend/dist/`.
 3. **Add a page `zz-shot.html`** to that copy of `dist/`. It:
    - loads the application in a full-size iframe;
-   - presets the tab through `localStorage` (`tab`: `characters`, `items`, `transfer`, `backup`, `scans`). A tab clicked in headless mode keeps the highlight of the previous one, the CSS transitions being frozen;
+   - presets the tab through `localStorage` (`tab`: `characters`, `items`, `collection`, `transfer`, `backup`, `scans`). A tab clicked in headless mode keeps the highlight of the previous one, the CSS transitions being frozen;
    - runs the clicks of one scenario: open a card, type a search, tick items and open **Move to…**, choose owners in the Transfer tab, hover a statistic or a tile.
 4. **Take each screenshot with headless Edge**:
    ```bash

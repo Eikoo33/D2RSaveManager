@@ -4,8 +4,9 @@ import { ref, watch } from 'vue'
  * groupes repliés d'une fiche (titre et nombre d'objets seulement), partagés par la fiche de personnage et celle du
  * coffre partagé. Le choix est mémorisé dans le navigateur sous la clé `key()` ; sans choix retenu (ou si la valeur
  * est illisible), les groupes `defaults()` sont repliés. Un changement de clé reprend le choix retenu sous la
- * nouvelle clé. Un groupe peut être ouvert de force pour montrer un objet demandé (non mémorisé), et pendant une
- * recherche (`searching()`) tous les groupes sont dépliés.
+ * nouvelle clé. Les groupes repliés peuvent aussi être remplacés d'un coup (`setCollapsed`, comme un choix à la
+ * main). Un groupe peut être ouvert de force pour montrer un objet demandé (non mémorisé), et pendant une recherche
+ * (`searching()`) tous les groupes sont dépliés.
  */
 export function useCollapsedGroups(key: () => string, defaults: () => string[], searching: () => boolean) {
   function load(): Set<string> {
@@ -39,6 +40,16 @@ export function useCollapsedGroups(key: () => string, defaults: () => string[], 
     }
     const next = new Set(collapsed.value)
     if (!next.delete(group)) next.add(group)
+    remember(next)
+  }
+
+  /** replie exactement `groups` et déplie tous les autres (« tout replier », « tout déplier »), comme à la main */
+  function setCollapsed(groups: string[]) {
+    clearForced()
+    remember(new Set(groups))
+  }
+
+  function remember(next: Set<string>) {
     collapsed.value = next
     localStorage.setItem(key(), JSON.stringify([...next]))
   }
@@ -46,5 +57,5 @@ export function useCollapsedGroups(key: () => string, defaults: () => string[], 
   const isCollapsed = (group: string) =>
     !searching() && collapsed.value.has(group) && !forcedOpen.value.has(group)
 
-  return { isCollapsed, toggle, forceOpen, clearForced }
+  return { isCollapsed, toggle, setCollapsed, forceOpen, clearForced }
 }

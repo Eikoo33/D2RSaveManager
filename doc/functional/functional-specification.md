@@ -449,6 +449,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **EF-OBJ-01** Each item is described as in the game, in the item language:
   - name according to quality: inferior, normal, superior, magic, rare, set, unique, crafted, tempered (*Reign of the Warlock*), runeword;
+  - name written in the colour of its quality, as in the game; the name of a rune is orange on every screen (lists, layouts, item cards, tiles, Collection tab), gems and other normal items stay white; in a grid, the cell of a rune keeps the white border of a normal item;
   - base type and tier (normal, exceptional, elite);
   - defence, durability, quantity, required level (`RG-OBJ-02`);
   - properties (with those of the gems, runes and jewels in its sockets, identical properties summed, as in the game), set bonuses;
@@ -1490,6 +1491,13 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | each item moved or put into the move buffer: the item, where it was, where it goes | information |
   | a move refused by a rule, with its reason | information |
   | a move that fails | warning |
+  | the collection of a game mode that cannot be read; its file is left untouched | warning |
+  | a collection started, with what the take-over found; a start refused because the collection is already started | information |
+  | a collection or a Chronicle that cannot be read when a collection starts | warning |
+  | the new finds a scan records in a collection, and those that take the date of the Chronicle (EF-COL-03) | information |
+  | a rune a scan takes as made in the Horadric Cube and does not record (EF-COL-09) | information |
+  | a collection that cannot be written; after a scan, only the first failure while the disk keeps refusing it, until it is written again | error |
+  | the novelties of a collection cleared once seen (EF-COL-04) | debug |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
@@ -1668,6 +1676,124 @@ The data folder is the folder where the application keeps its settings, its hist
   | answer Yes | deleted | proposes the default folder |
   | silent uninstallation, the one an update runs included | kept, no question | proposes that folder |
   | the data folder does not exist | nothing to keep, no question | proposes the default folder |
+
+### 4.20 Collection
+
+The collection tracks, for each game mode, the uniques, set items, runes and runewords found at least once (Backlog task TASK-25).
+
+- **What it holds**: every unique, set item, rune and runeword the game can drop or make, except the uniques that are quest items (Amulet of the Viper, Staff of Kings, Horadric Staff, Hell Forge Hammer, Khalim's Flail, Khalim's Will). Reign of the Warlock counts 415 uniques, 135 set items, 33 runes and 99 runewords; the Expansion 397, 127, 33 and 94.
+
+- **Rules and their sources**: [business-rules.md](business-rules.md) ("Collection").
+
+- **EF-COL-01** Start of a collection. The collection of the game mode shown is started by the user, with one of two choices:
+
+  | Choice | The collection starts with |
+  |---|---|
+  | new collection | nothing found |
+  | take-over of what exists | the finds of the game's Chronicle, with their date and what dropped them, then everything the saves of the mode hold, found before the start |
+
+  - Each game mode has its own collection; starting one never touches the others.
+  - A collection already started is never started again: the start is refused and the collection stays as it is.
+  - A collection that cannot be read is never overwritten: the start is refused.
+
+- **EF-COL-02** Take-over of what exists. It reads the Chronicle of the shared stash of the mode (Reign of the Warlock only), then every item of the mode: the active and archived characters, their mercenaries, the shared stash with its materials tab, and the items in sockets. Mules and dead hardcore characters count like the others. A Chronicle that cannot be read is skipped and the take-over goes on with the saves alone. Nothing it records is shown as new.
+
+- **EF-COL-03** Finds after each scan. Once its collection is started, each scan of the game mode shown records what it sees for the first time:
+  - in Reign of the Warlock, the game's Chronicle first, at every scan: each entry it holds is found at the date it gives, with what dropped it, even when a scan saw the item first;
+  - then every item of the mode, as for the take-over (EF-COL-02): each entry not found yet is found at the time of the scan, without who carries it. This covers the Expansion, the runes and what the Chronicle leaves out. A rune made in the Horadric Cube is not a find (EF-COL-09).
+
+  | Case | What happens |
+  |---|---|
+  | the collection of the mode is not started | nothing is recorded |
+  | an item found disappears (sold, lost, destroyed) | it stays found |
+  | the collection cannot be written | its new finds are kept and written at the next scan |
+  | the collection cannot be read | nothing is recorded until the application restarts |
+
+  - Only the collection of the mode shown is recorded; the finds of another mode are recorded when it is shown.
+  - Each new find is new for the user (EF-COL-04).
+
+- **EF-COL-04** Novelties. A find recorded after the start is new until the user consults the collection. The number of new finds is counted for each mode; consulting the collection clears them, and the finds stay. When the clearing cannot be written, the finds stay new.
+
+- **EF-COL-05** Wall of the collection. The Collection tab shows the collection of the game mode shown:
+
+  | The collection of the mode | The tab shows |
+  |---|---|
+  | not started | how many uniques, set items, runes and runewords there are to find, and the offer to start it (EF-COL-01) |
+  | started | the wall of everything there is to find, found or not |
+  | cannot be read | that it cannot be read |
+
+  - The wall has four categories, in this order: uniques, set items, runes, runewords.
+  - The uniques are split into three families: weapons, armour, and jewellery and charms.
+  - Each family is split by type:
+
+    | Family | Types, in this order |
+    |---|---|
+    | weapons | the kind of weapon the game shows: axes, wands, maces, scepters, swords, daggers, spears, polearms, staves, bows, crossbows, Amazon, Sorceress, Assassin, throwing, javelins |
+    | armour | the kind of armour the game shows: helms, body armour, shields, gloves, boots, belts, then the class items apart: Barbarian (primal helms), Necromancer (voodoo heads), Paladin (auric shields), Druid (pelts), circlets, Warlock (grimoires, Reign of the Warlock only) |
+    | jewellery and charms | the kind of item: amulets, rings, charms, jewels |
+
+  - Each type of weapon and of armour is split by tier: normal, exceptional, elite, in this order; a tier without entry is not shown. The jewellery and charms have no tier: their entries lie in their type directly.
+  - In French, the armour family is labelled "Armure" and its helms "Heaumes", as the game names them. Its body armour type is labelled "Armures de corps", as the body armour category everywhere else in the application.
+  - The set items are split by set.
+  - A unique, a set item or a rune is shown by its picture; a runeword by the pictures of its runes side by side, in the order they go into the item.
+  - Names of items, sets and sources are in the item language; the other labels in the interface language.
+  - Each category and each sub-group gives a number of its entries, its number of entries and the percentage of the first on the second. The first number follows the filter:
+
+    | Filter | First number of a group | Example |
+    |---|---|---|
+    | all | its entries found | Wands: 7 / 10 (70 %) |
+    | found | its entries found | Wands: 7 / 10 (70 %) |
+    | missing | its entries missing | Wands: 3 / 10 (30 %) |
+    | no longer owned | its entries no longer owned, sub-groups included | Wands: 2 / 10 (20 %) |
+
+    Hovering the heading of a group names what is counted ("3 / 10 missing (30%)"). The numbers of the statistics of the tab do not change with the filter.
+  - Each category and each sub-group can be folded; the groups folded are remembered on this computer.
+  - Two icon buttons, a double chevron down and a double chevron up, each named by its tooltip, expand or collapse every group at once, whatever the filter shows; collapsing all leaves only the categories, folded, and a category unfolded afterwards shows its sub-groups folded. The result is remembered like a fold made by hand. A button that would change nothing is disabled.
+  - A filter shows every entry, the missing ones, the found ones (owned or no longer owned), or those no longer owned. A group left without any entry is hidden.
+  - A new find (EF-COL-04) is marked on the wall while the tab shows the collection read with it.
+
+- **EF-COL-06** State of each entry of the wall:
+
+  | State | When |
+  |---|---|
+  | missing | never found: shown greyed, with its name; a rune made in the Horadric Cube too, though the saves hold it (EF-COL-09) |
+  | owned | found, and at least one copy is in the saves of the last scan |
+  | no longer owned | found, but no copy is in the saves any more (sold, lost, destroyed): shown with a discreet mark |
+
+  A found entry gives the date of the find, its origin (the game's Chronicle, a scan, or found before the collection started) and, for a find of the Chronicle, what dropped it.
+
+- **EF-COL-07** Where a found item is. For an owned entry, the tab lists each copy of the last scan: its owner (character or shared stash, archived or not) and where it lies, as the Items tab shows it. A copy in a socket is located by the item that holds it, whose name is given. The copies socketed in the same item (a runeword with the same rune twice) share one line followed by their number ("×2"); the title keeps the number of copies. Each line opens the sheet of its owner on the item.
+
+  | Entry clicked | What opens |
+  |---|---|
+  | owned | its detail, next to the wall: its find (EF-COL-06), then its copies |
+  | no longer owned | its detail: its find, and that no copy is left in the saves |
+  | missing | nothing |
+
+  Escape or the close button closes the detail.
+
+- **EF-COL-08** Statistics of the collection:
+  - the percentage found, for the whole collection, each category and each sub-group;
+  - the 20 most recent finds of the Chronicle or of a scan, most recent first, with their date, origin and source; the finds found before the start are not listed there, but count everywhere else;
+  - the progress over time: the number of entries found by the end of each day holding a find, local time, against the number of entries to find;
+  - the number of new finds (EF-COL-04).
+
+  A find of an item the catalogue of the mode no longer holds (a quest item found before it was left out, for instance) is not counted, nor new, nor listed; it is never removed from the collection.
+
+- **EF-COL-09** A rune made in the Horadric Cube is not a find. A rune counts only when it is picked up. A save does not say where a rune comes from, so the collection keeps how many of each rune the saves of the mode held at the last scan, and compares:
+
+  | Between two scans | What is recorded |
+  |---|---|
+  | a rune appears, and the runes just below it that are gone are enough for the cube to make it (2 Ist into a Gul, 3 El into an Eld) | nothing: it was made in the cube |
+  | more runes appear than the runes gone just below can make (3 Ist gone, 2 Gul appear) | the rune: at least one was picked up |
+  | a rune appears and no rune just below is gone | the rune |
+  | runes upgraded several times in a row (9 El into 3 Eld into a Tir) | nothing: each step counts |
+
+  - A rune in a socket counts, and so does each rune of a stack of the shared stash.
+  - The first scan after the start has nothing to compare with: it records every rune held, as before.
+  - When a save cannot be read at a scan (or the saves folder is missing), no rune is recorded at that scan; the next scan that reads every save decides, compared with the last one that read them all. A rune is found late rather than wrongly.
+  - The runes present at the take-over are found before (EF-COL-02), whatever their origin.
+  - A rune made in the cube stays missing on the wall even though the saves hold it (EF-COL-06), until one is picked up. A rune found stays found.
 
 ## 5. Interface: screens
 

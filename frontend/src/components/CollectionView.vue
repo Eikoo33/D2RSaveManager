@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { collection, followCollection } from '../collection'
+import { t } from '../i18n'
+import CollectionStart from './CollectionStart.vue'
+import CollectionStats from './CollectionStats.vue'
+import CollectionWall from './CollectionWall.vue'
+
+// Onglet Collection : les uniques, les objets de set, les runes et les mots runiques trouvés et manquants. La
+// collection est lue à chaque affichage, puis à chaque changement des sauvegardes ou du mode affiché ; la consulter
+// efface ses nouveautés (collection.ts).
+followCollection()
+</script>
+
+<template>
+  <div class="collection-view scroll">
+    <div class="page">
+      <section class="card">
+        <header class="card-head">
+          <h2>{{ t('tab.collection') }}</h2>
+          <p class="intro muted">{{ t('collection.intro') }}</p>
+        </header>
+        <!-- un échec de lecture passe devant la collection lue avant (peut-être d'un autre mode) -->
+        <p v-if="collection.error" class="error-text">{{ collection.error }}</p>
+        <p v-else-if="!collection.view" class="loading muted">{{ t('loading') }}</p>
+        <p v-else-if="collection.view.state === 'unreadable'" class="error-text">{{ t('collection.unreadable') }}</p>
+        <template v-else-if="collection.view.state === 'notStarted'">
+          <CollectionStart :view="collection.view" />
+        </template>
+        <template v-else>
+          <CollectionStats :view="collection.view" />
+          <CollectionWall :view="collection.view" />
+        </template>
+      </section>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.collection-view {
+  height: 100%;
+}
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 20px 22px 40px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+}
+.card-head h2 {
+  font-size: 18px;
+  color: var(--gold);
+}
+.intro {
+  margin: 6px 0 0;
+  max-width: 720px;
+  font-size: 13px;
+}
+.card > p {
+  margin: 14px 0 0;
+}
+</style>

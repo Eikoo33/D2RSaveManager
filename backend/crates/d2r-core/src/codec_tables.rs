@@ -1,7 +1,7 @@
 //! Codec tables of the current game version (105), on the description side: stats with
 //! their description fields and description groups, base items with their name, types,
-//! category, tier, required level, inventory size and, for a weapon, its damage and attribute
-//! bonuses. The game files are those of `d2r-save`, read with its `TxtTable` and its tree of
+//! category, category in the interface of the game, tier, required level, inventory size and,
+//! for a weapon, its damage and attribute bonuses. The game files are those of `d2r-save`, read with its `TxtTable` and its tree of
 //! item types (`ItemTypes`).
 
 use std::collections::HashMap;
@@ -157,8 +157,9 @@ impl Serialize for Category {
     }
 }
 
-/// Tier of an item that has an exceptional or elite version.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+/// Tier of an item that has an exceptional or elite version, ordered normal, exceptional,
+/// elite.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Tier {
     /// Normal version.
@@ -180,6 +181,10 @@ pub struct ItemBase {
     pub category: Category,
     /// Code of the item type (`type`).
     pub type_code: String,
+    /// Category of the item type in the interface of the game (`UICategory` of
+    /// `itemtypes.txt`): `axes`, `bows`, `sword`…, also the key of its label in the strings;
+    /// empty when the type has none.
+    pub ui_category: String,
     /// Tier, `None` without `normcode`.
     pub tier: Option<Tier>,
     /// Required level (`levelreq`).
@@ -212,6 +217,9 @@ pub struct ItemBase {
     /// `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play`, or one of the real
     /// quest items (`REAL_QUEST_ITEMS`).
     pub misc_item: bool,
+    /// Item of a quest of the game (`quest` not 0): the Horadric Staff, Khalim's Will, the
+    /// Horadric Cube…
+    pub quest_item: bool,
     /// Width in the inventory (`invwidth`), 0 if negative or invalid.
     pub inv_width: u32,
     /// Height in the inventory (`invheight`), 0 if negative or invalid.
@@ -267,6 +275,17 @@ impl CodecTables {
     /// Base item of the code, `None` if unknown.
     pub fn item(&self, code: &str) -> Option<&ItemBase> {
         self.items.get(code)
+    }
+
+    /// Base items of the category `category`, by code.
+    pub fn items_of(&self, category: Category) -> Vec<&ItemBase> {
+        let mut items: Vec<&ItemBase> = self
+            .items
+            .values()
+            .filter(|item| item.category == category)
+            .collect();
+        items.sort_by(|a, b| a.code.cmp(&b.code));
+        items
     }
 }
 
@@ -333,6 +352,15 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
         .collect();
     let categories =
         Category::PRIORITY.map(|category| (category, types.descendants(category.code())));
+    let type_table = TxtTable::parse(sources.itemtypes);
+    let ui_categories: HashMap<&str, &str> = (0..type_table.size())
+        .map(|row| {
+            (
+                type_table.get(row, "Code"),
+                type_table.get(row, "UICategory"),
+            )
+        })
+        .collect();
     let mut items = HashMap::new();
     for source in [sources.weapons, sources.armor, sources.misc] {
         let table = TxtTable::parse(source);
@@ -354,6 +382,9 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 name_key: text("namestr"),
                 category,
                 type_code: item_type.to_owned(),
+                ui_category: ui_categories
+                    .get(item_type)
+                    .map_or_else(String::new, |&ui_category| ui_category.to_owned()),
                 tier: tier(&table, row, code),
                 level_req: int("levelreq"),
                 required_strength: table.get_number(row, "reqstr"),
@@ -368,6 +399,7 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 throwing_potion: throwing_potions.contains(item_type),
                 misc_item: REAL_QUEST_ITEMS.contains(&code)
                     || misc_types.iter().any(|types| types.contains(item_type)),
+                quest_item: int("quest") != 0,
                 inv_width: table.get_number(row, "invwidth"),
                 inv_height: table.get_number(row, "invheight"),
             });
@@ -475,6 +507,7 @@ mod tests {
             category: Category::Misc,
             tier: None,
             type_code: String::new(),
+            ui_category: String::new(),
             level_req: 0,
             required_strength: 0,
             required_dexterity: 0,
@@ -487,6 +520,7 @@ mod tests {
             charm: false,
             throwing_potion: false,
             misc_item: false,
+            quest_item: false,
             inv_width: 0,
             inv_height: 0,
         }
@@ -546,8 +580,8 @@ mod tests {
             NO_ITEMS,
             NO_ITEMS,
             "code\tnamestr\ttype\tlevelreq\treqstr\treqdex\t2handed\t1or2handed\tinvwidth\tinvheight\t\
-             mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\n\
-             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\n",
+             mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\tquest\n\
+             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\t10\n",
         );
         assert_eq!(
             tables.item("abc"),
@@ -563,11 +597,24 @@ mod tests {
                 two_hand_damage: (8, 17),
                 strength_bonus: 100,
                 dexterity_bonus: 50,
+                quest_item: true,
                 inv_width: 2,
                 inv_height: 3,
                 ..item("abc")
             })
         );
+    }
+
+    #[test]
+    fn the_ui_category_is_that_of_the_item_type_empty_without_one() {
+        let tables = items(
+            "Code\tEquiv1\tEquiv2\tUICategory\nweap\t\t\t\nswor\tweap\t\tsword\n",
+            "code\ttype\nabc\tswor\ndef\tweap\nghi\tnone\n",
+            NO_ITEMS,
+            NO_ITEMS,
+        );
+        let ui_category = |code| tables.item(code).unwrap().ui_category.as_str();
+        assert_eq!(["abc", "def", "ghi"].map(ui_category), ["sword", "", ""]);
     }
 
     #[test]
@@ -598,6 +645,26 @@ mod tests {
         assert_eq!(name(""), None);
         assert_eq!(name("ghi "), None);
         assert_eq!(name("zzz"), None);
+    }
+
+    #[test]
+    fn the_items_of_a_category_by_code() {
+        let tables = items(
+            "Code\tEquiv1\tEquiv2\nrune\t\t\nmisc\t\t\n",
+            NO_ITEMS,
+            NO_ITEMS,
+            "code\ttype\nr02\trune\nkey\tmisc\nr01\trune\n",
+        );
+        let codes = |category| -> Vec<&str> {
+            tables
+                .items_of(category)
+                .iter()
+                .map(|item| item.code.as_str())
+                .collect()
+        };
+        assert_eq!(codes(Category::Rune), ["r01", "r02"]);
+        assert_eq!(codes(Category::Misc), ["key"]);
+        assert_eq!(codes(Category::Gem), [""; 0]);
     }
 
     /// Families of the item `code`, by name.
@@ -868,6 +935,31 @@ mod tests {
     }
 
     #[test]
+    fn every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name() {
+        let strings = crate::string_table::StringTable::game();
+        let categories = [
+            Category::Weapon,
+            Category::Helm,
+            Category::BodyArmor,
+            Category::Shield,
+            Category::Gloves,
+            Category::Boots,
+            Category::Belt,
+        ];
+        for item in categories
+            .into_iter()
+            .flat_map(|category| CodecTables::game().items_of(category))
+        {
+            let key = item.ui_category.as_str();
+            assert!(
+                strings.find(key, Language::Fr).is_some(),
+                "{} {key:?}",
+                item.code
+            );
+        }
+    }
+
+    #[test]
     fn a_stat_is_found_by_its_name() {
         let game = CodecTables::game();
         assert_eq!(game.stat_id("strength"), Some(0));
@@ -887,6 +979,7 @@ mod tests {
                 name_key: "uap".to_owned(),
                 category: Category::Helm,
                 type_code: "helm".to_owned(),
+                ui_category: "helms".to_owned(),
                 tier: Some(Tier::Elite),
                 level_req: 43,
                 required_strength: 50,
@@ -901,6 +994,7 @@ mod tests {
                 name_key: "gcv".to_owned(),
                 category: Category::Gem,
                 type_code: "gema".to_owned(),
+                ui_category: "gems".to_owned(),
                 level_req: 1,
                 inv_width: 1,
                 inv_height: 1,
@@ -989,7 +1083,7 @@ mod tests {
                 ("Anneaux", "Rings"),
                 ("Amulettes", "Amulets"),
                 ("Casques", "Helms"),
-                ("Armures", "Body armor"),
+                ("Armures de corps", "Body armor"),
                 ("Boucliers", "Shields"),
                 ("Gants", "Gloves"),
                 ("Bottes", "Boots"),

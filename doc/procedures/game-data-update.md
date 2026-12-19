@@ -54,6 +54,7 @@ What it is: a unique, a set item, a set, a runeword, a magic / rare affix, chang
 - **Backend internal**: data only.
   - The tables of `backend/crates/d2r-core/donnees/excel/` and `strings/`.
   - The tests that pin game values (`*_of_the_game` tests) are extended.
+  - A new unique, set item or runeword: decide with the user whether it only exists in Reign of the Warlock ([collection-warlock-only-list.md](collection-warlock-only-list.md)).
 - **Front / back interface**: no DTO change.
   - Golden files change only where the reference saves or the tables show the new data: `describe/`, `describe/stats/`, `api/*/set-*.json`, `api/*/items-*.json`.
 - **Front internal**: optional.
@@ -231,8 +232,10 @@ What is taken from D2ItemToolkit:
 - the Excel tables, copied whole, except `lowqualityitems.txt` (its `Name` column only);
 - the strings:
   - `quests.json` and `levels.json` are reduced to the 27 quest titles `qstsa<act>q<n>` and the 39 waypoint areas, matched on their `enUS` value;
+  - `monsters.json`, `npcs.json` and `objects.json` keep every entry;
   - each copied string table keeps only `id`, `Key`, `enUS` and `frFR`;
-  - written as compact UTF-8 JSON without BOM.
+  - written as compact UTF-8 JSON without BOM;
+  - current commit of `data/d2r/strings/`: `925dfbd5` (2026-10-05).
 
 The game's own archives are only read: never touch the game installation. Running a home-built extractor needs the user's agreement.
 
@@ -295,9 +298,10 @@ What the columns are:
 | `Equiv1`, `Equiv2` | `itemtypes.txt` | parent types (the type tree) |
 | `BodyLoc1`, `BodyLoc2` | `itemtypes.txt` | body slots the type can be worn on |
 | `Class` | `itemtypes.txt` | class the type is restricted to, empty for all classes |
+| `UICategory` | `itemtypes.txt` | category the game sorts the type under in its interface, also the key of its label in `item-names.json`: the type of a unique weapon or armour on the wall of the collection |
 | `code`, `type` | item tables | base code, code of its item type |
 | `stackable` | item tables | non-zero for a stackable base |
-| `quest`, `questdiffcheck` | item tables | non-zero for a quest item, and for one saved with its quest difficulty |
+| `quest`, `questdiffcheck` | item tables | non-zero for a quest item (a unique or a set item on such a base is left out of the collection), and for one saved with its quest difficulty |
 | `namestr` | item tables | key of the name in the strings |
 | `normcode`, `ubercode`, `ultracode` | item tables | codes of the normal, exceptional and elite versions (the tier) |
 | `levelreq`, `reqstr`, `reqdex` | item tables | required level, strength, dexterity |
@@ -310,10 +314,10 @@ What the columns are:
 
 | File | Read by (`backend/crates/d2r-core/src/`) | Columns read | Key | Format kept |
 |---|---|---|---|---|
-| `uniqueitems.txt` | `uniques_and_sets.rs` | `*ID`, `index`, `code`, `lvl req`, `carry1` | `*ID` (rows without `*ID`, such as `Expansion`, ignored) | whole game file |
-| `setitems.txt` | same | `*ID`, `index`, `set`, `item`, `lvl req`, `add func` | `*ID` | whole game file |
+| `uniqueitems.txt` | `uniques_and_sets.rs` | `*ID`, `index`, `code`, `lvl req`, `carry1`, `disableChronicle` | `*ID` (rows without `*ID`, such as `Expansion`, ignored) | whole game file |
+| `setitems.txt` | same | `*ID`, `index`, `set`, `item`, `lvl req`, `add func`, `disableChronicle` | `*ID` | whole game file |
 | `sets.txt` | same | `index`, `name`, `PCode2a` … `PCode5b` and `FCode1` … `FCode8` with their `Param`, `Min`, `Max` | `index` (= `set` of `setitems.txt`) | whole game file |
-| `runes.txt` | `runewords.rs` | `Name` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
+| `runes.txt` | `runewords.rs` | `Name`, `complete` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
 | `magicprefix.txt`, `magicsuffix.txt` | `affixes.rs` | `name`, `levelreq` | **row position** (saved id; 0 = none) | whole game file |
 | `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name` | **row position** (from 1: suffixes then prefixes) | whole game file |
 | `lowqualityitems.txt` | `affixes.rs` | `Name` | **row position** (from 0) | the `Name` column only |
@@ -325,6 +329,7 @@ What the columns are:
 | `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
 | `strings/item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json` | `string_table.rs` (in this order: the first file that has a key wins) | `id`, `Key`, `enUS`, `frFR` | `Key` (exact, or in lower case) | array of `{"id","Key","enUS","frFR"}` objects, compact UTF-8 without BOM, no final line feed |
 | `strings/quests.json`, `levels.json` | `quest_names.rs` | same | reduced to the quest titles and waypoint areas | same |
+| `strings/monsters.json`, `npcs.json`, `objects.json` | `chronicle_sources.rs` (in this order: the first file that has an `id` wins) | same | `id` (the source saved by the Chronicle) | same, every entry kept |
 
 What the readers do:
 
@@ -332,6 +337,7 @@ What the readers do:
 |---|---|
 | `uniques_and_sets.rs` | unique items, set items, set names and set bonuses |
 | `runewords.rs` | runewords, found by the string id of their name |
+| `collection_catalogue.rs` | the catalogue of the collection, built from the readers above and the codec tables: no table of its own |
 | `affixes.rs` | names and required levels of the magic, rare, low-quality and automagic affixes |
 | `gems.rs` | properties a rune or gem gives in a weapon, a helm or body armour, a shield |
 | `properties.rs` | the stats each property code gives |
@@ -340,6 +346,7 @@ What the readers do:
 | `skills_and_classes.rs` | skills and character classes |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
+| `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find |
 
 What the columns are:
 
@@ -351,12 +358,14 @@ What the columns are:
 | `code` (`uniqueitems.txt`), `item` (`setitems.txt`) | | code of the base item |
 | `lvl req` | `uniqueitems.txt`, `setitems.txt` | required level |
 | `carry1` | `uniqueitems.txt` | group of the uniques an inventory holds at most one of |
+| `disableChronicle` | `uniqueitems.txt`, `setitems.txt` | 1 when the game leaves the row out of its Chronicle; the collection then leaves it out, unless its base is a charm |
 | `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 never |
 | `name` | `sets.txt` | key of the name of the set |
 | `PCode2a` … `PCode5b` | `sets.txt` | partial bonuses, from 2 to 5 items worn |
 | `FCode1` … `FCode8` | `sets.txt` | full set bonuses, when every item of the set is worn |
 | `Param`, `Min`, `Max` | `sets.txt` | parameter and values of each bonus |
 | `Name` | `runes.txt` | key of the name of the runeword |
+| `complete` | `runes.txt` | 1 when the game makes the runeword; the collection counts only those |
 | `name` | affix tables | key of the name of the affix |
 | `levelreq` | `magicprefix.txt`, `magicsuffix.txt`, `automagic.txt` | required level |
 | `Name` | `lowqualityitems.txt` | key of the name ("Crude", "Cracked"…) |
@@ -676,6 +685,8 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game().unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group` |
    | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)`, `set_members("<set index>")`, `set_bonuses("<set index>")` |
    | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game().runeword(<string id>)` gives the new `name_key` |
+   | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_415_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_397_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_game_catalogue_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the list of what only exists in Reign of the Warlock](collection-warlock-only-list.md) |
+   | a unique on a weapon or armour base, a changed `type`, `UICategory` or tier of such a base | `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` | `backend/crates/d2r-app/src/collection/collection_service/view_tests.rs` (outside `d2r-core`) | the types of each family of the wall of the collection and the totals of each tier, in both kinds of game; `every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name` (`codec_tables.rs`) checks that every weapon and armour type keeps a `UICategory` with a label |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
@@ -753,6 +764,7 @@ A base whose `type` is an existing code of `itemtypes.txt`, or a new type code w
      | `MATERIALS` | the lists of material codes, one per sub-group |
 
    - A rune `r34` fits `/^r\d\d$/` (the runes are `r01` El to `r33` Zod).
+   - A rune `r34` also needs its Horadric Cube recipe checked: `cube_upgrade` (`d2r-core/src/rune_upgrades.rs`) takes 3 runes of the rank just below up to Pul (`r21`), 2 above, so `r34` would be made from 2 Zod. Compare with the rune upgrade rows of `cubemain.txt` of the patch, and change `cube_upgrade` and its tests when they differ (the collection relies on it to tell a rune made in the cube from one picked up).
    - A gem follows `g[cfslp][vybgrw]`: `g`, then the grade (c chipped, f flawed, s plain, l flawless, p perfect), then the colour (v amethyst, y topaz, b sapphire, g emerald, r ruby, w diamond).
    - A new material code falls into the `other` sub-group, sorted last, until it is added to a list of `MATERIALS` (or to a new list, with its `stash.sub.<key>` key in every `locales/<code>.ts`). Add a test in `StashDetail.test.ts`.
    - Its icon goes into `frontend/src/assets/items/<code>.png` (named by the code, see `assets/items/README.md`).
@@ -1038,6 +1050,11 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
 - **A runeword is found by its string id** (`item-runes.json` `id`).
   - `Runewords::parse` **panics** if a `Name` of `runes.txt` is missing from the strings (`runewords.rs`).
   - Replace `runes.txt` and `item-runes.json` together.
+- **The collection follows the tables** (`collection_catalogue.rs`): every new unique, set item, rune or complete runeword joins its catalogue.
+  - A new row with `disableChronicle` set is left out, unless its base is a charm: which rows the collection counts is a user decision, ask before changing the rule.
+  - The tables do not tell what only exists in Reign of the Warlock: a new row also joins the catalogue of the Expansion until it is added to the list kept by hand ([collection-warlock-only-list.md](collection-warlock-only-list.md)).
+  - A row of the list that moved or was renamed makes `the_embedded_list_is_valid` (`collection_catalogue/warlock_only.rs`) fail, and the application would stop at its first use of the catalogue of the Expansion: never ship with this test red.
+  - The tests `the_catalogue_of_…_counts_…` and `the_game_catalogue_leaves_out_…` of `collection_catalogue/tests.rs` fail on any such change: report the new counts and rows to the user.
 - **A read item or a set item whose base is unknown to the codec panics** in the description.
   - Where: `describe/described_item.rs` (`describe_item` and `set_members`) and `name.rs`, with `expect("base of a read item")` and `expect("base of a set item")`.
   - Update the codec tables before or with `setitems.txt`.
@@ -1071,6 +1088,7 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
 - [ ] Feature branch created; tests written first (red), then the tables replaced (green)
 - [ ] Row order kept for the position-keyed tables; CRLF / JSON format kept
 - [ ] Strings added with the rows that need them (names, property texts, runeword `id`)
+- [ ] List of what only exists in Reign of the Warlock kept ([collection-warlock-only-list.md](collection-warlock-only-list.md)), each new line approved by the user
 - [ ] Code for the exceptions: `paired_stats`, a new `descfunc` arm, `REAL_QUEST_ITEMS`, a per-level stat not named `perlevel`, the material lists
 - [ ] Images added (`assets/bases/`, `assets/uniques/`, `assets/charms/`, `assets/jewelry/`, `assets/items/`) with their `index.json` and README
 - [ ] Golden files regenerated (stats cases added by hand when needed), diff reviewed; the two `openapi.yaml` identical

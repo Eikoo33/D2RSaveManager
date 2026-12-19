@@ -44,6 +44,8 @@ mod buffer_commands;
 pub(crate) use buffer_commands::{BufferCommand, FakeBuffer};
 mod favourites_commands;
 pub(crate) use favourites_commands::{FakeFavourites, FavouritesCommand};
+mod collection_commands;
+pub(crate) use collection_commands::{CollectionCommand, FakeCollections};
 mod restore_commands;
 pub(crate) use restore_commands::{FakeRestore, RestoreCommand};
 mod log_commands;
@@ -117,6 +119,8 @@ pub(crate) struct FakeApp {
     pub buffer: FakeBuffer,
     /// The favourite lists.
     pub favourites: FakeFavourites,
+    /// The collections.
+    pub collections: FakeCollections,
     /// The dated backups and the restore.
     pub restore: FakeRestore,
     /// The logs.
@@ -196,6 +200,7 @@ impl FakeApp {
             moves: FakeMoves::default(),
             buffer: FakeBuffer::default(),
             favourites: FakeFavourites::default(),
+            collections: FakeCollections::default(),
             restore: FakeRestore::new(empty_snapshot(PathBuf::from("C:/copies/20260101"))),
             logs: FakeLogs::default(),
             clock: FakeClock::new(NEW_YEAR, 0),
@@ -229,6 +234,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         folders: Vec::new(),
         characters: Vec::new(),
         stashes: Vec::new(),
+        chronicles: Vec::new(),
         items: Vec::new(),
         hidden_cells: Default::default(),
         hidden_items: Default::default(),

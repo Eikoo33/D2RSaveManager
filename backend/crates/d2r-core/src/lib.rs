@@ -3,7 +3,9 @@
 //! reading of the saves lives in `d2r-save`.
 
 pub mod affixes;
+pub mod chronicle_sources;
 pub mod codec_tables;
+pub mod collection_catalogue;
 pub mod describe;
 pub mod experience;
 pub mod game_mode;
@@ -15,6 +17,7 @@ pub mod placement;
 pub mod properties;
 pub mod quest_names;
 pub mod quest_status;
+pub mod rune_upgrades;
 pub mod runewords;
 pub mod save_files;
 pub mod scan_labels;

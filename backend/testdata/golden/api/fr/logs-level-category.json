@@ -18,6 +18,7 @@
         "app",
         "archive",
         "backup",
+        "collection",
         "favourites",
         "git",
         "history",

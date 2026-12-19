@@ -34,7 +34,9 @@ const props = defineProps<{
 const code = computed(() => props.item?.code ?? props.code ?? '')
 const category = computed(() => props.item?.category ?? props.category ?? 'misc')
 const label = computed(() => props.item?.categoryLabel ?? props.categoryLabel ?? '')
-const tint = computed(() => qualityClass(props.item?.quality ?? props.quality ?? 'normal', props.item?.runeword ?? false))
+const tint = computed(() =>
+  qualityClass(props.item?.quality ?? props.quality ?? 'normal', props.item?.runeword ?? false, category.value),
+)
 const icon = computed(() => itemTypeIcon(code.value, category.value, props.item ?? props.hints))
 
 /** hauteur d'une case de l'inventaire dans l'icône : l'image d'un objet haut (épée, armure…) garde ses proportions */

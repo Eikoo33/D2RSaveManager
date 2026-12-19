@@ -176,6 +176,7 @@ The messages are short English sentences.
 | `settings` | the settings |
 | `archive` | the archive folders |
 | `favourites` | the favourite lists |
+| `collection` | the collections of the items found, one per game mode |
 | `history` | the histories of the scans and of the backups |
 | `http` | the requests received by the API |
 | `server` | the start, the stop, the timers, the notification-area icon |
@@ -208,6 +209,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | An old move buffer that cannot be deleted | `WARN` | `The old move buffer <name> cannot be removed: <error>` (category `move`) |
 | The favourite lists of `warlock-hardcore` renamed at their first use | `INFO` | `The favourite lists of warlock-hardcore are moved to rotw-hardcore` (category `favourites`) |
 | The same renaming that fails | `WARN` | `The favourite lists of warlock-hardcore cannot be moved to rotw-hardcore: <error>` (category `favourites`) |
+| The collection of a game mode that cannot be read (not JSON, another version, unknown origin, a key written twice, not a file, cannot be opened) | `WARN` | `The collection of <mode> cannot be read: <file>: <reason>`, the mode as `Reign of the Warlock, softcore` (category `collection`); the file is left untouched |
 | An unknown kind of game in `settings.json` at start-up (`classic` included) | `WARN` | `Unknown game kind ignored: <value>` |
 | A Classic character save found by a scan | `WARN` | `Classic character ignored in the saves folder: <file> (Classic is not supported)`, or `… in the archive folder <folder>: <file> …` (category `scan`). Written once while the file stays there |
 | A shared stash file found in an archive folder | `WARN` | `Shared stash ignored in the archive folder <folder>: <file> (the game only keeps shared stashes in the saves folder)` (category `scan`). Written once while the file stays there, and again if it disappears then comes back |
@@ -231,8 +233,20 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A move refused by a rule | `INFO` | `Move refused (<API code>): <item> -> <destination>: <reason>` |
 | A move that failed (`IO_ERROR`, `MOVE_FAILED`) | `WARN` | `Move failed (<API code>): …` |
 | An item put into the move buffer | `INFO` | `Item added to the buffer: <English name>, <owner>/<place>` (`Buffer addition refused` / `failed` otherwise) |
+| A collection started (`EF-COL-01`) | `INFO` | `Collection started for <mode> (<new or take-over>): <n> finds from the Chronicle, <n> found before` (category `collection`) |
+| A start refused because the collection is already started | `INFO` | `Collection start refused for <mode>: it is already started` (category `collection`) |
+| A start refused because the collection kept cannot be read | `WARN` | `Collection start refused for <mode>: the collection cannot be read, it is kept as it is: <reason>` (category `collection`) |
+| A Chronicle that cannot be read during a take-over | `WARN` | `The Chronicle of <stash> cannot be read, the take-over goes on with the scan alone: <error>` (category `collection`); `<stash>` is the identifier of the shared stash, `/<file>` |
+| Finds of a Chronicle that no entry of the catalogue holds, at a take-over or after a scan | `DEBUG` | `<n> finds of the Chronicle of <stash> are not in the catalogue of <mode>, ignored` (category `collection`) |
+| A collection that cannot be written: at its start (`POST /api/collection/start`), after a scan (written again at the next scan), when its novelties are cleared (`POST /api/collection/seen`) | `ERROR` | `The collection of <mode> cannot be written: <error>` (category `collection`); the route that answers the refusal (500 `IO_ERROR`) logs nothing more |
+| The same write after a scan, failing again: each scan writes it again while the disk refuses, until a write succeeds | `DEBUG` | `The collection of <mode> still cannot be written: <error>` (category `collection`); the next failure after a successful write is an `ERROR` again |
+| A scan that records at least one new find, or a find that takes the date of the Chronicle, in the collection of the mode shown (`EF-COL-03`); nothing when nothing changes | `INFO` | `Collection of <mode>: <n> new finds, <n> updated from the Chronicle` (category `collection`) |
+| A rune a scan takes as made in the Horadric Cube from the runes just below, and does not record, when it is not found yet (`EF-COL-09`) | `INFO` | `Collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`), the rune by its English name, as `Gul Rune (r25)` |
+| A Chronicle that cannot be read after a scan | `DEBUG` | `The Chronicle of <stash> cannot be read, the scan records the items alone: <error>` (category `collection`) |
+| The novelties of a collection cleared once seen (`EF-COL-04`) | `DEBUG` | `Collection of <mode>: <n> novelties seen` (category `collection`) |
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
+- A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.
 - An owner is the name of a character or of a shared stash, preceded by its archive folder (`Archive/Lydia`).
 - A place is `inventory`, `stash`, `cube`, `tab <n>` of a shared stash, `equipped (<slot>)` or `mercenary (<slot>)`.
 - A refused or failed move names the item by its identifier (`Lydia#2`): its file may not have been read.

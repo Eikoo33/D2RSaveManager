@@ -4,7 +4,7 @@
 
 What D2R Save Manager does, how to install it, get started and use it, its settings and its limits, for a user of the application. The [README](../../README.md) gives a summary of it.
 
-The screenshots show the application in English, on the reference saves of the project (`backend/testdata/saves/`), versions 1.4 and 1.5 (the Items, Move to… and Transfer screens).
+The screenshots show the application in English, on the reference saves of the project (`backend/testdata/saves/`).
 
 ## Contents
 
@@ -26,7 +26,7 @@ The application opens in your browser, at http://127.0.0.1:8080/.
 *The Characters tab: the locations on the left, the cards of the active characters, played characters first, then the mules.*
 
 - **Header:**
-  - the five tabs: **Characters**, **Items**, **Transfer**, **Backups** and **Scans**;
+  - the six tabs: **Characters**, **Items**, **Collection**, **Transfer**, **Backups** and **Scans**; the Collection tab carries a badge when it has new finds;
   - on the right, the game mode shown (see [Game modes](#game-modes)), its two selectors and the **Switch** button, then the counters (active characters, archived characters, items), a **Game running** badge while Diablo II: Resurrected runs, the ⟳ button, which rereads the saves at once, **?**, which downloads this guide as a PDF, ⚙, the settings, and ⓘ, the About window (version, licence, links to the repository);
   - under it, a banner when needed: red when the application cannot be reached, yellow when the saves folder is missing, turquoise when a new version is published.
 - **Characters tab:**
@@ -34,6 +34,7 @@ The application opens in your browser, at http://127.0.0.1:8080/.
   - in the middle, the cards, with the filters and the sorting;
   - on the right, the sheet of the character or of the stash you click.
 - **Items tab:** the search, its facets on the left, the results in the middle, the card of the selected item on the right.
+- **Collection tab:** what you have found among the uniques, set items, runes and runewords of the game: its statistics, then the wall of every entry, found or missing (see [Collection](#collection)).
 - **Transfer tab:** two sub-tabs, **Move** (the move buffer, the favourite lists, and two owners side by side, to drag items from one to the other) and **Favourites** (your favourite lists of items).
 - **Backups tab:** two sub-tabs, **Settings** (the backup settings and history) and **Restore** (browse a dated backup, restore a character from it, open its folder or delete it).
 - **Scans tab:** its settings and its history.
@@ -136,6 +137,12 @@ The full, numbered list of requirements is in the [functional specification](fun
 - **Named lists of items:** keep the items you care about in lists of your own ("Magic find", "For Ilda"…), to find them again or to gather them in the move buffer in one click.
 - **A list follows its items:** an entry is a precise item, found again wherever it is moved, and each scan updates where it is; an item no longer in the saves stays in its list, greyed **Not found**, with the last place it was seen in.
 - **Everywhere an item is listed:** a small gold ★ on its image in the layouts and after its name in the rows, ★ and **+** at the end of each item row, **Add to a list…** in the selection bar, the lists named in a box under the item card (after its size), and the Favourites panel of the Transfer tab.
+
+**Collection**
+- **Everything there is to find:** the **Collection** tab follows what you have found among every unique, set item, rune and runeword of the game (the "Holy Grail"), one collection per game mode.
+- **Started when you choose:** from nothing, or by taking over what the game's Chronicle and your saves already hold.
+- **Kept up to date by the scans:** an item seen for the first time is recorded with its date; an item found stays found, even once sold or lost. The tab carries a badge with the number of new finds.
+- **A wall and statistics:** every entry by its picture, found in colour and missing greyed, sorted by category, type and tier; the percentage found, the last finds and the progress over time. A click on a found entry says where its copies are.
 
 **Archiving**
 - **Archive folders:** these are the subfolders of the saves folder. The game does not see the characters they contain.
@@ -316,6 +323,80 @@ A favourite list is a named list of items: the items you are collecting for a ch
 
 *The **Favourites** sub-tab: three lists, the list "Magic find" chosen, with Goblin Toe found twice (a duplicated item) and The Meat Scraper no longer in the saves, last seen in the inventory of MuleItemVI; under it, a search for "harlequin" to add items: a click on a result adds it to Magic find, and Eikar's Harlequin Crest, already in it, is marked "✓ Already in the list"; on the right, the card of the hovered Harlequin Crest of shared stash tab 1, with the box naming its list, Trade.*
 
+### Collection
+
+The **Collection** tab follows what you have found among everything the game can drop or make: its uniques, set items, runes and runewords. Each game mode has its own collection, and the tab shows the one of the game mode shown (see [Game modes](#game-modes)).
+
+| Game mode | Uniques | Set items | Runes | Runewords |
+|---|---|---|---|---|
+| Reign of the Warlock | 415 | 135 | 33 | 99 |
+| Expansion | 397 | 127 | 33 | 94 |
+
+The uniques that are quest items (the Horadric Staff, Khalim's Will…) are left out.
+
+#### Starting a collection
+
+A collection is not started by itself: the first time you open the tab for a game mode, it says how much there is to find and asks how to start.
+
+| Choice | The collection starts with |
+|---|---|
+| **New collection** | nothing found: only what the scans see from then on is recorded |
+| **Take over what exists** | what the game's Chronicle recorded (Reign of the Warlock only), with the date of each find and what dropped it, then everything your characters, their mercenaries, your archives and your shared stash hold, marked **found before** and dated the day of the take-over |
+
+A window asks you to confirm. The choice is made once: a collection that is started cannot be started again.
+
+![The start of a collection](images/user-guide/collection-start.png)
+
+*The Collection tab of a game mode whose collection is not started: what there is to find, and the two ways to start.*
+
+#### What counts as a find
+
+- **After each scan** (at start-up, at the scan interval, continuously while the game runs, or ⟳), every item of the catalogue seen for the first time is recorded, with the date of the scan. Items worn by a mercenary, kept by a mule or an archived character, and items set in sockets count too.
+- **In Reign of the Warlock,** the game's Chronicle is read at each scan: a find it holds takes its date and what dropped it (a monster, a chest…).
+- **A find is never removed:** an item you sold, lost or destroyed stays found.
+- **A rune must be picked up:** a rune made in the Horadric Cube from lower runes is not a find. The application compares the runes of two scans: a rune that appears while the runes just below it are gone, in the number the cube needs (3 El for an Eld, 2 Ist for a Gul), was made in the cube. It stays missing on the wall until you pick one up. The runes you hold when you take over what exists all count.
+- **While a save cannot be read,** no rune is recorded: the next scan that reads every save decides.
+- **Only the game mode shown is followed:** the finds of another game mode are recorded once you switch to it.
+- **No save is written:** the collection only reads your saves.
+
+#### The wall
+
+Under the statistics, the wall shows every entry by its picture, with its name: found entries in colour, missing ones greyed. A runeword is shown by its runes, side by side in the order they go into the item.
+
+- **Sorted as in the game:**
+  - four categories: **Uniques**, **Set items**, **Runes** and **Runewords**;
+  - the uniques in three families, **Weapons**, **Armor**, and **Jewelry and charms**, then by type (axes, wands… helms, body armor… and the class items apart: Amazon, Sorceress, Barbarian, Necromancer…), then by tier: Normal, Exceptional, Elite;
+  - the set items by set.
+- **Counts:** each heading gives its entries found, its number of entries and the percentage: **Wands 7 / 10 (70%)**.
+- **Folding:** a click on a heading folds or unfolds its group; the two double chevrons next to the filter unfold or fold everything at once. The application remembers what is folded.
+- **Filter:** **All**, **Missing**, **Found** or **No longer owned**. The counts of the headings follow it: with **Missing**, a heading counts its missing entries.
+- **No longer owned:** an entry found of which no copy is left in your saves keeps its colour, with a dashed outline and a small ⊘ mark.
+- **New finds:** the Collection tab of the header carries a badge with the number of finds recorded since you last opened it; these finds are marked on the wall, and opening the tab clears the badge. The finds of a take-over are never new.
+
+![The Collection tab](images/user-guide/collection.png)
+
+*The Collection tab: the percentage found and its detail by category, the last finds with their origin, the progress over time, then the wall, here the unique axes and wands by tier; the dashed tiles with ⊘ are found but no longer owned, the greyed ones missing.*
+
+#### Statistics
+
+- **Found:** the number and the percentage of entries found, for the whole collection and for each category.
+- **Last finds:** the 20 most recent, with their date, their origin (**Chronicle** or **Scan**) and, for a find of the Chronicle, what dropped it. The entries found before the start are not listed there; they count everywhere else.
+- **Progress:** the number of entries found over time, against the number of entries to find.
+
+#### Where a found item is
+
+Click a found entry: its detail opens next to the wall.
+
+- **Its find:** the date, the origin (the game's Chronicle, a scan, or found before the collection started) and what dropped it when the Chronicle says so.
+- **Its copies:** each copy in your saves, with its owner and where it lies; a copy set in a socket names the item that holds it. A click on a line opens the sheet of its owner on the item.
+- **No longer owned:** the detail says that no copy is left in the saves.
+
+Escape or ✕ closes the detail. A missing entry has no detail.
+
+![The detail of a found entry](images/user-guide/collection-entry.png)
+
+*Harlequin Crest clicked on the wall: found on the date the Chronicle gives, dropped by a casket, and its four copies in the saves, each line opening the sheet of its owner.*
+
 ### Archiving a character
 
 Drag one or more cards (tick them: the box of a card appears when you hover it, **Ctrl+click** ticks a card, Shift+click a range) onto a folder, or use "Move to…". To put a character back into the game, drop it on "Active characters". Folders are created, renamed and deleted from the left bar; only an empty folder can be deleted. A character exists in one folder only: a move to a folder that already holds a character of that name (case ignored) is refused, and the message names that folder.
@@ -412,6 +493,7 @@ The data folder is the folder of `settings.json`: the one chosen during the [ins
 | `d2r-save-manager.lock` | lock of the running instance |
 | `known_hosts` | fingerprints of the git servers, with an SSH key |
 | `move-buffer-<mode>.json` | the move buffer of a game mode (references to the items, never their content), one file per mode |
+| `collection/<mode>.json` | the collection of a game mode: when it was started and each entry found, with its date and origin; one file per mode, none while the collection of the mode is not started |
 | `favourites/<list name>.json` | one file per favourite list (the game identifier of each item and how to show it, never its content); the lists of the other game modes are in one sub-folder per mode |
 | `set-aside/YYYYMMDD/<Name>-HHMMSS/` | the files of each character replaced by a restore from a backup |
 
@@ -488,5 +570,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - A save that cannot be read and a shared stash file lying in an archive folder are not backed up either.
 - Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are no longer offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
 - The statistics of a character and of its mercenary leave out passive skills and auras.
+- The collection of a game mode is only updated while that mode is shown. Its files are not part of the backups of the saves.
+- A rune made in the Horadric Cube is told from a rune picked up by comparing two scans: in case of doubt, a rune is found late rather than wrongly.
 - Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
 - The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.

@@ -47,7 +47,8 @@
       "muleRegex": "^(Mule|Toto)",
       "liveScan": false,
       "version": "dev",
-      "settingsVersion": 1
+      "settingsVersion": 1,
+      "collectionNovelties": 0
     }
   }
 }

@@ -94,6 +94,8 @@ pub enum ErrorCode {
     HiddenItemNotFavourite,
     /// The settings changed since the change was prepared.
     SettingsChanged,
+    /// The collection of the game mode is already started.
+    CollectionAlreadyStarted,
 }
 
 /// A refusal reported to the user: its code and its message in the interface language.
@@ -318,6 +320,10 @@ pub fn read_error_message(error: &ReadError, language: Language) -> String {
             "error.read.itemListExpected",
             &[("found", &format_args!("{found:x}"))],
         ),
+        ReadError::ChronicleExpected { found } => with(
+            "error.read.chronicleExpected",
+            &[("found", &format_args!("{found:x}"))],
+        ),
         ReadError::InvalidSignature { .. } => owned(language, "error.read.invalidSignature"),
         ReadError::UnsupportedVersion { version } => {
             with("error.read.unsupportedVersion", &[("version", version)])
@@ -403,6 +409,7 @@ fn owned(language: Language, key: &str) -> String {
 }
 
 mod buffer;
+mod collection;
 mod favourites;
 mod item_move;
 mod restore;
@@ -959,6 +966,17 @@ mod tests {
             [
                 "Item section expected (JM), found 0xa",
                 "Section d'objets attendue (JM), trouvé 0xa",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_missing_chronicle_marker_gives_the_bits_read_in_lowercase_hexadecimal() {
+        assert_eq!(
+            read_messages(&ReadError::ChronicleExpected { found: 0x0403_020A }),
+            [
+                "Chronicle expected, found 0x403020a",
+                "Chronique attendue, trouvé 0x403020a",
             ]
         );
     }

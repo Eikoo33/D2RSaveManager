@@ -1,4 +1,4 @@
-//! Localized game texts (English and French), indexed by key.
+//! Localized game texts (English and French), indexed by key and by numeric identifier.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -46,11 +46,12 @@ static GAME_STRINGS: LazyLock<StringTable> = LazyLock::new(|| {
     ])
 });
 
-/// Localized texts, indexed by key.
+/// Localized texts, indexed by key and by numeric identifier.
 #[derive(Debug, Default)]
 pub struct StringTable {
     /// Entries, in the order of the texts; the maps hold their index.
     entries: Vec<Entry>,
+    by_id: HashMap<i64, usize>,
     by_key: HashMap<String, usize>,
     /// Same as `by_key`, keys in lower case.
     by_key_lower: HashMap<String, usize>,
@@ -68,14 +69,16 @@ impl StringTable {
             let list: Value = serde_json::from_str(text).expect("JSON string table");
             for object in list.as_array().expect("array of strings") {
                 let key = object["Key"].as_str().expect("text Key");
+                let id = object["id"].as_i64().expect("integer id");
                 let index = table.entries.len();
+                table.by_id.entry(id).or_insert(index);
                 table.by_key.entry(key.to_owned()).or_insert(index);
                 table
                     .by_key_lower
                     .entry(key.to_lowercase())
                     .or_insert(index);
                 table.entries.push(Entry {
-                    id: object["id"].as_i64().expect("integer id"),
+                    id,
                     key: key.to_owned(),
                     en: text_of(&object["enUS"]),
                     fr: text_of(&object["frFR"]),
@@ -100,6 +103,12 @@ impl StringTable {
             .get(key)
             .or_else(|| self.by_key_lower.get(&key.to_lowercase()))?;
         Some(&self.entries[*index])
+    }
+
+    /// Entry of the numeric identifier of the game: the first one that has it. None if it is
+    /// unknown.
+    pub fn entry_by_id(&self, id: i64) -> Option<&Entry> {
+        self.by_id.get(&id).map(|index| &self.entries[*index])
     }
 
     /// Text of the key in the language, or None if it is unknown.
@@ -197,6 +206,19 @@ mod tests {
             })
         );
         assert_eq!(table.find("Shako", Language::Fr), Some("Shako FR"));
+    }
+
+    #[test]
+    fn entry_of_an_identifier_where_the_first_occurrence_wins() {
+        let table = StringTable::parse(&[
+            r#"[{"id":7,"Key":"Shako","enUS":"Shako","frFR":"Shako FR"}]"#,
+            r#"[{"id":7,"Key":"Other","enUS":"Other","frFR":""}]"#,
+        ]);
+        assert_eq!(
+            table.entry_by_id(7).map(|entry| entry.key.as_str()),
+            Some("Shako")
+        );
+        assert_eq!(table.entry_by_id(8), None);
     }
 
     #[test]
