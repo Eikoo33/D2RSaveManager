@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T12:38:53Z'
+updated_date: '2026-12-19T12:50:47Z'
 labels:
   - backend
   - frontend
@@ -155,4 +155,9 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | In the wall, a runeword is shown by the images of its runes side by side, in order, with its name below | user |
 
 | 2026-12-19 | Confirmed: no carrier is ever kept for a find; in Reign of the Warlock the Chronicle stays the reference at every scan for what it holds, everything else only gets a date | user |
+
+| 2026-12-19 | List of what only exists in Reign of the Warlock, validated: the uniques 408 to 419 (Ars Al'Diabolos, Ars Tor'Baalos, Ars Dul'Mephistos, Measured Wrath, Dreadfang, Wraithstep, Bloodpact Shard, Sling, Opalvein, Entropy Locket, Gheed's Wager, Hellwarden's Will), the sets Bane's Garments (132 to 134) and Horazon's Splendor (135 to 139), the runewords Authority, Void, Coven, Vigilance and Ritual | user |
+| 2026-12-19 | The 6 uniques on a Colossal Jewel (420 to 425: Defender's Bile, Guardian's Thunder, Protector's Frost, Defender's Fire, Protector's Stone, Guardian's Light) also only exist in Reign of the Warlock; the 6 Latent and the 6 Renewed charms exist in both kinds of game. The Expansion catalogue: 403 uniques, 127 set items, 33 runes, 94 runewords | user |
+| 2026-12-19 | Images are regular screenshots sent to the user during the feature, kept in C:\Users\Public\d2r-collection-shots; every green increment is merged into feature/collection as it comes, so that the user can build and test | user |
+| 2026-12-19 | Dates of a find are UTC timestamps in milliseconds (Timestamp of d2r-app), the Chronicle minutes being UTC too; the first date recorded for a key stays, a Chronicle find is never replaced | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
