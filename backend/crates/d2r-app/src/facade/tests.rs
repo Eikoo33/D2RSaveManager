@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex, OnceLock, mpsc};
 use std::time::Duration;
 use std::{slice, thread};
 
+use d2r_core::collection_catalogue::Catalogue;
 use d2r_core::game_mode::{GameKind, GameMode};
 use d2r_core::language::Language;
 use d2r_core::move_buffer::content_hash;
@@ -1380,7 +1381,10 @@ fn each_scan_records_the_new_finds_in_the_collection_of_the_mode_shown() {
         ),
         (509, 41)
     );
-    assert_eq!(collection.novelties(), collection.finds().count());
+    assert_eq!(
+        collection.novelties(Catalogue::game(GameKind::Warlock)),
+        collection.finds().count()
+    );
     assert!(
         collection
             .finds()

@@ -74,7 +74,7 @@ pub(crate) fn collection_view(
                 started_at: Some(collection.started_at()),
                 found: finds.len(),
                 total: catalogue.entries().len(),
-                novelties: collection.novelties(),
+                novelties: collection.novelties(catalogue),
                 categories: wall(catalogue, Some(collection), snapshot),
                 last_finds: last_finds(&finds, items),
                 progress: progress(&finds, clock),

@@ -299,8 +299,8 @@ impl UniqueFamily {
 }
 
 /// The base of a unique or set item of base `code` the collection counts, none for a row
-/// without a known base or one the Chronicle leaves out (`chronicle_disabled`), unless its
-/// base is a charm.
+/// without a known base, one whose base is a quest item, or one the Chronicle leaves out
+/// (`chronicle_disabled`) unless its base is a charm.
 fn collected_base<'a>(
     codec: &'a CodecTables,
     code: &str,
@@ -308,7 +308,7 @@ fn collected_base<'a>(
 ) -> Option<&'a ItemBase> {
     codec
         .item(code)
-        .filter(|base| !chronicle_disabled || base.charm)
+        .filter(|base| !base.quest_item && (!chronicle_disabled || base.charm))
 }
 
 #[cfg(test)]

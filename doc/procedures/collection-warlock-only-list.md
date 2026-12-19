@@ -65,6 +65,7 @@ The name is the English name the game shows (the `enUS` text of the strings), no
 - **Never ship with `the_embedded_list_is_valid` red**: the application reads the list the first time it needs the catalogue of the Expansion, and stops on a wrong list.
 - **A row removed from the tables** makes its line fail as an unknown key: remove the line.
 - **The runes**: all 33 exist in both kinds of game. A new rune would need the same question.
+- **The quest items**: a unique or a set item whose base is a quest item (column `quest` not 0) is in no catalogue; listing it makes its line fail as an unknown key.
 
 ## Checklist
 

@@ -1680,6 +1680,8 @@ The data folder is the folder where the application keeps its settings, its hist
 
 The collection tracks, for each game mode, the uniques, set items, runes and runewords found at least once (Backlog task TASK-25).
 
+- **What it holds**: every unique, set item, rune and runeword the game can drop or make, except the uniques that are quest items (Amulet of the Viper, Staff of Kings, Horadric Staff, Hell Forge Hammer, Khalim's Flail, Khalim's Will). Reign of the Warlock counts 415 uniques, 135 set items, 33 runes and 99 runewords; the Expansion 397, 127, 33 and 94.
+
 - **Rules and their sources**: [business-rules.md](business-rules.md) ("Collection").
 
 - **EF-COL-01** Start of a collection. The collection of the game mode shown is started by the user, with one of two choices:
@@ -1764,7 +1766,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - the progress over time: the number of entries found by the end of each day holding a find, local time, against the number of entries to find;
   - the number of new finds (EF-COL-04).
 
-  A find of an item the catalogue of the mode no longer holds is not counted.
+  A find of an item the catalogue of the mode no longer holds (a quest item found before it was left out, for instance) is not counted, nor new, nor listed; it is never removed from the collection.
 
 ## 5. Interface: screens
 

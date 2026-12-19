@@ -212,6 +212,9 @@ pub struct ItemBase {
     /// `poti`, `book`, `scro`, `key`, `bowq`, `xboq`, `tpot` or `play`, or one of the real
     /// quest items (`REAL_QUEST_ITEMS`).
     pub misc_item: bool,
+    /// Item of a quest of the game (`quest` not 0): the Horadric Staff, Khalim's Will, the
+    /// Horadric Cube…
+    pub quest_item: bool,
     /// Width in the inventory (`invwidth`), 0 if negative or invalid.
     pub inv_width: u32,
     /// Height in the inventory (`invheight`), 0 if negative or invalid.
@@ -379,6 +382,7 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 throwing_potion: throwing_potions.contains(item_type),
                 misc_item: REAL_QUEST_ITEMS.contains(&code)
                     || misc_types.iter().any(|types| types.contains(item_type)),
+                quest_item: int("quest") != 0,
                 inv_width: table.get_number(row, "invwidth"),
                 inv_height: table.get_number(row, "invheight"),
             });
@@ -498,6 +502,7 @@ mod tests {
             charm: false,
             throwing_potion: false,
             misc_item: false,
+            quest_item: false,
             inv_width: 0,
             inv_height: 0,
         }
@@ -557,8 +562,8 @@ mod tests {
             NO_ITEMS,
             NO_ITEMS,
             "code\tnamestr\ttype\tlevelreq\treqstr\treqdex\t2handed\t1or2handed\tinvwidth\tinvheight\t\
-             mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\n\
-             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\n",
+             mindam\tmaxdam\t2handmindam\t2handmaxdam\tStrBonus\tDexBonus\tquest\n\
+             abc\tName\tswor\t12\t35\t27\t1\t1\t2\t3\t2\t9\t8\t17\t100\t50\t10\n",
         );
         assert_eq!(
             tables.item("abc"),
@@ -574,6 +579,7 @@ mod tests {
                 two_hand_damage: (8, 17),
                 strength_bonus: 100,
                 dexterity_bonus: 50,
+                quest_item: true,
                 inv_width: 2,
                 inv_height: 3,
                 ..item("abc")

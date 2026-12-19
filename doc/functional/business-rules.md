@@ -2553,6 +2553,7 @@ A runeword is counted once, whatever the base it is made in.
 | the game leaves the row out of its Chronicle: column `disableChronicle` set to 1 | left out, unless its base is a charm | `uniqueitems.txt`, `setitems.txt` |
 | the base is a charm: its type descends from `char` (charm) | kept, even when `disableChronicle` is 1 | `itemtypes.txt`; a choice of the application, not a rule of the game |
 | the row has no base item, or a base no item table knows | left out: no such item can exist in a save | `uniqueitems.txt`, `setitems.txt` |
+| the base is a quest item: column `quest` (the quest the item belongs to) not 0 | left out, whatever `disableChronicle` says | `weapons.txt`, `armor.txt`, `misc.txt`; a choice of the application, not a rule of the game |
 | the runeword is not made by the game (`complete` empty) | left out | `runes.txt` |
 
 The rows the Chronicle leaves out, and what the collection does with them:
@@ -2567,13 +2568,24 @@ The rows the Chronicle leaves out, and what the collection does with them:
 | Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft | Grand Charm (`cm3`, type `lcha`, Large Charm) | counted |
 | their six "Crafted" versions (Crafted Cold Rupture…) | Crafted Sunder Charm (`cs2`, type `csch`) | counted |
 
+The uniques whose base is a quest item, left out of the catalogue of every kind of game (no set item has such a base):
+
+| Unique | Identifier (`*ID`) | Base | `quest` of the base |
+|---|---|---|---|
+| Amulet of the Viper | 123 | Amulet of the Viper (`vip`, `misc.txt`) | 10 |
+| Staff of Kings | 124 | Staff of Kings (`msf`, `weapons.txt`) | 10 |
+| Horadric Staff | 125 | Horadric Staff (`hst`, `weapons.txt`) | 10 |
+| Hell Forge Hammer | 126 | Hellforge Hammer (`hfh`, `weapons.txt`) | 25 |
+| Khalim's Flail | 127 | Khalim's Flail (`qf1`, `weapons.txt`) | 17 |
+| Khalim's Will | 128 | Khalim's Will (`qf2`, `weapons.txt`) | 17 |
+
 ### Size of the catalogue
 
 Each kind of game has its own catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)):
 
 | Category | Reign of the Warlock | Expansion |
 |---|---|---|
-| uniques | 421 | 403 |
+| uniques | 415 | 397 |
 | set items | 135 | 127 |
 | runes | 33 | 33 |
 | runewords | 99 | 94 |
@@ -2695,6 +2707,8 @@ The Chronicle is the reference for what it holds. A choice of the application.
 
 An item sold, lost or destroyed stays counted. A choice of the application.
 
+A find whose entry the catalogue of the mode no longer holds stays in the collection file too, but nothing counts it (see [Percentages of the collection](#percentages-of-the-collection)).
+
 ### Novelties
 
 A choice of the application.
@@ -2703,6 +2717,7 @@ A choice of the application.
 - The finds of the take-over are never novelties.
 - A find that takes the date of the Chronicle keeps its state: it does not become a novelty again.
 - Looking at the collection clears the novelties. The finds stay.
+- Only the finds of entries of the catalogue of the mode are counted as novelties.
 
 ### Starting a collection
 
@@ -2784,7 +2799,7 @@ A choice of the application.
 
 | Action | What happens |
 |---|---|
-| the number of novelties is asked | the number of finds that are novelties; 0 when the collection is not started or cannot be read |
+| the number of novelties is asked | the number of finds of entries of the catalogue that are novelties; 0 when the collection is not started or cannot be read |
 | the user consults the collection | every novelty is cleared; the finds stay |
 | the user consults a collection without novelty | nothing changes, nothing is written |
 | the clearing cannot be written | the novelties stay |
@@ -2846,7 +2861,7 @@ A choice of the application.
 
 - The percentage of a group is its entries found divided by its entries, its sub-groups included.
 - It is given for the whole collection, for each category and for each sub-group.
-- A find whose entry is no longer in the catalogue of the mode (a row a game patch removed, or a file changed by hand) is not counted: neither found, nor in the last finds, nor in the progress.
+- A find whose entry is no longer in the catalogue of the mode is not counted: neither found, nor in the last finds, nor in the progress, nor in the novelties. It happens for a row a game patch removed, a row the collection now leaves out (a unique on a quest item, see [Rows left out of the collection](#rows-left-out-of-the-collection)), or a file changed by hand.
 
 ### Last finds
 

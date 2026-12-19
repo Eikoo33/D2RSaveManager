@@ -15,7 +15,7 @@ use crate::uniques_and_sets::UniquesAndSets;
 const ITEM_TYPES: &str = "Code\tEquiv1\tEquiv2\n\
                           weap\t\t\nswor\tweap\t\nhelm\t\t\nchar\t\t\nlcha\tchar\t\n\
                           ring\t\t\nrune\t\t\nmisc\t\t\n";
-const WEAPONS: &str = "code\ttype\tnamestr\nlsd\tswor\tlsd\n";
+const WEAPONS: &str = "code\ttype\tnamestr\tquest\nlsd\tswor\tlsd\t0\nhst\tswor\thst\t10\n";
 const ARMOR: &str = "code\ttype\tnamestr\ncap\thelm\tcap\n";
 const MISC: &str = "code\ttype\tnamestr\ncm3\tlcha\tcm3\nrin\tring\trin\n\
                     r02\trune\tr02\nr01\trune\tr01\nkey\tmisc\tkey\n";
@@ -26,11 +26,13 @@ const UNIQUES: &str = "index\t*ID\tcode\tdisableChronicle\n\
                        Cold Rupture\t401\tcm3\t1\n\
                        Gore Ripper\t295\t\t1\n\
                        Nameless\t300\t\t\n\
-                       The Stone of Jordan\t122\trin\t\n";
+                       The Stone of Jordan\t122\trin\t\n\
+                       Horadric Staff\t125\thst\t\n";
 const SET_ITEMS: &str = "index\t*ID\tset\titem\tdisableChronicle\n\
                          Civerb's Ward\t0\tCiverb's Vestments\tcap\t\n\
                          Warlord's Conquest\t127\tWarlord's Glory\tcap\t1\n\
-                         Unknown Base\t3\tCiverb's Vestments\txxx\t\n";
+                         Unknown Base\t3\tCiverb's Vestments\txxx\t\n\
+                         Quest Base\t4\tCiverb's Vestments\thst\t\n";
 const SETS: &str = "index\tname\nCiverb's Vestments\tCiverbs\n";
 const RUNES: &str = "Name\tcomplete\tRune1\tRune2\n\
                      Runeword1\t1\tr02\tr01\nRuneword2\t\t\t\n";
@@ -107,6 +109,14 @@ fn a_row_without_a_known_base_is_left_out() {
     let catalogue = catalogue();
     assert!(catalogue.entry("unique:300").is_none());
     assert!(catalogue.entry("set:3").is_none());
+}
+
+#[test]
+fn a_row_whose_base_is_a_quest_item_is_left_out() {
+    let catalogue = catalogue();
+    // the Horadric Staff and a set item on its base
+    assert!(catalogue.entry("unique:125").is_none());
+    assert!(catalogue.entry("set:4").is_none());
 }
 
 #[test]
@@ -280,14 +290,14 @@ fn counts(kind: GameKind) -> [usize; 4] {
 }
 
 #[test]
-fn the_catalogue_of_reign_of_the_warlock_counts_421_uniques_135_set_items_33_runes_and_99_runewords()
+fn the_catalogue_of_reign_of_the_warlock_counts_415_uniques_135_set_items_33_runes_and_99_runewords()
  {
-    assert_eq!(counts(Warlock), [421, 135, 33, 99]);
+    assert_eq!(counts(Warlock), [415, 135, 33, 99]);
 }
 
 #[test]
-fn the_catalogue_of_the_expansion_counts_403_uniques_127_set_items_33_runes_and_94_runewords() {
-    assert_eq!(counts(Expansion), [403, 127, 33, 94]);
+fn the_catalogue_of_the_expansion_counts_397_uniques_127_set_items_33_runes_and_94_runewords() {
+    assert_eq!(counts(Expansion), [397, 127, 33, 94]);
 }
 
 #[test]
@@ -340,7 +350,8 @@ fn a_runeword_entry_gives_its_runes_in_order() {
 }
 
 #[test]
-fn the_game_catalogue_leaves_out_what_the_chronicle_leaves_out_but_the_twelve_charms() {
+fn the_game_catalogue_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms()
+ {
     let tables = UniquesAndSets::game();
     let left_out_uniques: BTreeSet<i32> = tables
         .uniques()
@@ -348,10 +359,15 @@ fn the_game_catalogue_leaves_out_what_the_chronicle_leaves_out_but_the_twelve_ch
         .map(|unique| unique.id)
         .filter(|id| !game_ids(unique_id).contains(id))
         .collect();
-    // Azurewrath, Constricting Ring, Darkfear and the nine uniques without a base
+    // Azurewrath, Constricting Ring, Darkfear, the nine uniques without a base and the six
+    // on a quest item: the Amulet of the Viper, the Staff of Kings, the Horadric Staff, the
+    // Hell Forge Hammer, Khalim's Flail and Khalim's Will
     assert_eq!(
         left_out_uniques,
-        [29, 263, 295, 303, 305, 318, 339, 346, 352, 362, 372, 377].into()
+        [
+            29, 123, 124, 125, 126, 127, 128, 263, 295, 303, 305, 318, 339, 346, 352, 362, 372, 377
+        ]
+        .into()
     );
     let left_out_set_items: BTreeSet<i32> = tables
         .set_items()

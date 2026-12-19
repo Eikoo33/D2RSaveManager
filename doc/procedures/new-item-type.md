@@ -84,7 +84,8 @@ Columns of the game tables read in this procedure:
 | `weapons.txt` / `armor.txt` / `misc.txt` | `code`, `type`, `type2` | the base code, its item type and an optional second type |
 | same | `namestr` | the key of its name in the string tables |
 | same | `invwidth`, `invheight` | its size in inventory cells |
-| `misc.txt` | `stackable`, `quest` | whether it stacks, whether it is a quest item |
+| `misc.txt` | `stackable` | whether it stacks |
+| `weapons.txt` / `armor.txt` / `misc.txt` | `quest` | whether it is a quest item (the number of its quest, 0 otherwise) |
 | `weapons.txt` / `armor.txt` | `normcode` / `ubercode` / `ultracode` | the codes of the normal, exceptional and elite versions (they give the tier) |
 | `gems.txt` | weapon / shield / armour columns | the properties a rune or gem gives in each kind of item |
 
@@ -168,6 +169,7 @@ flowchart TD
 | [`codec_tables.rs`](../../backend/crates/d2r-core/src/codec_tables.rs) | `Category` (enum, `PRIORITY`, `code()`, `label()`) | the categories, their order, their API code and their text key |
 | same | `ItemBase.category`, `charm`, `throwing_potion` | the category and the families of a base |
 | same | `ItemBase.misc_item` (`MISC_ITEM_TYPES`, `REAL_QUEST_ITEMS`) | whether the base is a hidden miscellaneous item |
+| same | `ItemBase.quest_item` (column `quest` not 0) | whether the base is a quest item: a unique or a set item on it is left out of the collection (`collected_base` of `collection_catalogue.rs`) |
 | same | `inv_width` / `inv_height`, `tier` | the size in cells and the tier of a base |
 | [`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs) | slots (`BodyLoc1` / `BodyLoc2`), class (`Class`) | where a type can be equipped, and by which class |
 | same | `weap` / `h2h` families, quiver pairs | two-weapon rules, ammunition with its launcher |
@@ -258,6 +260,7 @@ Found by reading the code (2026-12-17).
 | equipment | type without a row, or without `BodyLoc1` / `BodyLoc2` | `EquipmentTypes::slots` returns no slot ([`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs)): `equip_slots` is `[]`, a move to a doll is refused `NotEquippable` |
 | equipment | type whose `Class` is not in `CLASS_CODES` (the class codes) | no class restriction (`class_id`) |
 | sockets | category other than `Weapon` / `Shield` | runes and gems give their **armour** properties (`_ => Socketed::InArmor`, [`placement/attributes.rs`](../../backend/crates/d2r-core/src/placement/attributes.rs), `socketed_properties`) |
+| collection | a new base whose `quest` is not 0 | a unique or a set item on it is left out of the catalogue of the collection (`ItemBase.quest_item`, `collected_base` of [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs)); the counts of the catalogue tests change |
 | collection | category other than the armour (helm, body armour, shield, gloves, boots, belt) and jewellery (ring, amulet, jewel, charm) ones | a unique on such a base is in the weapons family (`_ => UniqueFamily::Weapons`, [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs), `UniqueFamily::of`) |
 | materials tab | category other than `Rune` / `Gem` | the stack goes to the "Materials" tab (`_ => Location::StashMaterials`, [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs), `materials_location`) |
 | description | base code unknown to the description tables | `describe_item` panics (`expect("base of a read item")`, [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs)). Cannot happen while both crates read the same `SOURCES_105`: the description reads the codec files of `d2r-save` |

@@ -572,7 +572,17 @@ The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, b
 
 ### Rows left out of the collection
 
-`collected_base` keeps a unique or a set item when `CodecTables::item` knows its base and, if `chronicle_disabled` is set, when that base is a charm (`ItemBase.charm`). The runewords are filtered on `RunewordDef.complete`.
+`collected_base` (`collection_catalogue.rs`) keeps a unique or a set item when all of these hold:
+
+1. `CodecTables::item` knows its base;
+2. that base is not a quest item: `ItemBase.quest_item`, read by `parse_items` of `codec_tables.rs` from the column `quest` of `weapons.txt`, `armor.txt` and `misc.txt` (true when not 0);
+3. `chronicle_disabled` is not set, or the base is a charm (`ItemBase.charm`).
+
+The runewords are filtered on `RunewordDef.complete`.
+
+`ItemBase.quest_item` is not `ItemBase.misc_item`: `misc_item` hides from the item lists only the 14 codes of `REAL_QUEST_ITEMS` among the quest items, and none of the bases of a unique; `quest_item` is true for every row whose `quest` is not 0, such as the Horadric Staff (`hst`) or the Horadric Cube (`box`).
+
+Tests: `a_row_whose_base_is_a_quest_item_is_left_out` (small tables) and `the_game_catalogue_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` (the game tables: the identifiers left out) of `collection_catalogue/tests.rs`; `reads_every_column_of_an_item` of `codec_tables.rs` reads the column `quest`.
 
 ### Groups of the catalogue
 
@@ -685,8 +695,8 @@ The finds are held in a private map, keyed by the catalogue key: only `record` a
 |---|---|
 | `record(…, Recording::AfterStart)` | a new find is a novelty |
 | `record(…, Recording::TakeOver)` | a new find is not a novelty: the take-over records all its finds with it, those of the Chronicle and those dated the take-over |
-| `Collection::novelties()` | the number of novelties |
-| `Collection::clear_novelties()` | no find is a novelty any more; returns how many were |
+| `Collection::novelties(&Catalogue)` | the number of novelties among the entries of the catalogue given: a find whose key `Catalogue::entry` does not know is not counted |
+| `Collection::clear_novelties()` | no find is a novelty any more, whatever its key |
 
 Tests: `collection/mode_collection.rs` (the rules above), `testing/collection_store.rs` (the fake `FakeCollectionStore`) and `d2r-infra` `json_collection_store.rs` (the files, read back, unreadable, failed writes).
 
@@ -795,8 +805,8 @@ The date of a find of the scan is `Snapshot.scanned_at`, the end of the scan, no
 
 | Function | What it does |
 |---|---|
-| `CollectionService::novelties(GameMode) -> usize` | `Collection::novelties()` of the collection in memory; 0 for `NotStarted` and `Unreadable` |
-| `CollectionService::mark_seen(GameMode) -> Result<usize, CollectionError>` | when the collection is started and has novelties, `Collection::clear_novelties()` on a copy, written, then kept in memory; returns how many were cleared, `Ok(0)` without writing otherwise. A failed write is `CollectionError::Unwritable`, logged at `ERROR`, and the novelties stay |
+| `CollectionService::novelties(GameMode) -> usize` | `Collection::novelties(Catalogue::game(game_kind))` of the collection in memory; 0 for `NotStarted` and `Unreadable` |
+| `CollectionService::mark_seen(GameMode) -> Result<usize, CollectionError>` | when the collection is started and has novelties among the entries of the catalogue of the mode, `Collection::clear_novelties()` on a copy, written, then kept in memory; returns that number of novelties, `Ok(0)` without writing otherwise. A failed write is `CollectionError::Unwritable`, logged at `ERROR`, and the novelties stay |
 
 Tests:
 
@@ -855,7 +865,7 @@ The game tables give no label to an item type (column `type`): the sub-groups of
 
 ### Percentages of the collection
 
-`found` and `total` of each `CollectionGroup` count the entries of the group and of all its sub-groups; `CollectionView.found` counts the finds of `Collection::finds()` whose key `Catalogue::entry` knows. `CollectionView.novelties` is `Collection::novelties()`, the number `CollectionService::novelties` gives.
+`found` and `total` of each `CollectionGroup` count the entries of the group and of all its sub-groups; `CollectionView.found` counts the finds of `Collection::finds()` whose key `Catalogue::entry` knows. `CollectionView.novelties` is `Collection::novelties(catalogue)`, the number `CollectionService::novelties` gives. A find of a key the catalogue no longer holds (a unique on a quest item, recorded before the catalogue left it out) is counted nowhere, and stays in the file: test `a_novelty_the_catalogue_no_longer_holds_is_not_counted` and the key `unique:125` of `the_counts_go_up_from_each_entry_to_its_groups_and_ignore_what_the_catalogue_lost` (`collection/collection_service/view_tests.rs`).
 
 ### Last finds
 

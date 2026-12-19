@@ -179,7 +179,9 @@ impl CollectionService<'_> {
     /// Number of novelties of the collection of `mode`: 0 when it is not started.
     pub fn novelties(&self, mode: GameMode) -> usize {
         match &self.known().of(self.store, mode).collection {
-            LoadedCollection::Started(collection) => collection.novelties(),
+            LoadedCollection::Started(collection) => {
+                collection.novelties(Catalogue::game(mode.game_kind))
+            }
             LoadedCollection::NotStarted | LoadedCollection::Unreadable { .. } => 0,
         }
     }
@@ -193,11 +195,12 @@ impl CollectionService<'_> {
         let LoadedCollection::Started(collection) = &kept.collection else {
             return Ok(0);
         };
-        if collection.novelties() == 0 {
+        let cleared = collection.novelties(Catalogue::game(mode.game_kind));
+        if cleared == 0 {
             return Ok(0);
         }
         let mut seen = collection.clone();
-        let cleared = seen.clear_novelties();
+        seen.clear_novelties();
         self.write(mode, &seen, false)?;
         *kept = Known {
             collection: LoadedCollection::Started(seen),
