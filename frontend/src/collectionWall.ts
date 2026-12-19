@@ -61,4 +61,17 @@ export function groupCopies(copies: CollectionCopy[]): CopyLine[] {
     }
   }
   return lines
+
+/** ce que compte le titre d'un groupe : les trouvés (« tout » et « trouvé »), les manquants ou les plus possédés */
+export type CountKind = 'found' | 'missing' | 'notOwned'
+
+/** entrées plus possédées d'un groupe et de ses sous-groupes, à toute profondeur */
+const notOwned = (g: CollectionGroup): number =>
+  g.entries.filter((e) => e.state === 'notOwned').length + g.groups.reduce((n, sub) => n + notOwned(sub), 0)
+
+/** nombre du titre d'un groupe sous ce filtre, sur le total du groupe ; les manquants sont `total - found` */
+export function groupCount(g: CollectionGroup, filter: WallFilter): { kind: CountKind; count: number } {
+  if (filter === 'missing') return { kind: 'missing', count: g.total - g.found }
+  if (filter === 'notOwned') return { kind: 'notOwned', count: notOwned(g) }
+  return { kind: 'found', count: g.found }
 }

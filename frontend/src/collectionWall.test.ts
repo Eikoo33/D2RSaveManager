@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CollectionCopy, CollectionEntry, CollectionGroup, EntryState } from './api'
-import { entryTone, filterGroups, findFound, groupCopies } from './collectionWall'
+import { entryTone, filterGroups, findFound, groupCopies, groupCount } from './collectionWall'
 
 /** entrée du mur dans l'état donné */
 const entry = (key: string, state: EntryState): CollectionEntry => ({
@@ -148,5 +148,22 @@ describe('exemplaires d’une entrée, par ligne du détail', () => {
       ['Eikrud', 'e#1', 1],
       ['Eikrud', 'e#1', 1],
     ])
+
+describe('nombre du titre d’un groupe, selon le filtre', () => {
+  const uniques = tree[0]
+
+  it('compte les trouvés avec « tout » et « trouvé »', () => {
+    expect(groupCount(uniques, 'all')).toEqual({ kind: 'found', count: 1 })
+    expect(groupCount(uniques, 'found')).toEqual({ kind: 'found', count: 1 })
+  })
+
+  it('compte les manquants avec « manquant » : le total moins les trouvés', () => {
+    expect(groupCount(uniques, 'missing')).toEqual({ kind: 'missing', count: 8 })
+  })
+
+  it('compte les entrées plus possédées du groupe et de ses sous-groupes, à toute profondeur', () => {
+    const deep = group('all', [entry('set:1', 'notOwned'), entry('set:2', 'owned')], [uniques])
+    expect(groupCount(deep, 'notOwned')).toEqual({ kind: 'notOwned', count: 2 })
+    expect(groupCount(tree[1], 'notOwned')).toEqual({ kind: 'notOwned', count: 0 })
   })
 })

@@ -3,7 +3,7 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import type { CollectionEntry, CollectionGroup, CollectionView } from '../api'
 import { useCollapsedGroups } from '../collapsedGroups'
 import { collectionPercent } from '../collection'
-import { filterGroups, findFound, type WallFilter } from '../collectionWall'
+import { filterGroups, findFound, groupCount, type WallFilter } from '../collectionWall'
 import { formatNumber, t } from '../i18n'
 import CollectionEntryDetail from './CollectionEntryDetail.vue'
 import CollectionTile from './CollectionTile.vue'
@@ -25,12 +25,25 @@ const { isCollapsed, toggle } = useCollapsedGroups(
   () => false,
 )
 
+/**
+ * nombre du titre d'un groupe : ce que montre le filtre (trouvés, manquants ou plus possédés) sur le total du groupe ;
+ * le texte affiché, sans le mot, et le `title` du titre, qui le nomme (survol, lecteur d'écran)
+ */
+const count = (g: CollectionGroup) => {
+  const { kind, count } = groupCount(g, filter.value)
+  const percent = collectionPercent(count, g.total)
+  const params = { count: formatNumber(count), total: formatNumber(g.total), percent }
+  return { text: t('collection.wall.count', params), title: t(`collection.wall.countTitle.${kind}`, params) }
+}
+
 /** une ligne du mur : un groupe, sa profondeur et son chemin de clés (`uniques/weapons/elite`), unique dans l'arbre */
 interface Row {
   group: CollectionGroup
   depth: number
   path: string
   collapsed: boolean
+  /** nombre du titre, selon le filtre */
+  count: { text: string; title: string }
 }
 
 /** groupes gardés par le filtre, à plat dans l'ordre de l'arbre ; les descendants d'un groupe replié n'y sont pas */
@@ -40,20 +53,13 @@ const rows = computed(() => {
     for (const group of groups) {
       const path = parent ? `${parent}/${group.key}` : group.key
       const collapsed = isCollapsed(path)
-      out.push({ group, depth, path, collapsed })
+      out.push({ group, depth, path, collapsed, count: count(group) })
       if (!collapsed) walk(group.groups, depth + 1, path)
     }
   }
   walk(filterGroups(props.view.categories, filter.value), 0, '')
   return out
 })
-
-const count = (g: CollectionGroup) =>
-  t('collection.wall.count', {
-    found: formatNumber(g.found),
-    total: formatNumber(g.total),
-    percent: collectionPercent(g.found, g.total),
-  })
 
 /** entrée trouvée dont le détail est ouvert, retrouvée dans chaque vue relue ; fermé si elle n'y est plus trouvée */
 const shownKey = ref<string | null>(null)
@@ -98,10 +104,16 @@ async function close() {
         <p v-if="rows.length === 0" class="empty muted">{{ t('collection.wall.empty') }}</p>
         <section v-for="r in rows" :key="r.path" class="group" :class="`depth-${Math.min(r.depth, 2)}`">
           <component :is="`h${Math.min(r.depth + 3, 6)}`" class="group-head">
-            <button type="button" class="fold" :aria-expanded="!r.collapsed" @click="toggle(r.path)">
+            <button
+              type="button"
+              class="fold"
+              :title="r.count.title"
+              :aria-expanded="!r.collapsed"
+              @click="toggle(r.path)"
+            >
               <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9 l6 6 6 -6" /></svg>
               <span class="label">{{ r.group.label }}</span>
-              {{ ' ' }}<span class="count">{{ count(r.group) }}</span>
+              {{ ' ' }}<span class="count">{{ r.count.text }}</span>
             </button>
           </component>
           <div v-if="!r.collapsed && r.group.entries.length > 0" class="tiles">

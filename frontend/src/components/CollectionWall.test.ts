@@ -91,6 +91,7 @@ describe('mur de la collection', () => {
       'H5 Helms 1 / 1 (100%)',
       'H3 Runes 0 / 1 (0%)',
     ])
+    expect(w.get('.fold').attributes('title')).toBe('2 / 3 found (66%)')
     expect(tiles(w)).toEqual([
       'Name unique:1 (missing)',
       'Name unique:2 (found)',
@@ -99,7 +100,7 @@ describe('mur de la collection', () => {
     ])
   })
 
-  it('filtre les entrées, cache les groupes vides et garde les nombres', async () => {
+  it('filtre les entrées, cache les groupes vides et compte dans les titres ce que montre le filtre', async () => {
     const w = mountWall()
     expect(filterButton(w, 'All').attributes('aria-pressed')).toBe('true')
     await filterButton(w, 'Missing').trigger('click')
@@ -107,16 +108,20 @@ describe('mur de la collection', () => {
     expect(filterButton(w, 'All').attributes('aria-pressed')).toBe('false')
     expect(tiles(w)).toEqual(['Name unique:1 (missing)', 'Name rune:r01 (missing)'])
     expect(heads(w)).toEqual([
-      'H3 Uniques 2 / 3 (66%)',
+      'H3 Uniques 1 / 3 (33%)',
       'H4 Weapons 1 / 2 (50%)',
       'H5 Normal 1 / 2 (50%)',
-      'H3 Runes 0 / 1 (0%)',
+      'H3 Runes 1 / 1 (100%)',
     ])
+    expect(w.get('.fold').attributes('title')).toBe('1 / 3 missing (33%)')
     await filterButton(w, 'Found').trigger('click')
     expect(tiles(w)).toEqual(['Name unique:2 (found)', 'Name unique:3 (found, no longer owned)'])
+    expect(heads(w)[0]).toBe('H3 Uniques 2 / 3 (66%)')
+    expect(w.get('.fold').attributes('title')).toBe('2 / 3 found (66%)')
     await filterButton(w, 'No longer owned').trigger('click')
     expect(tiles(w)).toEqual(['Name unique:3 (found, no longer owned)'])
-    expect(heads(w)).toEqual(['H3 Uniques 2 / 3 (66%)', 'H4 Defensive equipment 1 / 1 (100%)', 'H5 Helms 1 / 1 (100%)'])
+    expect(heads(w)).toEqual(['H3 Uniques 1 / 3 (33%)', 'H4 Defensive equipment 1 / 1 (100%)', 'H5 Helms 1 / 1 (100%)'])
+    expect(w.get('.fold').attributes('title')).toBe('1 / 3 no longer owned (33%)')
     expect(w.find('.empty').exists()).toBe(false)
     await filterButton(w, 'All').trigger('click')
     expect(tiles(w)).toHaveLength(4)

@@ -451,7 +451,7 @@ In the `started` state, `CollectionView` shows `CollectionWall` under the statis
 **The tree.** The wall renders the groups the backend gives, at any depth, without naming any group in the code:
 
 - each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` below (`h6` at most);
-- the heading is a button that folds the group (`aria-expanded`): its label, then "found / total (percent%)" (`collection.wall.count`, percentage of `collectionPercent`);
+- the heading is a button that folds the group (`aria-expanded`): its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercent` on the count shown); what the count is follows the filter (see the table of the filter below);
 - a group's own entries follow its heading, as tiles, then its sub-groups.
 
 The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/elite`), so no tile has a watcher of its own.
@@ -468,7 +468,15 @@ The tree is flattened by a `computed` into rows (group, depth, path of keys such
 | No longer owned | `collection.wall.filter.notOwned` | `notOwned` |
 
 - `filterGroups(groups, filter)` of `collectionWall.ts` prunes the tree: a group left without any entry, in itself or in its sub-groups, is removed.
-- The counts and percentages of the headings stay those of the view: they never follow the filter.
+- The number of each heading follows the filter (`groupCount` of `collectionWall.ts`), on the `total` of the group:
+
+  | Filter | Count of the heading | Percentage | `title` of the heading (`kind`) |
+  |---|---|---|---|
+  | All, Found | `found` of the group | of the found ones | `collection.wall.countTitle.found`: "69 / 75 found (92%)" |
+  | Missing | `total - found` of the group | of the missing ones: 6 / 75 gives 8%, not 100 − 92 | `collection.wall.countTitle.missing`: "6 / 75 missing (8%)" |
+  | No longer owned | entries `notOwned` of the group and of all its sub-groups, at any depth | of those no longer owned | `collection.wall.countTitle.notOwned`: "12 / 75 no longer owned (16%)" |
+
+  The visible text stays "count / total (percent%)" whatever the filter; the `title` of the heading button names what is counted, shown on hover and read by a screen reader as the description of the button. The numbers of the statistics (`CollectionStats`) never follow the filter.
 - When no group is left, `.empty`: "No entry matches this filter." (`collection.wall.empty`).
 - The choice is not remembered: the wall opens on "All".
 
@@ -486,6 +494,8 @@ When the entry is no longer found in the view read (another game mode, for examp
 |---|---|
 | `WallFilter` | `'all' \| 'missing' \| 'found' \| 'notOwned'` |
 | `filterGroups(groups, filter)` | the tree reduced to the entries the filter keeps; `all` returns the tree itself |
+| `CountKind` | `'found' \| 'missing' \| 'notOwned'`: what the heading of a group counts |
+| `groupCount(group, filter)` | `{ kind, count }`: the number of the heading of a group under that filter: `found` for All and Found, `total - found` for Missing, the `notOwned` entries of the group and its sub-groups at any depth for No longer owned |
 | `findFound(groups, key)` | the found entry (`owned` or `notOwned`) of that key, at any depth; null when it is missing or absent |
 | `entryTone(key)` | the quality class of the name of an entry, from the prefix of its key: `unique:` → `q-unique`, `set:` → `q-set`, `rune:` → `q-rune`, `runeword:` → `q-runeword`; also used for the names of the last finds (`CollectionStats`) |
 | `groupCopies(copies)` | the lines of the detail (`CopyLine`: a copy and its `count`), in the order received: the copies socketed in the same item share the line of the first one; a copy that is not socketed always has its own line |
