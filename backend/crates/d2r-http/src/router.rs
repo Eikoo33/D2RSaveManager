@@ -92,8 +92,8 @@ type Write<P, R> = fn(&ApiState, P, &RequestBody) -> Result<R, Failure>;
 type Download<P> = fn(&ApiState, P) -> Result<Response, Failure>;
 
 /// A route that only runs a command, from the parameters `P` of the request, and answers
-/// without a body.
-type Command<P> = fn(&ApiState, P);
+/// without a body unless it is refused.
+type Command<P> = fn(&ApiState, P) -> Result<(), Failure>;
 
 /// The routes of the router.
 pub(crate) fn routes() -> Vec<Route> {
@@ -133,6 +133,21 @@ pub(crate) fn routes() -> Vec<Route> {
             Method::POST,
             "/api/backup/copies/{day}/restore",
             with_body(restore::restore_character),
+        ),
+        route(
+            Method::DELETE,
+            "/api/backup/copies/{day}",
+            without_answer(restore::delete_backup),
+        ),
+        route(
+            Method::POST,
+            "/api/backup/open-folder",
+            without_answer(restore::open_backup_folder),
+        ),
+        route(
+            Method::POST,
+            "/api/backup/copies/{day}/open-folder",
+            without_answer(restore::open_backup_copy_folder),
         ),
         route(
             Method::POST,
@@ -309,14 +324,16 @@ fn with_body<P: Extracted, R: Answered>(handler: Write<P, R>) -> Handler {
 }
 
 /// A command that runs from the parameters of the request alone, its body ignored, answered
-/// `204 No Content` (whatever the status of the route).
+/// `204 No Content` (whatever the status of the route), or its refusal.
 fn without_answer<P: Extracted>(handler: Command<P>) -> Handler {
     Box::new(move |method, _| {
         on(
             method,
             move |State(state): State<ApiState>, params: P| async move {
-                handler(&state, params);
-                StatusCode::NO_CONTENT.into_response()
+                match handler(&state, params) {
+                    Ok(()) => StatusCode::NO_CONTENT.into_response(),
+                    Err(failure) => refusal(&state, failure),
+                }
             },
         )
     })
@@ -458,11 +475,13 @@ fn scans(state: &ApiState, Query(paging): Query<Paging>) -> Result<RunPage<ScanR
 /// `GET /api/backup`.
 fn backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
     let VersionedSettings { settings, version } = state.app.versioned_settings();
+    let dir_exists = state.app.backup_dir_exists(&settings);
     let saves_dir = std::path::absolute(&settings.saves_dir).unwrap_or(settings.saves_dir);
     let backup = settings.backup;
     Ok(BackupOverview {
         enabled: backup.enabled,
         dir: backup.dir,
+        dir_exists,
         on_startup: backup.on_startup,
         game_interval_minutes: backup.game_interval_minutes,
         daily_time: daily_time_text(backup.daily_time),
@@ -470,6 +489,7 @@ fn backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
         git_message: backup.git_message,
         default_git_message: default_git_message(settings.language),
         git_ssh_key: backup.git_ssh_key,
+        kept_copies: backup.kept_copies,
         running: state.app.is_backup_running(),
         game_running: state.app.is_game_running(),
         // 0: no copy scheduled

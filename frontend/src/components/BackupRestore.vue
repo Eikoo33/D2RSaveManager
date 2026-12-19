@@ -2,7 +2,7 @@
 // Sous-onglet Restauration de l'onglet Sauvegardes : les copies datées (la plus récente d'abord), les personnages d'une
 // copie, puis la fiche en lecture seule de l'un d'eux.
 import { computed, onActivated, onMounted, ref, watch } from 'vue'
-import { api, ApiError, type BackupCopy, type CharacterInfo } from '../api'
+import { api, ApiError, type BackupCopy, type BackupOverview, type CharacterInfo } from '../api'
 import { confirmDialog, folderLabel } from '../dialogs'
 import { locale, t } from '../i18n'
 import { changed, store } from '../store'
@@ -32,6 +32,53 @@ const restoring = ref(false)
 const restored = ref<{ done: string; setAside: { before: string; path: string; after: string } | null } | null>(null)
 const restoreError = ref('')
 
+/** état des sauvegardes (dossier réglé, présent sur le disque), relu avec les copies */
+const backupState = ref<BackupOverview | null>(null)
+
+async function readBackupState() {
+  try {
+    backupState.value = await api.backup()
+  } catch {
+    // backend arrêté : la bannière de l'en-tête le signale déjà, et l'ouverture répondra son propre refus
+  }
+}
+
+/** raison pour laquelle le dossier de sauvegarde ne peut pas être ouvert, ou '' s'il peut l'être */
+const folderBlocked = computed(() => {
+  const o = backupState.value
+  if (!o || o.dirExists) return ''
+  return o.dir ? t('restore.folderMissing', { dir: o.dir }) : t('restore.folderNotSet')
+})
+
+/** action sur le dossier des copies refusée (ouverture, suppression) : le message de l'API, effacé à l'essai suivant */
+const actionError = ref('')
+
+/** lance une action sur un dossier des copies, son refus affiché au-dessus de la liste */
+async function act(action: () => Promise<void>) {
+  actionError.value = ''
+  try {
+    await action()
+  } catch (e) {
+    actionError.value = (e as Error).message
+  }
+}
+
+/** envoie une copie datée à la corbeille de Windows, après confirmation, puis relit la liste */
+async function deleteCopy(c: BackupCopy) {
+  const date = formatDay(c.date)
+  const ok = await confirmDialog(
+    t('restore.deleteTitle', { date }),
+    t('restore.deleteText', { date }),
+    t('restore.delete'),
+    true,
+  )
+  if (!ok) return
+  await act(async () => {
+    await api.deleteBackupCopy(c.day)
+    await loadCopies()
+  })
+}
+
 /** date d'une copie (`2026-12-16`) en toutes lettres, dans la langue de l'interface */
 function formatDay(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString(locale.value, { dateStyle: 'full' })
@@ -48,6 +95,7 @@ const sections = computed(() => {
 })
 
 async function loadCopies() {
+  void readBackupState()
   try {
     copies.value = await api.backupCopies()
     error.value = ''
@@ -187,6 +235,18 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
     </div>
     <!-- copies datées -->
     <div v-else class="page scroll">
+      <div class="restore-head">
+        <button
+          type="button"
+          class="open-folder"
+          :disabled="!!folderBlocked"
+          :title="folderBlocked || undefined"
+          @click="act(api.openBackupFolder)"
+        >
+          {{ t('restore.openFolder') }}
+        </button>
+      </div>
+      <p v-if="actionError" class="action-error error-text">{{ actionError }}</p>
       <div v-if="loading" class="empty">{{ t('loading') }}</div>
       <template v-else-if="error">
         <p class="error-text">{{ error }}</p>
@@ -194,12 +254,32 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
       </template>
       <div v-else-if="copies.length === 0" class="empty">{{ t('restore.none') }}</div>
       <div v-else class="copies">
-        <button v-for="c in copies" :key="c.day" type="button" class="copy" @click="openCopy(c)">
-          <span class="date">{{ formatDay(c.date) }}</span>
-          <span class="count muted">{{
-            c.characterCount === 1 ? t('restore.charactersOne') : t('restore.characters', { n: c.characterCount })
-          }}</span>
-        </button>
+        <div v-for="c in copies" :key="c.day" class="copy-row">
+          <button type="button" class="copy" @click="openCopy(c)">
+            <span class="date">{{ formatDay(c.date) }}</span>
+            <span class="count muted">{{
+              c.characterCount === 1 ? t('restore.charactersOne') : t('restore.characters', { n: c.characterCount })
+            }}</span>
+          </button>
+          <button
+            type="button"
+            class="ghost open-copy-folder"
+            :title="t('restore.openCopyFolder', { date: formatDay(c.date) })"
+            :aria-label="t('restore.openCopyFolder', { date: formatDay(c.date) })"
+            @click="act(() => api.openBackupCopyFolder(c.day))"
+          >
+            📂
+          </button>
+          <button
+            type="button"
+            class="ghost delete-copy"
+            :title="t('restore.deleteCopy', { date: formatDay(c.date) })"
+            :aria-label="t('restore.deleteCopy', { date: formatDay(c.date) })"
+            @click="deleteCopy(c)"
+          >
+            🗑
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -223,7 +303,13 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
 .page > p {
   margin: 0 0 6px;
 }
-/* liste des copies : un cadre, une ligne par copie (date à gauche, nombre de personnages à droite) */
+/* en-tête du sous-onglet : le bouton qui ouvre le dossier de sauvegarde, à droite */
+.restore-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+/* liste des copies : un cadre, une ligne par copie (date à gauche, nombre de personnages, 📂 puis 🗑 à droite) */
 .copies {
   display: flex;
   flex-direction: column;
@@ -232,7 +318,22 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
   background: var(--panel);
   overflow: hidden;
 }
+.copy-row {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+}
+.copy-row + .copy-row {
+  border-top: 1px solid var(--border);
+}
+.copy-row:hover {
+  background: var(--panel-3);
+}
+.copy-row:hover .date {
+  color: var(--gold);
+}
 .copies .copy {
+  flex: 1;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -241,15 +342,6 @@ async function restore(c: CharacterInfo, day: BackupCopy) {
   border-radius: 0;
   background: transparent;
   text-align: left;
-}
-.copies .copy + .copy {
-  border-top: 1px solid var(--border);
-}
-.copies .copy:hover:not(:disabled) {
-  background: var(--panel-3);
-}
-.copies .copy:hover .date {
-  color: var(--gold);
 }
 .head {
   display: flex;

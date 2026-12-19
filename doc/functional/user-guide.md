@@ -35,7 +35,7 @@ The application opens in your browser, at http://127.0.0.1:8080/.
   - on the right, the sheet of the character or of the stash you click.
 - **Items tab:** the search, its facets on the left, the results in the middle, the card of the selected item on the right.
 - **Transfer tab:** two sub-tabs, **Move** (the move buffer, the favourite lists, and two owners side by side, to drag items from one to the other) and **Favourites** (your favourite lists of items).
-- **Backups tab:** two sub-tabs, **Settings** (the backup settings and history) and **Restore** (browse a dated backup and restore a character from it).
+- **Backups tab:** two sub-tabs, **Settings** (the backup settings and history) and **Restore** (browse a dated backup, restore a character from it, open its folder or delete it).
 - **Scans tab:** its settings and its history.
 
 ### New version
@@ -147,9 +147,10 @@ The full, numbered list of requirements is in the [functional specification](fun
   - rollback to the initial state on error.
 
 **Backups and scans**
-- **Dated backups, one folder per game mode (`YYYYMMDD-ROTW`, `YYYYMMDD-EXPANSION`, with `-HC` for hardcore):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied. A character keeps a single copy in the backup of the day, the most recent one: when you archive it or give it back to the game, its older copy in the other folder is removed from the backup of the day. Nothing else is ever deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
+- **Dated backups, one folder per game mode (`YYYYMMDD-ROTW`, `YYYYMMDD-EXPANSION`, with `-HC` for hardcore):** at startup, while playing, daily at a fixed time or on demand. Only new or modified files are copied. A character keeps a single copy in the backup of the day, the most recent one: when you archive it or give it back to the game, its older copy in the other folder is removed from the backup of the day. Each game mode keeps its 10 most recent dated backups (the number can be changed, 0 keeps them all): the older ones are deleted. After the backup, a commit and push of the saves folder are possible if it is a git repository.
 - **Scans:** at startup, every 10 minutes (configurable) and continuously while the game is running. A saved game shows up within 2 to 4 seconds, and the interface reloads by itself.
 - **Restore from a backup:** browse a dated backup, open the sheet of one of its characters, read-only, and restore it. The current character of that name is not deleted but set aside in the data folder of the application.
+- **Backup folders at hand:** open the backup folder, or the folder of one dated backup, in the Windows Explorer; delete a dated backup you no longer need, which goes to the Windows Recycle Bin.
 - **History:** backups and scans each have their own history, viewable in the interface.
 
 **Languages**
@@ -333,6 +334,21 @@ Each backup goes to one folder per game mode, `<backup folder>/YYYYMMDD-ROTW`, `
 
 *The Settings sub-tab of the Backups tab: automatic backup, backup folder, when to back up, and the git options.*
 
+#### How many backups are kept
+
+The setting **Dated copies kept per game mode** of the Settings sub-tab limits the number of dated backups (10 by default). Click **Save** after changing it.
+
+- **Counted per game mode:** each game mode keeps its own most recent dated backups, up to this number. With 10, you can have 10 backups of Reign of the Warlock, 10 of Reign of the Warlock hardcore, 10 of Expansion and 10 of Expansion hardcore.
+- **When:** after each backup that ends without error, automatic or started with **Back up now**, the older dated backups of each game mode are deleted.
+- **Deleted for good:** these older backups do not go to the Windows Recycle Bin. Before lowering the number, copy elsewhere the backups you want to keep.
+- **0 keeps everything:** with 0, or the field left empty, no backup is ever deleted this way.
+- **Never the backup just made:** the backup that was just written is always kept.
+- **Backups made before the game modes** (folders `YYYYMMDD` without a mode in their name) are counted together, as one more group: the most recent ones are kept, up to the same number.
+- **Nothing else is touched:** any other folder or file you put in the backup folder is left alone.
+- **A backup that cannot be deleted** is noted in the log, and the backup of the saves still succeeds.
+
+#### Commit and push with git
+
 The saves folder can be a git repository. This needs [Git for Windows](https://git-scm.com/download/win) installed (`git` on the `PATH`, or the executable named by `D2R_GIT`): the installer does not include it, and the tab says so when git is missing. With the git option, which needs automatic backups enabled, its changes are then committed after each backup (**Back up now** included), and pushed if the branch tracks a remote branch.
 - **Commit message:** it can be edited. `{date}`, `{time}` and `{trigger}` are replaced in it. The default message follows the interface language (`D2R backup of {date} at {time} ({trigger})` in English, `Sauvegarde D2R du {date} à {time} ({trigger})` in French); a message you wrote yourself is never changed.
 - **SSH:** git runs with your account, your configuration and your SSH keys. If your key needs a passphrase that no agent provides, the push fails at once instead of waiting; you can then set an **SSH key** without a passphrase in the tab.
@@ -342,6 +358,23 @@ Details: [windows-installer.md](../installation/windows-installer.md#commit--pus
 ### Restoring a character from a backup
 
 The **Restore** sub-tab of the **Backups** tab lists the dated backups of the backup folder, newest first, with their number of characters. Click a backup to see its characters, grouped by folder (active characters, then the archive folders).
+
+Above the list and on the row of each backup, three buttons act on the folders of the backups:
+
+| Button | Where | What it does |
+|---|---|---|
+| **Open the backup folder** | above the list | opens the backup folder in the Windows Explorer |
+| 📂 | on the row of a backup | opens the folder of that backup in the Windows Explorer |
+| 🗑 | on the row of a backup | deletes that backup, after a confirmation |
+
+- **Open the backup folder is greyed out** when no backup folder is set, or when the folder does not exist on the disk yet (before the first backup, for instance). Hover the button to read why.
+- **Deleting a backup:** the confirmation names the day of the backup. Once you click **Delete**, the whole folder of that backup goes to the Windows Recycle Bin, from where you can put it back by hand; its characters can no longer be restored from the list.
+- **Refused while a backup is running:** wait for its end, then delete again.
+- **Only the backups of the list:** the application opens and deletes only these folders, those of the game mode shown.
+
+![The dated backups of the Restore sub-tab](images/user-guide/restore-copies.png)
+
+*The dated backups of the Restore sub-tab, with the buttons that open and delete them.*
 
 ![The characters of a backup](images/user-guide/restore-backup.png)
 
@@ -433,6 +466,8 @@ The application writes what it does to a log file: the scans, the backups, each 
 - **"The settings were changed elsewhere since this page read them…"** The settings were changed in another browser tab, or by another program, after this page read them. The page has read them again and filled the form with them: check the values, then save again. Nothing was lost on the other side.
 - **"The two saves are of different game modes."** Items never move between game modes, as in the game.
 - **"… is a dead hardcore character."** No item leaves nor enters the save of a hardcore character that died.
+- **An old backup has disappeared.** Each game mode keeps only its most recent dated backups, 10 by default: the older ones are deleted for good after each backup. Raise **Dated copies kept per game mode** in the **Backups** tab, or set it to 0 to keep them all (see [How many backups are kept](#how-many-backups-are-kept)). A backup you deleted yourself with 🗑 is in the Windows Recycle Bin.
+- **"A backup is running: wait for its end before deleting a backup."** A backup cannot be deleted while the saves are being backed up: try again a few seconds later.
 - **A character carries an orange "⧉ 2 copies" badge.** A character of the same name is in another folder (the tooltip names it): it was copied outside the application, and its items are probably duplicated. Keep one copy: move the other out of the saves folder by hand, or delete it once you are sure it is not needed.
 - **An item carries an orange ⧉.** Another item has the same game identifier: one of them is a duplicate (an item copied outside the game, or a save copied twice). Both stay usable and movable.
 - **A character is listed as a mule, or a mule is not.** Change the mule pattern in ⚙ Settings: it is a regular expression matched against the name, case ignored (`^(Mule|Toto)` by default); an empty pattern turns the separation off.
@@ -451,7 +486,7 @@ The application writes what it does to a log file: the scans, the backups, each 
 - `.d2s` saves of versions 97 to 105 (from D2R 1.0 to Reign of the Warlock) and `.d2i` shared stashes.
 - Classic characters (the game without its expansions) are not supported, by choice: the game gives them no shared stash, so no way to pass items between characters, which is what the application is for. Their saves are ignored: never listed, never backed up by the application.
 - A save that cannot be read and a shared stash file lying in an archive folder are not backed up either.
-- Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are no longer offered for a restore; their files stay where they are.
+- Backups made before the game modes (folders `YYYYMMDD` without a mode in their name) are no longer offered for a restore. Only the most recent ones are kept, like the other backups (see [How many backups are kept](#how-many-backups-are-kept)).
 - The statistics of a character and of its mercenary leave out passive skills and auras.
 - Windows only. The application runs while your session is open; when the session closes, Windows stops it without notice, and a backup in progress may stay partial (each file stays whole).
 - The executables and the installer are not signed: Windows SmartScreen shows a warning at the first launch.

@@ -7,7 +7,7 @@ It reads your characters and your shared stashes, and lets you:
 - see each character's sheet: its layout as in the game, its statistics and those of its mercenary, its skill trees and its quests;
 - move items between your characters and shared stashes, and keep your favourite items in named lists;
 - put away the characters you no longer play, with no risk to your saves;
-- back up your saves automatically, with an optional push to a git repository;
+- back up your saves automatically, keeping the most recent backups of each game mode, with an optional push to a git repository;
 - restore a character from a dated backup, the current one being set aside, never deleted;
 - export your whole inventory as CSV, JSON or Excel.
 
@@ -63,6 +63,7 @@ Screenshots of the [user guide](doc/functional/user-guide.md), taken on the refe
   <tr>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/new-version.png"><img src="doc/functional/images/user-guide/new-version.png" alt="The new version banner"></a><br><sub>The new version banner</sub></td>
     <td align="center" width="33%"><a href="doc/functional/images/user-guide/log.png"><img src="doc/functional/images/user-guide/log.png" alt="The Log tab of the Settings window"></a><br><sub>The Log tab of the Settings window</sub></td>
+    <td align="center" width="33%"><a href="doc/functional/images/user-guide/restore-copies.png"><img src="doc/functional/images/user-guide/restore-copies.png" alt="The dated backups of the Restore sub-tab"></a><br><sub>The dated backups of the Restore sub-tab</sub></td>
   </tr>
 </table>
 

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api/backup/copies/20260101-EXPANSION/open-folder",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "No backup of the day 20260101-EXPANSION",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

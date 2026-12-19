@@ -1,5 +1,6 @@
-//! The routes of the dated backups: the backups listed, their characters read, and a
-//! character restored from one of them. Each refusal is answered in the interface language.
+//! The routes of the dated backups: the backups listed, their characters read, a character
+//! restored from one of them, a backup deleted, and the folder of the copies or of a backup opened
+//! in the file explorer. Each refusal is answered in the interface language.
 
 use axum::extract::Path as PathParam;
 use d2r_app::backup::restore::RestoreRequest;
@@ -87,6 +88,33 @@ pub(super) fn restore_character(
         name: &name,
     });
     restored.map_err(|error| app_error(&error, &state.app.settings()))
+}
+
+/// `DELETE /api/backup/copies/{day}`: the backup `day` sent to the Recycle Bin (answered
+/// `204 No Content`).
+pub(super) fn delete_backup(
+    state: &ApiState,
+    PathParam(day): PathParam<String>,
+) -> Result<(), Failure> {
+    let deleted = state.app.delete_backup(&day);
+    deleted.map_err(|error| app_error(&error, &state.app.settings()))
+}
+
+/// `POST /api/backup/open-folder`: the folder of the copies opened in the file explorer
+/// (answered `204 No Content`).
+pub(super) fn open_backup_folder(state: &ApiState, (): ()) -> Result<(), Failure> {
+    let opened = state.app.open_backup_folder();
+    opened.map_err(|error| app_error(&error, &state.app.settings()))
+}
+
+/// `POST /api/backup/copies/{day}/open-folder`: the folder of the backup `day` opened in the
+/// file explorer (answered `204 No Content`).
+pub(super) fn open_backup_copy_folder(
+    state: &ApiState,
+    PathParam(day): PathParam<String>,
+) -> Result<(), Failure> {
+    let opened = state.app.open_backup_copy_folder(&day);
+    opened.map_err(|error| app_error(&error, &state.app.settings()))
 }
 
 #[cfg(test)]

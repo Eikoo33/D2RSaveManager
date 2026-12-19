@@ -33,6 +33,7 @@ function overview(gitRepo: Partial<GitRepo>): BackupOverview {
     gitMessage: DEFAULT_MESSAGE,
     defaultGitMessage: DEFAULT_MESSAGE,
     gitSshKey: '',
+    keptCopies: 10,
     running: false,
     gameRunning: false,
     nextDailyAt: 0,
@@ -40,6 +41,7 @@ function overview(gitRepo: Partial<GitRepo>): BackupOverview {
     lastRun: null,
     gitRepo: { gitFound: true, repo: null, branch: null, upstream: null, error: null, ...gitRepo },
     settingsVersion: 1,
+    dirExists: true,
   }
 }
 
@@ -138,14 +140,15 @@ describe('onglet Sauvegardes', () => {
       'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and ' +
         'the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only ' +
         'new or modified files are copied. A character keeps a single copy in the backup of the day, the most ' +
-        'recent one: its older copy in another folder is removed from it. Nothing else is ever deleted.',
+        'recent one: its older copy in another folder is removed from it. Beyond the number of copies kept, the ' +
+        'oldest dated copies of each game mode are deleted.',
     )
     expect(stateLines(w)).toEqual([
       'Next backup during the game: 12/08/2026, 09:35 AM',
       'Next daily backup: 12/08/2026, 10:00 PM',
     ])
-    // activée, dossier, démarrage, intervalle, quotidienne, heure, minute, git, message, clé
-    expect(values(w)).toEqual([true, '/backups', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
+    // activée, dossier, copies conservées, démarrage, intervalle, quotidienne, heure, minute, git, message, clé
+    expect(values(w)).toEqual([true, '/backups', '10', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
     expect(w.get('.field small').text()).toBe(
       'Absolute path, outside the saves folder. Each backup goes into /backups/20261208-ROTW.',
     )
@@ -225,8 +228,8 @@ describe('onglet Sauvegardes', () => {
 
   it('affiche la copie quotidienne désactivée avec ses listes grisées sur 22:00', async () => {
     const w = await view({ dailyTime: '' })
-    expect(values(w).slice(4, 5)).toEqual([false])
-    expect(values(w).slice(5, 7)).toEqual(['22', '00'])
+    expect(values(w).slice(5, 6)).toEqual([false])
+    expect(values(w).slice(6, 8)).toEqual(['22', '00'])
     expect(w.get('.time').classes()).toContain('off')
     expect(w.findAll('.time select').map((s) => s.attributes('disabled'))).toEqual(['', ''])
     expect(w.findAll('.time select').map((s) => s.attributes('aria-label'))).toEqual(['Hour', 'Minute'])
@@ -234,7 +237,7 @@ describe('onglet Sauvegardes', () => {
 
   it("complète une heure quotidienne lue sans zéro (7:05) et l'envoie après changement", async () => {
     const w = await view({ dailyTime: '7:05' })
-    expect(values(w).slice(5, 7)).toEqual(['07', '05'])
+    expect(values(w).slice(6, 8)).toEqual(['07', '05'])
     const save = vi.spyOn(api, 'saveBackup').mockResolvedValue({ ...overview({}), dailyTime: '08:45' })
     const [hour, minute] = w.findAll('.time select')
     await hour.setValue('08')
@@ -258,7 +261,8 @@ describe('onglet Sauvegardes', () => {
         'jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, ' +
         "seuls les fichiers nouveaux ou modifiés sont copiés. Un personnage ne garde qu'une copie dans la sauvegarde " +
         'du jour, la plus récente : son ancienne copie dans un autre dossier en est retirée. ' +
-        "Rien d'autre n'est jamais supprimé.",
+        'Au-delà du nombre de copies conservées, les plus anciennes copies datées de chaque mode de jeu sont ' +
+        'supprimées.',
     )
     expect(stateLines(w)).toEqual(['Prochaine copie pendant le jeu : 08/12/2026 09:35'])
     expect(w.get('.msg-line + small').text()).toBe(
@@ -273,11 +277,11 @@ describe('onglet Sauvegardes', () => {
     const w = mount(BackupSettings)
     await flushPromises()
     expect(toasts()).toEqual([['error', 'Base indisponible']])
-    expect(values(w)).toEqual([false, '', true, '30', true, '22', '00', false, '', ''])
+    expect(values(w)).toEqual([false, '', '10', true, '30', true, '22', '00', false, '', ''])
     // configuration lue ensuite (reprise de contact) : le formulaire se remplit
     config.backup = overview({})
     await flushPromises()
-    expect(values(w)).toEqual([true, '/backups', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
+    expect(values(w)).toEqual([true, '/backups', '10', true, '30', true, '22', '00', false, DEFAULT_MESSAGE, ''])
   })
 
   it("remplit le formulaire depuis la configuration gardée, pas depuis l'état relu au montage", async () => {
@@ -288,6 +292,47 @@ describe('onglet Sauvegardes', () => {
     // un seul appel, pour l'état (dernière copie, dépôt git, prochaines copies)
     expect(backup).toHaveBeenCalledOnce()
     expect(values(w)[1]).toBe('/gardé')
+  })
+})
+
+describe('copies conservées', () => {
+  const kept = (w: W) => w.get<HTMLInputElement>('.kept input')
+
+  it('un champ entier, au moins 0, avec son aide visible : décompte par mode de jeu, suppression, 0', async () => {
+    const w = await view({ keptCopies: 7 })
+    expect(w.get('.kept .label').text()).toBe('Dated copies kept per game mode')
+    expect(kept(w).element.value).toBe('7')
+    expect(kept(w).attributes()).toMatchObject({ type: 'number', min: '0', step: '1' })
+    expect(w.get('.kept small').text()).toBe(
+      'Counted per game mode: each game mode keeps its most recent dated copies, up to this number. After each ' +
+        'backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all copies.',
+    )
+  })
+
+  it('est traduit en français', async () => {
+    store.status = { language: 'fr' } as Status
+    const w = await view()
+    expect(w.get('.kept .label').text()).toBe('Copies datées conservées par mode de jeu')
+    expect(w.get('.kept small').text()).toBe(
+      'Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce ' +
+        'nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la ' +
+        'corbeille). 0 = garder toutes les copies.',
+    )
+  })
+
+  it('reste réglable quand la copie automatique est désactivée (la copie immédiate en supprime aussi)', async () => {
+    const w = await view({ enabled: false })
+    expect(kept(w).attributes('disabled')).toBeUndefined()
+  })
+
+  it('Enregistrer envoie le nombre saisi', async () => {
+    const save = vi.spyOn(api, 'saveBackup').mockResolvedValue({ ...overview({}), keptCopies: 3 })
+    const w = await view()
+    await kept(w).setValue('3')
+    await w.get('form').trigger('submit')
+    await flushPromises()
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ keptCopies: 3 }))
+    expect(kept(w).element.value).toBe('3')
   })
 })
 
@@ -468,10 +513,12 @@ describe('enregistrement des réglages', () => {
     const w = await view({ git: true })
     const inputs = w.findAll('form input')
     await inputs[1].setValue('  /mnt/d/copies  ')
-    await inputs[2].setValue(false)
-    await inputs[3].setValue('')
-    await inputs[4].setValue(false)
-    await inputs[6].setValue('  Copie {date}  ')
+    // vide : 0, toutes les copies gardées
+    await inputs[2].setValue('')
+    await inputs[3].setValue(false)
+    await inputs[4].setValue('')
+    await inputs[5].setValue(false)
+    await inputs[7].setValue('  Copie {date}  ')
     await w.get('form').trigger('submit')
     expect(save).toHaveBeenCalledWith({
       enabled: true,
@@ -482,6 +529,7 @@ describe('enregistrement des réglages', () => {
       git: true,
       gitMessage: 'Copie {date}',
       gitSshKey: '',
+      keptCopies: 0,
       // version des réglages gardés : refusé si modifiés ailleurs depuis
       settingsVersion: 1,
     })
@@ -494,10 +542,11 @@ describe('enregistrement des réglages', () => {
       dailyTime: '',
       git: true,
       gitMessage: 'Copie {date}',
+      keptCopies: 0,
       nextGameAt: NEXT_GAME,
     })
     await flushPromises()
-    expect(values(w)).toEqual([true, '/mnt/d/copies', false, '0', false, '22', '00', true, 'Copie {date}', ''])
+    expect(values(w)).toEqual([true, '/mnt/d/copies', '0', false, '0', false, '22', '00', true, 'Copie {date}', ''])
     // la réponse remplace la configuration gardée
     expect(config.backup).toEqual(expect.objectContaining({ dir: '/mnt/d/copies', gitMessage: 'Copie {date}' }))
     expect(stateLines(w)).toEqual(['Next backup during the game: 12/08/2026, 09:35 AM'])
@@ -526,11 +575,11 @@ describe('réglages modifiés ailleurs', () => {
     vi.mocked(api.backup).mockResolvedValue(reread)
     const inputs = w.findAll('form input')
     await inputs[1].setValue('/mnt/d/copies')
-    await inputs[3].setValue('5')
+    await inputs[4].setValue('5')
     await w.get('form').trigger('submit')
     await flushPromises()
     expect(toasts()).toEqual([['error', message]])
-    expect(values(w)).toEqual([true, '/autres', true, '30', true, '22', '00', false, 'Ailleurs', ''])
+    expect(values(w)).toEqual([true, '/autres', '10', true, '30', true, '22', '00', false, 'Ailleurs', ''])
     expect(config.version).toBe(2)
     // relus par la configuration gardée, à cause du refus : le seul cas où ce sous-onglet les fait relire
     vi.mocked(api.settings).mockClear()

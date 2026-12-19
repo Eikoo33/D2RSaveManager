@@ -245,6 +245,9 @@ The mule pattern is the setting `muleRegex`.
 | `d2r-app` | `backup::mode_files::files_by_mode` | the files a backup copies, per game mode: the files of the readable characters and the shared stashes of the root; a `.bak` or a `.tmp` of the item move is never one of them |
 | `d2r-app` | `backup::mode_files::KeptCharacter` | a character a backup copies: its name, its folder and its files. Of a name found in several folders of a mode, `files_by_mode` keeps the one whose `.d2s` is the most recent (date read by `SaveStore::metadata`), the first found at the same date |
 | `d2r-app` | `backup::older_copies::remove_older_copies` | after the copy of a mode, lists the dated folder of the day and its sub-folders and removes, through `BackupTarget::delete_file`, the files of each character kept that lie in another folder; a character whose copy is not up to date (a file returned by `BackupTarget::copy_files`) is skipped. `BackupService` does not call it when the reading of the saves had failures |
+| `d2r-app` | `backup::kept_copies::remove_old_copies` | the backups kept (`RG-COP-08`): after a backup without error, lists the copies folder, sorts its dated folders into groups by `backup::copies::backup_group` (one per game mode, plus the folders without a mode) and deletes for good, through `BackupTarget::delete_folder`, the folders of each group beyond the `keptCopies` newest, never a folder the backup just wrote; `0` deletes nothing |
+| `d2r-app` | `backup::copies::delete_copy` | the deletion of a backup by the user (`EF-RST-04`): checks `day` like `day_dir` (`NOT_FOUND`, 404), then sends the folder to the Recycle Bin through the port `backup::trash::Trash` (adapter `d2r-infra` `recycle_bin::RecycleBin`, crate `trash`); a refusal of the Recycle Bin is `RestoreError::NotTrashed` (`IO_ERROR`, 500) |
+| `d2r-app` | `RecordedBackups::unless_running` | the deletion of a backup is refused while a backup runs (`RG-RST-08`; `RestoreError::BackupRunning`, `BACKUP_RUNNING`, 409); a backup asked during a deletion waits for its end |
 | `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
 | `d2r-core` | `GameMode::backup_suffix` | the suffix of the dated folder of a mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC` |
 | `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored (`DIFFERENT_GAME_MODE`, 409) |
@@ -276,6 +279,7 @@ The keys of the backup settings in `settings.json` (details: [configuration.md](
 | git after each backup | `backupGit` |
 | template of the commit message | `backupGitMessage` |
 | SSH key | `backupGitSshKey` |
+| number of backups kept per game mode (`EF-COP-04`) | `backupKeptCopies` |
 
 The daily time is normalised to `HH:mm` whether it comes from the interface, from `settings.json` or from the configuration.
 

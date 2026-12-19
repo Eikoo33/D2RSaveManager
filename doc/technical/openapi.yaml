@@ -140,8 +140,8 @@ paths:
       summary: Changes the backup settings (absent or null field unchanged)
       description: |
         Rejected (400) if the backup is enabled without a folder, if the folder is relative or inside the saves
-        folder, if the time is invalid, or if the commit message spans several lines or exceeds
-        200 characters. Reschedules the daily backup.
+        folder, if the time is invalid, if the commit message spans several lines or exceeds
+        200 characters, or if the number of backups kept is negative. Reschedules the daily backup.
         A `settingsVersion` that is no longer the version of the settings is refused (409 SETTINGS_CHANGED)
         before any other check, and nothing is changed.
       requestBody:
@@ -172,6 +172,19 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/BackupOverview' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
+
+  /backup/open-folder:
+    post:
+      operationId: openBackupFolder
+      tags: [backups]
+      summary: Opens the backup folder in the file explorer of Windows, never created
+      description: |
+        Rejected (400) when no backup folder is set, and (404) when it does not exist on the disk.
+      responses:
+        '204':
+          description: Opening asked, without waiting for it
+        '400': { $ref: '#/components/responses/BadRequestApi' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /backup/runs:
     get:
@@ -208,6 +221,33 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/BackupCopy' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
+        '500': { $ref: '#/components/responses/IoError' }
+
+  /backup/copies/{day}:
+    parameters:
+      - $ref: '#/components/parameters/BackupDay'
+    delete:
+      operationId: deleteBackupCopy
+      tags: [backups]
+      summary: Sends a dated backup of the game mode shown to the Recycle Bin of Windows
+      description: |
+        The whole dated folder goes to the Recycle Bin, where the user can still get it back. Only a backup listed by
+        `GET /backup/copies` can be deleted: any other name is not found (404), like the other routes of a backup.
+        Refused (409 BACKUP_RUNNING) while a backup of the saves runs; a backup asked during the deletion waits for its
+        end. Rejected (400) when no copies folder is set.
+      responses:
+        '204':
+          description: Backup sent to the Recycle Bin
+        '400': { $ref: '#/components/responses/BadRequestApi' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: A backup of the saves is running
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiError'
+                  - properties: { code: { const: BACKUP_RUNNING } }
         '500': { $ref: '#/components/responses/IoError' }
 
   /backup/copies/{day}/characters:
@@ -298,6 +338,23 @@ paths:
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
+
+  /backup/copies/{day}/open-folder:
+    parameters:
+      - $ref: '#/components/parameters/BackupDay'
+    post:
+      operationId: openBackupCopyFolder
+      tags: [backups]
+      summary: Opens the folder of a dated backup of the game mode shown in the file explorer of Windows
+      description: |
+        Only a dated backup listed by `GET /backup/copies` is opened: any other day (another game mode, a folder
+        without a mode, a name that is not a dated folder) is refused (404) like by the other routes of the backup.
+        Rejected (400) when no backup folder is set.
+      responses:
+        '204':
+          description: Opening asked, without waiting for it
+        '400': { $ref: '#/components/responses/BadRequestApi' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   # ---------------------------------------------------------------- folders
   /folders:
@@ -1271,6 +1328,7 @@ components:
         - COMPACT_ITEM_NOT_FAVOURITE # 409: a compact item (without game identifier) cannot be a favourite
         - HIDDEN_ITEM_NOT_FAVOURITE # 409: a hidden item (a miscellaneous item while showMiscItems is false) cannot be a favourite
         - SETTINGS_CHANGED   # 409: the settings changed since the version sent with a change was read
+        - BACKUP_RUNNING     # 409: a backup of the saves is running, a backup is not deleted meanwhile
         - IO_ERROR           # 500
         - MOVE_FAILED        # 500: the item move failed before any save was written
         - ROUTE_NOT_FOUND    # 404 of the HTTP layer: no route serves the path
@@ -1501,11 +1559,13 @@ components:
     BackupOverview:
       type: object
       additionalProperties: false
-      required: [enabled, dir, onStartup, gameIntervalMinutes, dailyTime, git, gitMessage, defaultGitMessage,
-                 gitSshKey, running, gameRunning, nextDailyAt, nextGameAt, lastRun, gitRepo, settingsVersion]
+      required: [enabled, dir, dirExists, onStartup, gameIntervalMinutes, dailyTime, git, gitMessage, defaultGitMessage,
+                 gitSshKey, keptCopies, running, gameRunning, nextDailyAt, nextGameAt, lastRun, gitRepo,
+                 settingsVersion]
       properties:
         enabled: { type: boolean }
         dir: { type: string, description: 'backup folder, "" = none' }
+        dirExists: { type: boolean, description: 'the backup folder is set and exists on the disk' }
         onStartup: { type: boolean }
         gameIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
         dailyTime: { $ref: '#/components/schemas/DailyTime' }
@@ -1515,6 +1575,7 @@ components:
           type: string
           description: 'default commit message template in the interface language, used when gitMessage is sent empty'
         gitSshKey: { type: string, description: 'SSH private key for the push, "" = the machine''s ssh' }
+        keptCopies: { type: integer, format: int32, minimum: 0, description: 'number of dated backups kept of each game mode (and of the dated folders without a mode) after a backup without error, the oldest deleted for good; 0 = all kept' }
         running: { type: boolean }
         gameRunning: { type: boolean }
         nextDailyAt: { type: integer, format: int64, minimum: 0, description: 'ms; 0 = none' }
@@ -1546,6 +1607,7 @@ components:
           maxLength: 200
           pattern: '^[^\r\n]*$'
         gitSshKey: { type: [string, 'null'], description: '"" = the machine''s ssh' }
+        keptCopies: { type: [integer, 'null'], format: int32, minimum: 0, description: 'number of dated backups kept of each game mode, 0 = all; a negative value is refused (400)' }
         settingsVersion: { type: [integer, 'null'], format: int64, minimum: 0, description: 'version of the settings this change was made on (settingsVersion of the last read); the change is refused (409 SETTINGS_CHANGED) before any other check if the settings are no longer at it; absent or null = not checked' }
     BackupRun:
       type: object

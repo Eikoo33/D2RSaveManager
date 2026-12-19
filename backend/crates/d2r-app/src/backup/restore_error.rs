@@ -1,5 +1,5 @@
-//! Error of the reading of the dated backups and of the restore of a character from one of
-//! them. Its `Display` is an English text for the logs.
+//! Error of the reading of the dated backups, of their deletion and of the restore of a
+//! character from one of them. Its `Display` is an English text for the logs.
 
 use std::path::PathBuf;
 
@@ -8,12 +8,23 @@ use thiserror::Error;
 
 use crate::save_store::SaveStoreError;
 
-/// Why a backup could not be read or a character restored from it.
+/// Why a backup could not be read or deleted, or a character restored from it.
 #[derive(Debug, PartialEq, Error)]
 pub enum RestoreError {
     /// The game is running: a restore is never forced.
     #[error("the game is running")]
     GameRunning,
+    /// A copy of the saves is running: a backup is not deleted meanwhile.
+    #[error("a backup is running")]
+    BackupRunning,
+    /// The dated folder of the backup could not be sent to the Recycle Bin.
+    #[error("the backup {day} could not be sent to the Recycle Bin: {reason}")]
+    NotTrashed {
+        /// Day of the backup.
+        day: String,
+        /// Reason given by the system.
+        reason: String,
+    },
     /// The folder of the saves is not a folder.
     #[error("saves folder not found: {}", dir.display())]
     SavesDirNotFound {
@@ -23,6 +34,12 @@ pub enum RestoreError {
     /// No folder of the copies is set.
     #[error("no folder of the copies is set")]
     NoBackupFolder,
+    /// The folder of the copies set does not exist.
+    #[error("backup folder not found: {}", dir.display())]
+    BackupDirNotFound {
+        /// Folder of the copies.
+        dir: PathBuf,
+    },
     /// The day is not a dated folder (`YYYYMMDD`, a valid date) of the folder of the copies.
     #[error("no backup of the day {day}")]
     BackupNotFound {
@@ -118,12 +135,26 @@ mod tests {
                 "no folder of the copies is set",
             ),
             (
+                RestoreError::BackupDirNotFound {
+                    dir: PathBuf::from("copies"),
+                },
+                "backup folder not found: copies",
+            ),
+            (
                 RestoreError::BackupNotFound {
                     day: "20261316".to_owned(),
                 },
                 "no backup of the day 20261316",
             ),
             (RestoreError::GameRunning, "the game is running"),
+            (RestoreError::BackupRunning, "a backup is running"),
+            (
+                RestoreError::NotTrashed {
+                    day: "20261216-ROTW".to_owned(),
+                    reason: "access denied".to_owned(),
+                },
+                "the backup 20261216-ROTW could not be sent to the Recycle Bin: access denied",
+            ),
             (
                 RestoreError::SavesDirNotFound {
                     dir: PathBuf::from("saves"),

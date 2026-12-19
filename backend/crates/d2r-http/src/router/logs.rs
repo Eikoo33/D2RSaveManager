@@ -59,8 +59,9 @@ fn log_query(params: LogParams) -> Result<LogQuery, InvalidParameter> {
 
 /// `POST /api/logs/open-folder`: the folder of the logs opened in the file explorer (answered
 /// `204 No Content`).
-pub(super) fn open_folder(state: &ApiState, (): ()) {
+pub(super) fn open_folder(state: &ApiState, (): ()) -> Result<(), Failure> {
     state.app.open_logs_folder();
+    Ok(())
 }
 
 #[cfg(test)]

@@ -33,6 +33,8 @@ pub enum ErrorCode {
     IoError,
     /// The game is running.
     GameRunning,
+    /// A copy of the saves is running.
+    BackupRunning,
     /// The character is already in the target folder.
     SameFolder,
     /// A file of the target folder, or an active character, has the same name.
@@ -139,6 +141,9 @@ impl ToErrorReport for SettingsError {
             }
             SettingsError::BackupIntervalOutOfRange { max } => {
                 with_max("error.settings.backupIntervalOutOfRange", max)
+            }
+            SettingsError::NegativeKeptCopies => {
+                owned(language, "error.settings.negativeKeptCopies")
             }
             SettingsError::InvalidDailyTime { time } => text_with(
                 language,
@@ -516,6 +521,10 @@ mod tests {
                     max: MAX_SCAN_INTERVAL,
                 },
                 golden!("error-backup-interval-out-of-range"),
+            ),
+            (
+                SettingsError::NegativeKeptCopies,
+                golden!("error-backup-kept-copies-negative"),
             ),
             (
                 SettingsError::InvalidDailyTime {

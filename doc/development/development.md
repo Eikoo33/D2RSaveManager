@@ -114,7 +114,9 @@ Not normalised: the `version` of the status and the `build` of the scans. Two se
 
 The run has three parts:
 
-1. **The golden requests**: the 190 of the index (105 GET and 85 writes) but `logs-open-folder`, which would open a window of the Explorer on the machine, in the order of the index.
+1. **The golden requests**: the 200 of the index (105 GET and 95 writes), in the order of the index, but ten of them, refusals included:
+   - the six that ask to open a folder in the Explorer (`POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`), which would open a window on the machine;
+   - the four deletions of a backup (`DELETE /api/backup/copies/{day}`), which would send a folder of the copies of a server to the real Recycle Bin.
    - `<SAVES_DIR>` and `<BACKUP_DIR>` in their bodies are replaced by the folders of each server, or by an empty string when there is no backup folder.
    - Among them, `PUT /api/backup` with `{"dir":""}` clears the backup folder of both servers for three errors, then `{"dir":"<BACKUP_DIR>"}` sets it back.
    - Among them, the restore of `Eikar` from the backup `20260101` really restores it on a server whose backup folder holds that day. Otherwise it is a refusal.

@@ -10,6 +10,7 @@ beforeEach(() => {
   localStorage.clear()
   store.status = { language: 'en' } as Status
   vi.spyOn(api, 'backupCopies').mockResolvedValue([])
+  vi.spyOn(api, 'backup').mockResolvedValue({ dir: '/backups', dirExists: true } as BackupOverview)
 })
 
 /** l'onglet Sauvegardes, le panneau Paramétrage (testé à part) remplacé par un bouchon */
@@ -69,6 +70,7 @@ describe('BackupView', () => {
     await tabs(w)[0].trigger('click')
     await flushPromises()
     expect((w.find('label.field input[type="text"]').element as HTMLInputElement).value).toBe('/en/cours')
-    expect(backup).toHaveBeenCalledTimes(2)
+    // Paramétrage au montage, Restauration à son affichage (état du dossier), Paramétrage au retour
+    expect(backup).toHaveBeenCalledTimes(3)
   })
 })

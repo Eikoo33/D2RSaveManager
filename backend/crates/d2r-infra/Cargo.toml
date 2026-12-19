@@ -23,6 +23,9 @@ serde_json = { version = "1.0.157", default-features = false, features = ["std"]
 sysinfo = { version = "0.40.5", default-features = false, features = ["system"] }
 # favourite lists: a list taken back after an interrupted rename is logged
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+# a backup deleted by the user goes to the Recycle Bin of Windows (COM initialised per call, on a
+# thread of its own)
+trash = { version = "5.4.2", default-features = false, features = ["coinit_apartmentthreaded"] }
 # inventory export: CSV files in a zip (deflate only)
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 

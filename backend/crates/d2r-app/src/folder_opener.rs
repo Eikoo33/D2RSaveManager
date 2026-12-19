@@ -1,5 +1,5 @@
-//! A folder opened in the file explorer of Windows (`FolderOpener` port); the adapter lives in
-//! the assembly (`d2r-server`).
+//! A folder opened in the file explorer of Windows (`FolderOpener` port): the folder of the logs
+//! and the folders of the backups. The adapter lives in the assembly (`d2r-server`).
 
 use std::path::Path;
 use std::sync::Arc;

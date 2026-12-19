@@ -67,6 +67,7 @@ impl SettingsStore for JsonSettingsStore {
             backup_git: boolean(&map, "backupGit"),
             backup_git_message: string(&map, "backupGitMessage"),
             backup_git_ssh_key: string(&map, "backupGitSshKey"),
+            backup_kept_copies: int(&map, "backupKeptCopies"),
         }))
     }
 
@@ -156,6 +157,7 @@ fn json(settings: &Settings) -> String {
         ("backupGit", backup.git.to_string()),
         ("backupGitMessage", quoted(&backup.git_message)),
         ("backupGitSshKey", quoted(&backup.git_ssh_key)),
+        ("backupKeptCopies", backup.kept_copies.to_string()),
     ];
     let lines: Vec<String> = fields
         .iter()
@@ -240,6 +242,7 @@ mod tests {
                 git: true,
                 git_message: "Sauvegarde D2R du {date} à {time} ({trigger})".to_owned(),
                 git_ssh_key: String::new(),
+                kept_copies: 4,
             },
         }
     }
@@ -276,7 +279,8 @@ mod tests {
                 "  \"backupDailyTime\" : \"07:05\",",
                 "  \"backupGit\" : true,",
                 "  \"backupGitMessage\" : \"Sauvegarde D2R du {date} \\u00E0 {time} ({trigger})\",",
-                "  \"backupGitSshKey\" : \"\"",
+                "  \"backupGitSshKey\" : \"\",",
+                "  \"backupKeptCopies\" : 4",
                 "}",
             ])
         );
@@ -351,6 +355,7 @@ mod tests {
                     "Sauvegarde D2R du {date} à {time} ({trigger})".to_owned()
                 ),
                 backup_git_ssh_key: Some(String::new()),
+                backup_kept_copies: Some(4),
             }))
         );
     }
@@ -457,6 +462,7 @@ mod tests {
               "backupGit" : "true",
               "backupGitMessage" : 8,
               "backupGitSshKey" : [],
+              "backupKeptCopies" : "4",
               "muleRegex" : {},
               "showMiscItems" : "true",
               "logLevel" : 2,

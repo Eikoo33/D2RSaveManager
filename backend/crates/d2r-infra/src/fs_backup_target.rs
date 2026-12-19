@@ -46,6 +46,10 @@ impl BackupTarget for FsBackupTarget {
     fn delete_file(&self, file: &Path) -> Result<(), String> {
         fs::remove_file(file).map_err(|error| error.to_string())
     }
+
+    fn delete_folder(&self, folder: &Path) -> Result<(), String> {
+        fs::remove_dir_all(folder).map_err(|error| error.to_string())
+    }
 }
 
 /// A copy of files of the folder `source` into `target`.
@@ -326,6 +330,25 @@ mod tests {
         assert!(
             FsBackupTarget
                 .delete_file(&copied)
+                .is_err_and(|reason| !reason.is_empty())
+        );
+    }
+
+    #[test]
+    fn a_backup_is_deleted_with_all_it_holds_and_an_absent_one_is_refused_with_its_reason() {
+        let copy = Copy::new();
+        copy.save("Azula.d2s", "v1");
+        copy.save("Archive\\MuleA.d2s", "mule");
+        copy.run(&["Azula.d2s", "Archive\\MuleA.d2s"]);
+        let other = copy.day.with_file_name("20261209-ROTW");
+        fs::create_dir(&other).expect("other backup");
+        assert_eq!(FsBackupTarget.delete_folder(&copy.day), Ok(()));
+        assert!(!copy.day.exists());
+        assert!(other.is_dir());
+        assert!(copy.saves.join("Archive\\MuleA.d2s").exists());
+        assert!(
+            FsBackupTarget
+                .delete_folder(&copy.day)
                 .is_err_and(|reason| !reason.is_empty())
         );
     }

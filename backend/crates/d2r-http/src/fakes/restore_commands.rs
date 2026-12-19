@@ -32,6 +32,12 @@ pub(crate) enum RestoreCommand {
         folder: Option<String>,
         name: String,
     },
+    /// [`RestoreCommands::delete_backup`].
+    Delete { day: String },
+    /// [`RestoreCommands::open_backup_folder`].
+    OpenFolder,
+    /// [`RestoreCommands::open_backup_copy_folder`].
+    OpenCopyFolder { day: String },
 }
 
 /// The answers of the backups, and the commands received.
@@ -128,5 +134,23 @@ impl RestoreCommands for FakeApp {
                 files: vec![format!("{}.d2s", request.name)],
             })
         })
+    }
+
+    fn delete_backup(&self, day: &str) -> Result<(), RestoreError> {
+        let command = RestoreCommand::Delete {
+            day: day.to_owned(),
+        };
+        self.restore.command(command, || Ok(()))
+    }
+
+    fn open_backup_folder(&self) -> Result<(), RestoreError> {
+        self.restore.command(RestoreCommand::OpenFolder, || Ok(()))
+    }
+
+    fn open_backup_copy_folder(&self, day: &str) -> Result<(), RestoreError> {
+        let command = RestoreCommand::OpenCopyFolder {
+            day: day.to_owned(),
+        };
+        self.restore.command(command, || Ok(()))
     }
 }

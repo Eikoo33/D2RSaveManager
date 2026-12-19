@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "PUT",
+    "path": "/api/backup",
+    "params": {},
+    "body": "{\"keptCopies\":-1}"
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "BAD_REQUEST",
+      "message": "The number of backups kept cannot be negative",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

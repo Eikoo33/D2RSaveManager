@@ -19,12 +19,24 @@ impl ToErrorReport for RestoreError {
                 ErrorCode::GameRunning,
                 owned(language, "error.restore.gameRunning"),
             ),
+            RestoreError::BackupRunning => error(
+                ErrorCode::BackupRunning,
+                owned(language, "error.backup.running"),
+            ),
+            RestoreError::NotTrashed { day, reason } => io_error(with(
+                "error.backup.notTrashed",
+                &[("day", day), ("reason", reason)],
+            )),
             RestoreError::SavesDirNotFound { dir } => {
                 not_found(with("error.savesDirNotFound", &[("dir", &dir.display())]))
             }
             RestoreError::NoBackupFolder => {
                 bad_request(owned(language, "error.backup.noBackupFolder"))
             }
+            RestoreError::BackupDirNotFound { dir } => not_found(with(
+                "error.backup.folderNotFound",
+                &[("dir", &dir.display())],
+            )),
             RestoreError::BackupNotFound { day } => {
                 not_found(with("error.restore.backupNotFound", &[("day", day)]))
             }
@@ -128,6 +140,33 @@ mod tests {
     }
 
     #[test]
+    fn a_running_backup_refuses_the_deletion_of_a_backup_with_its_own_code() {
+        assert_eq!(
+            both(&RestoreError::BackupRunning),
+            expected(
+                ErrorCode::BackupRunning,
+                "A backup is running: wait for its end before deleting a backup.",
+                "Une copie est en cours : attendez sa fin avant de supprimer une copie.",
+            )
+        );
+    }
+
+    #[test]
+    fn a_backup_that_cannot_go_to_the_recycle_bin_is_an_input_output_error() {
+        assert_eq!(
+            both(&RestoreError::NotTrashed {
+                day: named("20261216-ROTW"),
+                reason: named("access denied"),
+            }),
+            expected(
+                ErrorCode::IoError,
+                "The backup 20261216-ROTW could not be sent to the Recycle Bin: access denied",
+                "La copie 20261216-ROTW n'a pas pu être envoyée à la corbeille : access denied",
+            )
+        );
+    }
+
+    #[test]
     fn what_the_request_names_and_does_not_exist_is_not_found() {
         let errors = [
             (
@@ -136,6 +175,13 @@ mod tests {
                 },
                 r"Saves folder not found: C:\saves",
                 r"Dossier des sauvegardes introuvable : C:\saves",
+            ),
+            (
+                RestoreError::BackupDirNotFound {
+                    dir: PathBuf::from(r"C:\copies"),
+                },
+                r"Backup folder not found: C:\copies",
+                r"Dossier de copie introuvable : C:\copies",
             ),
             (
                 RestoreError::BackupNotFound {

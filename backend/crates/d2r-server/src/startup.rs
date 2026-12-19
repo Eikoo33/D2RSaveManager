@@ -17,6 +17,7 @@ use d2r_http::ports::ApiState;
 use d2r_http::router::router;
 use d2r_infra::game_probe::ProcessProbe;
 use d2r_infra::json_settings_store::JsonSettingsStore;
+use d2r_infra::recycle_bin::RecycleBin;
 use d2r_infra::system_clock::SystemClock;
 use tokio::sync::Notify;
 use tokio::task::JoinSet;
@@ -143,7 +144,8 @@ fn start(
         }
     };
     let folders = Arc::new(InExplorer(browser.clone()));
-    let services = Arc::new(services(&config, probe, log_levels, folders));
+    let trash = Arc::new(RecycleBin);
+    let services = Arc::new(services(&config, probe, log_levels, folders, trash));
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()

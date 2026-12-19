@@ -47,6 +47,8 @@ pub struct StoredSettings {
     pub backup_git_message: Option<String>,
     /// `backupGitSshKey`.
     pub backup_git_ssh_key: Option<String>,
+    /// `backupKeptCopies`, a number brought to an `i32`.
+    pub backup_kept_copies: Option<i32>,
 }
 
 /// Reading and writing of the settings.

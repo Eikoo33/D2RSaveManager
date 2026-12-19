@@ -88,7 +88,7 @@ graph TD
 | `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
 | `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment). Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
-| `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app`, `d2r-core` | `jiff`, `serde`, `serde_json`, `sysinfo`, `zip`, `rust_xlsxwriter` |
+| `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app`, `d2r-core` | `jiff`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
@@ -185,7 +185,7 @@ backend/
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
                   holds the use case and declares the submodules of its folder)   → d2r-app modules
-      src/ (root)             facade, inbound ports, save store ports, archive, models, write lock, errors, testing
+      src/ (root)             facade, inbound ports, save store and folder opener ports, archive, models, write lock, errors, testing
       src/scan/               scan, snapshot, library, reads and search
       src/backup/             backup, restore, git, game process
       src/history/            scan and backup histories
@@ -691,14 +691,15 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `Clock` | `time::clock` | `now`, `utc_offset_seconds`, `local_date_time` | `SystemClock` |
 | `GameProbe` | `backup::game_process` | looks for the game process | `ProcessProbe` |
 | `GitClient` | `backup::git_sync` | runs git | `ProcessGit` |
-| `BackupTarget` | `backup` | `copy_files`: copies the files given, missing or changed, into a dated folder, and returns those whose copy is not up to date; `delete_file`: removes one file of a backup | `FsBackupTarget` |
+| `BackupTarget` | `backup` | `copy_files`: copies the files given, missing or changed, into a dated folder, and returns those whose copy is not up to date; `delete_file`: removes one file of a backup; `delete_folder`: deletes a whole folder of the copies for good, without the Recycle Bin | `FsBackupTarget` |
+| `Trash` | `backup::trash` | `send_to_trash`: sends a folder to the Recycle Bin, from where the user can put it back | `RecycleBin` |
 | `CommitSaves` | `backup` | the commit after a backup | `GitSync` (in `d2r-app`) |
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
-| `FolderOpener` | `logs::folder_opener` | `open` shows a folder to the user | `InExplorer` (in `d2r-server` `browser`) |
+| `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
 
 `copy_new_file` copies a file to a new one keeping its date, through `<to>.tmp` then a rename. It is refused if the target exists, and the temporary file is removed after a failure.
 
@@ -715,7 +716,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `page_size` | `PageSize<LARGEST, USUAL>`: the number of rows of a page, from 1 to `LARGEST`, `USUAL` by default; built by `new`, which gives nothing out of the range, so a page size is valid wherever it is held. Its two uses are `HistoryPageSize` (1 to 100, 20 by default, `history::history_store`) and `ItemPageSize` (1 to 1000, 100 by default, `scan::search_index`) |
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
-| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
+| `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
+| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
 
 **`AppFacade`.**
 
@@ -724,6 +726,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 - It owns one `BackupSnapshots`: the snapshot of the last backup read, with its own describer, apart from the library.
 - It owns a `RestoreService` over the save store, the game probe, the clock, the library as `Invalidate` and the shared `SavesWriteLock`.
 - The folder of the copies is the one of the current settings, `absolute(local_path(dir))` as for the copies. It is refused (`NoBackupFolder`) when blank.
+- `existing_copies_dir` also refuses a folder of the copies that the `SaveStore` does not find (`BackupDirNotFound`). It answers `Application::backup_dir_exists` (`dirExists` of `GET /api/backup`) and `open_backup_folder`.
 
 **Inbound ports** (`inbound.rs` + `inbound/`):
 
@@ -734,7 +737,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `LogCommands` | HTTP, routes `/api/logs…` | `recent_logs` (the last events of the logs) and `open_logs_folder`. Part of Application |
 | `BufferCommands` | HTTP, buffer routes | add, list, remove and clear the move buffer, on the saves folder and in the item language of the settings. Part of Application |
 | `MoveCommands` | HTTP, routes of the move | preview and execute a move, the execution under the write lock. Part of Application |
-| `RestoreCommands` | HTTP, routes `/api/backup/copies/…` | the dated backups and the restore (below). Part of Application |
+| `RestoreCommands` | HTTP, routes `/api/backup/copies/…` and `/api/backup/open-folder` | the dated backups, their restore, their deletion and the opening of the folders of the backups (below). Part of Application |
 | `FavouritesCommands` | HTTP, routes `/api/favourites…` | the favourite lists (below). Part of Application |
 | `Jobs` and its `Job`s | timers | the jobs the schedulers run |
 | `TrayFacade` and its `LastCopy` | icon | what the menu of the icon reads and runs, `open_logs_folder` included |
@@ -746,6 +749,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
   - They are read through `BackupSnapshots`, in the languages and with the miscellaneous items of the settings, never through the `SaveLibrary`.
   - An unknown character is `RestoreError::CharacterNotFound`.
 - `restore_character(RestoreRequest)`: `RestoreService::restore` into the saves folder of the settings. The next snapshot of the saves scans again (`Change`).
+- `delete_backup(day)`: `copies::delete_copy` of the mode shown, through `RecordedBackups::unless_running`: refused (`RestoreError::BackupRunning`) while a backup runs, and a backup asked meanwhile waits for the end of the deletion.
+- `open_backup_folder` and `open_backup_copy_folder(day)`: the folder of the copies, or the folder of the backup `day` checked by `day_dir` in the mode shown, opened by `backup::explorer::open_in_explorer`. A folder is never created: the folder of the copies must exist (`BackupDirNotFound`), and `day_dir` refuses a day it does not find (`BackupNotFound`).
 
 `FavouritesCommands`:
 
@@ -833,10 +838,13 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | Module | What it does |
 |---|---|
 | `backup.rs` (parent) | `BackupService`, which reads the saves through a `SaveStore` and fills one dated folder per game mode; the ports `BackupTarget`, `CommitSaves` |
-| `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded |
+| `recorded_backups` | `RecordedBackups`: the use case "back up, then record the history", under its own `recording` lock. It is a `Backups` itself, and a backup stays running until it is recorded. `unless_running` does a work under the same lock, or nothing while a backup runs |
 | `mode_files` | `files_by_mode`: the files a backup copies, per game mode, listed through the `SaveStore` port; one character per name and per mode, the most recent (`KeptCharacter`) |
 | `older_copies` | `remove_older_copies`: removes from the dated folder of the day the files of a character copied that lie in another of its folders |
+| `kept_copies` | `remove_old_copies`: after a backup without error, deletes for good the dated folders of each group (game mode, or no mode) beyond the number of backups kept |
+| `trash` | the port `Trash` |
 | `copies` | the dated backups (below) |
+| `explorer` | `open_in_explorer`: opens a folder of the backups found, through the `FolderOpener` port, and logs it (`INFO`); a folder refused is logged (`INFO`) and not opened |
 | `restore` | `RestoreService` (below) |
 | `restore_error` | `RestoreError` (below) |
 | `backup_scheduler` | the schedule of the backups |
@@ -850,6 +858,8 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
   - One listing per folder, with the kind of each entry (`list_with_kinds`): the folder of the copies, each dated folder, each archive folder. No query per file: the number of disk queries follows the number of folders, not the number of files, which keeps the first opening of the Restore sub-tab fast while Windows has not yet cached the folders (Backlog task TASK-73).
   - A dated or archive folder that cannot be listed counts none. Only an unlistable folder of the copies is an error.
 - `day_dir`: a day checked (eight ASCII digits forming a date, then the suffix of the mode given, which also rules out any other path) and its folder.
+- `backup_group`: the group of a dated folder for the removal of the oldest backups: its game mode, none for a valid `YYYYMMDD`, or not a backup.
+- `delete_copy`: a day checked by `day_dir`, then its folder sent to the Recycle Bin through the `Trash` port, logged.
 - A backup is scanned by `scan::snapshot::scan_saves_of_mode`: the mode given, without the fallback of the saves on the first mode found.
 - `BackupSnapshots`: a one-slot cache of the snapshot of a backup.
   - Scanned by `scan::snapshot::scan_saves`, with its own `SaveCache`.
@@ -1032,7 +1042,6 @@ The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-
 | `log_line` | the single source of the format of a line. `line` writes an event (date, level, category, message, continuation lines indented by `INDENT`), `read_line` reads a line back as `ReadLine::Event` or `ReadLine::Further` (a continuation line). `CATEGORIES` gives the category of each module, `category(target)` the category of the module that logged, `OTHER_CATEGORY` (`app`) being the one of every other module; `categories()` lists them sorted; `CATEGORY_WIDTH` aligns the messages |
 | `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>` |
 | `log_files` | the port `LogFiles` |
-| `folder_opener` | the port `FolderOpener` |
 
 - A module of `d2r-infra` takes the category of the module of `d2r-app` whose port it serves: `json_favourites_store` is `favourites`, `json_settings_store` `settings`, `json_history_store` `history`, `json_move_buffer_store` `move`, `fs_backup_target` and `game_probe` `backup`, `git_process` `git`.
 - A test of `d2r-server` `logging` reads back with `read_line` a line written by the real format.
@@ -1058,7 +1067,8 @@ The outbound adapters.
 | Module | Adapter | What it does |
 |---|---|---|
 | `fs_save_store` | `FsSaveStore` | read, safe move, folders; the `SaveRewriter` of the item move (below). `read_folder` reads a folder and applies one function to each entry, for `list` (the paths) and `list_with_kinds` (the paths with their kinds). `list_with_kinds` takes the kind of an entry from the listing itself (`DirEntry::file_type`), without a query per entry; only a link (a junction included) or an unreadable kind is followed with `fs::metadata`, so that file and folder mean what `is_regular_file` and `is_directory` mean |
-| `fs_backup_target` | `FsBackupTarget` | the files of the copy of the saves |
+| `fs_backup_target` | `FsBackupTarget` | the files of the copy of the saves, and the deletion of the oldest backups |
+| `recycle_bin` | `RecycleBin` | the Windows Recycle Bin, through the crate `trash`, on a thread of its own (its COM apartment is set up on that thread) |
 | `json_settings_store` | `JsonSettingsStore` | `settings.json` |
 | `json_history_store` | `JsonHistoryStore` | the history files |
 | `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the files of older versions (`move-buffer-warlock….json`, `move-buffer.json`) while the file of the mode does not exist, and deletes them after its first write (`old_files`, `remove_replaced`) |
@@ -1087,10 +1097,10 @@ The inbound HTTP adapter (axum `Router`).
 | `router/archive.rs` | the archiving routes |
 | `router/export.rs` | `GET /api/items/export`: the file of the inventory export as a download, through the `download` handler of the router, for an answer that is not JSON |
 | `router/backup_writes.rs` | `PUT /api/backup` and `POST /api/backup/run` |
-| `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters and the restore, through `RestoreCommands` (below) |
+| `router/restore.rs` + `router/restore/tests.rs` | the dated backups, their characters, the restore and the opening of the folders of the backups, through `RestoreCommands` (below) |
 | `router/buffer.rs` + `router/buffer/tests.rs` | the move buffer routes (below) |
 | `router/favourites.rs` + `router/favourites/tests.rs` | the favourite lists routes (below) |
-| `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`; the second is a command answered 204 without a body (`without_answer`) |
+| `router/logs.rs` + `router/logs/tests.rs` | `GET /api/logs` and `POST /api/logs/open-folder`, through `LogCommands`; the second is a command answered 204 without a body (`without_answer`, whose command may also be refused: the refusal is answered like those of the other routes) |
 | `router/request_log.rs` | `log_request`: a layer over the whole router that writes one `DEBUG` line per request once its answer is ready (method, path and query, status, duration read on the clock of the application) |
 | `router/item_move.rs` + `router/item_move/tests.rs` | `POST /api/items/move/preview` and `/api/items/move` (below) |
 | `params` | typed query extractor `Query<T>` (below) |
@@ -1117,6 +1127,7 @@ The refusals of the HTTP layer itself (`HttpErrorCode`, and `BAD_REQUEST` of `pa
 
 - `GET /api/backup/copies`, `/api/backup/copies/{day}/characters` and `/character`;
 - `POST /api/backup/copies/{day}/restore`;
+- `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder` and `POST /api/backup/copies/{day}/open-folder`, commands answered 204 without a body (`without_answer`);
 - `name` missing is answered `MISSING_PARAMETER`.
 
 **Buffer routes.**
@@ -1168,7 +1179,7 @@ Assembly and life cycle.
 | Module or file | What it does |
 |---|---|
 | `config` | the configuration of the executable |
-| `services` | `ServerPorts`: the real outbound adapters, `JsonMoveBufferStore` and `JsonFavouritesStore` on the data folder included. `services(config, probe, log_levels, folders)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener` |
+| `services` | `ServerPorts`: the real outbound adapters, `JsonMoveBufferStore` and `JsonFavouritesStore` on the data folder included. `services(config, probe, log_levels, folders, trash)` builds `Services = AppFacade<ServerPorts>`, no logic: `log_levels` is the `LevelSwitch` of the logs, `folders` the `FolderOpener`, `trash` the Recycle Bin (`RecycleBins`: `RecycleBin` in `startup`, a fake in the tests) |
 | `timer` | tokio tasks that run the `Job`s of a `Jobs` |
 | `server` | axum + front-end files |
 | `startup` | launch, `--open` |
@@ -1357,7 +1368,8 @@ flowchart LR
    2. For each mode that has files, `BackupTarget::copy_files` (`FsBackupTarget`) compares the size and date of each file with its copy in `<backupDir>/YYYYMMDD-<suffix>` (one-second tolerance).
    3. It copies what is missing or has changed: `.d2rtmp` then rename, date kept. The temporary file is deleted after a failure.
    4. `backup::older_copies::remove_older_copies` removes from the dated folder of the day the older copy of each character copied, when the saves were all read (see [business-rules.md](../functional/business-rules.md#one-copy-of-a-character-per-backup-of-the-day)).
-   5. It returns a `BackupRun`.
+   5. When the backup ended without error, `backup::kept_copies::remove_old_copies` deletes, through `BackupTarget::delete_folder`, the dated folders beyond the number of backups kept in each group, never one just written (see [business-rules.md](../functional/business-rules.md#backups-kept)).
+   6. It returns a `BackupRun`.
 
    **Recording.** The use case `RecordedBackups` (`backup/recorded_backups.rs`) wraps a `Backups`.
    - It records each run in `BackupHistory` (500 kept) before its call returns, under its `recording` lock.

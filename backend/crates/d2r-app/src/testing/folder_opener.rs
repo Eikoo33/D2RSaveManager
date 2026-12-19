@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use crate::logs::folder_opener::FolderOpener;
+use crate::folder_opener::FolderOpener;
 
 /// Opener of folders that only notes the folders opened.
 #[derive(Default)]

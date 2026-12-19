@@ -98,5 +98,6 @@ fn stored(settings: &Settings) -> StoredSettings {
         backup_git: Some(backup.git),
         backup_git_message: Some(backup.git_message.clone()),
         backup_git_ssh_key: Some(backup.git_ssh_key.clone()),
+        backup_kept_copies: i32::try_from(backup.kept_copies).ok(),
     }
 }

@@ -313,7 +313,7 @@ Copies of the same unique, set item or runeword are grouped in an expandable ban
 
 ## Restore sub-tab of the Backups tab
 
-(`BackupRestore`, restore from a backup; `EF-RST-01`, `RG-RST-*`; keys `restore.*`)
+(`BackupRestore`, restore from a backup; `EF-RST-01` to `EF-RST-04`, `RG-RST-*`; keys `restore.*`)
 
 Three levels in one panel, none remembered:
 
@@ -332,10 +332,13 @@ flowchart LR
 - The backend only gives the copies of the game mode shown (`RG-MOD-10`). When the mode shown changes (`store.status.gameMode`), the open copy and its sheet are closed and the list is read again.
 - A copy is named by its `date`, never by its `day`: `day` is the name of its folder (`20261216-ROTW`), used as the key of the list and as the parameter of the routes.
 
-It shows a framed list, one button `.copy` per copy, in the order received (newest first):
+It shows a framed list, one row `.copy-row` per copy, in the order received (newest first). The row holds:
 
-- its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
-- its number of characters (`.count`, `restore.characters` / `restore.charactersOne`).
+1. a button `.copy` that opens the copy, with:
+   - its date in full, in the interface locale (`.date`, `toLocaleDateString(locale, { dateStyle: 'full' })` of `BackupCopy.date`): "Wednesday, December 16, 2026" / « mercredi 16 décembre 2026 »;
+   - its number of characters (`.count`, `restore.characters` / `restore.charactersOne`);
+2. a 📂 button (`button.ghost.open-copy-folder`) that opens the folder of that copy in the Windows Explorer (`api.openBackupCopyFolder(day)`), without opening the copy. Its `title` and `aria-label` are `restore.openCopyFolder`, "Open the folder of the backup of {date}";
+3. a 🗑 button (`button.ghost.delete-copy`) that deletes that copy, without opening it (see [Delete a copy](#delete-a-copy)). Its `title` and `aria-label` are `restore.deleteCopy`, "Delete the backup of {date}" / « Supprimer la copie du {date} ».
 
 | Case | Display |
 |---|---|
@@ -343,6 +346,39 @@ It shows a framed list, one button `.copy` per copy, in the order received (newe
 | refused read | the API message in `.error-text` |
 | refused with `BAD_REQUEST` (no copies folder set) | the API message, followed by the hint `restore.noFolder` (`.hint`: "Choose the backup folder in the Settings sub-tab.") |
 | no copy | `restore.none` (`.empty`) |
+
+#### Header: open the backup folder
+
+(`EF-RST-03`, Backlog task TASK-79)
+
+Above the list (whatever its state: reading, refused, empty), the header `.restore-head` holds the framed text button `button.open-folder`, "Open the backup folder" (`restore.openFolder`). It opens the backup folder of the settings in the Windows Explorer (`api.openBackupFolder()`).
+
+Whether the folder can be opened comes from `BackupOverview.dirExists`. `api.backup()` is read each time the copies are read (mount, return to the sub-tab, change of the mode shown), because the folder can appear on the disk at any time (first backup) and the configuration kept by the front end ([Configuration kept by the front end](#configuration-kept-by-the-front-end)) holds only the settings, not this state.
+
+| State of the backups | Button |
+|---|---|
+| not read yet, or read refused (backend stopped) | enabled, no `title`: the opening answers with its own refusal |
+| `dirExists` true | enabled, no `title` |
+| no folder set (`dir` empty) | disabled, `title` `restore.folderNotSet`: "No backup folder is set: choose one in the Settings sub-tab." |
+| folder set but missing on the disk | disabled, `title` `restore.folderMissing`: "The backup folder {dir} was not found on the disk." |
+
+A refused action on a folder (opening from the header or from the 📂 of a copy, deletion of a copy) shows the API message in `p.action-error.error-text` under the header. The next attempt clears it.
+
+#### Delete a copy
+
+(`EF-RST-04`, `RG-RST-08`, Backlog task TASK-77)
+
+The 🗑 of a copy opens a `confirmDialog`:
+
+- title `restore.deleteTitle`, "Delete the backup of {date}?" / « Supprimer la copie du {date} ? »;
+- text `restore.deleteText`: the copy is sent to the Windows Recycle Bin, from where it can be put back by hand, and its characters can no longer be restored from the list;
+- OK `restore.delete`, "Delete" / « Supprimer », `danger`.
+
+| Answer | What happens |
+|---|---|
+| refused | nothing: no call, the list is not read again |
+| accepted | `api.deleteBackupCopy(day)`, then the list of copies is read again (`loadCopies`) |
+| accepted, then refused by the backend (`NOT_FOUND`, `BAD_REQUEST`, `BACKUP_RUNNING`, `IO_ERROR`) | the API message in `p.action-error.error-text`; the list is not read again |
 
 ### Characters of a copy
 
@@ -395,17 +431,33 @@ Both lines are cleared when another character is opened.
 
 ## Settings sub-tab of the Backups tab
 
-(`BackupSettings`; `EF-COP-02`, `EF-COP-03`, `EF-GIT-02`, `EF-GIT-03`, `RG-GIT-01`)
+(`BackupSettings`; `EF-COP-02` to `EF-COP-04`, `EF-GIT-02`, `EF-GIT-03`, `RG-GIT-01`)
 
 ### Form
 
 1. The enable checkbox.
 2. The backup folder, with an example of the day's folder of the mode shown under the field: the date and the suffix of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`; `ROTW` while the status is not read), `…/20261218-ROTW`. It follows a change of the mode shown.
-3. "When": at startup, during the game every N minutes, every day at a time (in two 24 h lists).
-4. The "Git" block, see below.
-5. The **Back up now** (`POST /api/backup/run`) and **Save** (`PUT /api/backup`) buttons.
+3. The number of dated copies kept per game mode (`label.field.kept`, `keptCopies`), see [Copies kept](#copies-kept).
+4. "When": at startup, during the game every N minutes, every day at a time (in two 24 h lists).
+5. The "Git" block, see below.
+6. The **Back up now** (`POST /api/backup/run`) and **Save** (`PUT /api/backup`) buttons.
 
 At the top right: the next backup during the game, the next daily backup, or "disabled".
+
+### Copies kept
+
+(`EF-COP-04`, `RG-COP-08`, Backlog task TASK-77)
+
+The field `keptCopies` is a number field (`type="number"`, `min="0"`, `step="1"`), outside the greyed-out "When" and "Git" blocks: the deletion also follows **Back up now**, so it stays editable while automatic backup is not ticked.
+
+| Element | Key | English / French |
+|---|---|---|
+| label | `backup.keptCopies` | "Dated copies kept per game mode" / « Copies datées conservées par mode de jeu » |
+| help text, always visible under the field (`small.faint`) | `backup.keptCopiesHint` | "Counted per game mode: each game mode keeps its most recent dated copies, up to this number. After each backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all copies." / « Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la corbeille). 0 = garder toutes les copies. » |
+
+- It is filled from the configuration kept by the front end, like the other fields (10 while no configuration is read).
+- **Save** sends it with the other backup settings (`saveBackup` of `config.ts`), as `Number(value) || 0`, like the interval of "When": an empty field is sent as 0, so all copies are kept.
+- The introduction of the card (`backup.intro`) also says that, beyond this number, the oldest dated copies of each game mode are deleted.
 
 ### Git block
 
@@ -874,6 +926,9 @@ The polling of the status is in `App.vue`: every 10 s, every 2 s while the game 
 | `backupCharacters(day)` | the `CharacterInfo[]` of that copy |
 | `backupCharacter(day, folder, name)` | the `CharacterDetail` of a character of the copy |
 | `restoreCharacter(day, folder, name)` | POST `{ folder, name }`; `RestoreResult` `{ name, folder, replaced, setAside, files }` |
+| `openBackupFolder()` | POST `/api/backup/open-folder`, 204: opens the backup folder of the settings in the Windows Explorer |
+| `openBackupCopyFolder(day)` | POST `/api/backup/copies/{day}/open-folder`, 204: opens the folder of that copy in the Windows Explorer |
+| `deleteBackupCopy(day)` | DELETE `/api/backup/copies/{day}`, 204: sends that copy to the Windows Recycle Bin |
 
 `day`, `folder` and `name` are encoded with `encodeURIComponent`.
 
