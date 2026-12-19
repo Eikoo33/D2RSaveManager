@@ -308,7 +308,7 @@ Steps:
    - serving a copy of `frontend/dist/`.
 3. **Add a page `zz-shot.html`** to that copy of `dist/`. It:
    - loads the application in a full-size iframe;
-   - presets the tab through `localStorage` (`tab`: `characters`, `items`, `transfer`, `backup`, `scans`). A tab clicked in headless mode keeps the highlight of the previous one, the CSS transitions being frozen;
+   - presets the tab through `localStorage` (`tab`: `characters`, `items`, `collection`, `transfer`, `backup`, `scans`). A tab clicked in headless mode keeps the highlight of the previous one, the CSS transitions being frozen;
    - runs the clicks of one scenario: open a card, type a search, tick items and open **Move to…**, choose owners in the Transfer tab, hover a statistic or a tile.
 4. **Take each screenshot with headless Edge**:
    ```bash
