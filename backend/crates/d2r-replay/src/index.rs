@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 190] = [
+pub const API_REQUESTS: [&str; 195] = [
     "status",
     "settings",
     "backup",
@@ -12,6 +12,8 @@ pub const API_REQUESTS: [&str; 190] = [
     "backup-copies-characters",
     "backup-copies-character-Lydia",
     "backup-copies-character-Archive-Lydia",
+    "backup-open-folder",
+    "backup-copies-open-folder",
     "scans",
     "scans-page0-size100",
     "folders",
@@ -93,6 +95,8 @@ pub const API_REQUESTS: [&str; 190] = [
     "error-backup-characters-invalid-day",
     "error-backup-characters-other-mode",
     "error-backup-characters-without-mode",
+    "error-backup-copies-open-folder-other-mode",
+    "error-backup-copies-open-folder-without-mode",
     "error-backup-character-unknown",
     "error-backup-character-missing-name",
     "error-route-unknown",
@@ -186,6 +190,7 @@ pub const API_REQUESTS: [&str; 190] = [
     "error-backup-enabled-without-dir",
     "error-backup-run-without-dir",
     "error-backup-copies-without-dir",
+    "error-backup-open-folder-without-dir",
     "backup-dir-restored",
     "error-restore-several-characters",
     "error-restore-unknown-character",

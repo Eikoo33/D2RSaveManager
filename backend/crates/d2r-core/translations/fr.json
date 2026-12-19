@@ -38,6 +38,7 @@
   "error.archive.moveInterrupted": "Déplacement interrompu ({reason}), fichiers remis en place",
   "error.archive.noCharacterSelected": "Aucun personnage sélectionné",
   "error.archive.sameFolder": "{name} est déjà dans ce dossier.",
+  "error.backup.folderNotFound": "Dossier de copie introuvable : {dir}",
   "error.backup.noBackupFolder": "Aucun dossier de copie n'est configuré",
   "error.buffer.alreadyInBuffer": "L'objet est déjà dans le tampon.",
   "error.buffer.hiddenItem": "Cet objet ne va pas dans le tampon tant que les objets divers sont masqués des listes (voir les réglages) : déplacez-le depuis la disposition de son propriétaire.",

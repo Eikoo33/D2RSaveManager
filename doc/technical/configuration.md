@@ -212,6 +212,9 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A backup of the saves | `INFO` (`WARN` when it failed) | `Backup of the saves (<trigger>) to <dated folders filled, one per game mode>: <n> file(s) copied, <n> unchanged`; the folder of the copies alone when no mode had files (category `backup`) |
 | The older copy of a character removed from the backup of the day | `INFO` | `Older copy of <name> removed from the backup <dated folder>: <folder> (<n> file(s)), kept in <folder>`; the root is written `the active characters` (category `backup`) |
 | A file of an older copy that cannot be removed | `WARN` | `Older copy of <name> not removed from the backup <dated folder>: <file>: <reason>` (category `backup`) |
+| The backup folder or a dated backup opened in the Explorer | `INFO` | `Backup folder opened in the Explorer: <folder>` (category `backup`) |
+| The same opening refused: no backup folder set, a backup folder missing on the disk, or a day that is not a backup listed | `INFO` | `Backup folder not opened in the Explorer: <reason>`, the reason being `no folder of the copies is set`, `backup folder not found: <folder>` or `no backup of the day <day>` (category `backup`) |
+| The Explorer that cannot be launched on a folder (logs or backups) | `WARN` | `Cannot open <folder> with explorer.exe: <error>` (category `server`) |
 | A restore refused because of the game mode | `INFO` | `Restore of <name> from the backup <folder> refused: its save is not of the game mode shown (<mode>)` (category `backup`) |
 | A git command that ended | `INFO` | `git <arguments>: <exit code>`. A code other than 0 can be a normal answer (`git diff --cached --quiet` answers 1 when there are changes) |
 | A git command that made the synchronisation fail | `WARN` | `<command> failed (<code>):` followed by the error output of git, after the `INFO` line of the command |

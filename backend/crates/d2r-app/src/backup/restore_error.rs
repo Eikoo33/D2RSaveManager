@@ -23,6 +23,12 @@ pub enum RestoreError {
     /// No folder of the copies is set.
     #[error("no folder of the copies is set")]
     NoBackupFolder,
+    /// The folder of the copies set does not exist.
+    #[error("backup folder not found: {}", dir.display())]
+    BackupDirNotFound {
+        /// Folder of the copies.
+        dir: PathBuf,
+    },
     /// The day is not a dated folder (`YYYYMMDD`, a valid date) of the folder of the copies.
     #[error("no backup of the day {day}")]
     BackupNotFound {
@@ -116,6 +122,12 @@ mod tests {
             (
                 RestoreError::NoBackupFolder,
                 "no folder of the copies is set",
+            ),
+            (
+                RestoreError::BackupDirNotFound {
+                    dir: PathBuf::from("copies"),
+                },
+                "backup folder not found: copies",
             ),
             (
                 RestoreError::BackupNotFound {

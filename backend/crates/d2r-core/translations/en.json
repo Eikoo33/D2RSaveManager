@@ -38,6 +38,7 @@
   "error.archive.moveInterrupted": "Move interrupted ({reason}), files put back",
   "error.archive.noCharacterSelected": "No character selected",
   "error.archive.sameFolder": "{name} is already in this folder.",
+  "error.backup.folderNotFound": "Backup folder not found: {dir}",
   "error.backup.noBackupFolder": "No backup folder configured",
   "error.buffer.alreadyInBuffer": "The item is already in the buffer.",
   "error.buffer.hiddenItem": "This item does not go into the buffer while the miscellaneous items are hidden from the lists (see the settings): move it from the layout of its owner.",

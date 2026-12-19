@@ -318,10 +318,19 @@ fn json(response: &Response) -> Value {
     serde_json::from_slice(&response.body).unwrap_or(Value::Null)
 }
 
-/// Golden exchanges that `compare` never sends, though the golden replay plays them with fakes.
-/// `logs-open-folder` (`POST /api/logs/open-folder`) opens a window of the Windows Explorer on the
-/// machine of the compared servers.
-const NOT_REPLAYED: [&str; 1] = ["logs-open-folder"];
+/// Golden exchanges that `compare` never sends, though the golden replay plays them with fakes:
+/// each asks to open a folder in the Windows Explorer (`POST /api/backup/open-folder`,
+/// `POST /api/backup/copies/{day}/open-folder`, `POST /api/logs/open-folder`), which would open a
+/// window on the machine of the compared servers; a refusal of the golden files too, since a
+/// server whose backup folder or game mode differs could accept it.
+const NOT_REPLAYED: [&str; 6] = [
+    "backup-open-folder",
+    "backup-copies-open-folder",
+    "error-backup-copies-open-folder-other-mode",
+    "error-backup-copies-open-folder-without-mode",
+    "error-backup-open-folder-without-dir",
+    "logs-open-folder",
+];
 
 /// Route of the settings, which give the saves folder of a server.
 const SETTINGS: &str = "/api/settings";
@@ -1087,7 +1096,7 @@ mod tests {
         assert!(
             !requests
                 .iter()
-                .any(|request| request.starts_with("POST /api/logs/open-folder ")),
+                .any(|request| request.contains("/open-folder ")),
             "{requests:?}"
         );
     }

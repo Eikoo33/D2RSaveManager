@@ -8,12 +8,14 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use d2r_core::describe::item_describer::ItemDescriber;
+use d2r_core::game_mode::GameMode;
 use d2r_core::language::Language;
 use d2r_core::move_buffer::ItemReference;
 
 use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
 use crate::backup::backup_scheduler::{BackupScheduler, Backups};
 use crate::backup::copies::{BackupSnapshots, day_dir, list_copies};
+use crate::backup::explorer::open_in_explorer;
 use crate::backup::game_process::{GameProbe, GameProcess};
 use crate::backup::git_sync::{GitClient, GitRepo, GitSync};
 use crate::backup::recorded_backups::RecordedBackups;
@@ -26,6 +28,7 @@ use crate::export::table::{ExportWriteError, TableWriter};
 use crate::favourites::favourite_items::{entry, put_in_buffer, refreshed, view};
 use crate::favourites::favourites_service::{FavouritesError, FavouritesService};
 use crate::favourites::favourites_store::FavouritesStore;
+use crate::folder_opener::FolderOpener;
 use crate::history::backup_history::BackupRecord;
 use crate::history::history_store::{HistoryPageSize, HistoryStore, RunPage};
 use crate::history::scan_history::ScanRecord;
@@ -40,7 +43,6 @@ use crate::item_move::item_key::ItemKey;
 use crate::item_move::move_service::{
     Destination, ItemMoveError, MovePreview, MoveService, SeriesMove, SeriesPreview,
 };
-use crate::logs::folder_opener::FolderOpener;
 use crate::logs::log_files::LogFiles;
 use crate::logs::logs_folder;
 use crate::logs::recent_logs::{LogQuery, recent_logs};
@@ -50,7 +52,7 @@ use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 use crate::models::logs::RecentLogs;
 use crate::models::restore::{BackupCopy, RestoreResult};
 use crate::models::saves::{CharacterDetail, CharacterInfo};
-use crate::save_store::{SaveRewriter, SaveWriter};
+use crate::save_store::{SaveRewriter, SaveStore, SaveWriter};
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::MiscItems;
 use crate::scan::library::{SaveLibrary, ScanSettings, ScanTrigger};
@@ -354,13 +356,26 @@ impl<P: Ports> AppFacade<P> {
     /// backup of another mode is not found.
     fn backup_snapshot(&self, day: &str) -> Result<Arc<Snapshot>, RestoreError> {
         let settings = self.settings.current();
-        let mode = self.snapshot_of(&settings).game_mode;
-        let dir = day_dir(&self.saves, &copies_dir(&settings)?, day, mode)?;
+        let (dir, mode) = self.backup_dir(&settings, day)?;
         Ok(self.backups.snapshot(&ScanSettings {
             saves_dir: dir,
             game_mode: mode,
             ..ScanSettings::of(&settings)
         }))
+    }
+
+    /// The folder of the backup `day` of the folder of the copies of `settings`, and the mode
+    /// shown by the saves, whose backups alone are found.
+    fn backup_dir(
+        &self,
+        settings: &Settings,
+        day: &str,
+    ) -> Result<(PathBuf, GameMode), RestoreError> {
+        let mode = self.snapshot_of(settings).game_mode;
+        Ok((
+            day_dir(&self.saves, &copies_dir(settings)?, day, mode)?,
+            mode,
+        ))
     }
 
     /// The snapshot of the saves of `settings`, in whose keys the API names the items.
@@ -474,6 +489,20 @@ fn copies_dir(settings: &Settings) -> Result<PathBuf, RestoreError> {
     Ok(absolute(&local_path(dir)))
 }
 
+/// The folder of the copies of `settings`, refused when none is set or when `store` does not
+/// find it.
+fn existing_copies_dir(
+    store: &dyn SaveStore,
+    settings: &Settings,
+) -> Result<PathBuf, RestoreError> {
+    let dir = copies_dir(settings)?;
+    if store.is_directory(&dir) {
+        Ok(dir)
+    } else {
+        Err(RestoreError::BackupDirNotFound { dir })
+    }
+}
+
 impl<P: Ports> RestoreCommands for AppFacade<P> {
     /// The backups of the mode shown by the saves.
     fn backup_copies(&self) -> Result<Vec<BackupCopy>, RestoreError> {
@@ -514,6 +543,18 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
         let mode = self.snapshot_of(&settings).game_mode;
         self.restore
             .restore(&settings.saves_dir, &copies_dir, mode, request)
+    }
+
+    fn open_backup_folder(&self) -> Result<(), RestoreError> {
+        let settings = self.settings.current();
+        open_in_explorer(&self.folders, existing_copies_dir(&self.saves, &settings))
+    }
+
+    /// A backup of the mode shown by the saves.
+    fn open_backup_copy_folder(&self, day: &str) -> Result<(), RestoreError> {
+        let settings = self.settings.current();
+        let dir = self.backup_dir(&settings, day).map(|(dir, _)| dir);
+        open_in_explorer(&self.folders, dir)
     }
 }
 
@@ -751,6 +792,10 @@ impl<P: Ports> Application for AppFacade<P> {
 
     fn next_game_backup_at(&self) -> Option<Timestamp> {
         self.copy_schedule.next_game_at()
+    }
+
+    fn backup_dir_exists(&self, settings: &Settings) -> bool {
+        existing_copies_dir(&self.saves, settings).is_ok()
     }
 
     fn git_repo(&self, dir: &Path) -> GitRepo {

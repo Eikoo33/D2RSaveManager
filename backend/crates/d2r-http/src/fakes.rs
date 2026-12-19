@@ -97,6 +97,8 @@ pub(crate) struct FakeApp {
     pub next_daily_at: Option<Timestamp>,
     pub next_game_at: Option<Timestamp>,
     pub git_repo: GitRepo,
+    /// The folder of the copies found on the disk, none if none is.
+    pub existing_backup_dir: Option<String>,
     /// Settings of each snapshot asked.
     pub scanned_with: Mutex<Vec<ScanSettings>>,
     /// Folder of each git detection.
@@ -180,6 +182,7 @@ impl FakeApp {
                 upstream: None,
                 error: None,
             },
+            existing_backup_dir: None,
             scanned_with: Mutex::default(),
             git_asked: Mutex::default(),
             settings_commands: FakeSettingsCommands::default(),
@@ -287,6 +290,10 @@ impl Application for FakeApp {
 
     fn next_game_backup_at(&self) -> Option<Timestamp> {
         self.next_game_at
+    }
+
+    fn backup_dir_exists(&self, settings: &Settings) -> bool {
+        self.existing_backup_dir.as_deref() == Some(settings.backup.dir.as_str())
     }
 
     fn git_repo(&self, dir: &Path) -> GitRepo {

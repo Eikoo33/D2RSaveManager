@@ -155,12 +155,13 @@ async fn replay_language(language: &str) {
     copy_saves(&saves);
     let copies = dir.path().join("copies");
     copy_backups(&copies);
+    // no window opened by the replay
+    let folders = Arc::new(FakeFolderOpener::default());
     let services = Arc::new(services(
         &config(dir.path(), &saves, &copies, language),
         Arc::new(StoppedGame),
         log_levels(),
-        // no window opened by the replay
-        Arc::new(FakeFolderOpener::default()),
+        folders.clone(),
     ));
     // the startup scan and the startup copy (none: the copies are disabled)
     services.start_scans();
@@ -194,6 +195,15 @@ async fn replay_language(language: &str) {
         "{} exchanges differ from testdata/golden/api/{language}:\n{}",
         failures.len(),
         report.join("\n")
+    );
+    // the folders opened by the exchanges that open one, in their order
+    assert_eq!(
+        folders.opened(),
+        [
+            copies.clone(),
+            copies.join("20260101-ROTW"),
+            dir.path().join("data").join("logs")
+        ]
     );
 }
 

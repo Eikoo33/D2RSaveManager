@@ -173,6 +173,19 @@ paths:
               schema: { $ref: '#/components/schemas/BackupOverview' }
         '400': { $ref: '#/components/responses/BadRequestApi' }
 
+  /backup/open-folder:
+    post:
+      operationId: openBackupFolder
+      tags: [backups]
+      summary: Opens the backup folder in the file explorer of Windows, never created
+      description: |
+        Rejected (400) when no backup folder is set, and (404) when it does not exist on the disk.
+      responses:
+        '204':
+          description: Opening asked, without waiting for it
+        '400': { $ref: '#/components/responses/BadRequestApi' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /backup/runs:
     get:
       operationId: listBackupRuns
@@ -298,6 +311,23 @@ paths:
         '413': { $ref: '#/components/responses/PayloadTooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMediaType' }
         '500': { $ref: '#/components/responses/IoError' }
+
+  /backup/copies/{day}/open-folder:
+    parameters:
+      - $ref: '#/components/parameters/BackupDay'
+    post:
+      operationId: openBackupCopyFolder
+      tags: [backups]
+      summary: Opens the folder of a dated backup of the game mode shown in the file explorer of Windows
+      description: |
+        Only a dated backup listed by `GET /backup/copies` is opened: any other day (another game mode, a folder
+        without a mode, a name that is not a dated folder) is refused (404) like by the other routes of the backup.
+        Rejected (400) when no backup folder is set.
+      responses:
+        '204':
+          description: Opening asked, without waiting for it
+        '400': { $ref: '#/components/responses/BadRequestApi' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   # ---------------------------------------------------------------- folders
   /folders:
@@ -1501,11 +1531,12 @@ components:
     BackupOverview:
       type: object
       additionalProperties: false
-      required: [enabled, dir, onStartup, gameIntervalMinutes, dailyTime, git, gitMessage, defaultGitMessage,
+      required: [enabled, dir, dirExists, onStartup, gameIntervalMinutes, dailyTime, git, gitMessage, defaultGitMessage,
                  gitSshKey, running, gameRunning, nextDailyAt, nextGameAt, lastRun, gitRepo, settingsVersion]
       properties:
         enabled: { type: boolean }
         dir: { type: string, description: 'backup folder, "" = none' }
+        dirExists: { type: boolean, description: 'the backup folder is set and exists on the disk' }
         onStartup: { type: boolean }
         gameIntervalMinutes: { type: integer, format: int32, minimum: 0, maximum: 1440 }
         dailyTime: { $ref: '#/components/schemas/DailyTime' }

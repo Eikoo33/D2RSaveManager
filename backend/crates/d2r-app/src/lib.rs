@@ -2,7 +2,7 @@
 //! adapters use (`inbound`), the facade that wires the use cases behind them (`facade`) and the
 //! outbound ports (traits) they need: `SaveStore`,
 //! `HistoryStore` (histories of the scans and of the copies, in files), `GameProcess`, `Clock`,
-//! `GitClient`, `SettingsStore`, `BackupTarget`. Also holds the typed business errors and their
+//! `GitClient`, `SettingsStore`, `BackupTarget`, `FolderOpener`. Also holds the typed business errors and their
 //! messages; their presentation (HTTP status, API DTOs, JSON dates) belongs to `d2r-http`.
 
 pub mod archive;
@@ -12,6 +12,7 @@ pub mod error_messages;
 pub mod export;
 pub mod facade;
 pub mod favourites;
+pub mod folder_opener;
 pub mod history;
 pub mod inbound;
 pub mod item_move;

@@ -127,10 +127,12 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/backup/runs?page=&size=` | page of the backup history: `RunPage<BackupRun>`, see [Histories](#histories) |
 | PUT | `/backup` | changes the backup settings, see [Backup](#backup) |
 | POST | `/backup/run` | immediate backup, see [Backup](#backup) |
+| POST | `/backup/open-folder` | opens the backup folder in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET | `/backup/copies` | `BackupCopy[]`: the dated backups of the copies folder, newest first (see [Restore from a backup](#restore-from-a-backup)) |
 | GET | `/backup/copies/{day}/characters` | `CharacterInfo[]`: the characters of the backup `day` (the name of its dated folder, `YYYYMMDD-<mode>`), `folder` and `archived` giving their place in it |
 | GET | `/backup/copies/{day}/character?folder=&name=` | `CharacterDetail` of a character of the backup `day`, as `/character` gives a character of the saves (`name` required, `folder` "" or absent for the top of the backup) |
 | POST | `/backup/copies/{day}/restore` | `{ folder?, name }` → `RestoreResult`: restores a character of the backup `day` in its place (see below) |
+| POST | `/backup/copies/{day}/open-folder` | opens the folder of the backup `day` in the Explorer, response **204** without a body, see [Opening a backup folder](#opening-a-backup-folder) |
 | GET / POST | `/folders` | list / creation of the archive folders (`{ name }`, response **201**); see [Folder names](#folder-names) |
 | PATCH / DELETE | `/folders/{name}` | rename / delete (empty folder only) |
 | GET | `/characters` | `CharacterInfo[]`; `homonymFolders` names the other folders holding a character of the same name (`RG-ARC-06`) |
@@ -169,7 +171,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-03`, `EF-GIT-01` to `EF-GIT-03` |
-| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore` | `EF-RST-01`, `EF-RST-02` |
+| Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01`, `EF-RST-02` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
 
 ### Settings
@@ -275,6 +277,7 @@ A value outside these ranges is refused, see [Page and size out of range](#page-
 - the state;
 - the last backup (`lastRun`);
 - `defaultGitMessage`, the default commit message of the interface language: the one used when `gitMessage` is sent empty;
+- `dirExists`, true when the backup folder is set and exists on the disk: the interface disables its button that opens the folder otherwise;
 - `settingsVersion`, the version number of the settings answered (see [Version of the settings](#version-of-the-settings)).
 
 **`PUT /backup`** takes these fields. An absent field is unchanged.
@@ -586,6 +589,27 @@ Errors of these routes (no code of their own):
 | 500 | `IO_ERROR` | a write failed midway | `Restore interrupted (…), files put back` | `RG-RST-07` |
 | 500 | `IO_ERROR` | the undo could not finish | `Restore interrupted: …. Some files could not be put back; the previous version of the character is kept in <folder>.` | `RG-RST-07` |
 | 500 | `IO_ERROR` | the safety copy differs from its original | `The safety copy <file> differs from its original: restore cancelled, nothing was changed.` | `RG-RST-07` |
+
+### Opening a backup folder
+
+Two routes open a folder of the backups in the Explorer of Windows. Both answer **204** without a body once the opening is asked, without waiting for the window.
+
+| Route | Folder opened |
+|---|---|
+| `POST /backup/open-folder` | the backup folder of the settings (`dir` of `BackupOverview`) |
+| `POST /backup/copies/{day}/open-folder` | the dated backup `day` of the game mode shown |
+
+- A folder is never created: the route checks that it exists before opening it.
+- `day` is checked like by the other routes of [Restore from a backup](#restore-from-a-backup): only a backup that `GET /backup/copies` lists is opened. A path sent by the client is never opened.
+- The opening goes through the port `FolderOpener` of `d2r-app`, the one of `POST /logs/open-folder` (see [Logs](#logs)). A program that cannot be launched is logged as a warning, and the answer is still 204.
+
+Errors of these routes:
+
+| Status | Code | When | Message |
+|---|---|---|---|
+| 400 | `BAD_REQUEST` | no backup folder set (both routes) | `No backup folder configured` / `Aucun dossier de copie n'est configuré` |
+| 404 | `NOT_FOUND` | the backup folder does not exist on the disk (`/backup/open-folder`) | `Backup folder not found: <folder>` / `Dossier de copie introuvable : <folder>` |
+| 404 | `NOT_FOUND` | a day that is not a backup listed for the game mode shown: unknown, not a valid date, of another mode, without a mode, or any other name (`/backup/copies/{day}/open-folder`) | `No backup of the day {day}` / `Aucune copie du jour {day}` |
 
 ### Inventory export
 

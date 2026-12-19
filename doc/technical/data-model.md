@@ -642,7 +642,7 @@ ScanRun         { id, startedAt, durationMs, triggerType, savesDir, language, it
 | `details` | null if no line. Otherwise one line per file, `STATUS\tidentifier[\tmessage]`, errors first, truncated to ~3,900 characters ("…"). `STATUS` is `NEW`, `MODIFIED`, `REWRITTEN`, `REMOVED` or `ERROR` |
 
 ```ts
-BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
+BackupOverview  { enabled, dir, dirExists, onStartup, gameIntervalMinutes, dailyTime,
                   git, gitMessage, defaultGitMessage, gitSshKey,
                   running, gameRunning,
                   nextDailyAt, nextGameAt,
@@ -652,6 +652,8 @@ BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
 
 | Field | Meaning |
 |---|---|
+| `dir` | the backup folder; `""` = none |
+| `dirExists` | the backup folder is set and exists on the disk (`d2r-app` `Application::backup_dir_exists`); false otherwise, and the interface then disables its button that opens the folder |
 | `git` | commit / push after each backup (only if enabled) |
 | `gitMessage` | the commit message template: `{date}`, `{time}`, `{trigger}` |
 | `defaultGitMessage` | the default template in the interface language (`git.defaultMessage` of the translation files) |
