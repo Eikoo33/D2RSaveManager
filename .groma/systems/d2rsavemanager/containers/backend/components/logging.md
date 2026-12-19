@@ -20,9 +20,6 @@ groma:
     - scanner: rust
       file: backend/crates/d2r-app/src/logs/log_files.rs
     - scanner: rust
-      file: backend/crates/d2r-app/src/logs/folder_opener.rs
-      symbol: open
-    - scanner: rust
       file: backend/crates/d2r-app/src/inbound/log_commands.rs
     - scanner: rust
       file: backend/crates/d2r-app/src/models/logs.rs

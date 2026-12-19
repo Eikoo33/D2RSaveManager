@@ -19,3 +19,4 @@ What every use case relies on: the facade implementing the inbound ports, the AP
 - [Game detection](../systems/d2rsavemanager/containers/backend/components/game-detection.md "game-detection")
 - [Saves write lock](../systems/d2rsavemanager/containers/backend/components/saves-write-lock.md "saves-write-lock")
 - [Save store ports](../systems/d2rsavemanager/containers/backend/components/save-store-ports.md "save-store-ports")
+- [Folder opener port](../systems/d2rsavemanager/containers/backend/components/folder-opener.md "folder-opener")

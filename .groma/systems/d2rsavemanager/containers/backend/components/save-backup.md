@@ -16,7 +16,7 @@ groma:
 description: Copies the saves into a dated backup folder on schedule or on demand
 ---
 
-Copies new or changed files of the saves folder into `<backupDir>/YYYYMMDD` (temporary file then rename, nothing deleted), at start-up, at game start and stop, every N minutes while the game runs, daily, or on demand; then hands over to the git sync when it is enabled. Each run is recorded in the backup history before its call returns.
+Copies new or changed files of the saves folder into one dated folder per game mode of the backup folder (temporary file then rename), at start-up, at game start and stop, every N minutes while the game runs, daily, or on demand. A character keeps a single copy in the backup of the day, then the oldest dated backups beyond the number kept are removed, and the git sync takes over when it is enabled. Each run is recorded in the backup history before its call returns; a deletion asked by the user is refused while a run is in progress.
 
 ## Relationships
 

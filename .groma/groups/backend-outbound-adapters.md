@@ -16,3 +16,4 @@ Disk, JSON files of the data folder, git and game processes, export file formats
 - [Game process probe](../systems/d2rsavemanager/containers/backend/components/game-probe.md "game-probe")
 - [Export file writers](../systems/d2rsavemanager/containers/backend/components/export-writers.md "export-writers")
 - [System clock](../systems/d2rsavemanager/containers/backend/components/system-clock.md "system-clock")
+- [Recycle bin adapter](../systems/d2rsavemanager/containers/backend/components/recycle-bin.md "recycle-bin")
