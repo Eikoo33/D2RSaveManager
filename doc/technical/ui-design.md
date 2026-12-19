@@ -209,6 +209,8 @@ Classes `.q-<quality>` of `style.css`, used for the names, the tile borders and 
 2. otherwise a rune (category `rune`) takes `.q-rune`, whatever its quality: the game writes rune names in orange;
 3. otherwise the item takes the class of its quality.
 
+The tile of an item in a grid (`ItemGrid`: inventory, personal stash, cube, shared stash tabs, Transfer tab, Move to preview) takes its border from `qualityClass` called without the category: a rune keeps the border of an ordinary item (`.q-normal`), only its name is orange.
+
 | Quality | Class | Colour |
 |---|---|---|
 | unique | `.q-unique` | `#c8b07a` |
@@ -308,7 +310,7 @@ The same item can be shown, picked, in the buffer and dragged at the same time. 
 
 | State | Mark | Where |
 |---|---|---|
-| Ordinary item | 1 px border in the colour of its quality (`currentColor`), dark background; hover lightens the background | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
+| Ordinary item | 1 px border in the colour of its quality (`currentColor`; a rune keeps the white border of a normal item), dark background; hover lightens the background | `ItemGrid` (item grid), `EquipmentDoll` (equipment doll) |
 | Item shown (selected, its card displayed) | **blue** outline in a layout, warm background in a list (details below) | sheets, layouts, Items tab |
 | Ethereal item | tile at 70 % opacity | layouts |
 | Hidden item of a grid, of the equipment or of a shared stash tab | a tile like any item (details below) | layouts |
