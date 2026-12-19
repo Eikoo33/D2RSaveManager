@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: To Do
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-19T16:51:45Z'
+updated_date: '2026-12-19T16:56:01Z'
 labels:
   - backend
   - frontend
@@ -82,4 +82,6 @@ Open questions for the user:
 |---|---|---|
 | 2026-12-19 | Question 2 answered: a rune made in the cube does not count; a rune must be picked up to be valid | user |
 | 2026-12-19 | Difficulty to solve in the design: a rune is a compact item without identifier nor origin, so a save does not say whether a rune was picked up or made in the cube. Lead to study: between two scans, a rune that appears while the rune just below loses the number the cube recipe takes (3, or 2 for the high runes, with a gem) is taken as made in the cube and not counted | orchestrator |
+
+| 2026-12-19 | Question 1 answered: the start snapshot by item identifier is accepted; for the runes, the number of each rune and the deduction between two scans of TASK-25 (a rune that appears while the rune just below loses what the cube recipe takes is not counted) | user |
 <!-- SECTION:NOTES:END -->
