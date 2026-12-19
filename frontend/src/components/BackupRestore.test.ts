@@ -25,7 +25,6 @@ function character(over: Partial<CharacterInfo> = {}): CharacterInfo {
     hardcore: false,
     dead: false,
     ladder: false,
-    expansion: true,
     gameVersion: 2,
     gameVersionLabel: 'LoD',
     gameKind: 'expansion',

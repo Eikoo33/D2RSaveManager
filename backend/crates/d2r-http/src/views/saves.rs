@@ -40,8 +40,6 @@ pub(super) struct CharacterView<'a> {
     pub dead: bool,
     /// Ladder character.
     pub ladder: bool,
-    /// Lord of Destruction (or later) character.
-    pub expansion: bool,
     /// 1 classic, 2 Lord of Destruction, 3 Reign of the Warlock.
     pub game_version: u8,
     /// Name of the game version, empty when unknown.
@@ -85,7 +83,6 @@ impl<'a> CharacterView<'a> {
             hardcore: character.hardcore,
             dead: character.dead,
             ladder: character.ladder,
-            expansion: character.expansion,
             game_version: character.game_version,
             game_version_label: &character.game_version_label,
             game_kind: character.game_kind,
@@ -265,7 +262,6 @@ mod tests {
             hardcore: true,
             dead: false,
             ladder: true,
-            expansion: true,
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
             game_kind: Some(GameKind::Warlock),
@@ -287,7 +283,7 @@ mod tests {
         let info = character(Some(SaveError::Format(ReadError::UnknownStat { id: 9 })));
         assert_eq!(
             serde_json::to_string(&CharacterView::of(&info, Language::Fr)).expect("serializable"),
-            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"rotw","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true,"homonymFolders":["","Mules"]}"#
+            r#"{"id":"Old/Eikar","name":"Eikar","folder":"Old","archived":true,"classId":4,"className":"Barbarian","level":87,"hardcore":true,"dead":false,"ladder":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"rotw","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":345,"itemCount":6,"files":["Eikar.d2s","Eikar.key"],"error":"Statistique inconnue : 9","hasCube":true,"hasMercenary":true,"homonymFolders":["","Mules"]}"#
         );
     }
 

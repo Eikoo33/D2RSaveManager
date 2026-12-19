@@ -39,8 +39,6 @@ pub struct CharacterInfo {
     pub dead: bool,
     /// Ladder character.
     pub ladder: bool,
-    /// Lord of Destruction (or later) character.
-    pub expansion: bool,
     /// 1 classic, 2 Lord of Destruction, 3 Reign of the Warlock.
     pub game_version: u8,
     /// Name of the game version, empty when unknown.
@@ -371,7 +369,6 @@ mod tests {
             hardcore: true,
             dead: false,
             ladder: true,
-            expansion: true,
             game_version: 3,
             game_version_label: "Reign of the Warlock".to_owned(),
             game_kind: Some(GameKind::Warlock),
@@ -388,7 +385,7 @@ mod tests {
         }
     }
 
-    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"expansion":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"rotw","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true,"homonymFolders":[""]}"#;
+    const INFO: &str = r#"{"id":"Mules/Azula","name":"Azula","folder":"Mules","archived":true,"classId":7,"className":"Warlock","level":95,"hardcore":true,"dead":false,"ladder":true,"gameVersion":3,"gameVersionLabel":"Reign of the Warlock","gameKind":"rotw","saveVersion":105,"lastModified":1767225600000,"gold":12,"stashGold":34,"itemCount":1,"files":["Azula.d2s"],"error":null,"hasCube":true,"hasMercenary":true,"homonymFolders":[""]}"#;
 
     #[test]
     fn character_information_is_written_with_the_names_of_the_api() {
