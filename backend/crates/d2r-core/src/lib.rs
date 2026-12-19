@@ -3,6 +3,7 @@
 //! reading of the saves lives in `d2r-save`.
 
 pub mod affixes;
+pub mod chronicle_sources;
 pub mod codec_tables;
 pub mod describe;
 pub mod experience;

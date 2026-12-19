@@ -180,7 +180,7 @@ The game tables (`backend/crates/d2r-save/donnees/` and `backend/crates/d2r-core
 
 - [ResurrectedTrader/D2ItemToolkit](https://github.com/ResurrectedTrader/D2ItemToolkit) (MIT):
   - the Excel tables, copied whole except `lowqualityitems.txt` (its `Name` column only);
-  - the RotW strings, mercenary names, quest titles and area names included. Each string keeps only its `id`, `Key`, `enUS` and `frFR`.
+  - the RotW strings, mercenary names, quest titles, area names and the names of monsters, characters and objects included. Each string keeps only its `id`, `Key`, `enUS` and `frFR`.
 - [ResurrectedTrader/d2s-rs](https://github.com/ResurrectedTrader/d2s-rs) (MIT): decoding tables of older versions.
 - [pinkufairy/D2R-Excel](https://github.com/pinkufairy/D2R-Excel): reference for the D2R Excel tables.
 - The game's own archives (D2R 3.4.95032), extracted whole with [CascLib](https://github.com/ladislav-zezula/CascLib) (MIT): `hireling.txt` (the mercenaries) and `automagic.txt` (the automagic affixes, for the required level), in `backend/crates/d2r-core/donnees/excel/`.

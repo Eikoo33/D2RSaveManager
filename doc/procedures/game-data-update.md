@@ -231,8 +231,10 @@ What is taken from D2ItemToolkit:
 - the Excel tables, copied whole, except `lowqualityitems.txt` (its `Name` column only);
 - the strings:
   - `quests.json` and `levels.json` are reduced to the 27 quest titles `qstsa<act>q<n>` and the 39 waypoint areas, matched on their `enUS` value;
+  - `monsters.json`, `npcs.json` and `objects.json` keep every entry;
   - each copied string table keeps only `id`, `Key`, `enUS` and `frFR`;
-  - written as compact UTF-8 JSON without BOM.
+  - written as compact UTF-8 JSON without BOM;
+  - current commit of `data/d2r/strings/`: `925dfbd5` (2026-10-05).
 
 The game's own archives are only read: never touch the game installation. Running a home-built extractor needs the user's agreement.
 
@@ -325,6 +327,7 @@ What the columns are:
 | `skills.txt`, `skilldesc.txt`, `charstats.txt` | `skills_and_classes.rs` | see [new-class-or-skills.md](new-class-or-skills.md) | | whole game files |
 | `strings/item-names.json`, `item-modifiers.json`, `item-nameaffixes.json`, `item-runes.json`, `skills.json`, `ui.json`, `mercenaries.json` | `string_table.rs` (in this order: the first file that has a key wins) | `id`, `Key`, `enUS`, `frFR` | `Key` (exact, or in lower case) | array of `{"id","Key","enUS","frFR"}` objects, compact UTF-8 without BOM, no final line feed |
 | `strings/quests.json`, `levels.json` | `quest_names.rs` | same | reduced to the quest titles and waypoint areas | same |
+| `strings/monsters.json`, `npcs.json`, `objects.json` | `chronicle_sources.rs` (in this order: the first file that has an `id` wins) | same | `id` (the source saved by the Chronicle) | same, every entry kept |
 
 What the readers do:
 
@@ -340,6 +343,7 @@ What the readers do:
 | `skills_and_classes.rs` | skills and character classes |
 | `string_table.rs` | the game texts in English and French, by key |
 | `quest_names.rs` | quest titles and waypoint areas |
+| `chronicle_sources.rs` | names of the monsters, characters and objects that the Chronicle gives as the source of a find |
 
 What the columns are:
 
