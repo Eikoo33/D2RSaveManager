@@ -3,8 +3,9 @@
 ; the backend when the user's session opens (Run key of HKCU). Built by installer/windows/build.sh, which prepares installer/build/stage.
 ;
 ; Command-line parameters (silent installation: /VERYSILENT), all optional:
-;   /SAVESDIR=  /PORT=  /LANGUAGE=  /ITEMLANGUAGE=  /SCANINTERVAL=  /LIVESCAN=  /MULEREGEX=
+;   /SAVESDIR=  /PORT=  /DATADIR=  /LANGUAGE=  /ITEMLANGUAGE=  /SCANINTERVAL=  /LIVESCAN=  /MULEREGEX=
 ; (/LANGUAGE and /ITEMLANGUAGE: a code of FillLangs, en or fr; any other value gives en)
+; (/DATADIR: the data folder; without it, the data folder already in use, else the default one)
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -20,6 +21,8 @@
 #define AppExe "d2r-save-manager.exe"
 ; name of the value of the Run key
 #define RunValue "D2RSaveManager"
+; user environment variable read by the application: the path of settings.json, whose folder is the data folder
+#define SettingsVar "D2R_SETTINGS_FILE"
 
 [Setup]
 ; not the AppId of the Java setup (administrator, Windows service): both are separate applications for Windows
@@ -50,6 +53,9 @@ UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\{#AppExe}
 ; the running backend is stopped by the [Code] (StopRunning), not by the Restart Manager
 CloseApplications=no
+; the setup writes the user variable {#SettingsVar} and the uninstaller removes it: both tell the running
+; programs (the Explorer, which starts the shortcuts) to read their environment again
+ChangesEnvironment=yes
 
 [Languages]
 ; the first one is used when Windows is in a language that is not listed
@@ -88,6 +94,20 @@ french.DeleteData=Supprimer aussi les données de l'application (réglages, hist
 french.GitPageTitle=Git
 french.GitPageDesc=Facultatif, pour versionner les sauvegardes avec git.
 french.GitPageMsg=Le commit et le push du dossier des sauvegardes vers un dépôt git après chaque sauvegarde nécessitent Git for Windows installé sur cet ordinateur (git dans le PATH) : https://git-scm.com/download/win%n%nL'installation ne l'inclut plus. Toutes les autres fonctionnalités de D2R Save Manager fonctionnent sans Git ; si Git manque alors que cette option est activée, l'application le signale dans son onglet Sauvegardes.
+french.DataPageTitle=Dossier de données
+french.DataPageDesc=Où l'application range ses réglages, ses historiques et ses journaux.
+french.DataPageMsg=L'application range dans ce dossier ses réglages, ses historiques, ses journaux, ses listes de favoris et les personnages mis de côté par une restauration. Il doit être hors du dossier des sauvegardes du jeu et hors du dossier d'installation.
+french.DataDirRelative=Le dossier de données doit être un chemin complet, avec sa lettre de lecteur (par exemple C:\Dossier) :%n%1
+french.DataDirInSaves=Le dossier de données ne peut pas être dans le dossier des sauvegardes du jeu :%n%1
+french.DataDirInApp=Le dossier de données ne peut pas être dans le dossier d'installation :%n%1
+french.DataDirNotWritable=Impossible d'écrire dans ce dossier :%n%1
+french.DataDirNotData=Ce dossier contient des fichiers mais pas de settings.json : ce n'est pas un dossier de données de D2R Save Manager.%n%1%n%nChoisissez un dossier vide, un nouveau dossier ou un dossier de données existant.
+french.MoveData=Les données de l'application sont dans :%n%1%n%nLes déplacer, avec les réglages, vers le nouveau dossier ?%n%2%n%nOui : les données sont déplacées et l'ancien dossier est supprimé.%nNon : l'ancien dossier reste tel quel et l'application démarre dans le nouveau dossier.%nAnnuler : revenir au choix du dossier.
+french.MoveConflicts=Ces fichiers existent déjà dans le nouveau dossier :%n%n%1%n%nOui : les remplacer par ceux de l'ancien dossier.%nNon : garder ceux du nouveau dossier.%nAnnuler : revenir au choix du dossier.
+french.MoveConflictsMore=… et %1 autres
+french.MovingData=Déplacement des données de l'application…
+french.MoveFailed=Les données de l'application n'ont pas pu être déplacées vers :%n%1%n%nFichier en cause :%n%2%n%nL'ancien dossier est resté tel qu'il était et l'application continue de l'utiliser :%n%3
+french.MoveOldNotDeleted=Les données ont été déplacées, mais l'ancien dossier n'a pas pu être supprimé entièrement :%n%1
 english.AppPageTitle=Application
 english.AppPageDesc=Game save folder and application port.
 english.SavesDir=Diablo II: Resurrected save folder:
@@ -119,6 +139,20 @@ english.DeleteData=Also delete the application data (settings, histories, logs, 
 english.GitPageTitle=Git
 english.GitPageDesc=Optional, for backing up the saves with git.
 english.GitPageMsg=Committing and pushing the save folder to a git repository after each backup needs Git for Windows installed on this computer (git on the PATH): https://git-scm.com/download/win%n%nThe setup no longer includes it. Every other feature of D2R Save Manager works without Git; if Git is missing when this option is enabled, the application says so in its Backups tab.
+english.DataPageTitle=Data folder
+english.DataPageDesc=Where the application keeps its settings, histories and logs.
+english.DataPageMsg=The application keeps its settings, histories, logs, favourite lists and the characters set aside by a restore in this folder. It must be outside the game save folder and outside the installation folder.
+english.DataDirRelative=The data folder must be a full path, with its drive letter (for example C:\Folder):%n%1
+english.DataDirInSaves=The data folder cannot be in the game save folder:%n%1
+english.DataDirInApp=The data folder cannot be in the installation folder:%n%1
+english.DataDirNotWritable=This folder cannot be written to:%n%1
+english.DataDirNotData=This folder holds files but no settings.json: it is not a data folder of D2R Save Manager.%n%1%n%nChoose an empty folder, a new folder or an existing data folder.
+english.MoveData=The application data are in:%n%1%n%nMove them, with the settings, to the new folder?%n%2%n%nYes: the data are moved and the old folder is deleted.%nNo: the old folder is left as it is and the application starts in the new folder.%nCancel: go back to the choice of the folder.
+english.MoveConflicts=These files already exist in the new folder:%n%n%1%n%nYes: replace them with those of the old folder.%nNo: keep those of the new folder.%nCancel: go back to the choice of the folder.
+english.MoveConflictsMore=… and %1 more
+english.MovingData=Moving the application data…
+english.MoveFailed=The application data could not be moved to:%n%1%n%nFile involved:%n%2%n%nThe old folder was left as it was and the application keeps using it:%n%3
+english.MoveOldNotDeleted=The data were moved, but the old folder could not be deleted entirely:%n%1
 
 [Files]
 Source: "{#StageDir}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -141,6 +175,10 @@ Type: files; Name: "{app}\d2r-save-manager.ico"
 ; launch at logon, silent (without --open), with the arguments of the shortcut; removed by the uninstallation
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#RunValue}"; \
   ValueData: """{app}\{#AppExe}"" {code:ServerArgs}"; Flags: uninsdeletevalue
+; the data folder chosen in the setup, found by the application through this user variable (also read back by
+; the next setup and by the uninstaller); removed by the uninstallation
+Root: HKCU; Subkey: "Environment"; ValueType: string; ValueName: "{#SettingsVar}"; \
+  ValueData: "{code:SettingsFile}"; Flags: uninsdeletevalue
 
 [Icons]
 ; --open: the interface opens in the browser once the server listens, or that of the backend already running
@@ -150,16 +188,36 @@ Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; Parameters: "{code:Serv
 Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 
 [Run]
-Filename: "{app}\{#AppExe}"; Parameters: "{code:ServerArgs} --open"; WorkingDir: "{app}"; Description: "{cm:LaunchNow}"; \
+; the setup itself does not see the variable it has just written: this launch names the settings file
+Filename: "{app}\{#AppExe}"; Parameters: "{code:LaunchArgs} --open"; WorkingDir: "{app}"; Description: "{cm:LaunchNow}"; \
   Flags: postinstall nowait skipifsilent
 
 [Code]
 const
   // uninstall key written by the setups of this AppId (per user: HKCU only, PrivilegesRequired=lowest)
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{B12FCB64-6C26-48E7-B8B8-E4FC6ACA4894}_is1';
+  // files of the data folder: the settings, and the lock of the running instance (never moved)
+  SettingsName = 'settings.json';
+  LockName = 'd2r-save-manager.lock';
+  // suffix of a file copied by the data move until every copy is checked
+  MoveSuffix = '.d2r-move';
+  // file written then deleted to check that a folder can be written to
+  ProbeName = 'd2r-save-manager-write-test.tmp';
+  // conflicting files named in the question of the data move, the others being counted
+  MaxConflictsShown = 15;
 
 var
   AppPage, LangPage, ScanPage: TWizardPage;
+  DataPage: TInputDirWizardPage;
+  // data folder in use before this setup (or this uninstallation) changes anything: the folder of the user
+  // variable, else the default one; read once at start-up, because the uninstallation of the previous
+  // installation removes the variable
+  OldDataDir: String;
+  // answers of the data page: move the data of OldDataDir to the chosen folder, and replace the files that the
+  // chosen folder already holds with those of OldDataDir
+  MoveData, ReplaceConflicts: Boolean;
+  // set when the data move failed: the installation goes on with OldDataDir
+  MoveFailed: Boolean;
   GitPage: TOutputMsgWizardPage;
   SavesEdit, PortEdit, IntervalEdit, LiveEdit, MuleEdit: TNewEdit;
   LangCombo, ItemLangCombo: TNewComboBox;
@@ -172,11 +230,95 @@ var
 
 // ------------------------------------------------------------------ values
 
-// data folder of the backend: settings, histories, logs; the default of d2r-server.exe (home folder of the
-// user), so that a launch without arguments uses the same one
-function DataDir(): String;
+// True for a path with a drive letter ("C:\folder") or a network path ("\\server\share\folder")
+function IsAbsolutePath(P: String): Boolean;
+var
+  Drive: String;
+begin
+  Drive := ExtractFileDrive(P);
+  if Copy(P, 1, 2) = '\\' then
+    Result := (Length(Drive) > 2) and (Pos('\', Copy(Drive, 3, MaxInt)) > 1) and (Drive[Length(Drive)] <> '\')
+  else
+    Result := (Length(Drive) = 2) and (Drive[2] = ':') and (Copy(P, 3, 1) = '\');
+end;
+
+// a path as typed, made comparable: trimmed, "/" read as "\", "." and ".." resolved, no trailing backslash;
+// a path that is not absolute is only trimmed (DataDirError refuses it)
+function NormalDir(S: String): String;
+begin
+  Result := Trim(S);
+  StringChangeEx(Result, '/', '\', True);
+  if IsAbsolutePath(Result) then
+    Result := RemoveBackslashUnlessRoot(ExpandFileName(Result));
+end;
+
+// True when Child is Parent or a folder inside it (paths without trailing backslash, case-insensitive)
+function IsSameOrInside(Child, Parent: String): Boolean;
+begin
+  Result := (CompareText(Child, Parent) = 0)
+    or (Pos(Lowercase(AddBackslash(Parent)), Lowercase(AddBackslash(Child))) = 1);
+end;
+
+// folder of the game saves that the setup proposes
+function DefaultSavesDir(): String;
+begin
+  Result := ExpandConstant('{%USERPROFILE}\Saved Games\Diablo II Resurrected');
+end;
+
+// default data folder of the backend (home folder of the user): the one of a launch without the variable
+function DefaultDataDir(): String;
 begin
   Result := ExpandConstant('{%USERPROFILE}\.d2r-save-manager');
+end;
+
+// data folder in use: the folder of the settings file named by the user variable (HKCU\Environment), else the
+// default one; a value that is not an absolute path of a file is ignored
+function ExistingDataDir(): String;
+var
+  F: String;
+begin
+  Result := DefaultDataDir();
+  if RegQueryStringValue(HKCU, 'Environment', '{#SettingsVar}', F) then
+  begin
+    F := NormalDir(F);
+    if IsAbsolutePath(F) and (ExtractFileDir(F) <> F) then
+      Result := RemoveBackslashUnlessRoot(ExtractFileDir(F));
+  end;
+end;
+
+// data folder typed on the data page
+function ChosenDataDir(): String;
+begin
+  Result := NormalDir(DataPage.Values[0]);
+end;
+
+// data folder of this installation (settings written, variable, launch): the chosen one, or the one in use
+// before when the data move failed. Setup only: the uninstaller uses OldDataDir.
+function DataDir(): String;
+begin
+  if MoveFailed then
+    Result := OldDataDir
+  else
+    Result := ChosenDataDir();
+end;
+
+// path of the settings file of a data folder
+function SettingsPath(Dir: String): String;
+begin
+  Result := AddBackslash(Dir) + SettingsName;
+end;
+
+// argument that names the settings file, and so the data folder, of a launch or of a --quit. No backslash
+// precedes its closing quote: it ends with the file name.
+function SettingsArg(Dir: String): String;
+begin
+  Result := '"--d2r.settings-file=' + SettingsPath(Dir) + '"';
+end;
+
+// value of the user variable written by [Registry]
+function SettingsFile(Param: String): String;
+begin
+  Result := SettingsPath(DataDir());
 end;
 
 // command-line parameter /NAME=value (name case-insensitive); read by hand, because Inno's "param" constant
@@ -238,9 +380,9 @@ begin
 end;
 
 // arguments of d2r-server.exe (Run key, shortcut, launch at the end of the setup): its port and the compiled
-// front end (git is the one of the PATH, the default of d2r.git). The front-end folder is written with "/" and
-// its trailing "/" so that no backslash precedes a closing quote (\" would escape it when Windows splits the
-// command line).
+// front end (git is the one of the PATH, the default of d2r.git; the data folder is the one of the user
+// variable). The front-end folder is written with "/" and its trailing "/" so that no backslash precedes a
+// closing quote (\" would escape it when Windows splits the command line).
 function ServerArgs(Param: String): String;
 var
   Web: String;
@@ -249,6 +391,19 @@ begin
   StringChangeEx(Web, '\', '/', True);
   Result := '--d2r.port=' + Trim(PortEdit.Text)
     + ' "--d2r.web-dir=' + Web + '"';
+end;
+
+// arguments of the launch at the end of the setup: the same, and the settings file, because the setup started
+// before the variable was written and passes its own environment on
+function LaunchArgs(Param: String): String;
+begin
+  Result := ServerArgs(Param) + ' ' + SettingsArg(DataDir());
+end;
+
+// folder chosen on the installation folder page, without its trailing backslash
+function ChosenDir(): String;
+begin
+  Result := RemoveBackslashUnlessRoot(WizardDirValue);
 end;
 
 // ------------------------------------------------------------------ pages
@@ -314,7 +469,7 @@ begin
   BtnW := ScaleX(90);
   NextTop := 0;
   AddLabel(AppPage, CustomMessage('SavesDir'), 0, W);
-  SavesEdit := AddEdit(AppPage, Initial('SavesDir', ExpandConstant('{%USERPROFILE}\Saved Games\Diablo II Resurrected')), 0, W - BtnW - ScaleX(8));
+  SavesEdit := AddEdit(AppPage, Initial('SavesDir', DefaultSavesDir()), 0, W - BtnW - ScaleX(8));
   Btn := TNewButton.Create(AppPage);
   Btn.Parent := AppPage.Surface;
   Btn.Caption := CustomMessage('Browse');
@@ -328,10 +483,24 @@ begin
   PortEdit := AddEdit(AppPage, Initial('Port', '8080'), 0, ScaleX(100));
 end;
 
+// data folder: shown on every installation, with the folder given by /DATADIR, else the one in use
+procedure CreateDataPage();
+var
+  Dir: String;
+begin
+  OldDataDir := ExistingDataDir();
+  DataPage := CreateInputDirPage(AppPage.ID, CustomMessage('DataPageTitle'), CustomMessage('DataPageDesc'),
+    CustomMessage('DataPageMsg'), False, '');
+  DataPage.Add('');
+  if not CmdParam('DataDir', Dir) then
+    Dir := OldDataDir;
+  DataPage.Values[0] := Dir;
+end;
+
 procedure CreateLangPage();
 begin
   FillLangs();
-  LangPage := CreateCustomPage(AppPage.ID, CustomMessage('LangPageTitle'), CustomMessage('LangPageDesc'));
+  LangPage := CreateCustomPage(DataPage.ID, CustomMessage('LangPageTitle'), CustomMessage('LangPageDesc'));
   NextTop := 0;
   AddLabel(LangPage, CustomMessage('Language'), 0, LangPage.SurfaceWidth);
   LangCombo := AddCombo(LangPage, LangNames, LangIndex(Initial('Language', LangCodes[0])));
@@ -367,6 +536,7 @@ end;
 procedure InitializeWizard();
 begin
   CreateAppPage();
+  CreateDataPage();
   CreateLangPage();
   CreateScanPage();
   CreateGitPage();
@@ -381,6 +551,201 @@ begin
   SetPreviousData(PreviousDataKey, 'ScanInterval', Trim(IntervalEdit.Text));
   SetPreviousData(PreviousDataKey, 'LiveScan', Trim(LiveEdit.Text));
   SetPreviousData(PreviousDataKey, 'MuleRegex', MuleEdit.Text);
+end;
+
+// ------------------------------------------------------------------ data folder
+
+// True when Dir is Parent or inside it; an empty Parent (a field left blank) holds nothing
+function InFolder(Dir, Parent: String): Boolean;
+begin
+  Result := (Parent <> '') and IsSameOrInside(Dir, Parent);
+end;
+
+// True when a folder holds at least one file or sub-folder
+function HasEntries(Dir: String): Boolean;
+var
+  R: TFindRec;
+begin
+  Result := False;
+  if FindFirst(AddBackslash(Dir) + '*', R) then
+  try
+    repeat
+      if (R.Name <> '.') and (R.Name <> '..') then
+        Result := True;
+    until Result or not FindNext(R);
+  finally
+    FindClose(R);
+  end;
+end;
+
+// Dir if it exists, else its nearest parent that does; '' when none does (a drive that is missing)
+function NearestExisting(Dir: String): String;
+var
+  Parent: String;
+begin
+  Result := Dir;
+  while not DirExists(Result) do
+  begin
+    Parent := ExtractFileDir(Result);
+    if (Parent = Result) or (Parent = '') then
+    begin
+      Result := '';
+      Exit;
+    end;
+    Result := Parent;
+  end;
+end;
+
+// True when the folder can be created (if missing) and written to: it is created, a file is written in it and
+// deleted, then the folders created for the test are removed (RemoveDir only removes an empty folder)
+function IsWritable(Dir: String): Boolean;
+var
+  Base, Probe, D: String;
+begin
+  Base := NearestExisting(Dir);
+  Result := (Base <> '') and ForceDirectories(Dir);
+  if Result then
+  begin
+    Probe := AddBackslash(Dir) + ProbeName;
+    Result := SaveStringToFile(Probe, '', False);
+    DeleteFile(Probe);
+  end;
+  D := Dir;
+  while (Base <> '') and (Length(D) > Length(Base)) do
+  begin
+    RemoveDir(D);
+    D := ExtractFileDir(D);
+  end;
+end;
+
+// why a data folder is refused, as a message; '' when it is accepted. Refused: a path that is not absolute, a
+// folder in the game saves (the folder typed in the setup and the default one: the scan would read it), a
+// folder in the installation folder (removed by an update or an uninstallation), a folder that cannot be
+// written to, and an existing folder that holds files but no settings file (not a data folder: the uninstaller
+// may delete the data folder). The folder already in use is never refused for its content.
+function DataDirError(Dir: String): String;
+begin
+  Result := '';
+  if not IsAbsolutePath(Dir) then
+    Result := 'DataDirRelative'
+  else if InFolder(Dir, NormalDir(SavesEdit.Text)) or InFolder(Dir, DefaultSavesDir()) then
+    Result := 'DataDirInSaves'
+  else if InFolder(Dir, ChosenDir()) then
+    Result := 'DataDirInApp'
+  else if not IsWritable(Dir) then
+    Result := 'DataDirNotWritable'
+  else if (CompareText(Dir, OldDataDir) <> 0) and HasEntries(Dir) and not FileExists(SettingsPath(Dir)) then
+    Result := 'DataDirNotData';
+  if Result <> '' then
+    Result := FmtMessage(CustomMessage(Result), [Dir]);
+end;
+
+// True for a sub-folder of the old data folder that the data move leaves where it is: one that is, or holds,
+// the new data folder or the installation folder
+function KeptOut(Path, NewDir: String): Boolean;
+begin
+  Result := IsSameOrInside(NewDir, Path) or IsSameOrInside(ChosenDir(), Path);
+end;
+
+// adds to Files the files of the data folder Root to move to NewDir, as paths relative to Root, sub-folders
+// included (Rel is the sub-folder being read, '' or ending with a backslash). Left out: the lock of the running
+// instance, and the sub-folders of KeptOut.
+procedure AddFiles(Root, Rel, NewDir: String; var Files: TArrayOfString);
+var
+  R: TFindRec;
+  N: Integer;
+begin
+  if FindFirst(AddBackslash(Root) + Rel + '*', R) then
+  try
+    repeat
+      if (R.Name <> '.') and (R.Name <> '..') then
+      begin
+        if (R.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then
+        begin
+          if not KeptOut(AddBackslash(Root) + Rel + R.Name, NewDir) then
+            AddFiles(Root, Rel + R.Name + '\', NewDir, Files);
+        end
+        else if (Rel <> '') or (CompareText(R.Name, LockName) <> 0) then
+        begin
+          N := GetArrayLength(Files);
+          SetArrayLength(Files, N + 1);
+          Files[N] := Rel + R.Name;
+        end;
+      end;
+    until not FindNext(R);
+  finally
+    FindClose(R);
+  end;
+end;
+
+// True for the settings file of a data folder (merged by the move, never a conflict)
+function IsSettings(Rel: String): Boolean;
+begin
+  Result := CompareText(Rel, SettingsName) = 0;
+end;
+
+// the files of Files that NewDir already holds, the settings file excepted, one per line; at most
+// MaxConflictsShown are named, the others counted. '' when there is none.
+function ConflictList(Files: TArrayOfString; NewDir: String): String;
+var
+  I, N: Integer;
+begin
+  Result := '';
+  N := 0;
+  for I := 0 to GetArrayLength(Files) - 1 do
+    if not IsSettings(Files[I]) and FileExists(AddBackslash(NewDir) + Files[I]) then
+    begin
+      N := N + 1;
+      if N <= MaxConflictsShown then
+        Result := Result + Files[I] + #13#10;
+    end;
+  if N > MaxConflictsShown then
+    Result := Result + FmtMessage(CustomMessage('MoveConflictsMore'), [IntToStr(N - MaxConflictsShown)]);
+  Result := Trim(Result);
+end;
+
+// questions asked on Next of the data page when the chosen folder is not the one in use and the one in use holds
+// files: move the data (MoveData), then, if the chosen folder already holds files of the same names, which ones
+// to keep, asked once for all (ReplaceConflicts). The move itself is made by PrepareToInstall, once the
+// application is stopped. A silent installation asks nothing and moves nothing. False when the user cancels:
+// the wizard stays on the page.
+function AskMove(NewDir: String): Boolean;
+var
+  Files: TArrayOfString;
+  Clash: String;
+  Answer: Integer;
+begin
+  Result := True;
+  MoveData := False;
+  ReplaceConflicts := False;
+  if WizardSilent or (CompareText(NewDir, OldDataDir) = 0) then
+    Exit;
+  AddFiles(OldDataDir, '', NewDir, Files);
+  if GetArrayLength(Files) = 0 then
+    Exit;
+  Answer := MsgBox(FmtMessage(CustomMessage('MoveData'), [OldDataDir, NewDir]), mbConfirmation, MB_YESNOCANCEL);
+  Result := Answer <> IDCANCEL;
+  MoveData := Answer = IDYES;
+  Clash := ConflictList(Files, NewDir);
+  if MoveData and (Clash <> '') then
+  begin
+    Answer := MsgBox(FmtMessage(CustomMessage('MoveConflicts'), [Clash]), mbConfirmation, MB_YESNOCANCEL);
+    Result := Answer <> IDCANCEL;
+    ReplaceConflicts := Answer = IDYES;
+  end;
+end;
+
+// Next of the data page: the folder is checked, then the move is proposed
+function DataPageNext(): Boolean;
+var
+  Msg: String;
+begin
+  Msg := DataDirError(ChosenDataDir());
+  Result := Msg = '';
+  if Result then
+    Result := AskMove(ChosenDataDir())
+  else
+    SuppressibleMsgBox(Msg, mbError, MB_OK, IDOK);
 end;
 
 // ------------------------------------------------------------------ validation
@@ -405,12 +770,6 @@ begin
     Uninstaller := RemoveQuotes(Uninstaller);
     Result := (Dir <> '') and FileExists(Uninstaller);
   end;
-end;
-
-// folder chosen on the folder page, without its trailing backslash
-function ChosenDir(): String;
-begin
-  Result := RemoveBackslashUnlessRoot(WizardDirValue);
 end;
 
 // confirmation asked on Next of the folder page when a previous installation exists, in the chosen folder or in
@@ -471,6 +830,8 @@ begin
       Result := WizardSilent or
         (MsgBox(FmtMessage(CustomMessage('MissingSaves'), [SavesEdit.Text]), mbConfirmation, MB_YESNO) = IDYES);
   end
+  else if CurPageID = DataPage.ID then
+    Result := DataPageNext()
   else if CurPageID = ScanPage.ID then
   begin
     if not InRange(IntervalEdit.Text, 0, 1440) then
@@ -505,41 +866,107 @@ begin
     or (Pos('"muleRegex"', Line) = 1);
 end;
 
+// the "key : value" lines of a settings file, trimmed and without their trailing comma; none for a missing file
+procedure KeyLines(FileName: String; var Lines: TArrayOfString);
+var
+  Raw: TArrayOfString;
+  I, N: Integer;
+  S: String;
+begin
+  N := 0;
+  SetArrayLength(Lines, 0);
+  if LoadStringsFromFile(FileName, Raw) then
+    for I := 0 to GetArrayLength(Raw) - 1 do
+    begin
+      S := Trim(Raw[I]);
+      if (Length(S) > 2) and (S[1] = '"') then
+      begin
+        if S[Length(S)] = ',' then
+          S := Copy(S, 1, Length(S) - 1);
+        SetArrayLength(Lines, N + 1);
+        Lines[N] := S;
+        N := N + 1;
+      end;
+    end;
+end;
+
+// the key of such a line, with its quotes: "savesDir"
+function LineKey(Line: String): String;
+begin
+  Result := Copy(Line, 1, Pos('"', Copy(Line, 2, MaxInt)) + 1);
+end;
+
+// writes a settings file from such lines, in the format of the application: one key per line, a comma after
+// each line but the last
+function SaveKeyLines(FileName: String; Lines: TArrayOfString): Boolean;
+var
+  L: TArrayOfString;
+  I, N: Integer;
+begin
+  N := GetArrayLength(Lines);
+  SetArrayLength(L, N + 2);
+  L[0] := '{';
+  for I := 0 to N - 1 do
+  begin
+    L[I + 1] := '  ' + Lines[I];
+    if I < N - 1 then
+      L[I + 1] := L[I + 1] + ',';
+  end;
+  L[N + 1] := '}';
+  Result := SaveStringsToUTF8FileWithoutBOM(FileName, L, False);
+end;
+
 procedure WriteSettings();
 var
   L, Old: TArrayOfString;
   I, N: Integer;
-  S, F: String;
+  F: String;
 begin
   ForceDirectories(DataDir());
-  F := DataDir() + '\settings.json';
-  SetArrayLength(L, 7);
-  L[0] := '{';
-  L[1] := '  "savesDir" : "' + JsonEscape(SavesEdit.Text) + '",';
-  L[2] := '  "language" : "' + LangKey(LangCombo) + '",';
-  L[3] := '  "itemLanguage" : "' + LangKey(ItemLangCombo) + '",';
-  L[4] := '  "scanIntervalMinutes" : ' + IntToStr(StrToIntDef(Trim(IntervalEdit.Text), 10)) + ',';
-  L[5] := '  "liveScanSeconds" : ' + IntToStr(StrToIntDef(Trim(LiveEdit.Text), 2)) + ',';
-  L[6] := '  "muleRegex" : "' + JsonEscape(MuleEdit.Text) + '"';
-  N := 7;
-  if LoadStringsFromFile(F, Old) then
-    for I := 0 to GetArrayLength(Old) - 1 do
+  F := SettingsPath(DataDir());
+  N := 6;
+  SetArrayLength(L, N);
+  L[0] := '"savesDir" : "' + JsonEscape(SavesEdit.Text) + '"';
+  L[1] := '"language" : "' + LangKey(LangCombo) + '"';
+  L[2] := '"itemLanguage" : "' + LangKey(ItemLangCombo) + '"';
+  L[3] := '"scanIntervalMinutes" : ' + IntToStr(StrToIntDef(Trim(IntervalEdit.Text), 10));
+  L[4] := '"liveScanSeconds" : ' + IntToStr(StrToIntDef(Trim(LiveEdit.Text), 2));
+  L[5] := '"muleRegex" : "' + JsonEscape(MuleEdit.Text) + '"';
+  KeyLines(F, Old);
+  for I := 0 to GetArrayLength(Old) - 1 do
+    if not IsSetupKey(Old[I]) then
     begin
-      S := Trim(Old[I]);
-      if (Length(S) > 2) and (S[1] = '"') and not IsSetupKey(S) then
-      begin
-        if S[Length(S)] = ',' then
-          S := Copy(S, 1, Length(S) - 1);
-        // comma after the previous line, none after the last one
-        L[N - 1] := L[N - 1] + ',';
-        SetArrayLength(L, N + 1);
-        L[N] := '  ' + S;
-        N := N + 1;
-      end;
+      SetArrayLength(L, N + 1);
+      L[N] := Old[I];
+      N := N + 1;
     end;
-  SetArrayLength(L, N + 1);
-  L[N] := '}';
-  SaveStringsToUTF8FileWithoutBOM(F, L, False);
+  SaveKeyLines(F, L);
+end;
+
+// settings of a data move: every key of the old folder with its value, then the keys that only the new folder
+// has
+procedure MergedSettings(OldFile, NewFile: String; var Lines: TArrayOfString);
+var
+  Extra: TArrayOfString;
+  I, J, N: Integer;
+  Known: Boolean;
+begin
+  KeyLines(OldFile, Lines);
+  KeyLines(NewFile, Extra);
+  N := GetArrayLength(Lines);
+  for I := 0 to GetArrayLength(Extra) - 1 do
+  begin
+    Known := False;
+    for J := 0 to N - 1 do
+      if LineKey(Lines[J]) = LineKey(Extra[I]) then
+        Known := True;
+    if not Known then
+    begin
+      SetArrayLength(Lines, N + 1);
+      Lines[N] := Extra[I];
+      N := N + 1;
+    end;
+  end;
 end;
 
 // ------------------------------------------------------------------ running backend
@@ -551,16 +978,17 @@ begin
 end;
 
 // stops the backend of this installation before its files are replaced or removed. First "--quit": it asks the
-// instance running on the same data folder (the default one: no argument changes it) to stop cleanly, and waits
-// up to 10 s for its lock. Then, if an executable of {app} still runs (a version without --quit, or a stop that
-// did not finish), its forced end; never another copy (a development build, for example).
-procedure StopRunning();
+// instance running on the data folder Data (named by its settings file: the variable of this process may be
+// out of date) to stop cleanly, and waits up to 10 s for its lock. Then, if an executable of {app} still runs
+// (a version without --quit, or a stop that did not finish), its forced end; never another copy (a development
+// build, for example).
+procedure StopRunning(Data: String);
 var
   Exe, Dir: String;
 begin
   Exe := ExpandConstant('{app}\{#AppExe}');
   if FileExists(Exe) then
-    RunHidden(Exe, '--quit');
+    RunHidden(Exe, '--quit ' + SettingsArg(Data));
   Dir := ExpandConstant('{app}\');
   StringChangeEx(Dir, '''', '''''', True);
   RunHidden(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
@@ -583,25 +1011,20 @@ begin
     Result := FmtMessage(CustomMessage('UninstallFailed'), [Dir, IntToStr(Code)]);
 end;
 
-// True when Child is Parent or a folder inside it (paths without trailing backslash, case-insensitive)
-function IsSameOrInside(Child, Parent: String): Boolean;
-begin
-  Result := (CompareText(Child, Parent) = 0)
-    or (Pos(Lowercase(AddBackslash(Parent)), Lowercase(AddBackslash(Child))) = 1);
-end;
-
 // whether the folder of a previous installation in another folder may be deleted after its uninstallation,
 // checked BEFORE it (its executable is removed by it). The folder comes from InstallLocation of the registry:
 // a wrong value must never make the setup delete a folder that is not an installation of this application.
 // So it must hold the executable of the application, not be a drive root, and contain neither the user profile
-// (the data folder is in it), nor the data folder, nor the folder chosen for this installation.
+// (the default data folder is in it), nor the data folder in use, nor the one chosen, nor the folder chosen for
+// this installation.
 function OldDirDeletable(Dir: String): Boolean;
 begin
   Result := FileExists(AddBackslash(Dir) + '{#AppExe}')
     and (Length(Dir) > 3)
     and (CompareText(Dir, RemoveBackslashUnlessRoot(ExtractFileDrive(Dir))) <> 0)
     and not IsSameOrInside(ExpandConstant('{%USERPROFILE}'), Dir)
-    and not IsSameOrInside(DataDir(), Dir)
+    and not IsSameOrInside(OldDataDir, Dir)
+    and not IsSameOrInside(ChosenDataDir(), Dir)
     and not IsSameOrInside(ChosenDir(), Dir);
 end;
 
@@ -620,6 +1043,139 @@ begin
     if DirExists(Dir) then
       Sleep(500);
   end;
+end;
+
+// ------------------------------------------------------------------ data move
+
+// True when two files have the same content
+function SameContent(A, B: String): Boolean;
+begin
+  try
+    Result := GetSHA1OfFile(A) = GetSHA1OfFile(B);
+  except
+    Result := False;
+  end;
+end;
+
+// first step of the move, for one file: it is written next to its place in NewDir under a temporary name
+// (MoveSuffix) and checked, so that nothing of NewDir is replaced yet. The settings file is merged with the one
+// of NewDir when there is one; any other file is copied, then compared with its source.
+function StageFile(OldDir, NewDir, Rel: String): Boolean;
+var
+  Source, Target: String;
+  Lines: TArrayOfString;
+begin
+  Source := AddBackslash(OldDir) + Rel;
+  Target := AddBackslash(NewDir) + Rel;
+  Result := ForceDirectories(ExtractFileDir(Target));
+  if Result and IsSettings(Rel) and FileExists(Target) then
+  begin
+    MergedSettings(Source, Target, Lines);
+    Result := SaveKeyLines(Target + MoveSuffix, Lines);
+  end
+  else if Result then
+    Result := CopyFile(Source, Target + MoveSuffix, False) and SameContent(Source, Target + MoveSuffix);
+end;
+
+// deletes the temporary files of the move that are left (after a failure)
+procedure DiscardStaged(NewDir: String; Staged: TArrayOfString);
+var
+  I: Integer;
+begin
+  for I := 0 to GetArrayLength(Staged) - 1 do
+    DeleteFile(AddBackslash(NewDir) + Staged[I] + MoveSuffix);
+end;
+
+// second step of the move, once every file is staged: each temporary file takes its final name, replacing the
+// file NewDir held. Returns the file that failed, else ''.
+function CommitStaged(NewDir: String; Staged: TArrayOfString): String;
+var
+  I: Integer;
+  Target: String;
+begin
+  Result := '';
+  for I := 0 to GetArrayLength(Staged) - 1 do
+  begin
+    Target := AddBackslash(NewDir) + Staged[I];
+    if (FileExists(Target) and not DeleteFile(Target)) or not RenameFile(Target + MoveSuffix, Target) then
+    begin
+      Result := Target;
+      Exit;
+    end;
+  end;
+end;
+
+// copies the data of OldDir into NewDir, the application being stopped: every file of AddFiles, the settings
+// merged; a file that NewDir already holds is replaced only when Replace is set, else kept. OldDir is never
+// modified. Returns the file that failed, else ''. A failure while staging leaves the files of NewDir as they
+// were; a failure while committing (a file of NewDir that cannot be replaced) leaves those already replaced.
+function CopyData(OldDir, NewDir: String; Replace: Boolean): String;
+var
+  Files, Staged: TArrayOfString;
+  I, N: Integer;
+begin
+  Result := '';
+  N := 0;
+  AddFiles(OldDir, '', NewDir, Files);
+  for I := 0 to GetArrayLength(Files) - 1 do
+    if (Result = '') and (Replace or IsSettings(Files[I]) or not FileExists(AddBackslash(NewDir) + Files[I])) then
+    begin
+      SetArrayLength(Staged, N + 1);
+      Staged[N] := Files[I];
+      N := N + 1;
+      if not StageFile(OldDir, NewDir, Files[I]) then
+        Result := AddBackslash(OldDir) + Files[I];
+    end;
+  if Result = '' then
+    Result := CommitStaged(NewDir, Staged);
+  if Result <> '' then
+    DiscardStaged(NewDir, Staged);
+end;
+
+// last step of the move, after a successful copy: the old data folder is deleted, with its lock; the sub-folders
+// of KeptOut, which were not copied, stay, and the old folder with them. False when something else is left.
+function DeleteOldData(OldDir, NewDir: String): Boolean;
+var
+  R: TFindRec;
+  Path: String;
+begin
+  if FindFirst(AddBackslash(OldDir) + '*', R) then
+  try
+    repeat
+      Path := AddBackslash(OldDir) + R.Name;
+      if (R.Name <> '.') and (R.Name <> '..') then
+      begin
+        if (R.Attributes and FILE_ATTRIBUTE_DIRECTORY) = 0 then
+          DeleteFile(Path)
+        else if not KeptOut(Path, NewDir) then
+          DelTree(Path, True, True, True);
+      end;
+    until not FindNext(R);
+  finally
+    FindClose(R);
+  end;
+  RemoveDir(OldDir);
+  Result := not DirExists(OldDir) or KeptOut(OldDir, NewDir);
+end;
+
+// the data move accepted on the data page, made by PrepareToInstall once the application is stopped. When the
+// copy fails, a message names the file, the old folder is as it was and the installation goes on with it
+// (MoveFailed: settings, variable and launch use OldDataDir). When it succeeds, the old folder is deleted.
+procedure MoveDataDir();
+var
+  NewDir, Failed: String;
+begin
+  NewDir := ChosenDataDir();
+  WizardForm.PreparingLabel.Caption := CustomMessage('MovingData');
+  Failed := CopyData(OldDataDir, NewDir, ReplaceConflicts);
+  if Failed <> '' then
+  begin
+    MoveFailed := True;
+    Log('Data move from ' + OldDataDir + ' to ' + NewDir + ' failed on ' + Failed);
+    SuppressibleMsgBox(FmtMessage(CustomMessage('MoveFailed'), [NewDir, Failed, OldDataDir]), mbError, MB_OK, IDOK);
+  end
+  else if not DeleteOldData(OldDataDir, NewDir) then
+    SuppressibleMsgBox(FmtMessage(CustomMessage('MoveOldNotDeleted'), [OldDataDir]), mbInformation, MB_OK, IDOK);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
@@ -647,8 +1203,11 @@ begin
   if DirExists(ExpandConstant('{app}')) then
   begin
     WizardForm.PreparingLabel.Caption := CustomMessage('StoppingApp');
-    StopRunning();
+    StopRunning(OldDataDir);
   end;
+  // the application is stopped: the data move accepted on the data page
+  if MoveData then
+    MoveDataDir();
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
@@ -657,13 +1216,20 @@ begin
     WriteSettings();
 end;
 
-// at uninstallation: the backend is stopped before its files are removed; the data are kept, unless the user
-// asks to delete them
+// at uninstallation: the data folder is read from the user variable before the uninstallation removes it
+function InitializeUninstall(): Boolean;
+begin
+  OldDataDir := ExistingDataDir();
+  Result := True;
+end;
+
+// at uninstallation: the backend running on the data folder is stopped before its files are removed; the data
+// are kept, unless the user asks to delete them
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
-    StopRunning()
-  else if (CurUninstallStep = usPostUninstall) and DirExists(DataDir()) and not UninstallSilent then
-    if MsgBox(FmtMessage(CustomMessage('DeleteData'), [DataDir()]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-      DelTree(DataDir(), True, True, True);
+    StopRunning(OldDataDir)
+  else if (CurUninstallStep = usPostUninstall) and DirExists(OldDataDir) and not UninstallSilent then
+    if MsgBox(FmtMessage(CustomMessage('DeleteData'), [OldDataDir]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+      DelTree(OldDataDir, True, True, True);
 end;

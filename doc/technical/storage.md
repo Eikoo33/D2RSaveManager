@@ -14,7 +14,8 @@ The application has **no database**.
 The data folder is the folder of `settings.json`:
 
 - `%USERPROFILE%\.d2r-save-manager\` by default;
-- or the folder of the file given by `d2r.settings-file` / `D2R_SETTINGS_FILE` (see [configuration.md](configuration.md)).
+- or the folder of the file given by `d2r.settings-file` / `D2R_SETTINGS_FILE` (see [configuration.md](configuration.md));
+- for an installed application, the folder chosen in the Windows setup, which sets the user variable `D2R_SETTINGS_FILE` and can move the data to another folder (see [windows-installer.md](../installation/windows-installer.md#data-folder)).
 
 `d2r-infra` `JsonSettingsStore::data_dir` gives this folder.
 

@@ -69,7 +69,7 @@ Accepted by either executable. It asks the instance running on the same data fol
 - `--quit` starts no server, scan or backup, and writes its logs to the console only.
 - A second `--quit` sent at the same time waits for the stop already asked.
 - If the pipe cannot be created, the instance logs it and keeps serving.
-- The installer uses it before an update or an uninstallation.
+- The installer uses it before an update or an uninstallation, with `--d2r.settings-file` naming the settings file of the data folder (see [Data folder](#data-folder)).
 
 ### Icon of the executables
 
@@ -128,15 +128,17 @@ The Inno Setup script `installer/windows/D2RSaveManager.iss` is built by `instal
   - the port (`--d2r.port`);
   - the front-end folder (`--d2r.web-dir`), written with `/`, so that no `\` precedes a closing quote;
   - no `--d2r.git`: the application uses `git` from the `PATH`;
+  - no `--d2r.settings-file`: the application finds its data folder through the user variable `D2R_SETTINGS_FILE` (see [Data folder](#data-folder));
   - no `--open`: it is silent.
-- **Start menu shortcut**, and the "Launch D2R Save Manager now" box at the end of the installation: the same command with `--open`. If the application already runs, its interface opens.
+- **Start menu shortcut**: the same command with `--open`. If the application already runs, its interface opens.
+- **"Launch D2R Save Manager now" box** at the end of the installation: the command of the shortcut, plus `--d2r.settings-file` (function `LaunchArgs` of the script). The setup started before the variable was written, and a process it starts inherits its environment.
 - The icons of the shortcut and of the uninstallation are those of the exe. `installer/windows/d2r-save-manager.ico` is only the icon of the setup itself.
 
 ### Update and uninstallation
 
 The procedure `StopRunning` of the script stops the running application:
 
-1. `"{app}\d2r-save-manager.exe" --quit` first: clean stop, at most 10 s.
+1. `"{app}\d2r-save-manager.exe" --quit "--d2r.settings-file=<data folder>\settings.json"` first: clean stop of the instance of that data folder, at most 10 s. The data folder is the one in use before the setup or the uninstaller changes anything.
 2. Then a forced stop of the `d2r-save-manager` / `d2r-server` processes whose path starts with `{app}\` only, never a development build.
 
 This also covers a version without `--quit`.
@@ -202,7 +204,8 @@ flowchart TD
 3. **Uninstallation**: `PrepareToInstall` runs that uninstaller silently (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART`) before installing, in both cases:
    - the previous backend is stopped;
    - its files, Run value and shortcuts are removed, then written again by the setup;
-   - the data folder is kept. The uninstaller only asks about it when not silent.
+   - the data folder is kept. The uninstaller only asks about it when not silent;
+   - the user variable `D2R_SETTINGS_FILE` is removed, then written again by the setup. The setup has read it before, when the wizard started (see [Data folder](#data-folder)).
 
    If that uninstallation fails, the setup stops with a message asking to uninstall the previous version from the Windows settings.
 4. **Old folder** (another folder only): it is then deleted by `DeleteOldDir`.
@@ -211,7 +214,7 @@ flowchart TD
    - Only if the guard `OldDirDeletable`, checked before the uninstallation, allows it:
      - the folder holds `d2r-save-manager.exe`;
      - it is not a drive root, nor `\\server\share`;
-     - it contains neither the user profile, nor the data folder, nor the chosen folder.
+     - it contains neither the user profile, nor the data folder in use, nor the data folder chosen, nor the chosen installation folder.
 
    A wrong `InstallLocation` therefore never deletes anything.
 
@@ -220,9 +223,10 @@ Without uninstall key, a folder still holding files gets the usual update (`Stop
 ### Option pages
 
 1. Saves folder and port.
-2. Languages.
-3. Scans and mules.
-4. An information page **Git**:
+2. Data folder (see [Data folder](#data-folder)).
+3. Languages.
+4. Scans and mules.
+5. An information page **Git**:
    - the commit / push of the saves after a backup needs Git for Windows installed (`git` on the `PATH`, download page `https://git-scm.com/download/win`);
    - every other feature works without it;
    - shown on every interactive installation, without detecting git. The application says so in its Backups tab when git is missing.
@@ -233,6 +237,7 @@ Silent parameters:
 |---|---|
 | `/SAVESDIR` | saves folder |
 | `/PORT` | port |
+| `/DATADIR` | data folder (see [Silent installation](#silent-installation)) |
 | `/LANGUAGE` | interface language |
 | `/ITEMLANGUAGE` | item language |
 | `/SCANINTERVAL` | `scanIntervalMinutes`: minutes between two periodic scans |
@@ -241,9 +246,97 @@ Silent parameters:
 
 ### Data folder
 
-- It is the backend's default: `%USERPROFILE%\.d2r-save-manager`.
-- The uninstaller asks whether to delete it, "No" by default.
-- The question names what it holds: settings, histories, logs, favourite lists and the characters set aside by a restore (`RG-RST-04`).
+The user chooses the data folder (settings, histories, logs: see [storage.md](../technical/storage.md#data-folder)) on a page of the setup, shown on every installation, updates included.
+
+The page proposes the first of:
+
+1. the folder given by `/DATADIR`;
+2. the data folder in use: the folder of the file named by the user variable `D2R_SETTINGS_FILE`, read from `HKCU\Environment`. A value that is not the absolute path of a file is ignored;
+3. the backend's default, `%USERPROFILE%\.d2r-save-manager`.
+
+The functions and variables of the script involved:
+
+| Name in the `.iss` | What it is |
+|---|---|
+| `ExistingDataDir` | reads the data folder in use (items 2 and 3 above) |
+| `OldDataDir` | that folder, kept from the start of the wizard or of the uninstaller |
+| `ChosenDataDir` | the folder typed on the page, normalised by `NormalDir` |
+| `NormalDir` | trims a path, reads `/` as `\`, resolves `.` and `..`, drops the trailing `\` |
+| `DataDir` | the folder the installation uses: the chosen one, or `OldDataDir` after a failed move |
+| `DataDirError` | the reason a folder is refused |
+| `AskMove` | the questions of the data move |
+| `MoveDataDir` | the data move itself |
+
+#### Variable `D2R_SETTINGS_FILE`
+
+- The setup writes the user variable `D2R_SETTINGS_FILE` = `<data folder>\settings.json` (value of `HKCU\Environment`, section `[Registry]`). The application reads it as its settings file (see [configuration.md](../technical/configuration.md#properties)).
+- It is always written, for the default folder too: the next setup and the uninstaller find the data folder in a single place.
+- The uninstaller removes it.
+- `ChangesEnvironment=yes`: the setup and the uninstaller tell the running programs that the environment changed. The Explorer, which starts the shortcut, then reads the variable again. A program that ignores this message only sees the variable once the session is opened again.
+- A process started before the change keeps its old environment, the setup included. So the setup never relies on the variable for what it runs itself: the launch at the end of the installation and every `--quit` name the settings file with `--d2r.settings-file`.
+
+#### Refused folders
+
+`DataDirError` is checked on Next of the page, in this order. A refusal shows a message and stays on the page.
+
+| Refused folder | Why |
+|---|---|
+| a path that is not absolute (no drive letter, nor `\\server\share`) | the application would read it from its working folder. Inno Setup's own check of the field may refuse it first, with its own message |
+| the game saves folder typed on the first page, the default one `%USERPROFILE%\Saved Games\Diablo II Resurrected`, or a folder inside either | the scan would read the data folder as an archive folder |
+| the installation folder or a folder inside it | an update or an uninstallation removes it |
+| a folder that cannot be created or written to | `IsWritable` creates it, writes then deletes a test file, and removes the folders it created |
+| an existing folder that holds files or sub-folders but no `settings.json` | it is not a data folder, and the uninstaller may delete the data folder |
+
+The folder already in use is never refused for what it holds.
+
+#### Data move
+
+When the chosen folder is not the one in use and the one in use holds files, `AskMove` asks, on Next of the page:
+
+1. **Move the data?** Yes, No or Cancel. Cancel stays on the page.
+2. **Which files to keep?** Only after Yes, and only when the chosen folder already holds files of the same names (`settings.json` excepted). The question lists them (15 at most, the others counted) and is asked once for all: Yes replaces them with those of the old folder, No keeps those of the new folder, Cancel stays on the page.
+
+| Answer | What happens |
+|---|---|
+| Yes | the data are moved by `PrepareToInstall`, once the previous installation is uninstalled and the application stopped |
+| No | the old folder is left as it is, and the application starts in the new folder |
+
+What is moved:
+
+| Content of the old folder | What the move does |
+|---|---|
+| `settings.json`, when the new folder has one too | merged (`MergedSettings`): every key of the old folder keeps its value, and the keys only the new folder has are added |
+| `settings.json`, otherwise | copied |
+| `d2r-save-manager.lock` | not copied, deleted with the old folder |
+| a sub-folder that is, or holds, the new data folder or the installation folder | left where it is, and the old folder with it |
+| every other file, sub-folders included | copied; a file the new folder already holds follows the answer to the second question |
+
+The steps of the move (`CopyData`, then `DeleteOldData`):
+
+1. **Staging**: each file is written in the new folder under a temporary name (suffix `.d2r-move`) and compared with its source (SHA-1). Nothing of the new folder is replaced yet.
+2. **Commit**: once every file is staged, each temporary file takes its final name.
+3. **Deletion**: the old folder is deleted. If something of it cannot be deleted, a message says so and the installation goes on with the new folder.
+
+When step 1 or 2 fails:
+
+- a message names the file involved;
+- the temporary files are deleted;
+- the old folder is as it was: the move only reads it before step 3;
+- the installation goes on **with the old folder**: the settings are written there, the variable names it, and the application starts on it;
+- after a failure of step 1, the new folder holds the files it held, and possibly empty sub-folders. After a failure of step 2, the files already replaced stay replaced.
+
+#### Silent installation
+
+- With `/DATADIR=<folder>`: that folder is used, after the same checks. A refused folder stops the setup.
+- Without it: the folder in use, else the default one.
+- No question is asked and nothing is moved, even when `/DATADIR` names another folder than the one in use: the application starts in the folder given, and the old one is left as it is.
+
+#### Uninstallation and the data folder
+
+- The uninstaller reads the data folder from the user variable when it starts (`InitializeUninstall`), before the variable is removed.
+- It stops the instance of that folder (see [Update and uninstallation](#update-and-uninstallation)).
+- It asks whether to delete that folder, "No" by default. A silent uninstallation does not ask and keeps it.
+- The question names what the folder holds: settings, histories, logs, favourite lists and the characters set aside by a restore (`RG-RST-04`).
 
 ### Former backend
 
@@ -277,7 +370,14 @@ The procedure is in [release.md](../development/release.md).
 
 ### `settings.json`
 
-The installer rewrites the keys of `settings.json` it sets and keeps the others. It re-reads the file line by line, which relies on the format written by the backend: one key per line, non-ASCII escaped (see [configuration.md](../technical/configuration.md)).
+The installer rewrites the keys of `settings.json` it sets and keeps the others, in the data folder of the installation (after the data move, when there is one). It re-reads the file line by line, which relies on the format written by the backend: one key per line, non-ASCII escaped (see [configuration.md](../technical/configuration.md)). The merge of a data move reads both files the same way.
+
+| Function in the `.iss` | What it does |
+|---|---|
+| `IsSetupKey` | tells the keys the setup sets |
+| `KeyLines` | reads the `"key" : value` lines of a file |
+| `SaveKeyLines` | writes such lines back as a settings file |
+| `WriteSettings` | writes the keys of the setup, then the other keys of the existing file |
 
 ## Signing and updates
 
