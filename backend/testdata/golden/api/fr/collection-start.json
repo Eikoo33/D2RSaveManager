@@ -10,7 +10,7 @@
     "contentType": "application/json",
     "body": {
       "fromChronicle": 509,
-      "foundBefore": 51
+      "foundBefore": 49
     }
   }
 }

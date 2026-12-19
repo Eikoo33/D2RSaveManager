@@ -183,7 +183,7 @@ backend/
       src/placement/          free space, equipment and attributes of the item move
       src/statistics/         statistics of a wearer (skills, defense, damage)
       donnees/excel/, donnees/strings/   embedded tables
-      donnees/collection/     list kept by hand of what only exists in Reign of the Warlock
+      donnees/collection/     lists kept by hand of what only exists in one kind of game
       translations/           en.json and fr.json, texts of the backend
     d2r-app/      use cases and ports, one folder per domain (a parent file such as scan.rs
                   holds the use case and declares the submodules of its folder)   → d2r-app modules
@@ -379,7 +379,7 @@ The pure domain.
 | `runewords` | the runewords of the game (`runes.txt`), in the order of the table, with whether the game makes them (`complete`) and their runes in order (`Rune1` to `Rune6`) |
 | `uniques_and_sets` | unique items, set items and set names (`uniqueitems.txt`, `setitems.txt`, `sets.txt`), with whether the game's Chronicle leaves a row out (`disableChronicle`) |
 | `collection_catalogue` | the catalogue of the collection, one per kind of game: the uniques, set items, runes and runewords there are to find, their keys, the runes of a runeword, and the key of a described item ([rules-implementation.md](rules-implementation.md#collection)) |
-| `collection_catalogue/warlock_only` | the list kept by hand of what only exists in Reign of the Warlock (`WarlockOnly`), read from `donnees/collection/` and checked against the catalogue |
+| `collection_catalogue/kind_only_list` | a list kept by hand of what only exists in one kind of game (`KindOnlyList`), read from `donnees/collection/` and checked against the catalogue of the game tables |
 | `skills_and_classes` | classes and skills: [functions below](#skills_and_classes) |
 | `language` | the languages of the game texts |
 | `describe/` | description of an item: [submodules below](#describe) |
@@ -402,6 +402,7 @@ The pure domain.
 | `translations` | texts the backend writes for the user, looked up by key: `text`, `text_with` |
 | `donnees/excel/`, `donnees/strings/` | embedded tables (below) |
 | `donnees/collection/reign-of-the-warlock-only.txt` | embedded list, kept by hand, of what only exists in Reign of the Warlock: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
+| `donnees/collection/expansion-only.txt` | embedded list, kept by hand, of what only exists in the Expansion: [rules-implementation.md](rules-implementation.md#one-catalogue-per-kind-of-game) |
 | `translations/en.json`, `fr.json` | one embedded file per language, see [Texts of the backend](#texts-of-the-backend) |
 
 Embedded tables of `donnees/`:

@@ -15,8 +15,8 @@
       },
       "state": "started",
       "startedAt": 1796083200000,
-      "found": 560,
-      "total": 682,
+      "found": 558,
+      "total": 676,
       "novelties": 0,
       "originLabels": {
         "chronicle": "Chronicle",
@@ -27,8 +27,8 @@
         {
           "key": "uniques",
           "label": "Uniques",
-          "found": 373,
-          "total": 415,
+          "found": 371,
+          "total": 409,
           "groups": [
             {
               "key": "weapons",
@@ -8559,8 +8559,8 @@
             {
               "key": "jewelleryAndCharms",
               "label": "Jewelry and charms",
-              "found": 43,
-              "total": 59,
+              "found": 41,
+              "total": 53,
               "groups": [
                 {
                   "key": "amul",
@@ -9411,8 +9411,8 @@
                 {
                   "key": "char",
                   "label": "Charms",
-                  "found": 9,
-                  "total": 21,
+                  "found": 7,
+                  "total": 15,
                   "groups": [],
                   "entries": [
                     {
@@ -9570,126 +9570,6 @@
                           "socketedIn": null
                         }
                       ]
-                    },
-                    {
-                      "key": "unique:401",
-                      "name": "Cold Rupture",
-                      "code": "cm3",
-                      "category": "char",
-                      "uniqueId": 401,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "owned",
-                      "find": {
-                        "foundAt": 1796083200000,
-                        "origin": "foundBefore",
-                        "source": null,
-                        "novelty": false
-                      },
-                      "copies": [
-                        {
-                          "itemId": "/Lydia#caf0e5f6",
-                          "ownerType": "character",
-                          "ownerId": "/Lydia",
-                          "ownerName": "Lydia",
-                          "ownerClass": "Amazon",
-                          "folder": "",
-                          "archived": false,
-                          "location": "inventory",
-                          "locationLabel": "Inventory",
-                          "socketedIn": null
-                        },
-                        {
-                          "itemId": "Archive/Lydia#caf0e5f6",
-                          "ownerType": "character",
-                          "ownerId": "Archive/Lydia",
-                          "ownerName": "Lydia",
-                          "ownerClass": "Amazon",
-                          "folder": "Archive",
-                          "archived": true,
-                          "location": "inventory",
-                          "locationLabel": "Inventory",
-                          "socketedIn": null
-                        }
-                      ]
-                    },
-                    {
-                      "key": "unique:402",
-                      "name": "Flame Rift",
-                      "code": "cm3",
-                      "category": "char",
-                      "uniqueId": 402,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "owned",
-                      "find": {
-                        "foundAt": 1796083200000,
-                        "origin": "foundBefore",
-                        "source": null,
-                        "novelty": false
-                      },
-                      "copies": [
-                        {
-                          "itemId": "f976938d",
-                          "ownerType": "character",
-                          "ownerId": "/Eikar",
-                          "ownerName": "Eikar",
-                          "ownerClass": "Warlock",
-                          "folder": "",
-                          "archived": false,
-                          "location": "inventory",
-                          "locationLabel": "Inventory",
-                          "socketedIn": null
-                        }
-                      ]
-                    },
-                    {
-                      "key": "unique:403",
-                      "name": "Crack of the Heavens",
-                      "code": "cm3",
-                      "category": "char",
-                      "uniqueId": 403,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
-                      "copies": []
-                    },
-                    {
-                      "key": "unique:404",
-                      "name": "Rotting Fissure",
-                      "code": "cm3",
-                      "category": "char",
-                      "uniqueId": 404,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
-                      "copies": []
-                    },
-                    {
-                      "key": "unique:405",
-                      "name": "Bone Break",
-                      "code": "cm3",
-                      "category": "char",
-                      "uniqueId": 405,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
-                      "copies": []
-                    },
-                    {
-                      "key": "unique:406",
-                      "name": "Black Cleft",
-                      "code": "cm3",
-                      "category": "char",
-                      "uniqueId": 406,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
-                      "copies": []
                     },
                     {
                       "key": "unique:426",
@@ -17758,7 +17638,7 @@
         },
         {
           "date": "2026-12-01",
-          "found": 560
+          "found": 558
         }
       ]
     }

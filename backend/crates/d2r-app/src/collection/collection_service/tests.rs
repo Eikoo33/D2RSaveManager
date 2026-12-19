@@ -409,10 +409,8 @@ fn a_find_of_the_chronicle_outside_the_catalogue_is_ignored_and_counted_in_the_l
     let store = FakeCollectionStore::default();
     let chronicle = Chronicle {
         set_items: vec![find(9999, 0, NEW_YEAR_MINUTES)],
-        uniques: vec![
-            find(9999, 3, NEW_YEAR_MINUTES),
-            find(3, 3, NEW_YEAR_MINUTES),
-        ],
+        // an original Cold Rupture, which only the catalogue of the Expansion holds
+        uniques: vec![find(401, 3, NEW_YEAR_MINUTES), find(3, 3, NEW_YEAR_MINUTES)],
         runewords: vec![find(1, 0, NEW_YEAR_MINUTES)],
     };
     let snapshot = snapshot(
@@ -714,17 +712,17 @@ fn reference_take_over(mode: GameMode, misc_items: MiscItems) -> (CollectionStar
 fn the_take_over_of_the_reference_saves_gives_their_chronicle_then_what_their_characters_hold() {
     let (start, collection) = reference_take_over(WARLOCK, MiscItems::Hidden);
     // the 126 set items, 363 uniques and 20 runewords of the Chronicle all are in the
-    // catalogue; the scan sees 221 entries of it, 170 of them already in the Chronicle
+    // catalogue; the scan sees 219 entries of it, 170 of them already in the Chronicle
     assert_eq!(
         start,
         CollectionStart {
             from_chronicle: 509,
-            found_before: 51,
+            found_before: 49,
         }
     );
-    assert_eq!(collection.finds().count(), 560);
+    assert_eq!(collection.finds().count(), 558);
     // found before: every rune (the Chronicle holds none), 6 runewords, 2 set items and
-    // 10 uniques
+    // 8 uniques
     let mut found_before: HashMap<&str, usize> = HashMap::new();
     for (key, find) in collection.finds() {
         if find.origin == Origin::FoundBefore {
@@ -734,7 +732,7 @@ fn the_take_over_of_the_reference_saves_gives_their_chronicle_then_what_their_ch
     }
     assert_eq!(
         found_before,
-        HashMap::from([("rune", 33), ("runeword", 6), ("set", 2), ("unique", 10)])
+        HashMap::from([("rune", 33), ("runeword", 6), ("set", 2), ("unique", 8)])
     );
     assert_eq!(
         collection.find("unique:436"),

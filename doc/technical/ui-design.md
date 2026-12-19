@@ -1551,7 +1551,7 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 While the collection of the game mode shown is not started, the card of the Collection tab shows, under its title and introduction, from top to bottom (14 px between blocks):
 
 1. the sentence "The collection of this game mode is not started.";
-2. the list of what there is to find, one bulleted line per category ("Uniques: 415 to find");
+2. the list of what there is to find, one bulleted line per category ("Uniques: 409 to find");
 3. the question "How do you want to start it?", in semi-bold;
 4. the two choices side by side, as two boxes of a grid (260 px wide at least, they go one under the other when the card is narrower; gap 14);
 5. while the start runs, the progress text (faint, `role="status"`);
@@ -1598,7 +1598,7 @@ Three panels (`.panel`, gap 12, 14 under the intro), left → right:
 
 | Part | Look |
 |---|---|
-| found count | "681 / 682 found (99%)", 15 px, gold, like the summary of the tab |
+| found count | "675 / 676 found (99%)", 15 px, gold, like the summary of the tab |
 | bar | 6 px high, pill, `--border` border, `--panel-2` background, filled in `--gold-dim` up to the percentage, as the experience bar |
 | category row | a four-column grid shared by the rows, so that they align: label, bar, count (muted), percentage; 12.5 px, numbers in tabular figures |
 | complete (100 %) | the fill of the bar and the percentage in the success green `#9fd49a` |

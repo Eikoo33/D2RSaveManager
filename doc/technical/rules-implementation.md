@@ -558,20 +558,20 @@ Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elem
 
 ## Collection
 
-The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, built once per kind of game from the embedded tables (`Catalogue::game`).
+The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, built once per kind of game from the embedded tables and lists (`Catalogue::game`).
 
 | Type or function | What it does |
 |---|---|
 | `Catalogue::build(&CatalogueTables)` | builds the catalogue from the uniques and sets, the codec tables, the runewords and the strings |
-| `Catalogue::game(GameKind)` | the catalogue of a kind of game, built on first use: everything the tables count for `Warlock`, without the list of `WarlockOnly` for `Expansion` |
-| `Catalogue::without(&WarlockOnly)` | a copy of the catalogue without the entries of the list |
+| `Catalogue::game(GameKind)` | the catalogue of a kind of game, built on first use: everything the tables count, without the list of the Expansion for `Warlock` and without the list of Reign of the Warlock for `Expansion` |
+| `Catalogue::without(&KindOnlyList)` | a copy of the catalogue without the entries of the list |
 | `Catalogue::entries()` | every entry: uniques, set items, runes, runewords |
 | `Catalogue::entry(key)` | the entry of a key, none if the catalogue has none |
 | `Catalogue::key_of(&DescribedItem, Language)` | the key of the entry of a described item, none for an item the catalogue does not hold |
 | `CatalogueEntry` | `key`, `name_key` (key of the name in the strings), `name` (`Localized`, the name in every language), `code` (the base, for the picture; none for a runeword), `kind` |
 | `EntryKind` | the category with its identifiers and sub-group: `Unique { id, family, item_type }`, `SetItem { id, set_key, set_name }`, `Rune`, `Runeword { name_id, runes }` (`runes`: the codes of its runes, `r01` to `r33`, in the order they go into the item) |
-| `WarlockOnly::parse(text, &Catalogue)` | reads the list of what only exists in Reign of the Warlock, each line checked against the catalogue given; `ListError` otherwise |
-| `WarlockOnly::contains(key)` | whether the list names a key |
+| `KindOnlyList::parse(text, &Catalogue)` | reads a list of what only exists in one kind of game, each line checked against the catalogue given; `ListError` otherwise |
+| `KindOnlyList::contains(key)` | whether the list names a key |
 | `UniqueFamily` | `Weapons`, `Armour`, `JewelleryAndCharms` |
 | `Localized::text(Language)` | a name in a language, without gender tags nor colour codes (`text_format::plain`) |
 
@@ -596,7 +596,7 @@ The runewords are filtered on `RunewordDef.complete`.
 
 `ItemBase.quest_item` is not `ItemBase.misc_item`: `misc_item` hides from the item lists only the 14 codes of `REAL_QUEST_ITEMS` among the quest items, and none of the bases of a unique; `quest_item` is true for every row whose `quest` is not 0, such as the Horadric Staff (`hst`) or the Horadric Cube (`box`).
 
-Tests: `a_row_whose_base_is_a_quest_item_is_left_out` (small tables) and `the_game_catalogue_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` (the game tables: the identifiers left out) of `collection_catalogue/tests.rs`; `reads_every_column_of_an_item` of `codec_tables.rs` reads the column `quest`.
+Tests: `a_row_whose_base_is_a_quest_item_is_left_out` (small tables) and `the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` (the game tables: the identifiers left out) of `collection_catalogue/tests.rs`; `reads_every_column_of_an_item` of `codec_tables.rs` reads the column `quest`.
 
 ### Groups of the catalogue
 
@@ -611,14 +611,23 @@ The keys `unique:` and `set:` are those of the grouping of the search results (`
 
 ### One catalogue per kind of game
 
-The list is the file `backend/crates/d2r-core/donnees/collection/reign-of-the-warlock-only.txt`, embedded with `include_str!` (`WARLOCK_ONLY_LIST`). Its format:
+The two lists are files of `backend/crates/d2r-core/donnees/collection/`, embedded with `include_str!`:
+
+| File | Constant | Catalogue that leaves it out |
+|---|---|---|
+| `reign-of-the-warlock-only.txt` | `WARLOCK_ONLY_LIST` | `EXPANSION_CATALOGUE`, the one of `GameKind::Expansion` |
+| `expansion-only.txt` | `EXPANSION_ONLY_LIST` | `WARLOCK_CATALOGUE`, the one of `GameKind::Warlock` |
+
+Both catalogues come from `TABLES_CATALOGUE`, the catalogue `Catalogue::build` makes of the game tables: `tables_catalogue_without` reads a list against it (`KindOnlyList::parse`) and gives `TABLES_CATALOGUE.without(&list)`. The charm exception of `collected_base` applies to both: the original sunder charms (`unique:401` to `unique:406`) and the renewed ones (`unique:427`, `unique:433` to `unique:437`) all have `disableChronicle` set, so only the lists tell them apart.
+
+The format of a list:
 
 | Line | Meaning |
 |---|---|
 | empty, or starting with `#` | ignored |
 | `<key> <English name>` | an entry: its catalogue key, one space, then the English name of the entry (`Localized::text(Language::En)`), which guards against an identifier that moved to another row |
 
-`WarlockOnly::parse` refuses the list at its first wrong line, numbered from 1:
+`KindOnlyList::parse` refuses a list at its first wrong line, numbered from 1:
 
 | `ListError` | Line |
 |---|---|
@@ -627,7 +636,9 @@ The list is the file `backend/crates/d2r-core/donnees/collection/reign-of-the-wa
 | `WrongName { line, key, expected }` | a name that is not the English name of the entry |
 | `Duplicate { line, key }` | a key already listed |
 
-The catalogue of the Expansion (`EXPANSION_CATALOGUE`) reads the list against the catalogue of Reign of the Warlock (`WARLOCK_CATALOGUE`) and stops the application on a `ListError`. A wrong embedded list cannot ship: the test `the_embedded_list_is_valid` of `collection_catalogue/warlock_only.rs` and the tests that build both catalogues fail first.
+The catalogue of each kind of game stops the application on a `ListError` of its list. A wrong embedded list cannot ship: the test `the_embedded_lists_are_valid` of `collection_catalogue/kind_only_list.rs` and the tests that build both catalogues fail first.
+
+A find recorded under a key the catalogue of its mode no longer holds, such as `unique:401` in Reign of the Warlock, is kept in the file and counted nowhere: test `a_find_the_catalogue_of_the_mode_no_longer_holds_stays_in_the_file_and_is_not_counted` of `collection/collection_service/scan_tests.rs`. A find of the Chronicle on such a row is ignored and counted in the `DEBUG` log line of the take-over: test `a_find_of_the_chronicle_outside_the_catalogue_is_ignored_and_counted_in_the_logs` of `collection/collection_service/tests.rs`, whose Chronicle reports row 401.
 
 ### An item and its entry
 
@@ -644,8 +655,8 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection_catalogue/tests.rs` | small tables for each rule; the game tables for the counts of each kind of game, the rows left out, the entries the Expansion leaves out, the runes of a runeword and the unique names of the runewords |
-| `collection_catalogue/warlock_only.rs` | the format of the list and each `ListError`; the embedded list is valid |
+| `collection_catalogue/tests.rs` | small tables for each rule; the game tables for the counts of each kind of game, the rows left out, the entries each kind of game leaves out, the runes of a runeword and the unique names of the runewords |
+| `collection_catalogue/kind_only_list.rs` | the format of a list and each `ListError`; both embedded lists are valid |
 
 ### A collection is started by the user
 
@@ -769,7 +780,7 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `collection/collection_service/tests.rs` | built snapshots for each rule (choices, refusals, Chronicle, socketed items, catalogue of the kind of game, logs, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 51 found before (33 runes, 6 runewords, 2 set items, 10 uniques), the same with `showMiscItems`; the other modes give none |
+| `collection/collection_service/tests.rs` | built snapshots for each rule (choices, refusals, Chronicle, socketed items, catalogue of the kind of game, logs, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 49 found before (33 runes, 6 runewords, 2 set items, 8 uniques), the same with `showMiscItems`; the other modes give none |
 | `error_messages/collection.rs` | the code and the messages of each `CollectionError` |
 | `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |
 

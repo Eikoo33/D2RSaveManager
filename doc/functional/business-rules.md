@@ -2633,8 +2633,8 @@ The rows the Chronicle leaves out, and what the collection does with them:
 | Darkfear | Armet (`ulm`) | left out |
 | Gore Ripper, Zakarum's Salvation, Odium, Larzuk's Champion, Giantmaimer, Nethercrow, Warriv's Warder, Merman's Speed, Sigurd's Staunch | none | left out |
 | the five items of the set Warlord's Glory | Gauntlets, Great Helm…: no charm | left out |
-| Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft | Grand Charm (`cm3`, type `lcha`, Large Charm) | counted |
-| their six "Crafted" versions (Crafted Cold Rupture…) | Crafted Sunder Charm (`cs2`, type `csch`) | counted |
+| Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft | Grand Charm (`cm3`, type `lcha`, Large Charm) | counted in the Expansion only (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) |
+| their six "Crafted" versions, shown as Renewed Cold Rupture… | Crafted Sunder Charm (`cs2`, type `csch`) | counted in Reign of the Warlock only |
 
 The uniques whose base is a quest item, left out of the catalogue of every kind of game (no set item has such a base):
 
@@ -2653,7 +2653,7 @@ Each kind of game has its own catalogue (see [One catalogue per kind of game](#o
 
 | Category | Reign of the Warlock | Expansion |
 |---|---|---|
-| uniques | 415 | 397 |
+| uniques | 409 | 385 |
 | set items | 135 | 127 |
 | runes | 33 | 33 |
 | runewords | 99 | 94 |
@@ -2686,26 +2686,40 @@ Every unique of the game has a base of one of these categories. A base of anothe
 
 ### One catalogue per kind of game
 
-The tables do not tell which items only exist in Reign of the Warlock. So a list kept by hand names them: the file `reign-of-the-warlock-only.txt`, embedded with the game tables.
+The tables do not tell which items only exist in one kind of game. So two lists kept by hand name them, embedded with the game tables:
+
+| List | File | What it names |
+|---|---|---|
+| what only exists in Reign of the Warlock | `reign-of-the-warlock-only.txt` | what the collections of the Expansion do not count |
+| what only exists in the Expansion | `expansion-only.txt` | what the collections of Reign of the Warlock do not count |
 
 | Kind of game | Its catalogue |
 |---|---|
-| Reign of the Warlock | everything the rules above count |
-| Expansion | the same, without the entries of the list |
+| Reign of the Warlock | everything the rules above count, without the entries of the list of the Expansion |
+| Expansion | everything the rules above count, without the entries of the list of Reign of the Warlock |
 
-What the list holds, and why:
+What the list of Reign of the Warlock holds, and why:
 
 | Entries | Identifiers | Why they only exist in Reign of the Warlock |
 |---|---|---|
 | the twelve uniques of the group `Warlock Class Pack`: Ars Al'Diabolos, Ars Tor'Baalos, Ars Dul'Mephistos, Measured Wrath, Dreadfang, Wraithstep, Bloodpact Shard, Sling, Opalvein, Entropy Locket, Gheed's Wager, Hellwarden's Will | `uniqueitems.txt` 408 to 419 | the group of the Warlock, the class of Reign of the Warlock; the first four are on grimoires and burnt texts, bases of the Warlock |
 | the six uniques on a Colossal Jewel (`cjw`): Defender's Bile, Guardian's Thunder, Protector's Frost, Defender's Fire, Protector's Stone, Guardian's Light | `uniqueitems.txt` 420 to 425 | the Colossal Jewel only exists in Reign of the Warlock |
+| the six latent sunder charms (rows `PreCrafted …` of the table, shown as Latent Cold Rupture…) and the six renewed ones (rows `Crafted …`, shown as Renewed Cold Rupture…) | `uniqueitems.txt` 426 to 437 | the sunder charms added with Reign of the Warlock, which replace the original ones there |
 | the three items of the set Bane's Garments | `setitems.txt` 132 to 134 | a set added with the Warlock: its names come after his in the strings |
 | the five items of the set Horazon's Splendor | `setitems.txt` 135 to 139 | the same; Horazon's Secrets is on an Occult Codex, a base of the Warlock |
 | the runewords Authority, Void, Coven, Vigilance and Ritual | `runes.txt` | they give Warlock skills (Psychic Ward, Miasma Chains, Abyss, Sigil Lethargy, Sigil Death), or go into a grimoire (Vigilance) |
 
-The runes exist in both kinds of game: the list names none.
+What the list of the Expansion holds, and why:
 
-The list is checked against the catalogue of Reign of the Warlock. Each line gives the key of an entry and its English name. A key the catalogue does not hold, a name that is not the name of that entry, or a key listed twice is refused. After a game patch, the list is kept by hand: see [Keeping the list of what only exists in Reign of the Warlock](../procedures/collection-warlock-only-list.md).
+| Entries | Identifiers | Why they only exist in the Expansion |
+|---|---|---|
+| the six original sunder charms: Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft | `uniqueitems.txt` 401 to 406 | the sunder charms of the Expansion, replaced in Reign of the Warlock by the latent and renewed ones |
+
+The runes exist in both kinds of game: the lists name none.
+
+Each list is checked against the catalogue of everything the rules above count. Each line gives the key of an entry and its English name. A key that catalogue does not hold, a name that is not the name of that entry, or a key listed twice is refused. After a game patch, the lists are kept by hand: see [Keeping the lists of what only exists in one kind of game](../procedures/collection-kind-only-lists.md).
+
+A find already recorded under a key the catalogue of its game mode no longer holds, such as an original sunder charm in a collection of Reign of the Warlock, stays in the collection file and is not counted. A find of the Chronicle on such a row is ignored.
 
 What the tables hold, and why they cannot tell the kind of game:
 

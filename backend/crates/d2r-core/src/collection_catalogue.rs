@@ -1,9 +1,10 @@
 //! Catalogue of the collection ("Holy Grail"): everything there is to find, built from the
 //! game tables. Four categories: the uniques (`uniqueitems.txt`), the set items
 //! (`setitems.txt`), the runes (base items of type `rune`) and the runewords (`runes.txt`).
-//! One catalogue per kind of game: the tables do not tell what only exists in Reign of the
-//! Warlock, so a list kept by hand ([`WarlockOnly`]) names it, and the catalogue of the
-//! Expansion leaves it out.
+//! One catalogue per kind of game: the tables do not tell what only exists in one kind, so two
+//! lists kept by hand ([`KindOnlyList`]) name what only exists in the Expansion and what only
+//! exists in Reign of the Warlock, and the catalogue of each kind leaves out the list of the
+//! other.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -18,15 +19,19 @@ use crate::search::normalize;
 use crate::string_table::StringTable;
 use crate::uniques_and_sets::UniquesAndSets;
 
-mod warlock_only;
+mod kind_only_list;
 
-pub use warlock_only::{ListError, WarlockOnly};
+pub use kind_only_list::{KindOnlyList, ListError};
+
+/// The list, kept by hand, of what only exists in the Expansion.
+const EXPANSION_ONLY_LIST: &str = include_str!("../donnees/collection/expansion-only.txt");
 
 /// The list, kept by hand, of what only exists in Reign of the Warlock.
 const WARLOCK_ONLY_LIST: &str = include_str!("../donnees/collection/reign-of-the-warlock-only.txt");
 
-/// Catalogue of Reign of the Warlock: everything in the game tables, built on first use.
-static WARLOCK_CATALOGUE: LazyLock<Catalogue> = LazyLock::new(|| {
+/// Catalogue of everything the game tables count, built on first use: the one of each kind of
+/// game leaves out the list of the other kind.
+static TABLES_CATALOGUE: LazyLock<Catalogue> = LazyLock::new(|| {
     Catalogue::build(&CatalogueTables {
         uniques_and_sets: UniquesAndSets::game(),
         codec: CodecTables::game(),
@@ -35,13 +40,23 @@ static WARLOCK_CATALOGUE: LazyLock<Catalogue> = LazyLock::new(|| {
     })
 });
 
-/// Catalogue of the Expansion: the one of Reign of the Warlock without its list, built on
-/// first use.
-static EXPANSION_CATALOGUE: LazyLock<Catalogue> = LazyLock::new(|| {
-    let list = WarlockOnly::parse(WARLOCK_ONLY_LIST, &WARLOCK_CATALOGUE)
-        .expect("the list of what only exists in Reign of the Warlock is checked by its tests");
-    WARLOCK_CATALOGUE.without(&list)
-});
+/// Catalogue of Reign of the Warlock: the one of the tables without what only exists in the
+/// Expansion, built on first use.
+static WARLOCK_CATALOGUE: LazyLock<Catalogue> =
+    LazyLock::new(|| tables_catalogue_without(EXPANSION_ONLY_LIST));
+
+/// Catalogue of the Expansion: the one of the tables without what only exists in Reign of the
+/// Warlock, built on first use.
+static EXPANSION_CATALOGUE: LazyLock<Catalogue> =
+    LazyLock::new(|| tables_catalogue_without(WARLOCK_ONLY_LIST));
+
+/// The catalogue of the tables without the entries of the embedded list `text`.
+fn tables_catalogue_without(text: &str) -> Catalogue {
+    let list = KindOnlyList::parse(text, &TABLES_CATALOGUE).expect(
+        "the embedded lists of what only exists in one kind of game are checked by their tests",
+    );
+    TABLES_CATALOGUE.without(&list)
+}
 
 /// The game tables a catalogue is built from.
 pub struct CatalogueTables<'a> {
@@ -216,7 +231,7 @@ impl Catalogue {
     }
 
     /// This catalogue without the entries of `list`.
-    pub fn without(&self, list: &WarlockOnly) -> Catalogue {
+    pub fn without(&self, list: &KindOnlyList) -> Catalogue {
         Catalogue::of_entries(
             self.entries
                 .iter()
