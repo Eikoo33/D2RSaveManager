@@ -102,7 +102,7 @@ async function close() {
     <div class="body" :class="{ open: shown }">
       <div class="groups">
         <p v-if="rows.length === 0" class="empty muted">{{ t('collection.wall.empty') }}</p>
-        <section v-for="r in rows" :key="r.path" class="group" :class="`depth-${Math.min(r.depth, 2)}`">
+        <section v-for="r in rows" :key="r.path" class="group" :class="`depth-${Math.min(r.depth, 3)}`">
           <component :is="`h${Math.min(r.depth + 3, 6)}`" class="group-head">
             <button
               type="button"
@@ -185,6 +185,9 @@ async function close() {
 .group.depth-2 {
   margin-left: 24px;
 }
+.group.depth-3 {
+  margin-left: 36px;
+}
 .group-head {
   margin: 0;
   font-size: 14px;
@@ -197,6 +200,11 @@ async function close() {
 }
 .depth-2 > .group-head {
   font-size: 13px;
+}
+/* niveau (Normal, Exceptionnel, Élite) : subordonné à son type */
+.depth-3 > .group-head {
+  font-size: 12px;
+  color: var(--muted);
 }
 /* en-tête repliable : sans cadre, comme une bannière de groupe de l'onglet Objets */
 .fold {

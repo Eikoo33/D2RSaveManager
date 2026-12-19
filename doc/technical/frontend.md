@@ -451,6 +451,7 @@ In the `started` state, `CollectionView` shows `CollectionWall` under the statis
 **The tree.** The wall renders the groups the backend gives, at any depth, without naming any group in the code:
 
 - each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` and `h6` below (`h6` at most). The uniques use all four: category, family (weapons), type (axes), tier (elite);
+- each group carries the class of its depth, `depth-0` to `depth-3`: a category, a family, a type, a tier, each one step further in, its tiles with it; a deeper group keeps `depth-3` (look and indent of each: [ui-design.md, 7.12 Collection tab: the wall](ui-design.md#712-collection-tab-the-wall-collectionwall-collectiontile-collectionentrydetail));
 - the heading is a button that folds the group (`aria-expanded`): its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercent` on the count shown); what the count is follows the filter (see the table of the filter below);
 - a group's own entries follow its heading, as tiles, then its sub-groups.
 
