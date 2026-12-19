@@ -16,3 +16,4 @@ pub mod save_rewriter;
 pub mod save_store;
 pub mod settings_store;
 pub mod table_writer;
+pub mod trash;

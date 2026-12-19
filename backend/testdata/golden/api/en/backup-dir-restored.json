@@ -18,6 +18,7 @@
       "gitMessage": "D2R backup of {date} at {time} ({trigger})",
       "defaultGitMessage": "D2R backup of {date} at {time} ({trigger})",
       "gitSshKey": "",
+      "keptCopies": 10,
       "running": false,
       "gameRunning": false,
       "nextDailyAt": 0,

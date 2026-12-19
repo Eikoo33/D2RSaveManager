@@ -108,6 +108,8 @@ pub(crate) struct BackupOverview {
     pub default_git_message: &'static str,
     /// Private SSH key of the push, empty = the ssh of the machine.
     pub git_ssh_key: String,
+    /// Number of dated backups kept of each game mode after a copy, 0 = all.
+    pub kept_copies: u32,
     /// A copy is running.
     pub running: bool,
     /// The game is running.
@@ -203,6 +205,7 @@ mod tests {
             git_message: "{date}".to_owned(),
             default_git_message: "D2R backup of {date} at {time} ({trigger})",
             git_ssh_key: String::new(),
+            kept_copies: 10,
             running: false,
             game_running: true,
             next_daily_at: 1,
@@ -219,7 +222,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&overview).expect("serializable"),
-            r#"{"enabled":false,"dir":"","onStartup":true,"gameIntervalMinutes":30,"dailyTime":"22:00","git":false,"gitMessage":"{date}","defaultGitMessage":"D2R backup of {date} at {time} ({trigger})","gitSshKey":"","running":false,"gameRunning":true,"nextDailyAt":1,"nextGameAt":2,"lastRun":null,"gitRepo":{"gitFound":true,"repo":"C:/saves","branch":"main","upstream":null,"error":null},"settingsVersion":5}"#
+            r#"{"enabled":false,"dir":"","onStartup":true,"gameIntervalMinutes":30,"dailyTime":"22:00","git":false,"gitMessage":"{date}","defaultGitMessage":"D2R backup of {date} at {time} ({trigger})","gitSshKey":"","keptCopies":10,"running":false,"gameRunning":true,"nextDailyAt":1,"nextGameAt":2,"lastRun":null,"gitRepo":{"gitFound":true,"repo":"C:/saves","branch":"main","upstream":null,"error":null},"settingsVersion":5}"#
         );
     }
 }

@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 use super::super::router;
-use super::super::tests::characters_snapshot;
+use super::super::tests::{characters_snapshot, contract};
 use crate::fakes::{FakeApp, RestoreCommand, error_now};
 
 /// The answer of the router on `app` to `method uri` with the JSON body `body`, if any: its
@@ -341,5 +341,116 @@ async fn a_refused_restore_is_answered_with_the_code_and_status_of_its_error() {
             restore(&app, "20260101-ROTW", r#"{"name":"Lydia"}"#).await,
             (status, error_now(code, message))
         );
+    }
+}
+
+// ------------------------------------------------------------------ deletion of a backup
+
+/// `DELETE /api/backup/copies/{day}` on `app`: its status, its Content-Type and its body.
+async fn delete(app: &Arc<FakeApp>, day: &str) -> (u16, Option<String>, Vec<u8>) {
+    let request = Request::builder()
+        .method("DELETE")
+        .uri(format!("/api/backup/copies/{day}"))
+        .body(Body::empty())
+        .unwrap();
+    let response = router(FakeApp::state(app)).oneshot(request).await.unwrap();
+    let status = response.status().as_u16();
+    let content_type = response
+        .headers()
+        .get(CONTENT_TYPE)
+        .map(|value| value.to_str().unwrap().to_owned());
+    let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, content_type, bytes.to_vec())
+}
+
+#[tokio::test]
+async fn a_deleted_backup_is_answered_without_content() {
+    let app = Arc::new(app_in(Language::En));
+    assert_eq!(delete(&app, "20260101-ROTW").await, (204, None, Vec::new()));
+    assert_eq!(
+        received(&app),
+        [RestoreCommand::Delete {
+            day: day("20260101-ROTW")
+        }]
+    );
+}
+
+#[tokio::test]
+async fn a_refused_deletion_is_answered_with_the_code_and_status_of_its_error() {
+    let refusals = [
+        (
+            RestoreError::BackupNotFound {
+                day: day("20260101"),
+            },
+            404,
+            "NOT_FOUND",
+            "No backup of the day 20260101",
+        ),
+        (
+            RestoreError::BackupRunning,
+            409,
+            "BACKUP_RUNNING",
+            "A backup is running: wait for its end before deleting a backup.",
+        ),
+        (
+            RestoreError::NoBackupFolder,
+            400,
+            "BAD_REQUEST",
+            "No backup folder configured",
+        ),
+        (
+            RestoreError::NotTrashed {
+                day: day("20260101-ROTW"),
+                reason: "access denied".to_owned(),
+            },
+            500,
+            "IO_ERROR",
+            "The backup 20260101-ROTW could not be sent to the Recycle Bin: access denied",
+        ),
+    ];
+    for (refusal, status, code, message) in refusals {
+        let app = refusing(app_in(Language::En), refusal);
+        let (answered, content_type, body) = delete(&app, "20260101").await;
+        assert_eq!(
+            (answered, content_type.as_deref()),
+            (status, Some("application/json"))
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&body).unwrap(),
+            error_now(code, message)
+        );
+    }
+}
+
+#[tokio::test]
+async fn the_answers_of_a_deletion_respect_the_contract() {
+    let contract = contract();
+    let refusals = [
+        RestoreError::BackupNotFound {
+            day: day("20260101"),
+        },
+        RestoreError::BackupRunning,
+        RestoreError::NoBackupFolder,
+        RestoreError::Store(SaveStoreError::Unlistable {
+            folder: PathBuf::from("copies"),
+            reason: "access denied".to_owned(),
+        }),
+    ];
+    let accepted = delete(&Arc::new(app_in(Language::En)), "20260101-ROTW").await;
+    let mut answers = vec![(accepted.0, Value::Null, None)];
+    for refusal in refusals {
+        let (status, content_type, body) =
+            delete(&refusing(app_in(Language::En), refusal), "20260101").await;
+        answers.push((status, serde_json::from_slice(&body).unwrap(), content_type));
+    }
+    for (status, body, content_type) in answers {
+        let exchange = json!({
+            "request": {
+                "method": "DELETE", "path": "/api/backup/copies/20260101", "params": {}, "body": null
+            },
+            "response": { "status": status, "contentType": content_type, "body": body },
+        });
+        let errors = contract.check(&exchange).unwrap();
+        assert!(errors.is_empty(), "{status}: {errors:?}");
     }
 }

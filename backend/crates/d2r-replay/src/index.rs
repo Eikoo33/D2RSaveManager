@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 190] = [
+pub const API_REQUESTS: [&str; 195] = [
     "status",
     "settings",
     "backup",
@@ -103,6 +103,7 @@ pub const API_REQUESTS: [&str; 190] = [
     "error-settings-changed",
     "error-backup-daily-time",
     "error-backup-interval-out-of-range",
+    "error-backup-kept-copies-negative",
     "error-backup-git-message-multiline",
     "error-backup-relative-dir",
     "error-backup-dir-inside-saves",
@@ -192,6 +193,10 @@ pub const API_REQUESTS: [&str; 190] = [
     "error-restore-unknown-day",
     "error-restore-missing-name",
     "restore-Eikar",
+    "error-backup-delete-unknown-day",
+    "error-backup-delete-other-mode",
+    "error-backup-delete-without-mode",
+    "backup-delete",
     "rescan",
 ];
 

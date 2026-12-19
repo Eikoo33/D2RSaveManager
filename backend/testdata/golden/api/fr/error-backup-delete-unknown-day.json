@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "DELETE",
+    "path": "/api/backup/copies/20260102-ROTW",
+    "params": {},
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Aucune copie du jour 20260102-ROTW",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

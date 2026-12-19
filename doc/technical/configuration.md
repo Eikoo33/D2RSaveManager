@@ -114,6 +114,7 @@ Stored in `settings.json` of the data folder. The labels are those of the Englis
 | **Backups** tab | "After each backup, commit and push the game saves folder" | `backupGit` | commit and push after each backup |
 | **Backups** tab | "Commit message" | `backupGitMessage` | the template of the commit message |
 | **Backups** tab | "SSH key (push)" | `backupGitSshKey` | the SSH private key for the push, path used as typed; empty = the machine's ssh; no property |
+| **Backups** tab | the number of backups kept | `backupKeptCopies` | the number of dated backups kept for each game mode, the folders without a mode forming a group of their own; `10` by default, `0` = keep everything; no property. A negative value of the file is read as `0` (see [api.md](api.md#backups-kept)) |
 
 ### Priority
 
@@ -212,6 +213,12 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A backup of the saves | `INFO` (`WARN` when it failed) | `Backup of the saves (<trigger>) to <dated folders filled, one per game mode>: <n> file(s) copied, <n> unchanged`; the folder of the copies alone when no mode had files (category `backup`) |
 | The older copy of a character removed from the backup of the day | `INFO` | `Older copy of <name> removed from the backup <dated folder>: <folder> (<n> file(s)), kept in <folder>`; the root is written `the active characters` (category `backup`) |
 | A file of an older copy that cannot be removed | `WARN` | `Older copy of <name> not removed from the backup <dated folder>: <file>: <reason>` (category `backup`) |
+| The older backups removed after a backup | `INFO` | `Older backups removed, the <n> newest of each game mode kept: <folders removed, separated by commas>` (category `backup`) |
+| An older backup that cannot be removed | `WARN` | `The older backup <folder> could not be removed: <reason>` (category `backup`) |
+| The copies folder that cannot be listed to remove the older backups | `WARN` | `Older backups not removed: <cause>` (category `backup`) |
+| A backup deleted by the user | `INFO` | `Backup <day> deleted by the user: sent to the Recycle Bin` (category `backup`) |
+| A backup that the Recycle Bin refuses | `WARN` | `The backup <day> could not be sent to the Recycle Bin: <reason>` (category `backup`) |
+| A deletion of a backup refused while a backup runs | `INFO` | `Deletion of the backup <day> refused: a backup is running` (category `backup`) |
 | A restore refused because of the game mode | `INFO` | `Restore of <name> from the backup <folder> refused: its save is not of the game mode shown (<mode>)` (category `backup`) |
 | A git command that ended | `INFO` | `git <arguments>: <exit code>`. A code other than 0 can be a normal answer (`git diff --cached --quiet` answers 1 when there are changes) |
 | A git command that made the synchronisation fail | `WARN` | `<command> failed (<code>):` followed by the error output of git, after the `INFO` line of the command |

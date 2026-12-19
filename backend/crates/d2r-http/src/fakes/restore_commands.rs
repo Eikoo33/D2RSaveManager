@@ -32,6 +32,8 @@ pub(crate) enum RestoreCommand {
         folder: Option<String>,
         name: String,
     },
+    /// [`RestoreCommands::delete_backup`].
+    Delete { day: String },
 }
 
 /// The answers of the backups, and the commands received.
@@ -128,5 +130,12 @@ impl RestoreCommands for FakeApp {
                 files: vec![format!("{}.d2s", request.name)],
             })
         })
+    }
+
+    fn delete_backup(&self, day: &str) -> Result<(), RestoreError> {
+        let command = RestoreCommand::Delete {
+            day: day.to_owned(),
+        };
+        self.restore.command(command, || Ok(()))
     }
 }

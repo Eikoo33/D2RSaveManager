@@ -1,5 +1,5 @@
-//! The reading of the dated backups and the restore of a character from one of them, given to
-//! the application by the routes `/api/backup/copies/…`. A backup is read through its own
+//! The reading and the deletion of the dated backups and the restore of a character from one of
+//! them, given to the application by the routes `/api/backup/copies/…`. A backup is read through its own
 //! snapshot (`BackupSnapshots`), never through the library of the saves.
 
 use crate::backup::restore::RestoreRequest;
@@ -32,4 +32,8 @@ pub trait RestoreCommands {
     /// changed.
     fn restore_character(&self, request: RestoreRequest<'_>)
     -> Result<RestoreResult, RestoreError>;
+
+    /// Sends the backup `day` of the mode shown by the saves to the Recycle Bin (`delete_copy`);
+    /// refused while a copy of the saves runs (`BackupRunning`).
+    fn delete_backup(&self, day: &str) -> Result<(), RestoreError>;
 }

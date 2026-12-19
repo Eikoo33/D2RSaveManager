@@ -13,6 +13,7 @@ use d2r_save::character::read_d2s;
 use d2r_save::graft::{ListKind, remove_item};
 use d2r_save::item_position::{Placement, StoragePage};
 use d2r_save::stash::read_d2i;
+use tracing::Level;
 
 use super::{Adapters, AppFacade, Ports, Setup};
 use crate::archive::{ArchiveError, CharacterRef};
@@ -53,11 +54,13 @@ use crate::testing::disk::FakeDisk;
 use crate::testing::favourites_store::FakeFavouritesStore;
 use crate::testing::folder_opener::FakeFolderOpener;
 use crate::testing::history_store::FakeHistoryStore;
+use crate::testing::log_capture::captured;
 use crate::testing::log_files::FakeLogFiles;
 use crate::testing::log_levels::FakeLogLevels;
 use crate::testing::move_buffer_store::FakeMoveBufferStore;
 use crate::testing::settings_store::FakeSettingsStore;
 use crate::testing::table_writer::FakeTableWriter;
+use crate::testing::trash::FakeTrash;
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
 
@@ -144,6 +147,7 @@ impl Ports for FakePorts {
     type LogLevels = FakeLogLevels;
     type LogFiles = FakeLogFiles;
     type Folders = Arc<FakeFolderOpener>;
+    type Trash = Arc<FakeTrash>;
 }
 
 type Facade = AppFacade<FakePorts>;
@@ -164,6 +168,7 @@ struct Fixture {
     log_levels: FakeLogLevels,
     log_files: FakeLogFiles,
     folders: Arc<FakeFolderOpener>,
+    trash: Arc<FakeTrash>,
 }
 
 impl Fixture {
@@ -187,6 +192,7 @@ impl Fixture {
             log_levels: FakeLogLevels::default(),
             log_files: FakeLogFiles::default(),
             folders: Arc::default(),
+            trash: Arc::default(),
         }
     }
 
@@ -215,6 +221,7 @@ impl Fixture {
                 log_levels: self.log_levels.clone(),
                 log_files: self.log_files.clone(),
                 folders: self.folders.clone(),
+                trash: self.trash.clone(),
             },
             &Setup {
                 configured: &self.configured,
@@ -1944,6 +1951,55 @@ fn without_a_folder_of_the_copies_the_backups_are_refused() {
         facade.restore_character(lydia_of_the_15th()),
         Err(RestoreError::NoBackupFolder)
     );
+    assert_eq!(
+        facade.delete_backup("20261216-ROTW"),
+        Err(RestoreError::NoBackupFolder)
+    );
+}
+
+#[test]
+fn a_backup_of_the_mode_shown_is_sent_to_the_recycle_bin() {
+    let fixture = with_backups();
+    let facade = fixture.facade();
+    assert_eq!(facade.delete_backup("20261215-ROTW"), Ok(()));
+    assert_eq!(
+        fixture.trash.trashed(),
+        [PathBuf::from("C:\\D2R\\copies\\20261215-ROTW")]
+    );
+    for day in ["20261216", "20261217-EXPANSION-HC", "notes", ".."] {
+        assert_eq!(
+            facade.delete_backup(day),
+            Err(RestoreError::BackupNotFound {
+                day: day.to_owned()
+            })
+        );
+    }
+    assert_eq!(fixture.trash.trashed().len(), 1);
+}
+
+#[test]
+fn a_backup_is_not_deleted_while_a_copy_runs() {
+    let fixture = with_backups();
+    let facade = Arc::new(fixture.facade());
+    let (deleted, deleted_rx) = mpsc::channel();
+    let during = facade.clone();
+    fixture.target.during_next_copy(move || {
+        let refused = captured(|| during.delete_backup("20261215-ROTW"));
+        deleted.send(refused).expect("test waiting");
+    });
+    facade.run_backup(BackupTrigger::Manual).expect("copied");
+    let (refused, logs) = deleted_rx.recv().expect("asked during the copy");
+    assert_eq!(refused, Err(RestoreError::BackupRunning));
+    assert_eq!(
+        logs,
+        [(
+            Level::INFO,
+            "Deletion of the backup 20261215-ROTW refused: a backup is running".to_owned()
+        )]
+    );
+    assert_eq!(fixture.trash.trashed(), Vec::<PathBuf>::new());
+    // once the copy is over
+    assert_eq!(facade.delete_backup("20261215-ROTW"), Ok(()));
 }
 
 #[test]

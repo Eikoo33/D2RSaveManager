@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use d2r_app::backup::game_process::GameProbe;
+use d2r_app::backup::trash::Trash;
 use d2r_app::facade::{Adapters, AppFacade, Ports, Setup};
 use d2r_app::logs::folder_opener::FolderOpener;
 use d2r_app::logs::logs_folder;
@@ -29,6 +30,9 @@ pub type Probe = Arc<dyn GameProbe + Send + Sync>;
 /// The opener of the folders in the file explorer.
 pub type Folders = Arc<dyn FolderOpener + Send + Sync>;
 
+/// The Recycle Bin, where a backup deleted by the user goes.
+pub type RecycleBins = Arc<dyn Trash + Send + Sync>;
+
 /// The adapters of the server: the disk, the clock and the processes of the system.
 pub struct ServerPorts;
 
@@ -47,19 +51,22 @@ impl Ports for ServerPorts {
     type LogLevels = LevelSwitch;
     type LogFiles = LogFolder;
     type Folders = Folders;
+    type Trash = RecycleBins;
 }
 
 /// The services of the application, over the adapters of the server.
 pub type Services = AppFacade<ServerPorts>;
 
 /// The services of `config`, the game looked for by `probe`, the level of the logs set by
-/// `log_levels`, the folders opened by `folders`: the settings and the histories are read
-/// from the data folder, nothing is scanned nor scheduled yet.
+/// `log_levels`, the folders opened by `folders`, the deleted backups sent to `trash`: the
+/// settings and the histories are read from the data folder, nothing is scanned nor scheduled
+/// yet.
 pub fn services(
     config: &Config,
     probe: Probe,
     log_levels: LevelSwitch,
     folders: Folders,
+    trash: RecycleBins,
 ) -> Services {
     let clock = SystemClock::local();
     let settings = JsonSettingsStore::new(config.settings_file.clone());
@@ -80,6 +87,7 @@ pub fn services(
             log_levels,
             log_files: LogFolder::new(logs_folder(&data_dir), logging::NAME),
             folders,
+            trash,
         },
         &Setup {
             configured: &config.configured,
@@ -106,13 +114,14 @@ mod tests {
     use d2r_app::history::history_store::HistoryPageSize;
     use d2r_app::inbound::{
         Application, ArchiveCommands, BackupCommands, BufferCommands, FavouritesCommands,
-        LogCommands, TrayFacade,
+        LogCommands, RestoreCommands, TrayFacade,
     };
     use d2r_app::item_move::item_key::ItemKey;
     use d2r_app::logs::recent_logs::LogQuery;
     use d2r_app::scan::library::ScanSettings;
     use d2r_app::settings::ConfiguredSettings;
     use d2r_app::testing::folder_opener::FakeFolderOpener;
+    use d2r_app::testing::trash::FakeTrash;
     use d2r_app::time::clock::Clock;
     use d2r_core::language::Language;
     use d2r_infra::system_clock::SystemClock;
@@ -147,6 +156,7 @@ mod tests {
         config: Config,
         game: Arc<FakeGame>,
         folders: Arc<FakeFolderOpener>,
+        trash: Arc<FakeTrash>,
     }
 
     impl Fixture {
@@ -178,6 +188,7 @@ mod tests {
                 config,
                 game: Arc::default(),
                 folders: Arc::default(),
+                trash: Arc::default(),
             }
         }
 
@@ -202,6 +213,7 @@ mod tests {
                     self.game.clone(),
                     log_levels(),
                     self.folders.clone(),
+                    self.trash.clone(),
                 ),
                 _dir: Arc::clone(&self.dir),
             }
@@ -433,6 +445,15 @@ mod tests {
             .map(|entry| entry.message.as_str())
             .collect();
         assert_eq!(messages, ["Rolled", "Current"]);
+    }
+
+    #[test]
+    fn a_backup_deleted_by_the_user_goes_to_the_recycle_bin_of_the_services() {
+        let fixture = Fixture::new().with_copies();
+        let backup = fixture.path("copies").join("20261216-ROTW");
+        fs::create_dir_all(&backup).unwrap();
+        assert_eq!(fixture.services().delete_backup("20261216-ROTW"), Ok(()));
+        assert_eq!(fixture.trash.trashed(), [backup]);
     }
 
     #[test]

@@ -160,6 +160,7 @@ impl FakeApp {
                     git: false,
                     git_message: "{date}".to_owned(),
                     git_ssh_key: String::new(),
+                    kept_copies: 10,
                 },
             },
             settings_version: 1,

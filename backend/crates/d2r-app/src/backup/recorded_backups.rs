@@ -2,7 +2,7 @@
 //! call that started it returns, and is seen running until it is recorded.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, PoisonError, TryLockError};
 
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::{BackupError, BackupRun, BackupTrigger};
@@ -41,6 +41,18 @@ impl<B: Backups, H: HistoryStore> RecordedBackups<B, H> {
     /// the last one of the history.
     pub fn is_running(&self) -> bool {
         self.running.load(Ordering::SeqCst)
+    }
+
+    /// What `work` gives, done while no copy runs nor is being recorded: a copy asked meanwhile
+    /// waits for its end. None, `work` not done, while a copy runs.
+    pub fn unless_running<T>(&self, work: impl FnOnce() -> T) -> Option<T> {
+        let _recording = match self.recording.try_lock() {
+            Ok(recording) => recording,
+            // a copy that panicked: none runs any more
+            Err(TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),
+            Err(TryLockError::WouldBlock) => return None,
+        };
+        Some(work())
     }
 
     /// The last copy recorded, none before the first one (`lastRun` of `GET /api/backup`).
@@ -275,6 +287,59 @@ mod tests {
                 run: run(1, BackupTrigger::Manual),
             })
         );
+    }
+
+    #[test]
+    fn a_work_runs_while_no_copy_runs_and_a_copy_asked_meanwhile_waits_for_it() {
+        let backups = FakeBackups::default();
+        let recorded: Arc<Recorded> = Arc::new(RecordedBackups::new(
+            backups.clone(),
+            FakeHistoryStore::default(),
+        ));
+        let other = recorded.clone();
+        let (copied_during_the_work, copy) = recorded
+            .unless_running(|| {
+                let copy = thread::spawn(move || {
+                    other.run(BackupTrigger::Manual).expect("copied");
+                });
+                thread::sleep(Duration::from_millis(200));
+                (backups.state().runs, copy)
+            })
+            .expect("no copy running");
+        copy.join().expect("copy");
+        assert_eq!((copied_during_the_work, backups.state().runs), (0, 1));
+    }
+
+    #[test]
+    fn a_work_asked_during_a_copy_is_not_done() {
+        let backups = FakeBackups::default();
+        let recorded: Arc<Recorded> = Arc::new(RecordedBackups::new(
+            backups.clone(),
+            FakeHistoryStore::default(),
+        ));
+        let done: Arc<Mutex<Vec<Option<u8>>>> = Arc::default();
+        let (during, answers) = (recorded.clone(), done.clone());
+        backups.state().during_run = Some(Box::new(move || {
+            let answer = during.unless_running(|| 7);
+            answers.lock().expect("done").push(answer);
+        }));
+        recorded.run(BackupTrigger::Manual).expect("copied");
+        assert_eq!(*done.lock().expect("done"), [None]);
+        assert_eq!(recorded.unless_running(|| 7), Some(7));
+    }
+
+    #[test]
+    fn a_work_still_runs_after_a_copy_that_panicked() {
+        let backups = FakeBackups::default();
+        let recorded: Arc<Recorded> = Arc::new(RecordedBackups::new(
+            backups.clone(),
+            FakeHistoryStore::default(),
+        ));
+        backups.state().during_run = Some(Box::new(|| panic!("the copy panics")));
+        let panicking = recorded.clone();
+        let copy = thread::spawn(move || panicking.run(BackupTrigger::Manual));
+        assert!(copy.join().is_err());
+        assert_eq!(recorded.unless_running(|| 7), Some(7));
     }
 
     #[test]

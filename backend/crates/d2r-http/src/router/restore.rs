@@ -1,5 +1,6 @@
-//! The routes of the dated backups: the backups listed, their characters read, and a
-//! character restored from one of them. Each refusal is answered in the interface language.
+//! The routes of the dated backups: the backups listed, their characters read, a character
+//! restored from one of them, and a backup deleted. Each refusal is answered in the interface
+//! language.
 
 use axum::extract::Path as PathParam;
 use d2r_app::backup::restore::RestoreRequest;
@@ -87,6 +88,15 @@ pub(super) fn restore_character(
         name: &name,
     });
     restored.map_err(|error| app_error(&error, &state.app.settings()))
+}
+
+/// `DELETE /api/backup/copies/{day}`: the backup `day` sent to the Recycle Bin.
+pub(super) fn delete_backup(
+    state: &ApiState,
+    PathParam(day): PathParam<String>,
+) -> Result<(), Failure> {
+    let deleted = state.app.delete_backup(&day);
+    deleted.map_err(|error| app_error(&error, &state.app.settings()))
 }
 
 #[cfg(test)]

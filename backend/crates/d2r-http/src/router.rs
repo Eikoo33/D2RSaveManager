@@ -95,6 +95,10 @@ type Download<P> = fn(&ApiState, P) -> Result<Response, Failure>;
 /// without a body.
 type Command<P> = fn(&ApiState, P);
 
+/// A route that runs a command the application may refuse, from the parameters `P` of the
+/// request, and answers without a body once it is done.
+type RefusableCommand<P> = fn(&ApiState, P) -> Result<(), Failure>;
+
 /// The routes of the router.
 pub(crate) fn routes() -> Vec<Route> {
     vec![
@@ -133,6 +137,11 @@ pub(crate) fn routes() -> Vec<Route> {
             Method::POST,
             "/api/backup/copies/{day}/restore",
             with_body(restore::restore_character),
+        ),
+        route(
+            Method::DELETE,
+            "/api/backup/copies/{day}",
+            without_content(restore::delete_backup),
         ),
         route(
             Method::POST,
@@ -322,6 +331,22 @@ fn without_answer<P: Extracted>(handler: Command<P>) -> Handler {
     })
 }
 
+/// A command that runs from the parameters of the request alone, its body ignored, answered
+/// `204 No Content` once done (whatever the status of the route), or with its refusal.
+fn without_content<P: Extracted>(handler: RefusableCommand<P>) -> Handler {
+    Box::new(move |method, _| {
+        on(
+            method,
+            move |State(state): State<ApiState>, params: P| async move {
+                match handler(&state, params) {
+                    Ok(()) => StatusCode::NO_CONTENT.into_response(),
+                    Err(failure) => refusal(&state, failure),
+                }
+            },
+        )
+    })
+}
+
 /// A handler that answers from the parameters of the request alone with the answer it writes
 /// (always `200 OK`), its body ignored.
 fn download<P: Extracted>(handler: Download<P>) -> Handler {
@@ -470,6 +495,7 @@ fn backup(state: &ApiState, (): ()) -> Result<BackupOverview, Failure> {
         git_message: backup.git_message,
         default_git_message: default_git_message(settings.language),
         git_ssh_key: backup.git_ssh_key,
+        kept_copies: backup.kept_copies,
         running: state.app.is_backup_running(),
         game_running: state.app.is_game_running(),
         // 0: no copy scheduled

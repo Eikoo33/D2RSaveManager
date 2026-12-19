@@ -37,6 +37,8 @@ pub const DEFAULT_LANGUAGE: Language = Language::En;
 pub const DEFAULT_MULE_REGEX: &str = "^(Mule|Toto)";
 /// Longest commit message, in UTF-16 units, like the `maxlength` of the interface.
 pub const MAX_GIT_MESSAGE: usize = 200;
+/// Number of dated backups kept of each game mode, by default.
+pub const DEFAULT_KEPT_COPIES: u32 = 10;
 /// Time of the daily copy when the configured one is invalid.
 const DEFAULT_DAILY_TIME: TimeOfDay = TimeOfDay {
     hour: 22,
@@ -99,6 +101,9 @@ pub struct Backup {
     pub git_message: String,
     /// Private SSH key of the push (path as typed), empty = the ssh of the machine.
     pub git_ssh_key: String,
+    /// Number of dated backups kept of each game mode after a copy, the oldest deleted; 0 =
+    /// every backup kept.
+    pub kept_copies: u32,
 }
 
 impl Backup {
@@ -252,6 +257,7 @@ impl<S: SettingsStore> AppSettings<S> {
                     String::new()
                 },
                 git_ssh_key: String::new(),
+                kept_copies: DEFAULT_KEPT_COPIES,
             },
         };
         let saved_dir = match store.load() {
@@ -427,6 +433,10 @@ impl<S: SettingsStore> AppSettings<S> {
                 max: MAX_SCAN_INTERVAL,
             });
         }
+        let kept_copies = update
+            .kept_copies
+            .map(|kept| u32::try_from(kept).map_err(|_| SettingsError::NegativeKeptCopies))
+            .transpose()?;
         let daily = update
             .daily_time
             .as_deref()
@@ -488,6 +498,9 @@ impl<S: SettingsStore> AppSettings<S> {
         if let Some(key) = &update.git_ssh_key {
             backup.git_ssh_key = key.trim().to_owned();
         }
+        if let Some(kept) = kept_copies {
+            backup.kept_copies = kept;
+        }
         self.save(&mut current, &before);
         Ok(())
     }
@@ -512,6 +525,8 @@ pub struct BackupUpdate {
     pub git_message: Option<String>,
     /// Private SSH key of the push, trimmed; empty = the ssh of the machine.
     pub git_ssh_key: Option<String>,
+    /// Number of dated backups kept of each game mode, 0 = all; refused if negative.
+    pub kept_copies: Option<i32>,
     /// Version of the settings this change was made on: refused if they are no longer at it;
     /// absent = not checked.
     pub settings_version: Option<u64>,
@@ -575,6 +590,9 @@ pub enum SettingsError {
         /// Highest value.
         max: i32,
     },
+    /// The number of backups kept is negative.
+    #[error("the number of backups kept cannot be negative")]
+    NegativeKeptCopies,
     /// The time of the daily copy is not `HH:mm`.
     #[error("invalid daily backup time '{time}' (HH:mm expected)")]
     InvalidDailyTime {
@@ -818,6 +836,10 @@ fn apply(settings: &mut Settings, stored: StoredSettings) -> Option<PathBuf> {
     if let Some(key) = stored.backup_git_ssh_key {
         backup.git_ssh_key = key.trim().to_owned();
     }
+    if let Some(kept) = stored.backup_kept_copies {
+        // a negative number: every backup kept
+        backup.kept_copies = u32::try_from(kept).unwrap_or(0);
+    }
     if let Some(regex) = stored.mule_regex {
         if is_valid_regex(&regex) {
             settings.mule_regex = regex.trim().to_owned();
@@ -989,6 +1011,7 @@ mod tests {
             git: false,
             git_message: FRENCH_MESSAGE.to_owned(),
             git_ssh_key: String::new(),
+            kept_copies: 10,
         }
     }
 
@@ -1191,6 +1214,7 @@ mod tests {
                     git: true,
                     git_message: "Copie {date}".to_owned(),
                     git_ssh_key: String::new(),
+                    kept_copies: 10,
                 },
             }
         );
@@ -1252,6 +1276,7 @@ mod tests {
             backup_git: Some(true),
             backup_git_message: Some(" Copie du {date} ".to_owned()),
             backup_git_ssh_key: Some(" C:\\Users\\Me\\.ssh\\id_ed25519 ".to_owned()),
+            backup_kept_copies: Some(3),
         });
         assert_eq!(
             settings(&configured(""), &store),
@@ -1275,6 +1300,7 @@ mod tests {
                     git: true,
                     git_message: "Copie du {date}".to_owned(),
                     git_ssh_key: "C:\\Users\\Me\\.ssh\\id_ed25519".to_owned(),
+                    kept_copies: 3,
                 },
             }
         );
@@ -1383,6 +1409,7 @@ mod tests {
             backup_game_interval_minutes: Some(-1),
             backup_daily_time: Some("not a time".to_owned()),
             backup_git_message: Some(String::new()),
+            backup_kept_copies: Some(-2),
             ..StoredSettings::default()
         });
         let configured = ConfiguredSettings {
@@ -1404,6 +1431,8 @@ mod tests {
         assert_eq!(settings.backup.game_interval_minutes, 0);
         assert_eq!(settings.backup.daily_time, at(8, 0));
         assert_eq!(settings.backup.git_message, "Copie");
+        // a negative number of backups kept: every backup kept
+        assert_eq!(settings.backup.kept_copies, 0);
         assert_eq!(
             logged,
             [
@@ -2128,6 +2157,7 @@ mod tests {
             git: Some(true),
             git_message: Some("  Copie du {date}  ".to_owned()),
             git_ssh_key: Some(" C:\\keys\\id ".to_owned()),
+            kept_copies: Some(0),
             // the current version: accepted
             settings_version: Some(1),
         };
@@ -2141,6 +2171,7 @@ mod tests {
             git: true,
             git_message: "Copie du {date}".to_owned(),
             git_ssh_key: "C:\\keys\\id".to_owned(),
+            kept_copies: 0,
         };
         assert_eq!(settings.current().backup, expected);
         assert_eq!(store.saved().last().map(|s| &s.backup), Some(&expected));
@@ -2188,9 +2219,18 @@ mod tests {
         assert_eq!(
             refused(BackupUpdate {
                 game_interval_minutes: Some(MAX_SCAN_INTERVAL + 1),
+                kept_copies: Some(-1),
                 ..BackupUpdate::default()
             }),
             interval
+        );
+        assert_eq!(
+            refused(BackupUpdate {
+                kept_copies: Some(-1),
+                daily_time: Some("25:00".to_owned()),
+                ..BackupUpdate::default()
+            }),
+            SettingsError::NegativeKeptCopies
         );
         assert_eq!(
             refused(BackupUpdate {
@@ -2469,6 +2509,10 @@ mod tests {
             (
                 SettingsError::InvalidGitMessage { max: 200 },
                 "the commit message must be one line of at most 200 characters",
+            ),
+            (
+                SettingsError::NegativeKeptCopies,
+                "the number of backups kept cannot be negative",
             ),
             (
                 SettingsError::MissingBackupDir,

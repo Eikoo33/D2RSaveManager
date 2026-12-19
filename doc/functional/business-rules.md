@@ -609,7 +609,7 @@ What a backup copies:
 
 - Every backup, whatever triggers it, fills the folders of all the modes that have files. A mode without any file gets no folder.
 - A restore only offers the dated folders of the mode shown, and only restores a character of that mode.
-- A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is left alone: neither listed, nor completed, nor renamed, nor deleted.
+- A dated folder without a mode in its name (`YYYYMMDD`, written before the modes) is neither listed, nor completed, nor renamed. Only the removal of the oldest backups can delete it ([Backups kept](#backups-kept)).
 
 ### One copy of a character per backup of the day
 
@@ -634,9 +634,34 @@ The files of the other characters of that name are not copied. The choice is mad
 | a save or a folder of the saves could not be read during the backup | nothing is removed in that backup: the save that could not be read may be the most recent one |
 | a file that cannot be removed | it is logged, the other files are removed and the backup goes on |
 
-- Only the dated folder of the day is cleaned: the backups of the other days are never touched.
+- Only the dated folder of the day is cleaned this way: the backups of the other days are only deleted whole, by the removal of the oldest backups ([Backups kept](#backups-kept)).
 - The shared stashes and the other files are not concerned.
 - A folder of the backup emptied this way stays, empty: a backup only shows the folders that hold characters.
+
+### Backups kept
+
+After each backup that ends without error, only the most recent dated folders are kept, the number of backups kept being a setting (10 by default):
+
+| Group | Kept |
+|---|---|
+| each game mode (`YYYYMMDD-ROTW`, `YYYYMMDD-ROTW-HC`, `YYYYMMDD-EXPANSION`, `YYYYMMDD-EXPANSION-HC`) | its newest folders, by the date of their name |
+| the folders without a mode (`YYYYMMDD`) | a group of their own, which keeps its newest folders too |
+
+- The other folders are deleted for good, without going through the Recycle Bin.
+- A setting of 0 keeps every backup.
+- A folder the backup just wrote is never deleted.
+- Only a folder whose name is exactly a valid date, with or without a known mode suffix, is counted and deleted. Any other folder or file of the copies folder is left alone.
+- A backup that ended with an error deletes nothing.
+- A folder that cannot be deleted is logged; the backup does not fail for it.
+
+### Deleting a backup
+
+The user can delete a dated backup of the mode shown, one at a time:
+
+- the folder goes to the Windows Recycle Bin, from where it can be put back;
+- only a backup the restore lists can be deleted: a folder of another mode, without a mode or that is not a date is refused as unknown;
+- the deletion is refused while a backup runs;
+- if the Recycle Bin refuses the folder, the deletion fails and the folder stays.
 
 ## Mules
 
@@ -655,7 +680,7 @@ Where the code is: [Implementation of the business rules](../technical/rules-imp
 - The whole saves folder, archive subfolders included, is copied to `<backup folder>/YYYYMMDD`, today's local date (`EF-COP-01`).
 - A file is copied only if it is missing from the backup, or if its size or its date differs, with a tolerance of one second (`RG-COP-01`).
 - The copy keeps the original date of the file (`RG-COP-01`).
-- A file that has disappeared from the saves stays in the day's backup. The only files a backup removes are the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-02`, `RG-COP-07`).
+- A file that has disappeared from the saves stays in the day's backup. The only files a backup removes are the older copies of a character in the backup of the day ([One copy of a character per backup of the day](#one-copy-of-a-character-per-backup-of-the-day), `RG-COP-02`, `RG-COP-07`), and the whole dated folders beyond the number of backups kept ([Backups kept](#backups-kept)).
 
 ### What is left out
 

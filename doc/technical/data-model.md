@@ -643,7 +643,7 @@ ScanRun         { id, startedAt, durationMs, triggerType, savesDir, language, it
 
 ```ts
 BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
-                  git, gitMessage, defaultGitMessage, gitSshKey,
+                  git, gitMessage, defaultGitMessage, gitSshKey, keptCopies,
                   running, gameRunning,
                   nextDailyAt, nextGameAt,
                   lastRun,
@@ -656,6 +656,7 @@ BackupOverview  { enabled, dir, onStartup, gameIntervalMinutes, dailyTime,
 | `gitMessage` | the commit message template: `{date}`, `{time}`, `{trigger}` |
 | `defaultGitMessage` | the default template in the interface language (`git.defaultMessage` of the translation files) |
 | `gitSshKey` | the SSH private key for the push (path as entered); `""` = the machine's ssh |
+| `keptCopies` | the number of dated backups kept for each game mode after a backup, 10 by default; `0` = keep every backup. Also a field of the body of `PUT /api/backup`, refused when negative (see [api.md](api.md#backups-kept)) |
 | `nextDailyAt`, `nextGameAt` | in ms; 0 = none |
 | `lastRun` | the last backup (`BackupRun`), or null |
 | `gitRepo` | the `GitRepo` of the saves folder; its detection is cached for 30 s |

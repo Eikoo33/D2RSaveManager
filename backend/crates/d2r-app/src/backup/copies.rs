@@ -1,5 +1,6 @@
 //! The dated backups: the folders `YYYYMMDD-<suffix of the mode>` of the folder of the copies,
-//! those of one game mode at a time, listed and checked through the `SaveStore` port.
+//! those of one game mode at a time, listed and checked through the `SaveStore` port, and sent
+//! to the Recycle Bin (`Trash` port) when the user deletes one.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -9,6 +10,7 @@ use d2r_core::game_mode::GameMode;
 use d2r_core::save_files::{extension, may_be_archive_folder};
 
 use crate::backup::restore_error::RestoreError;
+use crate::backup::trash::Trash;
 use crate::models::restore::BackupCopy;
 use crate::save_store::{EntryKind, ListedEntry, SaveStore};
 use crate::scan::library::ScanSettings;
@@ -157,12 +159,60 @@ pub fn day_dir(
     }
 }
 
+/// The refusal of the deletion of the backup `day` while a backup runs, logged.
+pub fn deletion_refused_while_running(day: &str) -> Result<(), RestoreError> {
+    tracing::info!("Deletion of the backup {day} refused: a backup is running");
+    Err(RestoreError::BackupRunning)
+}
+
+/// Sends the dated folder `day` of the mode `mode` of `copies_dir` to the Recycle Bin through
+/// `trash`, and logs it. Refused (`BackupNotFound`) as [`day_dir`] refuses it; a refusal of the
+/// Recycle Bin is logged, and the folder stays.
+pub fn delete_copy(
+    store: &dyn SaveStore,
+    trash: &dyn Trash,
+    copies_dir: &Path,
+    day: &str,
+    mode: GameMode,
+) -> Result<(), RestoreError> {
+    let dir = day_dir(store, copies_dir, day, mode)?;
+    trash.send_to_trash(&dir).map_err(|reason| {
+        tracing::warn!("The backup {day} could not be sent to the Recycle Bin: {reason}");
+        RestoreError::NotTrashed {
+            day: day.to_owned(),
+            reason,
+        }
+    })?;
+    tracing::info!("Backup {day} deleted by the user: sent to the Recycle Bin");
+    Ok(())
+}
+
 /// The date `YYYY-MM-DD` of a dated folder of the mode `mode`, named `YYYYMMDD-<suffix>`; none
 /// if `folder` is not one or its date is not a valid date of the Gregorian calendar.
 fn backup_date(folder: &str, mode: GameMode) -> Option<String> {
-    let day = folder
-        .strip_suffix(mode.backup_suffix())?
-        .strip_suffix('-')?;
+    date(
+        folder
+            .strip_suffix(mode.backup_suffix())?
+            .strip_suffix('-')?,
+    )
+}
+
+/// The group of the dated folder `folder` among the backups: `Some(Some(mode))` for a backup of
+/// a mode (`YYYYMMDD-<suffix of the mode>`), `Some(None)` for a dated folder written before the
+/// backups by mode (`YYYYMMDD`), none for any other name.
+pub(crate) fn backup_group(folder: &str) -> Option<Option<GameMode>> {
+    if date(folder).is_some() {
+        return Some(None);
+    }
+    GameMode::ALL
+        .into_iter()
+        .find(|mode| backup_date(folder, *mode).is_some())
+        .map(Some)
+}
+
+/// The date `YYYY-MM-DD` of `day`, written `YYYYMMDD` in ASCII digits; none if it is not one or
+/// not a valid date of the Gregorian calendar.
+fn date(day: &str) -> Option<String> {
     if day.len() != 8 || !day.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
     }
@@ -204,7 +254,7 @@ mod tests {
     use d2r_core::language::Language;
     use tracing::Level;
 
-    use super::{BackupSnapshots, day_dir, list_copies};
+    use super::{BackupSnapshots, backup_group, day_dir, delete_copy, list_copies};
     use crate::backup::restore_error::RestoreError;
     use crate::models::restore::BackupCopy;
     use crate::save_store::SaveStoreError;
@@ -214,6 +264,7 @@ mod tests {
     use crate::testing::clock::FakeClock;
     use crate::testing::disk::FakeDisk;
     use crate::testing::log_capture::captured;
+    use crate::testing::trash::FakeTrash;
 
     const LYDIA: &[u8] = include_bytes!("../../../../testdata/saves/Lydia.d2s");
     const EIKAR: &[u8] = include_bytes!("../../../../testdata/saves/Eikar.d2s");
@@ -597,6 +648,106 @@ mod tests {
                 not_found(day),
                 "{day}"
             );
+        }
+    }
+
+    #[test]
+    fn a_backup_deleted_by_the_user_goes_to_the_recycle_bin_and_is_logged() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_folder("copies/20261216-ROTW");
+        let trash = FakeTrash::default();
+        let (deleted, logs) =
+            captured(|| delete_copy(&disk, &trash, "copies".as_ref(), "20261216-ROTW", WARLOCK));
+        assert_eq!(deleted, Ok(()));
+        assert_eq!(trash.trashed(), [PathBuf::from("copies/20261216-ROTW")]);
+        assert_eq!(
+            logs,
+            [(
+                Level::INFO,
+                "Backup 20261216-ROTW deleted by the user: sent to the Recycle Bin".to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn only_a_backup_listed_for_the_mode_shown_can_be_deleted() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_folder("copies/20261216")
+            .with_folder("copies/20261216-ROTW-HC")
+            .with_folder("copies/notes")
+            .with_folder("saves");
+        let trash = FakeTrash::default();
+        for day in [
+            "20261216",
+            "20261216-ROTW-HC",
+            "20261215-ROTW",
+            "notes",
+            "..",
+            "../saves",
+            "",
+        ] {
+            let (deleted, logs) =
+                captured(|| delete_copy(&disk, &trash, "copies".as_ref(), day, WARLOCK));
+            assert_eq!(deleted, not_found(day).map(|_| ()), "{day}");
+            assert_eq!(logs, [], "{day}");
+        }
+        assert_eq!(trash.trashed(), Vec::<PathBuf>::new());
+    }
+
+    #[test]
+    fn a_backup_the_recycle_bin_refuses_stays_and_the_failure_is_logged() {
+        let disk = FakeDisk::default()
+            .with_folder("copies")
+            .with_folder("copies/20261216-ROTW");
+        let trash = FakeTrash::default().refusing("copies/20261216-ROTW");
+        let (deleted, logs) =
+            captured(|| delete_copy(&disk, &trash, "copies".as_ref(), "20261216-ROTW", WARLOCK));
+        assert_eq!(
+            deleted,
+            Err(RestoreError::NotTrashed {
+                day: "20261216-ROTW".to_owned(),
+                reason: "access denied".to_owned(),
+            })
+        );
+        assert_eq!(
+            logs,
+            [(
+                Level::WARN,
+                "The backup 20261216-ROTW could not be sent to the Recycle Bin: access denied"
+                    .to_owned()
+            )]
+        );
+    }
+
+    #[test]
+    fn a_dated_folder_belongs_to_the_group_of_its_mode_or_to_the_one_without_mode() {
+        let expansion_hc = GameMode::new(GameKind::Expansion, true);
+        for (folder, group) in [
+            ("20261216-ROTW", Some(Some(WARLOCK))),
+            (
+                "20261216-ROTW-HC",
+                Some(Some(GameMode::new(GameKind::Warlock, true))),
+            ),
+            (
+                "20261216-EXPANSION",
+                Some(Some(GameMode::new(GameKind::Expansion, false))),
+            ),
+            ("20261216-EXPANSION-HC", Some(Some(expansion_hc))),
+            ("20240229", Some(None)),
+            ("20250229", None),
+            ("20250229-ROTW", None),
+            ("2026121", None),
+            ("202612160", None),
+            ("２０２６１２１６", None),
+            ("20261216-rotw", None),
+            ("20261216-CLASSIC", None),
+            ("20261216-", None),
+            ("notes", None),
+            ("", None),
+        ] {
+            assert_eq!(backup_group(folder), group, "{folder}");
         }
     }
 

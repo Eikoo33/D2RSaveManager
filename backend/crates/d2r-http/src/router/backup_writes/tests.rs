@@ -108,6 +108,13 @@ fn the_backup_updates_of_the_golden_files_are_read() {
             },
         ),
         (
+            "error-backup-kept-copies-negative",
+            BackupUpdate {
+                kept_copies: Some(-1),
+                ..BackupUpdate::default()
+            },
+        ),
+        (
             "error-backup-relative-dir",
             BackupUpdate {
                 dir: some("copies"),
@@ -137,8 +144,8 @@ fn the_backup_updates_of_the_golden_files_are_read() {
 #[test]
 fn every_field_of_a_backup_update_is_read_null_and_unknown_fields_ignored() {
     let body = r#"{"enabled":false,"dir":"D:\\copies","onStartup":true,"gameIntervalMinutes":15,
-        "dailyTime":"7:30","git":true,"gitMessage":"{date}","gitSshKey":"C:\\key","settingsVersion":4,
-        "other":1}"#;
+        "dailyTime":"7:30","git":true,"gitMessage":"{date}","gitSshKey":"C:\\key","keptCopies":3,
+        "settingsVersion":4,"other":1}"#;
     assert_eq!(
         update_of(body),
         BackupUpdate {
@@ -150,11 +157,13 @@ fn every_field_of_a_backup_update_is_read_null_and_unknown_fields_ignored() {
             git: Some(true),
             git_message: Some("{date}".to_owned()),
             git_ssh_key: Some(r"C:\key".to_owned()),
+            kept_copies: Some(3),
             settings_version: Some(4),
         }
     );
     let nulls = r#"{"enabled":null,"dir":null,"onStartup":null,"gameIntervalMinutes":null,
-        "dailyTime":null,"git":null,"gitMessage":null,"gitSshKey":null,"settingsVersion":null}"#;
+        "dailyTime":null,"git":null,"gitMessage":null,"gitSshKey":null,"keptCopies":null,
+        "settingsVersion":null}"#;
     assert_eq!(update_of(nulls), BackupUpdate::default());
 }
 
@@ -264,6 +273,7 @@ fn refusal_of(golden: &str) -> SettingsError {
             sent: 0,
             current: 1,
         },
+        "error-backup-kept-copies-negative" => SettingsError::NegativeKeptCopies,
         _ => SettingsError::RelativeBackupDir,
     }
 }
@@ -298,7 +308,7 @@ async fn a_refused_change_of_the_copy_is_answered_like_the_golden_files_without_
         );
         replayed += 1;
     }
-    assert_eq!(replayed, 2 * 7);
+    assert_eq!(replayed, 2 * 8);
 }
 
 // ---------------------------------------------------------------------- contract

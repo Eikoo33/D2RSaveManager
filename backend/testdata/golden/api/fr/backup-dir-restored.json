@@ -18,6 +18,7 @@
       "gitMessage": "Sauvegarde D2R du {date} à {time} ({trigger})",
       "defaultGitMessage": "Sauvegarde D2R du {date} à {time} ({trigger})",
       "gitSshKey": "",
+      "keptCopies": 10,
       "running": false,
       "gameRunning": false,
       "nextDailyAt": 0,

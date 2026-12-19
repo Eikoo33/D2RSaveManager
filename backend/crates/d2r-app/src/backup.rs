@@ -6,19 +6,22 @@
 //! whole or not at all (temporary file, then rename). A character has one copy in the folder of
 //! the day of its mode: the newest one of its name in the saves ([`mode_files`]), whose files
 //! left in another folder of that folder by an earlier copy of the day are deleted once it is
-//! copied (`older_copies`); nothing else is ever deleted. The saves and the copies are read
-//! through the `SaveStore` port, the copies written and deleted through the `BackupTarget`
-//! port, whose adapters live in `d2r-infra`.
+//! copied (`older_copies`). After a copy without error, the oldest dated folders of each mode
+//! are deleted, beyond the number of backups kept of the settings (`kept_copies`). The saves and
+//! the copies are read through the `SaveStore` port, the copies written and deleted through the
+//! `BackupTarget` port, whose adapters live in `d2r-infra`.
 
 pub mod backup_scheduler;
 pub mod copies;
 pub mod game_process;
 pub mod git_sync;
+mod kept_copies;
 pub mod mode_files;
 mod older_copies;
 pub mod recorded_backups;
 pub mod restore;
 pub mod restore_error;
+pub mod trash;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -33,6 +36,7 @@ use thiserror::Error;
 
 use crate::backup::backup_scheduler::Backups;
 use crate::backup::git_sync::{GitResult, GitStatus};
+use crate::backup::kept_copies::remove_old_copies;
 use crate::backup::mode_files::files_by_mode;
 use crate::backup::older_copies::remove_older_copies;
 use crate::save_store::{FileMetadata, SaveStore};
@@ -123,6 +127,10 @@ pub trait BackupTarget {
 
     /// Deletes the file `file` of a copy; the reason given by the system if it could not be.
     fn delete_file(&self, file: &Path) -> Result<(), String>;
+
+    /// Deletes for good the dated folder `folder` of the copies, with everything it holds (no
+    /// Recycle Bin); the reason given by the system if it could not be.
+    fn delete_folder(&self, folder: &Path) -> Result<(), String>;
 }
 
 /// Port to the commit and push of the folder of the saves after a copy.
@@ -257,6 +265,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
         let mut report = CopyReport::default();
         let mut created_folder = false;
         let mut filled = Vec::new();
+        let mut written = Vec::new();
         let error = if !self.saves.is_directory(&source) {
             Some(text_with(
                 language,
@@ -277,7 +286,8 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                 .into_iter()
                 .for_each(|failure| report.add_failed(failure));
             for files in modes {
-                let target = copies.join(dated_folder(&day, files.mode));
+                let folder = dated_folder(&day, files.mode);
+                let target = copies.join(&folder);
                 created_folder |= !self.target.is_directory(&target);
                 let not_copied =
                     self.target
@@ -292,6 +302,7 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     );
                 }
                 filled.push(target.display().to_string());
+                written.push(folder);
             }
             report.aborted.clone().or_else(|| {
                 report
@@ -300,6 +311,16 @@ impl<T: BackupTarget, G: CommitSaves, C: Clock, S: SettingsStore, D: SaveStore>
                     .map(|f| failure_text(f, language))
             })
         };
+        // the older backups are only deleted after a copy without error
+        if error.is_none() {
+            remove_old_copies(
+                &self.saves,
+                &self.target,
+                &copies,
+                backup.kept_copies,
+                &written,
+            );
+        }
         // commit and push: done even if the copy failed, as long as the saves are there
         let git = (backup.git_active() && self.saves.is_directory(&source)).then(|| {
             let mut result = self
@@ -495,6 +516,7 @@ mod tests {
     use crate::backup::git_sync::{GitResult, GitStatus};
     use crate::save_store::FileMetadata;
     use crate::saves_write_lock::SavesWriteLock;
+    use crate::settings::settings_store::StoredSettings;
     use crate::settings::{AppSettings, ConfiguredSettings};
     use crate::testing::backup_target::FakeBackupTarget;
     use crate::testing::clock::FakeClock;
@@ -825,6 +847,88 @@ mod tests {
         let run = service.run(BackupTrigger::Manual).expect("run");
         assert_eq!((run.copied_files, run.failed_files), (1, 1));
         assert_eq!(target.deleted(), Vec::<PathBuf>::new());
+    }
+
+    /// [`two_modes`], with the backups of the day and older backups of both modes and without
+    /// mode in the folder of the copies, and a folder that is not a backup.
+    fn with_older_backups() -> FakeDisk {
+        two_modes()
+            .with_folder(COPIES)
+            .with_folder(WARLOCK_DAY)
+            .with_folder(EXPANSION_DAY)
+            .with_folder("C:\\copies\\20261209-ROTW")
+            .with_folder("C:\\copies\\20261208-ROTW")
+            .with_folder("C:\\copies\\20261209-EXPANSION")
+            .with_folder("C:\\copies\\20251231")
+            .with_folder("C:\\copies\\20251230")
+            .with_folder("C:\\copies\\notes")
+    }
+
+    /// The copies of [`backups`], keeping `kept` backups of each mode.
+    fn keeping(kept: i32, disk: &FakeDisk, target: &FakeBackupTarget) -> Service {
+        let store = FakeSettingsStore::holding(StoredSettings {
+            backup_kept_copies: Some(kept),
+            ..StoredSettings::default()
+        });
+        let settings = AppSettings::new(&configured(COPIES, false), store, PathBuf::new);
+        BackupService::new(
+            Arc::new(settings),
+            disk.clone(),
+            target.clone(),
+            no_git(),
+            FakeClock::new(T0, 250).in_zone(|_| 3600),
+            SavesWriteLock::default(),
+        )
+    }
+
+    #[test]
+    fn after_a_copy_only_the_newest_backups_of_each_mode_are_kept() {
+        let target = FakeBackupTarget::default();
+        let service = keeping(1, &with_older_backups(), &target);
+        let (run, logs) = captured(|| service.run(BackupTrigger::Manual));
+        assert_eq!(run.expect("run").error, None);
+        assert_eq!(
+            target.deleted_folders(),
+            [
+                "C:\\copies\\20261209-ROTW",
+                "C:\\copies\\20261208-ROTW",
+                "C:\\copies\\20261209-EXPANSION",
+                "C:\\copies\\20251230",
+            ]
+            .map(PathBuf::from)
+        );
+        assert_eq!(
+            logs[0],
+            (
+                Level::INFO,
+                "Older backups removed, the 1 newest of each game mode kept: 20261209-ROTW, \
+                 20261208-ROTW, 20261209-EXPANSION, 20251230"
+                    .to_owned()
+            )
+        );
+        // by default, 10 backups of each mode are kept
+        let target = FakeBackupTarget::default();
+        let service = backups(
+            &configured(COPIES, false),
+            &with_older_backups(),
+            &target,
+            &no_git(),
+        );
+        service.run(BackupTrigger::Manual).expect("run");
+        assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
+    }
+
+    #[test]
+    fn a_copy_with_an_error_deletes_no_backup() {
+        let disk = with_older_backups()
+            .with_file("C:\\D2R\\saves\\Locked.d2s", LYDIA)
+            .with_unreadable("C:\\D2R\\saves\\Locked.d2s");
+        let target = FakeBackupTarget::default();
+        let run = keeping(1, &disk, &target)
+            .run(BackupTrigger::Manual)
+            .expect("run");
+        assert!(run.error.is_some());
+        assert_eq!(target.deleted_folders(), Vec::<PathBuf>::new());
     }
 
     #[test]

@@ -47,6 +47,7 @@ struct BackupUpdateRequest {
     git: Option<bool>,
     git_message: Option<String>,
     git_ssh_key: Option<String>,
+    kept_copies: Option<i32>,
     settings_version: Option<u64>,
 }
 
@@ -61,6 +62,7 @@ impl From<BackupUpdateRequest> for BackupUpdate {
             git: request.git,
             git_message: request.git_message,
             git_ssh_key: request.git_ssh_key,
+            kept_copies: request.kept_copies,
             settings_version: request.settings_version,
         }
     }

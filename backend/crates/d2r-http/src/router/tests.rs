@@ -1216,6 +1216,7 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
     app.settings.backup.dir = "D:/copies".to_owned();
     // a time of the daily copy is served as `HH:mm`
     app.settings.backup.daily_time = Some(TimeOfDay { hour: 7, minute: 5 });
+    app.settings.backup.kept_copies = 7;
     app.backup_running = true;
     app.game_running = true;
     app.next_daily_at = Some(Timestamp::from_millis(1_767_301_200_000));
@@ -1234,7 +1235,7 @@ async fn the_backup_overview_tells_the_settings_the_state_and_the_last_copy() {
             "enabled": true, "dir": "D:/copies", "onStartup": true, "gameIntervalMinutes": 30,
             "dailyTime": "07:05", "git": false, "gitMessage": "{date}",
             "defaultGitMessage": "D2R backup of {date} at {time} ({trigger})", "gitSshKey": "",
-            "running": true, "gameRunning": true, "nextDailyAt": 1_767_301_200_000_i64,
+            "keptCopies": 7, "running": true, "gameRunning": true, "nextDailyAt": 1_767_301_200_000_i64,
             "nextGameAt": 1_767_227_400_000_i64, "lastRun": last,
             "gitRepo": {"gitFound": true, "repo": "C:/saves", "branch": null, "upstream": null,
                 "error": null},

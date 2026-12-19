@@ -13,12 +13,15 @@ use d2r_core::move_buffer::ItemReference;
 
 use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
 use crate::backup::backup_scheduler::{BackupScheduler, Backups};
-use crate::backup::copies::{BackupSnapshots, day_dir, list_copies};
+use crate::backup::copies::{
+    BackupSnapshots, day_dir, delete_copy, deletion_refused_while_running, list_copies,
+};
 use crate::backup::game_process::{GameProbe, GameProcess};
 use crate::backup::git_sync::{GitClient, GitRepo, GitSync};
 use crate::backup::recorded_backups::RecordedBackups;
 use crate::backup::restore::{RestoreRequest, RestoreService};
 use crate::backup::restore_error::RestoreError;
+use crate::backup::trash::Trash;
 use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
@@ -101,6 +104,8 @@ pub trait Ports: 'static {
     type LogFiles: LogFiles + Send + Sync + 'static;
     /// The opener of folders in the file explorer.
     type Folders: FolderOpener + Send + Sync + 'static;
+    /// The Recycle Bin, where a backup deleted by the user goes.
+    type Trash: Trash + Send + Sync + 'static;
 }
 
 /// The adapters of the outbound ports `P`.
@@ -133,6 +138,8 @@ pub struct Adapters<P: Ports> {
     pub log_files: P::LogFiles,
     /// The opener of folders.
     pub folders: P::Folders,
+    /// The Recycle Bin.
+    pub trash: P::Trash,
 }
 
 /// What the facade is configured with, besides its adapters.
@@ -207,6 +214,7 @@ pub struct AppFacade<P: Ports> {
     writes: SavesWriteLock,
     log_files: P::LogFiles,
     folders: P::Folders,
+    trash: P::Trash,
     /// The folder of the logs of the data folder.
     logs_folder: PathBuf,
 }
@@ -231,6 +239,7 @@ impl<P: Ports> AppFacade<P> {
             log_levels,
             log_files,
             folders,
+            trash,
         } = adapters;
         let settings = Arc::new(
             AppSettings::new(setup.configured, settings, || {
@@ -333,6 +342,7 @@ impl<P: Ports> AppFacade<P> {
             writes,
             log_files,
             folders,
+            trash,
             logs_folder: logs_folder(&setup.data_dir),
         }
     }
@@ -514,6 +524,18 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
         let mode = self.snapshot_of(&settings).game_mode;
         self.restore
             .restore(&settings.saves_dir, &copies_dir, mode, request)
+    }
+
+    /// Refused while a copy runs; a copy asked during the deletion waits for its end.
+    fn delete_backup(&self, day: &str) -> Result<(), RestoreError> {
+        self.copies
+            .unless_running(|| {
+                let settings = self.settings.current();
+                let copies_dir = copies_dir(&settings)?;
+                let mode = self.snapshot_of(&settings).game_mode;
+                delete_copy(&self.saves, &self.trash, &copies_dir, day, mode)
+            })
+            .unwrap_or_else(|| deletion_refused_while_running(day))
     }
 }
 
