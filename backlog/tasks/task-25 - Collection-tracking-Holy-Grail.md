@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T18:28:31Z'
+updated_date: '2026-12-19T18:38:42Z'
 labels:
   - backend
   - frontend
@@ -225,7 +225,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | 31c7396c / 84ca53a6 | Rust runner green: GATES OK, 2858 tests, 2 ignored; golden collection-taken-over en / fr (same 682 entries, same totals) | Done |
 | 13 | 27 | rust-developer | Category of the body armour named Armures de corps everywhere in the application (filters, item cards, wall), the label of the wall alone removed (user decision); with increment 26 | 40917a74 / 3f513dbe | Rust runner green on the whole branch: GATES OK, 2859 tests, 2 ignored; 43 golden files, label only (script: 113 replacements, no other difference) | Done |
 | 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request) | 0637e891 / e7a1ebcb | Front runner green: worktree 1702 tests, merged result 1703 tests in 98 files, 100% coverage, build OK | Done |
-| 14 | 29 | frontend-developer | Wall: expand all and collapse all as two discreet icon buttons (double chevrons, text as tooltip), same place (user decision) | | | In progress |
+| 14 | 29 | frontend-developer | Wall: expand all and collapse all as two discreet icon buttons (double chevrons, text as tooltip), same place (user decision) | 8b06d1e0 / e26ef674 | Front runner green: worktree 1703 tests (two passes), merged result 1704 tests in 98 files, 100% coverage, build OK | Done |
 | 14 | 30 | frontend-developer | Grids: ordinary border for the cell of a rune, only its name stays orange (user decision) | ad55b500 / e1b8e133 | Front runner green: 1704 tests in 98 files, 100% coverage, build OK | Done |
 <!-- SECTION:PLAN:END -->
 
