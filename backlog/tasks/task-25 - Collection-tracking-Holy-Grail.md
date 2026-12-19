@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T15:28:32Z'
+updated_date: '2026-12-19T15:36:12Z'
 labels:
   - backend
   - frontend
@@ -184,6 +184,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
 | 8 | 17 | rust-developer | Last finds of the view without the found-before finds (user decision) | | | In progress |
 | 8 | 18 | frontend-developer | Two unused CSS rules of CollectionView.vue removed (.to-find, .found; approved by the user); refusal of an already started collection shown in a toast | | | In progress |
+| 8 | 19 | frontend-developer | Name of a rune in orange, as in the game, everywhere in the application (user decision) | | | In progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -295,4 +296,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Dead code: removal of the CSS rules .to-find and .found of CollectionView.vue approved; .card > p is kept, it still styles the error and loading paragraphs (it was wrongly listed as unused) | user, corrected by the orchestrator |
 | 2026-12-19 | Refusal COLLECTION_ALREADY_STARTED shown in an error toast, since the view read again unmounts the start screen and its message | orchestrator |
 | 2026-12-19 | testing.md Current state updated: 1691 front-end tests in 97 files, 2828 Rust tests (commit 6ca24452) | orchestrator |
+
+| 2026-12-19 | The name of a rune is orange, as in the game, everywhere in the application and not only in the Collection tab | user |
+| 2026-12-19 | TASK-84 (finds of every game mode at each scan) goes into milestone 1.7 (set on main, commit 373792f4) | user |
+| 2026-12-19 | Once increments 17 to 19 are merged: everything committed on feature/collection and the worktrees and their branches removed, so that the user tests the branch | user |
 <!-- SECTION:NOTES:END -->
