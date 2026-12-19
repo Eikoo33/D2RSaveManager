@@ -1115,7 +1115,7 @@ The format of the log lines and the reading of the logs (`EF-JRN-01` to `EF-JRN-
 | `recent_logs` | `recent_logs(files, query)`: the last events that pass the `LogQuery` (`lines`, lowest `level`, `category`), from the oldest to the newest, read file after file through `LogFiles`. `LogLineCount` is `PageSize<1000, 200>` |
 | `log_files` | the port `LogFiles` |
 
-- A module of `d2r-infra` takes the category of the module of `d2r-app` whose port it serves: `json_favourites_store` is `favourites`, `json_settings_store` `settings`, `json_history_store` `history`, `json_move_buffer_store` `move`, `fs_backup_target` and `game_probe` `backup`, `git_process` `git`.
+- A module of `d2r-infra` takes the category of the module of `d2r-app` whose port it serves: `json_favourites_store` is `favourites`, `json_collection_store` `collection`, `json_settings_store` `settings`, `json_history_store` `history`, `json_move_buffer_store` `move`, `fs_backup_target` and `game_probe` `backup`, `git_process` `git`.
 - A test of `d2r-server` `logging` reads back with `read_line` a line written by the real format.
 
 #### settings/ and time/

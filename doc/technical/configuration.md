@@ -176,6 +176,7 @@ The messages are short English sentences.
 | `settings` | the settings |
 | `archive` | the archive folders |
 | `favourites` | the favourite lists |
+| `collection` | the collections of the items found, one per game mode |
 | `history` | the histories of the scans and of the backups |
 | `http` | the requests received by the API |
 | `server` | the start, the stop, the timers, the notification-area icon |
@@ -208,7 +209,7 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | An old move buffer that cannot be deleted | `WARN` | `The old move buffer <name> cannot be removed: <error>` (category `move`) |
 | The favourite lists of `warlock-hardcore` renamed at their first use | `INFO` | `The favourite lists of warlock-hardcore are moved to rotw-hardcore` (category `favourites`) |
 | The same renaming that fails | `WARN` | `The favourite lists of warlock-hardcore cannot be moved to rotw-hardcore: <error>` (category `favourites`) |
-| The collection of a game mode that cannot be read (not JSON, another version, unknown origin, a key written twice, not a file, cannot be opened) | `WARN` | `The collection of <mode> cannot be read: <file>: <reason>`, the mode as `Reign of the Warlock, softcore`; the file is left untouched |
+| The collection of a game mode that cannot be read (not JSON, another version, unknown origin, a key written twice, not a file, cannot be opened) | `WARN` | `The collection of <mode> cannot be read: <file>: <reason>`, the mode as `Reign of the Warlock, softcore` (category `collection`); the file is left untouched |
 | An unknown kind of game in `settings.json` at start-up (`classic` included) | `WARN` | `Unknown game kind ignored: <value>` |
 | A Classic character save found by a scan | `WARN` | `Classic character ignored in the saves folder: <file> (Classic is not supported)`, or `… in the archive folder <folder>: <file> …` (category `scan`). Written once while the file stays there |
 | A shared stash file found in an archive folder | `WARN` | `Shared stash ignored in the archive folder <folder>: <file> (the game only keeps shared stashes in the saves folder)` (category `scan`). Written once while the file stays there, and again if it disappears then comes back |
