@@ -1146,7 +1146,7 @@ The types of `itemtypes.txt` form a tree: a type derives from the types of its c
 | 14 | `poti` | potion |
 | 15 | `misc` | miscellaneous |
 
-**Category of a type in the interface of the game.** The column `UICategory` of `itemtypes.txt` gives a type the category the game uses to sort items in its interface; its value is also the key of the label of that category in the game strings (`item-names.json`). Each type has its own value, not inherited from its parent types; a type without one has none. The collection sorts the unique weapons by it (see [The wall of the collection](#the-wall-of-the-collection)). Every weapon type of the game has one:
+**Category of a type in the interface of the game.** The column `UICategory` of `itemtypes.txt` gives a type the category the game uses to sort items in its interface; its value is also the key of the label of that category in the game strings (`item-names.json`). Each type has its own value, not inherited from its parent types; a type without one has none. The collection sorts the unique weapons and armour by it (see [The wall of the collection](#the-wall-of-the-collection)). Every weapon type and every armour type of the game has one. The weapon types:
 
 | `UICategory` | Label (en / fr) | Weapon types (`type`) |
 |---|---|---|
@@ -1166,6 +1166,23 @@ The types of `itemtypes.txt` form a tree: a type derives from the types of its c
 | `assas` | Assassin / Assassin | `h2h`, `h2h2` (claws) |
 | `throw` | Throwing / Lancer | `tkni`, `taxe`, `tpot` (throwing knives, axes and potions) |
 | `javel` | Javelins / Javelots | `jave` |
+
+The armour types, in the order of `armor.txt`. The column `Class` of the type (see the class of a type below) restricts five of them to a class: `pelt` (`dru`), `phlm` (`bar`), `ashd` (`pal`), `head` (`nec`) and `grim` (`war`). Circlets (`circ`) belong to no class, but have their own `UICategory`:
+
+| `UICategory` | Label (en / fr) | Armour types (`type`) | Category of the base |
+|---|---|---|---|
+| `helms` | Helms / Heaumes | `helm` | helm |
+| `armor` | Armor / Armures | `tors` (body armour) | body armour |
+| `shlds` | Shields / Boucliers | `shie` | shield |
+| `glove` | Gloves / Gants | `glov` | gloves |
+| `boots` | Boots / Bottes | `boot` | boots |
+| `belts` | Belts / Ceintures | `belt` | belt |
+| `druid` | Druid / Druide | `pelt` (druid pelts) | helm |
+| `barbh` | Barbarian / Barbare | `phlm` (barbarian primal helms) | helm |
+| `palad` | Paladin / Paladin | `ashd` (paladin auric shields) | shield |
+| `necro` | Necromancer / Nécromancien | `head` (necromancer voodoo heads) | shield |
+| `circl` | Circlets / Bandeaux | `circ` (circlets) | helm |
+| `warlo` | Warlock / Démoniste | `grim` (warlock grimoires) | shield |
 
 **Families.** The rules below name families of items. A family is a type and all its descendants:
 
@@ -2908,8 +2925,8 @@ The family and the type of a unique, from its base:
 | Family | Label (en / fr) | Bases | Type | Source of the type |
 |---|---|---|---|---|
 | weapons | Weapons / Armes | the category weapon | the category of the type of the base in the interface of the game: axes, wands, maces, scepters, swords, daggers, spears, polearms, staves, bows, crossbows, Amazon, Sorceress, Assassin, throwing, javelins | `itemtypes.txt`, column `UICategory` of the `type` of the base; its label in the game strings (see [Item types](#item-types)) |
-| armour | Armor / Armure | the categories helm, body armour, shield, gloves, boots, belt | the category of the base: helms, body armour (label "Body armor" / "Armure de corps"), shields, gloves, boots, belts | the category of the base (see [Item types](#item-types)) |
-| jewellery and charms | Jewelry and charms / Bijoux et charmes | the categories amulet, ring, charm, jewel | the category of the base: amulets, rings, charms, jewels | the same |
+| armour | Armor / Armure | the categories helm, body armour, shield, gloves, boots, belt | the category of the type of the base in the interface of the game: helms, body armour, shields, gloves, boots, belts, then the class items in their own types: Barbarian, Necromancer, Paladin, Druid, circlets, Warlock | `itemtypes.txt`, column `UICategory` of the `type` of the base; its label in the game strings, except body armour (see [Item types](#item-types)) |
+| jewellery and charms | Jewelry and charms / Bijoux et charmes | the categories amulet, ring, charm, jewel | the category of the base: amulets, rings, charms, jewels | the category of the base (see [Item types](#item-types)) |
 
 The tier of a base (see [Item bases](#item-bases)):
 
@@ -2922,6 +2939,8 @@ The tier of a base (see [Item bases](#item-bases)):
 
 - Categories come in this order: uniques, set items, runes, runewords.
 - The families and the types come in the order of their first entry in the catalogue.
+- The body armour type is labelled by the application, "Body armor" / "Armure de corps": the game names its `UICategory` "Armor" / "Armures", as the family that holds it.
+- A weapon or armour base whose type has no `UICategory` lies in the type of its category instead (helms, shields… for the armour, weapons for a weapon), labelled as the category facet. No base of the game is in that case: a test fails when a patch breaks it.
 - The tiers come in the order normal, exceptional, elite. A tier without entry has no group.
 - An entry whose base has no tier lies in its type directly, outside any tier: all the jewellery and charms. Every weapon and armour base of a unique has a tier.
 - The entries come in the order of the catalogue, in each group.
@@ -2947,12 +2966,18 @@ The unique weapons and armour, by type and tier (normal / exceptional / elite):
 | weapons | Assassin | 0 / 1 / 3 | 0 / 1 / 3 |
 | weapons | throwing | 0 / 2 / 3 | 0 / 2 / 3 |
 | weapons | javelins | 0 / 0 / 3 | 0 / 0 / 3 |
-| armour | helms | 8 / 12 / 14 | 8 / 11 / 14 |
+| armour | helms | 8 / 9 / 7 | 8 / 8 / 7 |
 | armour | body armour | 15 / 15 / 7 | 15 / 15 / 7 |
-| armour | shields | 8 / 11 / 13 | 8 / 10 / 10 |
+| armour | shields | 8 / 8 / 6 | 8 / 8 / 6 |
 | armour | gloves | 5 / 5 / 3 | 5 / 5 / 3 |
 | armour | boots | 5 / 5 / 4 | 5 / 5 / 3 |
 | armour | belts | 5 / 5 / 4 | 5 / 5 / 3 |
+| armour | Barbarian | 0 / 1 / 3 | 0 / 1 / 3 |
+| armour | Necromancer | 0 / 1 / 2 | 0 / 1 / 2 |
+| armour | Paladin | 0 / 1 / 2 | 0 / 1 / 2 |
+| armour | Druid | 0 / 1 / 3 | 0 / 1 / 3 |
+| armour | circlets | 0 / 1 / 1 | 0 / 1 / 1 |
+| armour | Warlock | 0 / 1 / 3 | none: the Expansion has no grimoire |
 
 ### States of an entry
 

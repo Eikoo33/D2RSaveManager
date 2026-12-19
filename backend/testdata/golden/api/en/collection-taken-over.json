@@ -5069,10 +5069,10 @@
               "total": 144,
               "groups": [
                 {
-                  "key": "helm",
+                  "key": "helms",
                   "label": "Helms",
-                  "found": 31,
-                  "total": 34,
+                  "found": 22,
+                  "total": 24,
                   "groups": [
                     {
                       "key": "normal",
@@ -5256,8 +5256,8 @@
                     {
                       "key": "exceptional",
                       "label": "Exceptional",
-                      "found": 11,
-                      "total": 12,
+                      "found": 9,
+                      "total": 9,
                       "groups": [],
                       "entries": [
                         {
@@ -5423,52 +5423,6 @@
                           ]
                         },
                         {
-                          "key": "unique:279",
-                          "name": "Arreat's Face",
-                          "code": "baa",
-                          "category": "helm",
-                          "uniqueId": 279,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "missing",
-                          "find": null,
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:287",
-                          "name": "Jalal's Mane",
-                          "code": "dra",
-                          "category": "helm",
-                          "uniqueId": 287,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1771111680000,
-                            "origin": "chronicle",
-                            "source": "Bone Warrior",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:357",
-                          "name": "Kira's Guardian",
-                          "code": "ci2",
-                          "category": "helm",
-                          "uniqueId": 357,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1772124540000,
-                            "origin": "chronicle",
-                            "source": "Diablo",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
                           "key": "unique:419",
                           "name": "Hellwarden's Will",
                           "code": "xsk",
@@ -5490,8 +5444,8 @@
                     {
                       "key": "elite",
                       "label": "Elite",
-                      "found": 13,
-                      "total": 14,
+                      "found": 6,
+                      "total": 7,
                       "groups": [],
                       "entries": [
                         {
@@ -5603,74 +5557,6 @@
                           ]
                         },
                         {
-                          "key": "unique:310",
-                          "name": "Cerebus' Bite",
-                          "code": "drb",
-                          "category": "helm",
-                          "uniqueId": 310,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1772621040000,
-                            "origin": "chronicle",
-                            "source": "Andariel",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:325",
-                          "name": "Demonhorn's Edge",
-                          "code": "bad",
-                          "category": "helm",
-                          "uniqueId": 325,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1773953280000,
-                            "origin": "chronicle",
-                            "source": "Nihlathak",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:327",
-                          "name": "Spirit Keeper",
-                          "code": "drd",
-                          "category": "helm",
-                          "uniqueId": 327,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1772432940000,
-                            "origin": "chronicle",
-                            "source": "Diablo",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:336",
-                          "name": "Griffon's Eye",
-                          "code": "ci3",
-                          "category": "helm",
-                          "uniqueId": 336,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1771579320000,
-                            "origin": "chronicle",
-                            "source": "Fetish Shaman",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
                           "key": "unique:343",
                           "name": "Nightwing's Veil",
                           "code": "uhm",
@@ -5747,57 +5633,6 @@
                           ]
                         },
                         {
-                          "key": "unique:350",
-                          "name": "Ravenlore",
-                          "code": "dre",
-                          "category": "helm",
-                          "uniqueId": 350,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1775682540000,
-                            "origin": "chronicle",
-                            "source": "Infector of Souls",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:355",
-                          "name": "Wolfhowl",
-                          "code": "bac",
-                          "category": "helm",
-                          "uniqueId": 355,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1771845360000,
-                            "origin": "chronicle",
-                            "source": "Mephisto",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:361",
-                          "name": "Halaberd's Reign",
-                          "code": "bae",
-                          "category": "helm",
-                          "uniqueId": 361,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1775423400000,
-                            "origin": "chronicle",
-                            "source": "Mephisto",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
                           "key": "unique:379",
                           "name": "Giant Skull",
                           "code": "uh9",
@@ -5820,7 +5655,7 @@
                   "entries": []
                 },
                 {
-                  "key": "tors",
+                  "key": "armor",
                   "label": "Body armor",
                   "found": 33,
                   "total": 37,
@@ -6594,10 +6429,10 @@
                   "entries": []
                 },
                 {
-                  "key": "shld",
+                  "key": "shlds",
                   "label": "Shields",
-                  "found": 29,
-                  "total": 32,
+                  "found": 20,
+                  "total": 22,
                   "groups": [
                     {
                       "key": "normal",
@@ -6781,8 +6616,8 @@
                     {
                       "key": "exceptional",
                       "label": "Exceptional",
-                      "found": 10,
-                      "total": 11,
+                      "found": 7,
+                      "total": 8,
                       "groups": [],
                       "entries": [
                         {
@@ -6953,103 +6788,14 @@
                             "novelty": false
                           },
                           "copies": []
-                        },
-                        {
-                          "key": "unique:280",
-                          "name": "Homunculus",
-                          "code": "nea",
-                          "category": "shld",
-                          "uniqueId": 280,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "owned",
-                          "find": {
-                            "foundAt": 1795041300000,
-                            "origin": "chronicle",
-                            "source": "Duriel",
-                            "novelty": false
-                          },
-                          "copies": [
-                            {
-                              "itemId": "c7f1f505",
-                              "ownerType": "character",
-                              "ownerId": "/MuleItemVI",
-                              "ownerName": "MuleItemVI",
-                              "ownerClass": "Barbarian",
-                              "folder": "",
-                              "archived": false,
-                              "location": "stash",
-                              "locationLabel": "Personal stash",
-                              "socketedIn": null
-                            },
-                            {
-                              "itemId": "22e493e4",
-                              "ownerType": "stash",
-                              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
-                              "ownerName": "Shared stash SC",
-                              "ownerClass": null,
-                              "folder": "",
-                              "archived": false,
-                              "location": "stash-tab-5",
-                              "locationLabel": "Tab 5",
-                              "socketedIn": null
-                            }
-                          ]
-                        },
-                        {
-                          "key": "unique:285",
-                          "name": "Herald of Zakarum",
-                          "code": "pa9",
-                          "category": "shld",
-                          "uniqueId": 285,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1771600980000,
-                            "origin": "chronicle",
-                            "source": "Duriel",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:411",
-                          "name": "Measured Wrath",
-                          "code": "wa6",
-                          "category": "shld",
-                          "uniqueId": 411,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "owned",
-                          "find": {
-                            "foundAt": 1776539580000,
-                            "origin": "chronicle",
-                            "source": "Thresh Socket",
-                            "novelty": false
-                          },
-                          "copies": [
-                            {
-                              "itemId": "54dbb14d",
-                              "ownerType": "character",
-                              "ownerId": "/Eikar",
-                              "ownerName": "Eikar",
-                              "ownerClass": "Warlock",
-                              "folder": "",
-                              "archived": false,
-                              "location": "equipped",
-                              "locationLabel": "Equipped — Left hand",
-                              "socketedIn": null
-                            }
-                          ]
                         }
                       ]
                     },
                     {
                       "key": "elite",
                       "label": "Elite",
-                      "found": 12,
-                      "total": 13,
+                      "found": 6,
+                      "total": 6,
                       "groups": [],
                       "entries": [
                         {
@@ -7098,74 +6844,6 @@
                               "socketedIn": null
                             }
                           ]
-                        },
-                        {
-                          "key": "unique:329",
-                          "name": "Alma Negra",
-                          "code": "pac",
-                          "category": "shld",
-                          "uniqueId": 329,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1776368640000,
-                            "origin": "chronicle",
-                            "source": "Baal",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:330",
-                          "name": "Darkforce Spawn",
-                          "code": "nef",
-                          "category": "shld",
-                          "uniqueId": 330,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1774644660000,
-                            "origin": "chronicle",
-                            "source": "Mephisto",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:341",
-                          "name": "Boneflame",
-                          "code": "nee",
-                          "category": "shld",
-                          "uniqueId": 341,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1775423520000,
-                            "origin": "chronicle",
-                            "source": "Mephisto",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:347",
-                          "name": "Dragonscale",
-                          "code": "pae",
-                          "category": "shld",
-                          "uniqueId": 347,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1774673460000,
-                            "origin": "chronicle",
-                            "source": "Andariel",
-                            "novelty": false
-                          },
-                          "copies": []
                         },
                         {
                           "key": "unique:349",
@@ -7234,52 +6912,6 @@
                             "novelty": false
                           },
                           "copies": []
-                        },
-                        {
-                          "key": "unique:408",
-                          "name": "Ars Al'Diabolos",
-                          "code": "waf",
-                          "category": "shld",
-                          "uniqueId": 408,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "missing",
-                          "find": null,
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:409",
-                          "name": "Ars Tor'Baalos",
-                          "code": "wae",
-                          "category": "shld",
-                          "uniqueId": 409,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1774402080000,
-                            "origin": "chronicle",
-                            "source": "Mephisto",
-                            "novelty": false
-                          },
-                          "copies": []
-                        },
-                        {
-                          "key": "unique:410",
-                          "name": "Ars Dul'Mephistos",
-                          "code": "wac",
-                          "category": "shld",
-                          "uniqueId": 410,
-                          "setItemId": null,
-                          "runes": [],
-                          "state": "notOwned",
-                          "find": {
-                            "foundAt": 1771584360000,
-                            "origin": "chronicle",
-                            "source": "Gloombat",
-                            "novelty": false
-                          },
-                          "copies": []
                         }
                       ]
                     }
@@ -7287,7 +6919,7 @@
                   "entries": []
                 },
                 {
-                  "key": "glov",
+                  "key": "glove",
                   "label": "Gloves",
                   "found": 11,
                   "total": 13,
@@ -7635,7 +7267,7 @@
                   "entries": []
                 },
                 {
-                  "key": "boot",
+                  "key": "boots",
                   "label": "Boots",
                   "found": 13,
                   "total": 14,
@@ -8030,7 +7662,7 @@
                   "entries": []
                 },
                 {
-                  "key": "belt",
+                  "key": "belts",
                   "label": "Belts",
                   "found": 14,
                   "total": 14,
@@ -8382,6 +8014,536 @@
                             "foundAt": 1771766040000,
                             "origin": "chronicle",
                             "source": "Mephisto",
+                            "novelty": false
+                          },
+                          "copies": []
+                        }
+                      ]
+                    }
+                  ],
+                  "entries": []
+                },
+                {
+                  "key": "barbh",
+                  "label": "Barbarian",
+                  "found": 3,
+                  "total": 4,
+                  "groups": [
+                    {
+                      "key": "exceptional",
+                      "label": "Exceptional",
+                      "found": 0,
+                      "total": 1,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:279",
+                          "name": "Arreat's Face",
+                          "code": "baa",
+                          "category": "helm",
+                          "uniqueId": 279,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "missing",
+                          "find": null,
+                          "copies": []
+                        }
+                      ]
+                    },
+                    {
+                      "key": "elite",
+                      "label": "Elite",
+                      "found": 3,
+                      "total": 3,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:325",
+                          "name": "Demonhorn's Edge",
+                          "code": "bad",
+                          "category": "helm",
+                          "uniqueId": 325,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1773953280000,
+                            "origin": "chronicle",
+                            "source": "Nihlathak",
+                            "novelty": false
+                          },
+                          "copies": []
+                        },
+                        {
+                          "key": "unique:355",
+                          "name": "Wolfhowl",
+                          "code": "bac",
+                          "category": "helm",
+                          "uniqueId": 355,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1771845360000,
+                            "origin": "chronicle",
+                            "source": "Mephisto",
+                            "novelty": false
+                          },
+                          "copies": []
+                        },
+                        {
+                          "key": "unique:361",
+                          "name": "Halaberd's Reign",
+                          "code": "bae",
+                          "category": "helm",
+                          "uniqueId": 361,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1775423400000,
+                            "origin": "chronicle",
+                            "source": "Mephisto",
+                            "novelty": false
+                          },
+                          "copies": []
+                        }
+                      ]
+                    }
+                  ],
+                  "entries": []
+                },
+                {
+                  "key": "necro",
+                  "label": "Necromancer",
+                  "found": 3,
+                  "total": 3,
+                  "groups": [
+                    {
+                      "key": "exceptional",
+                      "label": "Exceptional",
+                      "found": 1,
+                      "total": 1,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:280",
+                          "name": "Homunculus",
+                          "code": "nea",
+                          "category": "shld",
+                          "uniqueId": 280,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "owned",
+                          "find": {
+                            "foundAt": 1795041300000,
+                            "origin": "chronicle",
+                            "source": "Duriel",
+                            "novelty": false
+                          },
+                          "copies": [
+                            {
+                              "itemId": "c7f1f505",
+                              "ownerType": "character",
+                              "ownerId": "/MuleItemVI",
+                              "ownerName": "MuleItemVI",
+                              "ownerClass": "Barbarian",
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash",
+                              "locationLabel": "Personal stash",
+                              "socketedIn": null
+                            },
+                            {
+                              "itemId": "22e493e4",
+                              "ownerType": "stash",
+                              "ownerId": "/ModernSharedStashSoftCoreV2.d2i",
+                              "ownerName": "Shared stash SC",
+                              "ownerClass": null,
+                              "folder": "",
+                              "archived": false,
+                              "location": "stash-tab-5",
+                              "locationLabel": "Tab 5",
+                              "socketedIn": null
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "key": "elite",
+                      "label": "Elite",
+                      "found": 2,
+                      "total": 2,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:330",
+                          "name": "Darkforce Spawn",
+                          "code": "nef",
+                          "category": "shld",
+                          "uniqueId": 330,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1774644660000,
+                            "origin": "chronicle",
+                            "source": "Mephisto",
+                            "novelty": false
+                          },
+                          "copies": []
+                        },
+                        {
+                          "key": "unique:341",
+                          "name": "Boneflame",
+                          "code": "nee",
+                          "category": "shld",
+                          "uniqueId": 341,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1775423520000,
+                            "origin": "chronicle",
+                            "source": "Mephisto",
+                            "novelty": false
+                          },
+                          "copies": []
+                        }
+                      ]
+                    }
+                  ],
+                  "entries": []
+                },
+                {
+                  "key": "palad",
+                  "label": "Paladin",
+                  "found": 3,
+                  "total": 3,
+                  "groups": [
+                    {
+                      "key": "exceptional",
+                      "label": "Exceptional",
+                      "found": 1,
+                      "total": 1,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:285",
+                          "name": "Herald of Zakarum",
+                          "code": "pa9",
+                          "category": "shld",
+                          "uniqueId": 285,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1771600980000,
+                            "origin": "chronicle",
+                            "source": "Duriel",
+                            "novelty": false
+                          },
+                          "copies": []
+                        }
+                      ]
+                    },
+                    {
+                      "key": "elite",
+                      "label": "Elite",
+                      "found": 2,
+                      "total": 2,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:329",
+                          "name": "Alma Negra",
+                          "code": "pac",
+                          "category": "shld",
+                          "uniqueId": 329,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1776368640000,
+                            "origin": "chronicle",
+                            "source": "Baal",
+                            "novelty": false
+                          },
+                          "copies": []
+                        },
+                        {
+                          "key": "unique:347",
+                          "name": "Dragonscale",
+                          "code": "pae",
+                          "category": "shld",
+                          "uniqueId": 347,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1774673460000,
+                            "origin": "chronicle",
+                            "source": "Andariel",
+                            "novelty": false
+                          },
+                          "copies": []
+                        }
+                      ]
+                    }
+                  ],
+                  "entries": []
+                },
+                {
+                  "key": "druid",
+                  "label": "Druid",
+                  "found": 4,
+                  "total": 4,
+                  "groups": [
+                    {
+                      "key": "exceptional",
+                      "label": "Exceptional",
+                      "found": 1,
+                      "total": 1,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:287",
+                          "name": "Jalal's Mane",
+                          "code": "dra",
+                          "category": "helm",
+                          "uniqueId": 287,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1771111680000,
+                            "origin": "chronicle",
+                            "source": "Bone Warrior",
+                            "novelty": false
+                          },
+                          "copies": []
+                        }
+                      ]
+                    },
+                    {
+                      "key": "elite",
+                      "label": "Elite",
+                      "found": 3,
+                      "total": 3,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:310",
+                          "name": "Cerebus' Bite",
+                          "code": "drb",
+                          "category": "helm",
+                          "uniqueId": 310,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1772621040000,
+                            "origin": "chronicle",
+                            "source": "Andariel",
+                            "novelty": false
+                          },
+                          "copies": []
+                        },
+                        {
+                          "key": "unique:327",
+                          "name": "Spirit Keeper",
+                          "code": "drd",
+                          "category": "helm",
+                          "uniqueId": 327,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1772432940000,
+                            "origin": "chronicle",
+                            "source": "Diablo",
+                            "novelty": false
+                          },
+                          "copies": []
+                        },
+                        {
+                          "key": "unique:350",
+                          "name": "Ravenlore",
+                          "code": "dre",
+                          "category": "helm",
+                          "uniqueId": 350,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1775682540000,
+                            "origin": "chronicle",
+                            "source": "Infector of Souls",
+                            "novelty": false
+                          },
+                          "copies": []
+                        }
+                      ]
+                    }
+                  ],
+                  "entries": []
+                },
+                {
+                  "key": "circl",
+                  "label": "Circlets",
+                  "found": 2,
+                  "total": 2,
+                  "groups": [
+                    {
+                      "key": "exceptional",
+                      "label": "Exceptional",
+                      "found": 1,
+                      "total": 1,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:357",
+                          "name": "Kira's Guardian",
+                          "code": "ci2",
+                          "category": "helm",
+                          "uniqueId": 357,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1772124540000,
+                            "origin": "chronicle",
+                            "source": "Diablo",
+                            "novelty": false
+                          },
+                          "copies": []
+                        }
+                      ]
+                    },
+                    {
+                      "key": "elite",
+                      "label": "Elite",
+                      "found": 1,
+                      "total": 1,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:336",
+                          "name": "Griffon's Eye",
+                          "code": "ci3",
+                          "category": "helm",
+                          "uniqueId": 336,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1771579320000,
+                            "origin": "chronicle",
+                            "source": "Fetish Shaman",
+                            "novelty": false
+                          },
+                          "copies": []
+                        }
+                      ]
+                    }
+                  ],
+                  "entries": []
+                },
+                {
+                  "key": "warlo",
+                  "label": "Warlock",
+                  "found": 3,
+                  "total": 4,
+                  "groups": [
+                    {
+                      "key": "exceptional",
+                      "label": "Exceptional",
+                      "found": 1,
+                      "total": 1,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:411",
+                          "name": "Measured Wrath",
+                          "code": "wa6",
+                          "category": "shld",
+                          "uniqueId": 411,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "owned",
+                          "find": {
+                            "foundAt": 1776539580000,
+                            "origin": "chronicle",
+                            "source": "Thresh Socket",
+                            "novelty": false
+                          },
+                          "copies": [
+                            {
+                              "itemId": "54dbb14d",
+                              "ownerType": "character",
+                              "ownerId": "/Eikar",
+                              "ownerName": "Eikar",
+                              "ownerClass": "Warlock",
+                              "folder": "",
+                              "archived": false,
+                              "location": "equipped",
+                              "locationLabel": "Equipped — Left hand",
+                              "socketedIn": null
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "key": "elite",
+                      "label": "Elite",
+                      "found": 2,
+                      "total": 3,
+                      "groups": [],
+                      "entries": [
+                        {
+                          "key": "unique:408",
+                          "name": "Ars Al'Diabolos",
+                          "code": "waf",
+                          "category": "shld",
+                          "uniqueId": 408,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "missing",
+                          "find": null,
+                          "copies": []
+                        },
+                        {
+                          "key": "unique:409",
+                          "name": "Ars Tor'Baalos",
+                          "code": "wae",
+                          "category": "shld",
+                          "uniqueId": 409,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1774402080000,
+                            "origin": "chronicle",
+                            "source": "Mephisto",
+                            "novelty": false
+                          },
+                          "copies": []
+                        },
+                        {
+                          "key": "unique:410",
+                          "name": "Ars Dul'Mephistos",
+                          "code": "wac",
+                          "category": "shld",
+                          "uniqueId": 410,
+                          "setItemId": null,
+                          "runes": [],
+                          "state": "notOwned",
+                          "find": {
+                            "foundAt": 1771584360000,
+                            "origin": "chronicle",
+                            "source": "Gloombat",
                             "novelty": false
                           },
                           "copies": []

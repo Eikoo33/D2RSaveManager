@@ -935,14 +935,26 @@ mod tests {
     }
 
     #[test]
-    fn every_weapon_of_the_game_has_a_ui_category_the_strings_name() {
+    fn every_weapon_and_armour_of_the_game_has_a_ui_category_the_strings_name() {
         let strings = crate::string_table::StringTable::game();
-        for weapon in CodecTables::game().items_of(Category::Weapon) {
-            let key = weapon.ui_category.as_str();
+        let categories = [
+            Category::Weapon,
+            Category::Helm,
+            Category::BodyArmor,
+            Category::Shield,
+            Category::Gloves,
+            Category::Boots,
+            Category::Belt,
+        ];
+        for item in categories
+            .into_iter()
+            .flat_map(|category| CodecTables::game().items_of(category))
+        {
+            let key = item.ui_category.as_str();
             assert!(
                 strings.find(key, Language::Fr).is_some(),
                 "{} {key:?}",
-                weapon.code
+                item.code
             );
         }
     }

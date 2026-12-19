@@ -269,7 +269,11 @@ impl Place {
     /// Place of a unique of `family` on `base`.
     fn of(family: UniqueFamily, base: Option<&'static ItemBase>) -> Place {
         let kind = match (family, base) {
-            (UniqueFamily::Weapons, Some(base)) => Kind::WeaponType(&base.ui_category),
+            (UniqueFamily::Weapons | UniqueFamily::Armour, Some(base))
+                if !base.ui_category.is_empty() =>
+            {
+                Kind::UiCategory(&base.ui_category)
+            }
             _ => Kind::Category(base.map_or(Category::Misc, |base| base.category)),
         };
         Place {
@@ -283,24 +287,26 @@ impl Place {
 /// Type of a unique in its family.
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
-    /// A weapon, by the category of its item type in the interface of the game (`UICategory`
-    /// of `itemtypes.txt`).
-    WeaponType(&'static str),
-    /// Armour and jewellery, by the category of their base.
+    /// A weapon or an armour, by the category of its item type in the interface of the game
+    /// (`UICategory` of `itemtypes.txt`): `axes`, `helms`, `circl`…
+    UiCategory(&'static str),
+    /// Jewellery and charms, and a weapon or an armour whose item type has no interface
+    /// category, by the category of their base.
     Category(Category),
 }
+
+/// Interface category of the body armour, labelled by the wall itself: the game names it
+/// "Armor", as the family that holds it.
+const BODY_ARMOR: &str = "armor";
 
 impl Kind {
     /// Key and label in `ui`.
     fn key_and_label(self, ui: Language) -> (&'static str, &'static str) {
         match self {
-            Kind::WeaponType(ui_category) => {
+            Kind::UiCategory(BODY_ARMOR) => (BODY_ARMOR, text(ui, "collection.type.bodyArmor")),
+            Kind::UiCategory(ui_category) => {
                 (ui_category, StringTable::game().get(ui_category, ui))
             }
-            Kind::Category(Category::BodyArmor) => (
-                Category::BodyArmor.code(),
-                text(ui, "collection.type.bodyArmor"),
-            ),
             Kind::Category(category) => (category.code(), category.label(ui)),
         }
     }
@@ -453,4 +459,59 @@ fn progress(finds: &[(&CatalogueEntry, &Find)], clock: &dyn Clock) -> Vec<Progre
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A base of `category` whose item type has the interface category `ui_category`.
+    fn base(category: Category, ui_category: &str) -> &'static ItemBase {
+        Box::leak(Box::new(ItemBase {
+            code: "abc".to_owned(),
+            name_key: "abc".to_owned(),
+            category,
+            type_code: "abc".to_owned(),
+            ui_category: ui_category.to_owned(),
+            tier: None,
+            level_req: 0,
+            required_strength: 0,
+            required_dexterity: 0,
+            two_handed: false,
+            one_or_two_handed: false,
+            one_hand_damage: (0, 0),
+            two_hand_damage: (0, 0),
+            strength_bonus: 0,
+            dexterity_bonus: 0,
+            charm: false,
+            throwing_potion: false,
+            misc_item: false,
+            quest_item: false,
+            inv_width: 1,
+            inv_height: 1,
+        }))
+    }
+
+    /// Key and English label of the type of a unique of `family` on `base`.
+    fn kind(family: UniqueFamily, base: &'static ItemBase) -> (&'static str, &'static str) {
+        Place::of(family, Some(base))
+            .kind
+            .key_and_label(Language::En)
+    }
+
+    #[test]
+    fn a_weapon_or_an_armour_whose_type_has_no_ui_category_goes_in_the_category_of_its_base() {
+        assert_eq!(
+            kind(UniqueFamily::Armour, base(Category::Helm, "circl")),
+            ("circl", "Circlets")
+        );
+        assert_eq!(
+            kind(UniqueFamily::Armour, base(Category::Helm, "")),
+            ("helm", "Helms")
+        );
+        assert_eq!(
+            kind(UniqueFamily::Weapons, base(Category::Weapon, "")),
+            ("weap", "Weapons")
+        );
+    }
 }

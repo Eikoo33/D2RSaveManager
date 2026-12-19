@@ -1724,9 +1724,16 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   - The wall has four categories, in this order: uniques, set items, runes, runewords.
   - The uniques are split into three families: weapons, armour, and jewellery and charms.
-  - Each family is split by type: the weapons by the kind of weapon the game shows (axes, wands, maces, scepters, swords, daggers, spears, polearms, staves, bows, crossbows, Amazon, Sorceress, Assassin, throwing, javelins); the armour by kind of item (helms, body armour, shields, gloves, boots, belts); the jewellery and charms by kind of item (amulets, rings, charms, jewels).
+  - Each family is split by type:
+
+    | Family | Types, in this order |
+    |---|---|
+    | weapons | the kind of weapon the game shows: axes, wands, maces, scepters, swords, daggers, spears, polearms, staves, bows, crossbows, Amazon, Sorceress, Assassin, throwing, javelins |
+    | armour | the kind of armour the game shows: helms, body armour, shields, gloves, boots, belts, then the class items apart: Barbarian (primal helms), Necromancer (voodoo heads), Paladin (auric shields), Druid (pelts), circlets, Warlock (grimoires, Reign of the Warlock only) |
+    | jewellery and charms | the kind of item: amulets, rings, charms, jewels |
+
   - Each type of weapon and of armour is split by tier: normal, exceptional, elite, in this order; a tier without entry is not shown. The jewellery and charms have no tier: their entries lie in their type directly.
-  - In French, the armour family is labelled "Armure" and its body armour type "Armure de corps".
+  - In French, the armour family is labelled "Armure", its body armour type "Armure de corps" and its helms "Heaumes", as the game names them.
   - The set items are split by set.
   - A unique, a set item or a rune is shown by its picture; a runeword by the pictures of its runes side by side, in the order they go into the item.
   - Names of items, sets and sources are in the item language; the other labels in the interface language.
