@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T13:23:33Z'
+updated_date: '2026-12-19T13:49:37Z'
 labels:
   - backend
   - frontend
@@ -18,12 +18,15 @@ modified_files:
   - backend/.gitattributes
   - backend/crates/d2r-app/src/collection.rs
   - backend/crates/d2r-app/src/collection/collection_service.rs
+  - backend/crates/d2r-app/src/collection/collection_service/scan_tests.rs
   - backend/crates/d2r-app/src/collection/collection_service/tests.rs
   - backend/crates/d2r-app/src/collection/collection_store.rs
   - backend/crates/d2r-app/src/collection/mode_collection.rs
   - backend/crates/d2r-app/src/error_messages.rs
   - backend/crates/d2r-app/src/error_messages/collection.rs
   - backend/crates/d2r-app/src/export/inventory.rs
+  - backend/crates/d2r-app/src/facade.rs
+  - backend/crates/d2r-app/src/facade/tests.rs
   - backend/crates/d2r-app/src/favourites/favourite_items.rs
   - backend/crates/d2r-app/src/lib.rs
   - backend/crates/d2r-app/src/logs/log_line.rs
@@ -59,6 +62,7 @@ modified_files:
   - backend/crates/d2r-save/src/lib.rs
   - backend/crates/d2r-save/src/stash.rs
   - backend/crates/d2r-save/tests/reference_saves.rs
+  - backend/crates/d2r-server/src/services.rs
   - backend/testdata/golden/api/en/logs-level-category.json
   - backend/testdata/golden/api/en/logs.json
   - backend/testdata/golden/api/fr/logs-level-category.json
@@ -127,8 +131,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, novelty; no carrier), the port `collection_store` and its hand-written fake | 885b7fb1 / 72eaf2c0 | green: `cargo xtask verify --without-mutants`, GATES OK, 2745 tests | Done |
 | 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | aacd0e60, 1c1f28ba / c64f1d26 | green: `cargo xtask verify --without-mutants`, GATES OK, 2755 tests | Done |
 | 3 | 7 | rust-developer | `d2r-app`: start of a collection: new from scratch, or take-over of what exists (Chronicle of the shared stash of the mode with date and source, then the items of the snapshot: current saves, shared stashes, archive folders, status found before, date of the take-over, no carrier); logs `collection` | 86a0d543 / be1efdcb | green: `cargo xtask verify --without-mutants`, GATES OK, 2775 tests | Done |
-| 3 | 8 | rust-developer | `d2r-app`: step after each scan: every item of the catalogue seen for the first time in a started collection is recorded with the date of the scan and no carrier; in Reign of the Warlock the Chronicle of the shared stash is read again at each scan and stays the reference for what it holds (its date and its source); a find is never removed; count of novelties and its reset; logs | | | In progress |
-| 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, missing, found and owned, or found and no longer owned; the copies owned today from the last scan (owner, location, item id to open its sheet), date, origin, source; the runes of a runeword for its image), percentages (global, category, sub-group), last finds, progress over time | | | To do |
+| 3 | 8 | rust-developer | `d2r-app`: step after each scan: every item of the catalogue seen for the first time in the started collection of the mode shown is recorded with the date of the scan and no carrier; in Reign of the Warlock the Chronicle of the shared stash is read again at each scan and stays the reference for what it holds (its date and its source); a find is never removed; count of novelties and its reset; logs | db7dc2d7 / 341841b9 | green: `cargo xtask verify --without-mutants`, GATES OK, 2803 tests | Done |
+| 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, missing, found and owned, or found and no longer owned; the copies owned today from the last scan (owner, location, item id to open its sheet), date, origin, source; the runes of a runeword for its image), percentages (global, category, sub-group), last finds, progress over time | | | In progress |
 | 5 | 10 | rust-developer | `d2r-http` and `d2r-server`: routes `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, count of novelties in the status; assembly in the facade; golden files, `openapi.yaml`, `api.md`, `data-model.md` | | | To do |
 | 6 | 11 | frontend-developer | `api.ts` types and client, state of the collection, badge of the novelties on the tab, cleared when the tab is consulted | | | To do |
 | 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | | | To do |
@@ -208,4 +212,9 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 
 | 2026-12-19 | The collection started is that of the mode shown; starting one already started is refused (COLLECTION_ALREADY_STARTED, 409), as is one whose file is unreadable; one lock protects every change of a collection | developer, accepted by the orchestrator |
 | 2026-12-19 | Take-over of the reference saves, Reign of the Warlock softcore: 509 finds from the Chronicle (126 set items, 363 uniques, 20 runewords) and 51 found before (33 runes, 6 runewords, 2 set items, 10 uniques), 560 in all | developer |
+
+| 2026-12-19 | Confirmed: every item the scan knows counts for the collection, items socketed in another item included | user |
+| 2026-12-19 | After a scan, only the collection of the mode shown is updated, for now; updating every started collection needs a rework of the walk of the scan and of the snapshot: Backlog task TASK-84, created on main | user |
+| 2026-12-19 | A scan find is dated the end of its scan (Snapshot.scanned_at). The collections are kept in memory after their first read (KnownCollections): the file is read once per mode and per run, written only when something changes; an unreadable file is read again only at the next start of the application | developer, accepted by the orchestrator |
+| 2026-12-19 | An unreadable Chronicle is logged at DEBUG after a scan (WARN at the take-over), so that the line does not repeat at every scan | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
