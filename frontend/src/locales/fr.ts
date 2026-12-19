@@ -151,6 +151,10 @@ const messages: Record<Key, string> = {
   'restore.characters': '{n} personnages',
   'restore.charactersOne': '1 personnage',
   'restore.noFolder': 'Choisissez le dossier des copies dans le sous-onglet Paramétrage.',
+  'restore.folderMissing': 'Le dossier des copies {dir} est introuvable sur le disque.',
+  'restore.folderNotSet': 'Aucun dossier des copies n’est réglé : choisissez-en un dans le sous-onglet Paramétrage.',
+  'restore.openCopyFolder': 'Ouvrir le dossier de la copie du {date}',
+  'restore.openFolder': 'Ouvrir le dossier des copies',
   'restore.none':
     'Aucune copie pour le moment : les copies datées apparaissent ici après la première copie des sauvegardes.',
   'restore.backupOf': 'Copie du {date}',
