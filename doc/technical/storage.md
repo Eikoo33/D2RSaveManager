@@ -25,6 +25,8 @@ The data folder is the folder of `settings.json`:
   d2r-save-manager.lock      lock of the running instance (single instance; harmless when left on disk)
   known_hosts                fingerprint of the git servers, only with an SSH key (backupGitSshKey)
   move-buffer-<mode>.json    buffer of the items to move of a game mode (item move, references only)
+  collection/
+    <mode>.json              the collection of a game mode: its start date and the entries of the catalogue found
   favourites/
     <list name>.json         one favourite list per file (game identifiers, a snapshot of each item, where it was last seen): the lists of Reign of the Warlock softcore
     <mode>/
@@ -158,6 +160,62 @@ Each reference:
 | its file cannot be read | the reference is kept as unverified |
 
 **Removing** a reference compares its file, list, range, identifier and hash, not the name of the item.
+
+## Collections
+
+The folder `collection/` holds the collection of each game mode, one file per mode (Backlog task TASK-25; the rules: [business-rules.md](../functional/business-rules.md#collection)).
+
+**One file per game mode.** The name of the file is the suffix of the mode, as for the move buffer:
+
+| Game mode | File |
+|---|---|
+| Reign of the Warlock, softcore | `collection/rotw.json` |
+| Reign of the Warlock, hardcore | `collection/rotw-hardcore.json` |
+| Expansion, softcore | `collection/expansion.json` |
+| Expansion, hardcore | `collection/expansion-hardcore.json` |
+
+- The suffix is the key of the kind of game (`GameKind::key` of `d2r-core`), followed by `-hardcore` for a hardcore mode.
+- No file means that the collection of the mode is not started.
+- A write to one file never touches another.
+- The files are written by `d2r-infra` `JsonCollectionStore`, the adapter of the port `CollectionStore` of `d2r-app` (the trait through which the use cases read and write a collection).
+
+**Format.** A JSON object, written compact through a temporary file of the folder then renamed, like the histories: a failed write leaves the previous file whole. The folder is created at the first write.
+
+| Field | Meaning |
+|---|---|
+| `version` | the version of the format, `1` |
+| `startedAt` | when the collection was started, in milliseconds since 1970 (UTC) |
+| `finds` | the entries of the catalogue found, sorted by key, so that writing the same collection again gives the same file |
+
+Each find:
+
+| Field | Meaning |
+|---|---|
+| `key` | the key of the entry in the catalogue (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`) |
+| `foundAt` | the first time it was found, in milliseconds since 1970 (UTC): the date of the Chronicle, otherwise the scan that saw it |
+| `origin` | `chronicle` (the Chronicle of the game), `scan` (a scan after the start) or `foundBefore` (the scan of the take-over: found at some time before) |
+| `source` | for a `chronicle` find only, the identifier of the monster or chest that dropped the item, as the game writes it; absent when the Chronicle gives none |
+| `novelty` | `true` while the user has not seen the find |
+
+Example:
+
+```json
+{"version":1,"startedAt":1767225600000,"finds":[{"key":"rune:r01","foundAt":1767225600000,"origin":"foundBefore","novelty":false},{"key":"set:7","foundAt":1767225840000,"origin":"scan","novelty":true},{"key":"unique:122","foundAt":1767231000000,"origin":"chronicle","source":517,"novelty":true}]}
+```
+
+**Unreadable file.** A file that cannot be read makes the collection of its mode unreadable, with its reason:
+
+| Case | Reason |
+|---|---|
+| not JSON, or not a JSON object | the error of the JSON reader |
+| a `version` other than `1` | `unsupported version <version>` |
+| an unknown `origin`, a `source` of `0`, a missing field | the error of the JSON reader |
+| a key written twice | `the find <key> is written twice` |
+| a folder in place of the file | `not a file` |
+| the file cannot be opened (held by another program, refused) | the error of the system |
+
+- Each reason is preceded by the path of the file.
+- The reading logs it as a warning, and never rewrites nor deletes the file: the user can repair it by hand.
 
 ## Versions set aside by a restore
 

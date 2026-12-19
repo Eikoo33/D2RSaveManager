@@ -748,7 +748,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
-| `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | none yet (the JSON adapter of `d2r-infra` is to come) |
+| `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | `JsonCollectionStore` |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
 | `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
@@ -1041,7 +1041,7 @@ The inventory export.
 
 #### collection/
 
-The collection of the items found, one per game mode (Backlog task TASK-25). Pure and without I/O: no use case reads a scan or a Chronicle yet.
+The collection of the items found, one per game mode (Backlog task TASK-25). Pure and without I/O: no use case reads a scan or a Chronicle yet. The adapter of its port is `d2r-infra` `json_collection_store`.
 
 | Module | What it does |
 |---|---|
@@ -1051,6 +1051,7 @@ The collection of the items found, one per game mode (Backlog task TASK-25). Pur
 `Collection`:
 
 - `start(at)` gives a started collection with nothing found.
+- `restore(started_at, finds)` gives back the collection a store kept.
 - `record(sighting, recording)` adds a find, or gives a find seen by a scan the date and source of the Chronicle. It returns `Recorded`: `New`, `Updated` or `Unchanged`.
 - `Recording::AfterStart` makes the new finds novelties, `Recording::TakeOver` does not.
 - `novelties()` counts the novelties, `clear_novelties()` clears them.
@@ -1144,7 +1145,8 @@ The outbound adapters.
 | `json_history_store` | `JsonHistoryStore` | the history files |
 | `json_move_buffer_store` | `JsonMoveBufferStore` | `move-buffer-<mode>.json`, one file per game mode; reads the files of older versions (`move-buffer-warlock….json`, `move-buffer.json`) while the file of the mode does not exist, and deletes them after its first write (`old_files`, `remove_replaced`) |
 | `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one file per list, one sub-folder per game mode other than Reign of the Warlock softcore (below) |
-| `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer and the favourite lists |
+| `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode; a file that cannot be read is logged and left untouched |
+| `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer, the favourite lists and the collections |
 | `git_process` | `ProcessGit` | the git processes |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
