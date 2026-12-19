@@ -553,11 +553,17 @@ The application shows the saves of one mode, the mode shown.
 
 ### Which mode is shown
 
-1. The mode chosen, when at least one save (character or shared stash) of that mode exists.
-2. Otherwise the first mode that has saves, in this order: Reign of the Warlock softcore, Reign of the Warlock hardcore, Expansion softcore, Expansion hardcore.
-3. Without any save, the mode chosen.
+The mode shown is always the mode chosen.
 
-The mode chosen is kept from one start to the next. While it is locked, it cannot be changed.
+| Case | Mode shown |
+|---|---|
+| no mode ever chosen (first start) | Reign of the Warlock softcore, the default mode |
+| the mode chosen has saves | the mode chosen, with its saves |
+| the mode chosen has no save (no character, no shared stash) | the mode chosen, empty: its lists, its move buffer, its favourite lists and its dated backups are those of that mode |
+
+- The mode is never replaced by another one that has saves.
+- The mode chosen is kept from one start to the next.
+- While it is locked, it cannot be changed, and it is shown even without any save.
 
 ### No exchange between modes
 

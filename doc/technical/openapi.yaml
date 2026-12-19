@@ -1528,10 +1528,9 @@ components:
         revision: { $ref: '#/components/schemas/HexRevision' }
         gameMode:
           description: >-
-            mode shown: the mode of the settings (gameKind, hardcore) when a save (character or shared stash) of it
-            exists, otherwise the first mode found in the order of gameModes; with no save at all, the mode of the
-            settings. Characters, shared stashes, items and counts are those of this mode (a character whose file
-            cannot be read is shown in every mode; a Classic character is never shown)
+            mode shown: always the mode of the settings (gameKind, hardcore), even when no save (character or
+            shared stash) of it exists. Characters, shared stashes, items and counts are those of this mode (a
+            character whose file cannot be read is shown in every mode; a Classic character is never shown)
           allOf: [{ $ref: '#/components/schemas/GameMode' }]
         gameModes:
           type: array

@@ -323,7 +323,6 @@ mod tests {
             root: PathBuf::from("saves"),
             languages: Languages { ui: En, items: En },
             misc_items: MiscItems::Hidden,
-            chosen_mode: GameMode::default(),
             game_mode: GameMode::default(),
             game_modes: Vec::new(),
             root_exists: true,

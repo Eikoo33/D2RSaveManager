@@ -56,8 +56,7 @@ pub struct ScanSettings {
     pub languages: Languages,
     /// Whether the miscellaneous items are hidden or listed.
     pub misc_items: MiscItems,
-    /// Mode chosen: the scan keeps the saves of this mode, or of another one when it has none
-    /// (see [`GameMode::shown_among`]).
+    /// Mode shown: the scan keeps the saves of this mode, even when it has none.
     pub game_mode: GameMode,
 }
 
@@ -253,7 +252,7 @@ fn is_fresh(snapshot: &Snapshot, settings: &ScanSettings) -> bool {
     snapshot.root == settings.saves_dir
         && snapshot.languages == settings.languages
         && snapshot.misc_items == settings.misc_items
-        && snapshot.chosen_mode == settings.game_mode
+        && snapshot.game_mode == settings.game_mode
 }
 
 #[cfg(test)]
@@ -444,7 +443,7 @@ mod tests {
                     next.root.as_path(),
                     next.languages,
                     next.misc_items,
-                    next.chosen_mode
+                    next.game_mode
                 ),
                 (
                     other.saves_dir.as_path(),
@@ -717,7 +716,7 @@ mod tests {
                 .refresh_if_changed(&hardcore, ScanTrigger::Live)
                 .is_some()
         );
-        assert_eq!(library.current(&hardcore).chosen_mode, hardcore.game_mode);
+        assert_eq!(library.current(&hardcore).game_mode, hardcore.game_mode);
     }
 
     #[test]

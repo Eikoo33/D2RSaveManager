@@ -50,12 +50,9 @@ pub struct Snapshot {
     pub languages: Languages,
     /// Whether the miscellaneous items are hidden or listed.
     pub misc_items: MiscItems,
-    /// The mode chosen by the settings of the scan.
-    pub chosen_mode: GameMode,
-    /// The mode shown: the chosen one when a save of it exists (or when there is no save at
-    /// all), otherwise the first mode found ([`GameMode::shown_among`]). The characters, the
-    /// shared stashes and everything drawn from them are those of this mode, plus the
-    /// characters whose mode is unknown (their file could not be read).
+    /// The mode shown: the one of the settings of the scan, even when no save of it exists.
+    /// The characters, the shared stashes and everything drawn from them are those of this
+    /// mode, plus the characters whose mode is unknown (their file could not be read).
     pub game_mode: GameMode,
     /// The modes of all the saves found, every folder included, in the order of
     /// [`GameMode::ALL`].
@@ -142,18 +139,6 @@ pub fn scan_saves(
     scan_saves_and_characters(store, describer, clock, settings, cache).0
 }
 
-/// [`scan_saves`] in exactly the mode chosen by `settings`, even when no save of it exists:
-/// then only the characters of unknown mode are scanned. A dated backup of a mode is read so.
-pub fn scan_saves_of_mode(
-    store: &dyn SaveStore,
-    describer: &ItemDescriber<'_>,
-    clock: &dyn Clock,
-    settings: &ScanSettings,
-    cache: &mut SaveCache,
-) -> Snapshot {
-    walk_saves(store, describer, clock, settings, cache, ModeShown::Chosen).0
-}
-
 /// [`scan_saves`], with the folder and the name of every character found, whatever its mode,
 /// in the order of the walk.
 pub(crate) fn scan_saves_and_characters(
@@ -163,36 +148,6 @@ pub(crate) fn scan_saves_and_characters(
     settings: &ScanSettings,
     cache: &mut SaveCache,
 ) -> (Snapshot, Vec<OwnerId>) {
-    walk_saves(
-        store,
-        describer,
-        clock,
-        settings,
-        cache,
-        ModeShown::ChosenOrFirstFound,
-    )
-}
-
-/// Which mode a scan shows.
-#[derive(Clone, Copy)]
-enum ModeShown {
-    /// The chosen one when a save of it exists, otherwise the first mode found
-    /// ([`GameMode::shown_among`]).
-    ChosenOrFirstFound,
-    /// The chosen one, always.
-    Chosen,
-}
-
-/// [`scan_saves_and_characters`], the mode shown chosen as `shown` says.
-fn walk_saves(
-    store: &dyn SaveStore,
-    describer: &ItemDescriber<'_>,
-    clock: &dyn Clock,
-    settings: &ScanSettings,
-    cache: &mut SaveCache,
-    shown: ModeShown,
-) -> (Snapshot, Vec<OwnerId>) {
-    let mode_shown = shown;
     let root = settings.saves_dir.as_path();
     let ScanSettings {
         languages,
@@ -218,7 +173,6 @@ fn walk_saves(
             root: root.to_path_buf(),
             languages,
             misc_items,
-            chosen_mode: game_mode,
             game_mode,
             game_modes: Vec::new(),
             root_exists: false,
@@ -262,25 +216,19 @@ fn walk_saves(
         .collect();
     walk.cache.end_scan();
     let keys = ItemKeys::of(&identifiers(&read));
-    let found = GameMode::in_order(
+    walk.snapshot.game_modes = GameMode::in_order(
         read.iter()
             .flat_map(|folder| &folder.saves)
             .filter_map(ReadSave::mode),
     );
-    let shown = match mode_shown {
-        ModeShown::ChosenOrFirstFound => game_mode.shown_among(&found),
-        ModeShown::Chosen => game_mode,
-    };
-    walk.snapshot.game_mode = shown;
-    walk.snapshot.game_modes = found;
     walk.snapshot.folders = read
         .iter()
-        .map(|folder| folder.info(shown, languages))
+        .map(|folder| folder.info(game_mode, languages))
         .collect();
     for folder in &read {
         for save in &folder.saves {
             walk.snapshot.signatures.push(save.signature(folder));
-            if save.mode().is_none_or(|mode| mode == shown) {
+            if save.mode().is_none_or(|mode| mode == game_mode) {
                 walk.scan(save, folder, &keys);
             }
         }
@@ -888,7 +836,6 @@ mod tests {
                 root: saves("Absent"),
                 languages: ENGLISH,
                 misc_items: MiscItems::Hidden,
-                chosen_mode: GameMode::default(),
                 game_mode: GameMode::default(),
                 game_modes: Vec::new(),
                 root_exists: false,
@@ -957,7 +904,7 @@ mod tests {
             &[
                 "Zed.d2s",
                 "azula.d2s",
-                "Coffre.D2I",
+                "ModernCoffre.D2I",
                 "Notes.txt",
                 "Mules/Toto.D2S",
                 "Mules/Shared.d2i",
@@ -974,7 +921,7 @@ mod tests {
             (
                 vec!["/Zed", "/azula", "archive/Lydia", "Mules/Toto"],
                 // the shared stash of an archive folder is ignored
-                vec!["/Coffre.D2I"]
+                vec!["/ModernCoffre.D2I"]
             )
         );
         assert_eq!(
@@ -1145,10 +1092,7 @@ mod tests {
         ] {
             let snapshot = scan_in(&store, game_mode);
             assert_eq!(owners(&snapshot), (characters, stashes), "{game_mode}");
-            assert_eq!(
-                (snapshot.chosen_mode, snapshot.game_mode),
-                (game_mode, game_mode)
-            );
+            assert_eq!(snapshot.game_mode, game_mode);
             assert_eq!(snapshot.game_modes, found);
             // everything drawn from the saves follows them
             let mut item_owners: Vec<&str> = snapshot
@@ -1310,14 +1254,13 @@ mod tests {
     }
 
     #[test]
-    fn a_chosen_mode_without_saves_shows_the_first_mode_found_and_without_saves_the_chosen_one() {
+    fn a_chosen_mode_without_saves_is_shown_with_only_the_characters_of_unknown_mode() {
         let expansion = GameMode::new(GameKind::Expansion, false);
         let snapshot = scan_in(&modes(), expansion);
-        assert_eq!(
-            (snapshot.chosen_mode, snapshot.game_mode),
-            (expansion, GameMode::default())
-        );
-        assert_eq!(owners(&snapshot).0, ["/Broken", "/Eikar"]);
+        assert_eq!(snapshot.game_mode, expansion);
+        assert_eq!(owners(&snapshot), (vec!["/Broken"], vec![]));
+        assert!(snapshot.items.is_empty());
+        assert_eq!(snapshot.game_modes.len(), 3);
         let empty = scan_in(&FakeStore::new(&[], &[]), expansion);
         assert_eq!((empty.game_mode, empty.game_modes), (expansion, Vec::new()));
     }
@@ -1973,7 +1916,7 @@ mod tests {
         let mut cache = SaveCache::default();
         let store = FakeStore::new(&[], &[])
             .with_file("Azula.d2s", Err("locked"), 1)
-            .with_file("Shared.d2i", Err("locked"), 1);
+            .with_file("ModernShared.d2i", Err("locked"), 1);
         for _ in 0..2 {
             let snapshot = cached_scan(&store, Path::new(SAVES), ENGLISH, &mut cache);
             assert!(matches!(

@@ -396,7 +396,7 @@ impl<P: Ports> AppFacade<P> {
     }
 
     /// The snapshot of the backup `day` of the folder of the copies of the settings, in their
-    /// languages and with their miscellaneous items, read in the mode shown by the saves: a
+    /// languages and with their miscellaneous items, read in the mode shown: a
     /// backup of another mode is not found.
     fn backup_snapshot(&self, day: &str) -> Result<Arc<Snapshot>, RestoreError> {
         let settings = self.settings.current();
@@ -409,7 +409,7 @@ impl<P: Ports> AppFacade<P> {
     }
 
     /// The folder of the backup `day` of the folder of the copies of `settings`, and the mode
-    /// shown by the saves, whose backups alone are found.
+    /// shown, whose backups alone are found.
     fn backup_dir(
         &self,
         settings: &Settings,
@@ -558,7 +558,7 @@ fn existing_copies_dir(
 }
 
 impl<P: Ports> RestoreCommands for AppFacade<P> {
-    /// The backups of the mode shown by the saves.
+    /// The backups of the mode shown.
     fn backup_copies(&self) -> Result<Vec<BackupCopy>, RestoreError> {
         let settings = self.settings.current();
         let copies_dir = copies_dir(&settings)?;
@@ -616,7 +616,7 @@ impl<P: Ports> RestoreCommands for AppFacade<P> {
         open_in_explorer(&self.folders, existing_copies_dir(&self.saves, &settings))
     }
 
-    /// A backup of the mode shown by the saves.
+    /// A backup of the mode shown.
     fn open_backup_copy_folder(&self, day: &str) -> Result<(), RestoreError> {
         let settings = self.settings.current();
         let dir = self.backup_dir(&settings, day).map(|(dir, _)| dir);

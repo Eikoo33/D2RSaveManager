@@ -34,7 +34,7 @@ pub trait RestoreCommands {
     fn restore_character(&self, request: RestoreRequest<'_>)
     -> Result<RestoreResult, RestoreError>;
 
-    /// Sends the backup `day` of the mode shown by the saves to the Recycle Bin (`delete_copy`);
+    /// Sends the backup `day` of the mode shown to the Recycle Bin (`delete_copy`);
     /// refused while a copy of the saves runs (`BackupRunning`).
     fn delete_backup(&self, day: &str) -> Result<(), RestoreError>;
 
