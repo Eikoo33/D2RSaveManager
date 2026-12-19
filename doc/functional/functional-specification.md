@@ -1739,7 +1739,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
   A found entry gives the date of the find, its origin (the game's Chronicle, a scan, or found before the collection started) and, for a find of the Chronicle, what dropped it.
 
-- **EF-COL-07** Where a found item is. For an owned entry, the tab lists each copy of the last scan: its owner (character or shared stash, archived or not) and where it lies, as the Items tab shows it. A copy in a socket is located by the item that holds it, whose name is given. Each copy opens the sheet of its owner on the item.
+- **EF-COL-07** Where a found item is. For an owned entry, the tab lists each copy of the last scan: its owner (character or shared stash, archived or not) and where it lies, as the Items tab shows it. A copy in a socket is located by the item that holds it, whose name is given. The copies socketed in the same item (a runeword with the same rune twice) share one line followed by their number ("×2"); the title keeps the number of copies. Each line opens the sheet of its owner on the item.
 
   | Entry clicked | What opens |
   |---|---|

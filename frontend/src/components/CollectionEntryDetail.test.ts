@@ -101,6 +101,19 @@ describe('détail d’une entrée trouvée de la collection', () => {
     expect(w.getComponent(OwnerLink).text()).toBe('Azula · Equipped — Left hand · socketed in Spirit')
   })
 
+  it('regroupe sur une ligne ×n les exemplaires sertis dans le même objet, le titre gardant leur nombre', () => {
+    const ber = (itemId: string) =>
+      copy({ itemId, ownerName: 'Eikrud', ownerClass: null, locationLabel: 'Mercenary', socketedIn: 'Infinity' })
+    const w = mountDetail(entry({ copies: [ber('m1'), copy({ itemId: 'i5' }), ber('m1')] }))
+    expect(w.get('.copies-title').text()).toBe('3 copy(ies) in the saves')
+    const lines = w.findAll('.copies li')
+    expect(lines.map((l) => l.text())).toEqual([
+      'Eikrud · Mercenary · socketed in Infinity ×2',
+      'Azula · Inventory (Sorceress)',
+    ])
+    expect(lines[1].find('.times').exists()).toBe(false)
+  })
+
   it('ouvre la fiche du propriétaire sur l’objet, au clic sur un exemplaire', async () => {
     const w = mountDetail(entry({ copies: [copy({ ownerType: 'stash', ownerId: 'SharedStash', itemId: 'i9' })] }))
     await w.get('.owner-link').trigger('click')
