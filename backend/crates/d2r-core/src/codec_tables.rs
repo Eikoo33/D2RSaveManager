@@ -1,7 +1,7 @@
 //! Codec tables of the current game version (105), on the description side: stats with
 //! their description fields and description groups, base items with their name, types,
-//! category, tier, required level, inventory size and, for a weapon, its damage and attribute
-//! bonuses. The game files are those of `d2r-save`, read with its `TxtTable` and its tree of
+//! category, category in the interface of the game, tier, required level, inventory size and,
+//! for a weapon, its damage and attribute bonuses. The game files are those of `d2r-save`, read with its `TxtTable` and its tree of
 //! item types (`ItemTypes`).
 
 use std::collections::HashMap;
@@ -157,8 +157,9 @@ impl Serialize for Category {
     }
 }
 
-/// Tier of an item that has an exceptional or elite version.
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+/// Tier of an item that has an exceptional or elite version, ordered normal, exceptional,
+/// elite.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Tier {
     /// Normal version.
@@ -180,6 +181,10 @@ pub struct ItemBase {
     pub category: Category,
     /// Code of the item type (`type`).
     pub type_code: String,
+    /// Category of the item type in the interface of the game (`UICategory` of
+    /// `itemtypes.txt`): `axes`, `bows`, `sword`…, also the key of its label in the strings;
+    /// empty when the type has none.
+    pub ui_category: String,
     /// Tier, `None` without `normcode`.
     pub tier: Option<Tier>,
     /// Required level (`levelreq`).
@@ -347,6 +352,15 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
         .collect();
     let categories =
         Category::PRIORITY.map(|category| (category, types.descendants(category.code())));
+    let type_table = TxtTable::parse(sources.itemtypes);
+    let ui_categories: HashMap<&str, &str> = (0..type_table.size())
+        .map(|row| {
+            (
+                type_table.get(row, "Code"),
+                type_table.get(row, "UICategory"),
+            )
+        })
+        .collect();
     let mut items = HashMap::new();
     for source in [sources.weapons, sources.armor, sources.misc] {
         let table = TxtTable::parse(source);
@@ -368,6 +382,9 @@ fn parse_items(sources: &CodecSources<'_>) -> HashMap<String, ItemBase> {
                 name_key: text("namestr"),
                 category,
                 type_code: item_type.to_owned(),
+                ui_category: ui_categories
+                    .get(item_type)
+                    .map_or_else(String::new, |&ui_category| ui_category.to_owned()),
                 tier: tier(&table, row, code),
                 level_req: int("levelreq"),
                 required_strength: table.get_number(row, "reqstr"),
@@ -490,6 +507,7 @@ mod tests {
             category: Category::Misc,
             tier: None,
             type_code: String::new(),
+            ui_category: String::new(),
             level_req: 0,
             required_strength: 0,
             required_dexterity: 0,
@@ -585,6 +603,18 @@ mod tests {
                 ..item("abc")
             })
         );
+    }
+
+    #[test]
+    fn the_ui_category_is_that_of_the_item_type_empty_without_one() {
+        let tables = items(
+            "Code\tEquiv1\tEquiv2\tUICategory\nweap\t\t\t\nswor\tweap\t\tsword\n",
+            "code\ttype\nabc\tswor\ndef\tweap\nghi\tnone\n",
+            NO_ITEMS,
+            NO_ITEMS,
+        );
+        let ui_category = |code| tables.item(code).unwrap().ui_category.as_str();
+        assert_eq!(["abc", "def", "ghi"].map(ui_category), ["sword", "", ""]);
     }
 
     #[test]
@@ -905,6 +935,19 @@ mod tests {
     }
 
     #[test]
+    fn every_weapon_of_the_game_has_a_ui_category_the_strings_name() {
+        let strings = crate::string_table::StringTable::game();
+        for weapon in CodecTables::game().items_of(Category::Weapon) {
+            let key = weapon.ui_category.as_str();
+            assert!(
+                strings.find(key, Language::Fr).is_some(),
+                "{} {key:?}",
+                weapon.code
+            );
+        }
+    }
+
+    #[test]
     fn a_stat_is_found_by_its_name() {
         let game = CodecTables::game();
         assert_eq!(game.stat_id("strength"), Some(0));
@@ -924,6 +967,7 @@ mod tests {
                 name_key: "uap".to_owned(),
                 category: Category::Helm,
                 type_code: "helm".to_owned(),
+                ui_category: "helms".to_owned(),
                 tier: Some(Tier::Elite),
                 level_req: 43,
                 required_strength: 50,
@@ -938,6 +982,7 @@ mod tests {
                 name_key: "gcv".to_owned(),
                 category: Category::Gem,
                 type_code: "gema".to_owned(),
+                ui_category: "gems".to_owned(),
                 level_req: 1,
                 inv_width: 1,
                 inv_height: 1,

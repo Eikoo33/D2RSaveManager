@@ -450,11 +450,11 @@ In the `started` state, `CollectionView` shows `CollectionWall` under the statis
 
 **The tree.** The wall renders the groups the backend gives, at any depth, without naming any group in the code:
 
-- each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` below (`h6` at most);
+- each group is a heading whose level follows its depth: `h3` for a category, `h4` for a sub-group, `h5` and `h6` below (`h6` at most). The uniques use all four: category, family (weapons), type (axes), tier (elite);
 - the heading is a button that folds the group (`aria-expanded`): its label, then "count / total (percent%)" (`collection.wall.count`, percentage of `collectionPercent` on the count shown); what the count is follows the filter (see the table of the filter below);
 - a group's own entries follow its heading, as tiles, then its sub-groups.
 
-The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/elite`), so no tile has a watcher of its own.
+The tree is flattened by a `computed` into rows (group, depth, path of keys such as `uniques/weapons/axes/elite`), so no tile has a watcher of its own.
 
 **Folded groups.** `useCollapsedGroups` of `collapsedGroups.ts`, under the `localStorage` key `d2r.collapsedGroups.collection`. A group is remembered by its path of keys, unique in the tree. None is folded by default. A folded group hides its tiles and its sub-groups, not its heading.
 
@@ -472,9 +472,9 @@ The tree is flattened by a `computed` into rows (group, depth, path of keys such
 
   | Filter | Count of the heading | Percentage | `title` of the heading (`kind`) |
   |---|---|---|---|
-  | All, Found | `found` of the group | of the found ones | `collection.wall.countTitle.found`: "69 / 75 found (92%)" |
-  | Missing | `total - found` of the group | of the missing ones: 6 / 75 gives 8%, not 100 − 92 | `collection.wall.countTitle.missing`: "6 / 75 missing (8%)" |
-  | No longer owned | entries `notOwned` of the group and of all its sub-groups, at any depth | of those no longer owned | `collection.wall.countTitle.notOwned`: "12 / 75 no longer owned (16%)" |
+  | All, Found | `found` of the group | of the found ones | `collection.wall.countTitle.found`: "7 / 10 found (70%)" |
+  | Missing | `total - found` of the group | of the missing ones: 3 / 10 gives 30%, recomputed on the count shown | `collection.wall.countTitle.missing`: "3 / 10 missing (30%)" |
+  | No longer owned | entries `notOwned` of the group and of all its sub-groups, at any depth | of those no longer owned | `collection.wall.countTitle.notOwned`: "2 / 10 no longer owned (20%)" |
 
   The visible text stays "count / total (percent%)" whatever the filter; the `title` of the heading button names what is counted, shown on hover and read by a screen reader as the description of the button. The numbers of the statistics (`CollectionStats`) never follow the filter.
 - When no group is left, `.empty`: "No entry matches this filter." (`collection.wall.empty`).

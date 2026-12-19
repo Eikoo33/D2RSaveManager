@@ -832,8 +832,11 @@ The functions of `collection_view.rs`:
 |---|---|
 | `collection_view` | the view of each state, above |
 | `wall` | each `CatalogueEntry`, in catalogue order, as a `CollectionEntry` (`name` by `Localized::text(languages.items)`, `category` from `CodecTables::item(code)`), sorted by its `EntryKind`, then the four categories |
-| `families` | the uniques split by `UniqueFamily`, then by their `SubGroup` |
-| `SubGroup::of(family, base)` | `SubGroup::Tier(ItemBase.tier)` for a unique of `UniqueFamily::Weapons` whose base has a tier; `SubGroup::Category(ItemBase.category)` otherwise |
+| `families` | the uniques split by `UniqueFamily`, then by the `Kind` of their `Place`, then each type by `tiers` |
+| `Place::of(family, base)` | the place of a unique: its `UniqueFamily`, its `Kind` and the tier of its base (`ItemBase.tier`) |
+| `Kind` | the type of a unique: `Kind::WeaponType(ItemBase.ui_category)` for a unique of `UniqueFamily::Weapons`; `Kind::Category(ItemBase.category)` otherwise |
+| `tiers` | the uniques of a type split into one group per tier, sorted normal, exceptional, elite (`Tier` is ordered so); the uniques whose base has no tier stay apart, as the own entries of the type |
+| `tier_key` | the key and the text key of a tier |
 | `split_by` | a list split by a key, in the order each key first appears: the order of the sub-groups |
 | `group` | a `CollectionGroup` with `found` (entries with a find) and `total` summed over its entries and its sub-groups |
 | `copies` | the copies of each catalogue key in `Snapshot.items`: each record and the items socketed in it (`with_socketed`, shared with the recording), keyed by `Catalogue::key_of(item, languages.items)` |
@@ -845,11 +848,26 @@ The labels of the wall:
 |---|---|---|
 | category | `uniques`, `setItems`, `runes`, `runewords` | the texts `collection.category.<key>` of `d2r-core/translations/<language>.json`, in `languages.ui` |
 | family | `weapons`, `armour`, `jewelleryAndCharms` (`family_key`) | the texts `collection.family.<key>`, in `languages.ui` |
-| tier of a weapon base | `normal`, `exceptional`, `elite` (`SubGroup::key_and_label`) | the texts `tier.normal`, `tier.exceptional`, `tier.elite`, in `languages.ui` |
-| category of base | `Category::code()` | `Category::label(languages.ui)`, the labels of the category facet |
+| type of weapon | `ItemBase.ui_category` (`Kind::key_and_label`) | the game string of that key (`StringTable::game().get(key, languages.ui)`, from `item-names.json`) |
+| type of armour or of jewellery | `Category::code()` | `Category::label(languages.ui)`, the labels of the category facet; for body armour (`tors`), the text `collection.type.bodyArmor` ("Body armor" / "Armure de corps") |
+| tier | `normal`, `exceptional`, `elite` (`tier_key`) | the texts `tier.normal`, `tier.exceptional`, `tier.elite`, in `languages.ui` |
 | set | `EntryKind::SetItem.set_key` | `set_name.text(languages.items)` |
 
-The game tables give no label to an item type (column `type`): the sub-groups of the families use the tier of the base for the weapons (`ItemBase.tier`, read by `codec_tables::tier` from `normcode`, `ubercode` and `ultracode`), and the category of the base for the others.
+Where the type and the tier come from:
+
+| Value | Read by | Source |
+|---|---|---|
+| `ItemBase.ui_category` | `parse_items` of `d2r-core` `codec_tables.rs`, from the item type of the base | `itemtypes.txt`, column `UICategory` of the row of the `type`; empty when the type has none |
+| `ItemBase.tier` | `codec_tables::tier` | `weapons.txt` / `armor.txt`, columns `normcode`, `ubercode`, `ultracode` |
+
+The tests:
+
+| Test | What it checks |
+|---|---|
+| `the_ui_category_is_that_of_the_item_type_empty_without_one` (`d2r-core` `codec_tables.rs`) | `ItemBase.ui_category` comes from the `UICategory` of the type of the base, not from a parent type, and is empty for a type without one or unknown |
+| `every_weapon_of_the_game_has_a_ui_category_the_strings_name` (same file) | every weapon base of the game has a `UICategory` whose label the game strings hold: a patch that breaks it fails here |
+| `the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier` (`d2r-app` `collection_service/view_tests.rs`) | the types of each family, their order, the tiers of each type with their totals, in both kinds of game |
+| `names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface` (same file) | the French labels: "Armure", "Armure de corps", "Haches"… |
 
 ### States of an entry
 

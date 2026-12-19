@@ -115,6 +115,27 @@ fn keys(group: &CollectionGroup) -> Vec<&str> {
         .collect()
 }
 
+/// Key of each type of `family`, with the key and the total of each of its tiers; a type
+/// holding entries directly holds no tier.
+fn tiers(family: &CollectionGroup) -> Vec<(&str, Vec<(&str, usize)>)> {
+    family
+        .groups
+        .iter()
+        .map(|kind| {
+            assert!(kind.entries.is_empty(), "{}", kind.key);
+            let tiers = kind
+                .groups
+                .iter()
+                .map(|tier| {
+                    assert!(tier.groups.is_empty());
+                    (tier.key.as_str(), tier.total)
+                })
+                .collect();
+            (kind.key.as_str(), tiers)
+        })
+        .collect()
+}
+
 fn english_origins() -> OriginLabels {
     OriginLabels {
         chronicle: "Chronicle",
@@ -194,7 +215,7 @@ fn an_unreadable_collection_is_a_state_of_its_own_with_nothing_else() {
 }
 
 #[test]
-fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_tier_or_category() {
+fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_type_then_tier() {
     let shown = view(
         &holding(WARLOCK, &[]),
         &snapshot(WARLOCK, Vec::new(), Vec::new()),
@@ -227,32 +248,84 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_tier_or_
             ("jewelleryAndCharms", "Jewelry and charms"),
         ]
     );
-    // the weapons by the tier of their base, each tier in catalogue order
+    // the weapons by the category of their item type in the interface of the game, the armour
+    // by the category of their base, each split by tier
     let weapons = &uniques.groups[0];
     assert!(weapons.entries.is_empty());
     assert_eq!(
         labels(&weapons.groups),
+        [
+            ("axes", "Axes"),
+            ("wands", "Wands"),
+            ("maces", "Maces"),
+            ("scept", "Scepters"),
+            ("sword", "Swords"),
+            ("daggs", "Daggers"),
+            ("spear", "Spears"),
+            ("poles", "Polearms"),
+            ("stave", "Staves"),
+            ("bows", "Bows"),
+            ("xbows", "Crossbows"),
+            ("amazo", "Amazon"),
+            ("sorce", "Sorceress"),
+            ("assas", "Assassin"),
+            ("throw", "Throwing"),
+            ("javel", "Javelins"),
+        ]
+    );
+    let (n, x, e) = ("normal", "exceptional", "elite");
+    assert_eq!(
+        tiers(weapons),
+        [
+            ("axes", vec![(n, 10), (x, 10), (e, 8)]),
+            ("wands", vec![(n, 4), (x, 4), (e, 2)]),
+            ("maces", vec![(n, 8), (x, 8), (e, 10)]),
+            ("scept", vec![(n, 3), (x, 3), (e, 3)]),
+            ("sword", vec![(n, 13), (x, 14), (e, 9)]),
+            ("daggs", vec![(n, 4), (x, 4), (e, 4)]),
+            ("spear", vec![(n, 5), (x, 5), (e, 3)]),
+            ("poles", vec![(n, 6), (x, 6), (e, 4)]),
+            ("stave", vec![(n, 5), (x, 5), (e, 2)]),
+            ("bows", vec![(n, 8), (x, 8), (e, 3)]),
+            ("xbows", vec![(n, 4), (x, 4), (e, 2)]),
+            ("amazo", vec![(x, 3), (e, 3)]),
+            ("sorce", vec![(x, 1), (e, 2)]),
+            ("assas", vec![(x, 1), (e, 3)]),
+            ("throw", vec![(x, 2), (e, 3)]),
+            ("javel", vec![(e, 3)]),
+        ]
+    );
+    assert_eq!(
+        labels(&weapons.groups[0].groups),
         [
             ("normal", "Normal"),
             ("exceptional", "Exceptional"),
             ("elite", "Elite"),
         ]
     );
-    let tiers: Vec<usize> = weapons.groups.iter().map(|tier| tier.total).collect();
-    assert_eq!(tiers, [70, 78, 64]);
+    assert_eq!(
+        keys(&weapons.groups[0].groups[0])[..3],
+        ["unique:0", "unique:1", "unique:2"]
+    );
     let expansion = view(
         &holding(EXPANSION, &[]),
         &snapshot(EXPANSION, Vec::new(), Vec::new()),
     );
-    let expansion_tiers: Vec<usize> = expansion.categories[0].groups[0]
-        .groups
-        .iter()
-        .map(|tier| tier.total)
-        .collect();
-    assert_eq!(expansion_tiers, [70, 78, 62]);
+    // the Expansion lacks an elite sword and dagger, a helm, four shields, boots and a belt
+    let mut expansion_weapons = tiers(weapons);
+    expansion_weapons[4].1[2].1 = 8;
+    expansion_weapons[5].1[2].1 = 3;
+    assert_eq!(tiers(&expansion.categories[0].groups[0]), expansion_weapons);
     assert_eq!(
-        keys(&weapons.groups[0])[..3],
-        ["unique:0", "unique:1", "unique:2"]
+        tiers(&expansion.categories[0].groups[1]),
+        [
+            ("helm", vec![(n, 8), (x, 11), (e, 14)]),
+            ("tors", vec![(n, 15), (x, 15), (e, 7)]),
+            ("shld", vec![(n, 8), (x, 10), (e, 10)]),
+            ("glov", vec![(n, 5), (x, 5), (e, 3)]),
+            ("boot", vec![(n, 5), (x, 5), (e, 3)]),
+            ("belt", vec![(n, 5), (x, 5), (e, 3)]),
+        ]
     );
     let armour = &uniques.groups[1];
     assert!(armour.entries.is_empty());
@@ -268,7 +341,20 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_tier_or_
         ]
     );
     assert_eq!(
-        labels(&uniques.groups[2].groups),
+        tiers(armour),
+        [
+            ("helm", vec![(n, 8), (x, 12), (e, 14)]),
+            ("tors", vec![(n, 15), (x, 15), (e, 7)]),
+            ("shld", vec![(n, 8), (x, 11), (e, 13)]),
+            ("glov", vec![(n, 5), (x, 5), (e, 3)]),
+            ("boot", vec![(n, 5), (x, 5), (e, 4)]),
+            ("belt", vec![(n, 5), (x, 5), (e, 4)]),
+        ]
+    );
+    // jewellery and charms by the category of their base, without tier
+    let jewellery = &uniques.groups[2];
+    assert_eq!(
+        labels(&jewellery.groups),
         [
             ("amul", "Amulets"),
             ("ring", "Rings"),
@@ -276,18 +362,22 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_tier_or_
             ("jewl", "Jewels"),
         ]
     );
+    assert!(jewellery.groups.iter().all(|group| group.groups.is_empty()));
     let in_family: usize = uniques.groups.iter().map(|family| family.total).sum();
     let in_armour: usize = armour.groups.iter().map(|group| group.total).sum();
     assert_eq!(
         (uniques.total, in_family, armour.total),
         (415, 415, in_armour)
     );
-    // the identifiers ascend in each sub-group
-    for group in uniques
-        .groups
-        .iter()
-        .flat_map(|family| std::iter::once(family).chain(&family.groups))
-    {
+    // the identifiers ascend in each group
+    for group in uniques.groups.iter().flat_map(|family| {
+        std::iter::once(family).chain(
+            family
+                .groups
+                .iter()
+                .flat_map(|kind| std::iter::once(kind).chain(&kind.groups)),
+        )
+    }) {
         let ids: Vec<i32> = group.entries.iter().filter_map(|e| e.unique_id).collect();
         assert!(ids.is_sorted(), "{}", group.key);
         assert_eq!(ids.len(), group.entries.len());
@@ -569,13 +659,24 @@ fn names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface() 
         labels(&french_ui.categories[0].groups),
         [
             ("weapons", "Armes"),
-            ("armour", "Équipement défensif"),
+            ("armour", "Armure"),
             ("jewelleryAndCharms", "Bijoux et charmes"),
         ]
     );
-    assert_eq!(french_ui.categories[0].groups[1].groups[0].label, "Casques");
     assert_eq!(
-        labels(&french_ui.categories[0].groups[0].groups),
+        labels(&french_ui.categories[0].groups[1].groups)[..2],
+        [("helm", "Casques"), ("tors", "Armure de corps")]
+    );
+    assert_eq!(
+        labels(&french_ui.categories[0].groups[0].groups)[..3],
+        [
+            ("axes", "Haches"),
+            ("wands", "Baguettes"),
+            ("maces", "Masses")
+        ]
+    );
+    assert_eq!(
+        labels(&french_ui.categories[0].groups[0].groups[0].groups),
         [
             ("normal", "Normal"),
             ("exceptional", "Exceptionnel"),

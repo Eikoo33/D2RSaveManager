@@ -1635,11 +1635,11 @@ The wall of a started collection (`EF-COL-05` to `EF-COL-07`), under the summary
 | Depth | Look | Indent |
 |---|---|---|
 | category | Georgia 16 px, gold | none |
-| sub-group | 14 px, semi-bold, text colour | 12 px |
-| deeper | 13 px, semi-bold | 24 px |
+| sub-group: a family of the uniques, a set | 14 px, semi-bold, text colour | 12 px |
+| deeper: a type of the uniques (axes, helms…), then its tier (normal, exceptional, elite) | 13 px, semi-bold | 24 px |
 
 - The heading is a button without a frame: a 14 px chevron (the one of the group banners of the Items tab, turned −90° while folded), the label, then "count / total (percent%)" in 12 px `--muted`.
-- The count follows the filter: the found ones under All and Found, the missing ones under Missing, those no longer owned under No longer owned; the percentage is that of the count shown. The text keeps the same short form under every filter (the pressed filter button says what is shown); the `title` of the heading names what is counted ("6 / 75 missing (8%)"), on hover and for a screen reader.
+- The count follows the filter: the found ones under All and Found, the missing ones under Missing, those no longer owned under No longer owned; the percentage is that of the count shown. The text keeps the same short form under every filter (the pressed filter button says what is shown); the `title` of the heading names what is counted ("3 / 10 missing (30%)"), on hover and for a screen reader.
 - Hovering the heading turns its label gold.
 - The tiles of a group follow its heading, 22 px in, wrapping, with gaps of 10 px between rows and 6 px between tiles.
 
