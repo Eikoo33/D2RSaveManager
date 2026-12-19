@@ -8,6 +8,7 @@ import {
   type CharacterInfo,
   type DescribedItem,
   type FavouritesView,
+  type GameMode,
   type ItemRecord,
   type MovePreview,
   type Status,
@@ -119,8 +120,11 @@ const bufferView = (over: Partial<BufferView> = {}): BufferView => ({
 
 enableAutoUnmount(afterEach)
 
+const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
+
 beforeEach(() => {
-  store.status = { language: 'en' } as Status
+  // mode affiché qui a des sauvegardes (le cas d'un mode vide est testé à part)
+  store.status = { language: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   store.revision = 0
   store.toasts.splice(0)
   dialog.current = null
@@ -129,7 +133,7 @@ beforeEach(() => {
   moveBuffer.notices = []
   moveBuffer.loadError = null
   clearPicks()
-  vi.spyOn(api, 'status').mockResolvedValue({ language: 'en' } as Status)
+  vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status)
   vi.spyOn(api, 'favourites').mockResolvedValue({ lists: [] })
   characters = vi.spyOn(api, 'characters').mockResolvedValue(CHARACTERS)
   stashes = vi.spyOn(api, 'stashes').mockResolvedValue(STASHES)
@@ -195,6 +199,16 @@ describe('onglet Transfert : propriétaires', () => {
       expect(p.findAll('button.stash-owner').map((b) => b.text())).toEqual(['Shared stash'])
     }
     expect(w.find('.load-error').exists()).toBe(false)
+    expect(w.find('.no-save').exists()).toBe(false)
+  })
+
+  it('mode affiché sans aucune sauvegarde : le dit en nommant le mode, au lieu de panneaux vides', async () => {
+    store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: true }, gameModes: [] }
+    characters.mockResolvedValue([])
+    stashes.mockResolvedValue([])
+    const w = mount(MoveView)
+    await flushPromises()
+    expect(w.get('.no-save').text()).toBe('No save in Reign of the Warlock, Hardcore.')
   })
 
   it('occupe toute la largeur, sans centrage sur la largeur des pages', () => {
@@ -209,7 +223,7 @@ describe('onglet Transfert : propriétaires', () => {
     expect(w.get('.help').text()).toBe(
       'Drag an item onto a cell or a slot to move it; click an item to pick it for “Move to…”.',
     )
-    store.status = { language: 'fr' } as Status
+    store.status = { ...store.status!, language: 'fr' }
     await flushPromises()
     expect(w.get('.help').text()).toBe(
       'Glissez un objet sur une case ou un emplacement pour le déplacer ; ' +
@@ -314,7 +328,7 @@ describe('onglet Transfert : glisser-déposer', () => {
   })
 
   it("le dit en français", async () => {
-    store.status = { language: 'fr' } as Status
+    store.status = { ...store.status!, language: 'fr' }
     previewMove.mockResolvedValue(
       preview({ warnings: [{ kind: 'class', message: 'Réservé au Paladin', required: 3, actual: 1, base: null }] }),
     )
@@ -658,7 +672,7 @@ describe('onglet Transfert : fiche des objets survolés', () => {
     expect(w.get('.main > .buffer-panel').element.nextElementSibling).toBe(w.get('.main > .favourites-panel').element)
     expect(itemCard(w).classes()).toContain('panel')
     expect(itemCard(w).get('.hover-hint').text()).toBe('Hover an item to see its card')
-    store.status = { language: 'fr' } as Status
+    store.status = { ...store.status!, language: 'fr' }
     await flushPromises()
     expect(itemCard(w).get('.hover-hint').text()).toBe('Survolez un objet pour voir sa fiche')
     moveBuffer.entries = [CHARM]

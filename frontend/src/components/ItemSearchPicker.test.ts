@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, api, type DescribedItem, type ItemPage, type ItemRecord, type Status } from '../api'
+import { ApiError, api, type DescribedItem, type GameMode, type ItemPage, type ItemRecord, type Status } from '../api'
 import { store } from '../store'
 import ItemSearchPicker from './ItemSearchPicker.vue'
 
@@ -46,8 +46,11 @@ async function typed(q: string, props: Record<string, unknown> = {}) {
   return w
 }
 
+const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
+
 beforeEach(() => {
-  store.status = { language: 'en' } as Status
+  // mode affiché qui a des sauvegardes (le cas d'un mode vide est testé à part)
+  store.status = { language: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   vi.useFakeTimers()
 })
 
@@ -216,6 +219,13 @@ describe('recherche d’objets à ajouter à une liste', () => {
     expect(w.get('.empty').text()).toBe('No item matches the search.')
   })
 
+  it('mode affiché sans aucune sauvegarde : le dit en nommant le mode', async () => {
+    store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: true }, gameModes: [ROTW] }
+    vi.spyOn(api, 'items').mockResolvedValue(page())
+    const w = await typed('zzz')
+    expect(w.get('.empty').text()).toBe('No save in Reign of the Warlock, Hardcore.')
+  })
+
   it("montre l'erreur de la recherche en texte d'erreur, et l'efface à la recherche suivante", async () => {
     const items = vi.spyOn(api, 'items').mockRejectedValue(new ApiError(400, 'BAD_REQUEST', 'Invalid search'))
     const w = await typed('"')
@@ -253,7 +263,7 @@ describe('recherche d’objets à ajouter à une liste', () => {
   })
 
   it('en français', async () => {
-    store.status = { language: 'fr' } as Status
+    store.status = { ...store.status!, language: 'fr' }
     vi.spyOn(api, 'items').mockResolvedValue(
       page({ entries: [{ key: 'x', items: [rec('a1'), rec('r1', { compact: true })] }] }),
     )

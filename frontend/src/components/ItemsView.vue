@@ -21,6 +21,7 @@ import FavouriteMark from './FavouriteMark.vue'
 import FolderBadge from './FolderBadge.vue'
 import { followBuffer, moveBuffer } from '../moveBuffer'
 import { useListKeys } from '../listKeys'
+import { noSaveInMode } from '../gameMode'
 
 const PAGE_SIZE = 150
 
@@ -280,7 +281,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
         <ExportMenu />
       </div>
       <div ref="listEl" class="list scroll">
-        <div v-if="!loading && entries.length === 0" class="empty">{{ t('items.none') }}</div>
+        <div v-if="!loading && entries.length === 0" class="empty">{{ noSaveInMode ?? t('items.none') }}</div>
         <template v-for="g in entries" :key="g.key">
           <button
             v-if="isGroup(g)"

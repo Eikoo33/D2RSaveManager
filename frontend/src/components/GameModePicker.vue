@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { GAME_KINDS } from '../api'
-import { changed, refreshStatus, store, toastError } from '../store'
+import { GAME_KINDS, type GameMode } from '../api'
+import { changed, refreshStatus, store, toast, toastError } from '../store'
 import { config, saveSettings, settingsChanged } from '../config'
+import { modeName, sameMode } from '../gameMode'
 import { t } from '../i18n'
 
 // monté par App seulement une fois le statut lu
@@ -36,10 +37,14 @@ watch(() => `${shown.value.gameKind}:${shown.value.hardcore}`, followShown)
  */
 async function switchMode() {
   switching.value = true
+  const asked: GameMode = { gameKind: gameKind.value, hardcore: hardcore.value }
   try {
-    await saveSettings({ gameKind: gameKind.value, hardcore: hardcore.value })
+    await saveSettings(asked)
     await refreshStatus()
-    // le statut fait foi, même s'il n'affiche pas le mode demandé
+    // le statut fait foi, même s'il n'affiche pas le mode demandé : un message dit alors lequel est affiché
+    if (!sameMode(shown.value, asked)) {
+      toast(t('gameMode.notShown', { asked: modeName(asked), shown: modeName(shown.value) }), 'info', 7000)
+    }
     followShown()
     changed()
   } catch (e) {

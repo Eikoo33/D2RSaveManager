@@ -620,7 +620,7 @@ It shows a framed list, one row `.copy-row` per copy, in the order received (new
 | reading | "Loading…" |
 | refused read | the API message in `.error-text` |
 | refused with `BAD_REQUEST` (no copies folder set) | the API message, followed by the hint `restore.noFolder` (`.hint`: "Choose the backup folder in the Settings sub-tab.") |
-| no copy | `restore.none` (`.empty`) |
+| no copy | `restore.none` (`.empty`); in a mode shown without any save, `noSaveInMode` instead (see [Mode shown without any save](#mode-shown-without-any-save)) |
 
 #### Header: open the backup folder
 
@@ -1067,8 +1067,33 @@ The block `.mode` of the header, shown once the status is read, holds three line
 | `select.hardcore` | "Softcore" / "Hardcore" (`gameMode.hardcore.false` / `.true`), the same words in both languages |
 | button "Switch" / "Basculer" (`gameMode.switch`) | `switchMode()`: saves `{ gameKind, hardcore }` with `api.saveSettings`, reads the status again, then `changed()` so that every view reads again. Disabled while the selectors hold the mode shown, and during the switch |
 
+- The status is the reference: after a switch, the selectors take the mode of `status.gameMode`, even when it is not the mode asked.
+- When the status shows another mode than the one asked, an info toast (7 s) names both: `gameMode.notShown`, "Expansion, Hardcore could not be shown: Reign of the Warlock, Softcore is shown instead." / « Expansion, Hardcore n'a pas pu être affiché : Reign of the Warlock, Softcore est affiché à la place. ». A mode asked and shown, even without any save, gives no message.
 - The selectors follow the mode shown each time it changes.
 - The lock: `GameModePicker` reads `gameModeLocked` in the configuration kept (`config.settings`). The selectors and the button are rendered only when it is `false`: nothing before the settings are read. A save of the Settings window replaces the configuration kept, so the header follows at once.
+
+#### Mode shown without any save
+
+`gameMode.ts` holds what the views share about the mode:
+
+| Export | What it gives |
+|---|---|
+| `modeName(mode)` | the name of a mode in the interface language, `gameMode.name` built from `gameMode.kind.*` and `gameMode.hardcore.*`: "Reign of the Warlock, Hardcore" |
+| `sameMode(a, b)` | true when both modes have the same kind of game and the same hardcore flag |
+| `noSaveInMode` | a computed text, `gameMode.noSave`: "No save in Reign of the Warlock, Hardcore." / « Aucune sauvegarde en Reign of the Warlock, Hardcore. », when the mode shown (`status.gameMode`) is absent from the modes that have saves (`status.gameModes`); `null` otherwise, and while the status is not read |
+
+Where an empty mode would leave a blank area or a misleading text, the view shows `noSaveInMode` instead:
+
+| View | Place | Text replaced |
+|---|---|---|
+| Characters, active folder or archive folder | the `.empty` text of the cards (the drop hint of an archive folder stays under it) | `chars.empty` |
+| Characters, shared stash | the `.empty` text of the stash cards | `stash.none` |
+| Items | the `.empty` text of the results | `items.none` |
+| `ItemSearchPicker` (Transfer › Favourites, adding items) | the `.empty` text after a search | `items.none` |
+| Transfer › Move | `p.no-save` (muted) under the help, since the owner panels have nothing to offer | nothing (a new line) |
+| Backups › Restore | the `.empty` text of the dated copies, when there is none | `restore.none` |
+
+The other empty texts stay, since they are right in an empty mode: the buffer (`buffer.empty`), the favourite lists (`favourites.empty`, each mode has its own), the Collection (each mode has its own collection, started or not) and the Scans history (it covers every mode).
 
 ### Hardcore banner
 

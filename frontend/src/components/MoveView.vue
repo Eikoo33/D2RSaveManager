@@ -12,6 +12,7 @@ import {
 } from '../api'
 import { alertDialog } from '../dialogs'
 import { favourites } from '../favourites'
+import { noSaveInMode } from '../gameMode'
 import { t } from '../i18n'
 import { isOwnSpot, itemDrag } from '../itemDrag'
 import { moveBuffer, putInBuffer, takeOutOfBuffer } from '../moveBuffer'
@@ -155,6 +156,8 @@ async function putDragged() {
     <div class="main">
       <p class="help muted">{{ t('moveView.help') }}</p>
       <p v-if="loadError" class="load-error error-text">{{ loadError }}</p>
+      <!-- le mode affiché n'a aucune sauvegarde : aucun propriétaire à choisir, les panneaux restent vides -->
+      <p v-if="noSaveInMode" class="no-save muted">{{ noSaveInMode }}</p>
       <MoveSelectionBar />
       <div v-if="warned || refusal" class="drop-result">
         <p v-if="refusal" class="refused error-text">{{ refusal }}</p>

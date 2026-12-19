@@ -4,6 +4,7 @@ import {
   api,
   type CharacterInfo,
   type FolderInfo,
+  type GameMode,
   type OccupiedCells,
   type Settings,
   type StashInfo,
@@ -53,10 +54,12 @@ function character(name: string, over: Partial<CharacterInfo> = {}): CharacterIn
   } as CharacterInfo
 }
 
+const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
 const FOLDERS: FolderInfo[] = [{ name: '', label: 'Saves', active: true, characterCount: 3, holdsOtherModes: false }]
 
 beforeEach(() => {
-  store.status = { language: 'en', muleRegex: '' } as Status
+  // mode affiché qui a des sauvegardes (le cas d'un mode vide est testé à part)
+  store.status = { language: 'en', muleRegex: '', gameMode: ROTW, gameModes: [ROTW] } as Status
   store.revision = 0
   store.navigate = null
   store.toasts.splice(0)
@@ -312,6 +315,16 @@ describe('onglet Characters', () => {
       expect(badge.text()).toBe('hidden from the game')
       expect(badge.attributes('title')).toBe('The game does not see these characters')
       expect(empty(w)).toBe('No character in this folder. Drag characters here from “Active characters”.')
+    })
+
+    it('mode affiché sans aucune sauvegarde : le dit, dossier actif comme dossier d’archive', async () => {
+      store.status = { ...store.status!, gameMode: { gameKind: 'rotw', hardcore: true }, gameModes: [] }
+      vi.spyOn(api, 'folders').mockResolvedValue([...FOLDERS, ARCHIVE])
+      characters([])
+      const w = await page()
+      expect(empty(w)).toBe('No save in Reign of the Warlock, Hardcore.')
+      await select(w, 'old')
+      expect(empty(w)).toBe('No save in Reign of the Warlock, Hardcore. Drag characters here from “Active characters”.')
     })
 
     it('après un nouveau scan, garde la sélection et la fiche ouverte des personnages encore là', async () => {
@@ -801,6 +814,13 @@ describe('onglet Characters', () => {
       w = await page()
       await select(w, STASH_VIEW)
       expect(empty(w)).toBe('No shared stash found.')
+    })
+
+    it('mode affiché sans aucune sauvegarde : le dit en nommant le mode', async () => {
+      store.status = { ...store.status!, gameMode: { gameKind: 'expansion', hardcore: true }, gameModes: [] }
+      const w = await page()
+      await select(w, STASH_VIEW)
+      expect(empty(w)).toBe('No save in Expansion, Hardcore.')
     })
 
     it('liste les coffres par nom, avec leurs badges, sans badge de dossier', async () => {
