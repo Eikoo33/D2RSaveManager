@@ -343,7 +343,65 @@ So the novelties are cleared only by a read that brought them: never at every po
 | nothing read yet | `.loading`: "Loading…" | `loading` |
 | `state` `unreadable` | an error text (`.error-text`) | `collection.unreadable` |
 | `state` `notStarted` | `.state`: the collection of this mode is not started; then `.to-find`, one line per category, "Uniques: 421 to find" (label from the backend, number in the format of the language) | `collection.notStarted`, `collection.toFind` |
-| `state` `started` | `.found`: "687 / 688 found (99%)", the percentage of `collectionPercent` | `collection.found` |
+| `state` `started` | the statistics of the collection (`CollectionStats`), see [Statistics of the collection](#statistics-of-the-collection) | `collection.found`, `collection.stats.*` |
+
+### Statistics of the collection
+
+(`CollectionStats`, `CollectionBar`, `CollectionProgressChart`, `collectionChart.ts`, `EF-COL-08`)
+
+`CollectionStats` (prop `view`: the `CollectionView` read) shows the statistics of a started collection, above the wall. It has three panels (`.panel`):
+
+| Panel | Content | Keys |
+|---|---|---|
+| `.summary` | `.found`: "687 / 688 found (99%)", then the bar of the whole collection; then `.categories`, one row per category in the order of `categories`: its label, its bar, `.count` "420 / 421", `.percent` "99%" | `collection.found`, `collection.stats.count`, `stats.percent` |
+| `.recent` | title "Last finds"; `.last-finds`, the `lastFinds` in the order received (most recent first), see below; when the list is empty, `.no-finds` "No find yet." | `collection.stats.lastFinds`, `collection.stats.noFinds` |
+| `.progress` | title "Progress"; the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
+
+- Every percentage is `collectionPercent` (rounded down, 0 when the total is 0), written through `stats.percent`; numbers go through `formatNumber`.
+- A category whose percentage is 100 gets the class `complete` on its row: its bar and its percentage turn to the success green.
+
+#### Bar of a percentage
+
+`CollectionBar` (props `label`, `percent`) is a `role="progressbar"` (`aria-valuemin` 0, `aria-valuemax` 100, `aria-valuenow` the percentage, `aria-label` the label: "Collection" for the whole, the category label otherwise). At 100 it gets the class `complete`. The whole collection uses the label of the tab (`tab.collection`).
+
+#### Last finds
+
+Each row of `.last-finds` gives:
+
+1. `.name`: the name of the find (item language), in the colour of its kind, read from the prefix of its `key`;
+2. `time`: its date and time, `formatDate(foundAt)`, the absolute format of the histories;
+3. `.badge.origin`: its origin, the label of `originLabels` (interface language);
+4. `.source`: its source (item language), only when `source` is not null.
+
+| Prefix of `key` | Class of the name |
+|---|---|
+| `unique:` | `q-unique` |
+| `set:` | `q-set` |
+| `rune:` | `q-normal` |
+| `runeword:` | `q-runeword` |
+
+#### Progress chart
+
+`CollectionProgressChart` (props `progress`, `total`) draws the cumulative finds over time.
+
+| `progress` | The chart shows | Keys |
+|---|---|---|
+| empty | `.no-progress`: "No find to chart yet.", no SVG | `collection.stats.noProgress` |
+| one day | the point alone, in the middle, without line; one date under it | `collection.stats.chartOne` |
+| several days | the area and the step line, the last point marked; the first and the last date under it | `collection.stats.chart` |
+
+- The SVG has `role="img"` and an `aria-label` that states the numbers: "From 12/01/2026 to 12/31/2026: 60 / 100 found", or "On 12/01/2026: 25 / 100 found". The same sentence is the visible `figcaption`.
+- Left of the chart: the total (`.y-total`, top) and 0 (`.y-zero`, bottom). Right of it: the found count of the last point (`.y-found`), at the height of that point.
+- Dates of the days go through `formatDay` (`i18n.ts`): a `YYYY-MM-DD` day in the date format of the language, without time nor time zone shift.
+- The chart gives no caption for the jump of a take-over day: the view does not say reliably which day a take-over was (the last finds hold only 20 finds).
+
+`collectionChart.ts` holds the pure functions of the chart, in the coordinates of the `viewBox` `0 0 CHART_WIDTH CHART_HEIGHT` (300 × 100):
+
+| Function | What it does |
+|---|---|
+| `chartPoints(progress, total)` | one point per day. `x`: a real time scale, the first day at 0, the last at `CHART_WIDTH`, by the number of calendar days (UTC, so that a change of the clock does not shift a day); a single day in the middle. `y`: `CHART_HEIGHT` for 0 found, 0 for `total`. Values rounded to the hundredth |
+| `stepLine(points)` | the step path: `M x0 y0`, then `H x V y` per point (the count of a day holds until the next day, then rises) |
+| `stepArea(points)` | the same path closed on the base line: `… V 100 H x0 Z` |
 
 ## Backups tab
 

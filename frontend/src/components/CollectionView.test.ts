@@ -108,6 +108,19 @@ describe('CollectionView', () => {
     expect(w.find('.to-find').exists()).toBe(false)
   })
 
+  it('collection commencée : ses statistiques, dernières trouvailles et progression comprises', async () => {
+    const w = await open(
+      view({
+        state: 'started',
+        found: 1,
+        lastFinds: [{ key: 'rune:r01', name: 'El Rune', foundAt: 1, origin: 'scan', source: null }],
+        progress: [{ date: '2026-12-01', found: 1 }],
+      }),
+    )
+    expect(w.get('.last-finds .name').text()).toBe('El Rune')
+    expect(w.get('.progress svg').attributes('aria-label')).toBe('On 12/01/2026: 1 / 688 found')
+  })
+
   it('en français', async () => {
     store.status!.language = 'fr'
     const w = await open(view({ state: 'started', found: 1000, total: 1000 }))

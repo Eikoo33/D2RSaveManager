@@ -62,6 +62,7 @@ It is the reference to keep a new screen consistent with the others. The behavio
   - [7.7 Backups and Scans tabs (`BackupView`, `BackupSettings`, `BackupRestore`, `ScansView`, `HistoryPager`)](#77-backups-and-scans-tabs-backupview-backupsettings-backuprestore-scansview-historypager)
   - [7.8 Transfer tab *(item move)* (`TransferView`, `MoveView`, `BufferPanel`, `FavouritesPanel`, `OwnerPanel`, `FavouritesView`)](#78-transfer-tab-item-move-transferview-moveview-bufferpanel-favouritespanel-ownerpanel-favouritesview)
   - [7.9 Recurring blocks](#79-recurring-blocks)
+  - [Statistics of the Collection tab (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)](#statistics-of-the-collection-tab-collectionstats-collectionbar-collectionprogresschart)
 - [8. Images and icons](#8-images-and-icons)
   - [Item images](#item-images)
   - [Other icons](#other-icons)
@@ -226,7 +227,7 @@ The name of a character is in the colour of its class, on the cards and in the t
 | `#ffcc66` | ★ mark of a quest reward still to collect (*quests and waypoints*) | something to do in the game, never the gold of what is chosen |
 | `#2f7a3a` dashed border, `rgba(24, 92, 38, 0.45)` background | free spots of a mule (dark green, dotted) | free room, distinct from the bright green of sets |
 | `#ffb3ab`, `#ffd5d0` | text on a red background: banner "backend unreachable", error toast | the text stays light |
-| `#9fd49a` | the detected git repository of the Backups settings, the outcome of a restore | a success: a soft green, paler than the green of sets |
+| `#9fd49a` | the detected git repository of the Backups settings, the outcome of a restore, the bar and the percentage of a complete collection or category | a success: a soft green, paler than the green of sets |
 
 ## 3. Typography and general shapes
 
@@ -1529,6 +1530,54 @@ Neither mark is drawn on the tiles nor rows of a backup sheet (`readOnly`).
 - under "Add to a list…": one plain entry per list;
 - last, "New list…", which turns into a field and a small "Create" on one line (gap 4, padding 4);
 - the keyboard focus goes to its first entry at opening.
+
+### Statistics of the Collection tab (`CollectionStats`, `CollectionBar`, `CollectionProgressChart`)
+
+The statistics of a started collection sit above the wall, in the card of the tab (`EF-COL-08`). They stay compact, so that the wall is reached without a long scroll.
+
+#### Layout of the statistics
+
+Three panels (`.panel`, gap 12, 14 under the intro), left → right:
+
+1. the summary: the found count and its bar, then the bars of the categories;
+2. the last finds;
+3. the progress chart.
+
+- The panels sit side by side while each keeps 280 px (`repeat(auto-fit, minmax(280px, 1fr))`), and stack on a narrow window.
+- They align at the top; each keeps its own height.
+
+#### Bars of the collection
+
+| Part | Look |
+|---|---|
+| found count | "687 / 688 found (99%)", 15 px, gold, like the summary of the tab |
+| bar | 6 px high, pill, `--border` border, `--panel-2` background, filled in `--gold-dim` up to the percentage, as the experience bar |
+| category row | a four-column grid shared by the rows, so that they align: label, bar, count (muted), percentage; 12.5 px, numbers in tabular figures |
+| complete (100 %) | the fill of the bar and the percentage in the success green `#9fd49a` |
+
+The success green marks a complete collection or category: 100 % only means everything is found, since the percentage is rounded down. No new colour: completion is a success, and the green of sets stays for set items.
+
+#### List of the last finds
+
+- One row per find, separated by a `--border` line: the name on its own line (13 px, in the colour of its kind: unique gold, set green, runeword gold, rune white), then the date and time (faint), the origin as a small `.badge` and the source (muted), 12 px, wrapping.
+- The date is absolute, date and time, as in the histories: the list holds finds of several months, and a relative form ("3 days ago") would change while the tab stays open.
+- The list scrolls inside its panel beyond 200 px (`.scroll`).
+- Empty: one short muted sentence, "No find yet.".
+
+#### Progress chart
+
+| Part | Look |
+|---|---|
+| curve | a step line, 1.5 px gold, over its area in `--gold-dim` at 35 % opacity; the last point a gold dot |
+| frame | two dashed `--border` lines: the total at the top, 0 at the bottom |
+| labels | 11.5 px, faint, tabular figures: the total and 0 on the left, the found count of the last point on the right at its height (gold), the first and last dates under the chart |
+| caption | the numbers in a sentence, 12 px, muted, under the dates |
+| size | the SVG takes the width of its panel through its `viewBox` (300 × 100), its height follows |
+
+- **A step curve**: the count is cumulative and only rises on the days that hold a find. A sloped line would show finds between two days where there were none.
+- **A real time scale**: two points a month apart are a month apart, so that a pause in the hunt reads as a flat step.
+- **The full height is the total of the catalogue**: the height of the curve reads as the share of the collection found, not as a growth that always fills the chart.
+- One day only: the dot alone, in the middle, with its value. No day: one short muted sentence.
 
 ## 8. Images and icons
 
