@@ -2199,7 +2199,7 @@
                 "baseName": "Armure en écaille",
                 "code": "scl",
                 "category": "tors",
-                "categoryLabel": "Armures",
+                "categoryLabel": "Armures de corps",
                 "quality": "unique",
                 "qualityLabel": "Unique",
                 "tier": "normal",
@@ -2256,7 +2256,7 @@
                 "baseName": "Armure en écaille",
                 "code": "scl",
                 "category": "tors",
-                "categoryLabel": "Armures",
+                "categoryLabel": "Armures de corps",
                 "quality": "unique",
                 "qualityLabel": "Unique",
                 "tier": "normal",
@@ -2672,7 +2672,7 @@
         },
         {
           "key": "tors",
-          "label": "Armures",
+          "label": "Armures de corps",
           "count": 10
         },
         {

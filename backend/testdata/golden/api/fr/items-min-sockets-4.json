@@ -877,7 +877,7 @@
                 "baseName": "Harnois d’Archonte",
                 "code": "utp",
                 "category": "tors",
-                "categoryLabel": "Armures",
+                "categoryLabel": "Armures de corps",
                 "quality": "normal",
                 "qualityLabel": "Mot runique",
                 "tier": "elite",
@@ -2086,7 +2086,7 @@
       "categories": [
         {
           "key": "tors",
-          "label": "Armures",
+          "label": "Armures de corps",
           "count": 1
         },
         {

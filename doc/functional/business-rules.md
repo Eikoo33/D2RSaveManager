@@ -2939,7 +2939,7 @@ The tier of a base (see [Item bases](#item-bases)):
 
 - Categories come in this order: uniques, set items, runes, runewords.
 - The families and the types come in the order of their first entry in the catalogue.
-- The body armour type is labelled by the application, "Body armor" / "Armure de corps": the game names its `UICategory` "Armor" / "Armures", as the family that holds it.
+- The body armour type is labelled as the body armour category of the application, "Body armor" / "Armures de corps": the game names its `UICategory` "Armor" / "Armures", as the family that holds it.
 - A weapon or armour base whose type has no `UICategory` lies in the type of its category instead (helms, shields… for the armour, weapons for a weapon), labelled as the category facet. No base of the game is in that case: a test fails when a patch breaks it.
 - The tiers come in the order normal, exceptional, elite. A tier without entry has no group.
 - An entry whose base has no tier lies in its type directly, outside any tier: all the jewellery and charms. Every weapon and armour base of a unique has a tier.

@@ -364,7 +364,7 @@
     {
       "baseName": "Cotte de mailles",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "rng",
       "defense": 49,
       "dexterityReq": null,
@@ -538,7 +538,7 @@
     {
       "baseName": "Armure en écaille",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "scl",
       "defense": 61,
       "dexterityReq": null,
@@ -579,7 +579,7 @@
     {
       "baseName": "Armure treillissée",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "xtu",
       "defense": 154,
       "dexterityReq": null,
@@ -886,7 +886,7 @@
     {
       "baseName": "Cotte de mailles",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "rng",
       "defense": 49,
       "dexterityReq": null,
@@ -1014,7 +1014,7 @@
     {
       "baseName": "Harnois orné",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "xar",
       "defense": 451,
       "dexterityReq": null,

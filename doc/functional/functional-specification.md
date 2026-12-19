@@ -1733,7 +1733,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
     | jewellery and charms | the kind of item: amulets, rings, charms, jewels |
 
   - Each type of weapon and of armour is split by tier: normal, exceptional, elite, in this order; a tier without entry is not shown. The jewellery and charms have no tier: their entries lie in their type directly.
-  - In French, the armour family is labelled "Armure", its body armour type "Armure de corps" and its helms "Heaumes", as the game names them.
+  - In French, the armour family is labelled "Armure" and its helms "Heaumes", as the game names them. Its body armour type is labelled "Armures de corps", as the body armour category everywhere else in the application.
   - The set items are split by set.
   - A unique, a set item or a rune is shown by its picture; a runeword by the pictures of its runes side by side, in the order they go into the item.
   - Names of items, sets and sources are in the item language; the other labels in the interface language.

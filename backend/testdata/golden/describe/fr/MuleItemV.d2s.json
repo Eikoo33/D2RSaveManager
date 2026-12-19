@@ -138,7 +138,7 @@
     {
       "baseName": "Harnois orné",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "xar",
       "defense": 424,
       "dexterityReq": null,
@@ -178,7 +178,7 @@
     {
       "baseName": "Harnois des Enfers",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "ult",
       "defense": 530,
       "dexterityReq": null,
@@ -520,7 +520,7 @@
     {
       "baseName": "Armure ancienne",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "aar",
       "defense": 234,
       "dexterityReq": null,
@@ -1248,7 +1248,7 @@
     {
       "baseName": "Armure de cuir bouilli",
       "category": "tors",
-      "categoryLabel": "Armures",
+      "categoryLabel": "Armures de corps",
       "code": "hla",
       "defense": 21,
       "dexterityReq": null,

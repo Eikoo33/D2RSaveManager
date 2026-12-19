@@ -3091,7 +3091,7 @@
         {
           "baseName": "Carapace de kraken",
           "category": "tors",
-          "categoryLabel": "Armures",
+          "categoryLabel": "Armures de corps",
           "code": "uld",
           "defense": 753,
           "dexterityReq": null,
@@ -3787,7 +3787,7 @@
         {
           "baseName": "Linceul crépusculaire",
           "category": "tors",
-          "categoryLabel": "Armures",
+          "categoryLabel": "Armures de corps",
           "code": "uui",
           "defense": 549,
           "dexterityReq": null,
