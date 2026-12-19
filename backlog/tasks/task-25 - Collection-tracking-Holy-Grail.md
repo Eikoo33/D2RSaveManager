@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T16:35:46Z'
+updated_date: '2026-12-19T16:40:11Z'
 labels:
   - backend
   - frontend
@@ -204,6 +204,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 9 | 20 | frontend-developer | Detail of a found entry: copies socketed in the same item on one line, followed by ×n (user decision) | 8bd4d0f4 / 4201c459 | green: `npm run test:coverage` (1697 tests, gate without gap) and `npm run build` | Done |
 | 9 | 21 | frontend-developer | Wall: the count of each heading follows the filter (missing / total under the Missing filter; user request) | cf54af8d / cec758a0, repaired by 90be2c99 | green: `npm run test:coverage` (1696 tests in the worktree; merged result red at cec758a0, green at 90be2c99 with 1700 tests) and `npm run build` | Done |
 | 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | | | In progress |
+| 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | | | To do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -338,4 +339,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Increment 20: two copies share a line when both are socketed and have the same owner and the same item identifier (the carrier), never by its name | developer |
 | 2026-12-19 | Increment 21: the heading keeps its short form; its title names what is counted (found, missing, no longer owned) | developer |
 | 2026-12-19 | Merged result checked at 90be2c99: npm run test:coverage (97 files, 1700 tests, gate without gap) and npm run build green | orchestrator |
+
+| 2026-12-19 | Wall: weapons grouped by type like the armour (replaces the grouping by tier alone); in each type of weapon and of armour, one sub-group per tier (normal, exceptional, elite) with its own count | user |
+| 2026-12-19 | Labels: Équipement défensif becomes Armure, Armures becomes Armure de corps (body armour) | user |
+| 2026-12-19 | Increment 23 starts after the merge of increment 22: both change the collection views of the golden files | orchestrator |
 <!-- SECTION:NOTES:END -->
