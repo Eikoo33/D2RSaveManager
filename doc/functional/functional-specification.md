@@ -1724,9 +1724,18 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - The set items are split by set.
   - A unique, a set item or a rune is shown by its picture; a runeword by the pictures of its runes side by side, in the order they go into the item.
   - Names of items, sets and sources are in the item language; the other labels in the interface language.
-  - Each category and each sub-group gives its entries found, its entries and its percentage.
+  - Each category and each sub-group gives a number of its entries, its number of entries and the percentage of the first on the second. The first number follows the filter:
+
+    | Filter | First number of a group | Example |
+    |---|---|---|
+    | all | its entries found | 69 / 75 (92 %) |
+    | found | its entries found | 69 / 75 (92 %) |
+    | missing | its entries missing | 6 / 75 (8 %) |
+    | no longer owned | its entries no longer owned, sub-groups included | 12 / 75 (16 %) |
+
+    Hovering the heading of a group names what is counted ("6 / 75 missing (8%)"). The numbers of the statistics of the tab do not change with the filter.
   - Each category and each sub-group can be folded; the groups folded are remembered on this computer.
-  - A filter shows every entry, the missing ones, the found ones (owned or no longer owned), or those no longer owned. A group left without any entry is hidden. The numbers and percentages of the groups do not change with the filter.
+  - A filter shows every entry, the missing ones, the found ones (owned or no longer owned), or those no longer owned. A group left without any entry is hidden.
   - A new find (EF-COL-04) is marked on the wall while the tab shows the collection read with it.
 
 - **EF-COL-06** State of each entry of the wall:
