@@ -168,7 +168,6 @@ pub(super) fn snapshot(
             items: Language::En,
         },
         misc_items: MiscItems::Hidden,
-        chosen_mode: mode,
         game_mode: mode,
         game_modes: vec![mode],
         root_exists: true,

@@ -45,7 +45,7 @@ use crate::models::collection::CollectionState;
 use crate::models::favourites::{BufferedFavourites, FavouritesView};
 use crate::models::items::{ContentHash, OwnerKind};
 use crate::models::restore::{BackupCopy, RestoreResult};
-use crate::save_store::{SaveRewriter, SaveStore};
+use crate::save_store::SaveStore;
 use crate::saves_write_lock::SavesWriteLock;
 use crate::scan::library::{ScanSettings, ScanTrigger};
 use crate::scan::read_queries;
@@ -628,7 +628,7 @@ fn showing_the_misc_items_scans_again_with_them_listed_and_a_new_revision() {
 }
 
 #[test]
-fn choosing_another_mode_scans_again_and_shows_the_mode_of_the_saves_when_it_has_none() {
+fn choosing_another_mode_scans_again_and_shows_it_even_without_saves() {
     let facade = with_lydia("en").facade();
     let warlock = facade.snapshot(&scan_settings(&facade));
     let expansion = GameMode::new(GameKind::Expansion, true);
@@ -644,11 +644,10 @@ fn choosing_another_mode_scans_again_and_shows_the_mode_of_the_saves_when_it_has
 
     assert_eq!(facade.last_scan_trigger(), Some(ScanTrigger::Change));
     assert_ne!(next.fingerprint, warlock.fingerprint);
-    assert_eq!(next.chosen_mode, expansion);
-    // Lydia is the only save: her mode is shown
-    assert_eq!(next.game_mode, GameMode::default());
+    // Lydia is the only save, of another mode: the mode chosen is shown, empty
+    assert_eq!(next.game_mode, expansion);
     assert_eq!(next.game_modes, [GameMode::default()]);
-    assert_eq!(next.characters.len(), 1);
+    assert!(next.characters.is_empty());
 }
 
 #[test]
@@ -1181,20 +1180,15 @@ fn the_buffer_of_the_mode_shown_is_used_and_those_of_the_other_modes_are_kept() 
     );
     assert_eq!(fixture.buffer.references(), Some(vec![grip.clone()]));
 
-    // a mode chosen without saves shows the mode of the saves, and its buffer
+    // a mode chosen without saves is shown, with its own buffer, empty
     choose_mode(&facade, GameKind::Expansion, false);
 
-    let listing = facade.list_buffer();
+    assert_eq!(facade.list_buffer().entries, []);
     assert_eq!(
-        listing
-            .entries
-            .iter()
-            .map(|entry| &entry.reference)
-            .collect::<Vec<_>>(),
-        [&grip]
+        facade.remove_from_buffer(&grip),
+        Err(BufferError::NotInBuffer)
     );
-    facade.remove_from_buffer(&grip).unwrap();
-    assert_eq!(fixture.buffer.references(), Some(vec![]));
+    assert_eq!(fixture.buffer.references(), Some(vec![grip.clone()]));
     let expansion = GameMode::new(GameKind::Expansion, false);
     assert_eq!(fixture.buffer.references_of(expansion), None);
 }
@@ -1529,14 +1523,18 @@ fn the_favourite_lists_are_those_of_the_mode_shown_the_others_untouched() {
     assert_eq!(list_names(&deleted), ["Runes"]);
     assert_eq!(fixture.favourites.lists_of(warlock), [runes]);
 
-    // a mode without save shows the lists of the mode of the saves
+    // a mode without saves is shown, with its own lists
     choose(GameKind::Expansion, false);
-    assert_eq!(list_names(&facade.favourites().unwrap()), ["Runes"]);
+    assert_eq!(
+        list_names(&facade.favourites().unwrap()),
+        Vec::<&str>::new()
+    );
+    facade.create_favourite_list("Empty mode").unwrap();
     assert_eq!(
         fixture
             .favourites
             .lists_of(GameMode::new(GameKind::Expansion, false)),
-        []
+        [FavouriteList::new("Empty mode".to_owned())]
     );
 }
 
@@ -2298,19 +2296,10 @@ fn the_characters_of_a_backup_are_read_with_their_folders() {
 }
 
 #[test]
-fn the_backups_are_those_of_the_mode_shown_by_the_saves() {
-    // the saves hold an Expansion hardcore character only: the mode shown, the mode chosen (by
-    // default Reign of the Warlock, softcore) having no save
-    let fixture = with_backups();
-    fixture
-        .disk
-        .delete_file(Path::new("C:\\D2R\\saves\\Lydia.d2s"))
-        .unwrap();
-    let _ = fixture
-        .disk
-        .clone()
-        .with_file("C:\\D2R\\saves\\Old.d2s", EXPANSION_HC);
-    let facade = fixture.facade();
+fn the_backups_are_those_of_the_mode_chosen_even_without_saves_of_it() {
+    // the saves hold Lydia only, of Reign of the Warlock, softcore
+    let facade = with_backups().facade();
+    choose_mode(&facade, GameKind::Expansion, true);
     assert_eq!(
         facade.backup_copies(),
         Ok(vec![backup_copy("20261217-EXPANSION-HC", "2026-12-17", 1)])

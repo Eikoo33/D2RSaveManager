@@ -227,7 +227,6 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
             items: Language::En,
         },
         misc_items: MiscItems::Hidden,
-        chosen_mode: GameMode::default(),
         game_mode: GameMode::default(),
         game_modes: Vec::new(),
         root_exists: true,

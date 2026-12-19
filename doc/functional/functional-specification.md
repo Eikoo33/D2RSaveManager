@@ -1552,7 +1552,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
   - Choosing a value in a selector changes nothing until "Switch" is pressed.
   - "Switch" is disabled while the selectors hold the mode shown, and during a switch.
-  - A mode without any save can be chosen: its lists are empty.
+  - A mode without any save can be chosen: it is shown, its lists empty (`RG-MOD-03`).
   - After a switch, every tab shows the new mode: characters, shared stashes, items, search, transfer, move buffer, favourite lists, the open dated backup copy. An open sheet of a character that does not exist in the new mode is closed.
   - The mode is not a field of the Settings window.
 
@@ -1566,7 +1566,7 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
 
 - **RG-MOD-02** What follows the mode. The characters, the shared stashes, the items, the search and its counts, the count of characters of a folder, the move buffer, the favourite lists, the dated backup copies offered for a restore and their characters are those of the mode shown. The backups (which fill one dated folder per mode, `RG-MOD-10`), the moves of characters between folders and the warning of a character of the same name in another folder cover every mode. A character without a known mode is listed in every mode, with its error.
 
-- **RG-MOD-03** Which mode is shown. The mode chosen when it has at least one save; otherwise the first mode that has some, in the order Reign of the Warlock, Expansion, softcore before hardcore; without any save, the mode chosen. The mode chosen is kept from one start to the next.
+- **RG-MOD-03** Which mode is shown. Always the mode chosen, even when it has no save: its lists are then empty. Without a mode ever chosen, Reign of the Warlock softcore. The mode chosen is kept from one start to the next.
 
 - **RG-MOD-04** No exchange between modes. A move of an item between two saves of different modes is refused, in both directions: two characters, a character and a shared stash, two shared stashes. The refusal names both modes. It also applies to the preview, to a series and to an item dropped from the buffer. An item of a save of another mode than the one shown cannot be put into the buffer.
 

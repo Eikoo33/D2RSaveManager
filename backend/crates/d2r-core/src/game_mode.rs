@@ -81,8 +81,8 @@ impl Default for GameMode {
 }
 
 impl GameMode {
-    /// Every mode, in the order of preference of the mode shown when the chosen one has no
-    /// save: Reign of the Warlock, Expansion; softcore before hardcore.
+    /// Every mode, in the order of the lists of modes: Reign of the Warlock, Expansion;
+    /// softcore before hardcore.
     pub const ALL: [GameMode; 4] = [
         GameMode::new(GameKind::Warlock, false),
         GameMode::new(GameKind::Warlock, true),
@@ -112,17 +112,6 @@ impl GameMode {
             .into_iter()
             .filter(|mode| modes.contains(mode))
             .collect()
-    }
-
-    /// The mode shown when this one is chosen and the saves hold the modes `found` (in the
-    /// order of [`GameMode::ALL`]): this one when a save of it exists or when there is no save
-    /// at all, otherwise the first mode found.
-    pub fn shown_among(self, found: &[GameMode]) -> GameMode {
-        if found.contains(&self) {
-            self
-        } else {
-            found.first().copied().unwrap_or(self)
-        }
     }
 
     /// Suffix of the dated folders of the backups of this mode (`YYYYMMDD-<suffix>`), the same
@@ -246,7 +235,7 @@ mod tests {
     }
 
     #[test]
-    fn the_modes_are_listed_in_the_order_of_preference_of_the_mode_shown() {
+    fn the_modes_are_listed_warlock_first_and_softcore_before_hardcore() {
         let keys = GameMode::ALL.map(|mode| (mode.game_kind.key(), mode.hardcore));
         assert_eq!(
             keys,
@@ -280,7 +269,7 @@ mod tests {
     }
 
     #[test]
-    fn the_modes_found_are_listed_once_in_the_order_of_preference() {
+    fn the_modes_found_are_listed_once_in_the_order_of_all_the_modes() {
         let found = GameMode::in_order([
             GameMode::new(Expansion, true),
             GameMode::new(Warlock, false),
@@ -295,19 +284,5 @@ mod tests {
                 GameMode::new(Expansion, true),
             ]
         );
-    }
-
-    #[test]
-    fn the_mode_shown_is_the_chosen_one_when_it_has_saves_otherwise_the_first_found() {
-        let found = [
-            GameMode::new(Expansion, true),
-            GameMode::new(Expansion, false),
-        ];
-        let expansion = GameMode::new(Expansion, false);
-        assert_eq!(expansion.shown_among(&found), expansion);
-        assert_eq!(GameMode::default().shown_among(&found), found[0]);
-        // without any save, the chosen one
-        let hardcore = GameMode::new(Warlock, true);
-        assert_eq!(hardcore.shown_among(&[]), hardcore);
     }
 }

@@ -33,10 +33,9 @@ pub(crate) struct Status {
     pub scanned_at: i64,
     /// Fingerprint of the saves: its 64 bits in lower case hexadecimal, without leading zeros.
     pub revision: String,
-    /// The mode shown: the one of the settings when it has saves, otherwise the first mode
-    /// found.
+    /// The mode shown: the one of the settings, even when no save of it exists.
     pub game_mode: GameMode,
-    /// The modes of all the saves found, in the order of preference of the mode shown.
+    /// The modes of all the saves found, in the order of `GameMode::ALL`.
     pub game_modes: Vec<GameMode>,
     /// What started the last scan.
     pub last_scan_trigger: Option<ScanTrigger>,

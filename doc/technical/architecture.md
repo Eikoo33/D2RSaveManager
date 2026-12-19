@@ -385,7 +385,7 @@ The pure domain.
 | `describe/` | description of an item: [submodules below](#describe) |
 | `search` | normalisation, query syntax, matching |
 | `scan_labels` | locations, serialized by their API key, and labels; `slot_name`, the name of an equipment slot |
-| `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the mode shown among those found (`shown_among`, `in_order`) |
+| `game_mode` | the game modes: `GameKind` (Expansion, Reign of the Warlock) and `GameMode` (a kind of game, softcore or hardcore); the mode of a character (`of_character`) and of a shared stash by its file name (`of_shared_stash`); the modes found, in the order of `ALL` (`in_order`) |
 | `save_files` | name rules: [below](#save_files) |
 | `text` | lengths counted in UTF-16, like Windows and the `maxlength` of the front end |
 | `placement` | free space, equipment and attributes of the item move: [below](#placement) |
@@ -942,7 +942,6 @@ The facade keeps the store of the collections and `KnownCollections` behind an `
 - `day_dir`: a day checked (eight ASCII digits forming a date, then the suffix of the mode given, which also rules out any other path) and its folder.
 - `backup_group`: the group of a dated folder for the removal of the oldest backups: its game mode, none for a valid `YYYYMMDD`, or not a backup.
 - `delete_copy`: a day checked by `day_dir`, then its folder sent to the Recycle Bin through the `Trash` port, logged.
-- A backup is scanned by `scan::snapshot::scan_saves_of_mode`: the mode given, without the fallback of the saves on the first mode found.
 - `BackupSnapshots`: a one-slot cache of the snapshot of a backup.
   - Scanned by `scan::snapshot::scan_saves`, with its own `SaveCache`.
   - Kept while the folder, the languages, the miscellaneous items and `quick_fingerprint` do not change.
