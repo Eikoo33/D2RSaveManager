@@ -12,7 +12,7 @@ groma:
 description: Runs the git executable for the git sync
 ---
 
-Implements `GitClient` by running `git` as a detached process without a terminal, with bounded output and a timeout that kills the process and its children.
+Implements GitClient by running git in a Windows Job Object, in a hidden console of its own and without a terminal, with bounded output and a timeout that ends the whole job: git and every process it started, even one whose parent already ended.
 
 ## Relationships
 
