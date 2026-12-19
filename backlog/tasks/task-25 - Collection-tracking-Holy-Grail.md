@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T12:50:47Z'
+updated_date: '2026-12-19T12:56:36Z'
 labels:
   - backend
   - frontend
@@ -14,8 +14,15 @@ milestone: m-10
 dependencies: []
 modified_files:
   - README.md
+  - backend/.cargo/mutants.toml
+  - backend/crates/d2r-app/src/collection.rs
+  - backend/crates/d2r-app/src/collection/collection_store.rs
+  - backend/crates/d2r-app/src/collection/mode_collection.rs
   - backend/crates/d2r-app/src/error_messages.rs
+  - backend/crates/d2r-app/src/lib.rs
   - backend/crates/d2r-app/src/scan/stash_scan.rs
+  - backend/crates/d2r-app/src/testing.rs
+  - backend/crates/d2r-app/src/testing/collection_store.rs
   - backend/crates/d2r-core/donnees/strings/monsters.json
   - backend/crates/d2r-core/donnees/strings/npcs.json
   - backend/crates/d2r-core/donnees/strings/objects.json
@@ -75,6 +82,7 @@ Show the uniques, set items, runes and runewords found and missing, with a perce
 - [ ] #9 The source of a find given by the Chronicle (monster or object) is shown by its game name
 - [ ] #10 The collection files of the data folder are documented in storage.md and the events of the collection are logged under their own category
 - [ ] #11 No save is written: the collection only reads the saves
+- [ ] #12 A click on a found entry of the wall lists where its copies are today (character or stash, location), each line opening the sheet on the item; an entry found but no longer owned carries a discreet mark and can be filtered
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -88,16 +96,16 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 1 | 2 | rust-developer | `d2r-core`: catalogue of the collection built from the embedded tables: 421 uniques (the `disableChronicle` ones left out, except the 12 unique charms), 135 set items, 33 runes, the runewords; 4 categories and their sub-groups (uniques: weapons, armour, jewellery and charms, then item type; set items: one per set); one key per entry (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`) | 144b8145 / 4096da4e | green: `cargo xtask verify --without-mutants`, GATES OK, 2717 tests | Done |
 | 1 | 3 | rust-developer | `d2r-core`: game string tables `monsters.json`, `npcs.json`, `objects.json` embedded (source and licence in `game-data-update.md` and the README); name of the source of a find from its string identifier, in a given language | 5890f122 / d9892ea2 | green: `cargo xtask verify --without-mutants`, GATES OK | Done |
 | 1 | 4 | frontend-developer | Tab `Collection` in the header (empty view), its i18n keys en / fr, kept in `localStorage` like the others | 30d30314 / dea9eb08 | green: `npm run test:coverage` (1578 tests, gate without gap) and `npm run build` | Done |
-| 2 | 16 | rust-developer | `d2r-core`: hand-kept list, in an embedded text file next to the game tables, of what only exists in Reign of the Warlock (uniques, set items, runewords), proposed to the user before it is merged; one catalogue per kind of game, the Expansion one without these entries; the runes of a runeword in its entry, for its image; procedure to keep the list after a game patch | | | To do |
-| 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, novelty; no carrier), the port `collection_store` and its hand-written fake | | | To do |
+| 2 | 16 | rust-developer | `d2r-core`: hand-kept list, in an embedded text file next to the game tables, of what only exists in Reign of the Warlock (uniques, set items, runewords), proposed to the user before it is merged; one catalogue per kind of game, the Expansion one without these entries; the runes of a runeword in its entry, for its image; procedure to keep the list after a game patch | 04b0f841 (list validated, 6 uniques on a Colossal Jewel being added) | green on 04b0f841: GATES OK, 2742 tests | In progress |
+| 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, novelty; no carrier), the port `collection_store` and its hand-written fake | 885b7fb1 / 72eaf2c0 | green: `cargo xtask verify --without-mutants`, GATES OK, 2745 tests | Done |
 | 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | | | To do |
 | 3 | 7 | rust-developer | `d2r-app`: start of a collection: new from scratch, or take-over of what exists (Chronicle of the shared stash of the mode with date and source, then the items of the snapshot: current saves, shared stashes, archive folders, status found before, date of the take-over, no carrier); logs `collection` | | | To do |
 | 3 | 8 | rust-developer | `d2r-app`: step after each scan: every item of the catalogue seen for the first time in a started collection is recorded with the date of the scan and no carrier; in Reign of the Warlock the Chronicle of the shared stash is read again at each scan and stays the reference for what it holds (its date and its source); a find is never removed; count of novelties and its reset; logs | | | To do |
-| 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, found or missing, date, origin, source; the runes of a runeword for its image), percentages (global, category, sub-group), last finds, progress over time | | | To do |
+| 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, missing, found and owned, or found and no longer owned; the copies owned today from the last scan (owner, location, item id to open its sheet), date, origin, source; the runes of a runeword for its image), percentages (global, category, sub-group), last finds, progress over time | | | To do |
 | 5 | 10 | rust-developer | `d2r-http` and `d2r-server`: routes `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, count of novelties in the status; assembly in the facade; golden files, `openapi.yaml`, `api.md`, `data-model.md` | | | To do |
 | 6 | 11 | frontend-developer | `api.ts` types and client, state of the collection, badge of the novelties on the tab, cleared when the tab is consulted | | | To do |
 | 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | | | To do |
-| 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, filter missing / found, a runeword shown by its runes side by side; detail of a find (date, source, found before) | | | To do |
+| 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, found but no longer owned in colour with a discreet mark, filter missing / found / no longer owned; a click on a found entry opens a detail panel that lists where its copies are today, each line opening the sheet of the character or stash on the item; a runeword shown by its runes side by side; detail of a find (date, source, found before) | | | To do |
 | 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | | | To do |
 | 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
 <!-- SECTION:PLAN:END -->
@@ -160,4 +168,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | The 6 uniques on a Colossal Jewel (420 to 425: Defender's Bile, Guardian's Thunder, Protector's Frost, Defender's Fire, Protector's Stone, Guardian's Light) also only exist in Reign of the Warlock; the 6 Latent and the 6 Renewed charms exist in both kinds of game. The Expansion catalogue: 403 uniques, 127 set items, 33 runes, 94 runewords | user |
 | 2026-12-19 | Images are regular screenshots sent to the user during the feature, kept in C:\Users\Public\d2r-collection-shots; every green increment is merged into feature/collection as it comes, so that the user can build and test | user |
 | 2026-12-19 | Dates of a find are UTC timestamps in milliseconds (Timestamp of d2r-app), the Chronicle minutes being UTC too; the first date recorded for a key stays, a Chronicle find is never replaced | developer, accepted by the orchestrator |
+
+| 2026-12-19 | A click on a found entry of the wall opens a detail panel: the date and the source of the find, then every copy owned according to the last scan (character or stash, location); a click on a line opens the sheet of the character or stash on that item, as in the Items tab. This is read from the scan, not kept in the collection: no carrier is stored | user |
+| 2026-12-19 | The wall shows three states: missing (greyed), found and owned (colour), found but no longer owned (colour with a discreet mark, the detail saying no copy is left); the filter gets the choice no longer owned | user |
+| 2026-12-19 | The fake of the collection store is left out of the mutations in backend/.cargo/mutants.toml, like the other fakes of testing/ | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
