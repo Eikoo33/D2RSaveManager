@@ -4,7 +4,7 @@ title: Measure the disk queries per file of the scan and of the other listings
 status: In Progress
 assignee: []
 created_date: '2026-12-18T11:42:00Z'
-updated_date: '2026-12-19T06:47:04Z'
+updated_date: '2026-12-19T06:51:45Z'
 labels:
   - backend
 milestone: m-9
@@ -35,3 +35,12 @@ Follow-up of Backlog task TASK-73, which made the list of the backup copies use 
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | Copy of the saves, cold and warm scan timed, disk queries counted per method of SaveStore, queries per caller and what a listing with kinds or with metadata would save, recommendations; nothing committed | | | In progress |
+| 2 | 2 | orchestrator | Figures and recommendations shown to the user, who decides what is changed | | | To do |
+<!-- SECTION:PLAN:END -->

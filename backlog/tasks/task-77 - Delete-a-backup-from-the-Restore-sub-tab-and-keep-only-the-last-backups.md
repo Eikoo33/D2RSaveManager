@@ -4,7 +4,7 @@ title: Delete a backup from the Restore sub-tab and keep only the last backups
 status: In Progress
 assignee: []
 created_date: '2026-12-18T20:46:20Z'
-updated_date: '2026-12-19T06:47:03Z'
+updated_date: '2026-12-19T06:51:45Z'
 labels:
   - backend
   - frontend
@@ -40,6 +40,16 @@ User request (2026-12-18). The Restore sub-tab of the Backups tab lists the date
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | DELETE /api/backup/copies/{day} to the recycle bin (new port, adapter with the trash crate), setting keptCopies (10, 0 keeps everything), automatic deletion after each backup per game mode and for the folders without a suffix, log lines, contract, golden files, technical documents | | | In progress |
+| 2 | 2 | frontend-developer | Delete button with a confirmation on each backup of the Restore sub-tab, field of the number kept in the Backups tab, i18n (after the merge of TASK-79, same component) | | | To do |
+| 3 | 3 | orchestrator | functional-specification.md, business rules, user guide with its screenshots and PDF, CLAUDE.md, runners, check on a copy, merge into main, groma | | | To do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -50,4 +60,7 @@ User request (2026-12-18). The Restore sub-tab of the Backups tab lists the date
 | 2026-12-19 | The folders YYYYMMDD without a mode suffix (written before the game modes) are counted too, as a group of their own: the N most recent are kept; they have no button since they are not listed | user |
 | 2026-12-19 | The delete button sends the dated folder to the Windows recycle bin; the automatic deletion removes for good | user |
 | 2026-12-19 | The automatic deletion runs after each backup; the backup just written is never deleted | user (description of the task) |
+
+| 2026-12-19 | The manual deletion is refused while a backup runs; a failed automatic deletion is logged and does not fail the backup | orchestrator |
+| 2026-12-19 | Dependency: the trash crate (MIT) for the recycle bin, behind a new port of d2r-app | orchestrator |
 <!-- SECTION:NOTES:END -->

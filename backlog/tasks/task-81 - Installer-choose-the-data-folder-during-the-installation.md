@@ -4,7 +4,7 @@ title: 'Installer: choose the data folder during the installation'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T22:30:32Z'
-updated_date: '2026-12-19T06:47:04Z'
+updated_date: '2026-12-19T06:51:45Z'
 labels:
   - installer
   - backend
@@ -47,6 +47,16 @@ User request (2026-12-18). The data folder (settings.json, histories, logs, move
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 - [ ] #6 The setup is tried only with the user's consent, on their machine or on a test account
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | general-purpose | Page of the data folder in the .iss (default, refusals, move with merge of settings.json and conflicts asked once, old folder deleted after the copy), variable D2R_SETTINGS_FILE set and removed, --quit and launch with the folder chosen, silent parameter, windows-installer.md, manual test plan | | | In progress |
+| 2 | 2 | rust-developer | Data folder in use logged at start-up, if not already | | | To do |
+| 3 | 3 | orchestrator | User guide (installation, data), setup built, tried only with the consent of the user, merge into main, groma | | | To do |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 

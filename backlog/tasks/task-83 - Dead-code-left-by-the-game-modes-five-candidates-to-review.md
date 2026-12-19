@@ -4,7 +4,7 @@ title: 'Dead code left by the game modes: five candidates to review'
 status: In Progress
 assignee: []
 created_date: '2026-12-18T23:20:01Z'
-updated_date: '2026-12-19T06:47:04Z'
+updated_date: '2026-12-19T06:51:44Z'
 labels:
   - backend
   - frontend
@@ -36,6 +36,16 @@ Candidates found during Backlog task TASK-76, after Classic stopped being suppor
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | Candidates 1 to 4 removed in the backend (label Classic, refusal SwapSlotsNeedExpansion, field expansion of the API with contract and golden files, parameter folder of scan_stash), documents that name them | | | In progress |
+| 1 | 2 | frontend-developer | Field expansion of CharacterInfo in api.ts and its test data, export of GRIDS | | | In progress |
+| 2 | 3 | orchestrator | Runners on the feature branch, documents checked, merge into main, groma | | | To do |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
