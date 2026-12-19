@@ -1451,6 +1451,11 @@ flowchart LR
    | `CHANGE` | archiving, change of folder, of language or of `showMiscItems`: the snapshot no longer matches its `ScanSettings` and is scanned again at the next access, with a new revision |
    | `LIVE` | game running: every `liveScanSeconds` s, `SaveLibrary::refresh_if_changed` compares the quick fingerprint, without parsing, and only scans if it changed |
 
+   - **Quick fingerprint** (`scan::snapshot::quick_fingerprint`): the fingerprint a scan would give the saves folder, computed without opening any save.
+     - It lists the root and its archive folders, as the walk of step 1 does.
+     - Each `.d2s` and `.d2i` adds its path, its date of last change and its size, read from the metadata of the file.
+     - A save added, modified, moved or deleted therefore changes it.
+     - `refresh_if_changed` compares it with the fingerprint of the published snapshot: equal, nothing is scanned; different, a scan runs, and its read through the cache (step 2) only re-reads the saves whose date or size changed.
    - `ScanScheduler` decides when. `d2r-server` `timer` runs each job on a blocking thread.
    - The game is detected by `GameProcess` (port `GameProbe`, adapter `ProcessProbe` on `sysinfo`). Its answer is reused for 3 s.
 6. **Recording.** `SaveLibrary` returns each scan (`ScanRun`: trigger, start, snapshot, statistics) to its caller.
