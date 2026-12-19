@@ -1,0 +1,317 @@
+use std::collections::BTreeSet;
+
+use d2r_save::codec_tables::CodecSources;
+use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
+
+use super::{Catalogue, CatalogueEntry, CatalogueTables, EntryKind, Localized, UniqueFamily};
+use crate::codec_tables::CodecTables;
+use crate::describe::item_describer::ItemDescriber;
+use crate::language::Language::{self, En, Fr};
+use crate::runewords::Runewords;
+use crate::string_table::StringTable;
+use crate::uniques_and_sets::UniquesAndSets;
+
+const ITEM_TYPES: &str = "Code\tEquiv1\tEquiv2\n\
+                          weap\t\t\nswor\tweap\t\nhelm\t\t\nchar\t\t\nlcha\tchar\t\n\
+                          ring\t\t\nrune\t\t\nmisc\t\t\n";
+const WEAPONS: &str = "code\ttype\tnamestr\nlsd\tswor\tlsd\n";
+const ARMOR: &str = "code\ttype\tnamestr\ncap\thelm\tcap\n";
+const MISC: &str = "code\ttype\tnamestr\ncm3\tlcha\tcm3\nrin\tring\trin\n\
+                    r02\trune\tr02\nr01\trune\tr01\nkey\tmisc\tkey\n";
+const UNIQUES: &str = "index\t*ID\tcode\tdisableChronicle\n\
+                       Lightsabre\t259\tlsd\t\n\
+                       Harlequin Crest\t248\tcap\t\n\
+                       Azurewrath\t29\tlsd\t1\n\
+                       Cold Rupture\t401\tcm3\t1\n\
+                       Gore Ripper\t295\t\t1\n\
+                       Nameless\t300\t\t\n\
+                       The Stone of Jordan\t122\trin\t\n";
+const SET_ITEMS: &str = "index\t*ID\tset\titem\tdisableChronicle\n\
+                         Civerb's Ward\t0\tCiverb's Vestments\tcap\t\n\
+                         Warlord's Conquest\t127\tWarlord's Glory\tcap\t1\n\
+                         Unknown Base\t3\tCiverb's Vestments\txxx\t\n";
+const SETS: &str = "index\tname\nCiverb's Vestments\tCiverbs\n";
+const RUNES: &str = "Name\tcomplete\nRuneword1\t1\nRuneword2\t\n";
+const STRINGS: &str = r#"[
+    {"id":1,"Key":"Harlequin Crest","enUS":"Harlequin Crest","frFR":"Crête d'arlequin"},
+    {"id":2,"Key":"Civerbs","enUS":"Civerb's Vestments","frFR":"Habits de Civerb"},
+    {"id":3,"Key":"r01","enUS":"El Rune","frFR":"[fs]Rune El"},
+    {"id":20507,"Key":"Runeword1","enUS":"Ancients' Pledge","frFR":"Anathème des Anciens"},
+    {"id":20508,"Key":"Runeword2","enUS":"Armageddon","frFR":""}]"#;
+
+/// Catalogue of the small tables above.
+fn catalogue() -> Catalogue {
+    let codec = CodecTables::parse(&CodecSources {
+        itemstatcost: "Stat\n",
+        itemtypes: ITEM_TYPES,
+        weapons: WEAPONS,
+        armor: ARMOR,
+        misc: MISC,
+    });
+    let strings = StringTable::parse(&[STRINGS]);
+    Catalogue::build(&CatalogueTables {
+        uniques_and_sets: &UniquesAndSets::parse(UNIQUES, SET_ITEMS, SETS),
+        codec: &codec,
+        runewords: &Runewords::parse(RUNES, &strings),
+        strings: &strings,
+    })
+}
+
+fn keys(catalogue: &Catalogue) -> Vec<&str> {
+    catalogue
+        .entries()
+        .iter()
+        .map(|entry| entry.key.as_str())
+        .collect()
+}
+
+/// The same text in every language.
+fn everywhere(text: &str) -> Localized {
+    localized(text, text)
+}
+
+fn localized(en: &str, fr: &str) -> Localized {
+    Localized([(En, en.to_owned()), (Fr, fr.to_owned())].into())
+}
+
+#[test]
+fn the_uniques_and_set_items_by_identifier_then_the_runes_by_code_then_the_runewords() {
+    assert_eq!(
+        keys(&catalogue()),
+        [
+            "unique:122",
+            "unique:248",
+            "unique:259",
+            "unique:401",
+            "set:0",
+            "rune:r01",
+            "rune:r02",
+            "runeword:ancients' pledge",
+        ]
+    );
+}
+
+#[test]
+fn a_row_the_chronicle_leaves_out_is_left_out_unless_its_base_is_a_charm() {
+    let catalogue = catalogue();
+    // Azurewrath and Warlord's Conquest are left out, Cold Rupture is a charm
+    assert!(catalogue.entry("unique:29").is_none());
+    assert!(catalogue.entry("set:127").is_none());
+    assert!(catalogue.entry("unique:401").is_some());
+}
+
+#[test]
+fn a_row_without_a_known_base_is_left_out() {
+    let catalogue = catalogue();
+    assert!(catalogue.entry("unique:300").is_none());
+    assert!(catalogue.entry("set:3").is_none());
+}
+
+#[test]
+fn a_runeword_the_game_does_not_make_is_left_out() {
+    assert!(catalogue().entry("runeword:armageddon").is_none());
+}
+
+#[test]
+fn an_entry_by_its_key() {
+    let catalogue = catalogue();
+    assert_eq!(
+        catalogue.entry("unique:248"),
+        Some(&CatalogueEntry {
+            key: "unique:248".to_owned(),
+            name_key: "Harlequin Crest".to_owned(),
+            name: localized("Harlequin Crest", "Crête d'arlequin"),
+            code: Some("cap".to_owned()),
+            kind: EntryKind::Unique {
+                id: 248,
+                family: UniqueFamily::Armour,
+                item_type: "helm".to_owned(),
+            },
+        })
+    );
+    assert_eq!(
+        catalogue.entry("set:0"),
+        Some(&CatalogueEntry {
+            key: "set:0".to_owned(),
+            name_key: "Civerb's Ward".to_owned(),
+            name: everywhere("Civerb's Ward"),
+            code: Some("cap".to_owned()),
+            kind: EntryKind::SetItem {
+                id: 0,
+                set_key: "Civerb's Vestments".to_owned(),
+                set_name: localized("Civerb's Vestments", "Habits de Civerb"),
+            },
+        })
+    );
+    assert_eq!(
+        catalogue.entry("rune:r01"),
+        Some(&CatalogueEntry {
+            key: "rune:r01".to_owned(),
+            name_key: "r01".to_owned(),
+            name: localized("El Rune", "Rune El"),
+            code: Some("r01".to_owned()),
+            kind: EntryKind::Rune,
+        })
+    );
+    assert_eq!(
+        catalogue.entry("runeword:ancients' pledge"),
+        Some(&CatalogueEntry {
+            key: "runeword:ancients' pledge".to_owned(),
+            name_key: "Runeword1".to_owned(),
+            name: localized("Ancients' Pledge", "Anathème des Anciens"),
+            code: None,
+            kind: EntryKind::Runeword { name_id: 20507 },
+        })
+    );
+    assert_eq!(catalogue.entry("unique:1"), None);
+}
+
+#[test]
+fn a_unique_is_in_the_family_of_its_base() {
+    let catalogue = catalogue();
+    let family = |key| match catalogue.entry(key).map(|entry| &entry.kind) {
+        Some(EntryKind::Unique { family, .. }) => Some(*family),
+        _ => None,
+    };
+    assert_eq!(family("unique:259"), Some(UniqueFamily::Weapons));
+    assert_eq!(family("unique:248"), Some(UniqueFamily::Armour));
+    assert_eq!(family("unique:122"), Some(UniqueFamily::JewelleryAndCharms));
+    assert_eq!(family("unique:401"), Some(UniqueFamily::JewelleryAndCharms));
+}
+
+/// Key of the game catalogue for `item`, described in `language`.
+fn game_key(item: &Item, language: Language) -> Option<&'static str> {
+    let described = ItemDescriber::game().describe_item(item, 50, language);
+    Catalogue::game().key_of(&described, language)
+}
+
+fn item(code: &str, quality: QualityData) -> Item {
+    Item {
+        code: code.to_owned(),
+        quality,
+        ..Item::new(0)
+    }
+}
+
+const NORMAL: QualityData = QualityData::Normal { charm_affix: None };
+
+#[test]
+fn the_key_of_a_described_item() {
+    let harlequin_crest = item("uap", QualityData::Unique { row: 248 });
+    assert_eq!(game_key(&harlequin_crest, En), Some("unique:248"));
+    let mavinas_icy_clutch = item("xtg", QualityData::Set { row: 92 });
+    assert_eq!(game_key(&mavinas_icy_clutch, Fr), Some("set:92"));
+    assert_eq!(game_key(&item("r33", NORMAL), En), Some("rune:r33"));
+    let spirit = Item {
+        flags: ItemFlags::new(FLAG_RUNEWORD),
+        runeword_id: Some(20635),
+        ..item("lsd", NORMAL)
+    };
+    // the runeword is found by its name in the language of the description
+    assert_eq!(game_key(&spirit, En), Some("runeword:spirit"));
+    assert_eq!(game_key(&spirit, Fr), Some("runeword:spirit"));
+}
+
+#[test]
+fn an_item_the_catalogue_does_not_hold_has_no_key() {
+    // a plain helm, a gem, Azurewrath, Warlord's Conquest, an unknown runeword
+    assert_eq!(game_key(&item("cap", NORMAL), En), None);
+    assert_eq!(game_key(&item("gpy", NORMAL), En), None);
+    assert_eq!(
+        game_key(&item("crs", QualityData::Unique { row: 29 }), En),
+        None
+    );
+    assert_eq!(
+        game_key(&item("hgl", QualityData::Set { row: 127 }), En),
+        None
+    );
+    let unknown = Item {
+        flags: ItemFlags::new(FLAG_RUNEWORD),
+        runeword_id: Some(181),
+        ..item("lsd", NORMAL)
+    };
+    assert_eq!(game_key(&unknown, En), None);
+}
+
+/// Identifiers of the entries of the game catalogue whose kind `id` gives one.
+fn game_ids(id: impl Fn(&EntryKind) -> Option<i32>) -> BTreeSet<i32> {
+    Catalogue::game()
+        .entries()
+        .iter()
+        .filter_map(|entry| id(&entry.kind))
+        .collect()
+}
+
+fn unique_id(kind: &EntryKind) -> Option<i32> {
+    match kind {
+        EntryKind::Unique { id, .. } => Some(*id),
+        _ => None,
+    }
+}
+
+fn set_item_id(kind: &EntryKind) -> Option<i32> {
+    match kind {
+        EntryKind::SetItem { id, .. } => Some(*id),
+        _ => None,
+    }
+}
+
+#[test]
+fn the_game_catalogue_counts_421_uniques_135_set_items_33_runes_and_99_runewords() {
+    let entries = Catalogue::game().entries();
+    let count = |kind: fn(&EntryKind) -> bool| entries.iter().filter(|e| kind(&e.kind)).count();
+    assert_eq!(count(|kind| matches!(kind, EntryKind::Unique { .. })), 421);
+    assert_eq!(count(|kind| matches!(kind, EntryKind::SetItem { .. })), 135);
+    assert_eq!(count(|kind| matches!(kind, EntryKind::Rune)), 33);
+    assert_eq!(count(|kind| matches!(kind, EntryKind::Runeword { .. })), 99);
+}
+
+#[test]
+fn the_game_catalogue_leaves_out_what_the_chronicle_leaves_out_but_the_twelve_charms() {
+    let tables = UniquesAndSets::game();
+    let left_out_uniques: BTreeSet<i32> = tables
+        .uniques()
+        .iter()
+        .map(|unique| unique.id)
+        .filter(|id| !game_ids(unique_id).contains(id))
+        .collect();
+    // Azurewrath, Constricting Ring, Darkfear and the nine uniques without a base
+    assert_eq!(
+        left_out_uniques,
+        [29, 263, 295, 303, 305, 318, 339, 346, 352, 362, 372, 377].into()
+    );
+    let left_out_set_items: BTreeSet<i32> = tables
+        .set_items()
+        .iter()
+        .map(|item| item.id)
+        .filter(|id| !game_ids(set_item_id).contains(id))
+        .collect();
+    // Warlord's Glory
+    assert_eq!(left_out_set_items, [127, 128, 129, 130, 131].into());
+    // the six sunder charms and their crafted versions
+    let uniques = game_ids(unique_id);
+    for id in [401, 402, 403, 404, 405, 406, 427, 433, 434, 435, 436, 437] {
+        assert!(uniques.contains(&id), "unique {id}");
+    }
+}
+
+#[test]
+fn the_game_catalogue_names_its_entries_and_their_sets() {
+    let catalogue = Catalogue::game();
+    let entry = |key| catalogue.entry(key).expect("an entry");
+    assert_eq!(entry("unique:248").name.text(Fr), "Cimier arlequin");
+    assert_eq!(entry("rune:r33").name.text(Fr), "Rune Zod");
+    assert_eq!(entry("runeword:spirit").name.text(Fr), "Esprit");
+    let EntryKind::SetItem { set_name, .. } = &entry("set:92").kind else {
+        panic!("a set item");
+    };
+    assert_eq!(set_name.text(En), "M'avina's Battle Hymn");
+}
+
+#[test]
+fn the_keys_of_the_game_catalogue_and_the_names_of_its_runewords_are_unique() {
+    let catalogue = Catalogue::game();
+    assert_eq!(catalogue.by_key.len(), catalogue.entries().len());
+    // 99 runewords, each with a name of its own in every language
+    assert_eq!(catalogue.runewords_by_name.len(), 99 * Language::ALL.len());
+}

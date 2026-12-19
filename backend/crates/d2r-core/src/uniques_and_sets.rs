@@ -32,6 +32,8 @@ pub struct UniqueDef {
     /// Group of the uniques an inventory holds at most one of (`carry1`), `None` if the
     /// unique is not limited.
     pub carry_group: Option<u16>,
+    /// Left out of the game's Chronicle (`disableChronicle`).
+    pub chronicle_disabled: bool,
 }
 
 /// An item of a set, in `setitems.txt`.
@@ -50,6 +52,8 @@ pub struct SetItemDef {
     /// How its own set bonuses (`aprop1a` to `aprop5b`) come (`add func`): 1 by the other
     /// items of the set worn, 2 by their number, 0 never.
     pub add_func: u8,
+    /// Left out of the game's Chronicle (`disableChronicle`).
+    pub chronicle_disabled: bool,
 }
 
 /// The bonuses of a whole set (`sets.txt`), which come with the number of its items worn.
@@ -100,6 +104,7 @@ impl UniquesAndSets {
             code: table.get(row, "code").to_owned(),
             level_req: table.get_int(row, "lvl req"),
             carry_group: Some(table.get_number(row, "carry1")).filter(|&group| group != 0),
+            chronicle_disabled: chronicle_disabled(table, row),
         });
         let set_items = by_identifier(setitems, |table, row, id| SetItemDef {
             id,
@@ -108,6 +113,7 @@ impl UniquesAndSets {
             code: table.get(row, "item").to_owned(),
             level_req: table.get_int(row, "lvl req"),
             add_func: table.get_number(row, "add func"),
+            chronicle_disabled: chronicle_disabled(table, row),
         });
         let table = TxtTable::parse(sets);
         let set_names = (0..table.size())
@@ -164,15 +170,24 @@ impl UniquesAndSets {
         self.set_items.get(&i32::from(id))
     }
 
+    /// Every unique item, by identifier.
+    pub fn uniques(&self) -> Vec<&UniqueDef> {
+        by_id(self.uniques.values(), |unique| unique.id)
+    }
+
+    /// Every set item, by identifier.
+    pub fn set_items(&self) -> Vec<&SetItemDef> {
+        by_id(self.set_items.values(), |item| item.id)
+    }
+
     /// Items of the set (index in `sets.txt`), by identifier.
     pub fn set_members(&self, set_key: &str) -> Vec<&SetItemDef> {
-        let mut members: Vec<&SetItemDef> = self
-            .set_items
-            .values()
-            .filter(|item| item.set_key == set_key)
-            .collect();
-        members.sort_by_key(|item| item.id);
-        members
+        by_id(
+            self.set_items
+                .values()
+                .filter(|item| item.set_key == set_key),
+            |item| item.id,
+        )
     }
 
     /// The bonuses of the whole set `set_key` (index in `sets.txt`); none for a set without
@@ -186,6 +201,18 @@ impl UniquesAndSets {
     pub fn set_name_key<'a>(&'a self, set_key: &'a str) -> &'a str {
         self.set_names.get(set_key).map_or(set_key, String::as_str)
     }
+}
+
+/// The rows `rows`, sorted by their identifier `id`.
+fn by_id<'a, T>(rows: impl Iterator<Item = &'a T>, id: impl Fn(&T) -> i32) -> Vec<&'a T> {
+    let mut rows: Vec<&T> = rows.collect();
+    rows.sort_by_key(|row| id(row));
+    rows
+}
+
+/// Whether the game's Chronicle leaves the row out (`disableChronicle` is 1).
+fn chronicle_disabled(table: &TxtTable, row: usize) -> bool {
+    table.get_int(row, "disableChronicle") == 1
 }
 
 /// Rows of the table indexed by their `*ID`, rows whose `*ID` is negative or absent
@@ -228,6 +255,7 @@ mod tests {
                 code: "uap".to_owned(),
                 level_req: 62,
                 carry_group: None,
+                chronicle_disabled: false,
             })
         );
         assert_eq!(
@@ -247,6 +275,31 @@ mod tests {
         let group = |id| tables.unique(id).and_then(|unique| unique.carry_group);
         assert_eq!(group(381), Some(1002));
         assert_eq!(group(248), None);
+    }
+
+    #[test]
+    fn the_uniques_and_set_items_by_identifier_and_whether_the_chronicle_leaves_them_out() {
+        let tables = UniquesAndSets::parse(
+            "index\t*ID\tcode\tdisableChronicle\n\
+             Harlequin Crest\t248\tuap\t\n\
+             Azurewrath\t29\tcrs\t1\n",
+            "index\t*ID\tset\titem\tdisableChronicle\n\
+             Warlord's Conquest\t127\tWarlord's Glory\thgl\t1\n\
+             Civerb's Ward\t0\tCiverb's Vestments\tlrg\t\n",
+            "",
+        );
+        let uniques: Vec<(i32, bool)> = tables
+            .uniques()
+            .iter()
+            .map(|unique| (unique.id, unique.chronicle_disabled))
+            .collect();
+        assert_eq!(uniques, [(29, true), (248, false)]);
+        let set_items: Vec<(i32, bool)> = tables
+            .set_items()
+            .iter()
+            .map(|item| (item.id, item.chronicle_disabled))
+            .collect();
+        assert_eq!(set_items, [(0, false), (127, true)]);
     }
 
     #[test]
@@ -278,6 +331,7 @@ mod tests {
                 code: "oba".to_owned(),
                 level_req: 65,
                 add_func: 2,
+                chronicle_disabled: false,
             })
         );
         assert_eq!(
@@ -424,6 +478,7 @@ mod tests {
                 code: "uap".to_owned(),
                 level_req: 62,
                 carry_group: None,
+                chronicle_disabled: false,
             })
         );
     }
@@ -440,6 +495,7 @@ mod tests {
                 code: "xtg".to_owned(),
                 level_req: 32,
                 add_func: 2,
+                chronicle_disabled: false,
             })
         );
         let members: Vec<&str> = tables

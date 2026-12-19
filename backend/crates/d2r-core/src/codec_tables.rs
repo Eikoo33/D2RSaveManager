@@ -268,6 +268,17 @@ impl CodecTables {
     pub fn item(&self, code: &str) -> Option<&ItemBase> {
         self.items.get(code)
     }
+
+    /// Base items of the category `category`, by code.
+    pub fn items_of(&self, category: Category) -> Vec<&ItemBase> {
+        let mut items: Vec<&ItemBase> = self
+            .items
+            .values()
+            .filter(|item| item.category == category)
+            .collect();
+        items.sort_by(|a, b| a.code.cmp(&b.code));
+        items
+    }
 }
 
 /// Stats and description groups.
@@ -598,6 +609,26 @@ mod tests {
         assert_eq!(name(""), None);
         assert_eq!(name("ghi "), None);
         assert_eq!(name("zzz"), None);
+    }
+
+    #[test]
+    fn the_items_of_a_category_by_code() {
+        let tables = items(
+            "Code\tEquiv1\tEquiv2\nrune\t\t\nmisc\t\t\n",
+            NO_ITEMS,
+            NO_ITEMS,
+            "code\ttype\nr02\trune\nkey\tmisc\nr01\trune\n",
+        );
+        let codes = |category| -> Vec<&str> {
+            tables
+                .items_of(category)
+                .iter()
+                .map(|item| item.code.as_str())
+                .collect()
+        };
+        assert_eq!(codes(Category::Rune), ["r01", "r02"]);
+        assert_eq!(codes(Category::Misc), ["key"]);
+        assert_eq!(codes(Category::Gem), [""; 0]);
     }
 
     /// Families of the item `code`, by name.

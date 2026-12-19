@@ -5,6 +5,7 @@
 pub mod affixes;
 pub mod chronicle_sources;
 pub mod codec_tables;
+pub mod collection_catalogue;
 pub mod describe;
 pub mod experience;
 pub mod game_mode;

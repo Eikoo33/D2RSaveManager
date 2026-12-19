@@ -178,6 +178,7 @@ flowchart TD
 | [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs) | `materials_location` | the tab of a materials stack |
 | [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs) | `category`, `category_label`, `equip_slots`, `required_class`, `inv_width`, `inv_height` | the fields of the described item |
 | [`translations/en.json`, `fr.json`](../../backend/crates/d2r-core/translations/en.json) | `category.*` | the category labels |
+| [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs) | `UniqueFamily::of`, `EntryKind::Unique.item_type`, `CodecTables::items_of(Category::Rune)` | the family of a unique in the collection (weapons, armour, jewellery and charms) and its sub-group by type; the runes of the collection |
 
 #### `d2r-app`
 
@@ -257,6 +258,7 @@ Found by reading the code (2026-12-17).
 | equipment | type without a row, or without `BodyLoc1` / `BodyLoc2` | `EquipmentTypes::slots` returns no slot ([`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs)): `equip_slots` is `[]`, a move to a doll is refused `NotEquippable` |
 | equipment | type whose `Class` is not in `CLASS_CODES` (the class codes) | no class restriction (`class_id`) |
 | sockets | category other than `Weapon` / `Shield` | runes and gems give their **armour** properties (`_ => Socketed::InArmor`, [`placement/attributes.rs`](../../backend/crates/d2r-core/src/placement/attributes.rs), `socketed_properties`) |
+| collection | category other than the armour (helm, body armour, shield, gloves, boots, belt) and jewellery (ring, amulet, jewel, charm) ones | a unique on such a base is in the weapons family (`_ => UniqueFamily::Weapons`, [`collection_catalogue.rs`](../../backend/crates/d2r-core/src/collection_catalogue.rs), `UniqueFamily::of`) |
 | materials tab | category other than `Rune` / `Gem` | the stack goes to the "Materials" tab (`_ => Location::StashMaterials`, [`scan_labels.rs`](../../backend/crates/d2r-core/src/scan_labels.rs), `materials_location`) |
 | description | base code unknown to the description tables | `describe_item` panics (`expect("base of a read item")`, [`describe/described_item.rs`](../../backend/crates/d2r-core/src/describe/described_item.rs)). Cannot happen while both crates read the same `SOURCES_105`: the description reads the codec files of `d2r-save` |
 
@@ -332,6 +334,7 @@ These lists are **not** derived from the tables. Reread each one against the new
 | quiver pairs `(bowq, bow)`, `(xboq, xbow)` | same, `quivers` | ammunition only with its launcher | a new launcher / ammunition pair |
 | `MERCENARY_FAMILIES` and `mercenary_slots` | same | what each mercenary holds | a new type a mercenary can hold |
 | `BARBARIAN`, `ASSASSIN` | same | class rules of the hands | a new class: [new-class-or-skills.md](new-class-or-skills.md) |
+| families of the collection: armour and jewellery categories, the rest weapons | `d2r-core/src/collection_catalogue.rs` `UniqueFamily::of` | where a unique goes on the collection wall | a new category of armour or jewellery that can be unique |
 | `Socketed::InWeapon` / `InShield` / `InArmor` | `d2r-core/src/placement/attributes.rs` `socketed_properties` | which column of `gems.txt` | a new category that the game treats as a weapon or shield (`gems.txt` only knows the three kinds) |
 | `materials_location` | `d2r-core/src/scan_labels.rs` | tab of a materials stack | a new stack category with its own tab ([new-item-location.md](new-item-location.md)) |
 | `Sheet::of` | `d2r-app/src/export/sheet.rs` | export sheet | a new category that should not follow "normal misc = materials" |

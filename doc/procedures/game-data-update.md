@@ -312,10 +312,10 @@ What the columns are:
 
 | File | Read by (`backend/crates/d2r-core/src/`) | Columns read | Key | Format kept |
 |---|---|---|---|---|
-| `uniqueitems.txt` | `uniques_and_sets.rs` | `*ID`, `index`, `code`, `lvl req`, `carry1` | `*ID` (rows without `*ID`, such as `Expansion`, ignored) | whole game file |
-| `setitems.txt` | same | `*ID`, `index`, `set`, `item`, `lvl req`, `add func` | `*ID` | whole game file |
+| `uniqueitems.txt` | `uniques_and_sets.rs` | `*ID`, `index`, `code`, `lvl req`, `carry1`, `disableChronicle` | `*ID` (rows without `*ID`, such as `Expansion`, ignored) | whole game file |
+| `setitems.txt` | same | `*ID`, `index`, `set`, `item`, `lvl req`, `add func`, `disableChronicle` | `*ID` | whole game file |
 | `sets.txt` | same | `index`, `name`, `PCode2a` … `PCode5b` and `FCode1` … `FCode8` with their `Param`, `Min`, `Max` | `index` (= `set` of `setitems.txt`) | whole game file |
-| `runes.txt` | `runewords.rs` | `Name` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
+| `runes.txt` | `runewords.rs` | `Name`, `complete` | the `id` of that key in `strings/item-runes.json` (D2R saves the string id), else the row position | whole game file |
 | `magicprefix.txt`, `magicsuffix.txt` | `affixes.rs` | `name`, `levelreq` | **row position** (saved id; 0 = none) | whole game file |
 | `rareprefix.txt`, `raresuffix.txt` | `affixes.rs` | `name` | **row position** (from 1: suffixes then prefixes) | whole game file |
 | `lowqualityitems.txt` | `affixes.rs` | `Name` | **row position** (from 0) | the `Name` column only |
@@ -335,6 +335,7 @@ What the readers do:
 |---|---|
 | `uniques_and_sets.rs` | unique items, set items, set names and set bonuses |
 | `runewords.rs` | runewords, found by the string id of their name |
+| `collection_catalogue.rs` | the catalogue of the collection, built from the readers above and the codec tables: no table of its own |
 | `affixes.rs` | names and required levels of the magic, rare, low-quality and automagic affixes |
 | `gems.rs` | properties a rune or gem gives in a weapon, a helm or body armour, a shield |
 | `properties.rs` | the stats each property code gives |
@@ -355,12 +356,14 @@ What the columns are:
 | `code` (`uniqueitems.txt`), `item` (`setitems.txt`) | | code of the base item |
 | `lvl req` | `uniqueitems.txt`, `setitems.txt` | required level |
 | `carry1` | `uniqueitems.txt` | group of the uniques an inventory holds at most one of |
+| `disableChronicle` | `uniqueitems.txt`, `setitems.txt` | 1 when the game leaves the row out of its Chronicle; the collection then leaves it out, unless its base is a charm |
 | `add func` | `setitems.txt` | how the item's own set bonuses come: 1 by the other items of the set worn, 2 by their number, 0 never |
 | `name` | `sets.txt` | key of the name of the set |
 | `PCode2a` … `PCode5b` | `sets.txt` | partial bonuses, from 2 to 5 items worn |
 | `FCode1` … `FCode8` | `sets.txt` | full set bonuses, when every item of the set is worn |
 | `Param`, `Min`, `Max` | `sets.txt` | parameter and values of each bonus |
 | `Name` | `runes.txt` | key of the name of the runeword |
+| `complete` | `runes.txt` | 1 when the game makes the runeword; the collection counts only those |
 | `name` | affix tables | key of the name of the affix |
 | `levelreq` | `magicprefix.txt`, `magicsuffix.txt`, `automagic.txt` | required level |
 | `Name` | `lowqualityitems.txt` | key of the name ("Crude", "Cracked"…) |
@@ -680,6 +683,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game().unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group` |
    | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)`, `set_members("<set index>")`, `set_bonuses("<set index>")` |
    | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game().runeword(<string id>)` gives the new `name_key` |
+   | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete` | `the_game_catalogue_counts_421_uniques_135_set_items_33_runes_and_99_runewords` (rename it with the new counts), `the_game_catalogue_leaves_out_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogue of the collection, and the exact rows left out |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |
@@ -1042,6 +1046,10 @@ A check that needs the game and cannot be done now goes into a Backlog task of t
 - **A runeword is found by its string id** (`item-runes.json` `id`).
   - `Runewords::parse` **panics** if a `Name` of `runes.txt` is missing from the strings (`runewords.rs`).
   - Replace `runes.txt` and `item-runes.json` together.
+- **The collection follows the tables** (`collection_catalogue.rs`): every new unique, set item, rune or complete runeword joins its catalogue.
+  - A new row with `disableChronicle` set is left out, unless its base is a charm: which rows the collection counts is a user decision, ask before changing the rule.
+  - The tables do not tell what only exists in Reign of the Warlock: the new rows of a Reign of the Warlock patch also join the catalogue of the Expansion.
+  - The tests `the_game_catalogue_counts_…` and `the_game_catalogue_leaves_out_…` of `collection_catalogue/tests.rs` fail on any such change: report the new counts and rows to the user.
 - **A read item or a set item whose base is unknown to the codec panics** in the description.
   - Where: `describe/described_item.rs` (`describe_item` and `set_members`) and `name.rs`, with `expect("base of a read item")` and `expect("base of a set item")`.
   - Update the codec tables before or with `setitems.txt`.
