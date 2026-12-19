@@ -118,6 +118,8 @@ const messages = {
   // onglets Sauvegardes et Scans
   'tab.backup': 'Backups',
   'tab.scans': 'Scans',
+  'tab.collection': 'Collection',
+  'collection.intro': 'The collection shows the uniques, set items, runes and runewords found and missing.',
   // sous-onglets de l'onglet Sauvegardes
   'backup.tab.restore': 'Restore',
   'backup.tab.settings': 'Settings',
