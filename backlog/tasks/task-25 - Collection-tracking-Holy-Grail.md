@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T16:12:20Z'
+updated_date: '2026-12-19T16:35:24Z'
 labels:
   - backend
   - frontend
@@ -203,6 +203,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 8 | 19 | frontend-developer | Name of a rune in orange, as in the game, everywhere in the application (user decision) | 27181808 / ab5b26b7 | green: `npm run test:coverage` (1693 tests, gate without gap) and `npm run build` | Done |
 | 9 | 20 | frontend-developer | Detail of a found entry: copies socketed in the same item on one line, followed by ×n (user decision) | | | In progress |
 | 9 | 21 | frontend-developer | Wall: the count of each heading follows the filter (missing / total under the Missing filter; user request) | | | In progress |
+| 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | | | In progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -329,4 +330,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 
 | 2026-12-19 | Wall: under the Missing filter the headings count what is missing (6 / 75 (8%)) instead of what is found | user |
 | 2026-12-19 | Same rule extended to the No longer owned filter (headings count the entries no longer owned); All and Found keep found / total | orchestrator, to be confirmed by the user |
+
+| 2026-12-19 | The quest items (Horadric Staff, Hell Forge Hammer, Khalim's Flail, Khalim's Will and the like) do not belong to the collection; this replaces the earlier choice to keep every row as the game does | user |
+| 2026-12-19 | The exclusion is a rule read from the game tables (quest item of the base), never a list of names; it covers every quest item, Staff of Kings included | orchestrator |
+| 2026-12-19 | Merge of increment 21 repaired (commit 90be2c99): the manual resolution had lost the closing brace of groupCopies and the end of its test block, found by the runner on the merged result | orchestrator |
 <!-- SECTION:NOTES:END -->
