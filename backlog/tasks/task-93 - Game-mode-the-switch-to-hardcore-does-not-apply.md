@@ -1,12 +1,15 @@
 ---
 id: TASK-93
 title: 'Game mode: the switch to hardcore does not apply'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-19T23:02:29Z'
+updated_date: '2026-12-19T23:06:51Z'
 labels:
   - frontend
   - backend
+  - docs
+milestone: m-10
 dependencies: []
 type: bug
 ordinal: 101000
@@ -42,11 +45,13 @@ Questions kept for the start of the task:
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The questions of the description are asked to the user through the question dialog and their answers recorded in the notes before any development
+- [x] #1 The questions of the description are asked to the user through the question dialog and their answers recorded in the notes before any development
 - [ ] #2 The fault is reproduced by an automated test that fails before the fix
 - [ ] #3 Choosing Hardcore then the switch button shows the hardcore saves of the kind of game chosen, for the Expansion and for Reign of the Warlock, and the header says Hardcore
 - [ ] #4 Switching back to Softcore works the same way
 - [ ] #5 A switch the backend refuses or cannot apply is told to the user by a message, never silently ignored
+- [ ] #6 A mode the user switched to is shown even without any save: the header says that mode, the lists are empty and say there is no save in this mode
+- [ ] #7 The first mode that has saves is shown instead of the chosen one only while the user never chose a mode
 <!-- AC:END -->
 
 ## Definition of Done
@@ -57,3 +62,30 @@ Questions kept for the start of the task:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `feature/empty-game-mode`, created from `main`.
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | Check how a mode never chosen can be told from a chosen one in the settings; the scan shows the chosen mode even without saves, the first mode found only while no mode was ever chosen; tests, golden files if the output changes, rules documents | | | In progress |
+| 1 | 2 | frontend-developer | What every view shows for a mode without saves (characters, stashes, items, collection, transfer, backups), an explicit empty text where it is missing; the picker keeps the mode asked; tests; front-end documents | | | In progress |
+| 2 | 3 | orchestrator | User guide, final checks, groma | | | To do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | The bug shows in the development build started with start.sh; after the click the selector goes back to Softcore without message; the switch between Expansion and Reign of the Warlock does not apply either; the user has no hardcore character | user |
+| 2026-12-20 | A switch to a mode without saves applies: the chosen mode is shown, empty, with a text saying it holds no save. The replacement by the first mode found only serves the very first start | user |
+| 2026-12-20 | Milestone 1.7, developed now | user |
+
+| Check | Result |
+| --- | --- |
+| Cause | not a failure: the rule of the mode shown (RG-MOD-03, GameMode::shown_among, ModeShown::ChosenOrFirstFound of the scan) replaces a chosen mode without saves by the first mode that has some; the switch is saved, the status then answers the replaced mode and the picker follows it silently |
+| Switch through the API on a copy of the reference saves (which hold a hardcore character) | applied, as the rule says |
+<!-- SECTION:NOTES:END -->
