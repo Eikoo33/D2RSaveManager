@@ -633,6 +633,15 @@ The collection of a game mode is the module `collection` of `d2r-app`, pure and 
 | `CollectionStore::load(mode)`, `save(mode, &Collection)` | reads the collection of a mode, writes it in place of the one kept; a mode never touches another |
 | `Collection::start(at)` | a started collection with nothing found, dated `at` |
 | `Collection::started_at()` | its start date |
+| `Collection::restore(started_at, finds)` | the collection a store kept: its start date and its finds, a `BTreeMap` from the catalogue key to its `Find` |
+
+`d2r-infra` `JsonCollectionStore` is the adapter of `CollectionStore`: one file per mode in the folder `collection/` of the data folder (format in [storage.md](storage.md#collections)).
+
+| Case | `load` gives | What the file becomes |
+|---|---|---|
+| no file | `NotStarted` | nothing is created |
+| a file read whole | `Started`, the finds rebuilt through `Collection::restore` | untouched |
+| a file that cannot be read | `Unreadable { reason }`, the reason preceded by the path, logged as a warning | untouched: neither rewritten nor deleted |
 
 ### A find
 
@@ -679,4 +688,4 @@ The finds are held in a private map, keyed by the catalogue key: only `record` a
 | `Collection::novelties()` | the number of novelties |
 | `Collection::clear_novelties()` | no find is a novelty any more; returns how many were |
 
-Tests: `collection/mode_collection.rs` (the rules above) and `testing/collection_store.rs` (the fake `FakeCollectionStore`).
+Tests: `collection/mode_collection.rs` (the rules above), `testing/collection_store.rs` (the fake `FakeCollectionStore`) and `d2r-infra` `json_collection_store.rs` (the files, read back, unreadable, failed writes).

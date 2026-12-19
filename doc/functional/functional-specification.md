@@ -1490,6 +1490,7 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | each item moved or put into the move buffer: the item, where it was, where it goes | information |
   | a move refused by a rule, with its reason | information |
   | a move that fails | warning |
+  | the collection of a game mode that cannot be read; its file is left untouched | warning |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 

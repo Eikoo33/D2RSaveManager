@@ -2655,8 +2655,9 @@ Each game mode has its own collection: the kind of game (Expansion or Reign of t
 |---|---|---|
 | not started | the user has not started the collection of this mode: nothing is counted | a choice of the application |
 | started | the collection counts the finds from its start date, even when nothing is found yet | a choice of the application |
+| unreadable | the collection is kept in the data folder but cannot be read: it is neither rewritten nor deleted, so that it can be repaired by hand | a choice of the application |
 
-The start date is kept with the collection.
+The start date is kept with the collection, in the data folder (see [storage.md](../technical/storage.md#collections)).
 
 ### A find
 

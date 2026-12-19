@@ -119,6 +119,11 @@ impl Collection {
         }
     }
 
+    /// The collection started at `started_at` holding `finds`, by key, as a store kept them.
+    pub fn restore(started_at: Timestamp, finds: BTreeMap<String, Find>) -> Self {
+        Self { started_at, finds }
+    }
+
     /// When the collection was started.
     pub fn started_at(&self) -> Timestamp {
         self.started_at
@@ -179,6 +184,7 @@ fn takes_the_chronicle(kept: Origin, seen: Origin) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
     use std::num::NonZeroU16;
 
     use super::{Collection, Find, Origin, Recorded, Recording, Sighting, chronicle_date};
@@ -285,6 +291,31 @@ mod tests {
             Some(false)
         );
         assert_eq!(collection.novelties(), 0);
+    }
+
+    #[test]
+    fn a_restored_collection_is_the_one_that_was_kept() {
+        let mut kept = Collection::start(at(0));
+        kept.record(
+            Sighting::found_before("rune:r01", at(0)),
+            Recording::TakeOver,
+        );
+        kept.record(
+            Sighting::chronicle("unique:3", 12, 29_453_000),
+            Recording::AfterStart,
+        );
+        kept.record(Sighting::scan("set:7", at(4)), Recording::AfterStart);
+        let finds = kept
+            .finds()
+            .map(|(key, find)| (key.to_owned(), *find))
+            .collect();
+        let restored = Collection::restore(at(0), finds);
+        assert_eq!(restored, kept);
+        assert_eq!(restored.novelties(), 2);
+        assert_eq!(
+            Collection::restore(at(7), BTreeMap::new()),
+            Collection::start(at(7))
+        );
     }
 
     #[test]
