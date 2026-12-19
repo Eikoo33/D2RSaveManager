@@ -8,6 +8,8 @@ use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::GameMode;
 use d2r_core::scan_labels::{Location, materials_location, stash_name};
+use d2r_save::chronicle::Chronicle;
+use d2r_save::error::ReadError;
 use d2r_save::item::Item;
 use d2r_save::stash::{StashTab, TabKind};
 
@@ -31,6 +33,19 @@ pub struct ScannedStash {
     pub hidden_cells: Vec<OccupiedCells>,
     /// The hidden items of its normal tabs, for the layouts.
     pub hidden_items: Vec<ItemRecord>,
+    /// Its Chronicle tab (Reign of the Warlock), read or why it could not be; none when the
+    /// stash has no Chronicle tab or its file could not be read.
+    pub chronicle: Option<Result<Chronicle, ReadError>>,
+}
+
+/// The Chronicle of a shared stash of the mode shown, carried by the snapshot for the
+/// collection.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StashChronicle {
+    /// Identifier of the stash (`/<file>`).
+    pub stash_id: String,
+    /// Its finds, or why its Chronicle tab could not be read.
+    pub chronicle: Result<Chronicle, ReadError>,
 }
 
 /// Scans the shared stash saved in `file`, in the saves folder (the scan ignores the shared
@@ -86,6 +101,7 @@ fn readable(
     let mut materials_tab = false;
     let mut gold = 0;
     let mut error = None;
+    let mut chronicle = None;
     for tab in tabs {
         gold += u64::from(tab.gold);
         match tab.kind {
@@ -116,8 +132,16 @@ fn readable(
                     number += 1;
                 }
             }
-            // a chronicle tab has no item, an unknown tab is not listed
-            TabKind::Chronicle | TabKind::Unknown(_) => continue,
+            // a chronicle tab has no item but its finds, its error not that of the stash
+            TabKind::Chronicle => {
+                chronicle = Some(match &tab.error {
+                    Some(tab_error) => Err(tab_error.clone()),
+                    None => Ok(tab.chronicle.clone().unwrap_or_default()),
+                });
+                continue;
+            }
+            // an unknown tab is not listed
+            TabKind::Unknown(_) => continue,
         }
         if let Some(tab_error) = &tab.error {
             error = Some(tab_error.clone());
@@ -179,6 +203,7 @@ fn readable(
         items,
         hidden_cells,
         hidden_items,
+        chronicle,
     }
 }
 
@@ -260,6 +285,7 @@ fn unreadable(source: Source, error: SaveError) -> ScannedStash {
         items: Vec::new(),
         hidden_cells: Vec::new(),
         hidden_items: Vec::new(),
+        chronicle: None,
     }
 }
 
@@ -271,6 +297,7 @@ mod tests {
     use d2r_core::scan_labels::Location;
 
     use d2r_core::move_buffer::content_hash;
+    use d2r_save::chronicle::{Chronicle, ChronicleFind};
     use d2r_save::error::ReadError;
     use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
     use d2r_save::stash::{StashTab, TabKind, read_d2i};
@@ -345,6 +372,7 @@ mod tests {
                 items: Vec::new(),
                 hidden_cells: Vec::new(),
                 hidden_items: Vec::new(),
+                chronicle: None,
             }
         );
     }
@@ -433,7 +461,8 @@ mod tests {
     }
 
     #[test]
-    fn the_normal_tabs_are_numbered_without_the_chronicle_and_the_gold_of_all_tabs_is_summed() {
+    fn the_normal_tabs_are_numbered_without_the_chronicle_nor_an_unknown_tab_and_the_gold_of_all_tabs_is_summed()
+     {
         let scanned = stash(
             vec![
                 tab(
@@ -442,6 +471,7 @@ mod tests {
                     vec![item("r08", 2, 3), item("r09", 4, 5)],
                 ),
                 tab(TabKind::Chronicle, 200, vec![item("r10", 0, 0)]),
+                tab(TabKind::Unknown(7), 0, vec![item("r12", 0, 0)]),
                 tab(TabKind::Normal, 0, Vec::new()),
                 tab(TabKind::Normal, 3000, vec![item("r11", 6, 7)]),
             ],
@@ -758,6 +788,54 @@ mod tests {
             ]),
             Some(SaveError::Format(ReadError::EndOfFile { bit: 2 }))
         );
+    }
+
+    /// A Chronicle tab holding one unique found, `with` its error.
+    fn chronicle_tab(error: Option<ReadError>) -> StashTab {
+        let chronicle = Chronicle {
+            set_items: Vec::new(),
+            uniques: vec![ChronicleFind {
+                id: 122,
+                source: 517,
+                minutes: 29_453_760,
+            }],
+            runewords: Vec::new(),
+        };
+        StashTab {
+            chronicle: error.is_none().then_some(chronicle),
+            error,
+            ..tab(TabKind::Chronicle, 0, Vec::new())
+        }
+    }
+
+    #[test]
+    fn the_chronicle_of_the_stash_is_carried_by_its_scan_but_its_error_is_not_the_stash_error() {
+        let read = stash(
+            vec![tab(TabKind::Normal, 0, Vec::new()), chronicle_tab(None)],
+            ENGLISH,
+        );
+        assert_eq!(
+            read.chronicle,
+            Some(Ok(Chronicle {
+                set_items: Vec::new(),
+                uniques: vec![ChronicleFind {
+                    id: 122,
+                    source: 517,
+                    minutes: 29_453_760,
+                }],
+                runewords: Vec::new(),
+            }))
+        );
+        let unreadable = stash(
+            vec![chronicle_tab(Some(ReadError::EndOfFile { bit: 8 }))],
+            ENGLISH,
+        );
+        assert_eq!(
+            (unreadable.chronicle, unreadable.stash.error),
+            (Some(Err(ReadError::EndOfFile { bit: 8 })), None)
+        );
+        let without = stash(vec![tab(TabKind::Normal, 0, Vec::new())], ENGLISH);
+        assert_eq!(without.chronicle, None);
     }
 
     /// Reference shared stash: five normal tabs, a materials tab and a chronicle tab.

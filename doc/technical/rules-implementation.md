@@ -680,3 +680,61 @@ The finds are held in a private map, keyed by the catalogue key: only `record` a
 | `Collection::clear_novelties()` | no find is a novelty any more; returns how many were |
 
 Tests: `collection/mode_collection.rs` (the rules above) and `testing/collection_store.rs` (the fake `FakeCollectionStore`).
+
+### Starting a collection
+
+The use case is `CollectionService` of `d2r-app` `collection/collection_service.rs`.
+
+| Type or function | What it does |
+|---|---|
+| `CollectionService { store, clock, writing }` | the store of the collections (`CollectionStore`), the clock that dates the start (`Clock`), and the lock shared by every service over the store (`&Mutex<()>`): a change loads, changes then writes a collection, and two changes never cross |
+| `CollectionService::start(&Snapshot, StartChoice)` | starts the collection of `Snapshot.game_mode`, the mode shown; returns a `CollectionStart` or a `CollectionError` |
+| `StartChoice` | `New` (an empty collection) or `TakeOver` |
+| `CollectionStart { from_chronicle, found_before }` | the number of finds recorded from the Chronicle, and found before by the scan |
+
+`start` takes the lock, then:
+
+| `CollectionStore::load` gives | Result | Written |
+|---|---|---|
+| `NotStarted` | `Collection::start(clock.now())`, then the take-over if asked; the store writes it | yes |
+| `Started(_)` | `CollectionError::AlreadyStarted` | no |
+| `Unreadable { reason }` | `CollectionError::Unreadable(reason)` | no |
+| `NotStarted`, but `save` fails | `CollectionError::Unwritable(error)` | no |
+
+The refusals as the API will answer them (`error_messages/collection.rs`, `ToErrorReport`):
+
+| `CollectionError` | Code | Message (en / fr) |
+|---|---|---|
+| `AlreadyStarted` | `COLLECTION_ALREADY_STARTED` (409) | `The collection of this game mode is already started.` / `La collection de ce mode de jeu est déjà commencée.` |
+| `Unreadable` | `IO_ERROR` (500) | `The collection of this game mode could not be read: it is kept as it is.` / `La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle quelle.` |
+| `Unwritable` | `IO_ERROR` (500) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
+
+The reason of a failed read or write stays in the logs.
+
+### Taking over what exists
+
+`take_over` fills the new collection with `Recording::TakeOver`, from the snapshot of the mode shown and the catalogue `Catalogue::game(mode.game_kind)`:
+
+1. each `StashChronicle` of `Snapshot.chronicles`:
+   - `Err(ReadError)`: logged (`WARN`), skipped;
+   - `Ok(Chronicle)`: each find recorded with `Sighting::chronicle(key, source, minutes)`. The key comes from `chronicle_keys`: `set:<id>` for `Chronicle.set_items`, `unique:<id>` for `Chronicle.uniques`, and for `Chronicle.runewords` the entry whose `EntryKind::Runeword.name_id` is the identifier. A find without an entry is counted and the count logged (`DEBUG`);
+2. each `IndexedItem` of `Snapshot.items`, with its socketed items at every depth (`with_socketed`, `DescribedItem.socketed`): `Catalogue::key_of(item, Snapshot.languages.items)`, recorded with `Sighting::found_before(key, now)` when it has a key.
+
+Each count of `CollectionStart` adds one per `Recorded::New`: an entry seen twice, or already given by the Chronicle, counts once.
+
+What the snapshot carries for it:
+
+| Field | Filled by | Content |
+|---|---|---|
+| `Snapshot.chronicles` | `Walk::stash` of `scan/snapshot.rs` | one `StashChronicle { stash_id, chronicle }` per shared stash of the mode shown that has a Chronicle tab, in the order of `Snapshot.stashes` |
+| `ScannedStash.chronicle` | `scan_stash` of `scan/stash_scan.rs` | the Chronicle tab (`TabKind::Chronicle`) of the stash: `Ok(StashTab.chronicle)`, or `Err(StashTab.error)`; none without a Chronicle tab. Its error is not that of the stash (`StashInfo.error`) |
+
+The Chronicle comes from the tabs the parse cache keeps (`ReadFile<Vec<StashTab>>`): no file is read again. `Snapshot.items` holds the listed items only: the hidden miscellaneous items are none of the catalogue, so the setting `showMiscItems` does not change the take-over.
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection/collection_service/tests.rs` | built snapshots for each rule (choices, refusals, Chronicle, socketed items, catalogue of the kind of game, logs, the lock); the reference saves: Reign of the Warlock softcore gives 509 finds from the Chronicle (its 126 set items, 363 uniques and 20 runewords, all in the catalogue) and 51 found before (33 runes, 6 runewords, 2 set items, 10 uniques), the same with `showMiscItems`; the other modes give none |
+| `error_messages/collection.rs` | the code and the messages of each `CollectionError` |
+| `scan/stash_scan.rs`, `scan/snapshot.rs` | the Chronicle of a stash, read or not, and the Chronicles of the mode shown in the snapshot |

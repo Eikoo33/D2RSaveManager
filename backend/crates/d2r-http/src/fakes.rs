@@ -229,6 +229,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         folders: Vec::new(),
         characters: Vec::new(),
         stashes: Vec::new(),
+        chronicles: Vec::new(),
         items: Vec::new(),
         hidden_cells: Default::default(),
         hidden_items: Default::default(),

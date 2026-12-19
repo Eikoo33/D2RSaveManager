@@ -31,7 +31,7 @@ use crate::scan::library::ScanSettings;
 use crate::scan::parse_cache::{ReadFile, SaveCache};
 use crate::scan::save_files::{eq_ignore_case, file_name, is_archive_folder};
 use crate::scan::search_index::IndexedItem;
-use crate::scan::stash_scan::scan_stash;
+use crate::scan::stash_scan::{StashChronicle, scan_stash};
 use crate::scan::{Languages, MiscItems, SaveError, ScanView};
 use crate::time::clock::Clock;
 use crate::time::millis;
@@ -68,6 +68,9 @@ pub struct Snapshot {
     pub characters: Vec<CharacterInfo>,
     /// The shared stashes, folder by folder.
     pub stashes: Vec<StashInfo>,
+    /// The Chronicle of each shared stash that has one (Reign of the Warlock), in the order of
+    /// [`Snapshot::stashes`].
+    pub chronicles: Vec<StashChronicle>,
     /// The listed items of all the owners, owner by owner, with their searched text.
     pub items: Vec<IndexedItem>,
     /// Cells of the grids taken by the hidden items of each character and shared stash, by its
@@ -222,6 +225,7 @@ fn walk_saves(
             folders: Vec::new(),
             characters: Vec::new(),
             stashes: Vec::new(),
+            chronicles: Vec::new(),
             items: Vec::new(),
             hidden_cells: HashMap::new(),
             hidden_items: HashMap::new(),
@@ -624,6 +628,12 @@ impl Walk<'_> {
         snapshot
             .hidden_items
             .insert(scanned.stash.id.clone(), scanned.hidden_items);
+        if let Some(chronicle) = scanned.chronicle {
+            snapshot.chronicles.push(StashChronicle {
+                stash_id: scanned.stash.id.clone(),
+                chronicle,
+            });
+        }
         snapshot.stashes.push(scanned.stash);
     }
 }
@@ -885,6 +895,7 @@ mod tests {
                 folders: Vec::new(),
                 characters: Vec::new(),
                 stashes: Vec::new(),
+                chronicles: Vec::new(),
                 items: Vec::new(),
                 hidden_cells: HashMap::new(),
                 hidden_items: HashMap::new(),
@@ -1714,6 +1725,30 @@ mod tests {
             kinds.map(|(owner, compact)| served(owner, compact)),
             [true; 4]
         );
+    }
+
+    #[test]
+    fn the_chronicle_of_each_shared_stash_of_the_mode_shown_is_carried_by_the_snapshot() {
+        let store = modes();
+        let warlock = scan_in(&store, GameMode::default());
+        let counts: Vec<(&str, usize, usize, usize)> = warlock
+            .chronicles
+            .iter()
+            .map(|stash| {
+                let chronicle = stash.chronicle.as_ref().expect("readable chronicle");
+                (
+                    stash.stash_id.as_str(),
+                    chronicle.set_items.len(),
+                    chronicle.uniques.len(),
+                    chronicle.runewords.len(),
+                )
+            })
+            .collect();
+        assert_eq!(counts, [("/ModernShared.d2i", 126, 363, 20)]);
+        // the shared stash of the Expansion has no Chronicle
+        let expansion = scan_in(&store, GameMode::new(GameKind::Expansion, true));
+        assert_eq!(expansion.stashes.len(), 1);
+        assert_eq!(expansion.chronicles, []);
     }
 
     /// Store of the reference character Eikar, archived in `Archive`, and of a shared stash.

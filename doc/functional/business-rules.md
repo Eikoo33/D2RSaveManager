@@ -2702,3 +2702,45 @@ A choice of the application.
 - The finds of the take-over are never novelties.
 - A find that takes the date of the Chronicle keeps its state: it does not become a novelty again.
 - Looking at the collection clears the novelties. The finds stay.
+
+### Starting a collection
+
+The user starts the collection of the game mode shown, with one of two choices. A choice of the application.
+
+| Choice | What the collection holds at its start | Start date |
+|---|---|---|
+| new | nothing: every entry is still to find | the moment of the start |
+| take-over of what exists | the finds of the Chronicle, then every entry the saves of the mode hold (below) | the moment of the start |
+
+| Case | What happens |
+|---|---|
+| the collection of the mode is not started | it starts |
+| the collection of the mode is already started | the start is refused: the collection stays as it is |
+| the collection of the mode is kept but cannot be read | the start is refused: the kept collection is never overwritten |
+
+Starting the collection of a mode never touches the collections of the other modes.
+
+### Taking over what exists
+
+The take-over records, in this order:
+
+1. **The Chronicle** of the shared stash of the mode. Only the shared stashes of Reign of the Warlock have one, and softcore and hardcore each have their own file. Each find of the Chronicle keeps its date and its source (origin Chronicle).
+2. **What the saves of the mode hold**: each entry of the catalogue that an item of the mode stands for, and that the Chronicle did not give, is found before (origin found before), dated the take-over, without a carrier.
+
+What counts in step 2:
+
+| Where | Counted |
+|---|---|
+| the active characters and the characters of the archive folders | yes: equipped, inventory, personal stash, cube, belt and mercenary |
+| the shared stash of the mode | yes: its normal tabs and its materials tab (runes in stacks) |
+| an item in a socket of another item (a rune, a unique jewel) | yes, like the item that holds it |
+| a mule, a dead hardcore character | yes, like any character |
+| the saves of the other modes, the shared stashes of the archive folders, the dated backups | no |
+| an item whose entry the catalogue of the kind of game does not hold | no (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) |
+
+- A find of the Chronicle whose identifier is in no entry of the catalogue (a row the collection leaves out) is ignored.
+- A Chronicle that cannot be read is skipped: the take-over goes on with the saves alone.
+- The setting that shows the miscellaneous items changes nothing: the catalogue holds none of them.
+- No find of the take-over is a novelty (see [Novelties](#novelties)).
+
+Sources: the Chronicle and the items read from the saves (save format); the order and what counts are choices of the application.
