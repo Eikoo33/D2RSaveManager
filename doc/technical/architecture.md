@@ -229,6 +229,8 @@ frontend/src/
   listKeys.ts       up / down arrows on a list of items (useListKeys): previous or next item selected, row scrolled into view; shared by the two sheets and the Items view
   pagedHistory.ts   paged history read from the API (usePagedHistory): current page, size kept in localStorage, back to the last page when the current one became empty; shared by BackupSettings (Settings sub-tab of BackupView) and ScansView
   polling.ts        periodic refresh of a kept-alive view (usePolling): load on mount, refresh every 5 s, stopped while deactivated; shared by BackupSettings and ScansView
+  copiesLoading.ts  copies of an item under its card (useCopiesLoading): request key, reload on a new key and on each
+                    revision, late answer dropped, failure shown as an error toast; shared by UniquePanel and RunewordPanel
   dropdown.ts       home-made drop-down (useDropdown): open state, closed by a click outside its root element; shared by SizeSelect, ExportMenu, FavouriteButtons and MoveSelectionBar
   dialogs.ts        dialog state read by DialogHost (confirmDialog, alertDialog, promptDialog), folderLabel(), and the
                     character moves and folder creation that go through these dialogs (moveCharacters, createFolderInteractive)
