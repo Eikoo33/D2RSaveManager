@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T18:07:18Z'
+updated_date: '2026-12-19T18:14:30Z'
 labels:
   - backend
   - frontend
@@ -224,6 +224,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | 31c7396c / 84ca53a6 | Rust runner green: GATES OK, 2858 tests, 2 ignored; golden collection-taken-over en / fr (same 682 entries, same totals) | Done |
 | 13 | 27 | rust-developer | Category of the body armour named Armures de corps everywhere in the application (filters, item cards, wall), the label of the wall alone removed (user decision); with increment 26 | 40917a74 / 3f513dbe | Rust runner green on the whole branch: GATES OK, 2859 tests, 2 ignored; 43 golden files, label only (script: 113 replacements, no other difference) | Done |
 | 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request) | 0637e891 / e7a1ebcb | Front runner green: worktree 1702 tests, merged result 1703 tests in 98 files, 100% coverage, build OK | Done |
+| 14 | 29 | frontend-developer | Wall: expand all and collapse all as two discreet icon buttons (double chevrons, text as tooltip), same place (user decision) | | | In progress |
+| 14 | 30 | frontend-developer | Grids: ordinary border for the cell of a rune, only its name stays orange (user decision) | | | In progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -397,4 +399,6 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Increment 26: the armour family of the wall is grouped by the UI category of the game like the weapons; class items get their own groups named after the class (Barbarian, Necromancer, Paladin, Druid, Warlock) plus Circlets; the helms group takes the label of the game ("Heaumes" in French, not "Casques"); a type without UI category falls back to the category of its base; group keys of the armour types changed (remembered folds of these groups are lost) | user (labels: "Heaumes", class names), developer (fallback) |
 
 | 2026-12-19 | Increment 27: the body armour category is "Armures de corps" in French everywhere (filters, item cards, sets, wall); the wall uses the text of the category, its own text is removed; English unchanged ("Body armor"), so the user-guide screenshots (English) are not concerned | user |
+
+| 2026-12-19 | Answers on the open points: expand all / collapse all stay next to the filter but as two discreet icon buttons (increment 29); no such buttons on the character and stash sheets; no mention on the tile of a rune held but made in the cube; the "No longer owned" filter keeps its own counts per group; in the grids the cell of a rune has an ordinary border, only its name is orange (increment 30); tier headings of the wall stay muted | user |
 <!-- SECTION:NOTES:END -->
