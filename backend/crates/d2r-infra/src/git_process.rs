@@ -2,15 +2,14 @@
 //! machine (`git` on the PATH, Git for Windows), or the one of `D2R_GIT`.
 
 use std::io::{self, Read};
-use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 use d2r_app::backup::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
-use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
+use process_wrap::std::{ChildWrapper, CommandWrap, CreationFlags, JobObject};
 
 /// Bytes of the output kept; the rest is read and ignored.
 const MAX_OUTPUT: u64 = 8000;
@@ -64,9 +63,8 @@ impl GitClient for ProcessGit {
     /// read apart so that a git that writes a lot is not blocked on a full pipe.
     fn run(&self, call: &GitCall) -> Result<GitOutput, GitCallError> {
         let (mut reader, writer) = io::pipe().map_err(not_started)?;
-        // before git starts: none of its descendants started earlier
-        let started = seconds_since_epoch();
-        let mut child = Command::new(&self.program)
+        let mut command = Command::new(&self.program);
+        command
             .args(["-c", "safe.directory=*", "-c", "core.autocrlf=false", "-C"])
             .arg(&call.dir)
             .args(&call.args)
@@ -77,10 +75,8 @@ impl GitClient for ProcessGit {
             .envs(self.env.iter().cloned())
             .stdin(Stdio::null())
             .stdout(writer.try_clone().map_err(not_started)?)
-            .stderr(writer)
-            .creation_flags(OWN_HIDDEN_CONSOLE)
-            .spawn()
-            .map_err(not_started)?;
+            .stderr(writer);
+        let mut child = spawn_in_job(command).map_err(not_started)?;
         let (sender, receiver) = mpsc::channel();
         thread::spawn(move || {
             let mut output = Vec::new();
@@ -90,11 +86,12 @@ impl GitClient for ProcessGit {
         });
         let deadline = Instant::now() + call.timeout;
         let status = loop {
-            if let Some(status) = child.try_wait().map_err(not_started)? {
+            // the end of git itself, not of its job: what it started may outlive it
+            if let Some(status) = child.inner_mut().try_wait().map_err(not_started)? {
                 break status;
             }
             if Instant::now() >= deadline {
-                stop_with_children(&mut child, started);
+                stop(&mut *child);
                 return Err(GitCallError::NoAnswer);
             }
             thread::sleep(POLL);
@@ -109,13 +106,6 @@ impl GitClient for ProcessGit {
     }
 }
 
-/// Now, in whole seconds since the Unix epoch, like the starts of the processes listed.
-fn seconds_since_epoch() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |since| since.as_secs())
-}
-
 /// git could not be started, for `error`.
 fn not_started(error: io::Error) -> GitCallError {
     GitCallError::NotStarted {
@@ -123,138 +113,24 @@ fn not_started(error: io::Error) -> GitCallError {
     }
 }
 
-/// Stops `child`, started at `started` (seconds since the Unix epoch), and its descendants
-/// (the launcher `git.exe` of Git for Windows starts the real git, which starts ssh or a
-/// shell), as [`stop_descendants`] does.
-fn stop_with_children(child: &mut Child, started: u64) {
-    let root = Pid::from_u32(child.id());
-    let _ = System::new().map(|system| {
-        stop_descendants(
-            root,
-            started,
-            &mut SystemProcesses {
-                system,
-                root: &mut *child,
-            },
-        );
-    });
+/// Starts `command` in a console of its own, inside a Job Object of its own: created suspended,
+/// put in the job, then resumed, so that every process it starts belongs to the job, even one
+/// whose parent has ended since (the launcher `git.exe` of Git for Windows starts the real git,
+/// which starts ssh or a shell, which may leave a background command behind).
+///
+/// The job is closed without stopping anything when the child is dropped: only [`stop`] ends
+/// its processes.
+fn spawn_in_job(command: Command) -> io::Result<Box<dyn ChildWrapper>> {
+    CommandWrap::from(command)
+        .wrap(CreationFlags(OWN_HIDDEN_CONSOLE))
+        .wrap(JobObject)
+        .spawn()
+}
+
+/// Stops `child`, started by [`spawn_in_job`], with every process of its job, then waits for
+/// their end.
+fn stop(child: &mut dyn ChildWrapper) {
     let _ = child.kill();
-    let _ = child.wait();
-}
-
-/// A process of a list of the processes of the machine.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Listed {
-    pid: Pid,
-    parent: Option<Pid>,
-    /// When it started, in seconds since the Unix epoch (0 if unknown).
-    start: u64,
-}
-
-/// The processes of the machine: listed, and stopped one by one.
-trait Processes {
-    /// The processes running now.
-    fn list(&mut self) -> Vec<Listed>;
-    /// Stops the process `pid`.
-    fn kill(&mut self, pid: Pid);
-}
-
-/// The processes of the machine, read through sysinfo, `root` being the git started.
-struct SystemProcesses<'a> {
-    system: System,
-    root: &'a mut Child,
-}
-
-impl Processes for SystemProcesses<'_> {
-    fn list(&mut self) -> Vec<Listed> {
-        self.system.refresh_processes_specifics(
-            ProcessesToUpdate::All,
-            true,
-            ProcessRefreshKind::nothing(),
-        );
-        self.system
-            .processes()
-            .iter()
-            .map(|(&pid, process)| Listed {
-                pid,
-                parent: process.parent(),
-                start: process.start_time(),
-            })
-            .collect()
-    }
-
-    /// Stops `pid`: the root through its handle, which keeps its identifier from being
-    /// reused and needs no list; the others with `taskkill`, if they are in the last list.
-    fn kill(&mut self, pid: Pid) {
-        if pid == Pid::from_u32(self.root.id()) {
-            let _ = self.root.kill();
-        } else {
-            self.system.process(pid).map(|process| process.kill());
-        }
-    }
-}
-
-/// Lists of the processes read at most by a stop.
-const STOP_ROUNDS: usize = 10;
-
-/// Stops `root`, started at `started` (seconds since the Unix epoch), then its descendants.
-///
-/// The root is stopped first, so that it starts nothing more. The processes are then listed
-/// again after each round of stops, the processes already stopped still counting as
-/// parents, so that a descendant started during the stop is stopped too, until a list shows
-/// no new descendant, [`STOP_ROUNDS`] lists at most.
-///
-/// A process counts as a descendant only if it started no earlier than its parent: a
-/// process whose parent identifier was reused by git or one of its descendants is never
-/// stopped, nor a process whose start is unknown (0).
-///
-/// Limits:
-/// - a process whose parent had already ended before the stop is not reached (Backlog task
-///   TASK-44);
-/// - an identifier reused between the list and the stop of its process is stopped;
-/// - the start is known to the second: an earlier owner of an identifier, started in the
-///   same second as its new owner, counts as a child of it.
-///
-/// Worst duration: [`STOP_ROUNDS`] lists of all the processes of the machine (a few tens of
-/// milliseconds each, more on a busy machine), and one `taskkill.exe` started per
-/// descendant (stopped once each: about 0.1 s, several seconds on a busy machine).
-fn stop_descendants(root: Pid, started: u64, processes: &mut impl Processes) {
-    processes.kill(root);
-    let mut tree = vec![(root, started)];
-    for _ in 0..STOP_ROUNDS {
-        let found = descendants(&tree, &processes.list());
-        if found.is_empty() {
-            break;
-        }
-        for &(pid, _) in &found {
-            processes.kill(pid);
-        }
-        tree.extend(found);
-    }
-}
-
-/// The processes of `listed` that descend from those of `tree` (identifier and start), one
-/// generation after the other, without those of `tree`.
-fn descendants(tree: &[(Pid, u64)], listed: &[Listed]) -> Vec<(Pid, u64)> {
-    let mut known = tree.to_vec();
-    let mut found = Vec::new();
-    loop {
-        let generation: Vec<(Pid, u64)> = listed
-            .iter()
-            .filter(|process| known.iter().all(|&(pid, _)| pid != process.pid))
-            .filter(|process| {
-                known
-                    .iter()
-                    .any(|&(pid, start)| process.parent == Some(pid) && process.start >= start)
-            })
-            .map(|process| (process.pid, process.start))
-            .collect();
-        if generation.is_empty() {
-            return found;
-        }
-        known.extend(&generation);
-        found.extend(generation);
-    }
 }
 
 #[cfg(test)]
@@ -262,7 +138,7 @@ mod tests {
     use std::fs;
     use std::iter;
     use std::path::{Path, PathBuf};
-    use std::process::{Child, Command, Stdio};
+    use std::process::{Command, Stdio};
     use std::sync::Arc;
     use std::thread;
     use std::time::{Duration, Instant};
@@ -275,9 +151,7 @@ mod tests {
     use d2r_app::settings::{AppSettings, ConfiguredSettings};
     use sysinfo::{Pid, ProcessesToUpdate, System};
 
-    use super::{
-        Listed, ProcessGit, Processes, SystemProcesses, seconds_since_epoch, stop_descendants,
-    };
+    use super::{ProcessGit, spawn_in_job, stop};
     use crate::fs_save_store::FsSaveStore;
     use crate::json_settings_store::JsonSettingsStore;
     use crate::system_clock::SystemClock;
@@ -477,219 +351,44 @@ if ($count -gt 0) { ($list[0..($count - 1)]) -join ' ' }
         assert!(ends(shell));
     }
 
-    /// What a stop asks of the processes of the machine.
-    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-    enum Asked {
-        List,
-        Kill(Pid),
-    }
-
-    /// Processes driven by the test: the `n`-th list (from 0) is `lists(n)`, without the
-    /// processes already stopped.
-    struct FakeProcesses<L: FnMut(usize) -> Vec<Listed>> {
-        lists: L,
-        asked: Vec<Asked>,
-    }
-
-    impl<L: FnMut(usize) -> Vec<Listed>> FakeProcesses<L> {
-        fn new(lists: L) -> Self {
-            FakeProcesses {
-                lists,
-                asked: Vec::new(),
-            }
-        }
-
-        fn killed(&self) -> Vec<Pid> {
-            self.asked
-                .iter()
-                .filter_map(|asked| match asked {
-                    Asked::Kill(pid) => Some(*pid),
-                    Asked::List => None,
-                })
-                .collect()
-        }
-
-        fn listed(&self) -> usize {
-            self.asked
-                .iter()
-                .filter(|&&asked| asked == Asked::List)
-                .count()
-        }
-    }
-
-    impl<L: FnMut(usize) -> Vec<Listed>> Processes for FakeProcesses<L> {
-        fn list(&mut self) -> Vec<Listed> {
-            let killed = self.killed();
-            let served = self.listed();
-            let listed = (self.lists)(served);
-            self.asked.push(Asked::List);
-            listed
-                .into_iter()
-                .filter(|process| !killed.contains(&process.pid))
-                .collect()
-        }
-
-        fn kill(&mut self, pid: Pid) {
-            self.asked.push(Asked::Kill(pid));
-        }
-    }
-
-    /// The process `pid`, child of `parent`, started at `start`.
-    fn process(pid: u32, parent: u32, start: u64) -> Listed {
-        Listed {
-            pid: Pid::from_u32(pid),
-            parent: Some(Pid::from_u32(parent)),
-            start,
-        }
-    }
-
-    /// The git stopped in the following tests: process 10, started at 100, child of 1.
-    const ROOT: u32 = 10;
-    const ROOT_START: u64 = 100;
-
-    /// `pids` as process identifiers, sorted.
-    fn pids(pids: &[u32]) -> Vec<Pid> {
-        pids.iter().map(|&pid| Pid::from_u32(pid)).collect()
-    }
-
-    /// `killed`, sorted.
-    fn sorted(mut killed: Vec<Pid>) -> Vec<Pid> {
-        killed.sort();
-        killed
+    #[test]
+    fn an_orphan_left_by_a_git_without_answer_is_stopped_too() {
+        let dir = TempDir::new().expect("temporary folder");
+        // a background job whose parent, a subshell, ends at once: no longer a descendant of
+        // git, it gives its Windows identifier, then waits a minute at most, like the shell
+        let wait = "i=0; while [ $i -lt 60 ]; do sleep 1; i=$((i + 1)); done";
+        let waiting = GitCall {
+            timeout: Duration::from_secs(5),
+            ..shell(
+                dir.path(),
+                &format!("( {{ cat /proc/$BASHPID/winpid > orphan.pid; {wait}; }} & ); {wait}"),
+            )
+        };
+        assert_eq!(git(&dir).run(&waiting), Err(GitCallError::NoAnswer));
+        let orphan = fs::read_to_string(dir.path().join("orphan.pid")).expect("orphan started");
+        let orphan = Pid::from_u32(orphan.trim().parse().expect("process identifier"));
+        assert!(ends(orphan));
     }
 
     #[test]
-    fn a_descendant_started_after_the_processes_were_listed_is_stopped_too() {
-        // the real git (11) starts ssh (12) once the first list has been read
-        let mut processes = FakeProcesses::new(|n| {
-            let mut listed = vec![process(ROOT, 1, ROOT_START), process(11, ROOT, 100)];
-            if n > 0 {
-                listed.push(process(12, 11, 101));
-            }
-            listed
-        });
-        stop_descendants(Pid::from_u32(ROOT), ROOT_START, &mut processes);
-        assert_eq!(
-            sorted(processes.killed()),
-            pids(&[ROOT, 11, 12]),
-            "{:?}",
-            processes.asked
-        );
-        // the third list shows nothing new: the stop ends there
-        assert_eq!(processes.listed(), 3, "{:?}", processes.asked);
-    }
-
-    #[test]
-    fn the_root_is_stopped_before_its_descendants_are_looked_for() {
-        let mut processes =
-            FakeProcesses::new(|_| vec![process(ROOT, 1, ROOT_START), process(11, ROOT, 100)]);
-        stop_descendants(Pid::from_u32(ROOT), ROOT_START, &mut processes);
-        // stopped first, it cannot start other processes during the stop
-        assert_eq!(
-            processes.asked.first(),
-            Some(&Asked::Kill(Pid::from_u32(ROOT))),
-            "{:?}",
-            processes.asked
-        );
-    }
-
-    #[test]
-    fn a_process_started_before_the_process_its_parent_identifier_names_is_never_stopped() {
-        // 20 and 21 were started by earlier owners of the identifiers 10 and 11, reused
-        // since by git and its child
-        let mut processes = FakeProcesses::new(|_| {
-            vec![
-                process(ROOT, 1, ROOT_START),
-                process(11, ROOT, 100),
-                process(20, ROOT, 90),
-                process(21, 11, 99),
-                process(22, 20, 100),
-            ]
-        });
-        stop_descendants(Pid::from_u32(ROOT), ROOT_START, &mut processes);
-        assert_eq!(
-            sorted(processes.killed()),
-            pids(&[ROOT, 11]),
-            "{:?}",
-            processes.asked
-        );
-    }
-
-    #[test]
-    fn the_stop_ends_even_if_new_descendants_keep_appearing() {
-        // each list shows one more generation: a child of the previous one
-        let mut processes = FakeProcesses::new(|n| {
-            let generations = u32::try_from(n).expect("few lists") + 1;
-            iter::once(process(ROOT, 1, ROOT_START))
-                .chain((1..=generations).map(|g| process(ROOT + g, ROOT + g - 1, ROOT_START)))
-                .collect()
-        });
-        stop_descendants(Pid::from_u32(ROOT), ROOT_START, &mut processes);
-        assert!(processes.listed() <= 10, "{:?}", processes.asked);
-    }
-
-    /// The git of the `PATH`, isolated in `dir`, whose shell (its descendant) waits 20 seconds.
-    fn sleeping_git(dir: &TempDir) -> Child {
-        Command::new("git")
-            .args(["-c", "alias.test=!sleep 20", "test"])
+    fn the_real_git_is_stopped_with_its_job() {
+        let dir = TempDir::new().expect("temporary folder");
+        // the git of the `PATH`, whose shell (its descendant) waits a minute
+        let mut command = Command::new("git");
+        command
+            .args(["-c", "alias.test=!sleep 60", "test"])
             .current_dir(dir.path())
-            .envs(isolation(dir))
+            .envs(isolation(&dir))
             .stdin(Stdio::null())
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .expect("git of the PATH")
-    }
-
-    #[test]
-    fn the_real_git_is_stopped_although_no_list_was_read() {
-        let dir = TempDir::new().expect("temporary folder");
-        let started = seconds_since_epoch();
-        let mut child = sleeping_git(&dir);
-        let root = Pid::from_u32(child.id());
-        let mut processes = SystemProcesses {
-            system: System::new().expect("processes"),
-            root: &mut child,
-        };
-        processes.kill(root);
-        let deadline = Instant::now() + Duration::from_secs(5);
-        let stopped = iter::repeat_with(Instant::now)
-            .take_while(|&now| now < deadline)
-            .any(|_| {
-                thread::sleep(Duration::from_millis(10));
-                processes.root.try_wait().expect("state").is_some()
-            });
-        // the descendants, and the root if it is still there, so that nothing outlives the
-        // test
-        stop_descendants(root, started, &mut processes);
+            .stderr(Stdio::null());
+        let mut child = spawn_in_job(command).expect("git of the PATH");
+        stop(&mut *child);
+        // git and every process of its job have ended once the stop returns
+        let ended = child.try_wait().expect("state").is_some();
+        // nothing outlives the test, even if the stop failed
         let _ = child.kill();
-        let _ = child.wait();
-        assert!(stopped);
-    }
-
-    #[test]
-    fn the_clock_of_the_stop_is_the_one_of_the_starts_of_the_listed_processes() {
-        let dir = TempDir::new().expect("temporary folder");
-        let before = seconds_since_epoch();
-        let mut child = sleeping_git(&dir);
-        let after = seconds_since_epoch();
-        let root = Pid::from_u32(child.id());
-        let mut processes = SystemProcesses {
-            system: System::new().expect("processes"),
-            root: &mut child,
-        };
-        let start = processes
-            .list()
-            .iter()
-            .find(|process| process.pid == root)
-            .map(|process| process.start);
-        stop_descendants(root, before, &mut processes);
-        let _ = child.wait();
-        // its descendants, started after it, are not taken for older processes
-        assert!(
-            start.is_some_and(|start| (before..=after).contains(&start)),
-            "{start:?} {before} {after}"
-        );
+        assert!(ended);
     }
 
     #[test]

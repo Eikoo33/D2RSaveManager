@@ -21,10 +21,12 @@ private = { ignore = true }
 multiple-versions = "warn"
 skip = [
     # syn 2 is only used by the procedural macros of windows 0.62 (windows-implement,
-    # windows-interface), pulled by sysinfo 0.40 (latest release); everything else uses syn 3.
-    # Build-time only: nothing of it is embedded in the executable. Remove when sysinfo moves
-    # to a windows release built on syn 3 (cargo deny then reports this entry as unused).
-    { crate = "syn@2", reason = "windows 0.62 macros, via sysinfo; build-time only" },
+    # windows-interface), pulled by sysinfo 0.40 (latest release), and by those of windows
+    # 0.101, pulled by process-wrap 11.1 (latest release); everything else uses syn 3.
+    # Build-time only: nothing of it is embedded in the executable. Remove when sysinfo and
+    # process-wrap move to a windows release built on syn 3 (cargo deny then reports this entry
+    # as unused).
+    { crate = "syn@2", reason = "windows 0.62 and 0.101 macros, via sysinfo and process-wrap; build-time only" },
     # windows-sys 0.52 is the one of winit 0.30 (latest stable release, the event loop of the
     # icon of the notification area); everything else uses windows-sys 0.61. Remove when winit
     # moves to a newer windows-sys (cargo deny then reports this entry as unused).
