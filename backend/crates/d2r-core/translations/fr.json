@@ -128,6 +128,7 @@
   "error.parameter.invalid": "Valeur invalide pour {name} : « {value} » ({expected})",
   "error.parameter.logLevelExpected": "error, warn, info ou debug attendu",
   "error.parameter.unreadable": "Paramètres illisibles : {detail}",
+  "error.read.chronicleExpected": "Chronique attendue, trouvé 0x{found}",
   "error.read.endOfFile": "Fin de fichier inattendue (bit {bit})",
   "error.read.invalidBitCount": "Nombre de bits invalide : {count}",
   "error.read.invalidHuffmanCode": "Code Huffman invalide",

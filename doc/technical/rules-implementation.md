@@ -439,6 +439,7 @@ Where the rules come from, in the repository:
 | Horadric Cube | | `hasCube`, `NO_CUBE` | the field that says a character has a cube grid; the API code of a move to a cube that is not there |
 | One unique per inventory | `d2r-core` | `placement::limited_charms` | the groups of `carry1` and the check of an inventory |
 | Shared stashes | `d2r-save` | `stash` | reads a `.d2i`; the offset of the size of a tab is `TAB_SIZE_OFFSET` |
+| Shared stashes | `d2r-save` | `chronicle::read_chronicle`, `StashTab.chronicle` | reads the finds of the Chronicle tab (set items, uniques, runewords, each with its source and date) |
 | Shared stashes | `d2r-save` | `item::STACKABLE_V100`, `Item.stack_size` | the codes whose stack size is saved in versions 100 and 101; the stack size read |
 | Read error in an item list | `d2r-save` | `item::read_item_list`, `character::read_items`, `stash::read_d2i` | read an item list, the lists of a `.d2s`, the tabs of a `.d2i` |
 | Read error in an item list | `d2r-save` | `Character.item_error`, `Quality::Unknown` | the error kept with a save; the quality of an item whose quality is unknown |

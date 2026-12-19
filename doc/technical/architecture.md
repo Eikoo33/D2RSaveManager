@@ -85,7 +85,7 @@ graph TD
 
 | Crate | Zone | Role | Depends on (workspace) | Main external crates |
 |---|---|---|---|---|
-| `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials tab included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
+| `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
 | `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment). Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
 | `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app`, `d2r-core` | `jiff`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
@@ -269,7 +269,8 @@ The save format, without input / output: bytes in, model out.
 | `txt_table` | reading of a tab-separated `.txt` game table |
 | `item` | the items of a save and the reading of an item |
 | `character` | `read_d2s`, v97 to v105: the character, its quests, waypoints, base stats and skills section (points invested per class skill) |
-| `stash` | `read_d2i`, materials tab included |
+| `stash` | `read_d2i`, materials tab included; the Chronicle tab is read by `chronicle` |
+| `chronicle` | `read_chronicle`: the finds of the Chronicle tab of a `.d2i` (set items, uniques, runewords), see [The Chronicle tab](#the-chronicle-tab) |
 | `item_position` | `place_item`: the position of an item rewritten in its bytes (bits 35 to 52), for the item move; `read_one_item` |
 | `graft` | item move: `remove_item`, `insert_item`, `move_item` graft the bytes of an item into an item list of a `.d2s`, then rewrite the count, the size and the checksum; `d2s_checksum` |
 | `stash_graft` | the same for a normal tab of a `.d2i`: count and 16-bit size of the tab rewritten; moves inside a tab or between two tabs |
@@ -288,6 +289,7 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `ItemListSpan` | where an item list lies: count and items | the item move |
 | `Character.item_list`, `merc_item_list` | the item lists of the character and of its mercenary | |
 | `StashTab` | for each tab: its version, its range and its list | |
+| `StashTab.chronicle` | for the Chronicle tab: its finds (`Chronicle`, three lists of `ChronicleFind`) | the collection |
 | `Character.mercenary_type`, `mercenary_experience` | the type and the experience of the mercenary | |
 | `Character.strength`, `dexterity` | the base strength and dexterity | the equipment checks of the item move |
 | `energy`, `vitality`, `unused_stat_points`, `unused_skill_points`, `experience` | the other base statistics of the character | its statistics |
@@ -296,6 +298,39 @@ A full writer (re-encoding items) is designed, not implemented. The item move on
 | `Character.anya_scrolls` | whether Anya's scroll of resistance was read in Normal, Nightmare and Hell, taken from `quests` | resistances |
 | `Character.waypoints` | the active waypoints of each difficulty, `[[bool; WAYPOINT_COUNT]; 3]` | waypoints |
 | `Character.skills` | the points invested in each skill of the class, `[u8; CLASS_SKILL_COUNT]` (30) | skills |
+
+#### The Chronicle tab
+
+The Chronicle tab (type byte 2 of a tab header, `TabKind::Chronicle`) is the game's record of the set items, uniques and runewords the account has found. It exists in the shared stashes of Reign of the Warlock. It holds no item list. After its 64-byte tab header, its body is read by `chronicle::read_chronicle`. All values are little-endian.
+
+| Offset in the body | Size (bytes) | Field |
+|---|---|---|
+| 0 | 4 | magic `c0 ed ea c0` |
+| 4 | 2 | version (1 in the game's files, not checked) |
+| 6 | 2 | number of set items found |
+| 8 | 2 | number of uniques found |
+| 10 | 2 | number of runewords made |
+| 12 | 8 | zeros |
+| 20 | 10 per find | the finds: the set items, then the uniques, then the runewords |
+| after the finds | 64 in the game's files | trailer of unknown meaning, ignored |
+
+Each find (`ChronicleFind`):
+
+| Offset in the find | Size (bytes) | Field | What it holds |
+|---|---|---|---|
+| 0 | 4 | `id` | set item: column `*ID` of `setitems.txt`; unique: column `*ID` of `uniqueitems.txt`; runeword: identifier of its name string (the one a save holds for a runeword) |
+| 4 | 2 | `source` | identifier of the game string naming what dropped the item (a monster or an object such as a chest); 0 for a runeword |
+| 6 | 4 | `minutes` | date of the find, in minutes since 1970-01-01 00:00 UTC |
+
+What happens to a Chronicle that cannot be read:
+
+| Case | Result |
+|---|---|
+| fewer than 20 bytes in the body | `ReadError::EndOfFile` at the start of the body |
+| wrong magic | `ReadError::ChronicleExpected`, with the 32 bits read |
+| a find that does not fit in the tab (counts larger than the data) | `ReadError::EndOfFile` at the start of that find |
+
+In every case, the error goes into `StashTab.error`, `StashTab.chronicle` stays empty, and `read_d2i` goes on with the next tab. The body stops at the declared end of the tab, so the finds are never read from the next tab.
 
 Where the last four lie in the save:
 
