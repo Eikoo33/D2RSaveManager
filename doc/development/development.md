@@ -375,6 +375,8 @@ python3 -m unittest discover tools        # the tests of the script
 
 `.github/workflows/ci.yml` runs on each push to `main` and on each pull request that targets `main`. It never runs on another branch: work branches are checked locally.
 
+The push to `main` of a release commit (its message starts with `release:`) runs no job: the tag pushed with it starts `release.yml`, which calls `ci.yml` on the same commit.
+
 | Job | Runner | When | What it does |
 |---|---|---|---|
 | front end | Ubuntu | always | `npm ci`, `npm run test:coverage`, then `npm run build` (Node 22) |

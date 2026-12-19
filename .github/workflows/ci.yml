@@ -10,6 +10,8 @@
 # during development, the mutations of each increment's diff are run locally. release.yml passes
 # `mutations: false` for now (user decision, 2026-12-10).
 # Also called by release.yml before building the installer.
+# The push to main of a release commit (message starting with `release:`) runs no job: release.yml checks
+# the same commit through this workflow (user decision, 2026-12-19).
 name: CI
 
 on:
@@ -33,6 +35,9 @@ concurrency:
 
 jobs:
   frontend:
+    # The push to main of a release commit is not checked here: the tag pushed with it runs release.yml, which
+    # calls this workflow on the same commit (there, github.ref is the tag).
+    if: ${{ !(github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')) }}
     name: Front (tests, couverture, build)
     runs-on: ubuntu-latest
     steps:
@@ -64,6 +69,9 @@ jobs:
         run: npm run build
 
   rust:
+    # The push to main of a release commit is not checked here: the tag pushed with it runs release.yml, which
+    # calls this workflow on the same commit (there, github.ref is the tag).
+    if: ${{ !(github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'release:')) }}
     name: Backend Rust (cargo xtask verify --without-mutants, Windows)
     runs-on: windows-latest
     steps:

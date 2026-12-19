@@ -208,7 +208,7 @@ flowchart LR
    - the tag is compared with `backend/Cargo.toml`;
    - the tagged commit must be in the history of `main`;
    - the release note `doc/versions/release-notes/X.Y.md` must exist and not be empty, unless the release already exists: it then keeps its note.
-2. **`ci`**: `ci.yml` is called with `mutations: false`. It runs the front end on Ubuntu and `cargo xtask verify --without-mutants` on Windows.
+2. **`ci`**: `ci.yml` is called with `mutations: false`. It runs the front end on Ubuntu and `cargo xtask verify --without-mutants` on Windows. This is the only check of the release commit: the CI run started by its push to `main` skips its jobs.
 3. **`windows`**: builds the setup on `windows-latest`:
    - Rust toolchain of `rust-toolchain.toml`;
    - `cargo-about` 0.9.3;
