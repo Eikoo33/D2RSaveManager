@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T17:09:48Z'
+updated_date: '2026-12-19T17:19:12Z'
 labels:
   - backend
   - frontend
@@ -206,6 +206,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | c878b7ac / 5bc2a53d | green: `cargo xtask verify --without-mutants` GATES OK (2831 tests, golden replay run) | Done |
 | 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | cc017529 / 141c9583 | green: `cargo xtask verify --without-mutants` GATES OK (2833 tests, golden replay run) | Done |
 | 12 | 24 | rust-developer | A rune made in the cube is not a find: a rune that appears between two scans while the rune just below loses what the cube recipe takes is not recorded (user decision); after increment 23 | | | In progress |
+| 12 | 25 | frontend-developer | Wall: fourth indent, the tier headings and their tiles one step under their type (user decision) | | | In progress |
+| 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | | | To do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -355,4 +357,10 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Increment 23: the weapon types are the UI categories of the game (UICategory of itemtypes.txt, new field ItemBase.ui_category), labels from the game strings; armour stays grouped by the category of the base; Body armor / Armure de corps is a label of the wall only (key collection.type.bodyArmor), the item category keeps its name elsewhere | developer |
 | 2026-12-19 | Golden change of increment 23 checked by script: the same 682 entries with identical content, same totals per category, the rest of the answer identical | orchestrator |
 | 2026-12-19 | Open, for the user: fourth indent of the wall (types and tiers share an indent), Armure de corps everywhere or on the wall only, class items of the armour in their own groups, order of the weapon types, label Lancer | orchestrator |
+
+| 2026-12-19 | Wall: a fourth indent is added so that the tiers sit one step under their type | user |
+| 2026-12-19 | Wall: the class items of the armour get their own groups, as the class weapons | user |
+| 2026-12-19 | Wall: the weapon types keep the order of the game and the label Lancer of the game | user |
+| 2026-12-19 | Armure de corps everywhere or on the wall only: the user asks for a screenshot before answering | user |
+| 2026-12-19 | New Backlog task TASK-87 on main (other copies of a runeword in its card, by kind of base), commit dc0ad1bb | user |
 <!-- SECTION:NOTES:END -->
