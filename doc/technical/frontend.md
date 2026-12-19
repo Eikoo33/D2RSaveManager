@@ -347,7 +347,7 @@ The view never calls the API itself: it goes through `collection.ts`, in the sty
 | `startCollection(choice)` | `POST /api/collection/start` with `{ choice }` (`'new'` or `'takeOver'`, type `CollectionStartChoice`), then reads the view again; returns `{ fromChronicle, foundBefore }` (`CollectionStart`). A refusal (`COLLECTION_ALREADY_STARTED`, a disk error) is thrown, without a new read |
 | `markCollectionSeen()` | `POST /api/collection/seen` (`api.markCollectionSeen()`), then sets `collectionNovelties` of the status to 0, so that the badge of the tab disappears without waiting for the next status. The view read keeps the novelties it shows. A refusal is thrown and the count stays |
 | `followCollection()` | called in the `setup` of `CollectionView`, see below |
-| `collectionPercent(found, total)` | the percentage found, **rounded down** to a whole number, so that 100 % only means everything is found (681 / 682 gives 99); 0 when there is nothing to find |
+| `collectionPercent(found, total)` | the percentage found, **rounded down** to a whole number, so that 100 % only means everything is found (675 / 676 gives 99); 0 when there is nothing to find |
 
 `followCollection()` **consults** the collection: it reads the view, then, when the read succeeded and the view has novelties (`novelties > 0`), clears them with `markCollectionSeen()`.
 
@@ -380,7 +380,7 @@ So the novelties are cleared only by a read that brought them: never at every po
 | Element | Content | Keys |
 |---|---|---|
 | `.state` | the collection of this game mode is not started | `collection.notStarted` |
-| `.to-find` | one line per category, "Uniques: 415 to find" (label from the backend, number in the format of the language) | `collection.toFind` |
+| `.to-find` | one line per category, "Uniques: 409 to find" (label from the backend, number in the format of the language) | `collection.toFind` |
 | `.question` | "How do you want to start it?" | `collection.start.question` |
 | `button.new` | "New collection" | `collection.start.new` |
 | `button.takeOver` | "Take over what exists" | `collection.start.takeOver` |
@@ -412,7 +412,7 @@ A click on a button runs these steps:
 
 | Panel | Content | Keys |
 |---|---|---|
-| `.summary` | `.found`: "681 / 682 found (99%)", then the bar of the whole collection; then `.categories`, one row per category in the order of `categories`: its label, its bar, `.count` "414 / 415", `.percent` "99%" | `collection.found`, `collection.stats.count`, `stats.percent` |
+| `.summary` | `.found`: "675 / 676 found (99%)", then the bar of the whole collection; then `.categories`, one row per category in the order of `categories`: its label, its bar, `.count` "408 / 409", `.percent` "99%" | `collection.found`, `collection.stats.count`, `stats.percent` |
 | `.recent` | title "Last finds"; `.last-finds`, the `lastFinds` in the order received (most recent first; the backend leaves out the finds found before), see below; when the list is empty, `.no-finds` "No find yet.", as right after a take-over | `collection.stats.lastFinds`, `collection.stats.noFinds` |
 | `.progress` | title "Progress"; the chart `CollectionProgressChart` of `progress` against `total` | `collection.stats.progress` |
 

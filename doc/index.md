@@ -74,7 +74,7 @@ The ideas, features and bugs to come are the tasks of the Backlog board, in the 
 | Document | When to follow it |
 |---|---|
 | [Updating the game data after a D2R patch](procedures/game-data-update.md) | after every game patch; the entry point of the other procedures |
-| [Keeping the list of what only exists in Reign of the Warlock](procedures/collection-warlock-only-list.md) | a patch adds uniques, set items or runewords: which ones the collections of the Expansion leave out |
+| [Keeping the lists of what only exists in one kind of game](procedures/collection-kind-only-lists.md) | a patch adds uniques, set items or runewords: which ones the collections of the Expansion leave out, and which ones those of Reign of the Warlock leave out |
 | [Adding a new item type or category](procedures/new-item-type.md) | the game adds a type or a category of items |
 | [New item quality or per-item field](procedures/new-item-quality-or-field.md) | the game adds a quality, or a field saved with each item |
 | [New item location](procedures/new-item-location.md) | the game adds stash tabs, bigger grids or an equipment slot |

@@ -3,7 +3,10 @@ use std::collections::BTreeSet;
 use d2r_save::codec_tables::CodecSources;
 use d2r_save::item::{FLAG_RUNEWORD, Item, ItemFlags, QualityData};
 
-use super::{Catalogue, CatalogueEntry, CatalogueTables, EntryKind, Localized, UniqueFamily};
+use super::{
+    Catalogue, CatalogueEntry, CatalogueTables, EntryKind, Localized, TABLES_CATALOGUE,
+    UniqueFamily,
+};
 use crate::codec_tables::CodecTables;
 use crate::describe::item_describer::ItemDescriber;
 use crate::game_mode::GameKind::{self, Expansion, Warlock};
@@ -253,10 +256,9 @@ fn an_item_the_catalogue_does_not_hold_has_no_key() {
     assert_eq!(game_key(&unknown, En), None);
 }
 
-/// Identifiers of the entries of the catalogue of Reign of the Warlock whose kind `id` gives
-/// one.
-fn game_ids(id: impl Fn(&EntryKind) -> Option<i32>) -> BTreeSet<i32> {
-    Catalogue::game(Warlock)
+/// Identifiers of the entries of the catalogue of the game tables whose kind `id` gives one.
+fn tables_ids(id: impl Fn(&EntryKind) -> Option<i32>) -> BTreeSet<i32> {
+    TABLES_CATALOGUE
         .entries()
         .iter()
         .filter_map(|entry| id(&entry.kind))
@@ -290,36 +292,47 @@ fn counts(kind: GameKind) -> [usize; 4] {
 }
 
 #[test]
-fn the_catalogue_of_reign_of_the_warlock_counts_415_uniques_135_set_items_33_runes_and_99_runewords()
+fn the_catalogue_of_reign_of_the_warlock_counts_409_uniques_135_set_items_33_runes_and_99_runewords()
  {
-    assert_eq!(counts(Warlock), [415, 135, 33, 99]);
+    assert_eq!(counts(Warlock), [409, 135, 33, 99]);
 }
 
 #[test]
-fn the_catalogue_of_the_expansion_counts_397_uniques_127_set_items_33_runes_and_94_runewords() {
-    assert_eq!(counts(Expansion), [397, 127, 33, 94]);
+fn the_catalogue_of_the_expansion_counts_385_uniques_127_set_items_33_runes_and_94_runewords() {
+    assert_eq!(counts(Expansion), [385, 127, 33, 94]);
 }
 
 #[test]
-fn the_catalogue_of_the_expansion_leaves_out_what_the_list_names() {
+fn the_catalogue_of_each_kind_of_game_leaves_out_the_list_of_the_other_kind() {
     let expansion = Catalogue::game(Expansion);
+    let warlock = Catalogue::game(Warlock);
+    // what only exists in Reign of the Warlock, the latent and renewed sunder charms included
     for key in [
         "unique:408",
         "unique:419",
         "unique:425",
+        "unique:426",
+        "unique:437",
         "set:132",
         "set:139",
         "runeword:coven",
     ] {
         assert!(expansion.entry(key).is_none(), "{key}");
-        assert!(Catalogue::game(Warlock).entry(key).is_some(), "{key}");
+        assert!(warlock.entry(key).is_some(), "{key}");
     }
-    // the rest is the same, in the same order
-    let warlock_keys: Vec<&str> = keys(Catalogue::game(Warlock))
-        .into_iter()
-        .filter(|key| expansion.entry(key).is_some())
-        .collect();
-    assert_eq!(keys(expansion), warlock_keys);
+    // what only exists in the Expansion: the original sunder charms
+    for key in ["unique:401", "unique:406"] {
+        assert!(expansion.entry(key).is_some(), "{key}");
+        assert!(warlock.entry(key).is_none(), "{key}");
+    }
+    // the rest is the catalogue of the tables, in the same order
+    for catalogue in [expansion, warlock] {
+        let tables_keys: Vec<&str> = keys(&TABLES_CATALOGUE)
+            .into_iter()
+            .filter(|key| catalogue.entry(key).is_some())
+            .collect();
+        assert_eq!(keys(catalogue), tables_keys);
+    }
     // Coven is not found in the Expansion, Spirit is
     let runeword = |runeword_id| Item {
         flags: ItemFlags::new(FLAG_RUNEWORD),
@@ -335,6 +348,10 @@ fn the_catalogue_of_the_expansion_leaves_out_what_the_list_names() {
         kind_key(Expansion, &runeword(20635), Fr),
         Some("runeword:spirit")
     );
+    // an original Cold Rupture is only found in the Expansion
+    let cold_rupture = item("cm3", QualityData::Unique { row: 401 });
+    assert_eq!(kind_key(Expansion, &cold_rupture, En), Some("unique:401"));
+    assert_eq!(kind_key(Warlock, &cold_rupture, En), None);
 }
 
 #[test]
@@ -350,14 +367,14 @@ fn a_runeword_entry_gives_its_runes_in_order() {
 }
 
 #[test]
-fn the_game_catalogue_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms()
+fn the_catalogue_of_the_tables_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms()
  {
     let tables = UniquesAndSets::game();
     let left_out_uniques: BTreeSet<i32> = tables
         .uniques()
         .iter()
         .map(|unique| unique.id)
-        .filter(|id| !game_ids(unique_id).contains(id))
+        .filter(|id| !tables_ids(unique_id).contains(id))
         .collect();
     // Azurewrath, Constricting Ring, Darkfear, the nine uniques without a base and the six
     // on a quest item: the Amulet of the Viper, the Staff of Kings, the Horadric Staff, the
@@ -373,12 +390,12 @@ fn the_game_catalogue_leaves_out_the_quest_items_and_what_the_chronicle_leaves_o
         .set_items()
         .iter()
         .map(|item| item.id)
-        .filter(|id| !game_ids(set_item_id).contains(id))
+        .filter(|id| !tables_ids(set_item_id).contains(id))
         .collect();
     // Warlord's Glory
     assert_eq!(left_out_set_items, [127, 128, 129, 130, 131].into());
     // the six sunder charms and their crafted versions
-    let uniques = game_ids(unique_id);
+    let uniques = tables_ids(unique_id);
     for id in [401, 402, 403, 404, 405, 406, 427, 433, 434, 435, 436, 437] {
         assert!(uniques.contains(&id), "unique {id}");
     }

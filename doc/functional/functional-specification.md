@@ -1690,7 +1690,14 @@ The data folder is the folder where the application keeps its settings, its hist
 
 The collection tracks, for each game mode, the uniques, set items, runes and runewords found at least once (Backlog task TASK-25).
 
-- **What it holds**: every unique, set item, rune and runeword the game can drop or make, except the uniques that are quest items (Amulet of the Viper, Staff of Kings, Horadric Staff, Hell Forge Hammer, Khalim's Flail, Khalim's Will). Reign of the Warlock counts 415 uniques, 135 set items, 33 runes and 99 runewords; the Expansion 397, 127, 33 and 94.
+- **What it holds**: every unique, set item, rune and runeword the game can drop or make, except the uniques that are quest items (Amulet of the Viper, Staff of Kings, Horadric Staff, Hell Forge Hammer, Khalim's Flail, Khalim's Will). Reign of the Warlock counts 409 uniques, 135 set items, 33 runes and 99 runewords; the Expansion 385, 127, 33 and 94.
+
+- **One collection per kind of game**: each kind of game counts only what exists in it.
+
+  | Kind of game | Leaves out |
+  |---|---|
+  | Expansion | what only exists in Reign of the Warlock: the uniques of the Warlock, the uniques on a Colossal Jewel, the latent and renewed sunder charms, the sets Bane's Garments and Horazon's Splendor, the runewords Authority, Void, Coven, Vigilance and Ritual |
+  | Reign of the Warlock | what only exists in the Expansion: the original sunder charms (Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft) |
 
 - **Rules and their sources**: [business-rules.md](business-rules.md) ("Collection").
 
@@ -1787,7 +1794,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - the progress over time: the number of entries found by the end of each day holding a find, local time, against the number of entries to find;
   - the number of new finds (EF-COL-04).
 
-  A find of an item the catalogue of the mode no longer holds (a quest item found before it was left out, for instance) is not counted, nor new, nor listed; it is never removed from the collection.
+  A find of an item the catalogue of the mode no longer holds (a quest item found before it was left out, or an original sunder charm in Reign of the Warlock, for instance) is not counted, nor new, nor listed; it is never removed from the collection.
 
 - **EF-COL-09** A rune made in the Horadric Cube is not a find. A rune counts only when it is picked up. A save does not say where a rune comes from, so the collection keeps how many of each rune the saves of the mode held at the last scan, and compares:
 

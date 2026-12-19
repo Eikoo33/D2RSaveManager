@@ -1379,7 +1379,7 @@ fn each_scan_records_the_new_finds_in_the_collection_of_the_mode_shown() {
             origins(|origin| matches!(origin, Origin::Chronicle { .. })),
             origins(|origin| *origin == Origin::Scan),
         ),
-        (509, 41)
+        (509, 40)
     );
     assert_eq!(
         collection.novelties(Catalogue::game(GameKind::Warlock)),
@@ -1394,7 +1394,7 @@ fn each_scan_records_the_new_finds_in_the_collection_of_the_mode_shown() {
     assert!(
         logged.contains(&(
             Level::INFO,
-            "Collection of Reign of the Warlock, softcore: 550 new finds, 0 updated from the \
+            "Collection of Reign of the Warlock, softcore: 549 new finds, 0 updated from the \
              Chronicle"
                 .to_owned()
         )),
