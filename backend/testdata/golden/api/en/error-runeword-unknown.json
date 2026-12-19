@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/runeword",
+    "params": {
+      "name": "Spirit",
+      "category": "weap"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "code": "NOT_FOUND",
+      "message": "Runeword not found: Spirit (weap)",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

@@ -131,6 +131,7 @@
   "error.itemMove.unreadable": "La sauvegarde {file} ne peut pas être lue entièrement : {reason}",
   "error.itemMove.versionMismatch": "Les deux sauvegardes sont de versions différentes ({source} et {destination}) : l'objet ne peut pas passer de l'une à l'autre.",
   "error.notFound.character": "Personnage introuvable : {name}",
+  "error.notFound.runeword": "Mot runique introuvable : {name} ({category})",
   "error.notFound.set": "Set inconnu : {key}",
   "error.notFound.unique": "Objet unique introuvable : {id}",
   "error.parameter.booleanExpected": "true ou false attendu",

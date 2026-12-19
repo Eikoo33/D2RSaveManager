@@ -17,7 +17,7 @@
       "size": 100,
       "entries": [
         {
-          "key": "runeword:esprit",
+          "key": "runeword:esprit:shld",
           "items": [
             {
               "id": "64e8cf73",
@@ -420,7 +420,7 @@
           ]
         },
         {
-          "key": "runeword:eternite",
+          "key": "runeword:eternite:weap",
           "items": [
             {
               "id": "00000000",
@@ -664,7 +664,7 @@
           ]
         },
         {
-          "key": "runeword:fierte",
+          "key": "runeword:fierte:weap",
           "items": [
             {
               "id": "2a69cdb4",
@@ -868,7 +868,7 @@
           ]
         },
         {
-          "key": "runeword:fortitude",
+          "key": "runeword:fortitude:tors",
           "items": [
             {
               "id": "201c1f90",
@@ -1070,7 +1070,7 @@
           ]
         },
         {
-          "key": "runeword:glace",
+          "key": "runeword:glace:weap",
           "items": [
             {
               "id": "/Lydia#86b96c3e",
@@ -1481,7 +1481,7 @@
           ]
         },
         {
-          "key": "runeword:spiritualite",
+          "key": "runeword:spiritualite:weap",
           "items": [
             {
               "id": "04d99db1",

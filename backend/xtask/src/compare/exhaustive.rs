@@ -96,8 +96,8 @@ const PAGE_SIZE: u64 = 1000;
 /// One pass over the data, in the languages the servers are in: the requests are found in the
 /// responses of `reference` and sent to both, their gaps labelled `label`. The folders, the
 /// characters of each folder and every character; the stashes and every stash; every page of
-/// items of each scope and of each owner; every unique and every set met in the items; and a
-/// search per item name, `max_searches` at most.
+/// items of each scope and of each owner; every unique, every set and every runeword (for each
+/// category of its base) met in the items; and a search per item name, `max_searches` at most.
 fn pass(
     found: &mut Comparison,
     reference: &Side,
@@ -148,6 +148,22 @@ fn pass(
     }
     for key in distinct(&items, "setKey") {
         pass.get("/api/set", &[("key", &key)]);
+    }
+    let runewords: BTreeSet<(&str, &str)> = items
+        .iter()
+        .filter_map(|item| {
+            match (
+                item["runeword"].as_bool(),
+                item["name"].as_str(),
+                item["category"].as_str(),
+            ) {
+                (Some(true), Some(name), Some(category)) => Some((name, category)),
+                _ => None,
+            }
+        })
+        .collect();
+    for (name, category) in runewords {
+        pass.get("/api/runeword", &[("name", name), ("category", category)]);
     }
     for name in searched(&distinct(&items, "name"), max_searches) {
         pass.get(ITEMS, &[("q", name)]);
@@ -273,7 +289,13 @@ mod tests {
             }),
             "/api/items?scope=all&page=1&size=1000" => json!({
                 "entryTotal": 2000,
-                "entries": [{ "items": [described("Immortal King's Will", None, Some("Immortal King"))] }]
+                "entries": [
+                    { "items": [described("Immortal King's Will", None, Some("Immortal King"))] },
+                    { "items": [
+                        { "item": { "name": "Spirit", "runeword": true, "category": "shld" } },
+                        { "item": { "name": "Spirit", "runeword": true, "category": "shld" } }
+                    ] }
+                ]
             }),
             "/api/items?scope=active&page=0&size=1000" => json!({ "entryTotal": 1000 }),
             _ => json!({ "target": target }),
@@ -308,13 +330,14 @@ mod tests {
     }
 
     #[test]
-    fn every_character_stash_page_owner_unique_set_and_item_name_of_the_reference_is_compared() {
+    fn every_character_stash_page_owner_unique_set_runeword_and_item_name_of_the_reference_is_compared()
+     {
         let (reference, candidate) = (
             server(r"C:\reference", library),
             server(r"C:\candidate", library),
         );
         let found = one_pass(&reference, &candidate, 500);
-        assert_eq!((found.count, found.gaps), (19, Vec::<String>::new()));
+        assert_eq!((found.count, found.gaps), (21, Vec::<String>::new()));
         assert_eq!(
             targets(&candidate),
             [
@@ -334,9 +357,11 @@ mod tests {
                 "/api/items?owner=Archive%2FLydia&page=0&size=1000",
                 "/api/unique?id=275",
                 "/api/set?key=Immortal%20King",
+                "/api/runeword?name=Spirit&category=shld",
                 "/api/items?q=Immortal%20King%27s%20Will",
                 "/api/items?q=Ring",
                 "/api/items?q=Shako",
+                "/api/items?q=Spirit",
             ]
         );
     }
@@ -352,9 +377,9 @@ mod tests {
             server(r"C:\reference", library),
             server(r"C:\candidate", library),
         );
-        assert_eq!(one_pass(&reference, &candidate, 1).count, 17);
+        assert_eq!(one_pass(&reference, &candidate, 1).count, 18);
         assert_eq!(
-            targets(&candidate)[16],
+            targets(&candidate)[17],
             "/api/items?q=Immortal%20King%27s%20Will"
         );
     }
@@ -392,9 +417,10 @@ mod tests {
                 tally("/api/character", 2, 1),
                 tally("/api/stashes", 1, 0),
                 tally("/api/stash", 1, 0),
-                tally("/api/items", 9, 0),
+                tally("/api/items", 10, 0),
                 tally("/api/unique", 1, 0),
                 tally("/api/set", 1, 0),
+                tally("/api/runeword", 1, 0),
             ]
         );
     }

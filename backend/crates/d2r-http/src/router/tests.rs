@@ -31,6 +31,7 @@ use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems, SaveError};
 use d2r_app::settings::TimeOfDay;
 use d2r_app::time::timestamp::Timestamp;
+use d2r_core::codec_tables::Category;
 use d2r_core::describe::described_item::DescribedItem;
 use d2r_core::describe::item_describer::ItemDescriber;
 use d2r_core::game_mode::{GameKind, GameMode};
@@ -562,6 +563,66 @@ async fn a_unique_number_is_required_and_a_decimal_integer() {
         );
         assert!(app.scanned_with.lock().unwrap().is_empty());
     }
+}
+
+#[tokio::test]
+async fn a_runeword_lists_its_copies_made_in_a_base_of_the_category_asked() {
+    let mut snapshot = snapshot_in(Language::En);
+    let copy = |n, category: Category| {
+        let mut copy = item("/Lydia", n);
+        copy.record.item.runeword = true;
+        copy.record.item.name = "Spirit".to_owned();
+        copy.record.item.category = category;
+        copy.record.item.category_label = category.label(Language::En);
+        copy
+    };
+    snapshot.items = vec![copy(0, Category::Shield), copy(1, Category::Weapon)];
+    let answer = get(
+        &app_with(Language::En, snapshot),
+        "/api/runeword?name=spirit&category=weap",
+    )
+    .await;
+    assert_eq!(answer.status, 200);
+    assert_eq!(answer.content_type.as_deref(), Some("application/json"));
+    assert_eq!(answer.body["name"], "Spirit");
+    assert_eq!(answer.body["category"], "weap");
+    assert_eq!(answer.body["categoryLabel"], "Weapons");
+    assert_eq!(answer.body["owners"].as_array().unwrap().len(), 1);
+    assert_eq!(answer.body["owners"][0]["itemId"], "/Lydia#1");
+}
+
+#[tokio::test]
+async fn an_unknown_runeword_is_not_found_and_its_name_and_category_required() {
+    // goldens `api/en|fr/error-runeword-unknown.json`, `api/en/error-runeword-missing-name.json`,
+    // `api/en/error-runeword-missing-category.json`
+    for (language, message) in [
+        (Language::En, "Runeword not found: Spirit (weap)"),
+        (Language::Fr, "Mot runique introuvable : Spirit (weap)"),
+    ] {
+        let answer = get(
+            &app_with(language, snapshot_in(language)),
+            "/api/runeword?name=Spirit&category=weap",
+        )
+        .await;
+        assert_eq!(answer.status, 404);
+        assert_eq!(
+            answer.text(),
+            format!(
+                r#"{{"code":"NOT_FOUND","message":"{message}","timestamp":"2026-01-01T00:00:00.000Z"}}"#
+            )
+        );
+    }
+    let app = Arc::new(FakeApp::new());
+    for (uri, parameter) in [
+        ("/api/runeword?category=weap", "name"),
+        ("/api/runeword?name=Spirit", "category"),
+        ("/api/runeword", "name"),
+    ] {
+        let answer = get(&app, uri).await;
+        assert_eq!(answer.status, 400, "{uri}");
+        assert_eq!(answer.body, missing_parameter(parameter), "{uri}");
+    }
+    assert!(app.scanned_with.lock().unwrap().is_empty());
 }
 
 #[tokio::test]

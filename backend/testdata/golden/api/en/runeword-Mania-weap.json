@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/runeword",
+    "params": {
+      "name": "mania",
+      "category": "weap"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "name": "Mania",
+      "category": "weap",
+      "categoryLabel": "Weapons",
+      "owners": [
+        {
+          "itemId": "6926f596",
+          "ownerType": "character",
+          "ownerId": "/Valhara",
+          "ownerName": "Valhara",
+          "ownerClass": "Amazon",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Equipped — Right hand (swap)"
+        }
+      ]
+    }
+  }
+}

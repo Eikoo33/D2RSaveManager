@@ -3367,7 +3367,7 @@
           ]
         },
         {
-          "key": "runeword:bulwark",
+          "key": "runeword:bulwark:helm",
           "items": [
             {
               "id": "96dc7a83",
@@ -5176,7 +5176,7 @@
           ]
         },
         {
-          "key": "runeword:coven",
+          "key": "runeword:coven:helm",
           "items": [
             {
               "id": "7ee3b2bd",
@@ -5482,7 +5482,7 @@
           ]
         },
         {
-          "key": "runeword:crescent moon",
+          "key": "runeword:crescent moon:weap",
           "items": [
             {
               "id": "9e2c9ad3",

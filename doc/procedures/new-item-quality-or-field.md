@@ -421,7 +421,7 @@ File `backend/crates/d2r-save/src/item.rs`.
    - an arm `(_, "mythic") => Sheet::Mythic`;
    - tests in `sheet.rs`'s `mod tests`: the `(QualityData, Sheet)` table of `the_other_items_are_in_the_sheet_of_their_quality`, and the keys and labels tests.
 3. **Counts**: `scan/stash_scan.rs`, `readable`, counts the uniques and sets of a shared stash by key. Nothing to do, unless the new quality must be counted there.
-4. **Grouping** (`group_key` in `item_search.rs`): copies are grouped by `unique:<id>`, `set:<id>`, `runeword:<name>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice (ask); it also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`.
+4. **Grouping** (`group_key` in `item_search.rs`): copies are grouped by `unique:<id>`, `set:<id>`, `runeword:<name>:<category key of the base>`, else one group per item (`item:<id>`). A new quality with its own row could get `mythic:<id>`. This is a functional choice (ask); it also goes into `CLAUDE.md` ("Result grouping keys"), `api.md` and the tests of `group_key`.
 5. **Search**: nothing to do. The label is already in the searched text (`search_index.rs` `append_item`).
 
 ### A5. Contract

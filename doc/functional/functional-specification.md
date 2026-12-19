@@ -56,7 +56,7 @@ The interface is a web application, served on the user's machine by the backend,
 | Materials tab | tab of the modern stash (*Reign of the Warlock*) made of stacks: runes, gems, materials |
 | Scan | reading the saves, describing the items, updating the index and the scan history |
 | Copy (backup) | duplication of the saves folder into `<copies folder>/YYYYMMDD` (the date of the day: year, month, day) |
-| Copies (of an item) | several items of the same unique, the same set piece or the same runeword |
+| Copies (of an item) | several items of the same unique, the same set piece or the same runeword made in a base of the same kind (`RG-OBJ-06`) |
 
 ## 4. Functional requirements
 
@@ -486,7 +486,16 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **EF-OBJ-02** Below the sheet: the item's size in the inventory, and:
   - for a set piece, a box that lists all the pieces of the set, the number owned and, for each piece, its holders and location (archives included);
-  - for a unique, a box that lists all its copies and their holders, the current copy highlighted.
+  - for a unique, a box that lists all its copies and their holders, the current copy highlighted;
+  - for a runeword, the box of `EF-OBJ-06`.
+
+- **EF-OBJ-06** Below the sheet of a runeword: a box that lists all its copies made in a base of the same kind (`RG-OBJ-06`) and their holders, the current copy highlighted, exactly like the box of a unique: every copy listed, the one of the card included, active holders first, then by holder name.
+
+- **RG-OBJ-06** Copies of a runeword. Two items are copies of the same runeword when they carry the same runeword and their bases are of the same kind: weapon, body armour, helm or shield.
+  - An Insight made in a polearm and an Insight made in a staff are copies of each other (two weapons).
+  - A Phoenix made in a shield and a Phoenix made in a weapon are not.
+  - The kind is that of the base, given by the game data, never deduced from a name.
+  - **Business rule**: [Copies of a runeword](business-rules.md#copies-of-a-runeword). **Technical**: [Copies of a runeword](../technical/rules-implementation.md#copies-of-a-runeword).
 
 - **EF-OBJ-03** Items have their game image when it exists:
   - for charms, rings, amulets and jewels, the image variant assigned by the game;
@@ -573,7 +582,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **EF-RECH-04** Sorting by name, quality, owner or required level. The results are paginated.
 
-- **EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The banner expands to each copy.
+- **EF-RECH-05** The copies of the same unique, the same set piece or the same runeword form a banner ("×5 copies", first owners). The banner expands to each copy. The copies of a runeword are those of `RG-OBJ-06`: a Phoenix made in a weapon and a Phoenix made in a shield are two banners.
 
 - **EF-RECH-06** Keyboard navigation (↑ / ↓) and preview of the selected item.
 

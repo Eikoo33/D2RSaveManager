@@ -121,6 +121,11 @@ impl ToErrorReport for NotFound {
             }
             NotFound::Unique { id } => text_with(language, "error.notFound.unique", &[("id", id)]),
             NotFound::Set { key } => text_with(language, "error.notFound.set", &[("key", key)]),
+            NotFound::Runeword { name, category } => text_with(
+                language,
+                "error.notFound.runeword",
+                &[("name", name), ("category", category)],
+            ),
         };
         not_found(message)
     }
@@ -498,6 +503,15 @@ mod tests {
     #[test]
     fn an_unknown_unique_item_is_not_found() {
         assert_golden(&NotFound::Unique { id: 1 }, golden!("error-unique-unknown"));
+    }
+
+    #[test]
+    fn an_unknown_runeword_is_not_found() {
+        let error = NotFound::Runeword {
+            name: "Spirit".to_owned(),
+            category: "weap".to_owned(),
+        };
+        assert_golden(&error, golden!("error-runeword-unknown"));
     }
 
     #[test]
