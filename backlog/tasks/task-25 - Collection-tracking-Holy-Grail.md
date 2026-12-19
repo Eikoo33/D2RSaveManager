@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T17:20:42Z'
+updated_date: '2026-12-19T17:21:00Z'
 labels:
   - backend
   - frontend
@@ -209,6 +209,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 12 | 25 | frontend-developer | Wall: fourth indent, the tier headings and their tiles one step under their type (user decision) | | | In progress |
 | 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | | | To do |
 | 13 | 27 | rust-developer | Category of the body armour named Armures de corps everywhere in the application (filters, item cards, wall), the label of the wall alone removed (user decision); with increment 26 | | | To do |
+| 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request); after increment 25, same component | | | To do |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -366,4 +367,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | New Backlog task TASK-87 on main (other copies of a runeword in its card, by kind of base), commit dc0ad1bb | user |
 
 | 2026-12-19 | The category of the body armour is named Armures de corps (plural) everywhere in the application, the wall included; seen on the screenshots 11-mur-armure-fr and 12-objets-categories-fr | user |
+
+| 2026-12-19 | Wall: two buttons, unfold everything and fold everything | user |
+| 2026-12-19 | Fold everything folds the groups of every depth (only the categories stay visible, and a category unfolded again shows its families folded); the result is remembered like a fold made by hand | orchestrator |
 <!-- SECTION:NOTES:END -->
