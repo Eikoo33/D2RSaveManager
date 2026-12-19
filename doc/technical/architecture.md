@@ -42,8 +42,8 @@ The domain knows neither HTTP, nor the files, nor the system.
                     ▼                      ▼                       ▼
         ┌──────────────────────────────────────────────────────────────────────┐
         │ d2r-app: use cases (scan, list, search, archive, back up, configure, │
-        │ histories, item move, favourite lists) + ports (traits) + API DTOs + │
-        │ typed errors                                                         │
+        │ histories, item move, favourite lists), collection of a game mode +  │
+        │ ports (traits) + API DTOs + typed errors                             │
         └───────────┬──────────────────────────────────────────────┬───────────┘
                     ▼                                              ▼
         ┌──────────────────────────┐            ┌──────────────────────────────┐
@@ -97,6 +97,7 @@ graph TD
 #### Content of d2r-app
 
 - **Use cases**: scan and `SaveLibrary`, reads and search index, inventory export, archive, backup and git, settings, histories, item move and move buffer, favourite lists.
+- **Domain of its own**: the collection of a game mode (`collection`).
 - **Their ports**: [Ports of d2r-app](#ports-of-d2r-app).
 - **API DTOs**: module `models`.
 - **Typed errors** and their en / fr texts.
@@ -192,6 +193,7 @@ backend/
       src/item_move/          item move and move buffer
       src/export/             inventory export
       src/favourites/         favourite lists
+      src/collection/         collection of the items found, per game mode
       src/settings/           settings
       src/logs/               format of the log lines, reading of the logs
       src/time/               clock, instants and durations
@@ -746,6 +748,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `TableWriter` | `export::table` | the sheets become the bytes of a file, in memory, one adapter per format | `CsvZipWriter`, `XlsxWriter` |
 | `MoveBufferStore` | `item_move::buffer_store` | loads and saves the references of the move buffer of a game mode | `JsonMoveBufferStore` |
 | `FavouritesStore` | `favourites::favourites_store` | `load`, `save`, `rename`, `delete` the favourite lists of a game mode | `JsonFavouritesStore` |
+| `CollectionStore` | `collection::collection_store` | `load` the collection of a game mode (not started, started, or unreadable with its reason), `save` it | none yet (the JSON adapter of `d2r-infra` is to come) |
 | `LogLevelSwitch` | `settings::log_level` | `set` changes at once the lowest level written to the logs | `LevelSwitch` (in `d2r-server` `logging`) |
 | `LogFiles` | `logs::log_files` | `lines(number)`: the lines of the current log file (0), then of each rolled one; nothing for a file that does not exist | `LogFolder` |
 | `FolderOpener` | `folder_opener` | `open` shows a folder to the user; used for the folder of the logs and for the folders of the backups (`backup::explorer`) | `InExplorer` (in `d2r-server` `browser`) |
@@ -766,7 +769,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `error_messages` + `error_messages/item_move.rs`, `error_messages/buffer.rs`, `error_messages/restore.rs`, `error_messages/favourites.rs` | codes and en / fr texts of the typed errors. Those of the item move give the reason only, never the name of the item, which the interface gives |
 | `error_chain` | `ErrorChain`: an error followed by the chain of its sources, for the logs |
 | `folder_opener` | the port `FolderOpener`, a folder opened in the Explorer: the folder of the logs (`LogCommands::open_logs_folder`) and the folders of the backups (`backup::explorer`) |
-| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
+| `testing.rs` + `testing/` | tests and `testing` feature only: clock, disk, save_store, backup_target (`FakeBackupTarget`, the fake of the port `BackupTarget`), trash (`FakeTrash`, the fake of the port `Trash`), save_rewriter, move_buffer_store, favourites_store, collection_store (`FakeCollectionStore`: a collection per mode in memory, unreadable or unwritable on demand, number of writes), settings_store, history_store, table_writer, log_levels, log_files, folder_opener (hand-written fakes of the ports), log_capture |
 
 **`AppFacade`.**
 
@@ -1035,6 +1038,25 @@ The inventory export.
 | `grouping` | `group`: the indexed items sorted into the sheets, in their order, exclusions dropped, empty sheets absent; `json_sheets`: the sheets of the JSON export |
 | `format` | `ExportFormat`: key, extension, media type, `parse`. Its refusal `UnknownExportFormat` only carries the value; the route names the `format` parameter |
 | `inventory` | `InventoryExport<Z, X, C>`: the two writers and the clock. `export` gives the `ExportFile` of a format: dated name, media type, bytes of the writer or sheets of the JSON; `tables`, `file_name` |
+
+#### collection/
+
+The collection of the items found, one per game mode (Backlog task TASK-25). Pure and without I/O: no use case reads a scan or a Chronicle yet.
+
+| Module | What it does |
+|---|---|
+| `mode_collection` | `Collection` (start date and finds of one mode), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
+| `collection_store` | the port `CollectionStore` and `LoadedCollection` |
+
+`Collection`:
+
+- `start(at)` gives a started collection with nothing found.
+- `record(sighting, recording)` adds a find, or gives a find seen by a scan the date and source of the Chronicle. It returns `Recorded`: `New`, `Updated` or `Unchanged`.
+- `Recording::AfterStart` makes the new finds novelties, `Recording::TakeOver` does not.
+- `novelties()` counts the novelties, `clear_novelties()` clears them.
+- The finds are in a private map sorted by catalogue key: no find is ever removed.
+
+The rules: [Collection](rules-implementation.md#collection).
 
 #### favourites/
 

@@ -2620,3 +2620,59 @@ What the tables hold, checked on 2026-12-19:
 | a set item | its row of `setitems.txt` | save format |
 | a rune | its base | save format |
 | a runeword | its name: the save holds the identifier of the name of the runeword in the strings | save format |
+
+### A collection is started by the user
+
+Each game mode has its own collection: the kind of game (Expansion or Reign of the Warlock) crossed with softcore or hardcore, four collections in all.
+
+| State | What it means | Source |
+|---|---|---|
+| not started | the user has not started the collection of this mode: nothing is counted | a choice of the application |
+| started | the collection counts the finds from its start date, even when nothing is found yet | a choice of the application |
+
+The start date is kept with the collection.
+
+### A find
+
+A find is an entry of the catalogue seen for the first time in a game mode. It keeps:
+
+- the entry;
+- the date of the first time;
+- its origin (below);
+- for a find of the Chronicle, the source the Chronicle gives: the monster or chest that dropped the item, none when the Chronicle gives 0.
+
+A find never keeps who carries the item: neither a character nor a stash. A choice of the application.
+
+### Origins of a find
+
+| Origin | When | Date | Source |
+|---|---|---|---|
+| Chronicle | the Chronicle of a shared stash of Reign of the Warlock holds the entry | the date the Chronicle gives | save format |
+| scan | a scan after the start sees an item of the entry in a save | the scan that saw it | a choice of the application |
+| found before | the scan of the take-over of what exists, when the collection starts, sees an item of the entry | the take-over | a choice of the application |
+
+The Chronicle gives a date in minutes since 1970-01-01 00:00 UTC (save format).
+
+### The Chronicle is the reference
+
+The Chronicle is the reference for what it holds. A choice of the application.
+
+| The find kept | Seen again by | What happens |
+|---|---|---|
+| none | any origin | the entry becomes a find |
+| scan or found before | the Chronicle | the find takes the date, the source and the origin of the Chronicle |
+| scan or found before | a scan or the take-over | nothing changes: the first time stays |
+| Chronicle | any origin | nothing changes: a find of the Chronicle is never replaced |
+
+### A find is never removed
+
+An item sold, lost or destroyed stays counted. A choice of the application.
+
+### Novelties
+
+A choice of the application.
+
+- Each find recorded after the start is a novelty until the user looks at the collection.
+- The finds of the take-over are never novelties.
+- A find that takes the date of the Chronicle keeps its state: it does not become a novelty again.
+- Looking at the collection clears the novelties. The finds stay.
