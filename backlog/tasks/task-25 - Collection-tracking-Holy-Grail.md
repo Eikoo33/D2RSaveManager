@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T12:38:09Z'
+updated_date: '2026-12-19T12:38:53Z'
 labels:
   - backend
   - frontend
@@ -153,4 +153,6 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 
 | 2026-12-19 | The list of what only exists in Reign of the Warlock is kept by hand in a text file of the repository, embedded in the binary next to the game tables; the collections of the Expansion do not count these entries (new increment 16) | user |
 | 2026-12-19 | In the wall, a runeword is shown by the images of its runes side by side, in order, with its name below | user |
+
+| 2026-12-19 | Confirmed: no carrier is ever kept for a find; in Reign of the Warlock the Chronicle stays the reference at every scan for what it holds, everything else only gets a date | user |
 <!-- SECTION:NOTES:END -->
