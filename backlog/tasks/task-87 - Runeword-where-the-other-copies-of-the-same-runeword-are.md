@@ -1,14 +1,22 @@
 ---
 id: TASK-87
 title: 'Runeword: where the other copies of the same runeword are'
-status: To Do
+status: In Progress
 assignee: []
 created_date: '2026-12-19T17:12:40Z'
+updated_date: '2026-12-19T19:50:39Z'
 labels:
   - backend
   - frontend
   - docs
+milestone: m-10
 dependencies: []
+references:
+  - collection
+  - backend/crates/d2r-app/src/scan/item_search.rs
+  - backend/crates/d2r-app/src/scan/read_queries.rs
+  - backend/crates/d2r-http/src/router.rs
+  - frontend/src/components/UniquePanel.vue
 type: feature
 ordinal: 95000
 ---
@@ -46,3 +54,33 @@ Open questions for the user before development:
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `feature/runeword-copies`, created from `main` (`f4a9a55b`).
+
+Contract fixed before development, so that the two developers work in parallel:
+
+- `GET /api/runeword?name=<item name>&category=<category key>` answers `{ name, category, categoryLabel, owners }`, `owners` being the same records as those of `GET /api/unique`, in the same order (active owners first, then by normalized owner name); `RUNEWORD_NOT_FOUND` (404) when no copy matches; `MISSING_PARAMETER` (400) for a missing parameter.
+- A copy matches when the item carries a runeword, its normalized name equals the normalized `name` and its category key equals `category` (the category of the base comes from the item type of the game tables: `weapon`, `armor`, `helm`, `shield`).
+- Grouping key of the Items tab: `runeword:<normalized name>:<category key>`.
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | rust-developer | Grouping key of the runewords split by the category of the base; query `runeword_info`, DTO `RunewordInfo`, route `GET /api/runeword`, error `RUNEWORD_NOT_FOUND` with its texts en / fr; golden files and both `openapi.yaml`; backend documents (business-rules, rules-implementation, functional-specification, api, data-model, testing) | | | In progress |
+| 1 | 2 | frontend-developer | `api.runeword`, type `RunewordInfo`; component `RunewordPanel` on the model of `UniquePanel` (title, family, number of copies, lone copy, owners opening the item, read-only mode); shown in the Items tab, the character sheet and the stash sheet; i18n en / fr; frontend.md, ui-design.md | | | In progress |
+| 2 | 3 | orchestrator | User guide (sentence on the box, screenshot if one shows a runeword card), PDF, final checks on the merged result, groma scan and lint | | | To do |
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-19 | The kind of base is one of four families: weapon, body armour, helm, shield (not the exact item type, not the exact base) | user |
+| 2026-12-19 | The grouping of the results of the Items tab follows the same split: a Phoenix weapon and a Phoenix shield are two result lines | user |
+| 2026-12-19 | Milestone 1.7 | user |
+| 2026-12-19 | The box behaves exactly like the box of a unique: same look, the copy of the card listed with the others, same lone-copy case | user |
+| 2026-12-19 | The family is the category of the base item, read from the item type of the game tables; the route takes the name and the category rather than an item identifier, so that the box also works on the read-only sheet of a dated backup, as the box of a unique does | orchestrator |
+<!-- SECTION:NOTES:END -->
