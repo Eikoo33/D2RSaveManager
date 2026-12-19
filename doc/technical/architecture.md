@@ -428,7 +428,7 @@ The free space, the equipment and the attributes of the item move.
 - `required_class_id` gives the class a type is restricted to. It is read by `check_equip` and by the describer (`DescribedItem.requiredClass`).
 - `check_equip` checks that a `Slot` accepts the item for a `Wearer`.
   - It reads the attributes of the wearer (below), the `type_code`, `two_handed`, `one_or_two_handed` of the `ItemBase` of codec_tables, and the `required_strength` / `required_dexterity` of the item through `describe::required_attributes`.
-  - Refusals (`EquipRefusal`): body locations of the item types, free slot, rules of the hands, expansion-only slots 11 and 12.
+  - Refusals (`EquipRefusal`): body locations of the item types, free slot, rules of the hands.
   - The mercenary is checked by the rule of its kind (`mercenaries`). Class items are refused for it.
 
   Warnings of `check_equip`:

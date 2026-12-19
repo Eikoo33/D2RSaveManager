@@ -113,7 +113,6 @@ fn unreadable(source: Source, error: SaveError) -> CharacterDetail {
             hardcore: false,
             dead: false,
             ladder: false,
-            expansion: false,
             game_version: 0,
             game_version_label: String::new(),
             game_kind: None,
@@ -225,7 +224,6 @@ fn readable(
         hardcore: character.hardcore,
         dead: character.dead,
         ladder: character.ladder,
-        expansion: character.expansion,
         game_version: character.game_version,
         game_version_label: game_version_label(character.game_version, languages.ui).to_owned(),
         game_kind: GameKind::of_game_version(character.game_version),
@@ -515,7 +513,6 @@ mod tests {
                     hardcore: false,
                     dead: false,
                     ladder: false,
-                    expansion: false,
                     game_version: 0,
                     game_version_label: String::new(),
                     game_kind: None,
@@ -939,7 +936,6 @@ mod tests {
                 hardcore: false,
                 dead: true,
                 ladder: false,
-                expansion: true,
                 game_version: 3,
                 game_version_label: "Reign of the Warlock".to_owned(),
                 game_kind: Some(GameKind::Warlock),
@@ -1903,8 +1899,12 @@ mod tests {
             (info.class_id, info.class_name, info.game_version_label)
         };
         assert_eq!(
-            info(2, 1),
-            (2, "Nécromancien".to_owned(), "Classique".to_owned())
+            info(2, 3),
+            (
+                2,
+                "Nécromancien".to_owned(),
+                "Reign of the Warlock".to_owned()
+            )
         );
         assert_eq!(info(8, 4), (8, "?".to_owned(), String::new()));
     }

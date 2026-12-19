@@ -42,7 +42,6 @@ mod tests {
             hardcore: false,
             dead: false,
             ladder: false,
-            expansion: true,
             game_version: 2,
             game_version_label: String::new(),
             game_kind: Some(GameKind::Expansion),
