@@ -329,10 +329,15 @@ The **Collection** tab follows what you have found among everything the game can
 
 | Game mode | Uniques | Set items | Runes | Runewords |
 |---|---|---|---|---|
-| Reign of the Warlock | 415 | 135 | 33 | 99 |
-| Expansion | 397 | 127 | 33 | 94 |
+| Reign of the Warlock | 409 | 135 | 33 | 99 |
+| Expansion | 385 | 127 | 33 | 94 |
 
 The uniques that are quest items (the Horadric Staff, Khalim's Will…) are left out.
+
+Each game mode only counts what exists in it:
+
+- the uniques, set items and runewords added with Reign of the Warlock are not in the collections of the Expansion;
+- the six original sunder charms (Cold Rupture, Flame Rift…) count in the Expansion only, and their latent and renewed versions in Reign of the Warlock only.
 
 #### Starting a collection
 
