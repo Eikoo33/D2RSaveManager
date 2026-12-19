@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T12:35:41Z'
+updated_date: '2026-12-19T12:38:09Z'
 labels:
   - backend
   - frontend
@@ -88,15 +88,16 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 1 | 2 | rust-developer | `d2r-core`: catalogue of the collection built from the embedded tables: 421 uniques (the `disableChronicle` ones left out, except the 12 unique charms), 135 set items, 33 runes, the runewords; 4 categories and their sub-groups (uniques: weapons, armour, jewellery and charms, then item type; set items: one per set); one key per entry (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`) | 144b8145 / 4096da4e | green: `cargo xtask verify --without-mutants`, GATES OK, 2717 tests | Done |
 | 1 | 3 | rust-developer | `d2r-core`: game string tables `monsters.json`, `npcs.json`, `objects.json` embedded (source and licence in `game-data-update.md` and the README); name of the source of a find from its string identifier, in a given language | 5890f122 / d9892ea2 | green: `cargo xtask verify --without-mutants`, GATES OK | Done |
 | 1 | 4 | frontend-developer | Tab `Collection` in the header (empty view), its i18n keys en / fr, kept in `localStorage` like the others | 30d30314 / dea9eb08 | green: `npm run test:coverage` (1578 tests, gate without gap) and `npm run build` | Done |
-| 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, where it was seen, novelty), the port `collection_store` and its hand-written fake | | | To do |
+| 2 | 16 | rust-developer | `d2r-core`: hand-kept list, in an embedded text file next to the game tables, of what only exists in Reign of the Warlock (uniques, set items, runewords), proposed to the user before it is merged; one catalogue per kind of game, the Expansion one without these entries; the runes of a runeword in its entry, for its image; procedure to keep the list after a game patch | | | To do |
+| 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, novelty; no carrier), the port `collection_store` and its hand-written fake | | | To do |
 | 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | | | To do |
 | 3 | 7 | rust-developer | `d2r-app`: start of a collection: new from scratch, or take-over of what exists (Chronicle of the shared stash of the mode with date and source, then the items of the snapshot: current saves, shared stashes, archive folders, status found before, date of the take-over, no carrier); logs `collection` | | | To do |
-| 3 | 8 | rust-developer | `d2r-app`: step after each scan: every item of the catalogue seen for the first time in a started collection is recorded (date of the scan, character or stash that holds it), a find is never removed; count of novelties and its reset; logs | | | To do |
-| 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, found or missing, date, origin, source, where), percentages (global, category, sub-group), last finds, progress over time | | | To do |
+| 3 | 8 | rust-developer | `d2r-app`: step after each scan: every item of the catalogue seen for the first time in a started collection is recorded with the date of the scan and no carrier; in Reign of the Warlock the Chronicle of the shared stash is read again at each scan and stays the reference for what it holds (its date and its source); a find is never removed; count of novelties and its reset; logs | | | To do |
+| 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, found or missing, date, origin, source; the runes of a runeword for its image), percentages (global, category, sub-group), last finds, progress over time | | | To do |
 | 5 | 10 | rust-developer | `d2r-http` and `d2r-server`: routes `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, count of novelties in the status; assembly in the facade; golden files, `openapi.yaml`, `api.md`, `data-model.md` | | | To do |
 | 6 | 11 | frontend-developer | `api.ts` types and client, state of the collection, badge of the novelties on the tab, cleared when the tab is consulted | | | To do |
 | 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | | | To do |
-| 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, filter missing / found, detail of a find (date, source, where, found before) | | | To do |
+| 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, filter missing / found, a runeword shown by its runes side by side; detail of a find (date, source, found before) | | | To do |
 | 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | | | To do |
 | 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
 <!-- SECTION:PLAN:END -->
@@ -149,4 +150,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Key of a runeword in the catalogue: runeword: followed by its normalized English name, stable whatever the language; the entry also carries the identifier of its name string, by which the Chronicle names it | developer, accepted by the orchestrator |
 | 2026-12-19 | The 12 unique charms are kept by a rule on the data (a row marked disableChronicle is left out unless its base is a charm), pinned by a test on the excluded identifiers | developer, accepted by the orchestrator |
 | 2026-12-19 | The tab bar of the header is built from the list TABS instead of hand-written buttons, same rendering | developer, reported to the user |
+
+| 2026-12-19 | The list of what only exists in Reign of the Warlock is kept by hand in a text file of the repository, embedded in the binary next to the game tables; the collections of the Expansion do not count these entries (new increment 16) | user |
+| 2026-12-19 | In the wall, a runeword is shown by the images of its runes side by side, in order, with its name below | user |
 <!-- SECTION:NOTES:END -->
