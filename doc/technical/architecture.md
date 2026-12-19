@@ -246,6 +246,10 @@ frontend/src/
                     the first view mounts, then once per store.revision while one is open), listNames()/listsOf(),
                     actions of the rows and of the pick bar (error toasts) and of the favourites views (refusals
                     thrown), favouritesToBuffer() and its summary toast
+  collection.ts     collection of the game mode shown, for the Collection tab (TASK-25): followCollection() (read at
+                    each showing of the tab, then at each store.revision or change of the mode shown while it is
+                    shown; a read that brings novelties clears them), startCollection(), markCollectionSeen(),
+                    collectionPercent()
   dollSlots.ts      slots and sizes of the equipment dolls (character 8×7, mercenary 6×5), shared by CharacterLayout and ItemMoveDialog
   hiddenItems.ts    unservedCells(): hidden cells that are not those of a served hidden item (drawn as an item), shared by CharacterLayout, OwnerPanel, StashDetail and ItemMoveDialog
   charmTones.ts     colour of a charm source in the compositions (charm, Hellfire Torch, Annihilus): provided by CharacterDetail (provideSourceTones), read by StatSources and SkillsSummary (useSourceTone)

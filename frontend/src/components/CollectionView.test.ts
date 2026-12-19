@@ -1,28 +1,137 @@
-import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
-import type { Status } from '../api'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { api, ApiError, type CollectionGroup, type CollectionView as View, type Status } from '../api'
+import { collection } from '../collection'
 import { store } from '../store'
 import CollectionView from './CollectionView.vue'
 
-afterEach(() => {
-  store.status = null
+/** catégorie du mur, sans sous-groupe ni entrée */
+const category = (key: string, label: string, total: number, found = 0): CollectionGroup => ({
+  key,
+  label,
+  found,
+  total,
+  groups: [],
+  entries: [],
+})
+
+/** collection du mode affiché, dans l'état donné */
+function view(over: Partial<View> = {}): View {
+  return {
+    gameMode: { gameKind: 'rotw', hardcore: false },
+    state: 'notStarted',
+    startedAt: null,
+    found: 0,
+    total: 688,
+    novelties: 0,
+    originLabels: { chronicle: 'Chronicle', scan: 'Scan', foundBefore: 'Found before' },
+    categories: [
+      category('uniques', 'Uniques', 421),
+      category('setItems', 'Set items', 159),
+      category('runes', 'Runes', 33),
+      category('runewords', 'Runewords', 75),
+    ],
+    lastFinds: [],
+    progress: [],
+    ...over,
+  }
+}
+
+/** vue montée sur la collection lue `v` */
+async function open(v: View) {
+  vi.spyOn(api, 'collection').mockResolvedValue(v)
+  const w = mount(CollectionView)
+  await flushPromises()
+  return w
+}
+
+enableAutoUnmount(afterEach)
+
+beforeEach(() => {
+  store.status = { language: 'en', collectionNovelties: 0, gameMode: { gameKind: 'rotw', hardcore: false } } as Status
+  store.revision = 0
+  collection.view = null
+  collection.loading = false
+  collection.error = null
 })
 
 describe('CollectionView', () => {
-  it('affiche le titre de l’onglet et ce que montre la collection', () => {
-    const w = mount(CollectionView)
+  it('affiche le titre de l’onglet et ce que montre la collection', async () => {
+    const w = await open(view())
     expect(w.get('h2').text()).toBe('Collection')
     expect(w.get('.intro').text()).toBe(
       'The collection shows the uniques, set items, runes and runewords found and missing.',
     )
   })
 
-  it("les affiche dans la langue de l'interface", () => {
-    store.status = { language: 'fr' } as Status
-    const w = mount(CollectionView)
+  it("les affiche dans la langue de l'interface", async () => {
+    store.status!.language = 'fr'
+    const w = await open(view())
     expect(w.get('h2').text()).toBe('Collection')
     expect(w.get('.intro').text()).toBe(
       'La collection montre les uniques, les objets de set, les runes et les mots runiques trouvés et manquants.',
     )
+  })
+
+  it('signale la lecture tant que la collection n’est pas lue', async () => {
+    vi.spyOn(api, 'collection').mockReturnValue(new Promise(() => {}))
+    const w = mount(CollectionView)
+    await flushPromises()
+    expect(w.get('.loading').text()).toBe('Loading…')
+    expect(w.find('.state').exists()).toBe(false)
+  })
+
+  it('collection pas commencée : le dit, puis ce qu’il y a à trouver par catégorie', async () => {
+    const w = await open(view())
+    expect(w.get('.state').text()).toBe('The collection of this game mode is not started.')
+    expect(w.findAll('.to-find li').map((li) => li.text())).toEqual([
+      'Uniques: 421 to find',
+      'Set items: 159 to find',
+      'Runes: 33 to find',
+      'Runewords: 75 to find',
+    ])
+    expect(w.find('.found').exists()).toBe(false)
+    expect(w.find('.loading').exists()).toBe(false)
+  })
+
+  it('en français, les nombres dans le format de la langue', async () => {
+    store.status!.language = 'fr'
+    const w = await open(view({ categories: [category('uniques', 'Uniques', 1421)] }))
+    expect(w.get('.state').text()).toBe("La collection de ce mode de jeu n'est pas commencée.")
+    expect(w.get('.to-find li').text()).toBe('Uniques : 1\u202f421 à trouver')
+  })
+
+  it('collection commencée : ce qui est trouvé sur le total, et son pourcentage arrondi vers le bas', async () => {
+    const w = await open(view({ state: 'started', startedAt: Date.UTC(2026, 11, 1), found: 687 }))
+    expect(w.get('.found').text()).toBe('687 / 688 found (99%)')
+    expect(w.find('.state').exists()).toBe(false)
+    expect(w.find('.to-find').exists()).toBe(false)
+  })
+
+  it('en français', async () => {
+    store.status!.language = 'fr'
+    const w = await open(view({ state: 'started', found: 1000, total: 1000 }))
+    expect(w.get('.found').text()).toBe('1\u202f000 / 1\u202f000 trouvés (100 %)')
+  })
+
+  it('collection illisible : le dit comme une erreur', async () => {
+    const w = await open(view({ state: 'unreadable', total: 0, categories: [] }))
+    const error = w.get('.error-text')
+    expect(error.text()).toBe('The collection of this game mode cannot be read.')
+    expect(w.find('.found').exists()).toBe(false)
+    expect(w.find('.to-find').exists()).toBe(false)
+  })
+
+  it("lecture en échec : le message de l'erreur, à la place de la collection lue avant", async () => {
+    vi.spyOn(api, 'collection')
+      .mockResolvedValueOnce(view({ state: 'started', found: 3 }))
+      .mockRejectedValueOnce(new ApiError(0, 'OFFLINE', 'Backend unreachable: is it running?'))
+    const w = mount(CollectionView)
+    await flushPromises()
+    expect(w.find('.found').exists()).toBe(true)
+    store.revision++
+    await flushPromises()
+    expect(w.get('.error-text').text()).toBe('Backend unreachable: is it running?')
+    expect(w.find('.found').exists()).toBe(false)
   })
 })
