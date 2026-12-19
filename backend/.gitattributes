@@ -2,7 +2,8 @@
 # rustfmt.toml enforces newline_style = "Unix", and `cargo fmt --check` would refuse CRLF.
 * text=auto eol=lf
 # Game data (crates/*/donnees/): byte-for-byte copies of the game files, embedded with
-# include_str!; some have CRLF line endings, which git must not convert.
+# include_str!; some have CRLF line endings, which git must not convert. The lists kept by hand
+# next to them (donnees/collection/) are embedded the same way.
 crates/*/donnees/** -text
 # Reference saves (testdata/saves/): copies of real saves (versioned with the user's approval),
 # binary files that git must not convert.

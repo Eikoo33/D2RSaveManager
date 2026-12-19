@@ -544,17 +544,20 @@ Kinds of the skill bonuses in the API: `allSkills`, `classSkills`, `tree`, `elem
 
 ## Collection
 
-The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, built once from the embedded tables (`Catalogue::game`).
+The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, built once per kind of game from the embedded tables (`Catalogue::game`).
 
 | Type or function | What it does |
 |---|---|
 | `Catalogue::build(&CatalogueTables)` | builds the catalogue from the uniques and sets, the codec tables, the runewords and the strings |
-| `Catalogue::game()` | the catalogue of the game tables, built on first use |
+| `Catalogue::game(GameKind)` | the catalogue of a kind of game, built on first use: everything the tables count for `Warlock`, without the list of `WarlockOnly` for `Expansion` |
+| `Catalogue::without(&WarlockOnly)` | a copy of the catalogue without the entries of the list |
 | `Catalogue::entries()` | every entry: uniques, set items, runes, runewords |
 | `Catalogue::entry(key)` | the entry of a key, none if the catalogue has none |
 | `Catalogue::key_of(&DescribedItem, Language)` | the key of the entry of a described item, none for an item the catalogue does not hold |
 | `CatalogueEntry` | `key`, `name_key` (key of the name in the strings), `name` (`Localized`, the name in every language), `code` (the base, for the picture; none for a runeword), `kind` |
-| `EntryKind` | the category with its identifiers and sub-group: `Unique { id, family, item_type }`, `SetItem { id, set_key, set_name }`, `Rune`, `Runeword { name_id }` |
+| `EntryKind` | the category with its identifiers and sub-group: `Unique { id, family, item_type }`, `SetItem { id, set_key, set_name }`, `Rune`, `Runeword { name_id, runes }` (`runes`: the codes of its runes, `r01` to `r33`, in the order they go into the item) |
+| `WarlockOnly::parse(text, &Catalogue)` | reads the list of what only exists in Reign of the Warlock, each line checked against the catalogue given; `ListError` otherwise |
+| `WarlockOnly::contains(key)` | whether the list names a key |
 | `UniqueFamily` | `Weapons`, `Armour`, `JewelleryAndCharms` |
 | `Localized::text(Language)` | a name in a language, without gender tags nor colour codes (`text_format::plain`) |
 
@@ -565,7 +568,7 @@ The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, b
 | uniques | `UniquesAndSets::uniques()` | `UniqueDef`, by `*ID`, with `chronicle_disabled` (`disableChronicle`) |
 | set items | `UniquesAndSets::set_items()` | `SetItemDef`, by `*ID`, with `chronicle_disabled` |
 | runes | `CodecTables::items_of(Category::Rune)` | the base items of the category, by code |
-| runewords | `Runewords::all()` | `RunewordDef`, in the order of `runes.txt`, with `complete` and `name_id` (the string id of its name) |
+| runewords | `Runewords::all()` | `RunewordDef`, in the order of `runes.txt`, with `complete`, `name_id` (the string id of its name) and `runes` (the non-empty columns `Rune1` to `Rune6`) |
 
 ### Rows left out of the collection
 
@@ -582,9 +585,25 @@ The catalogue is the module `collection_catalogue` of `d2r-core`: pure domain, b
 
 The keys `unique:`, `set:` and `runeword:` are those of the grouping of the search results (`group_key` of `d2r-app` `scan/item_search.rs`). The grouping key of a runeword uses its name in the item language, so it equals the catalogue key only in English.
 
-### Expansion and Reign of the Warlock share the catalogue
+### One catalogue per kind of game
 
-`Catalogue::game` takes no `GameKind`: one catalogue serves every game mode.
+The list is the file `backend/crates/d2r-core/donnees/collection/reign-of-the-warlock-only.txt`, embedded with `include_str!` (`WARLOCK_ONLY_LIST`). Its format:
+
+| Line | Meaning |
+|---|---|
+| empty, or starting with `#` | ignored |
+| `<key> <English name>` | an entry: its catalogue key, one space, then the English name of the entry (`Localized::text(Language::En)`), which guards against an identifier that moved to another row |
+
+`WarlockOnly::parse` refuses the list at its first wrong line, numbered from 1:
+
+| `ListError` | Line |
+|---|---|
+| `Malformed { line }` | no name after the key |
+| `UnknownKey { line, key }` | a key the catalogue does not hold |
+| `WrongName { line, key, expected }` | a name that is not the English name of the entry |
+| `Duplicate { line, key }` | a key already listed |
+
+The catalogue of the Expansion (`EXPANSION_CATALOGUE`) reads the list against the catalogue of Reign of the Warlock (`WARLOCK_CATALOGUE`) and stops the application on a `ListError`. A wrong embedded list cannot ship: the test `the_embedded_list_is_valid` of `collection_catalogue/warlock_only.rs` and the tests that build both catalogues fail first.
 
 ### An item and its entry
 
@@ -597,4 +616,9 @@ The keys `unique:`, `set:` and `runeword:` are those of the grouping of the sear
 | runeword | its `name`, normalized, among the names of the runewords in the language of the description: `DescribedItem` holds no runeword identifier |
 | any other item | the entry `rune:<code>`, which only runes have |
 
-Tests: `collection_catalogue/tests.rs` (small tables for each rule, and the game tables for the counts, the rows left out and the unique names of the runewords).
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection_catalogue/tests.rs` | small tables for each rule; the game tables for the counts of each kind of game, the rows left out, the entries the Expansion leaves out, the runes of a runeword and the unique names of the runewords |
+| `collection_catalogue/warlock_only.rs` | the format of the list and each `ListError`; the embedded list is valid |
