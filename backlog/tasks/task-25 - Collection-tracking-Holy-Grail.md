@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T15:55:23Z'
+updated_date: '2026-12-19T16:09:30Z'
 labels:
   - backend
   - frontend
@@ -201,6 +201,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 8 | 17 | rust-developer | Last finds of the view without the found-before finds (user decision) | 4e5e87a6 / 532f5737 | green: `cargo xtask verify --without-mutants` GATES OK (2829 tests, golden replay run) | Done |
 | 8 | 18 | frontend-developer | Two unused CSS rules of CollectionView.vue removed (.to-find, .found; approved by the user); refusal of an already started collection shown in a toast | 6a8a418d / dfff836d | green: `npm run test:coverage` (1691 tests, gate without gap) and `npm run build` | Done |
 | 8 | 19 | frontend-developer | Name of a rune in orange, as in the game, everywhere in the application (user decision) | 27181808 / ab5b26b7 | green: `npm run test:coverage` (1693 tests, gate without gap) and `npm run build` | Done |
+| 9 | 20 | frontend-developer | Detail of a found entry: copies socketed in the same item on one line, followed by ×n (user decision) | | | In progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -322,4 +323,6 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Merged result checked at ab5b26b7: cargo xtask verify --without-mutants GATES OK (2829 tests, openapi copies identical); npm run test:coverage (97 files, 1693 tests, gate without gap) and npm run build green | orchestrator |
 | 2026-12-19 | Screenshots of the user guide to retake for the rune colour: items.png, favourites.png, probably stash-sheet.png | developer |
 | 2026-12-19 | Worktrees of the increments and their branches removed after their merge, on the user's request | orchestrator |
+
+| 2026-12-19 | Detail of a found entry: the copies socketed in the same item (two Ber runes of one Infinity) are shown on one line followed by ×2; the title keeps the number of copies | user |
 <!-- SECTION:NOTES:END -->
