@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T16:54:13Z'
+updated_date: '2026-12-19T17:09:48Z'
 labels:
   - backend
   - frontend
@@ -204,8 +204,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 9 | 20 | frontend-developer | Detail of a found entry: copies socketed in the same item on one line, followed by ×n (user decision) | 8bd4d0f4 / 4201c459 | green: `npm run test:coverage` (1697 tests, gate without gap) and `npm run build` | Done |
 | 9 | 21 | frontend-developer | Wall: the count of each heading follows the filter (missing / total under the Missing filter; user request) | cf54af8d / cec758a0, repaired by 90be2c99 | green: `npm run test:coverage` (1696 tests in the worktree; merged result red at cec758a0, green at 90be2c99 with 1700 tests) and `npm run build` | Done |
 | 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | c878b7ac / 5bc2a53d | green: `cargo xtask verify --without-mutants` GATES OK (2831 tests, golden replay run) | Done |
-| 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | | | In progress |
-| 12 | 24 | rust-developer | A rune made in the cube is not a find: a rune that appears between two scans while the rune just below loses what the cube recipe takes is not recorded (user decision); after increment 23 | | | To do |
+| 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | cc017529 / 141c9583 | green: `cargo xtask verify --without-mutants` GATES OK (2833 tests, golden replay run) | Done |
+| 12 | 24 | rust-developer | A rune made in the cube is not a find: a rune that appears between two scans while the rune just below loses what the cube recipe takes is not recorded (user decision); after increment 23 | | | In progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -351,4 +351,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | A rune made in the cube does not count as a find: a rune must be picked up | user |
 | 2026-12-19 | How it is told: deduction between two scans (a rune that appears while the rune just below loses what the cube recipe takes is taken as made in the cube), a save holding neither identifier nor origin for a rune | user, on the orchestrator's proposal |
 | 2026-12-19 | Take-over: the runes present are marked found before in both kinds of game (the Chronicle holds no rune); the cube rule applies to the runes that appear afterwards | user |
+
+| 2026-12-19 | Increment 23: the weapon types are the UI categories of the game (UICategory of itemtypes.txt, new field ItemBase.ui_category), labels from the game strings; armour stays grouped by the category of the base; Body armor / Armure de corps is a label of the wall only (key collection.type.bodyArmor), the item category keeps its name elsewhere | developer |
+| 2026-12-19 | Golden change of increment 23 checked by script: the same 682 entries with identical content, same totals per category, the rest of the answer identical | orchestrator |
+| 2026-12-19 | Open, for the user: fourth indent of the wall (types and tiers share an indent), Armure de corps everywhere or on the wall only, class items of the armour in their own groups, order of the weapon types, label Lancer | orchestrator |
 <!-- SECTION:NOTES:END -->
