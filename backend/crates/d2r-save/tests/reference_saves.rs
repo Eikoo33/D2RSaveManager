@@ -5,6 +5,7 @@ use std::path::Path;
 
 use d2r_save::bit_reader::BitReader;
 use d2r_save::character::{Character, QUEST_COUNT, WAYPOINT_COUNT, read_d2s};
+use d2r_save::chronicle::{Chronicle, ChronicleFind};
 use d2r_save::codec_tables::CodecTables;
 use d2r_save::item::{Item, ItemListSpan, Mode, QualityData, read_item};
 use d2r_save::item_position::{Placement, StoragePage, place_item};
@@ -224,6 +225,73 @@ fn reads_the_other_base_statistics() {
         other_base_stats(&read("Lydia.d2s")),
         (393, 15, 0, 0, 1_415, 154, 550, 2_300_584_801)
     );
+}
+
+/// First and last finds of a block of the Chronicle, and its number of finds.
+fn ends(finds: &[ChronicleFind]) -> (usize, Option<&ChronicleFind>, Option<&ChronicleFind>) {
+    (finds.len(), finds.first(), finds.last())
+}
+
+/// Find of the Chronicle.
+fn find(id: u32, source: u16, minutes: u32) -> ChronicleFind {
+    ChronicleFind {
+        id,
+        source,
+        minutes,
+    }
+}
+
+#[test]
+fn reads_the_chronicle_of_the_reference_shared_stashes() {
+    let tabs = read_d2i(&bytes("ModernSharedStashSoftCoreV2.d2i"));
+    let tab = &tabs[6];
+    // 64 bytes of tab header, 20 of chronicle header, 509 finds of 10 bytes, 64 of trailer
+    assert_eq!(
+        (tab.kind, &tab.byte_range),
+        (TabKind::Chronicle, &(5_146..10_384))
+    );
+    assert_eq!(tab.error, None);
+    let chronicle = tab.chronicle.as_ref().expect("a chronicle");
+    assert_eq!(
+        ends(&chronicle.set_items),
+        (
+            126,
+            Some(&find(0, 2_974, 29_527_545)),
+            Some(&find(32, 2_899, 29_516_940))
+        )
+    );
+    assert_eq!(
+        ends(&chronicle.uniques),
+        (
+            363,
+            Some(&find(170, 2_950, 29_587_073)),
+            Some(&find(344, 3_103, 29_618_819))
+        )
+    );
+    assert_eq!(
+        ends(&chronicle.runewords),
+        (
+            20,
+            Some(&find(20_614, 0, 29_916_832)),
+            Some(&find(20_578, 0, 29_514_963))
+        )
+    );
+    // the other tabs have no chronicle
+    assert!(tabs[..6].iter().all(|tab| tab.chronicle.is_none()));
+
+    // hardcore: an empty chronicle (20 bytes of header, a trailer that is not zeros)
+    let tabs = read_d2i(&bytes("ModernSharedStashHardCoreV2.d2i"));
+    let tab = &tabs[6];
+    assert_eq!((tab.kind, tab.byte_range.len()), (TabKind::Chronicle, 148));
+    assert_eq!(
+        (&tab.error, &tab.chronicle),
+        (&None, &Some(Chronicle::default()))
+    );
+
+    // a stash of the expansion has no chronicle tab
+    let tabs = read_d2i(&bytes("SharedStashHardCoreV2.d2i"));
+    assert_eq!(tabs.len(), 3);
+    assert!(tabs.iter().all(|tab| tab.chronicle.is_none()));
 }
 
 #[test]

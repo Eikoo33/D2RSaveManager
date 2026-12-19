@@ -396,6 +396,7 @@ mod tests {
             items,
             item_list: None,
             error: None,
+            chronicle: None,
         }
     }
 
@@ -733,6 +734,7 @@ mod tests {
     fn broken(kind: TabKind, bit: u64, items: Vec<Item>) -> StashTab {
         StashTab {
             error: Some(ReadError::EndOfFile { bit }),
+            chronicle: None,
             ..tab(kind, 0, items)
         }
     }

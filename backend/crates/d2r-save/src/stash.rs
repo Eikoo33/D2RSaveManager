@@ -4,6 +4,7 @@ use std::ops::Range;
 
 use crate::bit_reader::BitReader;
 use crate::character::SIGNATURE;
+use crate::chronicle::{Chronicle, read_chronicle};
 use crate::codec_tables::CodecTables;
 use crate::error::ReadError;
 use crate::item::{Item, ItemListSpan, read_item_list};
@@ -68,8 +69,10 @@ pub struct StashTab {
     /// Where the item list of the tab lies; none for a chronicle tab or if the list could
     /// not be read.
     pub item_list: Option<ItemListSpan>,
-    /// Error that stopped the reading of the item list.
+    /// Error that stopped the reading of the item list, or of the Chronicle.
     pub error: Option<ReadError>,
+    /// Finds of a Chronicle tab; none for another tab or if the Chronicle could not be read.
+    pub chronicle: Option<Chronicle>,
 }
 
 /// Reads the tabs of a `.d2i` file, until data that is not a tab. Never fails: an item
@@ -98,27 +101,33 @@ pub fn read_d2i(bytes: &[u8]) -> Vec<StashTab> {
             break;
         }
         let start = bytes.len() - rest.len();
-        let (items, item_list, error) = if kind == TabKind::Chronicle {
-            // no `JM` item list in a chronicle tab
-            (Vec::new(), None, None)
+        // a tab larger than the file stops at its end
+        let end = size.min(rest.len());
+        let (items, item_list, chronicle, error) = if kind == TabKind::Chronicle {
+            // no `JM` item list in a chronicle tab, but its finds, within the tab
+            let body = rest.get(HEADER_SIZE..end).unwrap_or_default();
+            match read_chronicle(body, start + HEADER_SIZE) {
+                Ok(chronicle) => (Vec::new(), None, Some(chronicle), None),
+                Err(error) => (Vec::new(), None, None, Some(error)),
+            }
         } else {
             // positions in the whole file, for the errors
             reader.set_byte_position(start + HEADER_SIZE);
             match read_item_list(&mut reader, version, CodecTables::for_version(version)) {
-                Ok((items, span)) => (items, Some(span), None),
-                Err(error) => (Vec::new(), None, Some(error)),
+                Ok((items, span)) => (items, Some(span), None, None),
+                Err(error) => (Vec::new(), None, None, Some(error)),
             }
         };
         tabs.push(StashTab {
             index: tabs.len(),
             version,
-            // a tab larger than the file stops at its end
-            byte_range: start..start + size.min(rest.len()),
+            byte_range: start..start + end,
             kind,
             gold,
             items,
             item_list,
             error,
+            chronicle,
         });
         // past the end of the data: nothing left
         rest = rest.get(size..).unwrap_or_default();
@@ -130,6 +139,8 @@ pub fn read_d2i(bytes: &[u8]) -> Vec<StashTab> {
 mod tests {
     use super::{HEADER_SIZE, StashTab, TabKind, read_d2i};
     use crate::bit_writer::BitWriter;
+    use crate::chronicle::Chronicle;
+    use crate::chronicle::tests::{self as chronicle, find};
     use crate::error::ReadError;
     use crate::item::tests::{
         LIST_HEADER_SIZE, RUNE_SIZE, expected_rune, list, rune, rune_list_span,
@@ -194,14 +205,22 @@ mod tests {
                 items: vec![expected_rune(3, HEADER_SIZE + LIST_HEADER_SIZE)],
                 item_list: Some(rune_list_span(HEADER_SIZE + 2, 1)),
                 error: None,
+                chronicle: None,
             }]
         );
     }
 
     #[test]
-    fn does_not_read_the_content_of_a_chronicle_tab() {
-        // a chronicle tab has no `JM` item list: its content is not decoded
-        let stash = tab(TabKind::Chronicle, 0, b"nope");
+    fn reads_the_finds_of_a_chronicle_tab() {
+        // a chronicle tab has no `JM` item list; its 64-byte trailer is ignored
+        let content = [
+            chronicle::header(1, 0, 1),
+            chronicle::record(find(3, 4, 5)),
+            chronicle::record(find(6, 0, 7)),
+            vec![0xFF; 64],
+        ]
+        .concat();
+        let stash = tab(TabKind::Chronicle, 0, &content);
         assert_eq!(
             read_d2i(&stash),
             vec![StashTab {
@@ -213,8 +232,42 @@ mod tests {
                 items: Vec::new(),
                 item_list: None,
                 error: None,
+                chronicle: Some(Chronicle {
+                    set_items: vec![find(3, 4, 5)],
+                    uniques: Vec::new(),
+                    runewords: vec![find(6, 0, 7)],
+                }),
             }]
         );
+    }
+
+    #[test]
+    fn keeps_the_error_of_an_unreadable_chronicle_and_goes_on() {
+        // the first chronicle announces a find that its tab does not hold, even though the
+        // next tab follows: its error is at the end of its tab
+        let first = tab(TabKind::Chronicle, 0, &chronicle::header(1, 0, 0));
+        let stash = [first.clone(), empty_tab(2)].concat();
+        let tabs = read_d2i(&stash);
+        assert_eq!(
+            (&tabs[0].error, &tabs[0].chronicle),
+            (
+                &Some(ReadError::EndOfFile {
+                    bit: (first.len() as u64) * 8
+                }),
+                &None
+            )
+        );
+        assert_eq!(tabs[1].gold, 2);
+        // a chronicle tab that declares less than its header holds no chronicle at all
+        let content = chronicle::header(0, 0, 0);
+        let stash = tab_of_size(SIGNATURE, 0, TabKind::Chronicle, &content, 10);
+        assert_eq!(
+            read_d2i(&stash)[0].error,
+            Some(ReadError::EndOfFile { bit: 64 * 8 })
+        );
+        // a tab of another type has no chronicle, even with its bytes
+        let normal = tab(TabKind::Normal, 0, &chronicle::header(0, 0, 0));
+        assert_eq!(read_d2i(&normal)[0].chronicle, None);
     }
 
     #[test]
@@ -240,6 +293,7 @@ mod tests {
                     items: vec![expected_rune(2, HEADER_SIZE + LIST_HEADER_SIZE)],
                     item_list: Some(rune_list_span(HEADER_SIZE + 2, 1)),
                     error: None,
+                    chronicle: None,
                 },
                 StashTab {
                     index: 1,
@@ -253,6 +307,7 @@ mod tests {
                     ],
                     item_list: Some(rune_list_span(second_tab + HEADER_SIZE + 2, 2)),
                     error: None,
+                    chronicle: None,
                 },
             ]
         );
@@ -294,6 +349,7 @@ mod tests {
                             code: "zzz".to_owned()
                         }),
                     }),
+                    chronicle: None,
                 },
                 StashTab {
                     index: 1,
@@ -307,6 +363,7 @@ mod tests {
                     )],
                     item_list: Some(rune_list_span(second_tab + HEADER_SIZE + 2, 1)),
                     error: None,
+                    chronicle: None,
                 }
             ]
         );
@@ -329,6 +386,7 @@ mod tests {
             items: Vec::new(),
             item_list: Some(rune_list_span(HEADER_SIZE + 2, 0)),
             error: None,
+            chronicle: None,
         }]
     }
 
@@ -383,6 +441,7 @@ mod tests {
                 items: Vec::new(),
                 item_list: None,
                 error: Some(ReadError::EndOfFile { bit: (68 + 64) * 8 }),
+                chronicle: None,
             }
         );
     }

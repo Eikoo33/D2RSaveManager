@@ -55,6 +55,12 @@ pub enum ReadError {
         /// The 16 bits read instead of the marker.
         found: u16,
     },
+    /// Chronicle tab without its marker (bytes `c0 ed ea c0`).
+    #[error("chronicle marker 0xc0eaedc0 expected, found 0x{found:08x}")]
+    ChronicleExpected {
+        /// The 32 bits read instead of the marker, little-endian.
+        found: u32,
+    },
     /// File without the save signature (0xAA55AA55).
     #[error("save signature 0xaa55aa55 expected, found 0x{found:08x}")]
     InvalidSignature {
@@ -146,6 +152,10 @@ mod tests {
                 "item list marker JM (0x4d4a) expected, found 0x1234",
             ),
             (
+                ReadError::ChronicleExpected { found: 0x0403_0201 },
+                "chronicle marker 0xc0eaedc0 expected, found 0x04030201",
+            ),
+            (
                 ReadError::InvalidSignature { found: 7 },
                 "save signature 0xaa55aa55 expected, found 0x00000007",
             ),
@@ -204,6 +214,7 @@ mod tests {
                 code: "xyz".to_owned(),
             },
             ReadError::ItemListExpected { found: 0x1234 },
+            ReadError::ChronicleExpected { found: 7 },
             ReadError::InvalidSignature { found: 7 },
             ReadError::UnsupportedVersion { version: 96 },
             ReadError::MissingSection {
@@ -231,6 +242,7 @@ mod tests {
                 cause: Box::new(ReadError::EndOfFile { bit: 120 }),
             },
             ReadError::ItemListExpected { found: 0x1234 },
+            ReadError::ChronicleExpected { found: 7 },
             ReadError::InvalidSignature { found: 7 },
             ReadError::UnsupportedVersion { version: 96 },
         ]

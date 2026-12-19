@@ -64,7 +64,8 @@ Markers of a `.d2s` named below: `JM` starts an item list (then a 16-bit count o
 | `error.rs` | `Section` | names the section whose marker is missing |
 | `stash.rs` | `read_d2i` | reads the tabs of a `.d2i`, each behind a 64-byte header (see below) |
 | `stash.rs` | `TabKind` | the type of a tab: `Normal`, `Materials`, `Chronicle`, `Unknown(u8)` |
-| `stash.rs` | `StashTab` | one tab read: kind, gold, items |
+| `stash.rs` | `StashTab` | one tab read: kind, gold, items, and the finds of a Chronicle tab (`chronicle`) |
+| `chronicle.rs` | `read_chronicle` | reads the body of a Chronicle tab instead of an item list (layout: [The Chronicle tab](../technical/architecture.md#the-chronicle-tab)) |
 | `item_position.rs` | `StoragePage` | the grids an item can be written to: `Inventory` page 0, `Cube` 3, `Stash` 4 |
 | `item_position.rs` | `Placement` | where an item is written: `Stored { page, x, y }` or `Equipped { slot }` |
 | `item_position.rs` | `position_fields` | values and widths of the position fields to write |
@@ -240,7 +241,7 @@ Found by reading the code (no run). API codes named below (details in [api.md](.
 Backend:
 
 - `TabKind::from_byte` gives `Unknown(byte)` (`d2r-save/src/stash.rs`).
-- Its item list is still read: only a chronicle tab is skipped (`stash.rs`, `read_d2i`).
+- Its item list is still read: only a chronicle tab is read otherwise, as a Chronicle (`stash.rs`, `read_d2i`).
 - The scan adds its gold (`d2r-app/src/scan/stash_scan.rs`, `readable`), then skips it (`stash_scan.rs`). Its items are **neither listed, numbered nor counted**.
 - A read error of its list is not reported in `StashInfo.error`: the `continue` skips it.
 - `save_items::stash_items` skips it too (`d2r-app/src/item_move/save_items.rs`), so numbering stays consistent.
@@ -411,7 +412,7 @@ First ask the user, and record the answers in `business-rules.md`:
       Relics,
       // from_byte: 3 => Self::Relics,   byte: Self::Relics => 3,
       ```
-   3. If the tab has no item list (like `Chronicle`), add it to the `if kind == TabKind::Chronicle` branch of `read_d2i`.
+   3. If the tab has no item list (like `Chronicle`, whose branch of `read_d2i` reads its body with `chronicle::read_chronicle`), give it its own branch in `read_d2i`, which reads nothing or its own content.
    4. If it may give or receive items: `stash_graft::read_tab` refuses every kind but `Normal` (`stash_graft.rs`). Widen it, and extend `backend/crates/d2r-save/tests/stash_graft.rs`: a graft into and out of the new tab, the size of the tab corrected.
    5. The `parse/ModernSharedStashSoftCoreV2.d2i.json` golden file writes the type as a number: nothing changes unless a reference save holds the new tab.
 2. **`d2r-core`** (`backend/crates/d2r-core/src/scan_labels.rs`):

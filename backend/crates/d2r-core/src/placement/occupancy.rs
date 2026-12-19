@@ -205,6 +205,7 @@ mod tests {
             items,
             item_list: None,
             error: None,
+            chronicle: None,
         }
     }
 

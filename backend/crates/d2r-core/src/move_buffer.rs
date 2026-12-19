@@ -597,6 +597,7 @@ mod tests {
             items,
             item_list: None,
             error: None,
+            chronicle: None,
         };
         let first = lay(&mut bytes, &[(None, 1)]);
         let second = lay(&mut bytes, &[(Some(8), 2), (None, 1)]);
