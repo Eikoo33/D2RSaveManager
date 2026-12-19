@@ -135,7 +135,7 @@ fn a_collection_not_started_gives_the_totals_of_its_catalogue_alone() {
             state: CollectionState::NotStarted,
             started_at: None,
             found: 0,
-            total: 688,
+            total: 682,
             novelties: 0,
             origin_labels: english_origins(),
             categories: Vec::new(),
@@ -162,13 +162,13 @@ fn a_collection_not_started_gives_the_totals_of_its_catalogue_alone() {
         ]
         .map(|(key, label, total)| (key.to_owned(), label.to_owned(), total))
     };
-    assert_eq!(totals(&categories), expected(421, 135, 99));
+    assert_eq!(totals(&categories), expected(415, 135, 99));
     let expansion = view(&store, &snapshot(EXPANSION, Vec::new(), Vec::new()));
     assert_eq!(
         (expansion.game_mode, expansion.total),
-        (EXPANSION, 403 + 127 + 33 + 94)
+        (EXPANSION, 397 + 127 + 33 + 94)
     );
-    assert_eq!(totals(&expansion.categories), expected(403, 127, 94));
+    assert_eq!(totals(&expansion.categories), expected(397, 127, 94));
     assert_eq!(store.writes(), 0);
 }
 
@@ -205,7 +205,7 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_tier_or_
             CollectionState::Started,
             Some(Timestamp::from_millis(NOW)),
             0,
-            688
+            682
         )
     );
     assert_eq!(
@@ -239,7 +239,7 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_tier_or_
         ]
     );
     let tiers: Vec<usize> = weapons.groups.iter().map(|tier| tier.total).collect();
-    assert_eq!(tiers, [75, 78, 64]);
+    assert_eq!(tiers, [70, 78, 64]);
     let expansion = view(
         &holding(EXPANSION, &[]),
         &snapshot(EXPANSION, Vec::new(), Vec::new()),
@@ -249,7 +249,7 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_tier_or_
         .iter()
         .map(|tier| tier.total)
         .collect();
-    assert_eq!(expansion_tiers, [75, 78, 62]);
+    assert_eq!(expansion_tiers, [70, 78, 62]);
     assert_eq!(
         keys(&weapons.groups[0])[..3],
         ["unique:0", "unique:1", "unique:2"]
@@ -280,7 +280,7 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_tier_or_
     let in_armour: usize = armour.groups.iter().map(|group| group.total).sum();
     assert_eq!(
         (uniques.total, in_family, armour.total),
-        (421, 421, in_armour)
+        (415, 415, in_armour)
     );
     // the identifiers ascend in each sub-group
     for group in uniques
@@ -621,13 +621,15 @@ fn the_counts_go_up_from_each_entry_to_its_groups_and_ignore_what_the_catalogue_
             ("set:0", found),
             ("rune:r01", found),
             ("runeword:spirit", found),
-            // a unique of Reign of the Warlock, and a key no catalogue holds
+            // a unique of Reign of the Warlock, the Horadric Staff, a quest item no catalogue
+            // holds any more, and a key no catalogue holds
             ("unique:408", found),
+            ("unique:125", found),
             ("unique:99999", found),
         ],
     );
     let shown = view(&store, &snapshot(EXPANSION, Vec::new(), Vec::new()));
-    assert_eq!((shown.found, shown.total), (5, 657));
+    assert_eq!((shown.found, shown.total), (5, 651));
     let counted = counts(&shown.categories);
     let count = |key: &str| {
         counted
@@ -648,7 +650,7 @@ fn the_counts_go_up_from_each_entry_to_its_groups_and_ignore_what_the_catalogue_
         ]
         .map(count),
         [
-            (2, 403),
+            (2, 397),
             (2, count("weapons").1),
             (0, count("armour").1),
             (1, 127),
@@ -665,6 +667,26 @@ fn the_counts_go_up_from_each_entry_to_its_groups_and_ignore_what_the_catalogue_
             found: 5,
         }]
     );
+}
+
+#[test]
+fn a_novelty_the_catalogue_no_longer_holds_is_not_counted() {
+    let new = Find {
+        novelty: true,
+        ..scanned(NOW)
+    };
+    // the Horadric Staff, a quest item the catalogue no longer holds
+    let store = holding(EXPANSION, &[("rune:r01", new), ("unique:125", new)]);
+    let service = CollectionService {
+        store: &store,
+        clock: &clock(),
+        known: &Mutex::default(),
+    };
+    let shown = service.view(&snapshot(EXPANSION, Vec::new(), Vec::new()));
+    assert_eq!((shown.found, shown.novelties), (1, 1));
+    assert_eq!(service.novelties(EXPANSION), 1);
+    assert_eq!(service.mark_seen(EXPANSION), Ok(1));
+    assert_eq!(service.novelties(EXPANSION), 0);
 }
 
 #[test]
@@ -840,7 +862,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
         .start(&reference, StartChoice::TakeOver)
         .expect("started");
     let shown = service.view(&reference);
-    assert_eq!((shown.found, shown.total, shown.novelties), (560, 688, 0));
+    assert_eq!((shown.found, shown.total, shown.novelties), (560, 682, 0));
     let found: Vec<(&str, usize, usize)> = shown
         .categories
         .iter()
@@ -849,7 +871,7 @@ fn the_view_of_the_reference_saves_after_their_take_over() {
     assert_eq!(
         found,
         [
-            ("uniques", 373, 421),
+            ("uniques", 373, 415),
             ("setItems", 128, 135),
             ("runes", 33, 33),
             ("runewords", 26, 99),

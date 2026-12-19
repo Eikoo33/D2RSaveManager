@@ -5,6 +5,8 @@
 use std::collections::BTreeMap;
 use std::num::NonZeroU16;
 
+use d2r_core::collection_catalogue::Catalogue;
+
 use crate::time::timestamp::Timestamp;
 
 /// Milliseconds in a minute.
@@ -161,18 +163,19 @@ impl Collection {
         }
     }
 
-    /// Number of novelties.
-    pub fn novelties(&self) -> usize {
-        self.finds.values().filter(|find| find.novelty).count()
+    /// Number of novelties among the entries of `catalogue`: a find whose key it no longer
+    /// holds is not counted.
+    pub fn novelties(&self, catalogue: &Catalogue) -> usize {
+        self.finds()
+            .filter(|(key, find)| find.novelty && catalogue.entry(key).is_some())
+            .count()
     }
 
-    /// The user has seen the collection: no find is a novelty any more. Returns how many were.
-    pub fn clear_novelties(&mut self) -> usize {
-        let cleared = self.novelties();
+    /// The user has seen the collection: no find is a novelty any more.
+    pub fn clear_novelties(&mut self) {
         for find in self.finds.values_mut() {
             find.novelty = false;
         }
-        cleared
     }
 }
 
@@ -187,8 +190,16 @@ mod tests {
     use std::collections::BTreeMap;
     use std::num::NonZeroU16;
 
+    use d2r_core::collection_catalogue::Catalogue;
+    use d2r_core::game_mode::GameKind;
+
     use super::{Collection, Find, Origin, Recorded, Recording, Sighting, chronicle_date};
     use crate::time::timestamp::Timestamp;
+
+    /// The catalogue of Reign of the Warlock, which holds every key of these tests.
+    fn catalogue() -> &'static Catalogue {
+        Catalogue::game(GameKind::Warlock)
+    }
 
     /// 2026-01-01T00:00:00Z.
     const NEW_YEAR: i64 = 1_767_225_600_000;
@@ -219,7 +230,7 @@ mod tests {
         assert_eq!(collection.started_at(), at(0));
         assert_eq!(collection.finds().count(), 0);
         assert_eq!(collection.find("rune:r01"), None);
-        assert_eq!(collection.novelties(), 0);
+        assert_eq!(collection.novelties(catalogue()), 0);
     }
 
     #[test]
@@ -235,7 +246,7 @@ mod tests {
                 novelty: true,
             })
         );
-        assert_eq!(collection.novelties(), 1);
+        assert_eq!(collection.novelties(catalogue()), 1);
     }
 
     #[test]
@@ -290,7 +301,7 @@ mod tests {
             collection.find("unique:3").map(|find| find.novelty),
             Some(false)
         );
-        assert_eq!(collection.novelties(), 0);
+        assert_eq!(collection.novelties(catalogue()), 0);
     }
 
     #[test]
@@ -311,7 +322,7 @@ mod tests {
             .collect();
         let restored = Collection::restore(at(0), finds);
         assert_eq!(restored, kept);
-        assert_eq!(restored.novelties(), 2);
+        assert_eq!(restored.novelties(catalogue()), 2);
         assert_eq!(
             Collection::restore(at(7), BTreeMap::new()),
             Collection::start(at(7))
@@ -399,7 +410,7 @@ mod tests {
                 novelty: false,
             })
         );
-        assert_eq!(collection.novelties(), 1);
+        assert_eq!(collection.novelties(catalogue()), 1);
     }
 
     #[test]
@@ -438,9 +449,9 @@ mod tests {
         );
         collection.record(Sighting::scan("rune:r02", at(1)), Recording::AfterStart);
         collection.record(Sighting::scan("rune:r03", at(2)), Recording::AfterStart);
-        assert_eq!(collection.novelties(), 2);
-        assert_eq!(collection.clear_novelties(), 2);
-        assert_eq!(collection.novelties(), 0);
+        assert_eq!(collection.novelties(catalogue()), 2);
+        collection.clear_novelties();
+        assert_eq!(collection.novelties(catalogue()), 0);
         assert_eq!(collection.finds().count(), 3);
         assert_eq!(
             collection.find("rune:r03"),
@@ -450,6 +461,5 @@ mod tests {
                 novelty: false,
             })
         );
-        assert_eq!(collection.clear_novelties(), 0);
     }
 }

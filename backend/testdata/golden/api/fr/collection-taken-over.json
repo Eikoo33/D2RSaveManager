@@ -16,7 +16,7 @@
       "state": "started",
       "startedAt": 1796083200000,
       "found": 560,
-      "total": 688,
+      "total": 682,
       "novelties": 0,
       "originLabels": {
         "chronicle": "Chronique",
@@ -28,19 +28,19 @@
           "key": "uniques",
           "label": "Uniques",
           "found": 373,
-          "total": 421,
+          "total": 415,
           "groups": [
             {
               "key": "weapons",
               "label": "Armes",
               "found": 199,
-              "total": 217,
+              "total": 212,
               "groups": [
                 {
                   "key": "normal",
                   "label": "Normal",
                   "found": 68,
-                  "total": 75,
+                  "total": 70,
                   "groups": [],
                   "entries": [
                     {
@@ -1532,66 +1532,6 @@
                           "socketedIn": null
                         }
                       ]
-                    },
-                    {
-                      "key": "unique:124",
-                      "name": "Bâton des Rois",
-                      "code": "msf",
-                      "category": "weap",
-                      "uniqueId": 124,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
-                      "copies": []
-                    },
-                    {
-                      "key": "unique:125",
-                      "name": "Bâton horadrique",
-                      "code": "hst",
-                      "category": "weap",
-                      "uniqueId": 125,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
-                      "copies": []
-                    },
-                    {
-                      "key": "unique:126",
-                      "name": "Marteau de forge des Enfers",
-                      "code": "hfh",
-                      "category": "weap",
-                      "uniqueId": 126,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
-                      "copies": []
-                    },
-                    {
-                      "key": "unique:127",
-                      "name": "Fléau de Khalim",
-                      "code": "qf1",
-                      "category": "weap",
-                      "uniqueId": 127,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
-                      "copies": []
-                    },
-                    {
-                      "key": "unique:128",
-                      "name": "Volonté de Khalim",
-                      "code": "qf2",
-                      "category": "weap",
-                      "uniqueId": 128,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
-                      "copies": []
                     }
                   ]
                 },
@@ -7801,13 +7741,13 @@
               "key": "jewelleryAndCharms",
               "label": "Bijoux et charmes",
               "found": 43,
-              "total": 60,
+              "total": 59,
               "groups": [
                 {
                   "key": "amul",
                   "label": "Amulettes",
                   "found": 12,
-                  "total": 14,
+                  "total": 13,
                   "groups": [],
                   "entries": [
                     {
@@ -7896,18 +7836,6 @@
                         "source": "Vieux Kaa, l’inhumain",
                         "novelty": false
                       },
-                      "copies": []
-                    },
-                    {
-                      "key": "unique:123",
-                      "name": "Amulette de la vipère",
-                      "code": "vip",
-                      "category": "amul",
-                      "uniqueId": 123,
-                      "setItemId": null,
-                      "runes": [],
-                      "state": "missing",
-                      "find": null,
                       "copies": []
                     },
                     {

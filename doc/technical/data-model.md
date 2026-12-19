@@ -868,8 +868,8 @@ CollectionSeen  { seen }
 | `state` | string | `notStarted`, `started` or `unreadable` |
 | `startedAt` | integer or null | when the collection was started, in milliseconds since 1970 (UTC), like `lastModified`; null unless `started` |
 | `found` | integer | entries of the catalogue found; 0 unless `started` |
-| `total` | integer | entries of the catalogue of the mode (688 in Reign of the Warlock, 657 in the Expansion); 0 when `unreadable` |
-| `novelties` | integer | finds not seen by the user yet; 0 unless `started` |
+| `total` | integer | entries of the catalogue of the mode (682 in Reign of the Warlock, 651 in the Expansion); 0 when `unreadable` |
+| `novelties` | integer | finds of entries of the catalogue not seen by the user yet; 0 unless `started` |
 | `originLabels` | `OriginLabels` | the label of each origin of a find, in the interface language, given once for the whole view |
 | `categories` | `CollectionGroup[]` | the four categories, in this order: `uniques`, `setItems`, `runes`, `runewords`. `notStarted`: the four categories with their `total` alone (`found` 0, no `groups`, no `entries`). `unreadable`: `[]` |
 | `lastFinds` | `RecentFind[]` | the 20 most recent finds whose `origin` is `chronicle` or `scan`, most recent first, then by `key` (the `foundBefore` finds are left out); `[]` unless `started` |

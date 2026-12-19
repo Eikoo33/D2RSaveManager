@@ -300,7 +300,7 @@ What the columns are:
 | `Class` | `itemtypes.txt` | class the type is restricted to, empty for all classes |
 | `code`, `type` | item tables | base code, code of its item type |
 | `stackable` | item tables | non-zero for a stackable base |
-| `quest`, `questdiffcheck` | item tables | non-zero for a quest item, and for one saved with its quest difficulty |
+| `quest`, `questdiffcheck` | item tables | non-zero for a quest item (a unique or a set item on such a base is left out of the collection), and for one saved with its quest difficulty |
 | `namestr` | item tables | key of the name in the strings |
 | `normcode`, `ubercode`, `ultracode` | item tables | codes of the normal, exceptional and elite versions (the tier) |
 | `levelreq`, `reqstr`, `reqdex` | item tables | required level, strength, dexterity |
@@ -684,7 +684,7 @@ A new unique, set item, set, runeword, magic or rare affix, or changed values or
    | a unique | `uniques_of_the_game` | `uniques_and_sets.rs` | `UniquesAndSets::game().unique(<*ID>)` has the new `name_key`, `code`, `level_req`, `carry_group` |
    | a set item or a set | `sets_of_the_game`, `bonuses_of_the_sets_of_the_game` | `uniques_and_sets.rs` | `set_item(<*ID>)`, `set_members("<set index>")`, `set_bonuses("<set index>")` |
    | a runeword | `runewords_of_the_game` | `runewords.rs` | `Runewords::game().runeword(<string id>)` gives the new `name_key` |
-   | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete` | `the_catalogue_of_reign_of_the_warlock_counts_421_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_403_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_game_catalogue_leaves_out_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the list of what only exists in Reign of the Warlock](collection-warlock-only-list.md) |
+   | a unique, a set item, a rune or a runeword, a changed `disableChronicle` or `complete`, a changed `quest` of the base of a unique or a set item | `the_catalogue_of_reign_of_the_warlock_counts_415_uniques_135_set_items_33_runes_and_99_runewords` and `the_catalogue_of_the_expansion_counts_397_uniques_127_set_items_33_runes_and_94_runewords` (rename them with the new counts), `the_game_catalogue_leaves_out_the_quest_items_and_what_the_chronicle_leaves_out_but_the_twelve_charms` | `collection_catalogue/tests.rs` | the counts of the catalogues of the collection, and the exact rows left out; then follow [Keeping the list of what only exists in Reign of the Warlock](collection-warlock-only-list.md) |
    | an affix | the tests of `affixes.rs` | `affixes.rs` | `magic_prefix_key(<row>)`, `rare_affix_key(<n>)`… |
    | a gem or rune bonus | the tests of `gems.rs` | `gems.rs` | |
    | a property code | the tests of `properties.rs` | `properties.rs` | |

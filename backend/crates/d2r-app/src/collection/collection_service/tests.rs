@@ -310,7 +310,7 @@ fn the_take_over_records_the_chronicle_with_its_dates_and_sources_then_what_the_
             pair("unique:3", from_chronicle(NEW_YEAR_MINUTES + 90, 517)),
         ]
     );
-    assert_eq!(collection.novelties(), 0);
+    assert_eq!(collection.novelties(Catalogue::game(Warlock)), 0);
 }
 
 #[test]
