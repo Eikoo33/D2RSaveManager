@@ -118,11 +118,29 @@ async function close() {
         </button>
       </div>
       <div class="fold-all">
-        <button type="button" class="small" :disabled="!allPaths.some(isCollapsed)" @click="setCollapsed([])">
-          {{ t('collection.wall.expandAll') }}
+        <button
+          type="button"
+          class="ghost small"
+          :title="t('collection.wall.expandAll')"
+          :aria-label="t('collection.wall.expandAll')"
+          :disabled="!allPaths.some(isCollapsed)"
+          @click="setCollapsed([])"
+        >
+          <svg class="fold-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 6 l5 5 5 -5 M7 13 l5 5 5 -5" />
+          </svg>
         </button>
-        <button type="button" class="small" :disabled="allPaths.every(isCollapsed)" @click="setCollapsed(allPaths)">
-          {{ t('collection.wall.collapseAll') }}
+        <button
+          type="button"
+          class="ghost small"
+          :title="t('collection.wall.collapseAll')"
+          :aria-label="t('collection.wall.collapseAll')"
+          :disabled="allPaths.every(isCollapsed)"
+          @click="setCollapsed(allPaths)"
+        >
+          <svg class="fold-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 18 l5 -5 5 5 M7 11 l5 -5 5 5" />
+          </svg>
         </button>
       </div>
     </div>
@@ -276,7 +294,7 @@ async function close() {
   gap: 10px 6px;
   margin: 6px 0 4px 22px;
 }
-/* ligne du filtre, suivi des boutons « tout déplier » et « tout replier » */
+/* ligne du filtre, suivi des deux icônes « tout déplier » et « tout replier » */
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -285,6 +303,21 @@ async function close() {
 }
 .fold-all {
   display: inline-flex;
-  gap: 6px;
+  align-items: center;
+  gap: 2px;
+}
+/* même trait que le chevron des titres de groupe, dans la couleur du bouton (atténuée, plus claire au survol) */
+.fold-all button {
+  display: inline-flex;
+  padding: 3px 5px;
+}
+.fold-icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 </style>
