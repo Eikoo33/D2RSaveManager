@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T14:15:35Z'
+updated_date: '2026-12-19T14:23:27Z'
 labels:
   - backend
   - frontend
@@ -20,7 +20,9 @@ modified_files:
   - backend/crates/d2r-app/src/collection/collection_service.rs
   - backend/crates/d2r-app/src/collection/collection_service/scan_tests.rs
   - backend/crates/d2r-app/src/collection/collection_service/tests.rs
+  - backend/crates/d2r-app/src/collection/collection_service/view_tests.rs
   - backend/crates/d2r-app/src/collection/collection_store.rs
+  - backend/crates/d2r-app/src/collection/collection_view.rs
   - backend/crates/d2r-app/src/collection/mode_collection.rs
   - backend/crates/d2r-app/src/error_messages.rs
   - backend/crates/d2r-app/src/error_messages/collection.rs
@@ -30,6 +32,8 @@ modified_files:
   - backend/crates/d2r-app/src/favourites/favourite_items.rs
   - backend/crates/d2r-app/src/lib.rs
   - backend/crates/d2r-app/src/logs/log_line.rs
+  - backend/crates/d2r-app/src/models.rs
+  - backend/crates/d2r-app/src/models/collection.rs
   - backend/crates/d2r-app/src/scan/read_queries.rs
   - backend/crates/d2r-app/src/scan/snapshot.rs
   - backend/crates/d2r-app/src/scan/stash_scan.rs
@@ -78,6 +82,7 @@ modified_files:
   - doc/procedures/new-language.md
   - doc/technical/architecture.md
   - doc/technical/configuration.md
+  - doc/technical/data-model.md
   - doc/technical/frontend.md
   - doc/technical/overview.md
   - doc/technical/rules-implementation.md
@@ -132,9 +137,9 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | aacd0e60, 1c1f28ba / c64f1d26 | green: `cargo xtask verify --without-mutants`, GATES OK, 2755 tests | Done |
 | 3 | 7 | rust-developer | `d2r-app`: start of a collection: new from scratch, or take-over of what exists (Chronicle of the shared stash of the mode with date and source, then the items of the snapshot: current saves, shared stashes, archive folders, status found before, date of the take-over, no carrier); logs `collection` | 86a0d543 / be1efdcb | green: `cargo xtask verify --without-mutants`, GATES OK, 2775 tests | Done |
 | 3 | 8 | rust-developer | `d2r-app`: step after each scan: every item of the catalogue seen for the first time in the started collection of the mode shown is recorded with the date of the scan and no carrier; in Reign of the Warlock the Chronicle of the shared stash is read again at each scan and stays the reference for what it holds (its date and its source); a find is never removed; count of novelties and its reset; logs | db7dc2d7 / 341841b9 | green: `cargo xtask verify --without-mutants`, GATES OK, 2803 tests | Done |
-| 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, missing, found and owned, or found and no longer owned; the copies owned today from the last scan (owner, location, item id to open its sheet), date, origin, source; the runes of a runeword for its image), percentages (global, category, sub-group), last finds, progress over time | | | In progress |
-| 5 | 10 | rust-developer | `d2r-http` and `d2r-server`: routes `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, count of novelties in the status; assembly in the facade; golden files, `openapi.yaml`, `api.md`, `data-model.md` | | | To do |
-| 6 | 11 | frontend-developer | `api.ts` types and client, state of the collection, badge of the novelties on the tab, cleared when the tab is consulted | | | To do |
+| 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, missing, found and owned, or found and no longer owned; the copies owned today from the last scan (owner, location, item id to open its sheet), date, origin, source; the runes of a runeword for its image), percentages (global, category, sub-group), last finds, progress over time | ca67d043, a9a2e3f0 / a25e00c3 | green: `cargo xtask verify --without-mutants`, GATES OK | Done |
+| 5 | 10 | rust-developer | `d2r-http` and `d2r-server`: routes `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, count of novelties in the status; assembly in the facade; golden files, `openapi.yaml`, `api.md`, `data-model.md` | | | In progress |
+| 6 | 11 | frontend-developer | `api.ts` types and client, state of the collection, badge of the novelties on the tab, cleared when the tab is consulted | | | In progress |
 | 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | | | To do |
 | 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, found but no longer owned in colour with a discreet mark, filter missing / found / no longer owned; a click on a found entry opens a detail panel that lists where its copies are today, each line opening the sheet of the character or stash on the item; a runeword shown by its runes side by side; detail of a find (date, source, found before) | | | To do |
 | 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | | | To do |
@@ -221,4 +226,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | The game has no translated name for the item types: the unique armour is grouped by the existing categories (helms, body armours, shields, gloves, boots, belts), the jewellery by amulets, rings, charms, jewels, and the unique weapons by the tier of their base: normal, exceptional, elite. This replaces the sub-groups by item type of 2026-12-18 | user |
 | 2026-12-19 | In French the family of the defensive uniques is labelled 'Équipement défensif' | user |
 | 2026-12-19 | Read model of the tab: one answer with the state (not started, started, unreadable), the four categories and their groups, each entry with its state (missing, owned, no longer owned), its find and its copies owned; dates in milliseconds, percentages computed by the interface; 240 KB of JSON for the reference saves after a take-over | developer, accepted by the orchestrator |
+
+| 2026-12-19 | Unique weapons by tier: 75 normal, 78 exceptional, 64 elite in Reign of the Warlock (62 elite in the Expansion); the tier comes from ItemBase.tier, already read from weapons.txt | developer |
+| 2026-12-19 | Contract given to increments 10 and 11, run in parallel: GET /api/collection answers the CollectionView of the mode shown; POST /api/collection/start takes a choice new or takeOver; POST /api/collection/seen clears the novelties; the status carries collectionNovelties | orchestrator |
 <!-- SECTION:NOTES:END -->
