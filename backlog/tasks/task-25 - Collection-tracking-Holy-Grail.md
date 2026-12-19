@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T17:21:00Z'
+updated_date: '2026-12-19T17:30:17Z'
 labels:
   - backend
   - frontend
@@ -206,10 +206,10 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 10 | 22 | rust-developer | Quest items left out of the catalogue of the collection, from the game tables (user decision) | c878b7ac / 5bc2a53d | green: `cargo xtask verify --without-mutants` GATES OK (2831 tests, golden replay run) | Done |
 | 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | cc017529 / 141c9583 | green: `cargo xtask verify --without-mutants` GATES OK (2833 tests, golden replay run) | Done |
 | 12 | 24 | rust-developer | A rune made in the cube is not a find: a rune that appears between two scans while the rune just below loses what the cube recipe takes is not recorded (user decision); after increment 23 | | | In progress |
-| 12 | 25 | frontend-developer | Wall: fourth indent, the tier headings and their tiles one step under their type (user decision) | | | In progress |
+| 12 | 25 | frontend-developer | Wall: fourth indent, the tier headings and their tiles one step under their type (user decision) | 7dfd15a3 / 19cff5e2 | green: `npm run test:coverage` (1701 tests, gate without gap) and `npm run build` | Done |
 | 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | | | To do |
 | 13 | 27 | rust-developer | Category of the body armour named Armures de corps everywhere in the application (filters, item cards, wall), the label of the wall alone removed (user decision); with increment 26 | | | To do |
-| 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request); after increment 25, same component | | | To do |
+| 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request) | | | In progress |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -370,4 +370,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 
 | 2026-12-19 | Wall: two buttons, unfold everything and fold everything | user |
 | 2026-12-19 | Fold everything folds the groups of every depth (only the categories stay visible, and a category unfolded again shows its families folded); the result is remembered like a fold made by hand | orchestrator |
+
+| 2026-12-19 | Increment 25: step of 12 px per depth (12, 24, 36), capped at the fourth; the tier heading is 12 px, semi-bold, muted (choice of the developer, to be seen by the user on the screenshot) | developer |
+| 2026-12-19 | Increment 28 launched as a first draft at the user's request, in parallel with increment 25 | user |
 <!-- SECTION:NOTES:END -->
