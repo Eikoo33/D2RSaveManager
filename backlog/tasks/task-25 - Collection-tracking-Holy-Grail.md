@@ -1,11 +1,11 @@
 ---
 id: TASK-25
 title: Collection tracking (Holy Grail)
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T19:03:15Z'
+updated_date: '2026-12-19T19:19:54Z'
 labels:
   - backend
   - frontend
@@ -98,6 +98,7 @@ modified_files:
   - doc/development/testing.md
   - doc/functional/business-rules.md
   - doc/functional/functional-specification.md
+  - doc/functional/user-guide.md
   - doc/index.md
   - doc/procedures/collection-warlock-only-list.md
   - doc/procedures/game-data-update.md
@@ -116,6 +117,7 @@ modified_files:
   - doc/technical/rules-implementation.md
   - doc/technical/storage.md
   - doc/technical/ui-design.md
+  - frontend/public/user-guide.pdf
   - frontend/src/App.test.ts
   - frontend/src/App.vue
   - frontend/src/api.test.ts
@@ -176,18 +178,18 @@ Show the uniques, set items, runes and runewords found and missing, with a perce
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A Collection tab in the header shows the collection of the game mode shown; each of the four game modes has its own collection
-- [ ] #2 At the first opening of a mode without a collection, the user chooses a new collection or the take-over of what exists
-- [ ] #3 The take-over records the finds of the game's Chronicle with their date and source, then the items seen by the scan (current saves, shared stashes, archive folders) as found before, dated the take-over, without carrier
-- [ ] #4 After each scan, an item of the catalogue seen for the first time is recorded with its date and where it was seen; a find stays counted when the item is gone
-- [ ] #5 The catalogue counts 421 uniques, 135 set items, 33 runes and the runewords of the game tables
-- [ ] #6 The wall shows the 4 categories and their sub-groups, found items in colour, missing ones greyed, with a filter missing / found
-- [ ] #7 The statistics give the global percentage, one per category and per sub-group, the last finds and the progress over time
-- [ ] #8 The tab carries a badge with the number of new finds, cleared when the tab is consulted
-- [ ] #9 The source of a find given by the Chronicle (monster or object) is shown by its game name
-- [ ] #10 The collection files of the data folder are documented in storage.md and the events of the collection are logged under their own category
-- [ ] #11 No save is written: the collection only reads the saves
-- [ ] #12 A click on a found entry of the wall lists where its copies are today (character or stash, location), each line opening the sheet on the item; an entry found but no longer owned carries a discreet mark and can be filtered
+- [x] #1 A Collection tab in the header shows the collection of the game mode shown; each of the four game modes has its own collection
+- [x] #2 At the first opening of a mode without a collection, the user chooses a new collection or the take-over of what exists
+- [x] #3 The take-over records the finds of the game's Chronicle with their date and source, then the items seen by the scan (current saves, shared stashes, archive folders) as found before, dated the take-over, without carrier
+- [x] #4 After each scan, an item of the catalogue seen for the first time is recorded with its date and where it was seen; a find stays counted when the item is gone
+- [x] #5 The wall shows the 4 categories and their sub-groups, found items in colour, missing ones greyed, with a filter missing / found
+- [x] #6 The statistics give the global percentage, one per category and per sub-group, the last finds and the progress over time
+- [x] #7 The tab carries a badge with the number of new finds, cleared when the tab is consulted
+- [x] #8 The source of a find given by the Chronicle (monster or object) is shown by its game name
+- [x] #9 The collection files of the data folder are documented in storage.md and the events of the collection are logged under their own category
+- [x] #10 No save is written: the collection only reads the saves
+- [x] #11 A click on a found entry of the wall lists where its copies are today (character or stash, location), each line opening the sheet on the item; an entry found but no longer owned carries a discreet mark and can be filtered
+- [x] #12 The catalogue leaves out the uniques that are quest items and counts 415 uniques, 135 set items, 33 runes and 99 runewords in Reign of the Warlock, 397, 127, 33 and 94 in the Expansion (user decision of 2026-12-19, replacing the 421 uniques of the first criterion)
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -212,7 +214,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | e3d41d72 / b908b22a | green: `npm run test:coverage` (1629 tests, gate without gap) and `npm run build` | Done |
 | 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, found but no longer owned in colour with a discreet mark, filter missing / found / no longer owned; a click on a found entry opens a detail panel that lists where its copies are today, each line opening the sheet of the character or stash on the item; a runeword shown by its runes side by side; detail of a find (date, source, found before) | 6b8fe402 / 31b69eeb | green: `npm run test:coverage` (1650 tests in the worktree, 1691 on the merged result, gate without gap) and `npm run build` | Done |
 | 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | a99fe2d0 / a4a4a098 | green: `npm run test:coverage` (1638 tests in the worktree, 1654 on the merged result, gate without gap) and `npm run build` | Done |
-| 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
+| 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | Done |
 | 8 | 17 | rust-developer | Last finds of the view without the found-before finds (user decision) | 4e5e87a6 / 532f5737 | green: `cargo xtask verify --without-mutants` GATES OK (2829 tests, golden replay run) | Done |
 | 8 | 18 | frontend-developer | Two unused CSS rules of CollectionView.vue removed (.to-find, .found; approved by the user); refusal of an already started collection shown in a toast | 6a8a418d / dfff836d | green: `npm run test:coverage` (1691 tests, gate without gap) and `npm run build` | Done |
 | 8 | 19 | frontend-developer | Name of a rune in orange, as in the game, everywhere in the application (user decision) | 27181808 / ab5b26b7 | green: `npm run test:coverage` (1693 tests, gate without gap) and `npm run build` | Done |
@@ -406,4 +408,12 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Increment 30: only the grid cell (ItemGrid) drew an orange border for a rune; it now asks the quality class without the category; the equipment doll is left as is (a rune cannot be equipped) | developer, accepted by the orchestrator |
 
 | 2026-12-19 | Protection of the collection files (backup, git sync): later, in its own task on main; a save that stays unreadable keeps blocking the rune recording of its mode (a false find is worse than a late one); texts of the start screen validated; feature declared finished ("merge") | user |
+
+| 2026-12-19 | Final checks on the merged result (main merged into the branch, commit 11aae17d, same tree as the merge commit 307e72aa): Rust runner GATES OK, 2859 tests, 2 ignored, openapi copies identical; front runner 1704 tests in 98 files, 100% lines and branches, build OK. User guide: Collection section, the 24 screenshots retaken with the new header (user decision) and 3 new ones, PDF regenerated, README gallery. groma after the merge: scan created 27 elements and refreshed 84; lint 29 findings, all accepted, 0 new, 1 stale line of groma-accepted.txt reported to the user (class_skill_ids, set_members). In criterion 4, where an item was seen is the origin of the find (Chronicle or scan): the carrier is not kept, by the user's decision | orchestrator |
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Collection tracking (Holy Grail) delivered: a Collection tab per game mode, started from nothing or by taking over the game's Chronicle and the saves; finds recorded after each scan and never removed, runes made in the Horadric Cube left out; a wall of every unique, set item, rune and runeword by category, type and tier, with filter, folding and the detail of where each found item is; statistics (percentages, last finds, progress) and a badge of new finds on the tab. Also: runes named in orange everywhere, body armour category named Armures de corps in French. Merged into main by commit 307e72aa (git merge --no-ff of feature/collection), final greens of both runners on the merged tree (Rust: GATES OK, 2859 tests; front end: 1704 tests, 100% coverage, build OK). Ships in release 1.7. Follow-ups kept as their own tasks: TASK-84 (finds of every game mode at each scan), TASK-85 and TASK-86 (restart, global and dated collections), TASK-88 (protection of the collection files).
+<!-- SECTION:FINAL_SUMMARY:END -->
