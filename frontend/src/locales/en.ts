@@ -125,6 +125,25 @@ const messages = {
   'collection.toFind': '{label}: {n} to find',
   'collection.found': '{found} / {total} found ({percent}%)',
   'collection.unreadable': 'The collection of this game mode cannot be read.',
+  'collection.start.question': 'How do you want to start it?',
+  'collection.start.new': 'New collection',
+  'collection.start.takeOver': 'Take over what exists',
+  'collection.start.hint.new': 'Starts with nothing found: only what the scans see from now on is recorded.',
+  'collection.start.hint.takeOver.rotw':
+    "Reads the game's Chronicle (the date and source of the uniques, set items and runewords it recorded), then your characters, archives and shared stash: what only they hold is marked found before, dated today.",
+  'collection.start.hint.takeOver.expansion':
+    'Reads your characters, archives and shared stash: everything they hold is marked found before, dated today. The Expansion has no Chronicle.',
+  'collection.start.confirmTitle': 'Start the collection',
+  'collection.start.mode': '{kind}, {hardcore}',
+  'collection.start.confirm.new':
+    'The collection of this game mode ({mode}) will start with nothing found. A started collection cannot be reset.',
+  'collection.start.confirm.takeOver':
+    'The collection of this game mode ({mode}) will start with what your saves already hold. A started collection cannot be reset.',
+  'collection.start.running.new': 'Starting the collection…',
+  'collection.start.running.takeOver': 'Taking over what exists… This may take a moment.',
+  'collection.start.done.new': 'Collection started: nothing found yet.',
+  'collection.start.done.takeOver.rotw': 'Collection taken over: {chronicle} find(s) from the Chronicle, {before} found before.',
+  'collection.start.done.takeOver.expansion': 'Collection taken over: {before} found before.',
   // sous-onglets de l'onglet Sauvegardes
   'backup.tab.restore': 'Restore',
   'backup.tab.settings': 'Settings',
