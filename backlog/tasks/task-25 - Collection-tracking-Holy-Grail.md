@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T13:49:37Z'
+updated_date: '2026-12-19T14:15:35Z'
 labels:
   - backend
   - frontend
@@ -217,4 +217,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | After a scan, only the collection of the mode shown is updated, for now; updating every started collection needs a rework of the walk of the scan and of the snapshot: Backlog task TASK-84, created on main | user |
 | 2026-12-19 | A scan find is dated the end of its scan (Snapshot.scanned_at). The collections are kept in memory after their first read (KnownCollections): the file is read once per mode and per run, written only when something changes; an unreadable file is read again only at the next start of the application | developer, accepted by the orchestrator |
 | 2026-12-19 | An unreadable Chronicle is logged at DEBUG after a scan (WARN at the take-over), so that the line does not repeat at every scan | developer, accepted by the orchestrator |
+
+| 2026-12-19 | The game has no translated name for the item types: the unique armour is grouped by the existing categories (helms, body armours, shields, gloves, boots, belts), the jewellery by amulets, rings, charms, jewels, and the unique weapons by the tier of their base: normal, exceptional, elite. This replaces the sub-groups by item type of 2026-12-18 | user |
+| 2026-12-19 | In French the family of the defensive uniques is labelled 'Équipement défensif' | user |
+| 2026-12-19 | Read model of the tab: one answer with the state (not started, started, unreadable), the four categories and their groups, each entry with its state (missing, owned, no longer owned), its find and its copies owned; dates in milliseconds, percentages computed by the interface; 240 KB of JSON for the reference saves after a take-over | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
