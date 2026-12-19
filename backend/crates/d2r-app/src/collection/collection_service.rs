@@ -16,7 +16,9 @@ use d2r_save::error::ReadError;
 use thiserror::Error;
 
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
+use crate::collection::collection_view::collection_view;
 use crate::collection::mode_collection::{Collection, Recorded, Recording, Sighting};
+use crate::models::collection::CollectionView;
 use crate::scan::snapshot::Snapshot;
 use crate::time::clock::Clock;
 use crate::time::timestamp::Timestamp;
@@ -205,6 +207,14 @@ impl CollectionService<'_> {
         Ok(cleared)
     }
 
+    /// The collection of the mode of `snapshot` (the mode shown), as the Collection tab shows
+    /// it with the items of `snapshot`. Records nothing.
+    pub fn view(&self, snapshot: &Snapshot) -> CollectionView {
+        let mut known = self.known();
+        let kept = known.of(self.store, snapshot.game_mode);
+        collection_view(&kept.collection, snapshot, self.clock)
+    }
+
     /// Writes `collection` as the collection of `mode`; a failure is logged.
     fn write(&self, mode: GameMode, collection: &Collection) -> Result<(), CollectionError> {
         self.store.save(mode, collection).map_err(|error| {
@@ -361,7 +371,7 @@ fn chronicle_keys<'a>(
 }
 
 /// `item` then the items socketed in it, at every depth.
-fn with_socketed(item: &DescribedItem) -> Vec<&DescribedItem> {
+pub(super) fn with_socketed(item: &DescribedItem) -> Vec<&DescribedItem> {
     let mut items = vec![item];
     for socketed in &item.socketed {
         items.extend(with_socketed(socketed));
@@ -373,3 +383,5 @@ fn with_socketed(item: &DescribedItem) -> Vec<&DescribedItem> {
 mod scan_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod view_tests;

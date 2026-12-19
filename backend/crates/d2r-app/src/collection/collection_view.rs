@@ -1,0 +1,374 @@
+//! The read model of the Collection tab: the collection of the mode shown, read against the
+//! catalogue of its kind of game and the items of the last scan. Each entry of the catalogue
+//! is missing, owned (the scan sees a copy) or no longer owned; the entries are grouped in
+//! four categories and their sub-groups; the statistics are the last finds and the progress
+//! day by day.
+
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, HashMap};
+
+use d2r_core::chronicle_sources::source_name;
+use d2r_core::codec_tables::{Category, CodecTables};
+use d2r_core::collection_catalogue::{Catalogue, CatalogueEntry, EntryKind, UniqueFamily};
+use d2r_core::language::Language;
+use d2r_core::search::normalize;
+use d2r_core::translations::text;
+
+use crate::collection::collection_service::with_socketed;
+use crate::collection::collection_store::LoadedCollection;
+use crate::collection::mode_collection::{Collection, Find, Origin};
+use crate::models::collection::{
+    CollectionCopy, CollectionEntry, CollectionGroup, CollectionState, CollectionView, EntryFind,
+    EntryState, FindOrigin, OriginLabels, ProgressPoint, RecentFind,
+};
+use crate::models::sets_and_uniques::SetOwner;
+use crate::scan::snapshot::Snapshot;
+use crate::time::clock::Clock;
+
+/// Number of last finds shown.
+const LAST_FINDS: usize = 20;
+
+/// The collection `loaded` of the mode of `snapshot`, with the items of `snapshot`, its days
+/// counted on `clock`.
+pub(crate) fn collection_view(
+    loaded: &LoadedCollection,
+    snapshot: &Snapshot,
+    clock: &dyn Clock,
+) -> CollectionView {
+    let catalogue = Catalogue::game(snapshot.game_mode.game_kind);
+    let view = CollectionView {
+        game_mode: snapshot.game_mode,
+        state: CollectionState::Unreadable,
+        started_at: None,
+        found: 0,
+        total: 0,
+        novelties: 0,
+        origin_labels: origin_labels(snapshot.languages.ui),
+        categories: Vec::new(),
+        last_finds: Vec::new(),
+        progress: Vec::new(),
+    };
+    match loaded {
+        LoadedCollection::Unreadable { .. } => view,
+        LoadedCollection::NotStarted => CollectionView {
+            state: CollectionState::NotStarted,
+            total: catalogue.entries().len(),
+            categories: wall(catalogue, None, snapshot)
+                .into_iter()
+                .map(|category| CollectionGroup {
+                    groups: Vec::new(),
+                    entries: Vec::new(),
+                    ..category
+                })
+                .collect(),
+            ..view
+        },
+        LoadedCollection::Started(collection) => {
+            let finds: Vec<(&CatalogueEntry, &Find)> = collection
+                .finds()
+                .filter_map(|(key, find)| Some((catalogue.entry(key)?, find)))
+                .collect();
+            let items = snapshot.languages.items;
+            CollectionView {
+                state: CollectionState::Started,
+                started_at: Some(collection.started_at()),
+                found: finds.len(),
+                total: catalogue.entries().len(),
+                novelties: collection.novelties(),
+                categories: wall(catalogue, Some(collection), snapshot),
+                last_finds: last_finds(&finds, items),
+                progress: progress(&finds, clock),
+                ..view
+            }
+        }
+    }
+}
+
+/// Labels of the origins in `ui`.
+fn origin_labels(ui: Language) -> OriginLabels {
+    OriginLabels {
+        chronicle: text(ui, "collection.origin.chronicle"),
+        scan: text(ui, "collection.origin.scan"),
+        found_before: text(ui, "collection.origin.foundBefore"),
+    }
+}
+
+/// The entries of the catalogue, sorted into the places of the wall.
+#[derive(Default)]
+struct Wall<'a> {
+    /// Each unique with its family and the category of its base.
+    uniques: Vec<(UniqueFamily, Category, CollectionEntry)>,
+    /// Each set item with the key and the name of its set.
+    set_items: Vec<(&'a str, String, CollectionEntry)>,
+    runes: Vec<CollectionEntry>,
+    runewords: Vec<CollectionEntry>,
+}
+
+/// The four categories of the wall: every entry of `catalogue`, with its find in
+/// `collection` and its copies in `snapshot`.
+fn wall(
+    catalogue: &'static Catalogue,
+    collection: Option<&Collection>,
+    snapshot: &Snapshot,
+) -> Vec<CollectionGroup> {
+    let languages = snapshot.languages;
+    let codec = CodecTables::game();
+    let mut copies = copies(catalogue, snapshot);
+    let mut wall = Wall::default();
+    for entry in catalogue.entries() {
+        let category = entry
+            .code
+            .as_deref()
+            .and_then(|code| codec.item(code))
+            .map(|base| base.category);
+        let find = collection.and_then(|collection| collection.find(&entry.key));
+        let copies = match find {
+            Some(_) => copies.remove(entry.key.as_str()).unwrap_or_default(),
+            None => Vec::new(),
+        };
+        let state = match (find, copies.is_empty()) {
+            (None, _) => EntryState::Missing,
+            (Some(_), false) => EntryState::Owned,
+            (Some(_), true) => EntryState::NotOwned,
+        };
+        let mut shown = CollectionEntry {
+            key: entry.key.clone(),
+            name: entry.name.text(languages.items).to_owned(),
+            code: entry.code.clone(),
+            category,
+            unique_id: None,
+            set_item_id: None,
+            runes: Vec::new(),
+            state,
+            find: find.map(|find| entry_find(find, languages.items)),
+            copies,
+        };
+        match &entry.kind {
+            EntryKind::Unique { id, family, .. } => {
+                shown.unique_id = Some(*id);
+                let category = category.unwrap_or(Category::Misc);
+                wall.uniques.push((*family, category, shown));
+            }
+            EntryKind::SetItem {
+                id,
+                set_key,
+                set_name,
+            } => {
+                shown.set_item_id = Some(*id);
+                let name = set_name.text(languages.items).to_owned();
+                wall.set_items.push((set_key, name, shown));
+            }
+            EntryKind::Rune => wall.runes.push(shown),
+            EntryKind::Runeword { runes, .. } => {
+                shown.runes = runes.clone();
+                wall.runewords.push(shown);
+            }
+        }
+    }
+    let ui = languages.ui;
+    let set_groups = split_by(wall.set_items, |(key, _, _)| *key)
+        .into_iter()
+        .map(|(key, members)| {
+            let label = members[0].1.clone();
+            let entries = members.into_iter().map(|(_, _, entry)| entry).collect();
+            group(key, label, Vec::new(), entries)
+        })
+        .collect();
+    vec![
+        group(
+            "uniques",
+            text(ui, "collection.category.uniques"),
+            families(wall.uniques, ui),
+            Vec::new(),
+        ),
+        group(
+            "setItems",
+            text(ui, "collection.category.setItems"),
+            set_groups,
+            Vec::new(),
+        ),
+        group(
+            "runes",
+            text(ui, "collection.category.runes"),
+            Vec::new(),
+            wall.runes,
+        ),
+        group(
+            "runewords",
+            text(ui, "collection.category.runewords"),
+            Vec::new(),
+            wall.runewords,
+        ),
+    ]
+}
+
+/// The families of the uniques, each split by the category of the bases when it holds
+/// several, labelled in `ui`; families and categories in the order their first entry comes.
+fn families(
+    uniques: Vec<(UniqueFamily, Category, CollectionEntry)>,
+    ui: Language,
+) -> Vec<CollectionGroup> {
+    split_by(uniques, |(family, _, _)| *family)
+        .into_iter()
+        .map(|(family, members)| {
+            let (key, label) = family_key(family);
+            let mut groups: Vec<CollectionGroup> = split_by(members, |(_, category, _)| *category)
+                .into_iter()
+                .map(|(category, members)| {
+                    let entries = members.into_iter().map(|(_, _, entry)| entry).collect();
+                    group(category.code(), category.label(ui), Vec::new(), entries)
+                })
+                .collect();
+            if groups.len() == 1 {
+                let only = groups.remove(0);
+                group(key, text(ui, label), Vec::new(), only.entries)
+            } else {
+                group(key, text(ui, label), groups, Vec::new())
+            }
+        })
+        .collect()
+}
+
+/// Key, and key of the label, of a family of uniques.
+fn family_key(family: UniqueFamily) -> (&'static str, &'static str) {
+    match family {
+        UniqueFamily::Weapons => ("weapons", "collection.family.weapons"),
+        UniqueFamily::Armour => ("armour", "collection.family.armour"),
+        UniqueFamily::JewelleryAndCharms => {
+            ("jewelleryAndCharms", "collection.family.jewelleryAndCharms")
+        }
+    }
+}
+
+/// The group `key` labelled `label`, holding `groups` and `entries`, with their counts.
+fn group(
+    key: &str,
+    label: impl Into<String>,
+    groups: Vec<CollectionGroup>,
+    entries: Vec<CollectionEntry>,
+) -> CollectionGroup {
+    let found = entries.iter().filter(|entry| entry.find.is_some()).count()
+        + groups.iter().map(|group| group.found).sum::<usize>();
+    let total = entries.len() + groups.iter().map(|group| group.total).sum::<usize>();
+    CollectionGroup {
+        key: key.to_owned(),
+        label: label.into(),
+        found,
+        total,
+        groups,
+        entries,
+    }
+}
+
+/// `items` split by `key`, in the order each key first appears.
+fn split_by<T, K: PartialEq>(items: Vec<T>, key: impl Fn(&T) -> K) -> Vec<(K, Vec<T>)> {
+    let mut groups: Vec<(K, Vec<T>)> = Vec::new();
+    for item in items {
+        let item_key = key(&item);
+        match groups.iter_mut().find(|(group, _)| *group == item_key) {
+            Some((_, members)) => members.push(item),
+            None => groups.push((item_key, vec![item])),
+        }
+    }
+    groups
+}
+
+/// The copies of each entry of `catalogue` held in `snapshot`, socketed ones included, by key:
+/// active owners first, then by owner name.
+fn copies(
+    catalogue: &'static Catalogue,
+    snapshot: &Snapshot,
+) -> HashMap<&'static str, Vec<CollectionCopy>> {
+    let mut copies: HashMap<&str, Vec<CollectionCopy>> = HashMap::new();
+    for record in snapshot.items.iter().map(|indexed| &indexed.record) {
+        for (depth, item) in with_socketed(&record.item).into_iter().enumerate() {
+            let Some(key) = catalogue.key_of(item, snapshot.languages.items) else {
+                continue;
+            };
+            copies.entry(key).or_default().push(CollectionCopy {
+                owner: SetOwner {
+                    item_id: record.id.clone(),
+                    owner_type: record.owner_type,
+                    owner_id: record.owner_id.clone(),
+                    owner_name: record.owner_name.clone(),
+                    owner_class: record.owner_class.clone(),
+                    folder: record.folder.clone(),
+                    archived: record.archived,
+                    location: record.location,
+                    location_label: record.location_label.clone(),
+                },
+                socketed_in: (depth > 0).then(|| record.item.name.clone()),
+            });
+        }
+    }
+    for held in copies.values_mut() {
+        held.sort_by_cached_key(|copy| (copy.owner.archived, normalize(&copy.owner.owner_name)));
+    }
+    copies
+}
+
+/// `find`, its source named in `items`.
+fn entry_find(find: &Find, items: Language) -> EntryFind {
+    let (origin, source) = origin(find, items);
+    EntryFind {
+        found_at: find.found_at,
+        origin,
+        source,
+        novelty: find.novelty,
+    }
+}
+
+/// The origin of `find` and the name of its source in `items`, when the Chronicle gives a
+/// known one.
+fn origin(find: &Find, items: Language) -> (FindOrigin, Option<String>) {
+    match find.origin {
+        Origin::Chronicle { source } => (
+            FindOrigin::Chronicle,
+            source
+                .and_then(|source| source_name(source.get(), items))
+                .map(str::to_owned),
+        ),
+        Origin::Scan => (FindOrigin::Scan, None),
+        Origin::FoundBefore => (FindOrigin::FoundBefore, None),
+    }
+}
+
+/// The [`LAST_FINDS`] most recent of `finds`, most recent first, then by key.
+fn last_finds(finds: &[(&CatalogueEntry, &Find)], items: Language) -> Vec<RecentFind> {
+    let mut recent = finds.to_vec();
+    recent.sort_by_key(|(entry, find)| (Reverse(find.found_at), &entry.key));
+    recent
+        .into_iter()
+        .take(LAST_FINDS)
+        .map(|(entry, find)| {
+            let (origin, source) = origin(find, items);
+            RecentFind {
+                key: entry.key.clone(),
+                name: entry.name.text(items).to_owned(),
+                found_at: find.found_at,
+                origin,
+                source,
+            }
+        })
+        .collect()
+}
+
+/// The number of `finds` by the end of each local day of `clock` holding one, oldest first.
+fn progress(finds: &[(&CatalogueEntry, &Find)], clock: &dyn Clock) -> Vec<ProgressPoint> {
+    let mut by_day: BTreeMap<(i64, i64, i64), usize> = BTreeMap::new();
+    for (_, find) in finds {
+        let date = clock.local_date_time(find.found_at);
+        *by_day.entry((date.year, date.month, date.day)).or_default() += 1;
+    }
+    let mut found = 0;
+    by_day
+        .into_iter()
+        .map(|((year, month, day), count)| {
+            found += count;
+            ProgressPoint {
+                date: format!("{year:04}-{month:02}-{day:02}"),
+                found,
+            }
+        })
+        .collect()
+}

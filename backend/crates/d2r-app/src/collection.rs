@@ -2,8 +2,10 @@
 //! data folder through the port `collection_store`: the finds of a mode and the rules that
 //! record them (`mode_collection`), and the use cases (`collection_service`): start the
 //! collection of a mode, new or taken over from what exists, record the finds of each scan,
-//! count and clear the novelties.
+//! count and clear the novelties; and the view of a collection for the Collection tab
+//! (`collection_view`).
 
 pub mod collection_service;
 pub mod collection_store;
+pub(crate) mod collection_view;
 pub mod mode_collection;

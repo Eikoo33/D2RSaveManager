@@ -26,6 +26,7 @@ The JSON DTOs returned by the API.
 | `models/archive.rs` | `MoveResult` |
 | `models/restore.rs` | `BackupCopy`, `RestoreResult` |
 | `models/export.rs` | `ExportSheet` |
+| `models/collection.rs` | `CollectionView`, `CollectionState`, `OriginLabels`, `CollectionGroup`, `CollectionEntry`, `EntryState`, `EntryFind`, `FindOrigin`, `CollectionCopy`, `RecentFind`, `ProgressPoint` |
 | `models/favourites.rs` | `FavouritesView`, `FavouriteListView`, `FavouriteItem`, `FavouritesBufferResult`, `BufferedFavourites` |
 | `backend/crates/d2r-app/src/favourites/favourite_list.rs` | the stored entry of a favourite list, `StoredFavourite` |
 | `backend/crates/d2r-http/src/views.rs` | the DTOs of the state routes and of the histories: `Status`, `Settings` (`SettingsView`), `BackupOverview`, `ScanRun`, `BackupRun` (`BackupRunRow`), built from the records of the use cases. It declares its modules in `views/` (`state.rs`, `history.rs`) |
@@ -834,6 +835,114 @@ The snapshot holds the name, baseName, quality and category keys, base code, ima
 | `firstCopyOnly` | those whose identifier is held by several items: only the first copy was taken. Also counted in one of the three lists above |
 
 Each list of names is in the order of the favourite list.
+
+### Collection
+
+```ts
+CollectionView  { gameMode: GameMode, state, startedAt, found, total, novelties,
+                  originLabels: OriginLabels,
+                  categories: CollectionGroup[],
+                  lastFinds: RecentFind[],
+                  progress: ProgressPoint[] }
+OriginLabels    { chronicle, scan, foundBefore }
+CollectionGroup { key, label, found, total, groups: CollectionGroup[], entries: CollectionEntry[] }
+CollectionEntry { key, name, code, category, uniqueId, setItemId, runes: string[], state,
+                  find: EntryFind | null,
+                  copies: CollectionCopy[] }
+EntryFind       { foundAt, origin, source, novelty }
+CollectionCopy  { itemId, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel,
+                  socketedIn }
+RecentFind      { key, name, foundAt, origin, source }
+ProgressPoint   { date, found }
+```
+
+**`CollectionView`**: the collection of the game mode shown, for the Collection tab (Backlog task TASK-25; rules in [business-rules.md](../functional/business-rules.md#collection)). It is built from the catalogue of the kind of game of the mode, the collection kept in memory and the items of the last scan.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `gameMode` | `GameMode` | the mode shown, whose collection this is (`{ gameKind, hardcore }`, as in the status) |
+| `state` | string | `notStarted`, `started` or `unreadable` |
+| `startedAt` | integer or null | when the collection was started, in milliseconds since 1970 (UTC), like `lastModified`; null unless `started` |
+| `found` | integer | entries of the catalogue found; 0 unless `started` |
+| `total` | integer | entries of the catalogue of the mode (688 in Reign of the Warlock, 657 in the Expansion); 0 when `unreadable` |
+| `novelties` | integer | finds not seen by the user yet; 0 unless `started` |
+| `originLabels` | `OriginLabels` | the label of each origin of a find, in the interface language, given once for the whole view |
+| `categories` | `CollectionGroup[]` | the four categories, in this order: `uniques`, `setItems`, `runes`, `runewords`. `notStarted`: the four categories with their `total` alone (`found` 0, no `groups`, no `entries`). `unreadable`: `[]` |
+| `lastFinds` | `RecentFind[]` | the 20 most recent finds, most recent first, then by `key`; `[]` unless `started` |
+| `progress` | `ProgressPoint[]` | one point per local day holding at least one find, oldest first; `[]` unless `started` |
+
+The three states hold:
+
+| `state` | `startedAt` | `found`, `novelties` | `total` | `categories` | `lastFinds`, `progress` |
+|---|---|---|---|---|---|
+| `notStarted` | null | 0 | the catalogue | totals only | `[]` |
+| `started` | the start | counted | the catalogue | the full wall | counted |
+| `unreadable` | null | 0 | 0 | `[]` | `[]` |
+
+**`CollectionGroup`**: a category of the wall or one of its sub-groups. The same shape at every depth.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `key` | string | a category (`uniques`, `setItems`, `runes`, `runewords`); a family of uniques (`weapons`, `armour`, `jewelleryAndCharms`); the category of the bases of a sub-group of a family (`helm`, `tors`, `shld`, `glov`, `boot`, `belt`, `amul`, `ring`, `char`, `jewl`: the keys of `DescribedItem.category`); the key of a set (`SetInfo.key`) |
+| `label` | string | in the interface language; the name of a set in the item language |
+| `found` | integer | entries found in this group and all its sub-groups: the percentage is `found / total` |
+| `total` | integer | entries in this group and all its sub-groups |
+| `groups` | `CollectionGroup[]` | its sub-groups |
+| `entries` | `CollectionEntry[]` | its own entries, outside its sub-groups |
+
+The tree of the wall:
+
+| Category | `groups` | `entries` |
+|---|---|---|
+| `uniques` | the three families, in the order of their first unique (`weapons`, `armour`, `jewelleryAndCharms`) | `[]` |
+| a family | one sub-group per category of base, in the order of their first unique; `[]` when all its bases are of one category (`weapons`) | its uniques when it has no sub-group, otherwise `[]` |
+| a category of base | `[]` | its uniques, by identifier |
+| `setItems` | one sub-group per set, in the order of the table | `[]` |
+| a set | `[]` | its items, by identifier |
+| `runes` | `[]` | the runes, from `r01` (El) to `r33` (Zod) |
+| `runewords` | `[]` | the runewords, in the order of `runes.txt` |
+
+**`CollectionEntry`**: something to find. A missing entry carries its name and its picture too, so that the wall shows it greyed.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized): the keys of the result grouping (`ItemGroup.key`) |
+| `name` | string | in the item language |
+| `code` | string or null | the code of the base, for its picture; null for a runeword |
+| `category` | string or null | the category of the base (`DescribedItem.category`), for its pictogram when no picture exists; null for a runeword |
+| `uniqueId` | integer or null | the identifier of a unique, for its own picture (`DescribedItem.uniqueId`) |
+| `setItemId` | integer or null | the identifier of a set item, for its own picture (`DescribedItem.setItemId`) |
+| `runes` | string[] | the codes of the runes of a runeword, in the order they go into the item: its picture is these runes side by side; `[]` for the other entries |
+| `state` | string | `missing` (never found), `owned` (found, and the last scan sees a copy), `notOwned` (found, but no copy in the last scan) |
+| `find` | `EntryFind` or null | its find; null when `missing` |
+| `copies` | `CollectionCopy[]` | the copies of the last scan, active owners first, then by owner name (regardless of case and accents); `[]` unless `owned` |
+
+An entry has no picture variant (`DescribedItem.graphic`): a ring, an amulet, a jewel or a charm without an own picture shows its first variant.
+
+**`EntryFind`**:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `foundAt` | integer | the first time it was found, in milliseconds since 1970 (UTC) |
+| `origin` | string | `chronicle`, `scan` or `foundBefore`; labelled by `originLabels` |
+| `source` | string or null | the name of the monster or object that dropped it, in the item language, when the Chronicle gives a known one |
+| `novelty` | boolean | not seen by the user yet |
+
+**`CollectionCopy`**: the fields of `SetOwner`, then `socketedIn`. The front end opens the sheet of the owner on `itemId`, as for the copies of a unique.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `itemId`, `ownerType`, `ownerId`, `ownerName`, `ownerClass`, `folder`, `archived`, `location`, `locationLabel` | as in `SetOwner` | the item that lies in the save: the copy itself or, for a copy in a socket, the item that holds it |
+| `socketedIn` | string or null | the name of the item that holds the copy in a socket, in the item language; null for a copy that is not socketed |
+
+**`RecentFind`**: `key`, `name`, `foundAt`, `origin` and `source`, as in `CollectionEntry` and `EntryFind`.
+
+**`ProgressPoint`**:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `date` | string | the local day, `YYYY-MM-DD`, in the time zone of the machine |
+| `found` | integer | the entries found by the end of that day; the last point gives `found` of the view |
 
 ### Error
 

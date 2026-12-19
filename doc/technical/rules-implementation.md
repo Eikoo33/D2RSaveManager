@@ -803,3 +803,67 @@ Tests:
 | `collection/collection_service/scan_tests.rs` | built snapshots: a new item between two scans, an item gone that stays found, a scan find later given by the Chronicle, a Chronicle that only updates, the Expansion without Chronicle, an unreadable Chronicle, the mode of the snapshot only, not started, unreadable (read once), a failed write then its retry, nothing written when nothing changes, the novelties counted and cleared, a failed clearing, the start and the scans sharing the collection in memory |
 | `facade/tests.rs` | the step after each scan: the reference saves Lydia and the softcore shared stash give 509 finds from the Chronicle and 41 from the items, all novelties; a collection that cannot be written does not stop the refresh of the favourite lists |
 | `testing/collection_store.rs` | the fake counts its reads and can be made writable again |
+
+### The wall of the collection
+
+The read model is `CollectionService::view(&Snapshot) -> CollectionView` of `d2r-app` `collection/collection_service.rs`. It takes the lock of `KnownCollections`, reads the collection of `Snapshot.game_mode` from memory (the store is read only the first time the mode is asked) and gives it to `collection_view(&LoadedCollection, &Snapshot, &dyn Clock)` of `collection/collection_view.rs`. It writes nothing and records nothing. The DTOs are in `models/collection.rs` (see [data-model.md](data-model.md#collection)).
+
+| `LoadedCollection` | `CollectionView` |
+|---|---|
+| `NotStarted` | `state` `notStarted`, `total` the number of entries of `Catalogue::game(game_kind)`, `categories` the four categories with their `total` alone |
+| `Started(collection)` | `state` `started`, the full wall, `lastFinds` and `progress` |
+| `Unreadable { .. }` | `state` `unreadable`, `total` 0, every list empty |
+
+The functions of `collection_view.rs`:
+
+| Function | What it does |
+|---|---|
+| `collection_view` | the view of each state, above |
+| `wall` | each `CatalogueEntry`, in catalogue order, as a `CollectionEntry` (`name` by `Localized::text(languages.items)`, `category` from `CodecTables::item(code)`), sorted by its `EntryKind`, then the four categories |
+| `families` | the uniques split by `UniqueFamily`, then by the `ItemBase.category` of their base; a family holding one category keeps its entries without sub-group |
+| `split_by` | a list split by a key, in the order each key first appears: the order of the sub-groups |
+| `group` | a `CollectionGroup` with `found` (entries with a find) and `total` summed over its entries and its sub-groups |
+| `copies` | the copies of each catalogue key in `Snapshot.items`: each record and the items socketed in it (`with_socketed`, shared with the recording), keyed by `Catalogue::key_of(item, languages.items)` |
+| `origin_labels` | the texts `collection.origin.chronicle`, `collection.origin.scan`, `collection.origin.foundBefore` in `languages.ui` |
+
+The labels of the wall:
+
+| Group | `key` | `label` |
+|---|---|---|
+| category | `uniques`, `setItems`, `runes`, `runewords` | the texts `collection.category.<key>` of `d2r-core/translations/<language>.json`, in `languages.ui` |
+| family | `weapons`, `armour`, `jewelleryAndCharms` (`family_key`) | the texts `collection.family.<key>`, in `languages.ui` |
+| category of base | `Category::code()` | `Category::label(languages.ui)`, the labels of the category facet |
+| set | `EntryKind::SetItem.set_key` | `set_name.text(languages.items)` |
+
+The game tables give no label to an item type (column `type`): the sub-groups of the families use the category of the base, which has one.
+
+### States of an entry
+
+| `Collection::find(key)` | Copies in `Snapshot.items` | `EntryState` | `find` | `copies` |
+|---|---|---|---|---|
+| none | any | `Missing` | null | `[]` |
+| some | at least one | `Owned` | `EntryFind` | the copies |
+| some | none | `NotOwned` | `EntryFind` | `[]` |
+
+- A copy is a `CollectionCopy`: the `SetOwner` fields of the `ItemRecord` that lies in the save, and `socketed_in`, the `DescribedItem.name` of that record when the copy is one of its socketed items (at any depth).
+- The copies are sorted by `(archived, search::normalize(owner_name))`, as `unique_info` does.
+- `EntryFind.source` is `chronicle_sources::source_name(source, languages.items)` for `Origin::Chronicle { source: Some(_) }`; null for a source the strings do not know, and for the other origins.
+
+### Percentages of the collection
+
+`found` and `total` of each `CollectionGroup` count the entries of the group and of all its sub-groups; `CollectionView.found` counts the finds of `Collection::finds()` whose key `Catalogue::entry` knows. `CollectionView.novelties` is `Collection::novelties()`, the number `CollectionService::novelties` gives.
+
+### Last finds
+
+`last_finds` sorts the finds of the catalogue by `(Reverse(found_at), key)` and keeps the first 20 (`LAST_FINDS`), as `RecentFind`.
+
+### Progress of the collection
+
+`progress` counts the finds of the catalogue by the local date of `Clock::local_date_time(found_at)` (the offset of the machine at that instant), in a `BTreeMap` by `(year, month, day)`, then gives the running total of each day as a `ProgressPoint` (`date` written `YYYY-MM-DD`).
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `collection/collection_service/view_tests.rs` | built snapshots: not started (totals of both catalogues), unreadable, the tree of the wall and its order, a missing entry with its picture, owned and no longer owned with their copies (socketed ones included), the find with its origin and source, the two languages, the counts and a find outside the catalogue, the 20 last finds, the progress in two time zones, the view read from memory without writing; the reference saves after their take-over |
+| `models/collection.rs` | the JSON names of every DTO |
