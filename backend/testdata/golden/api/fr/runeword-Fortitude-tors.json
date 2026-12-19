@@ -1,0 +1,33 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/runeword",
+    "params": {
+      "name": "Fortitude",
+      "category": "tors"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "name": "Fortitude",
+      "category": "tors",
+      "categoryLabel": "Armures de corps",
+      "owners": [
+        {
+          "itemId": "201c1f90",
+          "ownerType": "character",
+          "ownerId": "/Valhara",
+          "ownerName": "Valhara",
+          "ownerClass": "Amazone",
+          "folder": "",
+          "archived": false,
+          "location": "equipped",
+          "locationLabel": "Équipé — Torse"
+        }
+      ]
+    }
+  }
+}

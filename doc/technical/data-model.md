@@ -22,7 +22,7 @@ The JSON DTOs returned by the API.
 | `models/skills.rs` | `SkillTrees`, `SkillTree`, `SkillCell`, `ItemSkillLine`, made from the skill levels of `d2r_core::statistics::skills` of both weapon sets, their sources as `SourceLine`s |
 | `models/statistics.rs` | `CharacterStats`, `MercenaryStats`, `MercenaryDefense`, `StatValues`, `Elements`, `StatBreakdown`, `SourceLine`, `SourceKind`, `DamageLine`, `DamageKind`, `DamageSourceLine`, made from the values and the breakdowns of `d2r_core::statistics`, the defense of `d2r_core::statistics::defense` and the damages of `d2r_core::statistics::damage` |
 | `models/items.rs` | `ItemRecord`, `ItemPage`, `ItemGroup`, `Facet`, and `OwnerKind`, the type of an owner, written `character` or `stash` |
-| `models/sets_and_uniques.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `SetOwner` |
+| `models/sets_and_uniques.rs` | `SetInfo`, `SetMember`, `UniqueInfo`, `RunewordInfo`, `SetOwner` |
 | `models/archive.rs` | `MoveResult` |
 | `models/restore.rs` | `BackupCopy`, `RestoreResult` |
 | `models/export.rs` | `ExportSheet` |
@@ -575,7 +575,7 @@ ExportSheet     { sheet, label, items: ItemRecord[] }
 | Type | Field | Meaning |
 |---|---|---|
 | `ItemPage` | `codes` | the base types of the chosen category. Key = the codes joined by "," (bases with the same name grouped). Empty without a category |
-| `ItemGroup` | `key` | `unique:<id>`, `set:<setItemId>`, `runeword:<normalised name>` or `item:<id>` |
+| `ItemGroup` | `key` | `unique:<id>`, `set:<setItemId>`, `runeword:<normalised name>:<category key of the base>` (such as `runeword:spirit:shld`; `RG-OBJ-06`) or `item:<id>` |
 | `ExportSheet` | `sheet` | `uniques`, `sets`, `runewords`, `rares`, `tempered`, `crafted`, `magic`, `normal`, `charms` or `materials` |
 | `ExportSheet` | `label` | the label of the sheet in the interface language |
 | `ExportSheet` | `items` | as the item search returns them; at least one |
@@ -588,8 +588,16 @@ ExportSheet     { sheet, label, items: ItemRecord[] }
 SetInfo         { key, name, members: SetMember[] }
 SetMember       { id, name, baseName, code, category, categoryLabel, owners: SetOwner[] }
 UniqueInfo      { id, name, baseName, owners: SetOwner[] }
+RunewordInfo    { name, category, categoryLabel, owners: SetOwner[] }
 SetOwner        { itemId, ownerType, ownerId, ownerName, ownerClass?, folder, archived, location, locationLabel }
 ```
+
+| Type | Field | Meaning |
+|---|---|---|
+| `RunewordInfo` | `name` | the name of the runeword in the item language, that of its first copy |
+| `RunewordInfo` | `category` | the category key of the base of its copies: `weap`, `tors`, `helm` or `shld` (`DescribedItem.category`) |
+| `RunewordInfo` | `categoryLabel` | the label of that category, that of its first copy (`DescribedItem.categoryLabel`) |
+| `RunewordInfo` | `owners` | the copies made in a base of that category, at least one: active owners first, then by owner name without accents nor capitals (`RG-OBJ-06`) |
 
 ### State and settings
 
@@ -913,7 +921,7 @@ The tree of the wall:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized): the keys of the result grouping (`ItemGroup.key`) |
+| `key` | string | `unique:<id>`, `set:<id>`, `rune:<code>` or `runeword:<name>` (the English name, normalized). The keys `unique:` and `set:` are those of the result grouping (`ItemGroup.key`); a runeword row of the results has another key, which adds the category of its base |
 | `name` | string | in the item language |
 | `code` | string or null | the code of the base, for its picture; null for a runeword |
 | `category` | string or null | the category of the base (`DescribedItem.category`), for its pictogram when no picture exists; null for a runeword |

@@ -80,7 +80,16 @@ describe("pastille d'or du coffre partagé", () => {
   })
 })
 
-const STUBS = ['ItemTypeIcon', 'ItemBadges', 'ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel', 'ItemGrid']
+const STUBS = [
+  'ItemTypeIcon',
+  'ItemBadges',
+  'ItemTooltip',
+  'ItemSize',
+  'SetPanel',
+  'UniquePanel',
+  'RunewordPanel',
+  'ItemGrid',
+]
 
 const LABELS: Record<string, string> = {
   'stash-tab-1': 'Tab 1',
@@ -354,9 +363,10 @@ describe('fiche du coffre partagé', () => {
       expect(w.get('.preview .empty').text()).toBe('Click an item to see its properties.')
       await w.findAll('.list .item')[1].trigger('click')
       expect(w.get('.list .item.sel').text()).toContain('Épée')
-      for (const name of ['ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel'])
+      for (const name of ['ItemTooltip', 'ItemSize', 'SetPanel', 'UniquePanel', 'RunewordPanel'])
         expect(w.findComponent({ name }).props('item')).toMatchObject({ name: 'Épée' })
       expect(w.findComponent({ name: 'UniquePanel' }).props('itemId')).toBe('Épée')
+      expect(w.findComponent({ name: 'RunewordPanel' }).props('itemId')).toBe('Épée')
       expect(w.find('.preview .empty').exists()).toBe(false)
       w.findComponent({ name: 'ItemGrid' }).vm.$emit('select', ITEMS[0])
       await flushPromises()

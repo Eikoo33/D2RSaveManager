@@ -272,11 +272,29 @@ The Options block holds, under "Ethereal only", the checkbox "In the buffer only
 - Each row has a type-icon column and status icons.
 - The image of an item comes from `itemTypeIcon(code, category, hints)`. `hints` is the item itself (`graphic`, `uniqueId`, `setItemId`): it picks the variant of a charm, ring, amulet or jewel, or the own image of a unique or set piece.
 
-Copies of the same unique, set item or runeword are grouped in an expandable banner:
+Copies of the same unique, set item or runeword are grouped in an expandable banner. The copies of a runeword are grouped by family of their base (weapon, body armour, helm, shield): Spirit on a sword and Spirit on a shield are two banners. The key of a row (`ItemGroup.key`) is opaque to the front end, which never builds nor reads it.
+
 
 - its chevron is an inline SVG (`svg.chevron`, 14 px, stroked in `--faint`, turned −90° while closed);
 - it is not the "▾" character, which is missing from Georgia, the font of `.item-name`, and reads as a comma (TASK-26);
 - after the name come `BufferMark` and `FavouriteMark`, given the ids of the copies.
+
+### Copies of a unique or a runeword
+
+Under the card of the selected item, two boxes list every copy of the same item and where it is. They are mounted after `SetPanel` in the Items tab (`ItemsView`), the character sheet (`CharacterDetail`, with `readOnly` on a backup copy) and the shared stash (`StashDetail`).
+
+| Component | Shown for | API call | Count | Alone |
+|---|---|---|---|---|
+| `UniquePanel` | a unique (`uniqueId` not null) | `api.unique(uniqueId)` (`GET /api/unique`) | `unique.copies` ("N copies") | `unique.only` |
+| `RunewordPanel` | an item with a runeword (`runeword` true) | `api.runeword(name, category)` (`GET /api/runeword`): the copies of the runeword whose base is of the same family | `runeword.copies` ("Family · N copies", the family being `categoryLabel` of the answer) | `runeword.only` |
+
+An item is never both, so at most one of the two shows. Both:
+
+1. load on a change of the item (its `uniqueId`, or its runeword `name` and `category`) and of `store.revision`;
+2. show the loading text until the answer, then drop an answer that arrives after the item changed;
+3. report a failure with `toastError` and stay empty.
+
+The box itself is `CopiesPanel` (presentational): the title (the item type icon, the name in the quality colour `tone`, the count, faint), the "only copy" sentence when there is a single copy, then one `OwnerLink` per copy (plain text with `readOnly`), with a `FolderBadge` for an archived owner. The copy shown on the card (`itemId`) is marked `self`.
 
 ### Keyboard
 
@@ -984,7 +1002,7 @@ It is used by:
 - the header of `CharacterDetail` ("Archived: …");
 - the hidden-folder badge of `CharactersView`;
 - the result rows and the selected card of `ItemsView`;
-- the copies of `SetPanel` and `UniquePanel`.
+- the copies of `SetPanel`, and those of `UniquePanel` and `RunewordPanel` (through `CopiesPanel`).
 
 `FolderIcon` (the closed folder, `viewBox 0 0 20 20`) is the single drawing of an archive folder. `FolderSidebar` also uses it for its archive entries (class `icon`).
 

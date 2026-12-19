@@ -464,6 +464,8 @@ const messages = {
   'layout.slot.boots': 'Boots',
   'unique.copies': '{n} copies',
   'unique.only': 'This is the only copy.',
+  'runeword.copies': '{category} · {n} copies',
+  'runeword.only': 'This is the only copy.',
   'link.openCharacter': 'Open the character sheet',
   'link.openStash': 'Open the shared stash',
   'sidebar.collapse': 'Collapse',

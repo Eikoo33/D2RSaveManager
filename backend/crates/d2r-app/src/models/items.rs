@@ -91,7 +91,8 @@ pub struct ItemPage {
 /// A row of results: an item, or all the copies of a same unique, set item or runeword.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct ItemGroup {
-    /// `unique:<id>`, `set:<id>`, `runeword:<normalized name>` or `item:<item id>`.
+    /// `unique:<id>`, `set:<id>`, `runeword:<normalized name>:<category key of the base>` or
+    /// `item:<item id>`.
     pub key: String,
     /// The copies.
     pub items: Vec<ItemRecord>,

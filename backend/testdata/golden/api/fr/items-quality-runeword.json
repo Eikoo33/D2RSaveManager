@@ -17,7 +17,7 @@
       "size": 100,
       "entries": [
         {
-          "key": "runeword:arete",
+          "key": "runeword:arete:weap",
           "items": [
             {
               "id": "94900d8b",
@@ -187,7 +187,7 @@
           ]
         },
         {
-          "key": "runeword:cabale",
+          "key": "runeword:cabale:helm",
           "items": [
             {
               "id": "7ee3b2bd",
@@ -352,7 +352,7 @@
           ]
         },
         {
-          "key": "runeword:croissant de lune",
+          "key": "runeword:croissant de lune:weap",
           "items": [
             {
               "id": "9e2c9ad3",
@@ -522,7 +522,7 @@
           ]
         },
         {
-          "key": "runeword:esprit",
+          "key": "runeword:esprit:shld",
           "items": [
             {
               "id": "64e8cf73",
@@ -925,7 +925,7 @@
           ]
         },
         {
-          "key": "runeword:eternite",
+          "key": "runeword:eternite:weap",
           "items": [
             {
               "id": "00000000",
@@ -1169,7 +1169,7 @@
           ]
         },
         {
-          "key": "runeword:fierte",
+          "key": "runeword:fierte:weap",
           "items": [
             {
               "id": "2a69cdb4",
@@ -1373,7 +1373,7 @@
           ]
         },
         {
-          "key": "runeword:flamme vacillante",
+          "key": "runeword:flamme vacillante:helm",
           "items": [
             {
               "id": "e1d9a31d",
@@ -1539,7 +1539,7 @@
           ]
         },
         {
-          "key": "runeword:fortitude",
+          "key": "runeword:fortitude:tors",
           "items": [
             {
               "id": "201c1f90",
@@ -1741,7 +1741,7 @@
           ]
         },
         {
-          "key": "runeword:glace",
+          "key": "runeword:glace:weap",
           "items": [
             {
               "id": "/Lydia#86b96c3e",
@@ -2152,7 +2152,7 @@
           ]
         },
         {
-          "key": "runeword:legislateur",
+          "key": "runeword:legislateur:weap",
           "items": [
             {
               "id": "210ef597",
@@ -2322,7 +2322,7 @@
           ]
         },
         {
-          "key": "runeword:mania",
+          "key": "runeword:mania:weap",
           "items": [
             {
               "id": "6926f596",
@@ -2489,7 +2489,7 @@
           ]
         },
         {
-          "key": "runeword:rempart",
+          "key": "runeword:rempart:helm",
           "items": [
             {
               "id": "96dc7a83",
@@ -2654,7 +2654,7 @@
           ]
         },
         {
-          "key": "runeword:spiritualite",
+          "key": "runeword:spiritualite:weap",
           "items": [
             {
               "id": "04d99db1",
@@ -3256,7 +3256,7 @@
           ]
         },
         {
-          "key": "runeword:traitrise",
+          "key": "runeword:traitrise:tors",
           "items": [
             {
               "id": "1460e9ff",

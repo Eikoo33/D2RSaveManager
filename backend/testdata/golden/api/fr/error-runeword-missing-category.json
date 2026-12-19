@@ -1,0 +1,19 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api/runeword",
+    "params": {
+      "name": "Spirit"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "code": "MISSING_PARAMETER",
+      "message": "Paramètre manquant : category",
+      "timestamp": "<TIMESTAMP>"
+    }
+  }
+}

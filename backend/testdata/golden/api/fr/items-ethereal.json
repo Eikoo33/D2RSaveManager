@@ -205,7 +205,7 @@
           ]
         },
         {
-          "key": "runeword:fierte",
+          "key": "runeword:fierte:weap",
           "items": [
             {
               "id": "2a69cdb4",
@@ -918,7 +918,7 @@
           ]
         },
         {
-          "key": "runeword:rempart",
+          "key": "runeword:rempart:helm",
           "items": [
             {
               "id": "96dc7a83",
@@ -1083,7 +1083,7 @@
           ]
         },
         {
-          "key": "runeword:spiritualite",
+          "key": "runeword:spiritualite:weap",
           "items": [
             {
               "id": "04d99db1",
@@ -1486,7 +1486,7 @@
           ]
         },
         {
-          "key": "runeword:traitrise",
+          "key": "runeword:traitrise:tors",
           "items": [
             {
               "id": "1460e9ff",

@@ -69,6 +69,7 @@ describe("exemplaires d'un unique", () => {
     expect(w.get('.title > .faint').text()).toBe('2 copies')
     expect(w.get('.name > .type-icon').classes()).toEqual(['type-icon', 'q-unique', 'small'])
     expect(w.get('.name > .type-icon + .q-unique').text()).toBe('The Stone of Jordan')
+    expect(w.get('.owners').attributes('style')).toBe('border-left-color: var(--q-unique);')
     expect(w.text()).not.toContain('only copy')
     const rows = w.findAll('.owners li')
     expect(rows.map((r) => [r.text(), r.classes()])).toEqual([

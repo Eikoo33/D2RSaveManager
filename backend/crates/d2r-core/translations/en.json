@@ -131,6 +131,7 @@
   "error.itemMove.unreadable": "The save {file} cannot be read entirely: {reason}",
   "error.itemMove.versionMismatch": "The two saves are of different versions ({source} and {destination}): the item cannot go from one to the other.",
   "error.notFound.character": "Character not found: {name}",
+  "error.notFound.runeword": "Runeword not found: {name} ({category})",
   "error.notFound.set": "Unknown set: {key}",
   "error.notFound.unique": "Unique item not found: {id}",
   "error.parameter.booleanExpected": "true or false expected",

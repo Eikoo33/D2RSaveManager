@@ -7,6 +7,7 @@ import ItemFavouriteLists from './ItemFavouriteLists.vue'
 import ItemTooltip from './ItemTooltip.vue'
 import SetPanel from './SetPanel.vue'
 import UniquePanel from './UniquePanel.vue'
+import RunewordPanel from './RunewordPanel.vue'
 import OwnerLink from './OwnerLink.vue'
 import ItemBadges from './ItemBadges.vue'
 import ItemTypeIcon from './ItemTypeIcon.vue'
@@ -375,6 +376,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
         <ItemFavouriteLists :item-id="selected.id" />
         <SetPanel :item="selected.item" :item-id="selected.id" />
         <UniquePanel :item="selected.item" :item-id="selected.id" />
+        <RunewordPanel :item="selected.item" :item-id="selected.id" />
       </template>
       <div v-else class="empty faint" v-html="t('items.pick')" />
     </aside>

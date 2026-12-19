@@ -694,6 +694,7 @@ The right column, top → bottom:
 1. `ItemTooltip` (the item card);
 2. `ItemSize`: a "Size: w × h" line, 13 px, 8 px above;
 3. `SetPanel` (the set of the item);
-4. `UniquePanel` (the copies of a unique).
+4. `UniquePanel` (the copies of a unique);
+5. `RunewordPanel` (the copies of a runeword on a base of the same family).
 
 Before a choice, an invitation (centred, faint).
