@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T15:36:12Z'
+updated_date: '2026-12-19T15:55:23Z'
 labels:
   - backend
   - frontend
@@ -83,6 +83,7 @@ modified_files:
   - backend/testdata/openapi.yaml
   - backend/xtask/src/compare.rs
   - doc/development/development.md
+  - doc/development/testing.md
   - doc/functional/business-rules.md
   - doc/functional/functional-specification.md
   - doc/index.md
@@ -90,6 +91,7 @@ modified_files:
   - doc/procedures/game-data-update.md
   - doc/procedures/new-game-mode.md
   - doc/procedures/new-item-location.md
+  - doc/procedures/new-item-quality-or-field.md
   - doc/procedures/new-item-type.md
   - doc/procedures/new-language.md
   - doc/technical/api.md
@@ -112,6 +114,7 @@ modified_files:
   - frontend/src/collectionChart.ts
   - frontend/src/collectionWall.test.ts
   - frontend/src/collectionWall.ts
+  - frontend/src/components/CharacterDetail.vue
   - frontend/src/components/CollectionBar.vue
   - frontend/src/components/CollectionEntryDetail.test.ts
   - frontend/src/components/CollectionEntryDetail.vue
@@ -127,11 +130,24 @@ modified_files:
   - frontend/src/components/CollectionView.vue
   - frontend/src/components/CollectionWall.test.ts
   - frontend/src/components/CollectionWall.vue
+  - frontend/src/components/EquipmentDoll.vue
+  - frontend/src/components/FavouritesView.vue
+  - frontend/src/components/ItemGrid.vue
+  - frontend/src/components/ItemSearchPicker.vue
+  - frontend/src/components/ItemTile.vue
+  - frontend/src/components/ItemTooltip.test.ts
+  - frontend/src/components/ItemTooltip.vue
+  - frontend/src/components/ItemTypeIcon.vue
+  - frontend/src/components/ItemsView.vue
+  - frontend/src/components/StashDetail.vue
   - frontend/src/i18n.test.ts
   - frontend/src/i18n.ts
   - frontend/src/locales/en.ts
   - frontend/src/locales/fr.ts
   - frontend/src/main.test.ts
+  - frontend/src/store.test.ts
+  - frontend/src/store.ts
+  - frontend/src/style.css
   - llm.md
 type: feature
 ordinal: 25000
@@ -182,9 +198,9 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, found but no longer owned in colour with a discreet mark, filter missing / found / no longer owned; a click on a found entry opens a detail panel that lists where its copies are today, each line opening the sheet of the character or stash on the item; a runeword shown by its runes side by side; detail of a find (date, source, found before) | 6b8fe402 / 31b69eeb | green: `npm run test:coverage` (1650 tests in the worktree, 1691 on the merged result, gate without gap) and `npm run build` | Done |
 | 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | a99fe2d0 / a4a4a098 | green: `npm run test:coverage` (1638 tests in the worktree, 1654 on the merged result, gate without gap) and `npm run build` | Done |
 | 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
-| 8 | 17 | rust-developer | Last finds of the view without the found-before finds (user decision) | | | In progress |
-| 8 | 18 | frontend-developer | Two unused CSS rules of CollectionView.vue removed (.to-find, .found; approved by the user); refusal of an already started collection shown in a toast | | | In progress |
-| 8 | 19 | frontend-developer | Name of a rune in orange, as in the game, everywhere in the application (user decision) | | | In progress |
+| 8 | 17 | rust-developer | Last finds of the view without the found-before finds (user decision) | 4e5e87a6 / 532f5737 | green: `cargo xtask verify --without-mutants` GATES OK (2829 tests, golden replay run) | Done |
+| 8 | 18 | frontend-developer | Two unused CSS rules of CollectionView.vue removed (.to-find, .found; approved by the user); refusal of an already started collection shown in a toast | 6a8a418d / dfff836d | green: `npm run test:coverage` (1691 tests, gate without gap) and `npm run build` | Done |
+| 8 | 19 | frontend-developer | Name of a rune in orange, as in the game, everywhere in the application (user decision) | 27181808 / ab5b26b7 | green: `npm run test:coverage` (1693 tests, gate without gap) and `npm run build` | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -300,4 +316,10 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | The name of a rune is orange, as in the game, everywhere in the application and not only in the Collection tab | user |
 | 2026-12-19 | TASK-84 (finds of every game mode at each scan) goes into milestone 1.7 (set on main, commit 373792f4) | user |
 | 2026-12-19 | Once increments 17 to 19 are merged: everything committed on feature/collection and the worktrees and their branches removed, so that the user tests the branch | user |
+
+| 2026-12-19 | Increment 17: golden files collection-taken-over.json (en, fr) changed in lastFinds only (20 found-before runes replaced by the 20 most recent finds of the Chronicle), diff reviewed | orchestrator |
+| 2026-12-19 | Increment 19: a rune is recognised by its category (qualityClass takes the category) and, in the Collection tab, by the prefix of its key (entryTone); class q-rune, variable --q-rune equal to --q-crafted; the border of a rune cell in the grids and the equipment turns orange too, to be confirmed by the user | developer |
+| 2026-12-19 | Merged result checked at ab5b26b7: cargo xtask verify --without-mutants GATES OK (2829 tests, openapi copies identical); npm run test:coverage (97 files, 1693 tests, gate without gap) and npm run build green | orchestrator |
+| 2026-12-19 | Screenshots of the user guide to retake for the rune colour: items.png, favourites.png, probably stash-sheet.png | developer |
+| 2026-12-19 | Worktrees of the increments and their branches removed after their merge, on the user's request | orchestrator |
 <!-- SECTION:NOTES:END -->
