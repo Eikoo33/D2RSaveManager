@@ -830,6 +830,7 @@ Use cases and ports, one folder per domain. A parent file such as `scan.rs` hold
 | `item_move` | `MovePreview` and its warnings in the interface language |
 | `buffer` | `BufferView` and its entries |
 | `favourites` | `FavouritesView`, `FavouriteListView`, `FavouriteItem` (a stored entry and its copies of the scan), `FavouritesBufferResult` and its `BufferedFavourites` |
+| `collection` | `CollectionView`: the collection of the mode shown for the Collection tab, its wall (`CollectionGroup`, `CollectionEntry` with its `EntryFind` and its `CollectionCopy`s), its `RecentFind`s and its `ProgressPoint`s ([data-model.md](data-model.md#collection)) |
 
 `models/statistics`:
 
@@ -1052,7 +1053,8 @@ The collection of the items found, one per game mode (Backlog task TASK-25). Wit
 |---|---|
 | `mode_collection` | `Collection` (start date and finds of one mode), `Find`, `Origin`, `Sighting`, `Recording`, `Recorded`, `chronicle_date` |
 | `collection_store` | the port `CollectionStore` and `LoadedCollection` |
-| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the collection of its mode, run after each scan; `novelties` counts the novelties of a mode, `mark_seen` clears them; `StartChoice`, `CollectionStart`, `CollectionError`. No route calls it yet |
+| `collection_service` | `CollectionService` over the collections kept in memory (`KnownCollections`, read once per mode from the store, under one lock shared by every change): `start` starts the collection of the mode of a snapshot, new or taken over from the Chronicles and the items of the snapshot (socketed items included); `record_scan` records the finds of a scan in the collection of its mode, run after each scan; `novelties` counts the novelties of a mode, `mark_seen` clears them; `view` gives the collection of the mode of a snapshot as the Collection tab shows it, without recording anything; `StartChoice`, `CollectionStart`, `CollectionError`. No route calls it yet |
+| `collection_view` | `collection_view`, the read model behind `CollectionService::view`: the catalogue of the mode, its collection and the items of the snapshot give a `CollectionView` (`models/collection.rs`): the wall in four categories and their sub-groups, the state and the copies of each entry, the last finds and the progress day by day |
 
 `Collection`:
 

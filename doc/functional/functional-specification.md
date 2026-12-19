@@ -1710,6 +1710,40 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
 - **EF-COL-04** Novelties. A find recorded after the start is new until the user consults the collection. The number of new finds is counted for each mode; consulting the collection clears them, and the finds stay. When the clearing cannot be written, the finds stay new.
 
+- **EF-COL-05** Wall of the collection. The Collection tab shows the collection of the game mode shown:
+
+  | The collection of the mode | The tab shows |
+  |---|---|
+  | not started | how many uniques, set items, runes and runewords there are to find, and the offer to start it (EF-COL-01) |
+  | started | the wall of everything there is to find, found or not |
+  | cannot be read | that it cannot be read |
+
+  - The wall has four categories, in this order: uniques, set items, runes, runewords.
+  - The uniques are split into weapons, armour, and jewellery and charms; then the weapons by tier of their base (normal, exceptional, elite), the armour and the jewellery by kind of item (helms, body armour, shields… rings, amulets, charms, jewels).
+  - The set items are split by set.
+  - A unique, a set item or a rune is shown by its picture; a runeword by the pictures of its runes side by side, in the order they go into the item.
+  - Names of items, sets and sources are in the item language; the other labels in the interface language.
+
+- **EF-COL-06** State of each entry of the wall:
+
+  | State | When |
+  |---|---|
+  | missing | never found: shown greyed, with its name |
+  | owned | found, and at least one copy is in the saves of the last scan |
+  | no longer owned | found, but no copy is in the saves any more (sold, lost, destroyed): shown with a discreet mark |
+
+  A found entry gives the date of the find, its origin (the game's Chronicle, a scan, or found before the collection started) and, for a find of the Chronicle, what dropped it.
+
+- **EF-COL-07** Where a found item is. For an owned entry, the tab lists each copy of the last scan: its owner (character or shared stash, archived or not) and where it lies, as the Items tab shows it. A copy in a socket is located by the item that holds it, whose name is given. Each copy opens the sheet of its owner on the item.
+
+- **EF-COL-08** Statistics of the collection:
+  - the percentage found, for the whole collection, each category and each sub-group;
+  - the 20 most recent finds, most recent first, with their date, origin and source;
+  - the progress over time: the number of entries found by the end of each day holding a find, local time, against the number of entries to find;
+  - the number of new finds (EF-COL-04).
+
+  A find of an item the catalogue of the mode no longer holds is not counted.
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |

@@ -2582,7 +2582,7 @@ Each kind of game has its own catalogue (see [One catalogue per kind of game](#o
 
 | Category | Sub-groups | Order |
 |---|---|---|
-| uniques | the family of the base, then the type of the base (column `type` of the item tables) | by identifier (`*ID`) |
+| uniques | the family of the base, then the tier of the base for the weapons and the category of the base for the others (see [The wall of the collection](#the-wall-of-the-collection)) | by identifier (`*ID`) |
 | set items | one sub-group per set (column `set`) | by identifier, which follows the sets in the order of the table |
 | runes | none | by code, from El (`r01`) to Zod (`r33`) |
 | runewords | none | the order of `runes.txt` |
@@ -2788,3 +2788,75 @@ A choice of the application.
 | the user consults the collection | every novelty is cleared; the finds stay |
 | the user consults a collection without novelty | nothing changes, nothing is written |
 | the clearing cannot be written | the novelties stay |
+
+### The wall of the collection
+
+The Collection tab shows the collection of the game mode shown. A choice of the application.
+
+| The collection of the mode | What the tab shows |
+|---|---|
+| not started | what there is to find: the number of entries of each category, and the offer to start it |
+| started | the wall of every entry of the catalogue, its percentages and its statistics |
+| unreadable | that it cannot be read, nothing else |
+
+The wall follows the groups of the catalogue (see [Groups of the catalogue](#groups-of-the-catalogue)):
+
+| Level | Uniques | Set items | Runes | Runewords |
+|---|---|---|---|---|
+| category | uniques | set items | runes | runewords |
+| sub-group | the family: weapons, armour, jewellery and charms | the set | none | none |
+| second sub-group | weapons: the tier of the base (normal, exceptional, elite); armour and jewellery: the category of the base (helm, body armour, shield, gloves, boots, belt; amulet, ring, charm, jewel) | none | none | none |
+
+- Categories come in this order: uniques, set items, runes, runewords.
+- The sub-groups come in the order of their first entry in the catalogue; the entries in the order of the catalogue.
+- The label of a category, a family, a tier or a category of base is in the interface language; the name of a set or of an entry is in the item language.
+
+The tier of a weapon base (see [Item bases](#item-bases)):
+
+| Tier | When | Source |
+|---|---|---|
+| normal | the base has a `normcode` and its code is neither the `ubercode` nor the `ultracode` of its row | `weapons.txt`, columns `normcode`, `ubercode`, `ultracode` |
+| exceptional | its code is the `ubercode` of its row | the same |
+| elite | its code is the `ultracode` of its row | the same |
+
+| Kind of game | Normal | Exceptional | Elite | Unique weapons |
+|---|---|---|---|---|
+| Reign of the Warlock | 75 | 78 | 64 | 217 |
+| Expansion | 75 | 78 | 62 | 215 |
+
+Every weapon base of a unique has a `normcode`. A weapon base without one would have no tier: its uniques would go to a sub-group named after the category of the base (weapons), a choice of the application.
+
+### States of an entry
+
+A choice of the application.
+
+| State | When | What the wall shows |
+|---|---|---|
+| missing | never found | its picture, greyed, and its name |
+| owned | found, and the last scan sees at least one copy | its picture, its find and where each copy lies |
+| no longer owned | found, but the last scan sees no copy: sold, lost or destroyed | its picture with a discreet mark, and its find |
+
+- An item the last scan holds but that the collection has not recorded yet stays missing: the scan that follows records it (see [Finds after a scan](#finds-after-a-scan)).
+- A copy counts wherever the scan sees it, as for the take-over (see [Taking over what exists](#taking-over-what-exists)). A copy in a socket lies where the item that holds it lies.
+- The find of an entry gives its date, its origin and, for a find of the Chronicle, the name of what dropped it in the item language, when the game knows that source.
+
+### Percentages of the collection
+
+A choice of the application.
+
+- The percentage of a group is its entries found divided by its entries, its sub-groups included.
+- It is given for the whole collection, for each category and for each sub-group.
+- A find whose entry is no longer in the catalogue of the mode (a row a game patch removed, or a file changed by hand) is not counted: neither found, nor in the last finds, nor in the progress.
+
+### Last finds
+
+The 20 most recent finds, most recent first; two finds of the same date come by their key. Each gives its name, its date, its origin and its source. A choice of the application.
+
+### Progress of the collection
+
+The number of entries found by the end of each day, from the first day of a find to the last. A choice of the application.
+
+- A day is the local day of the machine.
+- Only the days holding at least one find have a point.
+- The finds found before the start count on the day of the take-over: their date is the take-over.
+- The finds of the Chronicle count on the day the Chronicle gives.

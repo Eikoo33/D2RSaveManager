@@ -1,0 +1,337 @@
+//! The Collection tab: the collection of the game mode shown, its wall of entries in four
+//! categories, where each entry owned lies, and its statistics.
+
+use d2r_core::codec_tables::Category;
+use d2r_core::game_mode::GameMode;
+use serde::Serialize;
+
+use crate::models::sets_and_uniques::SetOwner;
+use crate::time::timestamp::Timestamp;
+
+/// The collection of the game mode shown.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionView {
+    /// The mode shown, whose collection this is.
+    pub game_mode: GameMode,
+    /// Started, not started or unreadable.
+    pub state: CollectionState,
+    /// When the collection was started; none unless it is started.
+    pub started_at: Option<Timestamp>,
+    /// Entries of the catalogue found; 0 unless it is started.
+    pub found: usize,
+    /// Entries of the catalogue of the mode; 0 when the collection is unreadable.
+    pub total: usize,
+    /// Finds not seen by the user yet; 0 unless it is started.
+    pub novelties: usize,
+    /// Labels of the origins of a find, in the interface language.
+    pub origin_labels: OriginLabels,
+    /// The four categories: uniques, set items, runes, runewords. Not started: their totals
+    /// alone, without sub-groups nor entries. Unreadable: none.
+    pub categories: Vec<CollectionGroup>,
+    /// The most recent finds, most recent first; empty unless it is started.
+    pub last_finds: Vec<RecentFind>,
+    /// Number of entries found by the end of each local day holding a find, oldest first;
+    /// empty unless it is started.
+    pub progress: Vec<ProgressPoint>,
+}
+
+/// State of the collection of a mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum CollectionState {
+    /// The user has not started it.
+    NotStarted,
+    /// Started, possibly with nothing found yet.
+    Started,
+    /// Kept in the data folder but cannot be read.
+    Unreadable,
+}
+
+/// Labels of the origins of a find, in the interface language.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OriginLabels {
+    /// The Chronicle of the game.
+    pub chronicle: &'static str,
+    /// A scan after the start.
+    pub scan: &'static str,
+    /// The take-over of what exists.
+    pub found_before: &'static str,
+}
+
+/// A category of the wall, or one of its sub-groups: its entries, its own sub-groups, and
+/// how many of the entries they hold are found.
+#[derive(Debug, PartialEq, Serialize)]
+pub struct CollectionGroup {
+    /// Key: `uniques`, `setItems`, `runes`, `runewords`; a family of uniques (`weapons`,
+    /// `armour`, `jewelleryAndCharms`), the category of a base (`helm`, `ring`…) or the key of
+    /// a set.
+    pub key: String,
+    /// Label: in the interface language, the name of a set in the language of the items.
+    pub label: String,
+    /// Entries found, in this group and its sub-groups.
+    pub found: usize,
+    /// Entries, in this group and its sub-groups.
+    pub total: usize,
+    /// Its sub-groups.
+    pub groups: Vec<CollectionGroup>,
+    /// Its own entries, outside its sub-groups.
+    pub entries: Vec<CollectionEntry>,
+}
+
+/// An entry of the wall: something to find, found or not.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionEntry {
+    /// Key of the entry: `unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`.
+    pub key: String,
+    /// Name, in the language of the items.
+    pub name: String,
+    /// Code of the base, for its picture; none for a runeword.
+    pub code: Option<String>,
+    /// Category of the base, for its pictogram; none for a runeword.
+    pub category: Option<Category>,
+    /// Identifier of a unique, for its own picture.
+    pub unique_id: Option<i32>,
+    /// Identifier of a set item, for its own picture.
+    pub set_item_id: Option<i32>,
+    /// Codes of the runes of a runeword, in the order they go into the item: its picture.
+    /// Empty for the other entries.
+    pub runes: Vec<String>,
+    /// Missing, owned or no longer owned.
+    pub state: EntryState,
+    /// The find; none for a missing entry.
+    pub find: Option<EntryFind>,
+    /// The copies the last scan sees, active owners first, then by owner name; empty unless
+    /// the entry is owned.
+    pub copies: Vec<CollectionCopy>,
+}
+
+/// State of an entry.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum EntryState {
+    /// Never found.
+    Missing,
+    /// Found, and at least one copy is in the last scan.
+    Owned,
+    /// Found, but no copy is in the last scan any more.
+    NotOwned,
+}
+
+/// The find of an entry.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EntryFind {
+    /// The first time it was found.
+    pub found_at: Timestamp,
+    /// Where the find comes from.
+    pub origin: FindOrigin,
+    /// Name of the monster or object that dropped it, in the language of the items, when the
+    /// Chronicle gives one.
+    pub source: Option<String>,
+    /// Not seen by the user yet.
+    pub novelty: bool,
+}
+
+/// Where a find comes from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum FindOrigin {
+    /// The Chronicle of the game.
+    Chronicle,
+    /// A scan after the start.
+    Scan,
+    /// The take-over of what exists: found at some time before.
+    FoundBefore,
+}
+
+/// A copy of an entry owned: its owner and where it lies, as for a unique or a set item; a
+/// copy in a socket is where the item that holds it lies.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CollectionCopy {
+    /// Owner, location and identifier of the item that lies there: the copy itself, or the
+    /// item that holds it in a socket.
+    #[serde(flatten)]
+    pub owner: SetOwner,
+    /// Name of the item that holds the copy in a socket, in the language of the items; none
+    /// for a copy that is not socketed.
+    pub socketed_in: Option<String>,
+}
+
+/// A recent find.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecentFind {
+    /// Key of the entry.
+    pub key: String,
+    /// Name of the entry, in the language of the items.
+    pub name: String,
+    /// When it was found.
+    pub found_at: Timestamp,
+    /// Where the find comes from.
+    pub origin: FindOrigin,
+    /// Name of the source the Chronicle gives, in the language of the items.
+    pub source: Option<String>,
+}
+
+/// The number of entries found by the end of a local day.
+#[derive(Debug, PartialEq, Eq, Serialize)]
+pub struct ProgressPoint {
+    /// The day, `YYYY-MM-DD`, in local time.
+    pub date: String,
+    /// Entries found by the end of that day.
+    pub found: usize,
+}
+
+#[cfg(test)]
+mod tests {
+    use d2r_core::codec_tables::Category;
+    use d2r_core::game_mode::{GameKind, GameMode};
+    use d2r_core::scan_labels::Location;
+
+    use super::{
+        CollectionCopy, CollectionEntry, CollectionGroup, CollectionState, CollectionView,
+        EntryFind, EntryState, FindOrigin, OriginLabels, ProgressPoint, RecentFind,
+    };
+    use crate::models::items::OwnerKind;
+    use crate::models::sets_and_uniques::SetOwner;
+    use crate::time::timestamp::Timestamp;
+
+    fn json(value: &impl serde::Serialize) -> String {
+        serde_json::to_string(value).expect("serializable")
+    }
+
+    fn socketed_copy() -> CollectionCopy {
+        CollectionCopy {
+            owner: SetOwner {
+                item_id: "/Azula#3".to_owned(),
+                owner_type: OwnerKind::Character,
+                owner_id: "/Azula".to_owned(),
+                owner_name: "Azula".to_owned(),
+                owner_class: Some("Warlock".to_owned()),
+                folder: String::new(),
+                archived: false,
+                location: Location::Equipped(4),
+                location_label: "Equipped \u{2014} Right hand".to_owned(),
+            },
+            socketed_in: Some("Spirit".to_owned()),
+        }
+    }
+
+    const SOCKETED_COPY: &str = r#"{"itemId":"/Azula#3","ownerType":"character","ownerId":"/Azula","ownerName":"Azula","ownerClass":"Warlock","folder":"","archived":false,"location":"equipped","locationLabel":"Equipped — Right hand","socketedIn":"Spirit"}"#;
+
+    #[test]
+    fn a_copy_is_written_as_the_copy_of_a_unique_and_the_item_that_holds_it() {
+        assert_eq!(json(&socketed_copy()), SOCKETED_COPY);
+    }
+
+    #[test]
+    fn the_states_and_origins_are_written_with_the_names_of_the_api() {
+        assert_eq!(
+            json(&[
+                CollectionState::NotStarted,
+                CollectionState::Started,
+                CollectionState::Unreadable
+            ]),
+            r#"["notStarted","started","unreadable"]"#
+        );
+        assert_eq!(
+            json(&[EntryState::Missing, EntryState::Owned, EntryState::NotOwned]),
+            r#"["missing","owned","notOwned"]"#
+        );
+        assert_eq!(
+            json(&[
+                FindOrigin::Chronicle,
+                FindOrigin::Scan,
+                FindOrigin::FoundBefore
+            ]),
+            r#"["chronicle","scan","foundBefore"]"#
+        );
+    }
+
+    #[test]
+    fn an_entry_is_written_with_the_names_of_the_api() {
+        let owned = CollectionEntry {
+            key: "rune:r07".to_owned(),
+            name: "Tal Rune".to_owned(),
+            code: Some("r07".to_owned()),
+            category: Some(Category::Rune),
+            unique_id: None,
+            set_item_id: None,
+            runes: Vec::new(),
+            state: EntryState::Owned,
+            find: Some(EntryFind {
+                found_at: Timestamp::from_millis(1_767_225_600_000),
+                origin: FindOrigin::Chronicle,
+                source: Some("Andariel".to_owned()),
+                novelty: true,
+            }),
+            copies: vec![socketed_copy()],
+        };
+        assert_eq!(
+            json(&owned),
+            format!(
+                r#"{{"key":"rune:r07","name":"Tal Rune","code":"r07","category":"rune","uniqueId":null,"setItemId":null,"runes":[],"state":"owned","find":{{"foundAt":1767225600000,"origin":"chronicle","source":"Andariel","novelty":true}},"copies":[{SOCKETED_COPY}]}}"#
+            )
+        );
+        let missing = CollectionEntry {
+            key: "runeword:spirit".to_owned(),
+            name: "Spirit".to_owned(),
+            code: None,
+            category: None,
+            unique_id: Some(3),
+            set_item_id: Some(4),
+            runes: vec!["r07".to_owned(), "r10".to_owned()],
+            state: EntryState::Missing,
+            find: None,
+            copies: Vec::new(),
+        };
+        assert_eq!(
+            json(&missing),
+            r#"{"key":"runeword:spirit","name":"Spirit","code":null,"category":null,"uniqueId":3,"setItemId":4,"runes":["r07","r10"],"state":"missing","find":null,"copies":[]}"#
+        );
+    }
+
+    #[test]
+    fn a_view_is_written_with_the_names_of_the_api() {
+        let view = CollectionView {
+            game_mode: GameMode::new(GameKind::Warlock, false),
+            state: CollectionState::Started,
+            started_at: Some(Timestamp::from_millis(5)),
+            found: 1,
+            total: 2,
+            novelties: 1,
+            origin_labels: OriginLabels {
+                chronicle: "Chronicle",
+                scan: "Scan",
+                found_before: "Found before",
+            },
+            categories: vec![CollectionGroup {
+                key: "runes".to_owned(),
+                label: "Runes".to_owned(),
+                found: 1,
+                total: 2,
+                groups: Vec::new(),
+                entries: Vec::new(),
+            }],
+            last_finds: vec![RecentFind {
+                key: "rune:r01".to_owned(),
+                name: "El Rune".to_owned(),
+                found_at: Timestamp::from_millis(7),
+                origin: FindOrigin::FoundBefore,
+                source: None,
+            }],
+            progress: vec![ProgressPoint {
+                date: "2026-12-19".to_owned(),
+                found: 1,
+            }],
+        };
+        assert_eq!(
+            json(&view),
+            r#"{"gameMode":{"gameKind":"rotw","hardcore":false},"state":"started","startedAt":5,"found":1,"total":2,"novelties":1,"originLabels":{"chronicle":"Chronicle","scan":"Scan","foundBefore":"Found before"},"categories":[{"key":"runes","label":"Runes","found":1,"total":2,"groups":[],"entries":[]}],"lastFinds":[{"key":"rune:r01","name":"El Rune","foundAt":7,"origin":"foundBefore","source":null}],"progress":[{"date":"2026-12-19","found":1}]}"#
+        );
+    }
+}

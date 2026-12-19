@@ -85,7 +85,7 @@ pub(super) fn unique(id: i32, code: &str) -> DescribedItem {
 }
 
 /// The set item `id`, on the base `code`.
-fn set_item(id: i32, code: &str) -> DescribedItem {
+pub(super) fn set_item(id: i32, code: &str) -> DescribedItem {
     DescribedItem {
         set_item_id: Some(id),
         ..described(code)
@@ -93,7 +93,7 @@ fn set_item(id: i32, code: &str) -> DescribedItem {
 }
 
 /// The runeword `name` (in English) on the base `code`.
-fn runeword(name: &str, code: &str) -> DescribedItem {
+pub(super) fn runeword(name: &str, code: &str) -> DescribedItem {
     DescribedItem {
         runeword: true,
         name: name.to_owned(),
@@ -102,7 +102,7 @@ fn runeword(name: &str, code: &str) -> DescribedItem {
 }
 
 /// `item` holding `socketed`.
-fn socketed(item: DescribedItem, socketed: Vec<DescribedItem>) -> DescribedItem {
+pub(super) fn socketed(item: DescribedItem, socketed: Vec<DescribedItem>) -> DescribedItem {
     DescribedItem { socketed, ..item }
 }
 
@@ -657,7 +657,7 @@ fn two_starts_of_the_same_collection_never_cross() {
 }
 
 /// The reference saves, all in the saves folder.
-fn reference_saves() -> FakeStore {
+pub(super) fn reference_saves() -> FakeStore {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testdata/saves");
     let mut files: Vec<PathBuf> = std::fs::read_dir(&folder)
         .expect("reference saves")
@@ -677,7 +677,11 @@ fn reference_saves() -> FakeStore {
 }
 
 /// The reference saves scanned in the mode `mode`, their miscellaneous items `misc_items`.
-fn reference_snapshot(store: &FakeStore, mode: GameMode, misc_items: MiscItems) -> Snapshot {
+pub(super) fn reference_snapshot(
+    store: &FakeStore,
+    mode: GameMode,
+    misc_items: MiscItems,
+) -> Snapshot {
     scan_saves(
         store,
         &ItemDescriber::game(),
