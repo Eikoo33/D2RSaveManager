@@ -51,7 +51,21 @@ pub struct UniqueInfo {
     pub owners: Vec<SetOwner>,
 }
 
-/// A copy of a set item or of a unique: its owner (character or stash) and where it lies.
+/// A runeword made in a base of a category, and all its copies owned.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RunewordInfo {
+    /// Its name, that of its first copy.
+    pub name: String,
+    /// Category of the base of its copies.
+    pub category: Category,
+    /// Label of the category, that of its first copy.
+    pub category_label: &'static str,
+    /// Copies owned: active owners first, then by normalized owner name.
+    pub owners: Vec<SetOwner>,
+}
+
+/// A copy of a set item, of a unique or of a runeword: its owner (character or stash) and where it lies.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SetOwner {
@@ -80,7 +94,7 @@ mod tests {
     use d2r_core::codec_tables::Category;
     use d2r_core::scan_labels::Location;
 
-    use super::{SetInfo, SetMember, SetOwner, UniqueInfo};
+    use super::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};
     use crate::models::items::OwnerKind;
 
     fn stash_owner() -> SetOwner {
@@ -136,6 +150,23 @@ mod tests {
             serde_json::to_string(&unique).expect("serializable"),
             format!(
                 r#"{{"id":275,"name":"Raven Frost","baseName":"Ring","owners":[{STASH_OWNER}]}}"#
+            )
+        );
+    }
+
+    #[test]
+    fn a_runeword_is_written_with_the_names_of_the_api() {
+        // golden `api/en/runeword-Fortitude-tors.json`
+        let runeword = RunewordInfo {
+            name: "Fortitude".to_owned(),
+            category: Category::BodyArmor,
+            category_label: "Body armor",
+            owners: vec![stash_owner()],
+        };
+        assert_eq!(
+            serde_json::to_string(&runeword).expect("serializable"),
+            format!(
+                r#"{{"name":"Fortitude","category":"tors","categoryLabel":"Body armor","owners":[{STASH_OWNER}]}}"#
             )
         );
     }

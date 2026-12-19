@@ -144,6 +144,7 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/stashes`, `/stash?id=` | `StashInfo[]`, `StashDetail`, see [Shared stashes](#shared-stashes) |
 | GET | `/set?key=` | `SetInfo` |
 | GET | `/unique?id=` | `UniqueInfo` |
+| GET | `/runeword?name=&category=` | `RunewordInfo`: the copies of a runeword made in a base of one category, see [Copies of a runeword](#copies-of-a-runeword) |
 | GET | `/items?…` | `ItemPage`: the item search, see [Item search](#item-search) |
 | POST | `/items/move/preview` | `{ itemId, destination }` → `MovePreview`: checks a move of one item without writing anything (see below) |
 | POST | `/items/move/preview-series` | `{ destination, items: [{ itemId, cell?, slot? }] }` → `{ items: [{ itemId, preview, error }] }`: previews a series of moves to one place, each item after the previous ones, without writing anything (see below) |
@@ -173,7 +174,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Characters, archiving | `GET /api/characters`, `GET /api/character`, `POST /api/characters/move`, `GET/POST /api/folders`, `PATCH/DELETE /api/folders/{name}` | `EF-PERS-01` to `EF-PERS-11`, `EF-MULE-01` to `EF-MULE-04`, `EF-ARC-01`, `EF-ARC-02` |
 | Stashes | `GET /api/stashes`, `GET /api/stash` | `EF-COF-01` to `EF-COF-03` |
 | Game modes | `GET /api/status`, `GET/PUT /api/settings`; no route of their own | `EF-MOD-01` to `EF-MOD-04`, `RG-MOD-01` to `RG-MOD-10` |
-| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-EXP-01` to `EF-EXP-03` |
+| Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-OBJ-06`, `RG-OBJ-06`, `EF-EXP-01` to `EF-EXP-03` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
 | Collection | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08` |
@@ -563,6 +564,24 @@ Refusals:
 | `ber\|jah` | either one (OR), no spaces around `\|` |
 | `ring -magic` | excludes "magic" |
 | `"faster run/walk"` | exact phrase |
+
+**Rows of the results.** The copies of the same unique, set item or runeword make one row (`ItemGroup`), whose `key` is `unique:<id>`, `set:<setItemId>`, `runeword:<normalized name>:<category key>` (`RG-OBJ-06`: a runeword made in a weapon, `runeword:phoenix:weap`, and the same one made in a shield, `runeword:phoenix:shld`, are two rows) or `item:<id>` for any other item.
+
+### Copies of a runeword
+
+`GET /runeword?name=&category=` answers a `RunewordInfo`: the copies of the runeword `name` made in a base of the category `category` (`EF-OBJ-06`, `RG-OBJ-06`).
+
+| Parameter | Values | Meaning |
+|---|---|---|
+| `name` | text, required | the name of the runeword in the item language (`DescribedItem.name`), compared without accents nor capitals |
+| `category` | category key, required: `weap`, `tors`, `helm` or `shld` (`DescribedItem.category`) | the category of the base of the copies |
+
+| Case | Status | Code | Message (en / fr) |
+|---|---|---|---|
+| `name` or `category` absent | 400 | `MISSING_PARAMETER` | `Missing parameter: category` / `Paramètre manquant : category` |
+| no copy of that name in a base of that category | 404 | `NOT_FOUND` | `Runeword not found: Spirit (weap)` / `Mot runique introuvable : Spirit (weap)` |
+
+The copies are sorted like those of `/unique`: active owners first, then by owner name without accents nor capitals. `name` and `categoryLabel` are those of the first copy found.
 
 ### Restore from a backup
 

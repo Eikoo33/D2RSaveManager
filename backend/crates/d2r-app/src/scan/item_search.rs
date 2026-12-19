@@ -91,8 +91,9 @@ fn group(sorted: Vec<&ItemRecord>) -> Vec<(String, Vec<&ItemRecord>)> {
     groups
 }
 
-/// Key of the group of `record`: `unique:<id>`, `set:<id>`, `runeword:<normalized name>`
-/// (whatever the base), otherwise `item:<item id>`.
+/// Key of the group of `record`: `unique:<id>`, `set:<id>`,
+/// `runeword:<normalized name>:<category key of the base>` (a runeword made in a weapon and the
+/// same one made in a shield are two groups), otherwise `item:<item id>`.
 fn group_key(record: &ItemRecord) -> String {
     let item = &record.item;
     if let Some(id) = item.unique_id {
@@ -100,7 +101,11 @@ fn group_key(record: &ItemRecord) -> String {
     } else if let Some(id) = item.set_item_id {
         format!("set:{id}")
     } else if item.runeword {
-        format!("runeword:{}", normalize(&item.name))
+        format!(
+            "runeword:{}:{}",
+            normalize(&item.name),
+            item.category.code()
+        )
     } else {
         format!("item:{}", record.id)
     }
@@ -621,6 +626,7 @@ mod tests {
         };
         let runeword = |mut indexed: IndexedItem| {
             indexed.record.item.runeword = true;
+            indexed.record.item.category = Category::Weapon;
             indexed
         };
         let items = [
@@ -648,7 +654,7 @@ mod tests {
                 "item:/Azula#4",
                 "item:/Azula#7",
                 "unique:10",
-                "runeword:spirit",
+                "runeword:spirit:weap",
                 "set:10"
             ]
         );
@@ -670,6 +676,32 @@ mod tests {
         assert_eq!(
             entries(&paged),
             [vec!["/Azula#6", "/Azula#3"], vec!["/Azula#1"]]
+        );
+    }
+
+    #[test]
+    fn the_copies_of_a_runeword_are_one_entry_per_category_of_their_base() {
+        let runeword = |n: usize, category: Category| {
+            let mut indexed = held(n, "Spirit", "Azula", "", "Stash");
+            indexed.record.item.runeword = true;
+            indexed.record.item.category = category;
+            indexed
+        };
+        let items = [
+            runeword(0, Category::Weapon),
+            runeword(1, Category::Shield),
+            runeword(2, Category::Weapon),
+        ];
+        let page = search_items(&items, &ItemQuery::default());
+        let keys: Vec<&str> = page
+            .entries
+            .iter()
+            .map(|group| group.key.as_str())
+            .collect();
+        assert_eq!(keys, ["runeword:spirit:weap", "runeword:spirit:shld"]);
+        assert_eq!(
+            entries(&page),
+            [vec!["/Azula#0", "/Azula#2"], vec!["/Azula#1"]]
         );
     }
 

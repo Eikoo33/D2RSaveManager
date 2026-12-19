@@ -19,7 +19,7 @@ use axum::routing::{MethodFilter, MethodRouter, on};
 use d2r_app::error_messages::ToErrorReport;
 use d2r_app::history::history_store::RunPage;
 use d2r_app::models::items::ItemPage;
-use d2r_app::models::sets_and_uniques::{SetInfo, UniqueInfo};
+use d2r_app::models::sets_and_uniques::{RunewordInfo, SetInfo, UniqueInfo};
 use d2r_app::page_size::PageSize;
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::ScanSettings;
@@ -109,6 +109,7 @@ pub(crate) fn routes() -> Vec<Route> {
         read("/api/stashes", stashes),
         read("/api/stash", stash),
         read("/api/unique", unique),
+        read("/api/runeword", runeword),
         read("/api/set", set),
         read("/api/items", items),
         route(
@@ -618,6 +619,26 @@ fn unique(
     let settings = state.app.settings();
     let snapshot = snapshot(state, &settings);
     read_queries::unique_info(&snapshot, id).map_err(|e| app_error(&e, &settings))
+}
+
+/// Parameters of `GET /api/runeword`.
+#[derive(Deserialize)]
+struct RunewordParams {
+    /// Name of the runeword.
+    name: String,
+    /// Category key of the base the runeword is made in (`weap`, `tors`, `helm`, `shld`).
+    category: String,
+}
+
+/// `GET /api/runeword?name=&category=`.
+fn runeword(
+    state: &ApiState,
+    Query(RunewordParams { name, category }): Query<RunewordParams>,
+) -> Result<RunewordInfo, Failure> {
+    let settings = state.app.settings();
+    let snapshot = snapshot(state, &settings);
+    read_queries::runeword_info(&snapshot, &name, &category)
+        .map_err(|error| app_error(&error, &settings))
 }
 
 /// Parameters of `GET /api/set`.

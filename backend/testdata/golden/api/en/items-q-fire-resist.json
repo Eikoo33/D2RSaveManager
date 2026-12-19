@@ -761,7 +761,7 @@
           ]
         },
         {
-          "key": "runeword:coven",
+          "key": "runeword:coven:helm",
           "items": [
             {
               "id": "7ee3b2bd",
@@ -1305,7 +1305,7 @@
           ]
         },
         {
-          "key": "runeword:flickering flame",
+          "key": "runeword:flickering flame:helm",
           "items": [
             {
               "id": "e1d9a31d",

@@ -10,7 +10,7 @@ use d2r_core::search::normalize;
 
 use crate::models::items::ItemRecord;
 use crate::models::saves::{CharacterDetail, CharacterInfo, StashDetail};
-use crate::models::sets_and_uniques::{SetInfo, SetMember, SetOwner, UniqueInfo};
+use crate::models::sets_and_uniques::{RunewordInfo, SetInfo, SetMember, SetOwner, UniqueInfo};
 use crate::scan::save_files::eq_ignore_case;
 use crate::scan::snapshot::Snapshot;
 
@@ -31,6 +31,13 @@ pub enum NotFound {
     Set {
         /// The key asked.
         key: String,
+    },
+    /// No copy of this runeword made in a base of this category.
+    Runeword {
+        /// The name asked.
+        name: String,
+        /// The category key asked.
+        category: String,
     },
 }
 
@@ -118,14 +125,50 @@ pub fn unique_info(snapshot: &Snapshot, id: i32) -> Result<UniqueInfo, NotFound>
         .filter(|record| record.item.unique_id == Some(id))
         .collect();
     let first = copies.first().ok_or(NotFound::Unique { id })?;
-    let mut owners: Vec<SetOwner> = copies.iter().map(|record| set_owner(record)).collect();
-    owners.sort_by_cached_key(|owner| (owner.archived, normalize(&owner.owner_name)));
     Ok(UniqueInfo {
         id,
         name: first.item.name.clone(),
         base_name: first.item.base_name.clone(),
-        owners,
+        owners: sorted_owners(&copies),
     })
+}
+
+/// The runeword `name` made in a base of the category `category` (its key, such as `weap`)
+/// and its copies, the name compared normalized, the first copy giving its name and its
+/// category: active owners first, then by normalized owner name.
+pub fn runeword_info(
+    snapshot: &Snapshot,
+    name: &str,
+    category: &str,
+) -> Result<RunewordInfo, NotFound> {
+    let normalized = normalize(name);
+    let copies: Vec<&ItemRecord> = snapshot
+        .items
+        .iter()
+        .map(|item| &item.record)
+        .filter(|record| {
+            record.item.runeword
+                && record.item.category.code() == category
+                && normalize(&record.item.name) == normalized
+        })
+        .collect();
+    let first = copies.first().ok_or_else(|| NotFound::Runeword {
+        name: name.to_owned(),
+        category: category.to_owned(),
+    })?;
+    Ok(RunewordInfo {
+        name: first.item.name.clone(),
+        category: first.item.category,
+        category_label: first.item.category_label,
+        owners: sorted_owners(&copies),
+    })
+}
+
+/// The owners of `copies`: active owners first, then by normalized owner name.
+fn sorted_owners(copies: &[&ItemRecord]) -> Vec<SetOwner> {
+    let mut owners: Vec<SetOwner> = copies.iter().map(|record| set_owner(record)).collect();
+    owners.sort_by_cached_key(|owner| (owner.archived, normalize(&owner.owner_name)));
+    owners
 }
 
 /// The set `key` and its items, each with its copies (active owners first, then by owner
@@ -232,6 +275,7 @@ mod tests {
     use std::collections::HashMap;
     use std::path::PathBuf;
 
+    use d2r_core::codec_tables::Category;
     use d2r_core::describe::item_describer::ItemDescriber;
     use d2r_core::game_mode::{GameKind, GameMode};
     use d2r_core::language::Language;
@@ -239,8 +283,8 @@ mod tests {
     use d2r_save::item::Item;
 
     use super::{
-        NotFound, SnapshotStatus, character, characters, owner_items, set_info, snapshot_status,
-        stash, unique_info,
+        NotFound, SnapshotStatus, character, characters, owner_items, runeword_info, set_info,
+        snapshot_status, stash, unique_info,
     };
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
     use crate::models::quests::QuestAct;
@@ -688,6 +732,66 @@ mod tests {
             }
         );
         assert_eq!(unique_info(&library, 12), Err(NotFound::Unique { id: 12 }));
+    }
+
+    #[test]
+    fn a_runeword_gathers_its_copies_of_the_same_category_active_first_then_by_owner_name() {
+        let runeword = |owner_id: &str, n, name: &str, category: Category| {
+            record(owner_id, n, |record| {
+                record.item.runeword = true;
+                record.item.name = name.to_owned();
+                record.item.category = category;
+                record.item.category_label = if category == Category::Weapon {
+                    "Weapons"
+                } else {
+                    "Shields"
+                };
+            })
+        };
+        let lydia = runeword("Mules/Lydia", 0, "Spirit", Category::Weapon);
+        let fred = runeword("/Fred", 1, "SPIRIT", Category::Weapon);
+        let eva = runeword("/éva", 2, "Spirit", Category::Weapon);
+        let shield = runeword("/Fred", 3, "Spirit", Category::Shield);
+        let insight = runeword("/Fred", 4, "Insight", Category::Weapon);
+        let named = record("/Fred", 5, |record| {
+            record.item.name = "Spirit".to_owned();
+            record.item.category = Category::Weapon;
+        });
+        let owners = [&eva, &fred, &lydia].map(copy).into();
+        let shield_owners = vec![copy(&shield)];
+        let library = snapshot(Vec::new(), vec![lydia, shield, named, fred, insight, eva]);
+        assert_eq!(
+            runeword_info(&library, "spirit", "weap"),
+            Ok(super::RunewordInfo {
+                name: "Spirit".to_owned(),
+                category: Category::Weapon,
+                category_label: "Weapons",
+                owners,
+            })
+        );
+        assert_eq!(
+            runeword_info(&library, "Spirit", "shld"),
+            Ok(super::RunewordInfo {
+                name: "Spirit".to_owned(),
+                category: Category::Shield,
+                category_label: "Shields",
+                owners: shield_owners,
+            })
+        );
+        assert_eq!(
+            runeword_info(&library, "Spirit", "helm"),
+            Err(NotFound::Runeword {
+                name: "Spirit".to_owned(),
+                category: "helm".to_owned(),
+            })
+        );
+        assert_eq!(
+            runeword_info(&library, "Enigma", "weap"),
+            Err(NotFound::Runeword {
+                name: "Enigma".to_owned(),
+                category: "weap".to_owned(),
+            })
+        );
     }
 
     const MAVINAS_BATTLE_HYMN: &str = "M'avina's Battle Hymn";

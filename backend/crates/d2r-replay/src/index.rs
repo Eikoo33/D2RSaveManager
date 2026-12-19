@@ -2,7 +2,7 @@
 
 /// Names of the golden exchanges of `backend/testdata/golden/api/<language>/`, in the order
 /// they are sent (the order they were recorded in).
-pub const API_REQUESTS: [&str; 208] = [
+pub const API_REQUESTS: [&str; 213] = [
     "status",
     "settings",
     "backup",
@@ -41,6 +41,8 @@ pub const API_REQUESTS: [&str; 208] = [
     "set-Mavina",
     "set-Aldur",
     "set-Immortal-King",
+    "runeword-Fortitude-tors",
+    "runeword-Mania-weap",
     "items",
     "items-page1-size10",
     "items-page0-size5",
@@ -79,6 +81,9 @@ pub const API_REQUESTS: [&str; 208] = [
     "error-unique-missing-id",
     "error-set-unknown",
     "error-set-missing-key",
+    "error-runeword-unknown",
+    "error-runeword-missing-name",
+    "error-runeword-missing-category",
     "error-items-min-sockets-not-a-number",
     "error-items-ethereal-invalid",
     "error-items-page-not-a-number",

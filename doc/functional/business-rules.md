@@ -2180,6 +2180,36 @@ While the setting "Show miscellaneous items in the item lists" is off:
 - They move with it, and are never named nor looked for alone (`RG-DEP-03`, `RG-DEP-15`).
 - The number of sockets is the statistic 194 of `itemstatcost.txt`.
 
+### Copies of a runeword
+
+(source: `runes.txt`, columns `itype1` to `itype6`; `itemtypes.txt`, columns `Equiv1` and `Equiv2`; the grouping is a choice of the application)
+
+A runeword is made in a base whose item type descends from one of the item types its row of `runes.txt` allows, in the columns `itype1` to `itype6`. The application gathers the copies of a runeword by two things (`RG-OBJ-06`):
+
+1. the name of the runeword;
+2. the category of the base it is made in (see [Item types](#item-types)): weapon, body armour, helm or shield.
+
+| Two copies of | Bases | Copies of each other |
+|---|---|---|
+| Insight | a polearm and a staff | yes: both are weapons |
+| Phoenix | a weapon and a shield | no |
+
+- The category is that of the item type of the base, never deduced from a name.
+- The game makes no such difference: it is a choice of the application, so that the copies listed together are interchangeable.
+- The grouping serves the box of the copies under the card of a runeword (`EF-OBJ-06`) and the rows of the search results (`EF-RECH-05`).
+
+Five runewords of the game allow bases of two categories; every other runeword allows one:
+
+| Runeword | Item types allowed (`itype1` to `itype6`) | Categories |
+|---|---|---|
+| Dragon | `tors`, `shld` | body armour, shield |
+| Dream | `helm`, `shld` | helm, shield |
+| Fortitude | `weap`, `tors` | weapon, body armour |
+| Phoenix | `weap`, `shld` | weapon, shield |
+| Spirit | `swor` (swords), `shld` | weapon, shield |
+
+Exile allows the item type `pala` (paladin items), which descends from no category: its bases are paladin auric shields (`ashd`), so its copies are shields.
+
 ### Identifier and ethereal
 
 (source: save format)

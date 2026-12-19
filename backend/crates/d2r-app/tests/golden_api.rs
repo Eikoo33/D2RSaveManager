@@ -15,7 +15,9 @@ use std::path::{Path, PathBuf};
 use d2r_app::save_store::{EntryKind, FileMetadata, ListedEntry, SaveStore, SaveStoreError};
 use d2r_app::scan::item_search::search_items;
 use d2r_app::scan::library::{SaveLibrary, ScanSettings};
-use d2r_app::scan::read_queries::{character, characters, set_info, stash, unique_info};
+use d2r_app::scan::read_queries::{
+    character, characters, runeword_info, set_info, stash, unique_info,
+};
 use d2r_app::scan::search_index::{ItemPageSize, ItemQuery, Scope, Sort};
 use d2r_app::scan::snapshot::Snapshot;
 use d2r_app::scan::{Languages, MiscItems};
@@ -204,6 +206,16 @@ fn requests() -> Vec<Request> {
         ),
         get("set-Aldur", "/api/set", &[("key", "Aldur's Watchtower")]),
         get("set-Immortal-King", "/api/set", &[("key", "Immortal King")]),
+        get(
+            "runeword-Fortitude-tors",
+            "/api/runeword",
+            &[("name", "Fortitude"), ("category", "tors")],
+        ),
+        get(
+            "runeword-Mania-weap",
+            "/api/runeword",
+            &[("name", "mania"), ("category", "weap")],
+        ),
         get("items", items, &[]),
         get(
             "items-page1-size10",
@@ -401,6 +413,10 @@ fn answer(snapshot: &Snapshot, describer: &ItemDescriber<'_>, request: &Request)
         "/api/unique" => golden_text(
             request,
             unique_info(snapshot, param("id").parse().unwrap()).unwrap(),
+        ),
+        "/api/runeword" => golden_text(
+            request,
+            runeword_info(snapshot, &param("name"), &param("category")).unwrap(),
         ),
         "/api/set" => golden_text(
             request,

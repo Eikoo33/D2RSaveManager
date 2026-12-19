@@ -78,7 +78,7 @@
           ]
         },
         {
-          "key": "runeword:eternity",
+          "key": "runeword:eternity:weap",
           "items": [
             {
               "id": "00000000",
@@ -322,7 +322,7 @@
           ]
         },
         {
-          "key": "runeword:ice",
+          "key": "runeword:ice:weap",
           "items": [
             {
               "id": "/Lydia#86b96c3e",

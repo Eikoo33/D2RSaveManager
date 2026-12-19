@@ -594,6 +594,31 @@ paths:
         '400': { $ref: '#/components/responses/BadRequestQuery' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /runeword:
+    get:
+      operationId: getRuneword
+      tags: [items]
+      summary: A runeword made in a base of a category, and all its owned copies
+      parameters:
+        - name: name
+          in: query
+          required: true
+          description: name of the runeword in the language of the items, compared without case nor accents
+          schema: { type: string }
+        - name: category
+          in: query
+          required: true
+          description: category key of the base the copies are made in (`weap`, `tors`, `helm`, `shld`)
+          schema: { type: string }
+      responses:
+        '200':
+          description: The runeword and its copies made in a base of that category
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RunewordInfo' }
+        '400': { $ref: '#/components/responses/BadRequestQuery' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /set:
     get:
       operationId: getSet
@@ -2536,7 +2561,7 @@ components:
       properties:
         key:
           type: string
-          pattern: '^(unique:[0-9]+|set:[0-9]+|runeword:.+|item:.+)$'
+          pattern: '^(unique:[0-9]+|set:[0-9]+|runeword:.+:[a-z]+|item:.+)$'
         items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ItemRecord' } }
     ExportSheet:
       description: A sheet of the JSON export of the inventory, the items of one type
@@ -2587,8 +2612,17 @@ components:
         name: { type: string }
         baseName: { type: string }
         owners: { type: array, minItems: 1, items: { $ref: '#/components/schemas/SetOwner' } }
+    RunewordInfo:
+      type: object
+      additionalProperties: false
+      required: [name, category, categoryLabel, owners]
+      properties:
+        name: { type: string }
+        category: { $ref: '#/components/schemas/Category' }
+        categoryLabel: { type: string }
+        owners: { type: array, minItems: 1, items: { $ref: '#/components/schemas/SetOwner' } }
     SetOwner:
-      description: owned copy of a set item or of a unique
+      description: owned copy of a set item, of a unique or of a runeword
       type: object
       additionalProperties: false
       required: [itemId, ownerType, ownerId, ownerName, ownerClass, folder, archived, location, locationLabel]

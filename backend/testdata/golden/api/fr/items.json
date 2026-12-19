@@ -1138,7 +1138,7 @@
           ]
         },
         {
-          "key": "runeword:arete",
+          "key": "runeword:arete:weap",
           "items": [
             {
               "id": "94900d8b",
@@ -2386,7 +2386,7 @@
           ]
         },
         {
-          "key": "runeword:cabale",
+          "key": "runeword:cabale:helm",
           "items": [
             {
               "id": "7ee3b2bd",

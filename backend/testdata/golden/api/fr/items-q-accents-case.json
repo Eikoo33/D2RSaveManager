@@ -17,7 +17,7 @@
       "size": 100,
       "entries": [
         {
-          "key": "runeword:croissant de lune",
+          "key": "runeword:croissant de lune:weap",
           "items": [
             {
               "id": "9e2c9ad3",
@@ -523,7 +523,7 @@
           ]
         },
         {
-          "key": "runeword:legislateur",
+          "key": "runeword:legislateur:weap",
           "items": [
             {
               "id": "210ef597",

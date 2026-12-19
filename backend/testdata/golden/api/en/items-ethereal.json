@@ -136,7 +136,7 @@
           ]
         },
         {
-          "key": "runeword:bulwark",
+          "key": "runeword:bulwark:helm",
           "items": [
             {
               "id": "96dc7a83",
@@ -679,7 +679,7 @@
           ]
         },
         {
-          "key": "runeword:insight",
+          "key": "runeword:insight:weap",
           "items": [
             {
               "id": "1742323f",
@@ -1082,7 +1082,7 @@
           ]
         },
         {
-          "key": "runeword:pride",
+          "key": "runeword:pride:weap",
           "items": [
             {
               "id": "2a69cdb4",
@@ -1553,7 +1553,7 @@
           ]
         },
         {
-          "key": "runeword:treachery",
+          "key": "runeword:treachery:tors",
           "items": [
             {
               "id": "a099ca19",

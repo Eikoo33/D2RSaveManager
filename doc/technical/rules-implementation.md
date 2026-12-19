@@ -456,6 +456,20 @@ Where the rules come from, in the repository:
 - The setting is read by the facade and passed to the move and the buffer (`MiscItems::of`).
 - An item is recognised by `MiscItems::hides`, the rule of the scan.
 
+### Copies of a runeword
+
+The category of a base is `DescribedItem.category` (`Category` of `d2r-core` `codec_tables.rs`), computed from the item type of the base by the order of [Item types](../functional/business-rules.md#item-types); its key is `Category::code`, the string the API serves in `category`: `weap` (weapon), `tors` (body armour), `helm` (helm), `shld` (shield).
+
+| Where | Crate | Module, function or field | What it does |
+|---|---|---|---|
+| search results | `d2r-app` | `scan/item_search.rs` `group_key` | the key of the row of a runeword: `runeword:<normalized name>:<category key>`, such as `runeword:spirit:shld` (`search::normalize`: lower case, no accents); the row is `ItemGroup`, its key `ItemGroup.key` |
+| box of the copies | `d2r-app` | `scan/read_queries.rs` `runeword_info` | the copies whose `DescribedItem.runeword` is true, whose normalized `DescribedItem.name` equals the normalized name asked and whose category key equals the category asked; sorted by `(archived, search::normalize(owner_name))`, as `unique_info` does |
+| box of the copies | `d2r-app` | `models/sets_and_uniques.rs` `RunewordInfo` | the answer: `name` and `categoryLabel` of the first copy, `category`, the copies as `SetOwner` |
+| route | `d2r-http` | `router.rs` `runeword` | `GET /api/runeword?name=&category=`; a missing parameter is `MISSING_PARAMETER` (400) |
+| no copy | `d2r-app` | `read_queries::NotFound::Runeword` | `NOT_FOUND` (404), text `error.notFound.runeword` |
+
+The name asked is in the item language, as `DescribedItem.name` is: the same runeword has another name in another item language.
+
 ## Active items
 
 ### Which items are active
@@ -593,7 +607,7 @@ Tests: `a_row_whose_base_is_a_quest_item_is_left_out` (small tables) and `the_ga
 | runes | `rune:<code>` (`r01` … `r33`) | the code |
 | runewords | `runeword:<English name, normalized>` (`search::normalize`: lower case, no accents), such as `runeword:spirit` | `name_id`, the identifier of its name in `item-runes.json`, what a save and the game's Chronicle hold |
 
-The keys `unique:`, `set:` and `runeword:` are those of the grouping of the search results (`group_key` of `d2r-app` `scan/item_search.rs`). The grouping key of a runeword uses its name in the item language, so it equals the catalogue key only in English.
+The keys `unique:` and `set:` are those of the grouping of the search results (`group_key` of `d2r-app` `scan/item_search.rs`). The grouping key of a runeword is another one: it adds the category of the base and uses the name in the item language (see [Copies of a runeword](#copies-of-a-runeword)), so it never equals the catalogue key.
 
 ### One catalogue per kind of game
 
