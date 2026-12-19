@@ -1626,9 +1626,18 @@ The success green marks a complete collection or category: 100 % only means ever
 
 The wall of a started collection (`EF-COL-05` to `EF-COL-07`), under the summary of the tab. Top → bottom:
 
-1. the **filter**: a segmented control of four `small` buttons, joined, like the Location control of the Items tab. The chosen one is gold on brown (`#4a3622`, gold-dim border). On the same line, 16 px to its right, the two framed `small` text buttons "Expand all" and "Collapse all", 6 px apart, each disabled when it can change nothing; the line wraps on a narrow window;
+1. the **filter**: a segmented control of four `small` buttons, joined, like the Location control of the Items tab. The chosen one is gold on brown (`#4a3622`, gold-dim border). On the same line, 16 px to its right, the two icon buttons "Expand all" and "Collapse all" (see below), 2 px apart; the line wraps on a narrow window;
 2. the **groups**, in the order of the tree, each a heading then its tiles;
 3. on the right, while an entry is open, the **detail** column.
+
+#### Expand all, collapse all
+
+| Aspect | Choice |
+|---|---|
+| Button | icon only, `ghost small` (no frame until hovered), 3 px × 5 px padding, centred on the line of the filter |
+| Icon | inline SVG, 16 px: a double chevron down for "Expand all", a double chevron up for "Collapse all"; the same 2.5 stroke with round caps as the chevron of the group headings, in the colour of the button (`--muted`, `--text` on hover) |
+| Text | none visible: the label is the tooltip (`title`) and the accessible name (`aria-label`) |
+| Disabled | when it can change nothing; the icon is dimmed by the global disabled opacity |
 
 #### Group headings
 

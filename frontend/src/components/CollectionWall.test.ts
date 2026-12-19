@@ -174,8 +174,17 @@ describe('mur de la collection', () => {
     const w = mountWall()
     const expandAll = () => w.get('.fold-all button:first-child')
     const collapseAll = () => w.get('.fold-all button:last-child')
-    expect(expandAll().text()).toBe('Expand all')
-    expect(collapseAll().text()).toBe('Collapse all')
+    // icônes seules : le libellé passe par l’infobulle et le nom accessible
+    for (const [b, label] of [
+      [expandAll(), 'Expand all'],
+      [collapseAll(), 'Collapse all'],
+    ] as const) {
+      expect(b.classes()).toContain('ghost')
+      expect(b.text()).toBe('')
+      expect(b.find('svg').exists()).toBe(true)
+      expect(b.attributes('title')).toBe(label)
+      expect(b.attributes('aria-label')).toBe(label)
+    }
     expect(expandAll().attributes('disabled')).toBeDefined()
     expect(collapseAll().attributes('disabled')).toBeUndefined()
     // « Plus possédés » cache Weapons et Normal : ils sont repliés quand même
@@ -249,7 +258,9 @@ describe('mur de la collection', () => {
     const w = mountWall()
     expect(w.findAll('.filter button').map((b) => b.text())).toEqual(['Tout', 'Manquants', 'Trouvés', 'Plus possédés'])
     expect(w.get('.filter').attributes('aria-label')).toBe('Afficher')
-    expect(w.findAll('.fold-all button').map((b) => b.text())).toEqual(['Tout déplier', 'Tout replier'])
+    const fold = w.findAll('.fold-all button')
+    expect(fold.map((b) => b.attributes('title'))).toEqual(['Tout déplier', 'Tout replier'])
+    expect(fold.map((b) => b.attributes('aria-label'))).toEqual(['Tout déplier', 'Tout replier'])
     expect(heads(w)[0]).toBe('H3 Uniques 2 / 3 (66 %)')
   })
 })

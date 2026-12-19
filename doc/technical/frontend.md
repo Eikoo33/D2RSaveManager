@@ -459,7 +459,7 @@ The tree is flattened by a `computed` into rows (group, depth, path of keys such
 
 **Folded groups.** `useCollapsedGroups` of `collapsedGroups.ts`, under the `localStorage` key `d2r.collapsedGroups.collection`. A group is remembered by its path of keys, unique in the tree. None is folded by default. A folded group hides its tiles and its sub-groups, not its heading.
 
-**Expand all, collapse all.** Two buttons on the line of the filter, on its right. Both go through `setCollapsed` of `useCollapsedGroups`, which replaces the folded groups at once and remembers them under the same key, as a fold made by hand.
+**Expand all, collapse all.** Two icon-only `ghost` buttons on the line of the filter, on its right: an inline SVG double chevron (down to expand, up to collapse), the label of the key below as `title` and `aria-label`. Both go through `setCollapsed` of `useCollapsedGroups`, which replaces the folded groups at once and remembers them under the same key, as a fold made by hand.
 
 | Button | Key | Folded groups afterwards | Disabled when |
 |---|---|---|---|
