@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T17:44:58Z'
+updated_date: '2026-12-19T17:57:41Z'
 labels:
   - backend
   - frontend
@@ -212,8 +212,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 11 | 23 | rust-developer | Wall tree: weapons grouped by type like the armour, then a sub-group per tier (normal, exceptional, elite) in each type of weapon and armour; labels Armour (was Defensive equipment) and Body armour (was Armour) (user decision); after increment 22 | cc017529 / 141c9583 | green: `cargo xtask verify --without-mutants` GATES OK (2833 tests, golden replay run) | Done |
 | 12 | 24 | rust-developer | A rune made in the cube is not a find: a rune that appears between two scans while the rune just below loses what the cube recipe takes is not recorded (user decision); after increment 23 | b384a820 / 4f560c81 | green: `cargo xtask verify --without-mutants` GATES OK (2857 tests, golden replay run, no golden file changed) | Done |
 | 12 | 25 | frontend-developer | Wall: fourth indent, the tier headings and their tiles one step under their type (user decision) | 7dfd15a3 / 19cff5e2 | green: `npm run test:coverage` (1701 tests, gate without gap) and `npm run build` | Done |
-| 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | | | In progress |
-| 13 | 27 | rust-developer | Category of the body armour named Armures de corps everywhere in the application (filters, item cards, wall), the label of the wall alone removed (user decision); with increment 26 | | | To do |
+| 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | 31c7396c / 84ca53a6 | Rust runner green: GATES OK, 2858 tests, 2 ignored; golden collection-taken-over en / fr (same 682 entries, same totals) | Done |
+| 13 | 27 | rust-developer | Category of the body armour named Armures de corps everywhere in the application (filters, item cards, wall), the label of the wall alone removed (user decision); with increment 26 | | | In progress |
 | 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request) | 0637e891 / e7a1ebcb | Front runner green: worktree 1702 tests, merged result 1703 tests in 98 files, 100% coverage, build OK | Done |
 <!-- SECTION:PLAN:END -->
 
@@ -384,4 +384,6 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Open, for the user: a mention on the tile of a rune held but made in the cube; a save unreadable for good stops the recording of the runes of its mode; a lower rune picked up and made into the next one before the game saves is still counted | orchestrator |
 
 | 2026-12-19 | Increment 28: "Expand all" / "Collapse all" buttons next to the filter of the wall, acting on the whole tree (groups hidden by the filter included), remembered under the same key as a manual fold; first draft, place of the buttons and the same buttons on the character and stash sheets left open | user (request), developer (details) |
+
+| 2026-12-19 | Increment 26: the armour family of the wall is grouped by the UI category of the game like the weapons; class items get their own groups named after the class (Barbarian, Necromancer, Paladin, Druid, Warlock) plus Circlets; the helms group takes the label of the game ("Heaumes" in French, not "Casques"); a type without UI category falls back to the category of its base; group keys of the armour types changed (remembered folds of these groups are lost) | user (labels: "Heaumes", class names), developer (fallback) |
 <!-- SECTION:NOTES:END -->
