@@ -194,7 +194,7 @@ fn an_unreadable_collection_is_a_state_of_its_own_with_nothing_else() {
 }
 
 #[test]
-fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_category() {
+fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_tier_or_category() {
     let shown = view(
         &holding(WARLOCK, &[]),
         &snapshot(WARLOCK, Vec::new(), Vec::new()),
@@ -227,10 +227,33 @@ fn the_wall_has_four_categories_and_the_uniques_three_families_split_by_category
             ("jewelleryAndCharms", "Jewelry and charms"),
         ]
     );
-    // the weapons are all of one category: no sub-group
+    // the weapons by the tier of their base, each tier in catalogue order
     let weapons = &uniques.groups[0];
-    assert!(weapons.groups.is_empty());
-    assert_eq!(keys(weapons)[..3], ["unique:0", "unique:1", "unique:2"]);
+    assert!(weapons.entries.is_empty());
+    assert_eq!(
+        labels(&weapons.groups),
+        [
+            ("normal", "Normal"),
+            ("exceptional", "Exceptional"),
+            ("elite", "Elite"),
+        ]
+    );
+    let tiers: Vec<usize> = weapons.groups.iter().map(|tier| tier.total).collect();
+    assert_eq!(tiers, [75, 78, 64]);
+    let expansion = view(
+        &holding(EXPANSION, &[]),
+        &snapshot(EXPANSION, Vec::new(), Vec::new()),
+    );
+    let expansion_tiers: Vec<usize> = expansion.categories[0].groups[0]
+        .groups
+        .iter()
+        .map(|tier| tier.total)
+        .collect();
+    assert_eq!(expansion_tiers, [75, 78, 62]);
+    assert_eq!(
+        keys(&weapons.groups[0])[..3],
+        ["unique:0", "unique:1", "unique:2"]
+    );
     let armour = &uniques.groups[1];
     assert!(armour.entries.is_empty());
     assert_eq!(
@@ -546,11 +569,19 @@ fn names_are_in_the_language_of_the_items_and_labels_in_that_of_the_interface() 
         labels(&french_ui.categories[0].groups),
         [
             ("weapons", "Armes"),
-            ("armour", "Protections"),
+            ("armour", "Équipement défensif"),
             ("jewelleryAndCharms", "Bijoux et charmes"),
         ]
     );
     assert_eq!(french_ui.categories[0].groups[1].groups[0].label, "Casques");
+    assert_eq!(
+        labels(&french_ui.categories[0].groups[0].groups),
+        [
+            ("normal", "Normal"),
+            ("exceptional", "Exceptionnel"),
+            ("elite", "Élite"),
+        ]
+    );
     assert_eq!(
         french_ui.origin_labels,
         OriginLabels {

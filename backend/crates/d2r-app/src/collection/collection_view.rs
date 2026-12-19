@@ -8,7 +8,7 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap};
 
 use d2r_core::chronicle_sources::source_name;
-use d2r_core::codec_tables::{Category, CodecTables};
+use d2r_core::codec_tables::{Category, CodecTables, ItemBase, Tier};
 use d2r_core::collection_catalogue::{Catalogue, CatalogueEntry, EntryKind, UniqueFamily};
 use d2r_core::language::Language;
 use d2r_core::search::normalize;
@@ -96,8 +96,8 @@ fn origin_labels(ui: Language) -> OriginLabels {
 /// The entries of the catalogue, sorted into the places of the wall.
 #[derive(Default)]
 struct Wall<'a> {
-    /// Each unique with its family and the category of its base.
-    uniques: Vec<(UniqueFamily, Category, CollectionEntry)>,
+    /// Each unique with its family and its sub-group.
+    uniques: Vec<(UniqueFamily, SubGroup, CollectionEntry)>,
     /// Each set item with the key and the name of its set.
     set_items: Vec<(&'a str, String, CollectionEntry)>,
     runes: Vec<CollectionEntry>,
@@ -116,11 +116,8 @@ fn wall(
     let mut copies = copies(catalogue, snapshot);
     let mut wall = Wall::default();
     for entry in catalogue.entries() {
-        let category = entry
-            .code
-            .as_deref()
-            .and_then(|code| codec.item(code))
-            .map(|base| base.category);
+        let base = entry.code.as_deref().and_then(|code| codec.item(code));
+        let category = base.map(|base| base.category);
         let find = collection.and_then(|collection| collection.find(&entry.key));
         let copies = match find {
             Some(_) => copies.remove(entry.key.as_str()).unwrap_or_default(),
@@ -146,8 +143,8 @@ fn wall(
         match &entry.kind {
             EntryKind::Unique { id, family, .. } => {
                 shown.unique_id = Some(*id);
-                let category = category.unwrap_or(Category::Misc);
-                wall.uniques.push((*family, category, shown));
+                wall.uniques
+                    .push((*family, SubGroup::of(*family, base), shown));
             }
             EntryKind::SetItem {
                 id,
@@ -202,31 +199,58 @@ fn wall(
     ]
 }
 
-/// The families of the uniques, each split by the category of the bases when it holds
-/// several, labelled in `ui`; families and categories in the order their first entry comes.
+/// The families of the uniques, each split into its sub-groups, labelled in `ui`; families
+/// and sub-groups in the order their first entry comes.
 fn families(
-    uniques: Vec<(UniqueFamily, Category, CollectionEntry)>,
+    uniques: Vec<(UniqueFamily, SubGroup, CollectionEntry)>,
     ui: Language,
 ) -> Vec<CollectionGroup> {
     split_by(uniques, |(family, _, _)| *family)
         .into_iter()
         .map(|(family, members)| {
             let (key, label) = family_key(family);
-            let mut groups: Vec<CollectionGroup> = split_by(members, |(_, category, _)| *category)
+            let groups = split_by(members, |(_, sub_group, _)| *sub_group)
                 .into_iter()
-                .map(|(category, members)| {
+                .map(|(sub_group, members)| {
                     let entries = members.into_iter().map(|(_, _, entry)| entry).collect();
-                    group(category.code(), category.label(ui), Vec::new(), entries)
+                    let (key, label) = sub_group.key_and_label(ui);
+                    group(key, label, Vec::new(), entries)
                 })
                 .collect();
-            if groups.len() == 1 {
-                let only = groups.remove(0);
-                group(key, text(ui, label), Vec::new(), only.entries)
-            } else {
-                group(key, text(ui, label), groups, Vec::new())
-            }
+            group(key, text(ui, label), groups, Vec::new())
         })
         .collect()
+}
+
+/// Sub-group of a unique in its family.
+#[derive(Clone, Copy, PartialEq)]
+enum SubGroup {
+    /// A weapon, by the tier of its base.
+    Tier(Tier),
+    /// Armour and jewellery by the category of their base; also a weapon whose base has no
+    /// tier (the game has none).
+    Category(Category),
+}
+
+impl SubGroup {
+    /// Sub-group of a unique of `family` on `base`.
+    fn of(family: UniqueFamily, base: Option<&ItemBase>) -> SubGroup {
+        let category = base.map_or(Category::Misc, |base| base.category);
+        match (family, base.and_then(|base| base.tier)) {
+            (UniqueFamily::Weapons, Some(tier)) => SubGroup::Tier(tier),
+            _ => SubGroup::Category(category),
+        }
+    }
+
+    /// Key and label in `ui`.
+    fn key_and_label(self, ui: Language) -> (&'static str, &'static str) {
+        match self {
+            SubGroup::Tier(Tier::Normal) => ("normal", text(ui, "tier.normal")),
+            SubGroup::Tier(Tier::Exceptional) => ("exceptional", text(ui, "tier.exceptional")),
+            SubGroup::Tier(Tier::Elite) => ("elite", text(ui, "tier.elite")),
+            SubGroup::Category(category) => (category.code(), category.label(ui)),
+        }
+    }
 }
 
 /// Key, and key of the label, of a family of uniques.

@@ -820,7 +820,8 @@ The functions of `collection_view.rs`:
 |---|---|
 | `collection_view` | the view of each state, above |
 | `wall` | each `CatalogueEntry`, in catalogue order, as a `CollectionEntry` (`name` by `Localized::text(languages.items)`, `category` from `CodecTables::item(code)`), sorted by its `EntryKind`, then the four categories |
-| `families` | the uniques split by `UniqueFamily`, then by the `ItemBase.category` of their base; a family holding one category keeps its entries without sub-group |
+| `families` | the uniques split by `UniqueFamily`, then by their `SubGroup` |
+| `SubGroup::of(family, base)` | `SubGroup::Tier(ItemBase.tier)` for a unique of `UniqueFamily::Weapons` whose base has a tier; `SubGroup::Category(ItemBase.category)` otherwise |
 | `split_by` | a list split by a key, in the order each key first appears: the order of the sub-groups |
 | `group` | a `CollectionGroup` with `found` (entries with a find) and `total` summed over its entries and its sub-groups |
 | `copies` | the copies of each catalogue key in `Snapshot.items`: each record and the items socketed in it (`with_socketed`, shared with the recording), keyed by `Catalogue::key_of(item, languages.items)` |
@@ -832,10 +833,11 @@ The labels of the wall:
 |---|---|---|
 | category | `uniques`, `setItems`, `runes`, `runewords` | the texts `collection.category.<key>` of `d2r-core/translations/<language>.json`, in `languages.ui` |
 | family | `weapons`, `armour`, `jewelleryAndCharms` (`family_key`) | the texts `collection.family.<key>`, in `languages.ui` |
+| tier of a weapon base | `normal`, `exceptional`, `elite` (`SubGroup::key_and_label`) | the texts `tier.normal`, `tier.exceptional`, `tier.elite`, in `languages.ui` |
 | category of base | `Category::code()` | `Category::label(languages.ui)`, the labels of the category facet |
 | set | `EntryKind::SetItem.set_key` | `set_name.text(languages.items)` |
 
-The game tables give no label to an item type (column `type`): the sub-groups of the families use the category of the base, which has one.
+The game tables give no label to an item type (column `type`): the sub-groups of the families use the tier of the base for the weapons (`ItemBase.tier`, read by `codec_tables::tier` from `normcode`, `ubercode` and `ultracode`), and the category of the base for the others.
 
 ### States of an entry
 

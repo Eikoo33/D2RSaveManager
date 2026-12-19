@@ -2582,7 +2582,7 @@ Each kind of game has its own catalogue (see [One catalogue per kind of game](#o
 
 | Category | Sub-groups | Order |
 |---|---|---|
-| uniques | the family of the base, then the category of the base (see [The wall of the collection](#the-wall-of-the-collection)) | by identifier (`*ID`) |
+| uniques | the family of the base, then the tier of the base for the weapons and the category of the base for the others (see [The wall of the collection](#the-wall-of-the-collection)) | by identifier (`*ID`) |
 | set items | one sub-group per set (column `set`) | by identifier, which follows the sets in the order of the table |
 | runes | none | by code, from El (`r01`) to Zod (`r33`) |
 | runewords | none | the order of `runes.txt` |
@@ -2805,11 +2805,26 @@ The wall follows the groups of the catalogue (see [Groups of the catalogue](#gro
 |---|---|---|---|---|
 | category | uniques | set items | runes | runewords |
 | sub-group | the family: weapons, armour, jewellery and charms | the set | none | none |
-| second sub-group | the category of the base (helm, body armour, shield, gloves, boots, belt; amulet, ring, charm, jewel); none for the weapons, whose bases are all of one category | none | none | none |
+| second sub-group | weapons: the tier of the base (normal, exceptional, elite); armour and jewellery: the category of the base (helm, body armour, shield, gloves, boots, belt; amulet, ring, charm, jewel) | none | none | none |
 
 - Categories come in this order: uniques, set items, runes, runewords.
 - The sub-groups come in the order of their first entry in the catalogue; the entries in the order of the catalogue.
-- The label of a category, a family or a category of base is in the interface language; the name of a set or of an entry is in the item language.
+- The label of a category, a family, a tier or a category of base is in the interface language; the name of a set or of an entry is in the item language.
+
+The tier of a weapon base (see [Item bases](#item-bases)):
+
+| Tier | When | Source |
+|---|---|---|
+| normal | the base has a `normcode` and its code is neither the `ubercode` nor the `ultracode` of its row | `weapons.txt`, columns `normcode`, `ubercode`, `ultracode` |
+| exceptional | its code is the `ubercode` of its row | the same |
+| elite | its code is the `ultracode` of its row | the same |
+
+| Kind of game | Normal | Exceptional | Elite | Unique weapons |
+|---|---|---|---|---|
+| Reign of the Warlock | 75 | 78 | 64 | 217 |
+| Expansion | 75 | 78 | 62 | 215 |
+
+Every weapon base of a unique has a `normcode`. A weapon base without one would have no tier: its uniques would go to a sub-group named after the category of the base (weapons), a choice of the application.
 
 ### States of an entry
 

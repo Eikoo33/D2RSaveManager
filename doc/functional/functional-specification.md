@@ -1719,7 +1719,7 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | cannot be read | that it cannot be read |
 
   - The wall has four categories, in this order: uniques, set items, runes, runewords.
-  - The uniques are split into weapons, armour, and jewellery and charms, then the armour and the jewellery by kind of item (helms, body armour, shields… rings, amulets, charms, jewels).
+  - The uniques are split into weapons, armour, and jewellery and charms; then the weapons by tier of their base (normal, exceptional, elite), the armour and the jewellery by kind of item (helms, body armour, shields… rings, amulets, charms, jewels).
   - The set items are split by set.
   - A unique, a set item or a rune is shown by its picture; a runeword by the pictures of its runes side by side, in the order they go into the item.
   - Names of items, sets and sources are in the item language; the other labels in the interface language.

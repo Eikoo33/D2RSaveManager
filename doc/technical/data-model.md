@@ -883,7 +883,7 @@ The three states hold:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `key` | string | a category (`uniques`, `setItems`, `runes`, `runewords`); a family of uniques (`weapons`, `armour`, `jewelleryAndCharms`); the category of the bases of a sub-group of a family (`helm`, `tors`, `shld`, `glov`, `boot`, `belt`, `amul`, `ring`, `char`, `jewl`: the keys of `DescribedItem.category`); the key of a set (`SetInfo.key`) |
+| `key` | string | a category (`uniques`, `setItems`, `runes`, `runewords`); a family of uniques (`weapons`, `armour`, `jewelleryAndCharms`); the tier of the bases of a sub-group of the weapons (`normal`, `exceptional`, `elite`); the category of the bases of a sub-group of the armour or the jewellery (`helm`, `tors`, `shld`, `glov`, `boot`, `belt`, `amul`, `ring`, `char`, `jewl`: the keys of `DescribedItem.category`); the key of a set (`SetInfo.key`) |
 | `label` | string | in the interface language; the name of a set in the item language |
 | `found` | integer | entries found in this group and all its sub-groups: the percentage is `found / total` |
 | `total` | integer | entries in this group and all its sub-groups |
@@ -895,8 +895,9 @@ The tree of the wall:
 | Category | `groups` | `entries` |
 |---|---|---|
 | `uniques` | the three families, in the order of their first unique (`weapons`, `armour`, `jewelleryAndCharms`) | `[]` |
-| a family | one sub-group per category of base, in the order of their first unique; `[]` when all its bases are of one category (`weapons`) | its uniques when it has no sub-group, otherwise `[]` |
-| a category of base | `[]` | its uniques, by identifier |
+| `weapons` | one sub-group per tier of base: `normal`, `exceptional`, `elite` | `[]` |
+| `armour`, `jewelleryAndCharms` | one sub-group per category of base, in the order of their first unique | `[]` |
+| a tier or a category of base | `[]` | its uniques, by identifier |
 | `setItems` | one sub-group per set, in the order of the table | `[]` |
 | a set | `[]` | its items, by identifier |
 | `runes` | `[]` | the runes, from `r01` (El) to `r33` (Zod) |
