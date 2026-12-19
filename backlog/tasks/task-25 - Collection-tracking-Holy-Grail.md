@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T11:20:06Z'
+updated_date: '2026-12-19T11:23:29Z'
 labels:
   - backend
   - frontend
@@ -95,4 +95,8 @@ Branch `feature/collection`, created from `main` (36ff8c71). State of the plan: 
 | 2026-12-19 | In the take-over of what exists, an item found only by the scan of the characters gets the status 'found before', the date of the take-over, and no carrier | user |
 | 2026-12-19 | The take-over of what exists reads what the scan already sees: current saves, shared stashes and archive folders; the dated backups are not read | user |
 | 2026-12-19 | The wall has 4 categories: Uniques (sub-groups weapons, armour, jewellery and charms, then by item type), Set items (one sub-group per set), Runes, Runewords, with a percentage per category and per sub-group | user |
+
+| 2026-12-19 | Plan of 15 increments in 8 waves approved | user |
+| 2026-12-19 | No carrier is ever kept for a find. In Reign of the Warlock the Chronicle of the game stays the reference at every scan for what it holds (uniques, set items, runewords: its date and its source); everything else (the Expansion, the runes, the unique charms) only gets a date. Orchestrator's reading of the answer 'on RotW always take the Chronicle as reference, otherwise nothing, only the date', to confirm with the user before increment 8 | user |
+| 2026-12-19 | The catalogue is specific to each kind of game when the game tables tell what only exists in Reign of the Warlock; the developer of increment 2 checks it first and the question comes back to the user otherwise | user |
 <!-- SECTION:NOTES:END -->
