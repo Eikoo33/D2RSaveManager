@@ -1,14 +1,16 @@
 ---
 id: TASK-25
 title: Collection tracking (Holy Grail)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-18T16:17:23Z'
+updated_date: '2026-12-19T11:20:06Z'
 labels:
   - backend
   - frontend
   - game-data
+milestone: m-10
 dependencies: []
 type: feature
 ordinal: 25000
@@ -19,6 +21,45 @@ ordinal: 25000
 <!-- SECTION:DESCRIPTION:BEGIN -->
 Show the uniques, set items, runes and runewords found and missing, with a percentage of the collection (the 'Holy Grail' of the players). Decisions taken with the user on 2026-12-18, before any development: see the notes. Not started; no milestone chosen yet. First step when it starts: a spike that checks whether the shared stash of the recent saves (version 105) holds a Chronicle of the finds kept by the game, as another tool (D2R Arcane Tracker) says, and what it gives (item, date, character).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A Collection tab in the header shows the collection of the game mode shown; each of the four game modes has its own collection
+- [ ] #2 At the first opening of a mode without a collection, the user chooses a new collection or the take-over of what exists
+- [ ] #3 The take-over records the finds of the game's Chronicle with their date and source, then the items seen by the scan (current saves, shared stashes, archive folders) as found before, dated the take-over, without carrier
+- [ ] #4 After each scan, an item of the catalogue seen for the first time is recorded with its date and where it was seen; a find stays counted when the item is gone
+- [ ] #5 The catalogue counts 421 uniques, 135 set items, 33 runes and the runewords of the game tables
+- [ ] #6 The wall shows the 4 categories and their sub-groups, found items in colour, missing ones greyed, with a filter missing / found
+- [ ] #7 The statistics give the global percentage, one per category and per sub-group, the last finds and the progress over time
+- [ ] #8 The tab carries a badge with the number of new finds, cleared when the tab is consulted
+- [ ] #9 The source of a find given by the Chronicle (monster or object) is shown by its game name
+- [ ] #10 The collection files of the data folder are documented in storage.md and the events of the collection are logged under their own category
+- [ ] #11 No save is written: the collection only reads the saves
+<!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Branch `feature/collection`, created from `main` (36ff8c71). State of the plan: proposed, waiting for the user's approval.
+
+| Wave | # | Agent | Content | Commits work / merge | Runner result | State |
+|---|---|---|---|---|---|---|
+| 1 | 1 | rust-developer | `d2r-save`: reading of the Chronicle tab of a shared stash (20-byte header, three blocks of 10-byte records: identifier, source, date in minutes), given by `read_d2i` in the tab; checked on the two reference stashes of Reign of the Warlock (126 / 363 / 20 finds, and the empty hardcore one) | | | To do |
+| 1 | 2 | rust-developer | `d2r-core`: catalogue of the collection built from the embedded tables: 421 uniques (the `disableChronicle` ones left out, except the 12 unique charms), 135 set items, 33 runes, the runewords; 4 categories and their sub-groups (uniques: weapons, armour, jewellery and charms, then item type; set items: one per set); one key per entry (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`) | | | To do |
+| 1 | 3 | rust-developer | `d2r-core`: game string tables `monsters.json`, `npcs.json`, `objects.json` embedded (source and licence in `game-data-update.md` and the README); name of the source of a find from its string identifier, in a given language | | | To do |
+| 1 | 4 | frontend-developer | Tab `Collection` in the header (empty view), its i18n keys en / fr, kept in `localStorage` like the others | | | To do |
+| 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, where it was seen, novelty), the port `collection_store` and its hand-written fake | | | To do |
+| 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | | | To do |
+| 3 | 7 | rust-developer | `d2r-app`: start of a collection: new from scratch, or take-over of what exists (Chronicle of the shared stash of the mode with date and source, then the items of the snapshot: current saves, shared stashes, archive folders, status found before, date of the take-over, no carrier); logs `collection` | | | To do |
+| 3 | 8 | rust-developer | `d2r-app`: step after each scan: every item of the catalogue seen for the first time in a started collection is recorded (date of the scan, character or stash that holds it), a find is never removed; count of novelties and its reset; logs | | | To do |
+| 4 | 9 | rust-developer | `d2r-app`: read model of the Collection tab: wall (categories, sub-groups, entries with name, image key, found or missing, date, origin, source, where), percentages (global, category, sub-group), last finds, progress over time | | | To do |
+| 5 | 10 | rust-developer | `d2r-http` and `d2r-server`: routes `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, count of novelties in the status; assembly in the facade; golden files, `openapi.yaml`, `api.md`, `data-model.md` | | | To do |
+| 6 | 11 | frontend-developer | `api.ts` types and client, state of the collection, badge of the novelties on the tab, cleared when the tab is consulted | | | To do |
+| 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | | | To do |
+| 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, filter missing / found, detail of a find (date, source, where, found before) | | | To do |
+| 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | | | To do |
+| 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
+<!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
 
@@ -46,4 +87,12 @@ Show the uniques, set items, runes and runewords found and missing, with a perce
 
 | 2026-12-18 | Study of the Chronicle, third pass, on the hardcore stash the user created (ModernSharedStashHardCoreV2.d2i, now a reference save). The hardcore stash of Reign of the Warlock has its own Chronicle, empty: softcore and hardcore are separate, as the collection expects. Its tab of type 2 is 148 bytes: the 64-byte tab header, the 20-byte header of the Chronicle with its three counts at 0, no record, then a trailer of 64 bytes. This corrects the end of the layout noted before: the softcore Chronicle does not end with 6 empty records and 4 bytes, but with the same trailer of 64 bytes (20 + 509 records of 10 bytes + 64 = 5174 bytes). The trailer is all zeros in the softcore stash and holds values in the new hardcore one (82 35 24 f2, then 1f ff 00 00, three times ff ff 00 00, zeros, then 28 bytes ff): meaning unknown, to study if the collection needs it | orchestrator |
 | 2026-12-18 | The shared stashes named SharedStash…V2.d2i (Expansion, three tabs) hold no Chronicle, and Classic has no shared stash: the Chronicle only exists for Reign of the Warlock, so the take-over of what exists can only date the finds of that kind of game (see TASK-76 for the modes) | orchestrator |
+
+| 2026-12-19 | Milestone 1.7 | user |
+| 2026-12-19 | One collection per game mode: the kind of game (Expansion, Reign of the Warlock) and softcore or hardcore, four collections; this replaces the two collections (softcore, hardcore) of 2026-12-18 | user |
+| 2026-12-19 | Of the 29 items the game leaves out of its Chronicle (disableChronicle), the collection counts the 6 unique charms (Cold Rupture, Flame Rift, Crack of the Heavens, Rotting Fissure, Bone Break, Black Cleft) and their 6 Crafted versions; the 10 uniques without a base item, Azurewrath, Constricting Ring and the 5 items of the set Warlord's Glory stay out: 135 set items and 421 uniques | user |
+| 2026-12-19 | The source of a find given by the Chronicle (monster or object) is shown from the first version: the game string tables monsters.json, npcs.json and objects.json are embedded | user |
+| 2026-12-19 | In the take-over of what exists, an item found only by the scan of the characters gets the status 'found before', the date of the take-over, and no carrier | user |
+| 2026-12-19 | The take-over of what exists reads what the scan already sees: current saves, shared stashes and archive folders; the dated backups are not read | user |
+| 2026-12-19 | The wall has 4 categories: Uniques (sub-groups weapons, armour, jewellery and charms, then by item type), Set items (one sub-group per set), Runes, Runewords, with a percentage per category and per sub-group | user |
 <!-- SECTION:NOTES:END -->
