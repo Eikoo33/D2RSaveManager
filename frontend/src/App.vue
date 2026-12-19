@@ -41,6 +41,9 @@ const scanTitle = computed(() => {
   return `${t('rescan')}\n${t('scan.last', { date: formatDate(s.scannedAt) })}\n${next}`
 })
 
+/** trouvailles de la collection du mode affiché pas encore vues, d'après le statut */
+const novelties = computed(() => store.status?.collectionNovelties ?? 0)
+
 function setTab(t: Tab) {
   tab.value = t
   localStorage.setItem('tab', t)
@@ -107,6 +110,7 @@ onUnmounted(() => clearTimeout(poll))
         <img class="logo" src="/favicon.svg" alt="" aria-hidden="true" />
         <h1>D2R Save Manager</h1>
       </div>
+      <!-- pastille de Collection : ses trouvailles pas encore vues, effacées en consultant l'onglet (collection.ts) -->
       <nav class="tabs" role="tablist">
         <button
           v-for="k in TABS"
@@ -114,7 +118,15 @@ onUnmounted(() => clearTimeout(poll))
           role="tab"
           :class="{ on: tab === k }"
           @click="setTab(k)"
-        >{{ t(`tab.${k}`) }}</button>
+        >{{ t(`tab.${k}`) }}<template v-if="k === 'collection' && novelties > 0"
+            >{{ ' ' }}<span
+              class="badge novelties"
+              role="img"
+              :title="t('collection.novelties', { n: novelties })"
+              :aria-label="t('collection.novelties', { n: novelties })"
+              >{{ novelties }}</span
+            ></template
+          ></button>
       </nav>
       <div class="spacer" />
       <!-- mode du jeu affiché par toute l'application, ses compteurs dessous : un bloc étroit, l'en-tête tient à 1440 px -->
@@ -227,6 +239,12 @@ onUnmounted(() => clearTimeout(poll))
   color: var(--gold);
   border-color: var(--border-strong);
   background: var(--panel-3);
+}
+/* pastille des nouveautés de la collection : or sur bordure or atténué, comme le nombre d'exemplaires de l'onglet
+   Objets */
+.badge.novelties {
+  color: var(--gold);
+  border-color: var(--gold-dim);
 }
 .spacer {
   flex: 1;

@@ -308,7 +308,42 @@ The tab of the collection: the uniques, set items, runes and runewords found and
 | title `h2` | "Collection", in both languages | `tab.collection` |
 | `.intro` | one sentence: what the collection shows | `collection.intro` |
 
-The view reads nothing yet: it calls no route of the API.
+### State of the collection
+
+(`collection.ts`, `EF-COL-04`, `EF-COL-05`)
+
+The view never calls the API itself: it goes through `collection.ts`, in the style of `favourites.ts`.
+
+| Export | What it does |
+|---|---|
+| `collection` | reactive state: `view` (the last `CollectionView` read, null until a read succeeds), `loading` (a read is running), `error` (the message of the last failed read, in the interface language; null after a read that succeeds) |
+| `loadCollection()` | reads `GET /api/collection` (`api.collection()`). A failure keeps its message in `error` and leaves the previous view in place |
+| `startCollection(choice)` | `POST /api/collection/start` with `{ choice }` (`'new'` or `'takeOver'`, type `CollectionStartChoice`), then reads the view again; returns `{ fromChronicle, foundBefore }` (`CollectionStart`). A refusal (`COLLECTION_ALREADY_STARTED`, a disk error) is thrown, without a new read |
+| `markCollectionSeen()` | `POST /api/collection/seen` (`api.markCollectionSeen()`), then sets `collectionNovelties` of the status to 0, so that the badge of the tab disappears without waiting for the next status. The view read keeps the novelties it shows. A refusal is thrown and the count stays |
+| `followCollection()` | called in the `setup` of `CollectionView`, see below |
+| `collectionPercent(found, total)` | the percentage found, **rounded down** to a whole number, so that 100 % only means everything is found (687 / 688 gives 99); 0 when there is nothing to find |
+
+`followCollection()` **consults** the collection: it reads the view, then, when the read succeeded and the view has novelties (`novelties > 0`), clears them with `markCollectionSeen()`.
+
+| When | What happens |
+|---|---|
+| the tab is shown (first mount, or return to the kept-alive view) | one consultation |
+| the saves change (`store.revision`) or the game mode shown changes, while the tab is shown | one consultation |
+| the same, while another tab is shown | nothing; the next showing consults |
+| the view read has no novelty, or the read failed | nothing is cleared |
+| the clearing is refused | no message; the count of the status stays, the next consultation tries again |
+
+So the novelties are cleared only by a read that brought them: never at every poll of the status, never when there is nothing to clear, and a find recorded by a scan while the tab is shown is cleared by the read that follows that scan.
+
+### States of the view
+
+| Condition | The view shows | Keys |
+|---|---|---|
+| a read failed | the message of the error (`.error-text`), instead of the view read before, which may be of another mode | none: the message of `ApiError` |
+| nothing read yet | `.loading`: "Loading…" | `loading` |
+| `state` `unreadable` | an error text (`.error-text`) | `collection.unreadable` |
+| `state` `notStarted` | `.state`: the collection of this mode is not started; then `.to-find`, one line per category, "Uniques: 421 to find" (label from the backend, number in the format of the language) | `collection.notStarted`, `collection.toFind` |
+| `state` `started` | `.found`: "687 / 688 found (99%)", the percentage of `collectionPercent` | `collection.found` |
 
 ## Backups tab
 
@@ -773,6 +808,7 @@ The tabs of the header are the buttons of `nav.tabs` (`role="tablist"`), one per
 | Scans | `ScansView` | `tab.scans` |
 
 - The tab shown has the class `on`. The views stay alive between two tabs (`KeepAlive`).
+- The Collection tab carries the **badge of the novelties** of the collection of the mode shown: `collectionNovelties` of the status, shown only when it is greater than 0, as a `span.badge.novelties` with `role="img"` after the label and a space. Its text is the number; its `title` and `aria-label` say it in words (`collection.novelties`: "3 new find(s)"), so that the name of the tab reads "Collection 3 new find(s)". Consulting the tab clears it (see [State of the collection](#state-of-the-collection)).
 - The last tab chosen is kept in `localStorage`, key `tab`, and opened again at the next start. An unknown value falls back on Characters.
 - A request to open a sheet (`store.navigate`) switches to Characters, a request to open the favourites (`store.openFavourites`) to Transfer.
 

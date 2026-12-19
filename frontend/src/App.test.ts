@@ -1,6 +1,13 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, ApiError, type BackupOverview, type Settings, type Status } from './api'
+import {
+  api,
+  ApiError,
+  type BackupOverview,
+  type CollectionView as Collection,
+  type Settings,
+  type Status,
+} from './api'
 import { openFavourites, store } from './store'
 import { config } from './config'
 import { formatDate } from './i18n'
@@ -47,7 +54,24 @@ function status(over: Partial<Status> = {}): Status {
     gameMode: { gameKind: 'rotw', hardcore: false },
     gameModes: [{ gameKind: 'rotw', hardcore: false }],
     settingsVersion: 1,
+    collectionNovelties: 0,
     ...over,
+  }
+}
+
+/** collection commencée du mode affiché, avec `novelties` nouveautés */
+function collectionView(novelties: number): Collection {
+  return {
+    gameMode: { gameKind: 'rotw', hardcore: false },
+    state: 'started',
+    startedAt: Date.UTC(2026, 11, 1),
+    found: 12,
+    total: 688,
+    novelties,
+    originLabels: { chronicle: 'Chronicle', scan: 'Scan', foundBefore: 'Found before' },
+    categories: [],
+    lastFinds: [],
+    progress: [],
   }
 }
 
@@ -99,6 +123,8 @@ beforeEach(() => {
   // mode non verrouillé : les sélecteurs du mode sont montrés
   vi.spyOn(api, 'settings').mockResolvedValue({ gameModeLocked: false, settingsVersion: 1 } as Settings)
   vi.spyOn(api, 'backup').mockResolvedValue({ dir: 'D:/copies', settingsVersion: 1 } as BackupOverview)
+  // la vue Collection, seule montée telle quelle : sa collection, sans nouveauté
+  vi.spyOn(api, 'collection').mockResolvedValue(collectionView(0))
   config.loaded = false
   config.settings = null
   config.backup = null
@@ -335,6 +361,49 @@ describe('onglets', () => {
     store.navigate = null
     await flushPromises()
     expect(shownView(w)).toEqual(['scans'])
+  })
+})
+
+describe("pastille des nouveautés de l'onglet Collection", () => {
+  const collectionTab = (w: Wrapper) => w.findAll('[role="tab"]')[2]
+
+  it('montre le nombre de trouvailles pas encore vues, annoncé en toutes lettres', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ collectionNovelties: 3 }))
+    const w = await open()
+    const badge = collectionTab(w).get('.badge.novelties')
+    expect(badge.text()).toBe('3')
+    expect(badge.attributes('role')).toBe('img')
+    expect(badge.attributes('aria-label')).toBe('3 new find(s)')
+    expect(badge.attributes('title')).toBe('3 new find(s)')
+    expect(collectionTab(w).text()).toBe('Collection 3')
+    expect(w.findAll('.badge.novelties')).toHaveLength(1)
+  })
+
+  it('en français', async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ language: 'fr', collectionNovelties: 1 }))
+    const w = await open()
+    expect(collectionTab(w).get('.badge.novelties').attributes('aria-label')).toBe('1 nouvelle(s) trouvaille(s)')
+  })
+
+  it("n'apparaît pas sans nouveauté", async () => {
+    const w = await open()
+    expect(collectionTab(w).text()).toBe('Collection')
+    expect(w.find('.badge.novelties').exists()).toBe(false)
+  })
+
+  it("disparaît quand l'onglet Collection est consulté, et reste tant qu'il ne l'est pas", async () => {
+    vi.mocked(api.status).mockResolvedValue(status({ collectionNovelties: 3 }))
+    vi.mocked(api.collection).mockResolvedValue(collectionView(3))
+    const seen = vi.spyOn(api, 'markCollectionSeen').mockResolvedValue({ seen: 3 })
+    const w = await open()
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(seen).not.toHaveBeenCalled()
+    expect(collectionTab(w).find('.badge.novelties').exists()).toBe(true)
+    vi.mocked(api.status).mockResolvedValue(status({ collectionNovelties: 0 }))
+    await collectionTab(w).trigger('click')
+    await flushPromises()
+    expect(seen).toHaveBeenCalledOnce()
+    expect(collectionTab(w).find('.badge.novelties').exists()).toBe(false)
   })
 })
 

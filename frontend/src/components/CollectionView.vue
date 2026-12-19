@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { t } from '../i18n'
+import { collection, collectionPercent, followCollection } from '../collection'
+import { formatNumber, t } from '../i18n'
 
-// Onglet Collection : les uniques, les objets de set, les runes et les mots runiques trouvés et manquants
+// Onglet Collection : les uniques, les objets de set, les runes et les mots runiques trouvés et manquants. La
+// collection est lue à chaque affichage, puis à chaque changement des sauvegardes ou du mode affiché ; la consulter
+// efface ses nouveautés (collection.ts).
+followCollection()
 </script>
 
 <template>
@@ -12,6 +16,27 @@ import { t } from '../i18n'
           <h2>{{ t('tab.collection') }}</h2>
           <p class="intro muted">{{ t('collection.intro') }}</p>
         </header>
+        <!-- un échec de lecture passe devant la collection lue avant (peut-être d'un autre mode) -->
+        <p v-if="collection.error" class="error-text">{{ collection.error }}</p>
+        <p v-else-if="!collection.view" class="loading muted">{{ t('loading') }}</p>
+        <p v-else-if="collection.view.state === 'unreadable'" class="error-text">{{ t('collection.unreadable') }}</p>
+        <template v-else-if="collection.view.state === 'notStarted'">
+          <p class="state">{{ t('collection.notStarted') }}</p>
+          <ul class="to-find">
+            <li v-for="c in collection.view.categories" :key="c.key">
+              {{ t('collection.toFind', { label: c.label, n: formatNumber(c.total) }) }}
+            </li>
+          </ul>
+        </template>
+        <p v-else class="found">
+          {{
+            t('collection.found', {
+              found: formatNumber(collection.view.found),
+              total: formatNumber(collection.view.total),
+              percent: collectionPercent(collection.view.found, collection.view.total),
+            })
+          }}
+        </p>
       </section>
     </div>
   </div>
@@ -40,5 +65,16 @@ import { t } from '../i18n'
   margin: 6px 0 0;
   max-width: 720px;
   font-size: 13px;
+}
+.card > p,
+.to-find {
+  margin: 14px 0 0;
+}
+.to-find {
+  padding-left: 20px;
+}
+.found {
+  font-size: 15px;
+  color: var(--gold);
 }
 </style>

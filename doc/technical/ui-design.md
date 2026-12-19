@@ -465,6 +465,7 @@ A badge that names an archive folder (`FolderBadge`) starts with the folder pict
 | `homonym` | `HomonymBadge` | a character present in several folders (section 4) | `--duplicate` |
 | `space` | `CharactersView` | free-room count of a mule card, with the item shape | light green on the dark green of the free spots |
 | `copies` | Items tab | "N copies" of a group | gold on gold-dim |
+| `novelties` | header (`App.vue`) | number of finds of the collection not seen yet, on the Collection tab; its tooltip and label say "N new find(s)" | gold on gold-dim, like `copies`: a count that draws the eye without meaning a warning |
 | `trig` | `ScansView`, `BackupSettings` | trigger of a history row | see below |
 | `new` | backup history | "new folder" of a backup run | soft green `#9fd49a` |
 | `git` | backup history | git outcome of a backup run | soft green when committed or pushed, `--error` on an error |
@@ -561,9 +562,10 @@ On a sheet, the item list keeps a minimum height (`--list-min-height`, 300 px, `
 Left → right, vertically centred, gap 16 (8 between lines), padding 10 × 18, bottom border, brown gradient:
 
 1. **Brand**: 32 px logo, then the gold title (19 px), gap 10.
-2. **Tabs** (12 px from the brand, gap 4): Characters, Items, *(item move)* Transfer, Backups, Scans.
+2. **Tabs** (12 px from the brand, gap 4): Characters, Items, Collection, *(item move)* Transfer, Backups, Scans.
    - Each tab is a button padded 6 × 14, muted and unframed.
    - The active one is gold, framed (`--border-strong`), on a `--panel-3` background.
+   - Collection carries, after its label and a space, the badge of its **novelties** (`novelties`, section 6): the number of finds of the collection of the mode shown that the user has not seen yet. It is absent at 0, and disappears as soon as the user consults the tab, including when a scan records a find while the tab is shown.
 3. A spacer pushes the rest to the right.
 4. **The game mode block** (`.mode`), three lines:
    1. the mode shown, written in full ("Reign of the Warlock · Softcore"): gold, 12.5 px;

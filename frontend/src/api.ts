@@ -39,6 +39,8 @@ export interface Status {
    * du backend
    */
   settingsVersion: number
+  /** trouvailles de la collection du mode affiché pas encore vues (0 si elle n'est pas commencée ou est illisible) */
+  collectionNovelties: number
 }
 
 /** types de partie gérés, dans l'ordre de sortie du jeu (le Classique ne l'est pas : ses sauvegardes sont ignorées) */
@@ -1004,6 +1006,102 @@ export interface FavouritesBufferResult {
   firstCopyOnly: string[]
 }
 
+/** état de la collection d'un mode : pas commencée, commencée, ou illisible (son fichier ne se lit pas) */
+export type CollectionState = 'notStarted' | 'started' | 'unreadable'
+/** origine d'une trouvaille : la Chronique du jeu, un scan, ou déjà là au démarrage (reprise de l'existant) */
+export type FindOrigin = 'chronicle' | 'scan' | 'foundBefore'
+/** état d'une entrée : jamais trouvée, trouvée et vue par le dernier scan, trouvée mais plus vue */
+export type EntryState = 'missing' | 'owned' | 'notOwned'
+/** choix du démarrage d'une collection : vide, ou reprise de la Chronique et des sauvegardes */
+export type CollectionStartChoice = 'new' | 'takeOver'
+
+/** collection du mode affiché, pour l'onglet Collection (`GET /api/collection`) ; dates en millisecondes */
+export interface CollectionView {
+  gameMode: GameMode
+  state: CollectionState
+  /** null sauf `started` */
+  startedAt: number | null
+  found: number
+  /** entrées du catalogue du mode ; 0 si `unreadable` */
+  total: number
+  novelties: number
+  /** libellé de chaque origine, dans la langue de l'interface */
+  originLabels: Record<FindOrigin, string>
+  /** uniques, objets de set, runes, mots runiques ; `notStarted` : leur total seul ; `unreadable` : aucune */
+  categories: CollectionGroup[]
+  /** les 20 trouvailles les plus récentes, la plus récente d'abord */
+  lastFinds: RecentFind[]
+  /** un point par jour local qui a une trouvaille, le plus ancien d'abord */
+  progress: ProgressPoint[]
+}
+
+/** catégorie du mur ou l'un de ses sous-groupes, même forme à toute profondeur */
+export interface CollectionGroup {
+  key: string
+  /** dans la langue de l'interface ; nom d'un set dans la langue des objets */
+  label: string
+  found: number
+  total: number
+  groups: CollectionGroup[]
+  entries: CollectionEntry[]
+}
+
+/** ce qu'il y a à trouver : un unique, un objet de set, une rune ou un mot runique */
+export interface CollectionEntry {
+  /** `unique:<id>`, `set:<id>`, `rune:<code>` ou `runeword:<nom>` */
+  key: string
+  /** dans la langue des objets */
+  name: string
+  /** code de la base, pour son image ; null pour un mot runique */
+  code: string | null
+  category: string | null
+  uniqueId: number | null
+  setItemId: number | null
+  /** codes des runes d'un mot runique, dans l'ordre ; vide sinon */
+  runes: string[]
+  state: EntryState
+  /** null si `missing` */
+  find: EntryFind | null
+  /** exemplaires du dernier scan ; vide sauf `owned` */
+  copies: CollectionCopy[]
+}
+
+export interface EntryFind {
+  foundAt: number
+  origin: FindOrigin
+  /** ce qui l'a fait tomber (Chronique), dans la langue des objets ; null sinon */
+  source: string | null
+  /** pas encore vue */
+  novelty: boolean
+}
+
+/** exemplaire d'une entrée : les champs de SetOwner, et l'objet qui le sertit s'il est dans une châsse */
+export interface CollectionCopy extends SetOwner {
+  /** nom de l'objet qui le sertit, dans la langue des objets ; null s'il n'est pas serti */
+  socketedIn: string | null
+}
+
+export interface RecentFind {
+  key: string
+  name: string
+  foundAt: number
+  origin: FindOrigin
+  source: string | null
+}
+
+export interface ProgressPoint {
+  /** jour local, `YYYY-MM-DD` */
+  date: string
+  /** entrées trouvées à la fin de ce jour */
+  found: number
+}
+
+/** réponse du démarrage d'une collection : trouvailles reprises de la Chronique, puis des sauvegardes */
+export interface CollectionStart {
+  fromChronicle: number
+  foundBefore: number
+}
+
 /** copie quotidienne des sauvegardes, dans le dossier des copies (`GET /api/backup/copies`, la plus récente d'abord) */
 export interface BackupCopy {
   /** nom du dossier de la copie (`20261216-ROTW`) : la clé des autres routes de la copie, jamais affichée */
@@ -1059,6 +1157,7 @@ export type ApiErrorCode =
   | 'FAVOURITE_LIST_EXISTS'
   | 'COMPACT_ITEM_NOT_FAVOURITE'
   | 'HIDDEN_ITEM_NOT_FAVOURITE'
+  | 'COLLECTION_ALREADY_STARTED'
 
 /** corps de toute réponse d'erreur du backend, application comme couche HTTP */
 export interface ApiErrorBody {
@@ -1216,6 +1315,14 @@ export const api = {
   /** ajoute les objets trouvés d'une liste au tampon, sans toucher à la liste */
   favouritesToBuffer: (list: string) =>
     request<FavouritesBufferResult>('POST', `/api/favourites/${enc(list)}/buffer`),
+
+  /** collection du mode affiché */
+  collection: () => request<CollectionView>('GET', '/api/collection'),
+  /** démarre la collection du mode affiché ; refusé (COLLECTION_ALREADY_STARTED…) si elle l'est déjà */
+  startCollection: (choice: CollectionStartChoice) =>
+    request<CollectionStart>('POST', '/api/collection/start', { choice }),
+  /** efface les nouveautés de la collection du mode affiché ; renvoie leur nombre */
+  markCollectionSeen: () => request<{ seen: number }>('POST', '/api/collection/seen'),
 
   items: (params: Record<string, string | number | boolean | undefined | null>) => {
     const qs = Object.entries(params)

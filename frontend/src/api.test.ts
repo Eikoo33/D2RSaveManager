@@ -282,6 +282,22 @@ describe('routes', () => {
       '/api/favourites/Build%20%231/buffer',
       undefined,
     ],
+    ['collection', () => api.collection(), 'GET', '/api/collection', undefined],
+    [
+      'startCollection (nouvelle)',
+      () => api.startCollection('new'),
+      'POST',
+      '/api/collection/start',
+      { choice: 'new' },
+    ],
+    [
+      'startCollection (reprise)',
+      () => api.startCollection('takeOver'),
+      'POST',
+      '/api/collection/start',
+      { choice: 'takeOver' },
+    ],
+    ['markCollectionSeen', () => api.markCollectionSeen(), 'POST', '/api/collection/seen', undefined],
   ] as const)('%s', async (_name, call, method, url, body) => {
     const spy = stubFetch()
     await call()

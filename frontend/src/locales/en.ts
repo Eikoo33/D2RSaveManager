@@ -120,6 +120,11 @@ const messages = {
   'tab.scans': 'Scans',
   'tab.collection': 'Collection',
   'collection.intro': 'The collection shows the uniques, set items, runes and runewords found and missing.',
+  'collection.novelties': '{n} new find(s)',
+  'collection.notStarted': 'The collection of this game mode is not started.',
+  'collection.toFind': '{label}: {n} to find',
+  'collection.found': '{found} / {total} found ({percent}%)',
+  'collection.unreadable': 'The collection of this game mode cannot be read.',
   // sous-onglets de l'onglet Sauvegardes
   'backup.tab.restore': 'Restore',
   'backup.tab.settings': 'Settings',
