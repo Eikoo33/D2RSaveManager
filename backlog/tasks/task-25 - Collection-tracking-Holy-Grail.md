@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T11:42:04Z'
+updated_date: '2026-12-19T12:35:41Z'
 labels:
   - backend
   - frontend
@@ -20,10 +20,15 @@ modified_files:
   - backend/crates/d2r-core/donnees/strings/npcs.json
   - backend/crates/d2r-core/donnees/strings/objects.json
   - backend/crates/d2r-core/src/chronicle_sources.rs
+  - backend/crates/d2r-core/src/codec_tables.rs
+  - backend/crates/d2r-core/src/collection_catalogue.rs
+  - backend/crates/d2r-core/src/collection_catalogue/tests.rs
   - backend/crates/d2r-core/src/lib.rs
   - backend/crates/d2r-core/src/move_buffer.rs
   - backend/crates/d2r-core/src/placement/occupancy.rs
+  - backend/crates/d2r-core/src/runewords.rs
   - backend/crates/d2r-core/src/string_table.rs
+  - backend/crates/d2r-core/src/uniques_and_sets.rs
   - backend/crates/d2r-core/translations/en.json
   - backend/crates/d2r-core/translations/fr.json
   - backend/crates/d2r-save/src/chronicle.rs
@@ -31,12 +36,22 @@ modified_files:
   - backend/crates/d2r-save/src/lib.rs
   - backend/crates/d2r-save/src/stash.rs
   - backend/crates/d2r-save/tests/reference_saves.rs
+  - doc/functional/business-rules.md
   - doc/procedures/game-data-update.md
   - doc/procedures/new-item-location.md
+  - doc/procedures/new-item-type.md
   - doc/procedures/new-language.md
   - doc/technical/architecture.md
+  - doc/technical/frontend.md
   - doc/technical/overview.md
   - doc/technical/rules-implementation.md
+  - frontend/src/App.test.ts
+  - frontend/src/App.vue
+  - frontend/src/components/CollectionView.test.ts
+  - frontend/src/components/CollectionView.vue
+  - frontend/src/locales/en.ts
+  - frontend/src/locales/fr.ts
+  - frontend/src/main.test.ts
 type: feature
 ordinal: 25000
 ---
@@ -70,9 +85,9 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | Wave | # | Agent | Content | Commits work / merge | Runner result | State |
 |---|---|---|---|---|---|---|
 | 1 | 1 | rust-developer | `d2r-save`: reading of the Chronicle tab of a shared stash (20-byte header, three blocks of 10-byte records: identifier, source, date in minutes), given by `read_d2i` in the tab; checked on the two reference stashes of Reign of the Warlock (126 / 363 / 20 finds, and the empty hardcore one) | 8c84c984 / 52b8e339 | green: `cargo xtask verify --without-mutants`, GATES OK, 2711 tests | Done |
-| 1 | 2 | rust-developer | `d2r-core`: catalogue of the collection built from the embedded tables: 421 uniques (the `disableChronicle` ones left out, except the 12 unique charms), 135 set items, 33 runes, the runewords; 4 categories and their sub-groups (uniques: weapons, armour, jewellery and charms, then item type; set items: one per set); one key per entry (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`) | | | To do |
+| 1 | 2 | rust-developer | `d2r-core`: catalogue of the collection built from the embedded tables: 421 uniques (the `disableChronicle` ones left out, except the 12 unique charms), 135 set items, 33 runes, the runewords; 4 categories and their sub-groups (uniques: weapons, armour, jewellery and charms, then item type; set items: one per set); one key per entry (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`) | 144b8145 / 4096da4e | green: `cargo xtask verify --without-mutants`, GATES OK, 2717 tests | Done |
 | 1 | 3 | rust-developer | `d2r-core`: game string tables `monsters.json`, `npcs.json`, `objects.json` embedded (source and licence in `game-data-update.md` and the README); name of the source of a find from its string identifier, in a given language | 5890f122 / d9892ea2 | green: `cargo xtask verify --without-mutants`, GATES OK | Done |
-| 1 | 4 | frontend-developer | Tab `Collection` in the header (empty view), its i18n keys en / fr, kept in `localStorage` like the others | | | To do |
+| 1 | 4 | frontend-developer | Tab `Collection` in the header (empty view), its i18n keys en / fr, kept in `localStorage` like the others | 30d30314 / dea9eb08 | green: `npm run test:coverage` (1578 tests, gate without gap) and `npm run build` | Done |
 | 2 | 5 | rust-developer | `d2r-app` `collection/`: the collection of a game mode (finds: key, date of the first time, origin Chronicle / scan / found before, source, where it was seen, novelty), the port `collection_store` and its hand-written fake | | | To do |
 | 3 | 6 | rust-developer | `d2r-infra`: JSON store of the collections, one file per game mode in the data folder, format in `storage.md`; an unreadable file is logged and never overwritten | | | To do |
 | 3 | 7 | rust-developer | `d2r-app`: start of a collection: new from scratch, or take-over of what exists (Chronicle of the shared stash of the mode with date and source, then the items of the snapshot: current saves, shared stashes, archive folders, status found before, date of the take-over, no carrier); logs `collection` | | | To do |
@@ -127,4 +142,11 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 
 | 2026-12-19 | Correction of the study of 2026-12-18: the Chronicle tab of the softcore reference stash is 5238 bytes (64 + 20 + 509 records of 10 bytes + 64); 5174 was its content without the 64-byte tab header. Confirmed by the test on the reference stashes (increment 1) | developer |
 | 2026-12-19 | A Chronicle that cannot be read leaves its error in the tab (StashTab.error) and the reading of the stash goes on; the scan does not show this error yet: to decide in the increment of the take-over | developer |
+
+| 2026-12-19 | The game tables do not tell what only exists in Reign of the Warlock (version is 100 everywhere, nothing marks the last sets nor the recent runewords): increment 2 builds a single catalogue. The user asks for a hand-kept list in an editable file: where the file lives and its content are to settle, then a new increment | user |
+| 2026-12-19 | The unusual rows of the 421 uniques stay, as in the game: the 8 Rainbow Facet entries, the 6 PreCrafted charms, the 6 uniques on a Colossal Jewel and Hellwarden's Will | user |
+| 2026-12-19 | The 99 runewords of the catalogue are the rows of runes.txt the game makes (complete filled); the 82 others are left out | developer |
+| 2026-12-19 | Key of a runeword in the catalogue: runeword: followed by its normalized English name, stable whatever the language; the entry also carries the identifier of its name string, by which the Chronicle names it | developer, accepted by the orchestrator |
+| 2026-12-19 | The 12 unique charms are kept by a rule on the data (a row marked disableChronicle is left out unless its base is a charm), pinned by a test on the excluded identifiers | developer, accepted by the orchestrator |
+| 2026-12-19 | The tab bar of the header is built from the list TABS instead of hand-written buttons, same rendering | developer, reported to the user |
 <!-- SECTION:NOTES:END -->
