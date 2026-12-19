@@ -100,6 +100,27 @@ describe('mur de la collection', () => {
     ])
   })
 
+  it('décale chaque profondeur d’un cran jusqu’à la quatrième, puis plafonne le retrait', () => {
+    const w = mountWall(
+      view([
+        group('uniques', 'Uniques', 1, 1, [], [
+          group('weapons', 'Weapons', 1, 1, [], [
+            group('axes', 'Axes', 1, 1, [], [
+              group('elite', 'Elite', 1, 1, [], [group('deeper', 'Deeper', 1, 1, [entry('unique:1', 'owned')])]),
+            ]),
+          ]),
+        ]),
+      ]),
+    )
+    expect(w.findAll('.group').map((g) => `${g.get('.label').text()} ${g.classes().join(' ')}`)).toEqual([
+      'Uniques group depth-0',
+      'Weapons group depth-1',
+      'Axes group depth-2',
+      'Elite group depth-3',
+      'Deeper group depth-3',
+    ])
+  })
+
   it('filtre les entrées, cache les groupes vides et compte dans les titres ce que montre le filtre', async () => {
     const w = mountWall()
     expect(filterButton(w, 'All').attributes('aria-pressed')).toBe('true')
