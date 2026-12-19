@@ -872,7 +872,7 @@ CollectionSeen  { seen }
 | `novelties` | integer | finds not seen by the user yet; 0 unless `started` |
 | `originLabels` | `OriginLabels` | the label of each origin of a find, in the interface language, given once for the whole view |
 | `categories` | `CollectionGroup[]` | the four categories, in this order: `uniques`, `setItems`, `runes`, `runewords`. `notStarted`: the four categories with their `total` alone (`found` 0, no `groups`, no `entries`). `unreadable`: `[]` |
-| `lastFinds` | `RecentFind[]` | the 20 most recent finds, most recent first, then by `key`; `[]` unless `started` |
+| `lastFinds` | `RecentFind[]` | the 20 most recent finds whose `origin` is `chronicle` or `scan`, most recent first, then by `key` (the `foundBefore` finds are left out); `[]` unless `started` |
 | `progress` | `ProgressPoint[]` | one point per local day holding at least one find, oldest first; `[]` unless `started` |
 
 The three states hold:

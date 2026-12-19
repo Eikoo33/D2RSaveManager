@@ -714,6 +714,50 @@ fn the_last_finds_are_the_twenty_most_recent_ties_by_key() {
 }
 
 #[test]
+fn the_last_finds_leave_out_the_finds_found_before() {
+    let before = |at| Find {
+        found_at: Timestamp::from_millis(at),
+        origin: Origin::FoundBefore,
+        novelty: false,
+    };
+    let chronicle = Find {
+        found_at: Timestamp::from_millis(NOW),
+        origin: Origin::Chronicle { source: None },
+        novelty: true,
+    };
+    let finds = [
+        ("rune:r01", before(NOW + 2 * HOUR)),
+        ("rune:r02", before(NOW + 2 * HOUR)),
+        ("rune:r03", scanned(NOW + HOUR)),
+        ("unique:3", chronicle),
+    ];
+    let mixed = view(
+        &holding(WARLOCK, &finds),
+        &snapshot(WARLOCK, Vec::new(), Vec::new()),
+    );
+    assert_eq!(
+        mixed
+            .last_finds
+            .iter()
+            .map(|find| (find.key.as_str(), find.origin))
+            .collect::<Vec<_>>(),
+        [
+            ("rune:r03", FindOrigin::Scan),
+            ("unique:3", FindOrigin::Chronicle)
+        ]
+    );
+    // the counts and the progress still hold them
+    assert_eq!(mixed.found, 4);
+    assert_eq!(mixed.progress.last().map(|point| point.found), Some(4));
+    let only_before = view(
+        &holding(WARLOCK, &finds[..2]),
+        &snapshot(WARLOCK, Vec::new(), Vec::new()),
+    );
+    assert_eq!(only_before.last_finds, []);
+    assert_eq!(only_before.found, 2);
+}
+
+#[test]
 fn the_progress_counts_the_finds_by_the_end_of_each_local_day_holding_one() {
     let store = holding(
         WARLOCK,

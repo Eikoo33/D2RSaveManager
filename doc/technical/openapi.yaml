@@ -2939,7 +2939,7 @@ components:
         novelties: { type: integer, format: int32, minimum: 0, description: 'finds not seen yet; 0 unless started' }
         originLabels: { $ref: '#/components/schemas/OriginLabels' }
         categories: { type: array, items: { $ref: '#/components/schemas/CollectionGroup' }, description: 'uniques, setItems, runes, runewords; not started: their totals alone; unreadable: none' }
-        lastFinds: { type: array, items: { $ref: '#/components/schemas/RecentFind' }, description: 'the 20 most recent finds, most recent first; empty unless started' }
+        lastFinds: { type: array, items: { $ref: '#/components/schemas/RecentFind' }, description: 'the 20 most recent finds from the Chronicle or a scan, most recent first (the foundBefore finds are left out); empty unless started' }
         progress: { type: array, items: { $ref: '#/components/schemas/ProgressPoint' }, description: 'one point per local day holding a find, oldest first; empty unless started' }
     OriginLabels:
       description: the label of each origin of a find, in the interface language
