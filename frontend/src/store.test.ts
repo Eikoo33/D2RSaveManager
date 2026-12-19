@@ -73,8 +73,13 @@ describe('navigation et apparence', () => {
   })
 
   it('donne la couleur de la qualité, celle des mots runiques en priorité', () => {
-    expect(qualityClass('unique', false)).toBe('q-unique')
-    expect(qualityClass('normal', true)).toBe('q-runeword')
+    expect(qualityClass('unique', false, 'ring')).toBe('q-unique')
+    expect(qualityClass('normal', true, 'tors')).toBe('q-runeword')
+  })
+
+  it('donne aux runes leur orange, reconnues à leur catégorie, et laisse les gemmes en blanc', () => {
+    expect(qualityClass('normal', false, 'rune')).toBe('q-rune')
+    expect(qualityClass('normal', false, 'gem')).toBe('q-normal')
   })
 })
 

@@ -80,7 +80,7 @@ describe('couleur du nom d’une entrée', () => {
     expect(['unique:3', 'set:139', 'rune:r01', 'runeword:spirit'].map(entryTone)).toEqual([
       'q-unique',
       'q-set',
-      'q-normal',
+      'q-rune',
       'q-runeword',
     ])
   })

@@ -123,7 +123,7 @@ const footprint = computed(() => {
       :key="r.id"
       type="button"
       class="tile"
-      :class="[qualityClass(r.item.quality, r.item.runeword), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
+      :class="[qualityClass(r.item.quality, r.item.runeword, r.item.category), { sel: r.id === selectedId, picked: isPicked(r.id), eth: r.item.ethereal, arriving: arriving?.includes(r.id), unusable: unusable?.includes(r.id) }]"
       :style="placed(r)"
       :title="r.item.name"
       :draggable="movable"

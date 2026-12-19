@@ -28,7 +28,7 @@ defineProps<{
     </span>
     <span class="text">
       <span class="title">
-        <span class="name" :class="qualityClass(item.quality, 'runeword' in item && item.runeword)">{{
+        <span class="name" :class="qualityClass(item.quality, 'runeword' in item && item.runeword, item.category)">{{
           item.name
         }}</span>
         <span v-if="times" class="times">×{{ times }}</span>

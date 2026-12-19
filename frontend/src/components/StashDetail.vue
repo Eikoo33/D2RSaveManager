@@ -355,7 +355,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
               <div class="stacks">
                 <div v-for="r in sg.items" :key="r.id" class="stack" :title="r.item.name">
                   <img v-if="stackIcon(r.item.code)" class="stack-icon" :src="stackIcon(r.item.code)" alt="" />
-                  <span :class="qualityClass(r.item.quality, r.item.runeword)" class="stack-name">{{ r.item.name }}</span>
+                  <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)" class="stack-name">{{ r.item.name }}</span>
                   <span class="qty">×{{ formatNumber(r.item.quantity!) }}</span>
                 </div>
               </div>
@@ -379,7 +379,7 @@ const onKey = useListKeys(navigable, selected, listEl, '.item.sel')
             <button class="item" :class="{ sel: selected?.id === r.id }" @click="clickItem($event, r)">
               <ItemTypeIcon :item="r.item" small />
               <span class="item-text">
-                <span :class="qualityClass(r.item.quality, r.item.runeword)">
+                <span :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)">
                   {{ r.item.name }}
                   <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
                   <BufferMark :item-id="r.id" />

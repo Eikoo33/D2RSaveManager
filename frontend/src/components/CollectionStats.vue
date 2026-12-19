@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { CollectionView } from '../api'
 import { collectionPercent } from '../collection'
+import { entryTone } from '../collectionWall'
 import { formatDate, formatNumber, t } from '../i18n'
 import CollectionBar from './CollectionBar.vue'
 import CollectionProgressChart from './CollectionProgressChart.vue'
@@ -17,15 +18,6 @@ const percent = computed(() => collectionPercent(props.view.found, props.view.to
 
 /** pourcentage écrit dans le format de la langue : 99%, 99 % */
 const percentText = (n: number) => t('stats.percent', { n: formatNumber(n) })
-
-/** couleur du nom d'une trouvaille, d'après la sorte de sa clé (`unique:`, `set:`, `rune:`, `runeword:`) */
-const NAME_CLASS: Record<string, string> = {
-  unique: 'q-unique',
-  set: 'q-set',
-  rune: 'q-normal',
-  runeword: 'q-runeword',
-}
-const nameClass = (key: string) => NAME_CLASS[key.slice(0, key.indexOf(':'))]
 </script>
 
 <template>
@@ -60,7 +52,7 @@ const nameClass = (key: string) => NAME_CLASS[key.slice(0, key.indexOf(':'))]
       <h3 class="panel-title">{{ t('collection.stats.lastFinds') }}</h3>
       <ol v-if="view.lastFinds.length > 0" class="last-finds scroll">
         <li v-for="f in view.lastFinds" :key="f.key">
-          <span class="name" :class="nameClass(f.key)">{{ f.name }}</span>
+          <span class="name" :class="entryTone(f.key)">{{ f.name }}</span>
           <span class="meta">
             <time class="faint">{{ formatDate(f.foundAt) }}</time>
             <span class="badge origin">{{ view.originLabels[f.origin] }}</span>

@@ -290,7 +290,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
           >
             <div class="col-icon"><ItemTypeIcon :item="g.items[0].item" /></div>
             <div class="col-name">
-              <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword)" class="item-name">
+              <div :class="qualityClass(g.items[0].item.quality, g.items[0].item.runeword, g.items[0].item.category)" class="item-name">
                 <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
                 >{{ g.items[0].item.name }}
                 <BufferMark :item-id="g.items.map((r) => r.id)" />
@@ -317,7 +317,7 @@ const EXAMPLES = computed(() => LANGUAGES[itemLang.value].searchExamples)
             <button class="row" :class="{ sel: selected?.id === r.id, child: isGroup(g) }" @click="selected = r">
               <div class="col-icon"><ItemTypeIcon :item="r.item" /></div>
               <div class="col-name">
-                <div :class="qualityClass(r.item.quality, r.item.runeword)" class="item-name">
+                <div :class="qualityClass(r.item.quality, r.item.runeword, r.item.category)" class="item-name">
                   {{ r.item.name }}
                   <span v-if="r.item.quantity && r.item.quantity > 1" class="faint">×{{ r.item.quantity }}</span>
                   <BufferMark :item-id="r.id" />

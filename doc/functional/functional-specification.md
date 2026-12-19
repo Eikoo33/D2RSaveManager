@@ -449,6 +449,7 @@ The interface is a web application, served on the user's machine by the backend,
 
 - **EF-OBJ-01** Each item is described as in the game, in the item language:
   - name according to quality: inferior, normal, superior, magic, rare, set, unique, crafted, tempered (*Reign of the Warlock*), runeword;
+  - name written in the colour of its quality, as in the game; the name of a rune is orange on every screen (lists, layouts, item cards, tiles, Collection tab), gems and other normal items stay white;
   - base type and tier (normal, exceptional, elite);
   - defence, durability, quantity, required level (`RG-OBJ-02`);
   - properties (with those of the gems, runes and jewels in its sockets, identical properties summed, as in the game), set bonuses;

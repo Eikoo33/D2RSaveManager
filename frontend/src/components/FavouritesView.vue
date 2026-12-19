@@ -226,7 +226,7 @@ function hover(e: FavouriteItem) {
           </span>
           <span class="text">
             <span class="title">
-              <span class="name item-name" :class="qualityClass(e.quality, false)">{{ e.name }}</span>
+              <span class="name item-name" :class="qualityClass(e.quality, false, e.category)">{{ e.name }}</span>
               <span v-if="e.copies.length > 1" class="times">×{{ e.copies.length }}</span>
             </span>
             <span v-for="c in e.copies" :key="c.id" class="copy muted">{{ recordPlace(c) }}</span>

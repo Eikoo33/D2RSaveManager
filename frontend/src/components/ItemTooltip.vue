@@ -49,13 +49,13 @@ function meta(item: DescribedItem): string {
 
 <template>
   <div class="tooltip">
-    <div class="picture" :class="qualityClass(item.quality, item.runeword)" :style="picture(item).style" aria-hidden="true">
+    <div class="picture" :class="qualityClass(item.quality, item.runeword, item.category)" :style="picture(item).style" aria-hidden="true">
       <img v-if="picture(item).icon.kind === 'image'" :src="(picture(item).icon as { src: string }).src" alt="" />
       <svg v-else viewBox="0 0 24 24">
         <path v-for="(d, i) in (picture(item).icon as { paths: string[] }).paths" :key="i" :d="d" />
       </svg>
     </div>
-    <div class="name" :class="qualityClass(item.quality, item.runeword)">{{ item.name }}</div>
+    <div class="name" :class="qualityClass(item.quality, item.runeword, item.category)">{{ item.name }}</div>
     <div v-if="runes(item).length" class="runes">
       <span v-for="(s, i) in runes(item)" :key="i" class="rune" :title="s.name">
         <img v-if="itemIcon(s.code)" :src="itemIcon(s.code)" :alt="s.name" />
@@ -65,7 +65,7 @@ function meta(item: DescribedItem): string {
     <div
       v-if="item.baseName !== item.name"
       class="base"
-      :class="item.runeword || item.quality === 'normal' ? 'q-inferior' : qualityClass(item.quality, item.runeword)"
+      :class="item.runeword || item.quality === 'normal' ? 'q-inferior' : qualityClass(item.quality, item.runeword, item.category)"
     >
       {{ item.baseName }}
     </div>
@@ -102,7 +102,7 @@ function meta(item: DescribedItem): string {
     <div v-if="item.socketed.length" class="sockets">
       <div class="set-title">{{ tItem('tip.socketedItems') }}</div>
       <div v-for="(s, i) in item.socketed" :key="i" class="socket">
-        <span :class="qualityClass(s.quality, s.runeword)">{{ s.name }}</span>
+        <span :class="qualityClass(s.quality, s.runeword, s.category)">{{ s.name }}</span>
         <span v-if="s.properties.length" class="faint"> — {{ s.properties.join(', ') }}</span>
       </div>
     </div>

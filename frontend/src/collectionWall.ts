@@ -24,7 +24,7 @@ export function filterGroups(groups: CollectionGroup[], filter: WallFilter): Col
 }
 
 /** couleur du nom d'une entrée, d'après sa nature (préfixe de sa clé de regroupement : `unique:`, `set:`…) */
-const TONES: Record<string, string> = { unique: 'q-unique', set: 'q-set', rune: 'q-normal', runeword: 'q-runeword' }
+const TONES: Record<string, string> = { unique: 'q-unique', set: 'q-set', rune: 'q-rune', runeword: 'q-runeword' }
 export const entryTone = (key: string): string => TONES[key.slice(0, key.indexOf(':'))]
 
 /** entrée trouvée (possédée ou non) de clé `key`, à toute profondeur ; null si elle manque ou n'est pas au mur */
