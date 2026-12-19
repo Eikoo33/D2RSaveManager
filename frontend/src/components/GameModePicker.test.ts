@@ -134,16 +134,48 @@ describe('bascule', () => {
     expect(save).toHaveBeenCalledWith({ gameKind: 'rotw', hardcore: false, settingsVersion: 2 })
   })
 
-  it('suit le statut si le mode affiché après la bascule diffère du mode demandé', async () => {
+  it('mode affiché après la bascule autre que celui demandé : le suit et dit lequel est affiché', async () => {
     vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
-    // le mode demandé n'a pas de sauvegarde : le backend reste sur le mode affiché
+    // le backend garde un autre mode que celui demandé (backend plus ancien, par exemple) : le statut fait foi
     vi.spyOn(api, 'status').mockResolvedValue(status(ROTW))
     const w = await open()
     await kindSelect(w).setValue('expansion')
+    await hardcoreSelect(w).setValue('true')
     await switchButton(w).trigger('click')
     await flushPromises()
     expect((kindSelect(w).element as HTMLSelectElement).value).toBe('rotw')
+    expect((hardcoreSelect(w).element as HTMLSelectElement).value).toBe('false')
     expect(switchButton(w).attributes('disabled')).toBeDefined()
+    expect(store.toasts.map((t) => [t.kind, t.text])).toEqual([
+      ['info', 'Expansion, Hardcore could not be shown: Reign of the Warlock, Softcore is shown instead.'],
+    ])
+    expect(store.revision).toBe(1)
+  })
+
+  it('le dit en français', async () => {
+    vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
+    vi.spyOn(api, 'status').mockResolvedValue(status(ROTW, 'fr'))
+    const w = await open()
+    await hardcoreSelect(w).setValue('true')
+    await switchButton(w).trigger('click')
+    await flushPromises()
+    expect(store.toasts.map((t) => t.text)).toEqual([
+      "Reign of the Warlock, Hardcore n'a pas pu être affiché : Reign of the Warlock, Softcore est affiché à la place.",
+    ])
+  })
+
+  it('montre le mode demandé même sans sauvegarde, sans message', async () => {
+    vi.spyOn(api, 'saveSettings').mockResolvedValue(SETTINGS)
+    const rotwHc: GameMode = { gameKind: 'rotw', hardcore: true }
+    // le mode demandé n'a aucune sauvegarde : il est affiché quand même, absent des modes qui en ont
+    vi.spyOn(api, 'status').mockResolvedValue({ ...status(rotwHc), gameModes: [ROTW] })
+    const w = await open()
+    await hardcoreSelect(w).setValue('true')
+    await switchButton(w).trigger('click')
+    await flushPromises()
+    expect(store.status!.gameMode).toEqual(rotwHc)
+    expect((hardcoreSelect(w).element as HTMLSelectElement).value).toBe('true')
+    expect(store.toasts).toEqual([])
   })
 
   it("garde le choix et le mode affiché si l'enregistrement échoue", async () => {

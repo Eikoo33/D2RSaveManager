@@ -4,6 +4,7 @@ import { api, type ItemRecord } from '../api'
 import { qualityClass } from '../store'
 import { t } from '../i18n'
 import { recordPlace } from '../ownerLabel'
+import { noSaveInMode } from '../gameMode'
 import ItemTypeIcon from './ItemTypeIcon.vue'
 
 /**
@@ -78,7 +79,7 @@ function pick(r: ItemRecord) {
       :aria-label="t('items.searchLabel')"
     />
     <div v-if="error" class="error-text">{{ error }}</div>
-    <div v-else-if="searched && results.length === 0" class="empty faint">{{ t('items.none') }}</div>
+    <div v-else-if="searched && results.length === 0" class="empty faint">{{ noSaveInMode ?? t('items.none') }}</div>
     <ul v-else class="results">
       <li
         v-for="r in results"

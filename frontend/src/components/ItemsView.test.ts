@@ -6,6 +6,7 @@ import {
   type BufferView,
   type DescribedItem,
   type FavouriteItem,
+  type GameMode,
   type ItemPage,
   type ItemRecord,
   type Status,
@@ -16,6 +17,8 @@ import { moveBuffer } from '../moveBuffer'
 import { store } from '../store'
 import FolderBadge from './FolderBadge.vue'
 import ItemsView from './ItemsView.vue'
+
+const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
 
 const EMPTY: ItemPage = {
   total: 0,
@@ -34,7 +37,8 @@ const bufferView = (over: Partial<BufferView> = {}): BufferView => ({ entries: [
 const buffered = (itemId: string) => ({ reference: `ref|${itemId}`, name: itemId, itemId }) as BufferedItem
 
 beforeEach(() => {
-  store.status = { language: 'en', itemLanguage: 'en' } as Status
+  // mode affiché qui a des sauvegardes (le cas d'un mode vide est testé à part)
+  store.status = { language: 'en', itemLanguage: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   moveBuffer.entries = []
   vi.spyOn(api, 'items').mockResolvedValue(EMPTY)
   vi.spyOn(api, 'buffer').mockResolvedValue(bufferView())
@@ -250,6 +254,11 @@ describe('recherche', () => {
       expect(w.get('.preview .empty').text()).toBe(
         'Select an item to see its full description.Arrow keys ↑ ↓ to navigate.',
       )
+    })
+    it('mode affiché sans aucune sauvegarde : le dit au lieu de « No item matches the search. »', async () => {
+      store.status = { ...store.status!, gameMode: { gameKind: 'expansion', hardcore: false }, gameModes: [ROTW] }
+      const w = await view()
+      expect(w.get('.list .empty').text()).toBe('No save in Expansion, Softcore.')
     })
   })
 

@@ -1,14 +1,17 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { api, type BackupOverview, type Status } from '../api'
+import { api, type BackupOverview, type GameMode, type Status } from '../api'
 import { store } from '../store'
 import BackupView from './BackupView.vue'
 
 enableAutoUnmount(afterEach)
 
+const ROTW: GameMode = { gameKind: 'rotw', hardcore: false }
+
 beforeEach(() => {
   localStorage.clear()
-  store.status = { language: 'en' } as Status
+  // mode affiché qui a des sauvegardes
+  store.status = { language: 'en', gameMode: ROTW, gameModes: [ROTW] } as Status
   vi.spyOn(api, 'backupCopies').mockResolvedValue([])
   vi.spyOn(api, 'backup').mockResolvedValue({ dir: '/backups', dirExists: true } as BackupOverview)
 })
@@ -55,7 +58,7 @@ describe('BackupView', () => {
   })
 
   it('affiche les libellés en français', () => {
-    store.status = { language: 'fr' } as Status
+    store.status = { ...store.status!, language: 'fr' }
     expect(tabs(view()).map((b) => b.text())).toEqual(['Paramétrage', 'Restauration'])
   })
 

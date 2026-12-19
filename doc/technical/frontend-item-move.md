@@ -296,6 +296,7 @@ The tab is `TransferView` (TASK-26), with two sub-tabs (`EF-FAV-01`):
 The left column holds, in order:
 
 1. a help line (`moveView.help`);
+   - under it, when the mode shown has no save at all, a muted line `p.no-save` with `noSaveInMode` of `gameMode.ts` ("No save in Reign of the Warlock, Hardcore."): the owner panels have nothing to offer (see [frontend.md, Mode shown without any save](frontend.md#mode-shown-without-any-save));
 2. the `MoveSelectionBar`, with "Move to…" and "Add to a list…";
 3. the buffer panel;
 4. the favourites panel (`FavouritesPanel`, see [Favourite lists](#favourite-lists));
@@ -962,7 +963,7 @@ Leaving the result gives back what was shown before.
 - Only the last request counts.
 - A blank field searches nothing.
 - The items of every group of the page are flattened: one copy per row `li.result`.
-- `items.none` after a search without result.
+- `items.none` after a search without result; in a mode shown without any save, `noSaveInMode` of `gameMode.ts` instead.
 - The error of the search shows in `.error-text`.
 - It keeps nothing.
 

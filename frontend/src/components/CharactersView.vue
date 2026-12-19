@@ -9,6 +9,7 @@ import CharacterDetail from './CharacterDetail.vue'
 import StashDetail from './StashDetail.vue'
 import MoveMenu from './MoveMenu.vue'
 import { freeSpace } from '../freeSpace'
+import { noSaveInMode } from '../gameMode'
 import SizeSelect from './SizeSelect.vue'
 import FolderBadge from './FolderBadge.vue'
 import CharacterCard from './CharacterCard.vue'
@@ -314,7 +315,7 @@ function onMoved() {
       </div>
       <div class="grid-wrap scroll">
         <div v-if="loading" class="empty">{{ t('loading') }}</div>
-        <div v-else-if="sortedStashes.length === 0" class="empty">{{ t('stash.none') }}</div>
+        <div v-else-if="sortedStashes.length === 0" class="empty">{{ noSaveInMode ?? t('stash.none') }}</div>
         <div class="grid">
           <article
             v-for="s in sortedStashes"
@@ -393,7 +394,7 @@ function onMoved() {
               ? t('chars.spaceNone', { size: spaceSize.replace('x', '×') })
               : filter || classFilter >= 0 || kindFilter !== 'all'
                 ? t('chars.noMatch')
-                : t('chars.empty')
+                : (noSaveInMode ?? t('chars.empty'))
           }}
           <div v-if="!filter && classFilter < 0 && currentFolder && !currentFolder.active" class="faint">
             {{ t('chars.dropHint') }}
