@@ -127,7 +127,19 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 | `src/locales/en.ts`, then every other `locales/<code>.ts` | `gameMode.kind.<kind>` | the parity test of `i18n.test.ts` |
 | `src/components/CharacterCard.vue` | a badge of the new game version, if the user wants one, beside "RotW" | `CharacterCard.test.ts` |
 
-### 8. Checks
+### 8. Installer (`installer/windows/D2RSaveManager.iss`)
+
+The page "Game mode" of the setup offers the kinds of game (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)). The script has no automated test.
+
+1. **Value**: a constant beside `KindRotw` and `KindExpansion`, holding the key of the new kind (`GameKind::key`).
+2. **Label**: a `CustomMessages` entry beside `GameKindRotw` and `GameKindExpansion`, in every language of the setup, with the text of `gameMode.kind.<kind>` of the front end.
+3. **List**: one more item of `Kinds` in `CreateModePage`, which builds the page. The order of the list is the order of the positions below.
+4. **Position**: the position of the new kind in `InitialKindIndex`, which reads `/GAMEKIND`, and in `ChosenKind`, which gives the value written to `settings.json`.
+5. **Default**: the first item of the list is the kind proposed. *Decision*: ask the user whether the new kind becomes the default.
+6. **Header comment**: the values named for `/GAMEKIND=`.
+7. **Documents**: the table of the page and the parameter `/GAMEKIND` in `windows-installer.md`, `EF-INS-05` of the functional specification, and the cases of part 6 of [installer-manual-test.md](installer-manual-test.md), which is then followed on a test account.
+
+### 9. Checks
 
 1. The runs of [game-data-update.md](game-data-update.md): Rust gates, front-end gates.
 2. On a copy of the saves holding characters of every kind:
@@ -169,4 +181,5 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 - [ ] Personal stash, if the size differs.
 - [ ] Contract: the three enums of `openapi.yaml`, its copy identical; golden files reviewed.
 - [ ] Front end: `GAME_KINDS`, locales.
+- [ ] Installer: value, label, list, positions, header comment; manual test of part 6.
 - [ ] Gates green, check on a copy, documents updated.

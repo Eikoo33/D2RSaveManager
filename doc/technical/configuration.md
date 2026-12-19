@@ -102,7 +102,7 @@ Stored in `settings.json` of the data folder. The labels are those of the Englis
 | ⚙ Settings | "Log level" | `logLevel` | the lowest level written to the logs: `error`, `warn`, `info` (default) or `debug`; no property. Applied at once, without a restart (see [Logs](#logs)) |
 | ⚙ Settings | "Show miscellaneous items in the item lists" | `showMiscItems` | whether the miscellaneous items (potions, tomes, scrolls…) are listed in the item lists; `false` by default, no property. An input of the scan: changing it scans the saves again (`RG-OBJ-01`) |
 | ⚙ Settings | "Lock the game mode" | `gameModeLocked` | while `true`, the game mode shown cannot be changed: a change of `gameKind` or `hardcore` is refused, and the header hides its selectors; `false` by default, no property |
-| header | the selector of the kind of game | `gameKind` | the kind of game of the mode chosen: `expansion` or `rotw` (default); no property. With `hardcore`, an input of the scan: changing it scans the saves again |
+| header | the selector of the kind of game | `gameKind` | the kind of game of the mode chosen: `expansion` or `rotw` (default); no property. With `hardcore`, an input of the scan: changing it scans the saves again. The Windows setup writes both keys when `settings.json` does not hold them (see [windows-installer.md](../installation/windows-installer.md#game-mode-page)) |
 | header | the selector "Softcore" / "Hardcore" | `hardcore` | whether the mode chosen is hardcore; `false` by default, no property |
 | **Scans** tab | "Automatic scan every … minutes" | `scanIntervalMinutes` | minutes between two scheduled scans |
 | **Scans** tab | "Continuous scan while the game is running, every … seconds" | `liveScanSeconds` | the interval of the live scan |
