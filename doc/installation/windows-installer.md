@@ -195,7 +195,7 @@ flowchart TD
     D --> I[Install, settings written again]
 ```
 
-1. **Settings read**: the settings of the previous installation (`GetPreviousData`) are read when the wizard starts, before the uninstallation removes the key. They are written again afterwards.
+1. **Settings read**: the settings of the previous installation (`GetPreviousData`) are read when the wizard starts, before the uninstallation removes the key. They are written again afterwards. The game mode is not one of them (see [Game mode page](#game-mode-page)).
 2. **Warning before any action**: on Next of the folder page, a confirmation (`ConfirmPrevious`):
    - names the installed version, its folder and the new version: `PreviousSame`, or `PreviousElsewhere` with the new folder and the deletion of the old one;
    - uses a message without the version when `DisplayVersion` is missing;
@@ -227,8 +227,9 @@ Without uninstall key, a folder still holding files gets the usual update (`Stop
 1. Saves folder and port.
 2. Data folder (see [Data folder](#data-folder)).
 3. Languages.
-4. Scans and mules.
-5. An information page **Git**:
+4. Game mode, only while `settings.json` does not hold the mode (see [Game mode page](#game-mode-page)).
+5. Scans and mules.
+6. An information page **Git**:
    - the commit / push of the saves after a backup needs Git for Windows installed (`git` on the `PATH`, download page `https://git-scm.com/download/win`);
    - every other feature works without it;
    - shown on every interactive installation, without detecting git. The application says so in its Backups tab when git is missing.
@@ -242,9 +243,62 @@ Silent parameters:
 | `/DATADIR` | data folder (see [Silent installation](#silent-installation)) |
 | `/LANGUAGE` | interface language |
 | `/ITEMLANGUAGE` | item language |
+| `/GAMEKIND` | `gameKind`, the kind of game shown: `rotw` or `expansion`. Only written when the file does not hold the key (see [Game mode page](#game-mode-page)) |
+| `/HARDCORE` | `hardcore`, whether the mode shown is hardcore: `true` or `false`. Only written when the file does not hold the key |
 | `/SCANINTERVAL` | `scanIntervalMinutes`: minutes between two periodic scans |
 | `/LIVESCAN` | `liveScanSeconds`: seconds between two checks of the saves while D2R runs |
 | `/MULEREGEX` | mule pattern |
+
+### Game mode page
+
+The application always shows the game mode of its settings. The setup asks which mode a new user starts on, and writes it once (`EF-INS-05`).
+
+The page "Game mode" has two lists, with the labels of the selectors of the application's header:
+
+| List | Choices, the first being the default | Key of `settings.json` | Values written |
+|---|---|---|---|
+| "Kind of game" | Reign of the Warlock, Expansion | `gameKind` | `"rotw"`, `"expansion"` |
+| "Softcore or hardcore" | Softcore, Hardcore | `hardcore` | `false`, `true` |
+
+#### When the mode is asked and written
+
+Each of the two keys is judged on its own, on the `settings.json` the installation ends with.
+
+| `settings.json` | Page | What the setup writes |
+|---|---|---|
+| missing: a first installation, or a new data folder without a move | shown | both keys, with the values of the lists |
+| holds neither key: a file written before the game modes | shown | both keys, with the values of the lists |
+| holds one of the two keys | shown, with both lists | the missing key only; the list of the key held is ignored |
+| holds both keys | not shown | nothing: both lines are kept as they are |
+
+- A key the file holds is never changed, whatever its value. The old value `"warlock"` of `gameKind`, which the application reads as Reign of the Warlock, is kept too.
+- The lists never start from the previous installation (`GetPreviousData`) nor from the file: the mode is switched in the application.
+- `gameModeLocked`, the lock of the mode, is neither read nor written by the setup.
+
+#### Which file is read
+
+| When | File read |
+|---|---|
+| the wizard reaches the page (`ShouldSkipPage`) | the `settings.json` of the folder typed on the data folder page, and, when a data move was accepted, the one of the folder in use too: its keys win in the merge |
+| the settings are written (`WriteSettings`) | the `settings.json` of the data folder of the installation, after the data move: a key that appeared meanwhile is not written |
+
+#### Parameters of the game mode
+
+- `/GAMEKIND=expansion` selects the Expansion. Without the parameter, or with any other value, Reign of the Warlock.
+- `/HARDCORE=true` selects hardcore. Without the parameter, or with any other value, softcore.
+- The values are compared as typed, in lower case.
+- Each parameter gives the value written when the setup writes its key. It is ignored when the file already holds the key.
+
+The functions and constants of the script involved:
+
+| Name in the `.iss` | What it is |
+|---|---|
+| `KindKey`, `HardcoreKey` | the two keys, with their quotes |
+| `CreateModePage` | builds the page and its two lists |
+| `InitialKindIndex`, `InitialHardcoreIndex` | the choice each list starts on, from `/GAMEKIND` and `/HARDCORE` |
+| `ModeKeyHeld` | tells whether the settings the installation ends with hold a key of the mode |
+| `ShouldSkipPage` | skips the page when both keys are held |
+| `ChosenKind`, `ChosenHardcore` | the values of the lists, as written in `settings.json` |
 
 ### Data folder
 
@@ -391,10 +445,20 @@ The installer rewrites the keys of `settings.json` it sets and keeps the others,
 
 | Function in the `.iss` | What it does |
 |---|---|
-| `IsSetupKey` | tells the keys the setup sets |
+| `IsSetupKey` | tells the keys the setup always rewrites |
 | `KeyLines` | reads the `"key" : value` lines of a file |
+| `LineKey` | gives the key of such a line |
+| `HasKey`, `FileHasKey` | tell whether such lines, or a file, hold a key |
 | `SaveKeyLines` | writes such lines back as a settings file |
-| `WriteSettings` | writes the keys of the setup, then the other keys of the existing file |
+| `WriteSettings` | writes the file, in the order below |
+
+What `WriteSettings` writes, in this order:
+
+1. The six keys of `IsSetupKey`, with the values of the wizard: `savesDir`, `language`, `itemLanguage`, `scanIntervalMinutes`, `liveScanSeconds`, `muleRegex`.
+2. Every other line of the existing file, as it is. The keys of the game mode are among them when the file holds them.
+3. Each key of the game mode the existing file does not hold, `gameKind` then `hardcore`, with the values of the [Game mode page](#game-mode-page).
+
+The keys of the game mode are not in `IsSetupKey`: a key of that list is dropped from the kept lines and written again at every installation.
 
 ## Signing and updates
 

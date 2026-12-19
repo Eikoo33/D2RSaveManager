@@ -1686,6 +1686,22 @@ The data folder is the folder where the application keeps its settings, its hist
   | silent uninstallation, the one an update runs included | kept, no question | proposes that folder |
   | the data folder does not exist | nothing to keep, no question | proposes the default folder |
 
+- **EF-INS-05** Choice of the game mode. The installer has a page "Game mode" / "Mode de jeu", after the page of the languages. It asks which game mode the application shows at its first start (`EF-MOD-01`), and says that the mode can be switched at any time in the header of the application.
+
+  | List, in English / in French | Choices, the first being the default |
+  |---|---|
+  | "Kind of game:" / "Type de partie :" | Reign of the Warlock, Expansion |
+  | "Softcore or hardcore:" / "Softcore ou hardcore :" | Softcore, Hardcore |
+
+  | Settings of the data folder chosen | Page | Mode after the installation |
+  |---|---|---|
+  | none, or settings written before the game modes | shown | the mode chosen on the page |
+  | they already hold a game mode | not shown | unchanged: an update never changes the mode chosen in the application |
+  | the data are moved from a folder whose settings hold a game mode (`EF-INS-02`) | not shown | the mode of the old folder |
+
+  - The lock of the game mode (`EF-MOD-03`) is never changed by the installer.
+  - A silent installation shows no page (`EF-INS-03`). It writes the mode given as parameters, Reign of the Warlock softcore without them, and only when the settings hold no game mode.
+
 ### 4.20 Collection
 
 The collection tracks, for each game mode, the uniques, set items, runes and runewords found at least once (Backlog task TASK-25).
@@ -1848,6 +1864,7 @@ API errors are rendered in the interface language.
   - **Backend**: it starts with the user's session and runs as a single instance per data folder. It stops cleanly on Quit, Ctrl+C or the console closing.
   - **Reinstallation**: it keeps the settings made in the interface.
   - **Data folder**: the installer lets the user choose it, updates included, and offers to move the data when it changes (`EF-INS-01`, `EF-INS-02`).
+  - **Game mode**: the installer asks the mode shown at the first start, and never changes a mode the settings already hold (`EF-INS-05`).
   - **Uninstaller**: it asks whether to delete the data, and keeps them by default (`EF-INS-04`).
   - **Installation folder**: the installer lets the user choose it, updates included.
   - **A version already installed**, in that folder or another one:

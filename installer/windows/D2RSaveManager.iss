@@ -3,8 +3,11 @@
 ; the backend when the user's session opens (Run key of HKCU). Built by installer/windows/build.sh, which prepares installer/build/stage.
 ;
 ; Command-line parameters (silent installation: /VERYSILENT), all optional:
-;   /SAVESDIR=  /PORT=  /DATADIR=  /LANGUAGE=  /ITEMLANGUAGE=  /SCANINTERVAL=  /LIVESCAN=  /MULEREGEX=
+;   /SAVESDIR=  /PORT=  /DATADIR=  /LANGUAGE=  /ITEMLANGUAGE=  /GAMEKIND=  /HARDCORE=  /SCANINTERVAL=  /LIVESCAN=
+;   /MULEREGEX=
 ; (/LANGUAGE and /ITEMLANGUAGE: a code of FillLangs, en or fr; any other value gives en)
+; (/GAMEKIND: rotw or expansion, any other value gives rotw; /HARDCORE: true or false, any other value gives
+; false; each is ignored when settings.json already holds its key, see ModeKeyHeld)
 ; (/DATADIR: the data folder; without it, the data folder already in use, else the default one)
 
 #ifndef AppVersion
@@ -72,6 +75,14 @@ french.LangPageTitle=Langues
 french.LangPageDesc=Langue de l'interface et langue des objets (noms, propriétés).
 french.Language=Langue de l'interface :
 french.ItemLanguage=Langue des objets :
+french.ModePageTitle=Mode de jeu
+french.ModePageDesc=Mode de jeu affiché au premier lancement de l'application. Vous pouvez en changer à tout moment dans l'en-tête de l'application.
+french.GameKind=Type de partie :
+french.GameKindRotw=Reign of the Warlock
+french.GameKindExpansion=Expansion
+french.Hardcore=Softcore ou hardcore :
+french.HardcoreFalse=Softcore
+french.HardcoreTrue=Hardcore
 french.ScanPageTitle=Scans et mules
 french.ScanPageDesc=Fréquence de lecture des sauvegardes et reconnaissance des mules.
 french.ScanInterval=Intervalle entre deux scans, en minutes (0 = désactivé, 1440 au plus) :
@@ -118,6 +129,14 @@ english.LangPageTitle=Languages
 english.LangPageDesc=Interface language and item language (names, properties).
 english.Language=Interface language:
 english.ItemLanguage=Item language:
+english.ModePageTitle=Game mode
+english.ModePageDesc=The game mode the application shows at its first start. You can switch it at any time in the header of the application.
+english.GameKind=Kind of game:
+english.GameKindRotw=Reign of the Warlock
+english.GameKindExpansion=Expansion
+english.Hardcore=Softcore or hardcore:
+english.HardcoreFalse=Softcore
+english.HardcoreTrue=Hardcore
 english.ScanPageTitle=Scans and mules
 english.ScanPageDesc=How often saves are read, and how mules are recognized.
 english.ScanInterval=Interval between two scans, in minutes (0 = disabled, at most 1440):
@@ -208,9 +227,17 @@ const
   ProbeName = 'd2r-save-manager-write-test.tmp';
   // conflicting files named in the question of the data move, the others being counted
   MaxConflictsShown = 15;
+  // keys of the game mode in settings.json, with their quotes, as LineKey returns them: the kind of game
+  // ("rotw" or "expansion") and hardcore (true or false). The setup writes each one only when the file does
+  // not hold it, so they are not keys of IsSetupKey.
+  KindKey = '"gameKind"';
+  HardcoreKey = '"hardcore"';
+  // values of the kind of game (GameKind::key of d2r-core), in the order of the list; the first is the default
+  KindRotw = 'rotw';
+  KindExpansion = 'expansion';
 
 var
-  AppPage, LangPage, ScanPage: TWizardPage;
+  AppPage, LangPage, ModePage, ScanPage: TWizardPage;
   DataPage: TInputDirWizardPage;
   // data folder in use before this setup (or this uninstallation) changes anything: the folder of the user
   // variable, else the default one; read once at start-up, before anything is changed (the uninstallation of
@@ -226,6 +253,8 @@ var
   GitPage: TOutputMsgWizardPage;
   SavesEdit, PortEdit, IntervalEdit, LiveEdit, MuleEdit: TNewEdit;
   LangCombo, ItemLangCombo: TNewComboBox;
+  // game mode: the kind of game (Reign of the Warlock, Expansion) and softcore (first) or hardcore
+  KindCombo, HardcoreCombo: TNewComboBox;
   // languages of the application, in the order of the lists: code written in settings.json, and name shown
   LangCodes, LangNames: TArrayOfString;
   NextTop: Integer;
@@ -514,11 +543,55 @@ begin
   ItemLangCombo := AddCombo(LangPage, LangNames, LangIndex(Initial('ItemLanguage', LangCodes[0])));
 end;
 
+// position in the list of the kinds of game of the kind given by /GAMEKIND: the Expansion for "expansion",
+// Reign of the Warlock (the default) without the parameter or for any other value
+function InitialKindIndex(): Integer;
+var
+  V: String;
+begin
+  Result := 0;
+  if CmdParam('GameKind', V) and (V = KindExpansion) then
+    Result := 1;
+end;
+
+// position in the list "softcore, hardcore" of the value given by /HARDCORE: hardcore for "true", softcore (the
+// default) without the parameter or for any other value
+function InitialHardcoreIndex(): Integer;
+var
+  V: String;
+begin
+  Result := 0;
+  if CmdParam('Hardcore', V) and (V = 'true') then
+    Result := 1;
+end;
+
+// game mode the application shows at its first start: shown only while settings.json does not hold both keys of
+// the mode (see ShouldSkipPage). The lists never start from a previous installation nor from the file: the mode
+// is switched in the application, and the setup never changes a mode the file holds.
+procedure CreateModePage();
+var
+  Kinds, Cores: TArrayOfString;
+begin
+  ModePage := CreateCustomPage(LangPage.ID, CustomMessage('ModePageTitle'), CustomMessage('ModePageDesc'));
+  SetArrayLength(Kinds, 2);
+  Kinds[0] := CustomMessage('GameKindRotw');
+  Kinds[1] := CustomMessage('GameKindExpansion');
+  SetArrayLength(Cores, 2);
+  Cores[0] := CustomMessage('HardcoreFalse');
+  Cores[1] := CustomMessage('HardcoreTrue');
+  NextTop := 0;
+  AddLabel(ModePage, CustomMessage('GameKind'), 0, ModePage.SurfaceWidth);
+  KindCombo := AddCombo(ModePage, Kinds, InitialKindIndex());
+  NextTop := NextTop + RowHeight();
+  AddLabel(ModePage, CustomMessage('Hardcore'), 0, ModePage.SurfaceWidth);
+  HardcoreCombo := AddCombo(ModePage, Cores, InitialHardcoreIndex());
+end;
+
 procedure CreateScanPage();
 var
   W: Integer;
 begin
-  ScanPage := CreateCustomPage(LangPage.ID, CustomMessage('ScanPageTitle'), CustomMessage('ScanPageDesc'));
+  ScanPage := CreateCustomPage(ModePage.ID, CustomMessage('ScanPageTitle'), CustomMessage('ScanPageDesc'));
   W := ScanPage.SurfaceWidth;
   NextTop := 0;
   AddLabel(ScanPage, CustomMessage('ScanInterval'), 0, W);
@@ -543,6 +616,7 @@ begin
   CreateAppPage();
   CreateDataPage();
   CreateLangPage();
+  CreateModePage();
   CreateScanPage();
   CreateGitPage();
 end;
@@ -873,7 +947,8 @@ end;
 
 // settings that can be changed later in the interface: the setup rewrites those it sets, and keeps the others
 // (backups, copy folder, git…) from the existing file. The application writes this file in ASCII (non-ASCII
-// escaped) with one key per line: it is re-read line by line without loss.
+// escaped) with one key per line: it is re-read line by line without loss. The keys of the game mode (KindKey,
+// HardcoreKey) are not listed here: the setup only adds them when they are missing (see WriteSettings).
 function IsSetupKey(Line: String): Boolean;
 begin
   Result := (Pos('"savesDir"', Line) = 1) or (Pos('"language"', Line) = 1) or (Pos('"itemLanguage"', Line) = 1)
@@ -911,6 +986,72 @@ begin
   Result := Copy(Line, 1, Pos('"', Copy(Line, 2, MaxInt)) + 1);
 end;
 
+// True when one of such lines has the key Key (with its quotes), whatever its value
+function HasKey(Lines: TArrayOfString; Key: String): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to GetArrayLength(Lines) - 1 do
+    if LineKey(Lines[I]) = Key then
+      Result := True;
+end;
+
+// True when a settings file holds the key Key; False for a missing file
+function FileHasKey(FileName, Key: String): Boolean;
+var
+  Lines: TArrayOfString;
+begin
+  KeyLines(FileName, Lines);
+  Result := HasKey(Lines, Key);
+end;
+
+// True when the settings file this installation will end with already holds a key of the game mode: the file
+// of the data folder of the installation, or, when the data are about to be moved, the file of the old data
+// folder, whose keys win in the merge (MergedSettings). Such a key is never written by the setup, whatever its
+// value (the old value "warlock" of the kind included) and whatever /GAMEKIND or /HARDCORE give.
+function ModeKeyHeld(Key: String): Boolean;
+begin
+  Result := FileHasKey(SettingsPath(DataDir()), Key)
+    or (MoveData and FileHasKey(SettingsPath(OldDataDir), Key));
+end;
+
+// the page of the game mode is skipped when the settings already hold both keys of the mode: the mode chosen in
+// the application is never asked again. Read each time the page is reached, the data folder being chosen on an
+// earlier page.
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := (PageID = ModePage.ID) and ModeKeyHeld(KindKey) and ModeKeyHeld(HardcoreKey);
+end;
+
+// the value of the list of the kinds of game, as written in settings.json
+function ChosenKind(): String;
+begin
+  if KindCombo.ItemIndex = 1 then
+    Result := KindExpansion
+  else
+    Result := KindRotw;
+end;
+
+// the value of the list "softcore, hardcore", as written in settings.json
+function ChosenHardcore(): String;
+begin
+  if HardcoreCombo.ItemIndex = 1 then
+    Result := 'true'
+  else
+    Result := 'false';
+end;
+
+// adds a line to such lines
+procedure AddLine(var Lines: TArrayOfString; Line: String);
+var
+  N: Integer;
+begin
+  N := GetArrayLength(Lines);
+  SetArrayLength(Lines, N + 1);
+  Lines[N] := Line;
+end;
+
 // writes a settings file from such lines, in the format of the application: one key per line, a comma after
 // each line but the last
 function SaveKeyLines(FileName: String; Lines: TArrayOfString): Boolean;
@@ -931,30 +1072,32 @@ begin
   Result := SaveStringsToUTF8FileWithoutBOM(FileName, L, False);
 end;
 
+// writes the settings file of the data folder of the installation (after the data move, when there is one):
+// the keys of IsSetupKey with the values of the wizard, then the other lines of the existing file as they are,
+// then each key of the game mode that the existing file does not hold, with the value of the page of the game
+// mode. A key of the game mode that the file holds is one of its kept lines: never written twice, never changed.
 procedure WriteSettings();
 var
   L, Old: TArrayOfString;
-  I, N: Integer;
+  I: Integer;
   F: String;
 begin
   ForceDirectories(DataDir());
   F := SettingsPath(DataDir());
-  N := 6;
-  SetArrayLength(L, N);
-  L[0] := '"savesDir" : "' + JsonEscape(SavesEdit.Text) + '"';
-  L[1] := '"language" : "' + LangKey(LangCombo) + '"';
-  L[2] := '"itemLanguage" : "' + LangKey(ItemLangCombo) + '"';
-  L[3] := '"scanIntervalMinutes" : ' + IntToStr(StrToIntDef(Trim(IntervalEdit.Text), 10));
-  L[4] := '"liveScanSeconds" : ' + IntToStr(StrToIntDef(Trim(LiveEdit.Text), 2));
-  L[5] := '"muleRegex" : "' + JsonEscape(MuleEdit.Text) + '"';
+  AddLine(L, '"savesDir" : "' + JsonEscape(SavesEdit.Text) + '"');
+  AddLine(L, '"language" : "' + LangKey(LangCombo) + '"');
+  AddLine(L, '"itemLanguage" : "' + LangKey(ItemLangCombo) + '"');
+  AddLine(L, '"scanIntervalMinutes" : ' + IntToStr(StrToIntDef(Trim(IntervalEdit.Text), 10)));
+  AddLine(L, '"liveScanSeconds" : ' + IntToStr(StrToIntDef(Trim(LiveEdit.Text), 2)));
+  AddLine(L, '"muleRegex" : "' + JsonEscape(MuleEdit.Text) + '"');
   KeyLines(F, Old);
   for I := 0 to GetArrayLength(Old) - 1 do
     if not IsSetupKey(Old[I]) then
-    begin
-      SetArrayLength(L, N + 1);
-      L[N] := Old[I];
-      N := N + 1;
-    end;
+      AddLine(L, Old[I]);
+  if not HasKey(Old, KindKey) then
+    AddLine(L, KindKey + ' : "' + ChosenKind() + '"');
+  if not HasKey(Old, HardcoreKey) then
+    AddLine(L, HardcoreKey + ' : ' + ChosenHardcore());
   SaveKeyLines(F, L);
 end;
 
