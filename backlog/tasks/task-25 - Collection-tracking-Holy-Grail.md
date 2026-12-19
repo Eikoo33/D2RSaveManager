@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T17:33:04Z'
+updated_date: '2026-12-19T17:44:58Z'
 labels:
   - backend
   - frontend
@@ -111,6 +111,8 @@ modified_files:
   - frontend/src/App.vue
   - frontend/src/api.test.ts
   - frontend/src/api.ts
+  - frontend/src/collapsedGroups.test.ts
+  - frontend/src/collapsedGroups.ts
   - frontend/src/collection.test.ts
   - frontend/src/collection.ts
   - frontend/src/collectionChart.test.ts
@@ -212,7 +214,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 12 | 25 | frontend-developer | Wall: fourth indent, the tier headings and their tiles one step under their type (user decision) | 7dfd15a3 / 19cff5e2 | green: `npm run test:coverage` (1701 tests, gate without gap) and `npm run build` | Done |
 | 13 | 26 | rust-developer | Wall tree: class items of the armour (circlets, barbarian helms, druid pelts, necromancer heads, paladin shields, warlock grimoires) in their own groups, by the UI category of the game, as the class weapons (user decision); after increment 24 | | | In progress |
 | 13 | 27 | rust-developer | Category of the body armour named Armures de corps everywhere in the application (filters, item cards, wall), the label of the wall alone removed (user decision); with increment 26 | | | To do |
-| 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request) | | | In progress |
+| 13 | 28 | frontend-developer | Wall: buttons to unfold everything and to fold everything (user request) | 0637e891 / e7a1ebcb | Front runner green: worktree 1702 tests, merged result 1703 tests in 98 files, 100% coverage, build OK | Done |
 <!-- SECTION:PLAN:END -->
 
 ## Implementation Notes
@@ -380,4 +382,6 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Increment 24, two changes to the orchestrator's design, accepted: the deduction cascades over several ranks (9 El made into 3 Eld then 1 Tir between two scans is not a find), and a stack of the materials tab counts its quantity | developer accepted by the orchestrator |
 | 2026-12-19 | Increment 24: recipe quantities are constants deduced from the game (cubemain.txt is not embedded): 3 runes up to Pul, 2 from Um; an incomplete scan (unreadable save or missing folder) records no rune and keeps the counts of the last complete scan; a rune taken as made in the cube stays missing, without copies | developer |
 | 2026-12-19 | Open, for the user: a mention on the tile of a rune held but made in the cube; a save unreadable for good stops the recording of the runes of its mode; a lower rune picked up and made into the next one before the game saves is still counted | orchestrator |
+
+| 2026-12-19 | Increment 28: "Expand all" / "Collapse all" buttons next to the filter of the wall, acting on the whole tree (groups hidden by the filter included), remembered under the same key as a manual fold; first draft, place of the buttons and the same buttons on the character and stash sheets left open | user (request), developer (details) |
 <!-- SECTION:NOTES:END -->
