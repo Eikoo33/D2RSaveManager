@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16T19:01:40Z'
-updated_date: '2026-12-19T15:10:47Z'
+updated_date: '2026-12-19T15:23:29Z'
 labels:
   - backend
   - frontend
@@ -110,15 +110,23 @@ modified_files:
   - frontend/src/collection.ts
   - frontend/src/collectionChart.test.ts
   - frontend/src/collectionChart.ts
+  - frontend/src/collectionWall.test.ts
+  - frontend/src/collectionWall.ts
   - frontend/src/components/CollectionBar.vue
+  - frontend/src/components/CollectionEntryDetail.test.ts
+  - frontend/src/components/CollectionEntryDetail.vue
   - frontend/src/components/CollectionProgressChart.test.ts
   - frontend/src/components/CollectionProgressChart.vue
   - frontend/src/components/CollectionStart.test.ts
   - frontend/src/components/CollectionStart.vue
   - frontend/src/components/CollectionStats.test.ts
   - frontend/src/components/CollectionStats.vue
+  - frontend/src/components/CollectionTile.test.ts
+  - frontend/src/components/CollectionTile.vue
   - frontend/src/components/CollectionView.test.ts
   - frontend/src/components/CollectionView.vue
+  - frontend/src/components/CollectionWall.test.ts
+  - frontend/src/components/CollectionWall.vue
   - frontend/src/i18n.test.ts
   - frontend/src/i18n.ts
   - frontend/src/locales/en.ts
@@ -171,7 +179,7 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 5 | 10 | rust-developer | `d2r-http` and `d2r-server`: routes `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, count of novelties in the status; assembly in the facade; golden files, `openapi.yaml`, `api.md`, `data-model.md` | 4aeacd4a / aadf38c8 | green: `cargo xtask verify --without-mutants`, GATES OK, 2828 tests | Done |
 | 6 | 11 | frontend-developer | `api.ts` types and client, state of the collection, badge of the novelties on the tab, cleared when the tab is consulted | 4799d3a4 / 28145609 | green: `npm run test:coverage` (1613 tests, gate without gap) and `npm run build` | Done |
 | 6 | 12 | frontend-developer | First opening: choice between a new collection and the take-over of what exists | e3d41d72 / b908b22a | green: `npm run test:coverage` (1629 tests, gate without gap) and `npm run build` | Done |
-| 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, found but no longer owned in colour with a discreet mark, filter missing / found / no longer owned; a click on a found entry opens a detail panel that lists where its copies are today, each line opening the sheet of the character or stash on the item; a runeword shown by its runes side by side; detail of a find (date, source, found before) | | | In progress |
+| 7 | 13 | frontend-developer | Wall of item images by category and sub-group: found in colour, missing greyed, found but no longer owned in colour with a discreet mark, filter missing / found / no longer owned; a click on a found entry opens a detail panel that lists where its copies are today, each line opening the sheet of the character or stash on the item; a runeword shown by its runes side by side; detail of a find (date, source, found before) | 6b8fe402 / 31b69eeb | green: `npm run test:coverage` (1650 tests in the worktree, 1691 on the merged result, gate without gap) and `npm run build` | Done |
 | 7 | 14 | frontend-developer | Statistics: global percentage, per category and per sub-group, last finds, progress over time | a99fe2d0 / a4a4a098 | green: `npm run test:coverage` (1638 tests in the worktree, 1654 on the merged result, gate without gap) and `npm run build` | Done |
 | 8 | 15 | orchestrator | Documentation: `functional-specification.md`, `business-rules.md`, `rules-implementation.md`, `frontend.md`, `ui-design.md`, `architecture.md`, `configuration.md` (logs), `testing.md`, procedures for game changes, `llm.md`; user guide, screenshots, PDF | | | To do |
 <!-- SECTION:PLAN:END -->
@@ -273,4 +281,9 @@ Branch `feature/collection`, created from `main` (36ff8c71). Plan approved by th
 | 2026-12-19 | Merge of increment 14: conflicts with the start screen resolved keeping both sides; statistics section of ui-design.md numbered 7.11; import of formatNumber removed from CollectionView.vue (no longer used) | orchestrator |
 | 2026-12-19 | Merged result checked at a4a4a098: npm run test:coverage (93 files, 1654 tests, gate without gap) and npm run build green | orchestrator |
 | 2026-12-19 | Open: no caption for the jump of the take-over day in the chart (the view does not say which day it was; would need a backend field); CSS rule .found of CollectionView.vue now unused, third candidate for removal to show to the user | orchestrator |
+
+| 2026-12-19 | Wall: tree rendered as the backend gives it, headings fold (remembered per path), filter of four buttons not remembered; tile of 86 px with the name always visible under the picture (most uniques show the picture of their base); missing in grey and not clickable; no longer owned with a dashed border and a crossed circle; novelty with a gold border and a New pill; detail in a sticky column of 300 px with OwnerLink per copy | developer |
+| 2026-12-19 | Merge of increment 13: statistics then wall in the started state of CollectionView; ui-design.md sections 7.10 start, 7.11 statistics, 7.12 wall | orchestrator |
+| 2026-12-19 | Merged result checked at 31b69eeb: npm run test:coverage (97 files, 1691 tests, gate without gap) and npm run build green | orchestrator |
+| 2026-12-19 | Open, for the user: width of the page (1180 px, about 8 tiles per row with the detail open); name of a rune in white as elsewhere in the application rather than orange as in the game | orchestrator |
 <!-- SECTION:NOTES:END -->
