@@ -88,7 +88,7 @@ graph TD
 | `d2r-save` | domain | save format without input / output (bytes in, model out): reading of the `.d2s` v97 to v105 and of the `.d2i` (materials and Chronicle tabs included), graft of the bytes of an item for the item move; writing of a whole file designed, not implemented. Modules and fields read: [d2r-save modules](#d2r-save-modules) | — | `serde`, `thiserror` |
 | `d2r-core` | domain | embedded game tables, en / fr strings, item description (`DescribedItem`), search (normalisation, query syntax, matching), scan labels, name rules (mules, Windows folder names), placement rules of the item move (free space, equipment). Modules: [d2r-core modules](#d2r-core-modules) | `d2r-save` | `thiserror`, `serde`, `serde_json`, `unicode-normalization` |
 | `d2r-app` | application | use cases and their ports, API DTOs, typed errors, fakes for the tests: see [Content of d2r-app](#content-of-d2r-app) below | `d2r-core`, `d2r-save` | `regex`, `thiserror`, `serde`, `tracing` |
-| `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app`, `d2r-core` | `jiff`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
+| `d2r-infra` | outbound adapters | file system (`FsSaveStore`, `FsBackupTarget`: temporary file then rename), the Windows Recycle Bin (`RecycleBin`), `settings.json`, histories, move buffer and favourite lists in JSON, git process, D2R process detection, system clock, rolling log file, writers of the inventory export (zip of CSV files, `.xlsx`) | `d2r-app`, `d2r-core` | `jiff`, `process-wrap`, `serde`, `serde_json`, `sysinfo`, `trash`, `zip`, `rust_xlsxwriter` |
 | `d2r-http` | inbound adapter | axum router of `/api/*`: parameters, strict JSON bodies, views, HTTP status of each error code, `{ code, message, timestamp }` errors, those of the HTTP layer included (unknown route, method not allowed, refused body, missing parameter); OpenAPI validator (test-only feature) | `d2r-app`, `d2r-core` | `axum`, `serde`, `serde_json`, `regex`, `serde-saphyr` |
 | `d2r-server` | assembly, inbound adapters | configuration, choice of the real outbound adapters and construction of the application facade (`services`), timers of the schedulers, HTTP server and front-end files, single instance, clean stop, `--quit` (named pipe) and `--open`, notification-area icon, logs; the two executables | `d2r-app`, `d2r-core`, `d2r-http`, `d2r-infra` | `tokio`, `axum`, `tower-http`, `tracing-subscriber`, `tray-icon`, `winit` |
 | `d2r-replay` | tooling | test bench of the API golden files: replay against a router, normalisations, update mode (`Replay::update`, `D2R_GOLDEN_UPDATE=1`) that rewrites them; also used by `cargo xtask compare` | `d2r-http` | `axum`, `tower` |
@@ -131,7 +131,7 @@ graph TD
 - **Input / output stays behind the ports.** The tests of the domain and of the use cases use only hand-written fakes of the ports (no mocking library).
 - **Asynchronous code (tokio) is only for the adapters** (HTTP, timers, processes). The domain and the use cases stay synchronous, and the server runs them on blocking threads.
 - **The save format is a separate library** (`d2r-save`). It knows neither the application, nor the item description, nor the disk. It receives bytes, and reading or moving files stays in `d2r-infra`.
-- **No `unsafe`** (`unsafe_code = forbid` for the whole workspace). System access goes through crates (`sysinfo`, `tray-icon`, `winit`, `tokio`) or the standard library.
+- **No `unsafe`** (`unsafe_code = forbid` for the whole workspace). System access goes through crates (`sysinfo`, `process-wrap`, `tray-icon`, `winit`, `tokio`) or the standard library.
 
 #### Texts of the backend
 
@@ -1181,7 +1181,7 @@ The outbound adapters.
 | `json_favourites_store` | `JsonFavouritesStore` | the folder `favourites/` of the data folder, one file per list, one sub-folder per game mode other than Reign of the Warlock softcore (below) |
 | `json_collection_store` | `JsonCollectionStore` | the folder `collection/` of the data folder, one file `<mode>.json` per game mode; a file that cannot be read is logged and left untouched |
 | `versioned_json` | — | the files that start with `"version": 1`, written through a temporary file then renamed; shared by the histories, the move buffer, the favourite lists and the collections |
-| `git_process` | `ProcessGit` | the git processes |
+| `git_process` | `ProcessGit` | the git processes, each git in a Windows Job Object of its own (crate `process-wrap`), stopped with every process it started |
 | `game_probe` | `ProcessProbe` | the game process, through `sysinfo` |
 | `system_clock` | `SystemClock` | the clock; the time zone through jiff |
 | `rolling_file` | — | the log file, rolled by size; `numbered` names the current file and the rolled ones |
@@ -1505,11 +1505,12 @@ flowchart LR
    - A backup stays "running" (`RecordedBackups::is_running`) until it is recorded. So a backup seen finished by `GET /api/backup` is already its `lastRun`.
 3. **Git.** With the git option, `BackupService` then calls `GitSync` (port `CommitSaves`). It runs git through the `GitClient` port.
    - `ProcessGit` runs `<git> -c safe.directory=* -c core.autocrlf=false -C <folder> …`: no terminal, input closed, process detached from the console (it does not receive the console's stop events), 8,000 bytes of output kept.
-   - On a timeout, the process and its descendants are stopped:
-     1. git first, so that it starts nothing more;
-     2. then its descendants, listed again after each round until a list shows none, 10 lists at most.
-   - A process started before its supposed parent is never stopped: its parent identifier has been reused.
-   - A process whose parent had already ended escapes the stop (Backlog task TASK-44).
+   - git runs in a Windows Job Object of its own, a group of processes that Windows ends together, created through the crate `process-wrap` (`spawn_in_job`):
+     1. git is created suspended, put in the job, then resumed, so that every process it starts belongs to the job from its start;
+     2. a process started by one of them stays in the job, even when its parent has ended since (a background command of a shell script of Git for Windows);
+     3. the backend itself and the other processes of the machine are never in the job.
+   - On a timeout, `stop` ends every process of the job at once (`TerminateJobObject`), waits for their end, and the call answers `NoAnswer`.
+   - When git ends in time, nothing is stopped: the end of git alone is waited for, not the end of its job, and an output kept open by a process it started is abandoned after 5 s. The job is then closed without stopping what is left in it.
    - The repository shown in the tab (`GET /api/backup`) is detected by `GitSync` and cached for 30 s per folder.
    - Rules: [business-rules.md](../functional/business-rules.md).
 4. **Settings.** They are in `AppSettings` (`settings.rs`), kept with their version number in a `VersionedSettings { settings, version }` under one lock:
