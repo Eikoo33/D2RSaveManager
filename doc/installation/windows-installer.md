@@ -246,7 +246,7 @@ Silent parameters:
 
 ### Data folder
 
-The user chooses the data folder (settings, histories, logs: see [storage.md](../technical/storage.md#data-folder)) on a page of the setup, shown on every installation, updates included.
+The user chooses the data folder (settings, histories, logs: see [storage.md](../technical/storage.md#data-folder)) on a page of the setup, shown on every installation, updates included (`EF-INS-01`).
 
 The page proposes the first of:
 
@@ -277,7 +277,7 @@ The functions and variables of the script involved:
 
 #### Refused folders
 
-`DataDirError` is checked on Next of the page, in this order. A refusal shows a message and stays on the page.
+`DataDirError` is checked on Next of the page, in this order. A refusal shows a message and stays on the page (`RG-INS-01`).
 
 | Refused folder | Why |
 |---|---|
@@ -292,7 +292,7 @@ The folder already in use is never refused for what it holds. It is refused for 
 
 #### Data move
 
-When the chosen folder is not the one in use and the one in use holds files, `AskMove` asks, on Next of the page:
+When the chosen folder is not the one in use and the one in use holds files, `AskMove` asks, on Next of the page (`EF-INS-02`):
 
 1. **Move the data?** Yes, No or Cancel. Cancel stays on the page.
 2. **Which files to keep?** Only after Yes, and only when the chosen folder already holds files of the same names (`settings.json` excepted). The question lists them (15 at most, the others counted) and is asked once for all: Yes replaces them with those of the old folder, No keeps those of the new folder, Cancel stays on the page.
@@ -302,7 +302,7 @@ When the chosen folder is not the one in use and the one in use holds files, `As
 | Yes | the data are moved by `PrepareToInstall`, once the previous installation is uninstalled and the application stopped |
 | No | the old folder is left as it is, and the application starts in the new folder |
 
-What is moved:
+What is moved (`RG-INS-02`):
 
 | Content of the old folder | What the move does |
 |---|---|
@@ -318,7 +318,7 @@ The steps of the move (`CopyData`, then `DeleteOldData`):
 2. **Commit**: once every file is staged, each temporary file takes its final name.
 3. **Deletion**: the old folder is deleted. If something of it cannot be deleted, a message says so and the installation goes on with the new folder.
 
-When step 1 or 2 fails:
+When step 1 or 2 fails (`RG-INS-03`):
 
 - a message names the file involved;
 - the temporary files are deleted;
@@ -328,6 +328,8 @@ When step 1 or 2 fails:
 
 #### Silent installation
 
+What a silent installation does with the data folder (`EF-INS-03`):
+
 - With `/DATADIR=<folder>`: that folder is used, after the same checks. A refused folder stops the setup.
 - Without it: the folder in use, else the default one.
 - No question is asked and nothing is moved, even when `/DATADIR` names another folder than the one in use: the application starts in the folder given, and the old one is left as it is.
@@ -335,7 +337,7 @@ When step 1 or 2 fails:
 
 #### Uninstallation and the data folder
 
-The uninstaller (`InitializeUninstall`, `CurUninstallStepChanged`), in this order:
+The uninstaller (`InitializeUninstall`, `CurUninstallStepChanged`), in this order (`EF-INS-04`):
 
 1. reads the data folder from the user variable when it starts;
 2. stops the instance of that folder (see [Update and uninstallation](#update-and-uninstallation));

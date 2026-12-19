@@ -159,7 +159,43 @@ The full, numbered list of requirements is in the [functional specification](fun
 
 ### Windows: the installer
 
-The installer of the Rust backend (`D2RSaveManager-setup-<version>.exe`) installs the application for the current user, without administrator rights, starts it at session logon with a notification-area icon. You choose the installation folder (by default `%LOCALAPPDATA%\Programs\D2R Save Manager`, or the folder of the installed version); when a version is already installed, the installer tells you which one and where before doing anything: **OK** uninstalls it, then installs the new version (if you picked another folder, the old folder is deleted too); **Cancel** stops the installation without touching anything. Your data and preferences (settings, histories, logs) are kept. Git is not included: to commit / push the saves after a backup, install [Git for Windows](https://git-scm.com/download/win) (`git` on the `PATH`); everything else works without it. The Start menu shortcut opens the interface; installing an update or uninstalling stops the running application first. It is published with each release on [GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) since 1.0 (the releases up to 0.17 install the former Java backend, as a Windows service). To build it yourself: `installer/windows/build.sh`. Details: [windows-installer.md](../installation/windows-installer.md).
+The installer of the Rust backend (`D2RSaveManager-setup-<version>.exe`) installs the application for the current user, without administrator rights, starts it at session logon with a notification-area icon. You choose the installation folder (by default `%LOCALAPPDATA%\Programs\D2R Save Manager`, or the folder of the installed version); when a version is already installed, the installer tells you which one and where before doing anything: **OK** uninstalls it, then installs the new version (if you picked another folder, the old folder is deleted too); **Cancel** stops the installation without touching anything. Your data and preferences (settings, histories, logs) are kept, in the [data folder](#data-folder-of-the-installation) you choose. Git is not included: to commit / push the saves after a backup, install [Git for Windows](https://git-scm.com/download/win) (`git` on the `PATH`); everything else works without it. The Start menu shortcut opens the interface; installing an update or [uninstalling](#uninstalling) stops the running application first. It is published with each release on [GitHub](https://github.com/Eikoo33/D2RSaveManager/releases) since 1.0 (the releases up to 0.17 install the former Java backend, as a Windows service). To build it yourself: `installer/windows/build.sh`. Details: [windows-installer.md](../installation/windows-installer.md).
+
+#### Data folder of the installation
+
+The installer asks, on its **Data folder** page, where the application keeps its data: settings, histories, logs, favourite lists and the characters set aside by a restore (see [Settings and data](#settings-and-data)). The page is shown at each installation, updates included.
+
+- **Folder proposed:** the data folder already in use, or `%USERPROFILE%\.d2r-save-manager` at the first installation. Keep it unless you want your data elsewhere, on another drive for example.
+- **Folders the installer refuses**, with a message that tells why:
+  - a path without its drive letter;
+  - the root of a drive (`D:\`) or of a network share: choose a sub-folder;
+  - the game saves folder, or a folder inside it;
+  - the installation folder, or a folder inside it;
+  - a folder that cannot be written to;
+  - a folder that already holds files but is not a data folder of the application: choose an empty folder, a new folder or an existing data folder.
+
+**Changing the data folder.** Run the installer again and choose another folder on the **Data folder** page. If the folder in use holds data, the installer asks whether to move them:
+
+| Answer | What happens |
+|---|---|
+| **Yes** | your data are moved to the new folder, then the old folder is deleted |
+| **No** | the old folder is left as it is, and the application starts in the new folder |
+| **Cancel** | you are back on the **Data folder** page |
+
+- **The new folder already holds data.** The settings of the two folders are merged: those of the old folder win, and the settings only the new folder has are kept. For the other files of the same name (a history, a favourite list, a log…), the installer lists them and asks once for all: **Yes** replaces them with those of the old folder, **No** keeps those of the new folder.
+- **Nothing is lost if the move fails.** Each file is copied and checked before the old folder is deleted. If a file cannot be moved, a message names it, the old folder stays as it was and the application keeps using it.
+- **The old folder could not be deleted entirely.** A message says so: your data are in the new folder, and what is left of the old one can be deleted by hand.
+
+#### Uninstalling
+
+Uninstall D2R Save Manager from the Windows settings. The uninstaller stops the application, then asks whether to also delete the application data, naming their folder:
+
+| Answer | What happens |
+|---|---|
+| **No** (default) | the data folder is kept; a later installation proposes it again and finds your settings, histories and favourite lists |
+| **Yes** | the data folder is deleted, with the characters set aside by a restore |
+
+The uninstaller only removes the application and, on **Yes**, the data folder: your saves stay where they are.
 
 ### From source
 
@@ -333,7 +369,7 @@ The **Scans** tab sets the interval (0 to 1,440 minutes, 0 = off) and continuous
 
 The interface reads the settings once, when the page loads, then follows their changes by itself: a setting changed in another browser tab shows a few seconds later. Settings made in the interface are saved in `settings.json` and take precedence over environment variables and `--name=value` arguments, which only provide the default values.
 
-The data folder is `%USERPROFILE%\.d2r-save-manager\` (the folder of `settings.json`):
+The data folder is the folder of `settings.json`: the one chosen during the [installation](#data-folder-of-the-installation), `%USERPROFILE%\.d2r-save-manager\` by default. To find it, choose the logs folder in the menu of the notification-area icon: it is its `logs` sub-folder. It holds:
 
 | File | Content |
 |---|---|
@@ -365,7 +401,7 @@ The saves folder is chosen in this order:
 | `D2R_BACKUP_GAME_INTERVAL` | backup while playing, every N minutes (`0` = none) | `30` |
 | `D2R_BACKUP_DAILY_TIME` | time of the daily backup (`HH:mm`, empty = none) | `22:00` |
 | `D2R_BACKUP_GIT`, `D2R_BACKUP_GIT_MESSAGE`, `D2R_GIT` | commit / push after the backup, message template, git executable | `false`, see [configuration.md](../technical/configuration.md), `git` |
-| `D2R_SETTINGS_FILE` | settings file, whose folder is the data folder | `%USERPROFILE%\.d2r-save-manager\settings.json` |
+| `D2R_SETTINGS_FILE` | settings file, whose folder is the data folder; the installer sets it, for your Windows account, to the data folder chosen | `%USERPROFILE%\.d2r-save-manager\settings.json` |
 | `D2R_LOG_MAX_SIZE_MB` | size of the log file before it rolls, in MiB | `10` |
 | `D2R_LOG_MAX_FILES` | number of older log files kept | `5` |
 | `D2R_TRAY` | notification-area icon | `true` |

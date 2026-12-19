@@ -1222,7 +1222,7 @@ Moving items between saves, and inside one save.
 - **RG-RST-03** Several characters of that name in the saves (active and archived, or in two archive folders): the restore is refused, the message naming their folders: "Several characters are named {name} ({folders}): keep only one before restoring." / "Plusieurs personnages s'appellent {name} ({folders}) : n'en gardez qu'un avant de restaurer.".
 
 - **RG-RST-04** The current character is never overwritten: its files are set aside, outside the saves folder.
-  - **Where**: `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`: local date and time of the restore. The data folder is the folder of the settings of the application, in the Windows profile of the user by default ([storage.md](../technical/storage.md#data-folder)). The user can put the character back by hand from there.
+  - **Where**: `<data folder>\set-aside\YYYYMMDD\<Name>-HHMMSS\`: local date and time of the restore. The data folder is the folder of the settings of the application: the one chosen during the installation (`EF-INS-01`), in the Windows profile of the user by default ([storage.md](../technical/storage.md#data-folder)). The user can put the character back by hand from there.
   - **How**:
     1. the files are copied there;
     2. each copy is compared with its original;
@@ -1498,6 +1498,97 @@ A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or 
   - The Restore sub-tab only lists the dated folders of the mode shown, and only restores a character of that mode.
   - A dated folder without a mode in its name (`YYYYMMDD`) is left alone: neither listed, nor completed, nor renamed, nor deleted.
 
+### 4.19 Installation and data folder
+
+(Backlog task TASK-81)
+
+The Windows installer installs, updates and uninstalls the application. The installation folder, a version already installed and git are in `ENF-05`. How the installer does it: [windows-installer.md](../installation/windows-installer.md#data-folder).
+
+The data folder is the folder where the application keeps its settings, its histories, its logs, its favourite lists, its move buffers and the characters set aside by a restore (`RG-RST-04`).
+
+- **EF-INS-01** Choice of the data folder. The installer has a page "Data folder" / "Dossier de données", shown on every installation, updates included. The user types or browses to the folder.
+
+  | Case | Folder proposed |
+  |---|---|
+  | a data folder is already in use | that folder |
+  | no data folder in use | the folder `.d2r-save-manager` of the Windows profile of the user |
+
+  - The folder chosen is recorded for the Windows account of the user.
+  - The application uses it at each start, whatever starts it: the session logon, the Start menu shortcut, the end of the installation.
+
+- **RG-INS-01** Refused folders. The folder is checked on Next. A refusal shows its message, followed by the folder, and stays on the page.
+
+  | Folder refused | Message, in English / in French |
+  |---|---|
+  | a path that is not a full path | "The data folder must be a full path, with its drive letter (for example C:\Folder):" / "Le dossier de données doit être un chemin complet, avec sa lettre de lecteur (par exemple C:\Dossier) :" |
+  | the root of a drive or of a network share | "The data folder cannot be the root of a drive or of a network share. Choose a sub-folder:" / "Le dossier de données ne peut pas être la racine d'un lecteur ou d'un partage réseau. Choisissez un sous-dossier :" |
+  | the saves folder typed in the installer, the saves folder the game uses by default, or a folder inside either | "The data folder cannot be in the game save folder:" / "Le dossier de données ne peut pas être dans le dossier des sauvegardes du jeu :" |
+  | the installation folder, or a folder inside it | "The data folder cannot be in the installation folder:" / "Le dossier de données ne peut pas être dans le dossier d'installation :" |
+  | a folder that cannot be created or written to | "This folder cannot be written to:" / "Impossible d'écrire dans ce dossier :" |
+  | an existing folder that holds files or sub-folders, but no settings of the application | "This folder holds files but no settings.json: it is not a data folder of D2R Save Manager." / "Ce dossier contient des fichiers mais pas de settings.json : ce n'est pas un dossier de données de D2R Save Manager." |
+
+  - Why these folders:
+    - the application would read a data folder inside the saves folder as an archive folder;
+    - an update or an uninstallation removes the installation folder;
+    - the uninstallation may delete the data folder (`EF-INS-04`), so it is never the root of a drive nor a folder that holds other files.
+  - The folder already in use is never refused for what it holds. It is refused for the other reasons, like any folder.
+
+- **EF-INS-02** Data move. When the folder chosen is not the one in use, and the one in use holds files, the installer asks on Next whether to move the data. The question names both folders.
+
+  | Answer | What happens |
+  |---|---|
+  | Yes | the data are moved to the new folder and the old folder is deleted (`RG-INS-02`) |
+  | No | the old folder is left as it is, and the application starts in the new folder |
+  | Cancel | back to the page of the data folder |
+
+- **RG-INS-02** What the move does. It takes place once the version already installed is uninstalled and the application stopped.
+
+  | Content of the old folder | What the move does |
+  |---|---|
+  | the settings, when the new folder has settings too | merged: each setting of the old folder keeps its value, and the settings only the new folder has are kept |
+  | the settings, otherwise | copied |
+  | any other file, sub-folders included, that the new folder does not hold | copied |
+  | any other file that the new folder already holds | replaced or kept, by the answer to the question below |
+  | a sub-folder that is, or holds, the new data folder or the installation folder | left where it is, and the old folder with it |
+
+  - **Files of the same name**: when the new folder already holds files of the same names, the installer asks once for all of them, after the Yes of `EF-INS-02`. The question lists them: 15 at most, the others counted.
+
+    | Answer | What happens |
+    |---|---|
+    | Yes | they are replaced with those of the old folder |
+    | No | those of the new folder are kept |
+    | Cancel | back to the page of the data folder |
+
+  - **Order**:
+    1. each file is copied and compared with its original, without replacing anything in the new folder;
+    2. once every file is copied, the copies take their place in the new folder;
+    3. the old folder is deleted.
+  - **Old folder not deleted entirely**: a message says so, and the installation goes on with the new folder.
+
+- **RG-INS-03** Failed move. When a file cannot be copied or put in its place:
+  - a message names the new folder, the file involved and the old folder;
+  - the old folder is as it was;
+  - the installation goes on with the old folder, which the application keeps using;
+  - the files of the new folder already replaced stay replaced.
+
+- **EF-INS-03** Silent installation. No page is shown and no question is asked.
+
+  | Case | Data folder |
+  |---|---|
+  | a data folder is given as a parameter | that folder, after the checks of `RG-INS-01`; a refused folder stops the installation |
+  | no parameter | the folder in use, else the folder `.d2r-save-manager` of the Windows profile of the user |
+
+  - A silent installation never moves the data. When the folder given is not the one in use, the application starts in the folder given and the old one is left as it is.
+
+- **EF-INS-04** Uninstallation and the data. Before it removes the application, the uninstaller asks whether to delete the data too: "Also delete the application data (settings, histories, logs, favourite lists and characters set aside by a restore)?" / "Supprimer aussi les données de l'application (réglages, historiques, journaux, listes de favoris et personnages mis de côté par une restauration) ?", followed by the data folder. The default answer is No.
+
+  | Case | Data folder | Next installation |
+  |---|---|---|
+  | answer No | kept | proposes that folder (`EF-INS-01`) |
+  | answer Yes | deleted | proposes the default folder |
+  | silent uninstallation, the one an update runs included | kept, no question | proposes that folder |
+  | the data folder does not exist | nothing to keep, no question | proposes the default folder |
+
 ## 5. Interface: screens
 
 | Tab / screen | Main content | Requirements |
@@ -1534,7 +1625,8 @@ API errors are rendered in the interface language.
 - **ENF-05 Operation**:
   - **Backend**: it starts with the user's session and runs as a single instance per data folder. It stops cleanly on Quit, Ctrl+C or the console closing.
   - **Reinstallation**: it keeps the settings made in the interface.
-  - **Uninstaller**: it asks whether to keep the data.
+  - **Data folder**: the installer lets the user choose it, updates included, and offers to move the data when it changes (`EF-INS-01`, `EF-INS-02`).
+  - **Uninstaller**: it asks whether to delete the data, and keeps them by default (`EF-INS-04`).
   - **Installation folder**: the installer lets the user choose it, updates included.
   - **A version already installed**, in that folder or another one:
     1. the installer names it, its folder and the new version, and says that the data and preferences are kept;
