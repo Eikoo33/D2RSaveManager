@@ -35,6 +35,7 @@
   "collection.origin.chronicle": "Chronicle",
   "collection.origin.foundBefore": "Found before",
   "collection.origin.scan": "Scan",
+  "collection.type.bodyArmor": "Body armor",
   "error.archive.alreadyActive": "{name} is already in the active characters: move cancelled.",
   "error.archive.alreadyInFolder": "{name} is already in the folder “{folder}”: move cancelled.",
   "error.archive.cannotCreateFolder": "Cannot create folder: {path}",

@@ -1722,7 +1722,10 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   | cannot be read | that it cannot be read |
 
   - The wall has four categories, in this order: uniques, set items, runes, runewords.
-  - The uniques are split into weapons, armour, and jewellery and charms; then the weapons by tier of their base (normal, exceptional, elite), the armour and the jewellery by kind of item (helms, body armour, shields… rings, amulets, charms, jewels).
+  - The uniques are split into three families: weapons, armour, and jewellery and charms.
+  - Each family is split by type: the weapons by the kind of weapon the game shows (axes, wands, maces, scepters, swords, daggers, spears, polearms, staves, bows, crossbows, Amazon, Sorceress, Assassin, throwing, javelins); the armour by kind of item (helms, body armour, shields, gloves, boots, belts); the jewellery and charms by kind of item (amulets, rings, charms, jewels).
+  - Each type of weapon and of armour is split by tier: normal, exceptional, elite, in this order; a tier without entry is not shown. The jewellery and charms have no tier: their entries lie in their type directly.
+  - In French, the armour family is labelled "Armure" and its body armour type "Armure de corps".
   - The set items are split by set.
   - A unique, a set item or a rune is shown by its picture; a runeword by the pictures of its runes side by side, in the order they go into the item.
   - Names of items, sets and sources are in the item language; the other labels in the interface language.
@@ -1730,12 +1733,12 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
 
     | Filter | First number of a group | Example |
     |---|---|---|
-    | all | its entries found | 69 / 75 (92 %) |
-    | found | its entries found | 69 / 75 (92 %) |
-    | missing | its entries missing | 6 / 75 (8 %) |
-    | no longer owned | its entries no longer owned, sub-groups included | 12 / 75 (16 %) |
+    | all | its entries found | Wands: 7 / 10 (70 %) |
+    | found | its entries found | Wands: 7 / 10 (70 %) |
+    | missing | its entries missing | Wands: 3 / 10 (30 %) |
+    | no longer owned | its entries no longer owned, sub-groups included | Wands: 2 / 10 (20 %) |
 
-    Hovering the heading of a group names what is counted ("6 / 75 missing (8%)"). The numbers of the statistics of the tab do not change with the filter.
+    Hovering the heading of a group names what is counted ("3 / 10 missing (30%)"). The numbers of the statistics of the tab do not change with the filter.
   - Each category and each sub-group can be folded; the groups folded are remembered on this computer.
   - A filter shows every entry, the missing ones, the found ones (owned or no longer owned), or those no longer owned. A group left without any entry is hidden.
   - A new find (EF-COL-04) is marked on the wall while the tab shows the collection read with it.

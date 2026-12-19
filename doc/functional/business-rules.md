@@ -1146,6 +1146,27 @@ The types of `itemtypes.txt` form a tree: a type derives from the types of its c
 | 14 | `poti` | potion |
 | 15 | `misc` | miscellaneous |
 
+**Category of a type in the interface of the game.** The column `UICategory` of `itemtypes.txt` gives a type the category the game uses to sort items in its interface; its value is also the key of the label of that category in the game strings (`item-names.json`). Each type has its own value, not inherited from its parent types; a type without one has none. The collection sorts the unique weapons by it (see [The wall of the collection](#the-wall-of-the-collection)). Every weapon type of the game has one:
+
+| `UICategory` | Label (en / fr) | Weapon types (`type`) |
+|---|---|---|
+| `axes` | Axes / Haches | `axe` |
+| `wands` | Wands / Baguettes | `wand` |
+| `maces` | Maces / Masses | `club`, `mace`, `hamm` |
+| `scept` | Scepters / Sceptres | `scep` |
+| `sword` | Swords / Épées | `swor` |
+| `daggs` | Daggers / Dagues | `knif` |
+| `spear` | Spears / Lances | `spea` |
+| `poles` | Polearms / Armes d’hast | `pole` |
+| `stave` | Staves / Bâtons | `staf` |
+| `bows` | Bows / Arcs | `bow` |
+| `xbows` | Crossbows / Arbalètes | `xbow` |
+| `amazo` | Amazon / Amazone | `abow`, `aspe`, `ajav` (Amazon bows, spears and javelins) |
+| `sorce` | Sorceress / Sorcière | `orb` |
+| `assas` | Assassin / Assassin | `h2h`, `h2h2` (claws) |
+| `throw` | Throwing / Lancer | `tkni`, `taxe`, `tpot` (throwing knives, axes and potions) |
+| `javel` | Javelins / Javelots | `jave` |
+
 **Families.** The rules below name families of items. A family is a type and all its descendants:
 
 | Type code | Family |
@@ -2594,7 +2615,7 @@ Each kind of game has its own catalogue (see [One catalogue per kind of game](#o
 
 | Category | Sub-groups | Order |
 |---|---|---|
-| uniques | the family of the base, then the tier of the base for the weapons and the category of the base for the others (see [The wall of the collection](#the-wall-of-the-collection)) | by identifier (`*ID`) |
+| uniques | the family of the base, then its type, then the tier of the base (see [The wall of the collection](#the-wall-of-the-collection)) | by identifier (`*ID`) |
 | set items | one sub-group per set (column `set`) | by identifier, which follows the sets in the order of the table |
 | runes | none | by code, from El (`r01`) to Zod (`r33`) |
 | runewords | none | the order of `runes.txt` |
@@ -2820,26 +2841,59 @@ The wall follows the groups of the catalogue (see [Groups of the catalogue](#gro
 |---|---|---|---|---|
 | category | uniques | set items | runes | runewords |
 | sub-group | the family: weapons, armour, jewellery and charms | the set | none | none |
-| second sub-group | weapons: the tier of the base (normal, exceptional, elite); armour and jewellery: the category of the base (helm, body armour, shield, gloves, boots, belt; amulet, ring, charm, jewel) | none | none | none |
+| second sub-group | the type of the base (see the table below) | none | none | none |
+| third sub-group | weapons and armour: the tier of the base (normal, exceptional, elite); jewellery and charms: none | none | none | none |
 
-- Categories come in this order: uniques, set items, runes, runewords.
-- The sub-groups come in the order of their first entry in the catalogue; the entries in the order of the catalogue.
-- The label of a category, a family, a tier or a category of base is in the interface language; the name of a set or of an entry is in the item language.
+The family and the type of a unique, from its base:
 
-The tier of a weapon base (see [Item bases](#item-bases)):
+| Family | Label (en / fr) | Bases | Type | Source of the type |
+|---|---|---|---|---|
+| weapons | Weapons / Armes | the category weapon | the category of the type of the base in the interface of the game: axes, wands, maces, scepters, swords, daggers, spears, polearms, staves, bows, crossbows, Amazon, Sorceress, Assassin, throwing, javelins | `itemtypes.txt`, column `UICategory` of the `type` of the base; its label in the game strings (see [Item types](#item-types)) |
+| armour | Armor / Armure | the categories helm, body armour, shield, gloves, boots, belt | the category of the base: helms, body armour (label "Body armor" / "Armure de corps"), shields, gloves, boots, belts | the category of the base (see [Item types](#item-types)) |
+| jewellery and charms | Jewelry and charms / Bijoux et charmes | the categories amulet, ring, charm, jewel | the category of the base: amulets, rings, charms, jewels | the same |
+
+The tier of a base (see [Item bases](#item-bases)):
 
 | Tier | When | Source |
 |---|---|---|
-| normal | the base has a `normcode` and its code is neither the `ubercode` nor the `ultracode` of its row | `weapons.txt`, columns `normcode`, `ubercode`, `ultracode` |
+| normal | the base has a `normcode` and its code is neither the `ubercode` nor the `ultracode` of its row | `weapons.txt` and `armor.txt`, columns `normcode`, `ubercode`, `ultracode` |
 | exceptional | its code is the `ubercode` of its row | the same |
 | elite | its code is the `ultracode` of its row | the same |
+| none | the base has no `normcode`: rings, amulets, charms, jewels | the same |
 
-| Kind of game | Normal | Exceptional | Elite | Unique weapons |
-|---|---|---|---|---|
-| Reign of the Warlock | 75 | 78 | 64 | 217 |
-| Expansion | 75 | 78 | 62 | 215 |
+- Categories come in this order: uniques, set items, runes, runewords.
+- The families and the types come in the order of their first entry in the catalogue.
+- The tiers come in the order normal, exceptional, elite. A tier without entry has no group.
+- An entry whose base has no tier lies in its type directly, outside any tier: all the jewellery and charms. Every weapon and armour base of a unique has a tier.
+- The entries come in the order of the catalogue, in each group.
+- The label of a category, a family, a type or a tier is in the interface language; the name of a set or of an entry is in the item language.
 
-Every weapon base of a unique has a `normcode`. A weapon base without one would have no tier: its uniques would go to a sub-group named after the category of the base (weapons), a choice of the application.
+The unique weapons and armour, by type and tier (normal / exceptional / elite):
+
+| Family | Type | Reign of the Warlock | Expansion |
+|---|---|---|---|
+| weapons | axes | 10 / 10 / 8 | 10 / 10 / 8 |
+| weapons | wands | 4 / 4 / 2 | 4 / 4 / 2 |
+| weapons | maces | 8 / 8 / 10 | 8 / 8 / 10 |
+| weapons | scepters | 3 / 3 / 3 | 3 / 3 / 3 |
+| weapons | swords | 13 / 14 / 9 | 13 / 14 / 8 |
+| weapons | daggers | 4 / 4 / 4 | 4 / 4 / 3 |
+| weapons | spears | 5 / 5 / 3 | 5 / 5 / 3 |
+| weapons | polearms | 6 / 6 / 4 | 6 / 6 / 4 |
+| weapons | staves | 5 / 5 / 2 | 5 / 5 / 2 |
+| weapons | bows | 8 / 8 / 3 | 8 / 8 / 3 |
+| weapons | crossbows | 4 / 4 / 2 | 4 / 4 / 2 |
+| weapons | Amazon | 0 / 3 / 3 | 0 / 3 / 3 |
+| weapons | Sorceress | 0 / 1 / 2 | 0 / 1 / 2 |
+| weapons | Assassin | 0 / 1 / 3 | 0 / 1 / 3 |
+| weapons | throwing | 0 / 2 / 3 | 0 / 2 / 3 |
+| weapons | javelins | 0 / 0 / 3 | 0 / 0 / 3 |
+| armour | helms | 8 / 12 / 14 | 8 / 11 / 14 |
+| armour | body armour | 15 / 15 / 7 | 15 / 15 / 7 |
+| armour | shields | 8 / 11 / 13 | 8 / 10 / 10 |
+| armour | gloves | 5 / 5 / 3 | 5 / 5 / 3 |
+| armour | boots | 5 / 5 / 4 | 5 / 5 / 3 |
+| armour | belts | 5 / 5 / 4 | 5 / 5 / 3 |
 
 ### States of an entry
 

@@ -80,6 +80,7 @@ Columns of the game tables read in this procedure:
 | `itemtypes.txt` | `Shoots` / `Quiver` | the ammunition type a launcher shoots (`bow` → `bowq`) / the launcher of an ammunition type (`bowq` → `bow`) |
 | `itemtypes.txt` | `VarInvGfx` | the number of inventory pictures of the type (5 for rings, 3 for charms) |
 | `itemtypes.txt` | `Throwable` | 1 for a thrown type (`tpot`, javelins) |
+| `itemtypes.txt` | `UICategory` | the category the game sorts the type under in its interface (`axes`, `bows`, `throw`…), also the key of its label in `item-names.json`; the type of a unique weapon in the collection |
 | `itemtypes.txt` | `Beltable` | 1 for a type that goes in the belt (potions, scrolls) |
 | `weapons.txt` / `armor.txt` / `misc.txt` | `code`, `type`, `type2` | the base code, its item type and an optional second type |
 | same | `namestr` | the key of its name in the string tables |
@@ -171,6 +172,7 @@ flowchart TD
 | same | `ItemBase.misc_item` (`MISC_ITEM_TYPES`, `REAL_QUEST_ITEMS`) | whether the base is a hidden miscellaneous item |
 | same | `ItemBase.quest_item` (column `quest` not 0) | whether the base is a quest item: a unique or a set item on it is left out of the collection (`collected_base` of `collection_catalogue.rs`) |
 | same | `inv_width` / `inv_height`, `tier` | the size in cells and the tier of a base |
+| same | `ItemBase.ui_category` (`UICategory` of the type) | the type of a unique weapon in the collection, and the key of its label |
 | [`placement/equipment.rs`](../../backend/crates/d2r-core/src/placement/equipment.rs) | slots (`BodyLoc1` / `BodyLoc2`), class (`Class`) | where a type can be equipped, and by which class |
 | same | `weap` / `h2h` families, quiver pairs | two-weapon rules, ammunition with its launcher |
 | same | `MERCENARY_FAMILIES` and `mercenary_slots` | what a mercenary can hold |
@@ -193,6 +195,7 @@ flowchart TD
 | [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs) | `Sheet::of` | the export sheet: potions and throwing potions never exported, charms, runes / gems / normal misc as materials |
 | [`item_move/save_items.rs`](../../backend/crates/d2r-app/src/item_move/save_items.rs) | move | the materials-tab location by category |
 | [`favourites/`](../../backend/crates/d2r-app/src/favourites/favourite_list.rs) | `StoredFavourite.category` | the code, stored as a string |
+| [`collection/collection_view.rs`](../../backend/crates/d2r-app/src/collection/collection_view.rs) | `Place::of`, `Kind`, `tiers` | the type of a unique on the wall of the collection (`ItemBase.ui_category` for a weapon, `ItemBase.category` otherwise), then its tier |
 
 #### `d2r-infra`, `d2r-http`, `d2r-server`
 
@@ -270,6 +273,7 @@ Found by reading the code (2026-12-17).
 | Where | Unknown value | What happens |
 |---|---|---|
 | export | category `Misc` | normal quality → sheet "Runes, gems and materials"; other qualities → the sheet of the quality (`Sheet::of`, [`export/sheet.rs`](../../backend/crates/d2r-app/src/export/sheet.rs)) |
+| collection | a weapon type without `UICategory`, or whose `UICategory` has no string | its unique weapons go to a type group whose key is the `UICategory` (empty when none) and whose label is that key ([`collection/collection_view.rs`](../../backend/crates/d2r-app/src/collection/collection_view.rs), `Kind::key_and_label`). The test `every_weapon_of_the_game_has_a_ui_category_the_strings_name` of `d2r-core` `codec_tables.rs` fails first: decide the type with the user |
 | search | `category=` value that is no category | no item matches (`category == item.category.code()`, [`scan/item_search.rs`](../../backend/crates/d2r-app/src/scan/item_search.rs), `search_items`): an empty page, no error |
 | facet order | category key not in `Category::PRIORITY` | last (`ordered`, `unwrap_or(usize::MAX)`). Cannot happen with the enum |
 
@@ -311,7 +315,7 @@ Steps:
 3. For the new type, write down (columns explained in [Game codes named in this file](#game-codes-named-in-this-file)):
    - its roots (`Equiv1` / `Equiv2` chain);
    - `BodyLoc1` / `BodyLoc2`, `Class`;
-   - `Shoots` / `Quiver`, `VarInvGfx`, `Throwable`, `Beltable`.
+   - `Shoots` / `Quiver`, `VarInvGfx`, `Throwable`, `Beltable`, `UICategory` (for a weapon type, with its label in `item-names.json`).
 4. For each new base, write down: `code`, `type`, `type2`, `namestr`, `invwidth`, `invheight`, `stackable`, `quest`, `normcode` / `ubercode` / `ultracode`.
 
 Tests to write or update:

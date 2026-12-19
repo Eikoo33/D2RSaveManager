@@ -12,6 +12,7 @@ use d2r_core::codec_tables::{Category, CodecTables, ItemBase, Tier};
 use d2r_core::collection_catalogue::{Catalogue, CatalogueEntry, EntryKind, UniqueFamily};
 use d2r_core::language::Language;
 use d2r_core::search::normalize;
+use d2r_core::string_table::StringTable;
 use d2r_core::translations::text;
 
 use crate::collection::collection_service::with_socketed;
@@ -96,8 +97,8 @@ fn origin_labels(ui: Language) -> OriginLabels {
 /// The entries of the catalogue, sorted into the places of the wall.
 #[derive(Default)]
 struct Wall<'a> {
-    /// Each unique with its family and its sub-group.
-    uniques: Vec<(UniqueFamily, SubGroup, CollectionEntry)>,
+    /// Each unique with its place.
+    uniques: Vec<(Place, CollectionEntry)>,
     /// Each set item with the key and the name of its set.
     set_items: Vec<(&'a str, String, CollectionEntry)>,
     runes: Vec<CollectionEntry>,
@@ -143,8 +144,7 @@ fn wall(
         match &entry.kind {
             EntryKind::Unique { id, family, .. } => {
                 shown.unique_id = Some(*id);
-                wall.uniques
-                    .push((*family, SubGroup::of(*family, base), shown));
+                wall.uniques.push((Place::of(*family, base), shown));
             }
             EntryKind::SetItem {
                 id,
@@ -199,22 +199,25 @@ fn wall(
     ]
 }
 
-/// The families of the uniques, each split into its sub-groups, labelled in `ui`; families
-/// and sub-groups in the order their first entry comes.
-fn families(
-    uniques: Vec<(UniqueFamily, SubGroup, CollectionEntry)>,
-    ui: Language,
-) -> Vec<CollectionGroup> {
-    split_by(uniques, |(family, _, _)| *family)
+/// The families of the uniques, each split into its types, then each type into its tiers,
+/// labelled in `ui`; families and types in the order their first entry comes.
+fn families(uniques: Vec<(Place, CollectionEntry)>, ui: Language) -> Vec<CollectionGroup> {
+    split_by(uniques, |(place, _)| place.family)
         .into_iter()
         .map(|(family, members)| {
             let (key, label) = family_key(family);
-            let groups = split_by(members, |(_, sub_group, _)| *sub_group)
+            let groups = split_by(members, |(place, _)| place.kind)
                 .into_iter()
-                .map(|(sub_group, members)| {
-                    let entries = members.into_iter().map(|(_, _, entry)| entry).collect();
-                    let (key, label) = sub_group.key_and_label(ui);
-                    group(key, label, Vec::new(), entries)
+                .map(|(kind, members)| {
+                    let (key, label) = kind.key_and_label(ui);
+                    let (tiers, untiered) = tiers(
+                        members
+                            .into_iter()
+                            .map(|(place, entry)| (place.tier, entry))
+                            .collect(),
+                        ui,
+                    );
+                    group(key, label, tiers, untiered)
                 })
                 .collect();
             group(key, text(ui, label), groups, Vec::new())
@@ -222,33 +225,83 @@ fn families(
         .collect()
 }
 
-/// Sub-group of a unique in its family.
+/// `members` split into one group per tier, labelled in `ui`, normal then exceptional then
+/// elite, each in the order of `members`; the members without tier come apart, in their order.
+fn tiers(
+    members: Vec<(Option<Tier>, CollectionEntry)>,
+    ui: Language,
+) -> (Vec<CollectionGroup>, Vec<CollectionEntry>) {
+    let mut by_tier = split_by(members, |(tier, _)| *tier);
+    by_tier.sort_by_key(|(tier, _)| *tier);
+    let mut groups = Vec::new();
+    let mut untiered = Vec::new();
+    for (tier, members) in by_tier {
+        let entries = members.into_iter().map(|(_, entry)| entry);
+        match tier {
+            Some(tier) => {
+                let (key, label) = tier_key(tier);
+                groups.push(group(key, text(ui, label), Vec::new(), entries.collect()));
+            }
+            None => untiered.extend(entries),
+        }
+    }
+    (groups, untiered)
+}
+
+/// Key, and key of the label, of a tier.
+fn tier_key(tier: Tier) -> (&'static str, &'static str) {
+    match tier {
+        Tier::Normal => ("normal", "tier.normal"),
+        Tier::Exceptional => ("exceptional", "tier.exceptional"),
+        Tier::Elite => ("elite", "tier.elite"),
+    }
+}
+
+/// Place of a unique on the wall: its family, its type in the family and the tier of its base.
+#[derive(Clone, Copy)]
+struct Place {
+    family: UniqueFamily,
+    kind: Kind,
+    tier: Option<Tier>,
+}
+
+impl Place {
+    /// Place of a unique of `family` on `base`.
+    fn of(family: UniqueFamily, base: Option<&'static ItemBase>) -> Place {
+        let kind = match (family, base) {
+            (UniqueFamily::Weapons, Some(base)) => Kind::WeaponType(&base.ui_category),
+            _ => Kind::Category(base.map_or(Category::Misc, |base| base.category)),
+        };
+        Place {
+            family,
+            kind,
+            tier: base.and_then(|base| base.tier),
+        }
+    }
+}
+
+/// Type of a unique in its family.
 #[derive(Clone, Copy, PartialEq)]
-enum SubGroup {
-    /// A weapon, by the tier of its base.
-    Tier(Tier),
-    /// Armour and jewellery by the category of their base; also a weapon whose base has no
-    /// tier (the game has none).
+enum Kind {
+    /// A weapon, by the category of its item type in the interface of the game (`UICategory`
+    /// of `itemtypes.txt`).
+    WeaponType(&'static str),
+    /// Armour and jewellery, by the category of their base.
     Category(Category),
 }
 
-impl SubGroup {
-    /// Sub-group of a unique of `family` on `base`.
-    fn of(family: UniqueFamily, base: Option<&ItemBase>) -> SubGroup {
-        let category = base.map_or(Category::Misc, |base| base.category);
-        match (family, base.and_then(|base| base.tier)) {
-            (UniqueFamily::Weapons, Some(tier)) => SubGroup::Tier(tier),
-            _ => SubGroup::Category(category),
-        }
-    }
-
+impl Kind {
     /// Key and label in `ui`.
     fn key_and_label(self, ui: Language) -> (&'static str, &'static str) {
         match self {
-            SubGroup::Tier(Tier::Normal) => ("normal", text(ui, "tier.normal")),
-            SubGroup::Tier(Tier::Exceptional) => ("exceptional", text(ui, "tier.exceptional")),
-            SubGroup::Tier(Tier::Elite) => ("elite", text(ui, "tier.elite")),
-            SubGroup::Category(category) => (category.code(), category.label(ui)),
+            Kind::WeaponType(ui_category) => {
+                (ui_category, StringTable::game().get(ui_category, ui))
+            }
+            Kind::Category(Category::BodyArmor) => (
+                Category::BodyArmor.code(),
+                text(ui, "collection.type.bodyArmor"),
+            ),
+            Kind::Category(category) => (category.code(), category.label(ui)),
         }
     }
 }
