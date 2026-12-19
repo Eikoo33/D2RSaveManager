@@ -4,6 +4,7 @@ title: 'Collection: restart the collection of a game mode'
 status: To Do
 assignee: []
 created_date: '2026-12-19T15:28:06Z'
+updated_date: '2026-12-19T22:26:24Z'
 labels:
   - backend
   - frontend
@@ -38,3 +39,11 @@ A started collection cannot be reset from the interface: a take-over or a new co
 - [ ] #4 groma scan and groma lint run after the merge and reported
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-19 | Merged into TASK-86 (global collection and dated collections): the reset becomes the deletion of the dated collection, and the acceptance criteria of this task are taken over there. Archived without development | user |
+<!-- SECTION:NOTES:END -->

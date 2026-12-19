@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: To Do
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-19T16:57:46Z'
+updated_date: '2026-12-19T22:26:24Z'
 labels:
   - backend
   - frontend
@@ -64,6 +64,9 @@ Open questions for the user:
 - [ ] #4 A new dated collection is refused while another one is in progress and not complete, and allowed after its deletion
 - [ ] #5 The Collection tab lets the user switch between the global collection and the dated one
 - [ ] #6 The rules, the API, the storage and the user guide describe both kinds of collection
+- [ ] #7 The dated collection of the game mode shown is deleted from the Collection tab only after a danger confirmation that names the mode and says the finds and their dates are lost; the global collection and the collections of the other modes are unchanged (taken over from TASK-85)
+- [ ] #8 Deleting a dated collection that does not exist is refused with an error code; the deletion is logged at INFO in the collection category and a failed write at ERROR (taken over from TASK-85)
+- [ ] #9 No text of the interface says any more that a started collection cannot be reset (taken over from TASK-85)
 <!-- AC:END -->
 
 ## Definition of Done
@@ -89,4 +92,8 @@ Open questions for the user:
 | 2026-12-19 | To handle in the design: an identifier is not always unique (two different runewords of the user's saves both carried the identifier 00000000 until they were fixed by hand on 2026-12-19, and two real pairs of copied items remain); a new item that carries an identifier of the snapshot would be taken for an old one | orchestrator |
 
 | 2026-12-19 | When the identifier of an item is zero, the snapshot also compares the content of the item: an item with identifier zero is an old one only if the snapshot holds an item with identifier zero and the same content | user |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-19 | TASK-85 (restart the collection of a game mode) is merged into this task: the reset asked there becomes the deletion of the dated collection. Its requirements are taken over as acceptance criteria: danger confirmation naming the mode and saying the finds and their dates are lost, collections of the other modes unchanged, refusal with an error code when there is nothing to delete, INFO log of the deletion and ERROR log of a failed write, the confirmation of the start no longer saying a started collection cannot be reset | user |
 <!-- SECTION:NOTES:END -->
