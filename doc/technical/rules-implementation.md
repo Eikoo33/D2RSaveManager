@@ -598,3 +598,61 @@ The keys `unique:`, `set:` and `runeword:` are those of the grouping of the sear
 | any other item | the entry `rune:<code>`, which only runes have |
 
 Tests: `collection_catalogue/tests.rs` (small tables for each rule, and the game tables for the counts, the rows left out and the unique names of the runewords).
+
+### A collection is started by the user
+
+The collection of a game mode is the module `collection` of `d2r-app`, pure and without I/O, kept through the port `CollectionStore` (`collection::collection_store`).
+
+| Type or function | What it does |
+|---|---|
+| `LoadedCollection` | what the store gives for a `GameMode`: `NotStarted`, `Started(Collection)`, or `Unreadable { reason }` (kept, never overwritten silently) |
+| `CollectionStore::load(mode)`, `save(mode, &Collection)` | reads the collection of a mode, writes it in place of the one kept; a mode never touches another |
+| `Collection::start(at)` | a started collection with nothing found, dated `at` |
+| `Collection::started_at()` | its start date |
+
+### A find
+
+| Type or function | What it does |
+|---|---|
+| `Find` | `found_at` (a `Timestamp`), `origin`, `novelty` |
+| `Collection::find(key)` | the find of a catalogue key (`unique:<id>`, `set:<id>`, `rune:<code>`, `runeword:<name>`), none when never found |
+| `Collection::finds()` | every find with its key, sorted by key |
+
+The finds are held in a private map, keyed by the catalogue key: only `record` and `clear_novelties` change them.
+
+### Origins of a find
+
+| Origin | Built by | Date |
+|---|---|---|
+| `Origin::Chronicle { source }` | `Sighting::chronicle(key, source, minutes)` | `chronicle_date(minutes)` |
+| `Origin::Scan` | `Sighting::scan(key, at)` | `at` |
+| `Origin::FoundBefore` | `Sighting::found_before(key, at)` | `at`, the take-over |
+
+- `source` is an `Option<NonZeroU16>`: the 16-bit identifier of the Chronicle (`ChronicleFind.source` of `d2r_save::chronicle`), kept as is; 0 becomes none.
+- `chronicle_date(minutes)` turns the `u32` minutes of the Chronicle (`ChronicleFind.minutes`) into a `Timestamp`: milliseconds since 1970 UTC, the instant type of the clock and of the histories. Both are UTC: the local time is only added when a date is shown (`Clock::local_date_time`).
+
+### The Chronicle is the reference
+
+`Collection::record(sighting, recording)` returns what it changed (`Recorded`):
+
+| The find kept | Sighting | `Recorded` |
+|---|---|---|
+| none | any | `New` |
+| `Scan` or `FoundBefore` | `Chronicle` | `Updated`: `found_at` and `origin` replaced, `novelty` kept |
+| `Scan` or `FoundBefore` | `Scan` or `FoundBefore` | `Unchanged` |
+| `Chronicle` | any | `Unchanged` |
+
+### A find is never removed
+
+`Collection` has no operation that removes a find.
+
+### Novelties
+
+| Operation | What it does |
+|---|---|
+| `record(…, Recording::AfterStart)` | a new find is a novelty |
+| `record(…, Recording::TakeOver)` | a new find is not a novelty: the take-over records all its finds with it, those of the Chronicle and those dated the take-over |
+| `Collection::novelties()` | the number of novelties |
+| `Collection::clear_novelties()` | no find is a novelty any more; returns how many were |
+
+Tests: `collection/mode_collection.rs` (the rules above) and `testing/collection_store.rs` (the fake `FakeCollectionStore`).
