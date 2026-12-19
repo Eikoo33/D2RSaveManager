@@ -13,6 +13,7 @@ use d2r_infra::csv_zip_writer::CsvZipWriter;
 use d2r_infra::fs_backup_target::FsBackupTarget;
 use d2r_infra::fs_save_store::FsSaveStore;
 use d2r_infra::git_process::ProcessGit;
+use d2r_infra::json_collection_store::JsonCollectionStore;
 use d2r_infra::json_favourites_store::JsonFavouritesStore;
 use d2r_infra::json_history_store::JsonHistoryStore;
 use d2r_infra::json_move_buffer_store::JsonMoveBufferStore;
@@ -48,6 +49,7 @@ impl Ports for ServerPorts {
     type Xlsx = XlsxWriter<SystemClock>;
     type MoveBuffer = JsonMoveBufferStore;
     type Favourites = JsonFavouritesStore;
+    type Collections = JsonCollectionStore;
     type LogLevels = LevelSwitch;
     type LogFiles = LogFolder;
     type Folders = Folders;
@@ -84,6 +86,7 @@ pub fn services(
             xlsx: XlsxWriter::new(clock),
             move_buffer: JsonMoveBufferStore::new(&data_dir),
             favourites: JsonFavouritesStore::new(&data_dir),
+            collections: JsonCollectionStore::new(&data_dir),
             log_levels,
             log_files: LogFolder::new(logs_folder(&data_dir), logging::NAME),
             folders,

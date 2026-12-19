@@ -2745,3 +2745,46 @@ What counts in step 2:
 - No find of the take-over is a novelty (see [Novelties](#novelties)).
 
 Sources: the Chronicle and the items read from the saves (save format); the order and what counts are choices of the application.
+
+### Finds after a scan
+
+After each scan, the collection of the game mode shown records what the scan saw for the first time. A choice of the application.
+
+| The collection of the mode | What a scan does |
+|---|---|
+| not started | nothing: the user starts it first |
+| started | records, in this order, the finds of the Chronicle, then the entries the saves of the mode hold |
+| unreadable | nothing: it is neither read again nor rewritten until the application restarts |
+
+What a started collection records, in this order:
+
+1. **The Chronicle** of the shared stash of the mode (Reign of the Warlock only), at every scan:
+   - an entry not found yet becomes a find with the date and the source of the Chronicle (origin Chronicle);
+   - a find first recorded by a scan or by the take-over takes the date, the source and the origin of the Chronicle (see [The Chronicle is the reference](#the-chronicle-is-the-reference)).
+2. **What the saves of the mode hold**: each entry of the catalogue an item stands for, and that is not found yet, becomes a find dated the end of the scan, without a carrier (origin scan). This covers the Expansion, the runes and what the Chronicle leaves out.
+
+What counts in step 2 is what counts for the take-over (see [Taking over what exists](#taking-over-what-exists)).
+
+| Case | What happens |
+|---|---|
+| an item appears between two scans | its entry becomes a find, dated the scan that saw it |
+| an item disappears (sold, lost, destroyed) | its find stays (see [A find is never removed](#a-find-is-never-removed)) |
+| nothing new | nothing is written |
+| the collection cannot be written | its new finds are kept in memory and written at the next scan; nothing is lost |
+| a Chronicle cannot be read | the scan records the items of the saves alone |
+
+- Each new find is a novelty (see [Novelties](#novelties)).
+- Only the collection of the mode shown is recorded: the scan only holds the items and the Chronicle of that mode. The finds of the other modes are recorded when the user shows their mode.
+
+Sources: the Chronicle and the items read from the saves (save format); the order, the dates and the modes recorded are choices of the application.
+
+### Novelties consulted
+
+A choice of the application.
+
+| Action | What happens |
+|---|---|
+| the number of novelties is asked | the number of finds that are novelties; 0 when the collection is not started or cannot be read |
+| the user consults the collection | every novelty is cleared; the finds stay |
+| the user consults a collection without novelty | nothing changes, nothing is written |
+| the clearing cannot be written | the novelties stay |

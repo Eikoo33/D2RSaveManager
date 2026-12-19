@@ -34,31 +34,19 @@ use crate::testing::log_capture::captured;
 use crate::testing::save_store::{FakeStore, SAVES, WAIT};
 use crate::time::timestamp::Timestamp;
 
-/// The lock of the writes of the services of the tests that do not share theirs.
-static WRITING: Mutex<()> = Mutex::new(());
-
 /// 2026-01-01T00:00:00Z, in minutes since 1970.
-const NEW_YEAR_MINUTES: u32 = 29_453_760;
+pub(super) const NEW_YEAR_MINUTES: u32 = 29_453_760;
 
 /// The instant of the start in the tests.
-const NOW: i64 = 1_800_000_000_000;
+pub(super) const NOW: i64 = 1_800_000_000_000;
 
-const WARLOCK: GameMode = GameMode::new(Warlock, false);
-const WARLOCK_HC: GameMode = GameMode::new(Warlock, true);
-const EXPANSION: GameMode = GameMode::new(Expansion, false);
+pub(super) const WARLOCK: GameMode = GameMode::new(Warlock, false);
+pub(super) const WARLOCK_HC: GameMode = GameMode::new(Warlock, true);
+pub(super) const EXPANSION: GameMode = GameMode::new(Expansion, false);
 const EXPANSION_HC: GameMode = GameMode::new(Expansion, true);
 
-/// The service on `store`, its clock always at [`NOW`].
-fn service<'a>(store: &'a dyn CollectionStore, clock: &'a FakeClock) -> CollectionService<'a> {
-    CollectionService {
-        store,
-        clock,
-        writing: &WRITING,
-    }
-}
-
 /// A clock always at [`NOW`].
-fn clock() -> FakeClock {
+pub(super) fn clock() -> FakeClock {
     FakeClock::new(NOW, 0)
 }
 
@@ -68,11 +56,16 @@ fn start(
     snapshot: &Snapshot,
     choice: StartChoice,
 ) -> Result<CollectionStart, CollectionError> {
-    service(store, &clock()).start(snapshot, choice)
+    CollectionService {
+        store,
+        clock: &clock(),
+        known: &Mutex::default(),
+    }
+    .start(snapshot, choice)
 }
 
 /// The item of code `code`, described in English.
-fn described(code: &str) -> DescribedItem {
+pub(super) fn described(code: &str) -> DescribedItem {
     ItemDescriber::game().describe_item(
         &Item {
             code: code.to_owned(),
@@ -84,7 +77,7 @@ fn described(code: &str) -> DescribedItem {
 }
 
 /// The unique `id`, on the base `code`.
-fn unique(id: i32, code: &str) -> DescribedItem {
+pub(super) fn unique(id: i32, code: &str) -> DescribedItem {
     DescribedItem {
         unique_id: Some(id),
         ..described(code)
@@ -114,7 +107,12 @@ fn socketed(item: DescribedItem, socketed: Vec<DescribedItem>) -> DescribedItem 
 }
 
 /// The item `item`, number `n` of the owner `owner_id` (a character), lying at `location`.
-fn held(owner_id: &str, n: usize, location: Location, item: DescribedItem) -> IndexedItem {
+pub(super) fn held(
+    owner_id: &str,
+    n: usize,
+    location: Location,
+    item: DescribedItem,
+) -> IndexedItem {
     let (folder, owner_name) = owner_id.split_once('/').expect("an owner identifier");
     IndexedItem::new(ItemRecord {
         id: format!("{owner_id}#{n}"),
@@ -136,7 +134,7 @@ fn held(owner_id: &str, n: usize, location: Location, item: DescribedItem) -> In
 }
 
 /// A find of the Chronicle.
-fn find(id: u32, source: u16, minutes: u32) -> ChronicleFind {
+pub(super) fn find(id: u32, source: u16, minutes: u32) -> ChronicleFind {
     ChronicleFind {
         id,
         source,
@@ -145,7 +143,10 @@ fn find(id: u32, source: u16, minutes: u32) -> ChronicleFind {
 }
 
 /// The Chronicle of the stash `stash_id`.
-fn chronicle_of(stash_id: &str, chronicle: Result<Chronicle, ReadError>) -> StashChronicle {
+pub(super) fn chronicle_of(
+    stash_id: &str,
+    chronicle: Result<Chronicle, ReadError>,
+) -> StashChronicle {
     StashChronicle {
         stash_id: stash_id.to_owned(),
         chronicle,
@@ -153,7 +154,11 @@ fn chronicle_of(stash_id: &str, chronicle: Result<Chronicle, ReadError>) -> Stas
 }
 
 /// A snapshot of the mode `mode` in English, holding `items` and `chronicles`.
-fn snapshot(mode: GameMode, items: Vec<IndexedItem>, chronicles: Vec<StashChronicle>) -> Snapshot {
+pub(super) fn snapshot(
+    mode: GameMode,
+    items: Vec<IndexedItem>,
+    chronicles: Vec<StashChronicle>,
+) -> Snapshot {
     Snapshot {
         scanned_at: Timestamp::from_millis(0),
         fingerprint: 0,
@@ -188,7 +193,7 @@ fn snapshot(mode: GameMode, items: Vec<IndexedItem>, chronicles: Vec<StashChroni
 
 /// The identifier of the name of the runeword of key `key`, in the catalogue of Reign of the
 /// Warlock.
-fn name_id(key: &str) -> u32 {
+pub(super) fn name_id(key: &str) -> u32 {
     match &Catalogue::game(Warlock)
         .entry(key)
         .expect("a runeword")
@@ -200,7 +205,7 @@ fn name_id(key: &str) -> u32 {
 }
 
 /// The Chronicle of the tests: Civerb's Ward, Mindrend and the runeword Authority.
-fn chronicle() -> Chronicle {
+pub(super) fn chronicle() -> Chronicle {
     Chronicle {
         set_items: vec![find(0, 0, NEW_YEAR_MINUTES)],
         uniques: vec![find(3, 517, NEW_YEAR_MINUTES + 90)],
@@ -214,7 +219,7 @@ fn chronicle() -> Chronicle {
 
 /// A Reign of the Warlock snapshot: the Chronicle of the tests, and Mindrend (in it) and a
 /// Zod rune held.
-fn warlock_snapshot() -> Snapshot {
+pub(super) fn warlock_snapshot() -> Snapshot {
     snapshot(
         WARLOCK,
         vec![
@@ -229,7 +234,7 @@ fn warlock_snapshot() -> Snapshot {
 }
 
 /// The finds of `collection`, by key.
-fn finds(collection: &Collection) -> Vec<(String, Find)> {
+pub(super) fn finds(collection: &Collection) -> Vec<(String, Find)> {
     collection
         .finds()
         .map(|(key, find)| (key.to_owned(), *find))
@@ -260,7 +265,7 @@ fn seen_by_the_take_over() -> Find {
     taken_over(Timestamp::from_millis(NOW), Origin::FoundBefore)
 }
 
-fn pair(key: &str, find: Find) -> (String, Find) {
+pub(super) fn pair(key: &str, find: Find) -> (String, Find) {
     (key.to_owned(), find)
 }
 
@@ -624,14 +629,14 @@ fn two_starts_of_the_same_collection_never_cross() {
         store: FakeCollectionStore::default(),
         gate: Mutex::new(Some((inside, released))),
     };
-    let writing = Mutex::new(());
+    let known = Mutex::default();
     let clock = clock();
     let snapshot = warlock_snapshot();
     let start = || {
         CollectionService {
             store: &store,
             clock: &clock,
-            writing: &writing,
+            known: &known,
         }
         .start(&snapshot, StartChoice::New)
     };

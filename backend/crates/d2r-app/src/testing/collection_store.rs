@@ -1,5 +1,6 @@
 //! Hand-written store of the collections for the tests: the collection of each game mode held
-//! in memory, a collection that cannot be read or written on demand, and the number of writes.
+//! in memory, a collection that cannot be read or written on demand, and the number of reads
+//! and writes.
 
 use std::collections::HashMap;
 use std::io;
@@ -16,6 +17,7 @@ struct State {
     collections: HashMap<GameMode, Collection>,
     unreadable: HashMap<GameMode, String>,
     unwritable: bool,
+    loads: usize,
     writes: usize,
 }
 
@@ -42,9 +44,19 @@ impl FakeCollectionStore {
         self
     }
 
+    /// The collections can be written again.
+    pub fn make_writable(&self) {
+        self.state().unwritable = false;
+    }
+
     /// The collection held for `mode`, none when it is not started.
     pub fn collection(&self, mode: GameMode) -> Option<Collection> {
         self.state().collections.get(&mode).cloned()
+    }
+
+    /// Number of reads.
+    pub fn loads(&self) -> usize {
+        self.state().loads
     }
 
     /// Number of successful writes.
@@ -59,7 +71,8 @@ impl FakeCollectionStore {
 
 impl CollectionStore for FakeCollectionStore {
     fn load(&self, mode: GameMode) -> LoadedCollection {
-        let state = self.state();
+        let mut state = self.state();
+        state.loads += 1;
         if let Some(reason) = state.unreadable.get(&mode) {
             return LoadedCollection::Unreadable {
                 reason: reason.clone(),
@@ -106,6 +119,7 @@ mod tests {
         );
         assert_eq!(store.collection(GameMode::default()), None);
         assert_eq!(store.writes(), 0);
+        assert_eq!(store.loads(), 1);
     }
 
     #[test]
@@ -142,5 +156,8 @@ mod tests {
         assert_eq!(error.to_string(), "disk full");
         assert_eq!(store.collection(HARDCORE), None);
         assert_eq!(store.writes(), 0);
+        store.make_writable();
+        store.save(HARDCORE, &started(1)).expect("saved");
+        assert_eq!(store.collection(HARDCORE), Some(started(1)));
     }
 }

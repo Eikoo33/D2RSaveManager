@@ -1493,6 +1493,9 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the collection of a game mode that cannot be read; its file is left untouched | warning |
   | a collection started, with what the take-over found; a start refused because the collection is already started | information |
   | a collection or a Chronicle that cannot be read when a collection starts | warning |
+  | the new finds a scan records in a collection, and those that take the date of the Chronicle (EF-COL-03) | information |
+  | a collection that cannot be written | error |
+  | the novelties of a collection cleared once seen (EF-COL-04) | debug |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
@@ -1690,6 +1693,22 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - A collection that cannot be read is never overwritten: the start is refused.
 
 - **EF-COL-02** Take-over of what exists. It reads the Chronicle of the shared stash of the mode (Reign of the Warlock only), then every item of the mode: the active and archived characters, their mercenaries, the shared stash with its materials tab, and the items in sockets. Mules and dead hardcore characters count like the others. A Chronicle that cannot be read is skipped and the take-over goes on with the saves alone. Nothing it records is shown as new.
+
+- **EF-COL-03** Finds after each scan. Once its collection is started, each scan of the game mode shown records what it sees for the first time:
+  - in Reign of the Warlock, the game's Chronicle first, at every scan: each entry it holds is found at the date it gives, with what dropped it, even when a scan saw the item first;
+  - then every item of the mode, as for the take-over (EF-COL-02): each entry not found yet is found at the time of the scan, without who carries it. This covers the Expansion, the runes and what the Chronicle leaves out.
+
+  | Case | What happens |
+  |---|---|
+  | the collection of the mode is not started | nothing is recorded |
+  | an item found disappears (sold, lost, destroyed) | it stays found |
+  | the collection cannot be written | its new finds are kept and written at the next scan |
+  | the collection cannot be read | nothing is recorded until the application restarts |
+
+  - Only the collection of the mode shown is recorded; the finds of another mode are recorded when it is shown.
+  - Each new find is new for the user (EF-COL-04).
+
+- **EF-COL-04** Novelties. A find recorded after the start is new until the user consults the collection. The number of new finds is counted for each mode; consulting the collection clears them, and the finds stay. When the clearing cannot be written, the finds stay new.
 
 ## 5. Interface: screens
 

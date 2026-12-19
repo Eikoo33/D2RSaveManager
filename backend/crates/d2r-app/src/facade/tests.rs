@@ -22,6 +22,7 @@ use crate::backup::git_sync::{GitCall, GitCallError, GitClient, GitOutput};
 use crate::backup::restore::RestoreRequest;
 use crate::backup::restore_error::RestoreError;
 use crate::backup::{BackupError, BackupTrigger};
+use crate::collection::mode_collection::{Collection, Origin};
 use crate::export::format::ExportFormat;
 use crate::export::inventory::ExportContent;
 use crate::favourites::favourite_list::{FavouriteList, LastSeen, StoredFavourite};
@@ -50,6 +51,7 @@ use crate::settings::log_level::LogLevel;
 use crate::settings::{BackupUpdate, ConfiguredSettings, SettingsError, SettingsUpdate};
 use crate::testing::backup_target::FakeBackupTarget;
 use crate::testing::clock::FakeClock;
+use crate::testing::collection_store::FakeCollectionStore;
 use crate::testing::disk::FakeDisk;
 use crate::testing::favourites_store::FakeFavouritesStore;
 use crate::testing::folder_opener::FakeFolderOpener;
@@ -144,6 +146,7 @@ impl Ports for FakePorts {
     type Xlsx = FakeTableWriter;
     type MoveBuffer = FakeMoveBufferStore;
     type Favourites = FakeFavouritesStore;
+    type Collections = FakeCollectionStore;
     type LogLevels = FakeLogLevels;
     type LogFiles = FakeLogFiles;
     type Folders = Arc<FakeFolderOpener>;
@@ -164,6 +167,7 @@ struct Fixture {
     target: FakeBackupTarget,
     buffer: FakeMoveBufferStore,
     favourites: FakeFavouritesStore,
+    collections: FakeCollectionStore,
     git: FakeGit,
     log_levels: FakeLogLevels,
     log_files: FakeLogFiles,
@@ -188,6 +192,7 @@ impl Fixture {
             target: FakeBackupTarget::default(),
             buffer: FakeMoveBufferStore::default(),
             favourites: FakeFavouritesStore::default(),
+            collections: FakeCollectionStore::default(),
             git: FakeGit::default(),
             log_levels: FakeLogLevels::default(),
             log_files: FakeLogFiles::default(),
@@ -218,6 +223,7 @@ impl Fixture {
                 xlsx: FakeTableWriter::returning(b"xlsx"),
                 move_buffer: self.buffer.clone(),
                 favourites: self.favourites.clone(),
+                collections: self.collections.clone(),
                 log_levels: self.log_levels.clone(),
                 log_files: self.log_files.clone(),
                 folders: self.folders.clone(),
@@ -1277,9 +1283,8 @@ fn an_item_of_the_last_scan_is_added_to_a_list_and_removed_from_it() {
     );
 }
 
-#[test]
-fn each_scan_refreshes_the_favourite_lists_from_the_first_copy_of_their_items() {
-    let mut fixture = with_lydia("fr");
+/// The favourite list "Gloves", holding Venom Grip as kept long ago.
+fn stale_gloves() -> FakeFavouritesStore {
     let stale = StoredFavourite {
         id: venom_grip().to_string(),
         name: "Old name".to_owned(),
@@ -1294,10 +1299,16 @@ fn each_scan_refreshes_the_favourite_lists_from_the_first_copy_of_their_items() 
         inv_height: 1,
         last_seen: None,
     };
-    fixture.favourites = FakeFavouritesStore::default().with_lists(vec![FavouriteList {
+    FakeFavouritesStore::default().with_lists(vec![FavouriteList {
         name: "Gloves".to_owned(),
         entries: vec![stale],
-    }]);
+    }])
+}
+
+#[test]
+fn each_scan_refreshes_the_favourite_lists_from_the_first_copy_of_their_items() {
+    let mut fixture = with_lydia("fr");
+    fixture.favourites = stale_gloves();
     let facade = fixture.facade();
 
     // the scan at start
@@ -1334,6 +1345,83 @@ fn each_scan_refreshes_the_favourite_lists_from_the_first_copy_of_their_items() 
     // a scan that changes nothing writes nothing
     facade.rescan_now();
     assert_eq!(fixture.favourites.writes(), 1);
+}
+
+#[test]
+fn each_scan_records_the_new_finds_in_the_collection_of_the_mode_shown() {
+    let mut fixture = with_lydia("en");
+    fixture.disk = fixture
+        .disk
+        .clone()
+        .with_file("C:\\D2R\\saves\\ModernSharedStashSoftCoreV2.d2i", STASH);
+    let warlock = GameMode::default();
+    let hardcore = GameMode::new(GameKind::Warlock, true);
+    let started = Collection::start(Timestamp::from_millis(T0 - MINUTE));
+    fixture.collections = FakeCollectionStore::default()
+        .with_collection(warlock, started.clone())
+        .with_collection(hardcore, started.clone());
+    let facade = fixture.facade();
+
+    let (snapshot, logged) = captured(|| facade.snapshot(&scan_settings(&facade)));
+    let collection = fixture.collections.collection(warlock).expect("started");
+    let origins = |origin: fn(&Origin) -> bool| {
+        collection
+            .finds()
+            .filter(|(_, find)| origin(&find.origin))
+            .count()
+    };
+    assert_eq!(
+        (
+            origins(|origin| matches!(origin, Origin::Chronicle { .. })),
+            origins(|origin| *origin == Origin::Scan),
+        ),
+        (509, 41)
+    );
+    assert_eq!(collection.novelties(), collection.finds().count());
+    assert!(
+        collection
+            .finds()
+            .filter(|(_, find)| find.origin == Origin::Scan)
+            .all(|(_, find)| find.found_at == snapshot.scanned_at)
+    );
+    assert!(
+        logged.contains(&(
+            Level::INFO,
+            "Collection of Reign of the Warlock, softcore: 550 new finds, 0 updated from the \
+             Chronicle"
+                .to_owned()
+        )),
+        "{logged:?}"
+    );
+    assert_eq!(fixture.collections.collection(hardcore), Some(started));
+    // a scan that changes nothing writes nothing
+    facade.rescan_now();
+    assert_eq!(fixture.collections.writes(), 1);
+}
+
+#[test]
+fn a_collection_that_cannot_be_written_does_not_stop_the_refresh_of_the_favourite_lists() {
+    let mut fixture = with_lydia("en");
+    fixture.collections = FakeCollectionStore::default()
+        .with_collection(
+            GameMode::default(),
+            Collection::start(Timestamp::from_millis(T0)),
+        )
+        .unwritable();
+    fixture.favourites = stale_gloves();
+    let facade = fixture.facade();
+
+    let (_, logged) = captured(|| facade.snapshot(&scan_settings(&facade)));
+    assert!(
+        logged.contains(&(
+            Level::ERROR,
+            "The collection of Reign of the Warlock, softcore cannot be written: disk full"
+                .to_owned()
+        )),
+        "{logged:?}"
+    );
+    assert_eq!(fixture.favourites.writes(), 1);
+    assert_eq!(fixture.favourites.lists()[0].entries[0].name, "Venom Grip");
 }
 
 #[test]
