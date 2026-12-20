@@ -4,7 +4,7 @@ title: 'Favourites: lists of Reign of the Warlock softcore in their own folder'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T22:55:58Z'
-updated_date: '2026-12-20T06:26:25Z'
+updated_date: '2026-12-20T06:29:01Z'
 labels:
   - backend
   - docs
@@ -76,4 +76,10 @@ Branch `feature/favourites-rotw-folder`, created from `main`.
 | 2026-12-20 | A file that cannot be moved stays at the root, a warning is logged, the others are moved, and the migration is tried again at the next use | user |
 | 2026-12-20 | Only the readable lists are moved: an unreadable .json, or one that is not a list, stays at the root with a warning (replaces the proposal "every .json") | user |
 | 2026-12-20 | Folder favourites/rotw/; logs INFO with the number of lists moved, WARN for each file left at the root | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | The file name of a list is its name and names are unique without case: a list of the root whose name is taken in rotw/ is moved and renamed "<name> (2)", "(3)"…, entries and order unchanged, logged at INFO | user |
+| 2026-12-20 | The warning of a file left at the root is logged once per file per run of the application | user |
+| 2026-12-20 | An unreadable file of the root stays a candidate at each use; a .json.renamed of the root is taken back first then moved; an unreadable list of the root does not reserve its name in the mode; .json.tmp leftovers are not touched | developer, accepted by the orchestrator |
 <!-- SECTION:NOTES:END -->
