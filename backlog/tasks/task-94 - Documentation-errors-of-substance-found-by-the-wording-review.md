@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:08:49Z'
-updated_date: '2026-12-20T14:59:10Z'
+updated_date: '2026-12-20T15:43:25Z'
 labels:
   - docs
 milestone: m-10
@@ -47,8 +47,8 @@ The points of the documents reviewed later are added to this table.
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 Each point of the table is checked in the code and its result written in the notes of the task
-- [ ] #2 Each document is corrected where the check shows an error, without a date nor history, following documentation.md
-- [ ] #3 The points found by the later waves of the wording review are added to the table and handled the same way
+- [x] #2 Each document is corrected where the check shows an error, without a date nor history, following documentation.md
+- [x] #3 The points found by the later waves of the wording review are added to the table and handled the same way
 <!-- AC:END -->
 
 ## Definition of Done
@@ -139,4 +139,17 @@ Wave 2 of the wording review (13 documents, merged into main by 3533faf5). Point
 Moves made by the reviewers, checked by the orchestrator: architecture.md, the paragraph on where quests, Anya's scroll, waypoints and skills lie moved under 'What d2r-save reads'; ui-design.md, the filter by level moved under the Log tab; rules-implementation.md, a stray table row put back in its table.
 
 Also proposed, not decided: a test that keeps ApiErrorCode of the front end in step with the backend.
+
+Wave 2 handled on 2026-12-20: the 29 points checked in the code and corrected (merges 95ea7df7 and d7039d72). User decision: one word, 'backup', for a save backup of the application, in the documentation only (the interface keeps its texts).
+
+Left open, each needing a decision or a change outside the documents:
+
+| Point | Why it is open |
+|---|---|
+| Headings that still say 'copy' for a backup: functional-specification.md '4.9 Copying the saves (Backups tab)', frontend.md 'Dated copies', 'Delete a copy', 'Characters of a copy', 'Copies kept' | a heading is an anchor: links to update with it |
+| The placeholder <copies folder> in functional-specification.md, api.md and openapi.yaml (13 times) | openapi.yaml is the contract, with its copy in backend/testdata |
+| Comment of backend/crates/d2r-app/src/backup/restore_error.rs (BackupNotFound): says YYYYMMDD, the code needs YYYYMMDD-<suffix of the mode> | code |
+| Backend key gameMode.kind.warlock against front-end key gameMode.kind.rotw | code, a naming choice |
+| A test that keeps ApiErrorCode of the front end in step with the backend | proposed, not decided |
+| The claims on the comparison with d2data | TASK-95 |
 <!-- SECTION:NOTES:END -->

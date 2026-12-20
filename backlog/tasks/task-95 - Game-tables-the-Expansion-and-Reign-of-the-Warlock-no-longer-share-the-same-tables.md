@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:21:21Z'
-updated_date: '2026-12-20T14:57:11Z'
+updated_date: '2026-12-20T15:43:25Z'
 labels:
   - backend
   - game-data
@@ -70,6 +70,18 @@ Open questions for the user, to ask when the task is launched:
 - [ ] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+| Wave | # | Agent | Content | Commits (work / merge) | Runner | State |
+|---|---|---|---|---|---|---|
+| 0 | S | general-purpose (Opus) | Study: columns read, gaps with patches 3.3 and 3.4, gaps Expansion / RotW, where the tables are loaded, sources | no commit (report in the notes) | - | done |
+| 1 | 1 | rust-developer | Tables: the Reign of the Warlock tables brought to patch 3.4 (rows of d2data applied on the embedded .txt, separators kept), the Expansion tables added beside them, every table in double | | | to do |
+| 2 | 2 | rust-developer | d2r-core: every table set is read for a kind of game (GameKind); ItemDescriber, placement, statistics and the collection catalogue take the kind; the Expansion catalogue keeps its exclusions | | | to do |
+| 3 | 3 | rust-developer | d2r-app: the scan, the backups, the item move, the buffer, the export and the collection describe each save with the tables of its kind | | | to do |
+| 4 | 4 | orchestrator, doc agents | Golden files reviewed, business-rules.md, rules-implementation.md, architecture.md, game-data-update.md (sources per kind, conversion from d2data) and the procedures; the claims on d2data corrected | | | to do |
+<!-- SECTION:PLAN:END -->
+
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
@@ -92,4 +104,25 @@ Official notes read on 2026-12-20 (Blizzard, Ladder Season 16 with the notes of 
 Only two required levels change: The Battlebranch 25 to 17 (item level 34 to 30) and The Atlantean 42 to 35.
 
 State of the sources: d2data (85b25c06) holds these rows, marked firstLadderSeason 15 or 16; the embedded tables and the top level of D2ItemToolkit (83a585e6) hold the values of before the two patches. The backend reads 'lvl req' of uniqueitems.txt and setitems.txt (uniques_and_sets.rs); the properties of an item come from its save.
+
+Result of the study (2026-12-20, report kept out of the repository):
+
+| Finding | Detail |
+|---|---|
+| Reading a save | No gap: the codec is chosen by the save version (105 for both kinds), Save Bits, Save Add, Save Param Bits and CSvBits are identical on the 368 statistics |
+| What comes from the save | the properties of an item, its own set bonuses, the statistics of a runeword: right whatever the tables |
+| Gaps on a column read, embedded against Reign of the Warlock at patch 3.4 | lvl req of The Battlebranch (25 to 17) and The Atlantean (42 to 35); whole-set bonus of Angelical Raiment (+1 to all skills) and Isenhart's Armory (run 20 to 30, hit recovery +25); EType of Summon Tainted and Sigil Death (empty to fire) |
+| Eternity | changes only on columns not read |
+| Expansion today | one gap: the order of the lines 'Indestructible' and 'chance to cast' (descpriority of itemstatcost) |
+| Season columns | one row per item, changed in place, firstLadderSeason = lastLadderSeason = 15 or 16; a saved item does not say which version it is |
+| Sources | Reign of the Warlock at 3.4: d2data json/ only (MIT, JSON); Expansion: D2ItemToolkit data/d2r/excel/base/ (MIT, .txt) or d2data json/base/ |
+
+Not proved (assumed): an item found before a patch shows the new required level in the game; the game reads excel/base/ for the Expansion.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-20 | Every table is embedded in double, even the identical ones | user |
+| 2026-12-20 | The order of the lines of an Expansion item follows the Expansion tables | user |
+| 2026-12-20 | The collection of the Expansion keeps excluding the 12 uniques and the 5 items of Warlord's Glory that the game does not drop | user |
+| 2026-12-20 | The codec that reads a save stays chosen by the save version; only the description takes the kind of game | orchestrator |
 <!-- SECTION:NOTES:END -->
