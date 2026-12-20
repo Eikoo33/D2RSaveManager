@@ -912,20 +912,20 @@ Before a choice, the invitation.
 All the dialogs share:
 
 - a fixed backdrop over the whole window (60 % black);
-- the dialog centred (`place-items: center`);
+- the dialog centred (`place-items: center`), except the Settings window (see the table);
 - `--panel-2` background, `--border-strong` border, radius 10, padding 20, shadow;
 - content in one column;
 - the buttons on the last line, **aligned right** (gap 8): Cancel (framed) first, the main button (`primary`, or `danger`) last;
 - Escape or a click on the backdrop closes.
 
-| Dialog | `z-index` | Width | Gap |
-|---|---|---|---|
-| Settings (`SettingsDialog`) | 90 | `min(1000px, 100vw − 32px)`, the same on its three tabs | 16 |
-| Import of the data (`DataImportDialog`, opened from the Data tab of the Settings) | 95, inside the Settings window | `min(560px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 |
-| About (`AboutDialog`) | 90 | `min(460px, 100vw − 32px)` | 12 |
-| Confirmation, alert, prompt (`DialogHost`) | 100 | `min(440px, 100vw − 32px)` | 12 |
-| *(item move)* "Move to…" (`ItemMoveDialog`) | 90 | `min(560px, 100vw − 32px)` | 14 |
-| Restore of a copy of the collection (`CollectionRestoreDialog`, section 7.13) | 90 | `min(520px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 |
+| Dialog | `z-index` | Width | Gap | Position |
+|---|---|---|---|---|
+| Settings (`SettingsDialog`) | 90 | `min(1000px, 100vw − 32px)`, the same on its three tabs | 16 | centred horizontally, at 56 px from the top, the same position on its three tabs; it is not centred vertically |
+| Import of the data (`DataImportDialog`, opened from the Data tab of the Settings) | 95, inside the Settings window | `min(560px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 | centred |
+| About (`AboutDialog`) | 90 | `min(460px, 100vw − 32px)` | 12 | centred |
+| Confirmation, alert, prompt (`DialogHost`) | 100 | `min(440px, 100vw − 32px)` | 12 | centred |
+| *(item move)* "Move to…" (`ItemMoveDialog`) | 90 | `min(560px, 100vw − 32px)` | 14 | centred |
+| Restore of a copy of the collection (`CollectionRestoreDialog`, section 7.13) | 90 | `min(520px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 | centred |
 
 #### Settings
 

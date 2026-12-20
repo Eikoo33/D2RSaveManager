@@ -171,11 +171,14 @@ async function save() {
   inset: 0;
   background: rgba(0, 0, 0, 0.6);
   display: grid;
-  place-items: center;
+  /* en haut, pas au centre : la fenêtre ne bouge pas quand l'onglet change de hauteur */
+  justify-items: center;
+  align-items: start;
   z-index: 90;
 }
 /* même largeur sur les deux onglets : le tableau du Journal la demande, la fenêtre ne change pas d'un onglet à l'autre */
 .dialog {
+  margin-top: 56px;
   width: min(1000px, calc(100vw - 32px));
   background: var(--panel-2);
   border: 1px solid var(--border-strong);
