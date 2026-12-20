@@ -269,7 +269,8 @@ describe('onglet Sauvegardes', () => {
       '{date}, {time} et {trigger} sont remplacés. Vide : message par défaut. ' +
         'Exemple : Sauvegarde D2R du 08/12/2026 à 09:05:07 (Manuelle)',
     )
-    expect(runButton(w).text()).toBe('Copier maintenant')
+    expect(runButton(w).text()).toBe('Faire un backup maintenant')
+    expect(w.text()).toContain('Faire un backup des sauvegardes automatiquement')
   })
 
   it("affiche l'erreur de lecture de l'état ; formulaire par défaut sans configuration lue", async () => {
@@ -777,6 +778,14 @@ describe('historique des copies', () => {
       [],
       [],
     ])
+  })
+
+  it('en français, le déclencheur s’accorde avec « backup » ; l’exemple git garde le texte du backend', async () => {
+    store.status = { language: 'fr' } as Status
+    runs.mockResolvedValue(pageOf([run(2, { triggerType: 'DAILY' }), run(1, { triggerType: 'MANUAL' })]))
+    const w = await view({ git: true, gitMessage: DEFAULT_MESSAGE_FR, defaultGitMessage: DEFAULT_MESSAGE_FR })
+    expect(w.findAll('li.run .trig').map((b) => b.text())).toEqual(['Quotidien', 'Manuel'])
+    expect(w.get('.msg-line + small').text()).toContain('(Manuelle)')
   })
 
   it('une copie sans dossier rempli (aucun mode n’avait de fichiers) : un tiret, sans titre', async () => {

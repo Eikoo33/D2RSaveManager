@@ -319,6 +319,7 @@ const messages = {
   'backup.gitOff': 'Only with automatic backups enabled (box at the top).',
   'backup.gitMessage': 'Commit message',
   'backup.gitMessageHint': '{date}, {time} and {trigger} are replaced. Empty: default message. Example: {example}',
+  'backup.gitMessageExampleTrigger': 'Manual',
   'backup.gitMessageReset': 'Default message',
   'backup.gitSshKey': 'SSH key (push)',
   'backup.gitSshKeyPlaceholder': 'C:\\Users\\<you>\\.ssh\\id_ed25519',
