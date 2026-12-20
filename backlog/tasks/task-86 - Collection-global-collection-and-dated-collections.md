@@ -4,7 +4,7 @@ title: 'Collection: global collection and dated collections'
 status: In Progress
 assignee: []
 created_date: '2026-12-19T16:51:00Z'
-updated_date: '2026-12-20T21:25:56Z'
+updated_date: '2026-12-20T21:31:45Z'
 labels:
   - backend
   - frontend
@@ -68,6 +68,7 @@ Open questions for the user:
 - [ ] #7 The dated collection of the game mode shown is deleted from the Collection tab only after a danger confirmation that names the mode and says the finds and their dates are lost; the global collection and the collections of the other modes are unchanged (taken over from TASK-85)
 - [ ] #8 Deleting a dated collection that does not exist is refused with an error code; the deletion is logged at INFO in the collection category and a failed write at ERROR (taken over from TASK-85)
 - [ ] #9 No text of the interface says any more that a started collection cannot be reset (taken over from TASK-85)
+- [ ] #10 A setting turns the dated collections off: the interface then shows nothing about them, the dated collection in progress records nothing, and the user is warned of it when turning the setting off
 <!-- AC:END -->
 
 ## Definition of Done
@@ -131,4 +132,9 @@ Open questions for the user:
 | 2026-12-20 | A trophy is read-only and can never be deleted | user |
 | 2026-12-20 | Consequence of the two rules above: a runeword made in an old base enters the dated collection only through the Chronicle, when the Chronicle dates its first find after the start | orchestrator |
 | 2026-12-20 | The start snapshot keeps the identifier of every item of the mode, catalogue entry or not, socketed items included, so that a base cannot count once it becomes a runeword | orchestrator |
+
+| Date | Decision | By |
+| --- | --- | --- |
+| 2026-12-20 | A setting of the Settings window turns the dated collections off: nothing about them is then shown in the interface (no selector, no button, no trophy). Enabled by default | user |
+| 2026-12-20 | When the setting is turned off, the dated collection in progress and the trophies are kept and frozen: the dated collection records nothing until the setting is turned on again. The user is warned of it when turning the setting off | user |
 <!-- SECTION:NOTES:END -->

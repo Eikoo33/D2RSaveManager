@@ -4,7 +4,7 @@ title: French texts say backup instead of copie
 status: In Progress
 assignee: []
 created_date: '2026-12-20T21:17:35Z'
-updated_date: '2026-12-20T21:19:18Z'
+updated_date: '2026-12-20T21:31:45Z'
 labels:
   - frontend
   - backend
@@ -59,4 +59,7 @@ Open questions, to ask when the task is launched:
 | 2026-12-20 | English follows: the texts that say "copy" for a backup of the saves say "backup" ("Dated backups kept per game mode"); the guide and its screenshot follow | user |
 | 2026-12-20 | English follows for the collection too: "backup of the collection" instead of "copy of the collection"; the documentation and the guide follow | user |
 | 2026-12-20 | The messages quoted in doc/ are corrected and the golden files regenerated, their diff reviewed line by line | user |
+
+| 2026-12-20 | The French verbs follow: "Faire un backup maintenant", "Faire un backup des sauvegardes automatiquement" | user |
+| 2026-12-20 | The trigger of a backup is masculine in the interface ("Quotidien", "Manuel"); the default git message of the backend keeps "Sauvegarde D2R du … (Manuelle)" | user |
 <!-- SECTION:NOTES:END -->
