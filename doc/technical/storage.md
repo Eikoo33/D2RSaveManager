@@ -5,9 +5,9 @@
 The application has **no database**.
 
 - **In memory.** The API serves an in-memory snapshot of the last scan, rebuilt from the saves.
-- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`).
+- **No copy of the saves.** The content of the saves is never copied into the data folder, except the characters replaced by a restore (`set-aside/`). The collections replaced by a restore go there too.
 - **Kept between two launches**, in the **data folder**: the settings, the histories of the scans and of the backups, the logs and a few technical files.
-- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores.
+- **Deleting.** Each of these files can be deleted with no risk to the saves. Deleting `set-aside/` loses the versions replaced by the restores (characters and collections).
 
 ## Data folder
 
@@ -36,6 +36,7 @@ The data folder is the folder of `settings.json`:
   set-aside/
     YYYYMMDD/
       <Name>-HHMMSS/       files of a character replaced by a restore from a backup, at the date and time of the restore
+      collection-<suffix>-HHMMSS.json   the collection of a game mode replaced by the restore of one of its copies (suffix of the dated folders: ROTW, ROTW-HC, EXPANSION, EXPANSION-HC)
   logs/
     d2r-save-manager.log     log, rolled by size (d2r-save-manager.1.log … .5.log by default)
 ```
@@ -227,6 +228,7 @@ Example:
 | a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
 | a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |
 | the novelties cleared once seen | written, only when there were some |
+| the restore of one of its copies (below) | copied as it is to `set-aside/`, then written with the copy |
 | a backup of the saves | read (the first time), never written; its copy written into the backup folder (below) |
 
 - A file repaired by hand while the application runs is read at the next start of the application.
@@ -243,11 +245,23 @@ Example:
 - It is written through a temporary file `collection.json.tmp` of the dated folder, then renamed.
 - It is rewritten only when the collection differs from it; an unreadable collection never replaces it.
 
+**Restore of a copy.** The user can put a copy back as the collection of the mode shown (`EF-COL-11`, rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
+
+1. A copy that cannot be read is never restored.
+2. The current `collection/<mode>.json`, readable or not, is first copied byte for byte to `set-aside/YYYYMMDD/collection-<suffix>-HHMMSS.json` (below). When that copy fails, the file of the collection is left untouched.
+3. The copy is then written as `collection/<mode>.json`, through its temporary file, and replaces the collection kept in memory.
+
 ## Versions set aside by a restore
 
-`set-aside/YYYYMMDD/<Name>-HHMMSS/` (`RG-RST-04`) holds the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content. `d2r-app` `backup::restore` makes the restore and fills this folder.
+`set-aside/YYYYMMDD/` holds what a restore replaced, at the local date and time of the restore:
 
-- The folder is created at the first restore that replaces a character.
+| Entry | What it holds | Written by |
+|---|---|---|
+| `<Name>-HHMMSS/` (`RG-RST-04`) | the files of a character replaced by a restore from a backup, as they were in the saves: same names, dates and content | `d2r-app` `backup::restore` |
+| `collection-<suffix>-HHMMSS.json` (`EF-COL-11`) | the file of the collection of a game mode replaced by the restore of one of its copies, as it was, readable or not; `<suffix>` is the one of the dated folders of the mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`) | `d2r-app` `collection::backup_copies`, through `JsonCollectionStore` of `d2r-infra` |
+
+- A mode without a collection file sets nothing aside. A file of that name already there is never overwritten: the restore is refused.
+- The folder is created at the first restore that replaces a character or a collection.
 - The application never reads it back, shows it nor empties it: the user puts a version back, or deletes it, by hand.
 - The uninstaller deletes it with the rest of the data folder only when the user accepts.
 

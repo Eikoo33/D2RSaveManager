@@ -15,7 +15,8 @@ use d2r_core::move_buffer::ItemReference;
 use crate::archive::{ArchiveError, ArchiveService, CharacterRef};
 use crate::backup::backup_scheduler::{BackupScheduler, Backups};
 use crate::backup::copies::{
-    BackupSnapshots, day_dir, delete_copy, deletion_refused_while_running, list_copies,
+    BackupSnapshots, dated_folders, day_dir, delete_copy, deletion_refused_while_running,
+    list_copies,
 };
 use crate::backup::explorer::open_in_explorer;
 use crate::backup::game_process::{GameProbe, GameProcess};
@@ -25,6 +26,10 @@ use crate::backup::restore::{RestoreRequest, RestoreService};
 use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
+use crate::collection::backup_copies::{
+    CollectionCopyError, CopyRestore, list_copies as list_collection_copies,
+    restore_refused_while_running,
+};
 use crate::collection::collection_service::{
     CollectionError, CollectionService, CollectionStart, SharedCollections, StartChoice,
 };
@@ -57,7 +62,7 @@ use crate::logs::logs_folder;
 use crate::logs::recent_logs::{LogQuery, recent_logs};
 use crate::models::archive::MoveResult;
 use crate::models::buffer::BufferView;
-use crate::models::collection::CollectionView;
+use crate::models::collection::{CollectionBackup, CollectionRestored, CollectionView};
 use crate::models::favourites::{FavouritesBufferResult, FavouritesView};
 use crate::models::logs::RecentLogs;
 use crate::models::restore::{BackupCopy, RestoreResult};
@@ -234,6 +239,8 @@ pub struct AppFacade<P: Ports> {
     trash: P::Trash,
     /// The folder of the logs of the data folder.
     logs_folder: PathBuf,
+    /// The data folder, where a restore of a collection sets the one it replaces aside.
+    data_dir: PathBuf,
 }
 
 impl<P: Ports> AppFacade<P> {
@@ -371,6 +378,7 @@ impl<P: Ports> AppFacade<P> {
             folders,
             trash,
             logs_folder: logs_folder(&setup.data_dir),
+            data_dir: setup.data_dir.clone(),
         }
     }
 
@@ -739,6 +747,42 @@ impl<P: Ports> CollectionCommands for AppFacade<P> {
 
     fn collection_novelties(&self, mode: GameMode) -> usize {
         self.collection_service().novelties(mode)
+    }
+
+    fn collection_copies(&self) -> Result<Vec<CollectionBackup>, CollectionCopyError> {
+        let settings = self.settings.current();
+        let Ok(copies_dir) = copies_dir(&settings) else {
+            return Ok(Vec::new());
+        };
+        let mode = self.snapshot_of(&settings).game_mode;
+        let folders = dated_folders(&self.saves, &copies_dir, mode)?;
+        Ok(list_collection_copies(
+            &*self.collections.copies,
+            folders,
+            mode,
+        ))
+    }
+
+    /// Refused while a copy runs; a copy asked during the restore waits for its end.
+    fn restore_collection(&self, day: &str) -> Result<CollectionRestored, CollectionCopyError> {
+        let settings = self.settings.current();
+        let mode = self.snapshot_of(&settings).game_mode;
+        self.copies
+            .unless_running(|| {
+                let folder = copies_dir(&settings)
+                    .ok()
+                    .and_then(|dir| day_dir(&self.saves, &dir, day, mode).ok());
+                self.collections.restore_copy(
+                    &self.clock,
+                    CopyRestore {
+                        mode,
+                        day,
+                        folder: folder.as_deref(),
+                        data_dir: &self.data_dir,
+                    },
+                )
+            })
+            .unwrap_or_else(|| restore_refused_while_running(mode, day))
     }
 }
 

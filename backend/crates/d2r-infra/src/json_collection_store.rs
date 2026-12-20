@@ -9,6 +9,7 @@
 
 use std::collections::BTreeMap;
 use std::collections::btree_map::Entry;
+use std::fs::{self, File, OpenOptions};
 use std::io;
 use std::num::NonZeroU16;
 use std::path::{Path, PathBuf};
@@ -97,6 +98,23 @@ impl CollectionCopyStore for JsonCollectionStore {
 
     fn save_copy(&self, file: &Path, collection: &Collection) -> io::Result<u64> {
         Self::save_file(file, collection)
+    }
+
+    /// A partial file set aside is removed after a failure.
+    fn set_aside(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
+        let file = self.file(mode);
+        if !file.exists() {
+            return Ok(false);
+        }
+        fs::create_dir_all(to.parent().unwrap_or(Path::new("")))?;
+        let mut target = OpenOptions::new().write(true).create_new(true).open(to)?;
+        File::open(&file)
+            .and_then(|mut source| io::copy(&mut source, &mut target))
+            .inspect_err(|_| {
+                drop(target);
+                let _ = fs::remove_file(to);
+            })?;
+        Ok(true)
     }
 }
 
@@ -555,6 +573,48 @@ mod tests {
         assert!(
             JsonCollectionStore::new(dir.path())
                 .save_copy(&copy, &collection())
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn the_file_of_a_collection_is_set_aside_as_it_is() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        let to = dir.path().join("set-aside").join("20261210").join("a.json");
+        // no file: nothing set aside
+        assert!(!store.set_aside(WARLOCK, &to).expect("nothing"));
+        assert!(!to.exists());
+        // an unreadable file is set aside as it is
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        fs::write(warlock_file(&dir), "{").expect("written");
+        assert!(store.set_aside(WARLOCK, &to).expect("set aside"));
+        assert_eq!(fs::read_to_string(&to).expect("read"), "{");
+        assert_eq!(fs::read_to_string(warlock_file(&dir)).expect("kept"), "{");
+        // a file already there is never replaced
+        assert!(store.set_aside(WARLOCK, &to).is_err());
+        assert_eq!(fs::read_to_string(&to).expect("read"), "{");
+    }
+
+    #[test]
+    fn a_collection_that_cannot_be_read_leaves_no_file_set_aside() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        store.save(WARLOCK, &collection()).expect("written");
+        let held = OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(warlock_file(&dir))
+            .expect("held");
+        let to = dir.path().join("set-aside").join("a.json");
+        assert!(store.set_aside(WARLOCK, &to).is_err());
+        drop(held);
+        assert!(!to.exists());
+        // a set-aside folder that cannot be created
+        fs::write(dir.path().join("blocked"), "a file in the way").expect("written");
+        assert!(
+            store
+                .set_aside(WARLOCK, &dir.path().join("blocked").join("a.json"))
                 .is_err()
         );
     }

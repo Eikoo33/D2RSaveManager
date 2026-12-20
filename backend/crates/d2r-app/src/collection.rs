@@ -7,6 +7,7 @@
 //! (`collection_view`); and the port to the copies of the collections that the backups make
 //! (`copy_store`).
 
+pub mod backup_copies;
 pub mod collection_service;
 pub mod collection_store;
 pub(crate) mod collection_view;

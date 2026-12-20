@@ -78,11 +78,11 @@ pub struct CollectionStart {
 pub struct KnownCollections(HashMap<GameMode, Known>);
 
 /// The collection of a mode, as known in memory.
-struct Known {
+pub(super) struct Known {
     /// The collection, as read or as changed since.
-    collection: LoadedCollection,
+    pub(super) collection: LoadedCollection,
     /// Changed since its last write, which failed: written again at the next scan.
-    unsaved: bool,
+    pub(super) unsaved: bool,
 }
 
 /// The collections of the data folder, their copies, and the collections known in memory,
@@ -311,7 +311,7 @@ impl CollectionService<'_> {
 
 impl KnownCollections {
     /// The collection of `mode`, read from `store` the first time.
-    fn of(&mut self, store: &dyn CollectionStore, mode: GameMode) -> &mut Known {
+    pub(super) fn of(&mut self, store: &dyn CollectionStore, mode: GameMode) -> &mut Known {
         self.0.entry(mode).or_insert_with(|| Known {
             collection: store.load(mode),
             unsaved: false,

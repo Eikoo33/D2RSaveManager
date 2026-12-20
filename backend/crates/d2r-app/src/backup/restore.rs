@@ -20,7 +20,7 @@ use crate::scan::save_files::{
 use crate::time::clock::Clock;
 
 /// Folder of the data folder where a restore sets the replaced characters aside.
-const SET_ASIDE_DIR: &str = "set-aside";
+pub(crate) const SET_ASIDE_DIR: &str = "set-aside";
 
 /// A character of a dated backup to restore.
 #[derive(Clone, Copy, Debug, PartialEq)]

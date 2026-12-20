@@ -122,7 +122,7 @@ impl ApiError {
 fn status(code: ErrorCode) -> StatusCode {
     match code {
         ErrorCode::BadRequest => StatusCode::BAD_REQUEST,
-        ErrorCode::NotFound => StatusCode::NOT_FOUND,
+        ErrorCode::NotFound | ErrorCode::CollectionCopyNotFound => StatusCode::NOT_FOUND,
         ErrorCode::IoError | ErrorCode::MoveFailed => StatusCode::INTERNAL_SERVER_ERROR,
         ErrorCode::GameRunning
         | ErrorCode::SameFolder
@@ -154,7 +154,8 @@ fn status(code: ErrorCode) -> StatusCode {
         | ErrorCode::HiddenItemNotFavourite
         | ErrorCode::SettingsChanged
         | ErrorCode::BackupRunning
-        | ErrorCode::CollectionAlreadyStarted => StatusCode::CONFLICT,
+        | ErrorCode::CollectionAlreadyStarted
+        | ErrorCode::CollectionCopyUnreadable => StatusCode::CONFLICT,
     }
 }
 
@@ -177,7 +178,7 @@ mod tests {
     use super::{ApiError, ErrorBody, status};
 
     /// Every code, with its HTTP status.
-    const STATUSES: [(ErrorCode, u16); 35] = [
+    const STATUSES: [(ErrorCode, u16); 37] = [
         (ErrorCode::BadRequest, 400),
         (ErrorCode::NotFound, 404),
         (ErrorCode::IoError, 500),
@@ -213,6 +214,8 @@ mod tests {
         (ErrorCode::SettingsChanged, 409),
         (ErrorCode::BackupRunning, 409),
         (ErrorCode::CollectionAlreadyStarted, 409),
+        (ErrorCode::CollectionCopyNotFound, 404),
+        (ErrorCode::CollectionCopyUnreadable, 409),
     ];
 
     #[test]

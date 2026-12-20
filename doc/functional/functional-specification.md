@@ -1517,6 +1517,9 @@ The application keeps a log of what it does, to understand a problem afterwards 
   | the novelties of a collection cleared once seen (EF-COL-04) | debug |
   | the collections a backup copied, by game mode (EF-COL-10) | information |
   | a collection a backup cannot read and does not copy; a copy of a collection that fails (EF-COL-10) | warning |
+  | a collection restored from a backup: the mode, the backup, the finds before and after, where the collection replaced was set aside (EF-COL-11) | information |
+  | a restore of a collection refused: no copy in the backup, a copy that cannot be read, a backup running (EF-COL-11) | information |
+  | a restore of a collection that fails: the current collection cannot be set aside, or the collection cannot be written (EF-COL-11) | error |
   | each request the interface sends to the application | debug |
   | a failure of the application | error |
 
@@ -1852,6 +1855,22 @@ The collection tracks, for each game mode, the uniques, set items, runes and run
   - One copy per day and per mode, deleted with its dated folder by the removal of the oldest copies (RG-COP-08).
   - The history of the copies counts it like a file: copied, up to date or failed (EF-COP-03). A copy that fails makes the backup end with an error.
   - Nothing is written in the saves folder.
+
+- **EF-COL-11** Restore of a copy of the collection. The system lists the copies of the collection of the game mode shown kept by the backups (EF-COL-10), newest first: for each, its day, when the collection was started and the number of entries found, or the fact that it cannot be read. The user can put one of them back as the collection of the mode shown; the interface asks a confirmation first.
+
+  | Case | What happens |
+  |---|---|
+  | the backup holds no copy of the collection of the mode shown | refused |
+  | the copy cannot be read | refused: an unreadable copy is never restored |
+  | a backup of the saves is running | refused: the user waits for its end |
+  | the current collection cannot be set aside | refused, nothing is changed |
+  | the copy can be read | the current collection, readable or not, is set aside in the data folder, then replaced by the copy |
+
+  - The collection restored is shown at once, with its novelties; the next scans record their finds into it.
+  - The collection replaced is kept in the folder of the versions set aside of the data folder, with the date and time of the restore; the application never reads it back.
+  - A mode without a collection gets the copy, nothing is set aside.
+  - No save is written: the restore is allowed while the game runs.
+  - Each restore, done or refused, is written to the log (EF-JRN-01).
 
 ## 5. Interface: screens
 

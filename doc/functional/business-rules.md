@@ -3110,3 +3110,38 @@ flowchart TD
 - Nothing is written in the saves folder: the backup folder is never inside it (`RG-COP-04`).
 - A backup that cannot copy the saves (saves folder missing, backup folder inside the saves folder) copies no collection either.
 - `collection.json` is never taken for a character, a shared stash nor an archive folder.
+
+#### Restore of a copy
+
+The user can put a copy of the collection of the mode shown back as its collection (`EF-COL-11`). A choice of the application.
+
+```mermaid
+flowchart TD
+    A[Restore of the copy of a dated backup] --> R{A backup of the saves runs?}
+    R -- yes --> X1[Refused: wait for its end]
+    R -- no --> B{collection.json in the dated folder<br/>of the mode shown?}
+    B -- no --> X2[Refused: no copy]
+    B -- yes --> C{The copy can be read?}
+    C -- no --> X3[Refused: never restored]
+    C -- yes --> S{The mode has a collection file?}
+    S -- no --> W[The copy written as the collection]
+    S -- yes --> T[The file copied as it is<br/>to the versions set aside]
+    T -- refused --> X4[Refused: nothing changed]
+    T -- copied --> W
+    W -- written --> D[Shown at once;<br/>the next scans record into it]
+    W -- refused --> X5[Failed: the error is shown]
+```
+
+| Case | What the restore does |
+|---|---|
+| a backup of the saves is running | refused, as the deletion of a backup |
+| the dated folder of the mode shown holds no `collection.json`, or does not exist | refused |
+| the copy cannot be read | refused: an unreadable copy is never restored |
+| the current collection is readable or not | it is set aside first, as it is, with the date and time of the restore |
+| the mode has no collection file | nothing is set aside |
+| the current collection cannot be set aside | refused, nothing changed |
+
+- The restore replaces the whole collection: its start date, its finds, their dates and sources, and the numbers of runes of the copy. The finds recorded since the copy are lost from it, and kept in the version set aside.
+- The novelties are those the copy held, not yet seen when the backup copied it.
+- The next scan records as usual what the saves hold and the copy does not, as novelties (`EF-COL-03`).
+- Only a copy of the mode shown is restored: the dated folders of the other modes are never read by it.

@@ -41,7 +41,7 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | `FILE_EXISTS` | 409 | the target already holds a file of the character | `RG-ARC-02`, `RG-RST-03`, `RG-RST-04`, `RG-RST-06` |
 | `FOLDER_EXISTS` | 409 | an archive folder of that name already exists | `EF-ARC-01` |
 | `FOLDER_NOT_EMPTY` | 409 | an archive folder to delete is not empty | `EF-ARC-01` |
-| `BACKUP_RUNNING` | 409 | a backup to delete while a backup runs | `RG-RST-08` |
+| `BACKUP_RUNNING` | 409 | a backup to delete, or a collection to restore, while a backup runs | `RG-RST-08`, `EF-COL-11` |
 | `FOLDER_HOLDS_OTHER_MODES` | 409 | an archive folder to delete shows no character in the game mode shown, but holds saves of other game modes | `RG-MOD-06` |
 | `IO_ERROR` | 500 | the disk refused a read or a write | `RG-DEP-13`, `RG-RST-07` |
 | codes of the item move | 409 | see [Item move](#item-move) | `RG-DEP-01` to `RG-DEP-19` |
@@ -49,6 +49,8 @@ An error is returned as `{ code, message, timestamp }`, always in this order:
 | codes of the move buffer | 409 | `ALREADY_IN_BUFFER`, `COMPACT_ITEM_NOT_BUFFERABLE`, `HIDDEN_ITEM_NOT_BUFFERABLE`: see the [move buffer](#move-buffer) | `RG-DEP-15`, `RG-DEP-18`, `RG-DEP-19` |
 | codes of the favourite lists | 409 | `FAVOURITE_LIST_EXISTS`, `COMPACT_ITEM_NOT_FAVOURITE`, `HIDDEN_ITEM_NOT_FAVOURITE`: see [Favourite lists](#favourite-lists) | `RG-FAV-02`, `RG-FAV-04` |
 | `COLLECTION_ALREADY_STARTED` | 409 | the collection of the game mode shown is already started: see [Collection](#collection) | `EF-COL-01` |
+| `COLLECTION_COPY_NOT_FOUND` | 404 | no copy of the collection of the game mode shown in the backup named: see [Collection](#collection) | `EF-COL-11` |
+| `COLLECTION_COPY_UNREADABLE` | 409 | the copy of the collection in the backup named cannot be read: see [Collection](#collection) | `EF-COL-11` |
 
 The item move also answers `DIFFERENT_GAME_MODE` and `DEAD_HARDCORE_CHARACTER` (409, `RG-MOD-04`, `RG-MOD-05`, see [Game modes](#game-modes)); the addition to the move buffer answers `DEAD_HARDCORE_CHARACTER` too.
 
@@ -160,6 +162,8 @@ The `page` and `size` of the paginated routes (`GET /items`, `GET /scans`, `GET 
 | GET | `/collection` | `CollectionView`: the collection of the game mode shown (see [Collection](#collection)) |
 | POST | `/collection/start` | `{ choice }` → `{ fromChronicle, foundBefore }`: starts the collection of the mode shown, new or taken over |
 | POST | `/collection/seen` | → `{ seen }`: clears the novelties of the collection of the mode shown |
+| GET | `/collection/copies` | `CollectionBackup[]`: the copies of the collection of the mode shown kept by the backups, newest first |
+| POST | `/collection/restore` | `{ day }` → `CollectionRestored`: replaces the collection of the mode shown by its copy in a backup |
 | GET | `/logs?lines=&level=&category=` | `RecentLogs`: the last events of the logs, see [Logs](#logs) |
 | POST | `/logs/open-folder` | opens the logs folder in the Explorer, response **204** without a body, see [Logs](#logs) |
 | GET | `/items/export?format=` | export of the whole inventory as a file to download (see below); `format` required: `csv`, `json` or `xlsx` |
@@ -177,7 +181,7 @@ Each function of the interface goes through these routes (types: [data-model.md]
 | Items | `GET /api/items`, `GET /api/set`, `GET /api/unique`, `GET /api/runeword`, `GET /api/items/export` | `EF-RECH-01` to `EF-RECH-05`, `EF-OBJ-02`, `EF-OBJ-06`, `RG-OBJ-06`, `EF-EXP-01` to `EF-EXP-03` |
 | Item move | `POST /api/items/move/preview`, `POST /api/items/move/preview-series`, `POST /api/items/move`, `GET/POST/DELETE /api/buffer`, `POST /api/buffer/remove`; `GET /api/items?buffered=true` (search of the buffer) | `EF-DEP-01` to `EF-DEP-06` |
 | Favourite lists | `GET/POST /api/favourites`, `PATCH/DELETE /api/favourites/{name}`, `POST /api/favourites/{name}/items`, `DELETE /api/favourites/{name}/items/{id}`, `POST /api/favourites/{name}/buffer` | `EF-FAV-01` to `EF-FAV-06` |
-| Collection | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08` |
+| Collection | `GET /api/collection`, `POST /api/collection/start`, `POST /api/collection/seen`, `GET /api/collection/copies`, `POST /api/collection/restore`; the number of novelties through `GET /api/status` | `EF-COL-01` to `EF-COL-08`, `EF-COL-11` |
 | Copies | `GET/PUT /api/backup`, `POST /api/backup/run`, `GET /api/backup/runs` | `EF-COP-01` to `EF-COP-04`, `RG-COP-08`, `EF-GIT-01` to `EF-GIT-03` |
 | Restore from a backup | `GET /api/backup/copies`, `GET /api/backup/copies/{day}/characters`, `GET /api/backup/copies/{day}/character`, `POST /api/backup/copies/{day}/restore`, `DELETE /api/backup/copies/{day}`, `POST /api/backup/open-folder`, `POST /api/backup/copies/{day}/open-folder` | `EF-RST-01` to `EF-RST-04`, `RG-RST-08` |
 | Logs | `GET /api/logs`, `POST /api/logs/open-folder`; the level through `GET/PUT /api/settings` | `EF-JRN-02` to `EF-JRN-04` |
@@ -984,6 +988,7 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 
 - The routes write no save: they are served while D2R runs.
 - The collections are read once per mode from the data folder, then kept in memory: the routes and the step after each scan share the same copy.
+- The copies of a collection are the `collection.json` files a backup writes at the top of the dated folders of its mode (`<copies folder>/YYYYMMDD-<suffix>`, `EF-COL-10`).
 
 **The routes:**
 
@@ -993,8 +998,20 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 | `POST /collection/start` | `{ "choice": "new" \| "takeOver" }` | `{ fromChronicle, foundBefore }` | starts the collection: `new` with nothing found, `takeOver` with the finds of the Chronicle, then every entry the items of the last scan hold, found before (`EF-COL-01`, `EF-COL-02`) |
 | `POST /collection/seen` | none (ignored) | `{ seen }` | none of the finds is a novelty any more (`EF-COL-04`); `seen` is the number cleared, 0 when there was none or when the collection is not started, and nothing is written then |
 | `GET /status` | none | `Status` | its `collectionNovelties` is the number of novelties of the collection of the mode shown, 0 when it is not started or cannot be read; read from memory |
+| `GET /collection/copies` | none | `CollectionBackup[]` | the dated folders of the mode shown holding a copy of the collection, newest first; a copy that cannot be read is listed with `readable: false`; `[]` when no backup folder is set, when it does not exist or when it holds no copy (`EF-COL-11`) |
+| `POST /collection/restore` | `{ "day": "YYYYMMDD-<suffix>" }` | `CollectionRestored` | the collection of the mode shown replaced by the copy of that dated folder, after the current file is set aside (`EF-COL-11`) |
 
 `fromChronicle` and `foundBefore` count the new finds of each origin; both are 0 for `new`.
+
+**The restore of a copy**, in this order:
+
+1. Refused while a backup of the saves runs (`BACKUP_RUNNING`).
+2. Refused when the dated folder of the mode shown has no copy, or does not exist, or no backup folder is set (`COLLECTION_COPY_NOT_FOUND`).
+3. Refused when the copy cannot be read (`COLLECTION_COPY_UNREADABLE`): an unreadable copy is never restored.
+4. The current file of the collection, readable or not, is copied to `<data folder>\set-aside\YYYYMMDD\collection-<suffix>-HHMMSS.json` (local date and time). When that fails, nothing is changed (`IO_ERROR`). A mode without a collection file sets nothing aside: `setAside` is `null`.
+5. The copy is written as the collection of the mode, then kept in memory: `GET /collection` and `collectionNovelties` show it at once, and the next scans record their finds into it.
+
+No confirmation is asked by the API: the interface asks it before the request.
 
 **Errors** (single format; messages in the interface language):
 
@@ -1005,6 +1022,12 @@ The collection of the **game mode shown** (`Status.gameMode`): the mode of the s
 | 400 | `MALFORMED_BODY`, 415 `UNSUPPORTED_MEDIA_TYPE`, 413 `PAYLOAD_TOO_LARGE` | a refused body, no body included | as for every route |
 | 409 | `COLLECTION_ALREADY_STARTED` | the collection of the mode is already started (`EF-COL-01`) | `The collection of this game mode is already started.` / `La collection de ce mode de jeu est déjà commencée.` |
 | 500 | `IO_ERROR` | the collection kept cannot be read: the start is refused, the file left as it is | `The collection of this game mode could not be read: it is kept as it is.` / `La collection de ce mode de jeu n'a pas pu être lue : elle est gardée telle quelle.` |
-| 500 | `IO_ERROR` | the collection cannot be written (start, novelties cleared) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
+| 500 | `IO_ERROR` | the collection cannot be written (start, novelties cleared, restore) | `The collection could not be written.` / `La collection n'a pas pu être écrite.` |
+| 400 | `MISSING_PARAMETER` | restore: `day` absent or null | `Missing parameter: day` / `Paramètre manquant : day` |
+| 404 | `COLLECTION_COPY_NOT_FOUND` | restore: no copy of the collection in that dated folder of the mode shown | `The backup 20260101-ROTW holds no copy of the collection.` / `La copie 20260101-ROTW ne contient pas la collection.` |
+| 409 | `COLLECTION_COPY_UNREADABLE` | restore: the copy cannot be read | `The collection kept in the backup 20260101-ROTW cannot be read: it is not restored.` / `La collection gardée dans la copie 20260101-ROTW est illisible : elle n'est pas restaurée.` |
+| 409 | `BACKUP_RUNNING` | restore: a backup of the saves runs | `A backup is running: wait for its end before restoring the collection.` / `Une copie est en cours : attendez sa fin avant de restaurer la collection.` |
+| 500 | `IO_ERROR` | restore: the current collection cannot be set aside, nothing changed | `The current collection could not be set aside: nothing was changed.` / `La collection actuelle n'a pas pu être mise de côté : rien n'a été modifié.` |
+| 500 | `IO_ERROR` | list of the copies: the backup folder cannot be read | the error of the disk, as for the backups |
 
-The reason of a failed read or write is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)); the route logs nothing more. The golden files record 8 exchanges of the collection, between `favourites-buffer-cleared` and `logs`: the collection not started, its novelties cleared while not started, the two refused choices, the take-over of the reference saves (509 finds from the Chronicle, 49 found before), the start refused once started, the collection taken over (558 found of 676), its novelties cleared (see `backend/testdata/golden/README.md`).
+The reason of a failed read or write, and every restore done or refused, is logged by the use case (see [configuration.md](configuration.md#what-the-logs-record)); the route logs nothing more, except a backup folder that cannot be listed, logged by the route of the list. The golden files record 11 exchanges of the collection, between `favourites-buffer-cleared` and `logs`: the collection not started, its novelties cleared while not started, the two refused choices, the take-over of the reference saves (509 finds from the Chronicle, 49 found before), the start refused once started, the collection taken over (558 found of 676), its novelties cleared, the list of its copies (`[]`: the backup of the replay holds none), and the restores refused for a missing `day` and for a backup without a copy (see `backend/testdata/golden/README.md`).

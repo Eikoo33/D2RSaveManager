@@ -251,6 +251,9 @@ The setting `logLevel` gives the lowest level written. It is applied when the se
 | A rune a scan takes as made in the Horadric Cube from the runes just below, and does not record, when it is not found yet (`EF-COL-09`) | `INFO` | `Collection of <mode>: <rune> (<code>) taken as made in the Horadric Cube, not recorded` (category `collection`), the rune by its English name, as `Gul Rune (r25)` |
 | A Chronicle that cannot be read after a scan | `DEBUG` | `The Chronicle of <stash> cannot be read, the scan records the items alone: <error>` (category `collection`) |
 | The novelties of a collection cleared once seen (`EF-COL-04`) | `DEBUG` | `Collection of <mode>: <n> novelties seen` (category `collection`) |
+| A collection restored from a copy of a backup (`EF-COL-11`) | `INFO` | `Collection of <mode> restored from the backup <dated folder>: <before> before, <n> finds after; the collection replaced set aside in <file>`, or `; no collection replaced` when the mode had no file; `<before>` is `<n> finds`, `not started` or `unreadable` (category `collection`) |
+| A restore of a collection refused (`EF-COL-11`) | `INFO` | `Restore of the collection of <mode> from the backup <dated folder> refused: ` then `no copy of the collection in it`, `the copy cannot be read: <reason>` or `a backup is running` (category `collection`) |
+| A restore of a collection that fails, nothing changed or the collection not written (`EF-COL-11`) | `ERROR` | `Restore of the collection of <mode> from the backup <dated folder> failed: ` then `the current collection cannot be set aside in <file>: <error>` or `the collection cannot be written: <error>` (category `collection`) |
 | A request received by the API | `DEBUG` | `<method> <path and query> <status> <duration> ms` |
 
 - A mode is written `<Expansion or Reign of the Warlock>, <softcore or hardcore>`.

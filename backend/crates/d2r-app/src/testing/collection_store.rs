@@ -24,6 +24,8 @@ struct State {
     copies: HashMap<PathBuf, Collection>,
     unreadable_copies: HashMap<PathBuf, String>,
     unwritable_copies: bool,
+    set_aside: Vec<(GameMode, PathBuf)>,
+    set_aside_refused: bool,
 }
 
 /// Size the fake store gives to each copy it writes, in bytes.
@@ -70,6 +72,17 @@ impl FakeCollectionStore {
     pub fn unwritable_copies(self) -> Self {
         self.state().unwritable_copies = true;
         self
+    }
+
+    /// A store that refuses to set a collection aside.
+    pub fn refusing_set_aside(self) -> Self {
+        self.state().set_aside_refused = true;
+        self
+    }
+
+    /// The collections set aside, each with the file it was copied to, in order.
+    pub fn set_aside_files(&self) -> Vec<(GameMode, PathBuf)> {
+        self.state().set_aside.clone()
     }
 
     /// The copy held in the file `file`, none when there is none.
@@ -158,6 +171,20 @@ impl CollectionCopyStore for FakeCollectionStore {
         state.unreadable_copies.remove(file);
         state.copies.insert(file.to_path_buf(), collection.clone());
         Ok(COPY_SIZE)
+    }
+
+    /// A collection held or unreadable has a file; the file set aside is only noted.
+    fn set_aside(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
+        let mut state = self.state();
+        if state.set_aside_refused {
+            return Err(io::Error::other("data disk full"));
+        }
+        let has_file =
+            state.collections.contains_key(&mode) || state.unreadable.contains_key(&mode);
+        if has_file {
+            state.set_aside.push((mode, to.to_path_buf()));
+        }
+        Ok(has_file)
     }
 }
 
@@ -274,5 +301,27 @@ mod tests {
             .expect_err("refused");
         assert_eq!(error.to_string(), "backup disk full");
         assert_eq!(store.copy_files(), Vec::<PathBuf>::new());
+    }
+
+    #[test]
+    fn a_collection_held_or_unreadable_is_set_aside_and_a_missing_one_is_not() {
+        let store = FakeCollectionStore::default()
+            .with_collection(HARDCORE, started(1))
+            .unreadable(GameMode::default(), "bad");
+        let to = Path::new("set-aside/a.json");
+        assert!(store.set_aside(HARDCORE, to).expect("set aside"));
+        assert!(store.set_aside(GameMode::default(), to).expect("set aside"));
+        let other = GameMode::new(GameKind::Warlock, true);
+        assert!(!store.set_aside(other, to).expect("nothing"));
+        assert_eq!(
+            store.set_aside_files(),
+            [
+                (HARDCORE, PathBuf::from("set-aside/a.json")),
+                (GameMode::default(), PathBuf::from("set-aside/a.json"))
+            ]
+        );
+        let refusing = FakeCollectionStore::default().refusing_set_aside();
+        let error = refusing.set_aside(HARDCORE, to).expect_err("refused");
+        assert_eq!(error.to_string(), "data disk full");
     }
 }

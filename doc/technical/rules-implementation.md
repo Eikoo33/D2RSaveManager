@@ -1041,16 +1041,19 @@ The routes reach the use case through the inbound port `CollectionCommands` (`d2
 | `start_collection(StartChoice)` | `POST /api/collection/start` | `CollectionService::start` |
 | `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
 | `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
+| `collection_copies()` | `GET /api/collection/copies` | `backup::copies::dated_folders` of the mode shown, then `collection::backup_copies::list_copies` (see [Copies of a collection](#copies-of-a-collection)) |
+| `restore_collection(day)` | `POST /api/collection/restore` | `SharedCollections::restore_copy` inside `RecordedBackups::unless_running`, or `restore_refused_while_running` |
 
 - The facade holds the collections as a `collection::collection_service::SharedCollections`: the store (port `CollectionStore`), the store of the copies (port `CollectionCopyStore`) and `KnownCollections` behind an `Arc`, shared with the step after each scan and with `BackupService`: the routes, the scans and the backups see the same collections, read once per mode.
 - `d2r-http` `router/collection.rs` reads the body `{ choice }` (`new` → `StartChoice::New`, `takeOver` → `StartChoice::TakeOver`): an absent or null `choice` is `MISSING_PARAMETER`, another value `MALFORMED_BODY`, before any command.
 - A `CollectionError` is answered through `ApiError::unlogged`: its code and message as in [Starting a collection](#starting-a-collection), without a second log line, the use case having logged it.
+- The body of the restore is `{ day }`: an absent or null `day` is `MISSING_PARAMETER`, another type `MALFORMED_BODY`, before any command. A `CollectionCopyError` of the restore is answered through `ApiError::unlogged`; an error of the list (`CollectionCopyError::Store`, a folder of the copies that cannot be listed) through `ApiError::of`, which logs it.
 
 Tests:
 
 | File | What it checks |
 |---|---|
-| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices refused before any command; each `CollectionError` with its status, code and French message, logged by no route; `collectionNovelties` of the mode of the snapshot |
+| `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices and the restores without `day` refused before any command; each `CollectionError` and each refusal of a restore with its status, code and French message, logged by no route; a list of the copies that fails, logged by the route; `collectionNovelties` of the mode of the snapshot |
 | golden files `collection-*` and `error-collection-*` | the routes on the reference saves, through the assembled application (see `backend/testdata/golden/README.md`) |
 
 ### Copies of a collection
@@ -1073,3 +1076,32 @@ Tests:
 | `d2r-app` `backup.rs` | the copy of each started mode and its counts, a mode with a collection and no save, the copy of the day kept or replaced, an unreadable collection not copied, a copy that fails, no copy when the saves are not copied |
 | `d2r-infra` `json_collection_store.rs` | a copy written in the format of the collections, its size, read back without a log; an unreadable copy; a copy that cannot be written |
 | `d2r-server` `services.rs` | the copy on the disk equals the collection file of the data folder; nothing else is written in the saves folder |
+
+#### Restore of a copy
+
+| Crate | Module or type | What it does |
+|---|---|---|
+| `d2r-app` | `backup::copies::dated_folders` | the dated folders of a mode in the backup folder (`DatedFolder { day, date, path }`), newest first, empty when the folder does not exist; shared with `backup::copies::list_copies` of the restore of characters |
+| `d2r-app` | `collection::backup_copies::list_copies` | for each dated folder, `CollectionCopyStore::load_copy` of its `collection.json`: a `CollectionBackup` with `startedAt` and `found` (`Collection::found` on the catalogue of the kind of game of the mode, as on the wall), or `readable: false`; a folder without a copy is left out |
+| `d2r-app` | `collection::backup_copies` `SharedCollections::restore_copy` | refuses a missing folder or copy (`CollectionCopyError::NotFound`) and an unreadable copy (`Unreadable`), then, `KnownCollections` locked: `CollectionCopyStore::set_aside(mode, file)` to `<data folder>/set-aside/YYYYMMDD/collection-<GameMode::backup_suffix>-HHMMSS.json` (local time of the `Clock`; `NotSetAside` on failure), `CollectionStore::save` of the copy (`Unwritable` on failure), and the copy kept in memory as the `Started` collection of the mode, nothing left unsaved |
+| `d2r-app` | `collection::backup_copies::restore_refused_while_running` | the refusal while a backup runs (`BackupRunning`), logged |
+| `d2r-app` | `collection::copy_store::CollectionCopyStore::set_aside` | copies the file of the collection of a mode as it is to a new file (never over an existing one), its folders created; `false` when the mode has no file |
+| `d2r-app` | `error_messages/collection.rs` | `CollectionCopyError`: `NotFound` → `COLLECTION_COPY_NOT_FOUND` (404), `Unreadable` → `COLLECTION_COPY_UNREADABLE` (409), `BackupRunning` → `BACKUP_RUNNING` (409), `NotSetAside`, `Unwritable` and `Store` → `IO_ERROR` (500) |
+
+Logs (category `collection`):
+
+| Level | Line |
+|---|---|
+| `INFO` | `Collection of <mode> restored from the backup <day>: <before> before, <n> finds after; the collection replaced set aside in <path>` (or `; no collection replaced`); `<before>` is `<n> finds`, `not started` or `unreadable` |
+| `INFO` | `Restore of the collection of <mode> from the backup <day> refused: no copy of the collection in it` / `refused: the copy cannot be read: <reason>` / `refused: a backup is running` |
+| `ERROR` | `Restore of the collection of <mode> from the backup <day> failed: the current collection cannot be set aside in <path>: <error>` / `failed: the collection cannot be written: <error>` |
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `d2r-app` `collection/backup_copies/tests.rs` | the list of the copies (readable, unreadable, a folder without a copy), each refusal and failure of the restore with its log, the restore with the file set aside or without a file, the collection in memory replaced |
+| `d2r-app` `backup/copies.rs` | the dated folders of a mode, newest first |
+| `d2r-app` `facade/tests.rs` | the copies of the mode shown listed; a copy restored, shown at once and recorded into by the next scan; only a readable copy of the mode shown restored; no restore while a backup runs |
+| `d2r-infra` `json_collection_store.rs` | the file of a collection set aside as it is, readable or not, never over an existing file; a file that cannot be read or a folder that cannot be created leave nothing set aside |
+| golden files `collection-copies-none`, `error-collection-restore-*` | the list and two refusals through the assembled application |
