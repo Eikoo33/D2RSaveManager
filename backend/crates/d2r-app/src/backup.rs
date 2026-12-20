@@ -558,6 +558,7 @@ mod tests {
     use crate::testing::backup_target::FakeBackupTarget;
     use crate::testing::clock::FakeClock;
     use crate::testing::collection_store::{COPY_SIZE, FakeCollectionStore};
+    use crate::testing::dated_collection_store::FakeDatedCollectionStore;
     use crate::testing::disk::FakeDisk;
     use crate::testing::log_capture::captured;
     use crate::testing::settings_store::FakeSettingsStore;
@@ -698,7 +699,11 @@ mod tests {
 
     /// The collections of `store`.
     fn collections_of(store: &FakeCollectionStore) -> SharedCollections {
-        SharedCollections::new(Arc::new(store.clone()), Arc::new(store.clone()))
+        SharedCollections::new(
+            Arc::new(store.clone()),
+            Arc::new(store.clone()),
+            Arc::new(FakeDatedCollectionStore::default()),
+        )
     }
 
     /// Like [`backups`] without git, with the collections of `store`.

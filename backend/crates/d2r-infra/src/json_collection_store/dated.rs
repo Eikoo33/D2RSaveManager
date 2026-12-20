@@ -30,7 +30,8 @@ use d2r_core::game_mode::GameMode;
 use serde::{Deserialize, Serialize};
 
 use super::{
-    JsonCollectionStore, StoredFind, finds_of, read_versioned, stored_finds, stored_runes,
+    JsonCollectionStore, StoredFind, finds_of, read_versioned, set_aside, stored_finds,
+    stored_runes,
 };
 use crate::versioned_json;
 
@@ -68,6 +69,11 @@ impl DatedCollectionStore for JsonCollectionStore {
             Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
             Err(error) => Err(error),
         }
+    }
+
+    /// A partial file set aside is removed after a failure.
+    fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
+        set_aside(&self.dated_file(mode), to)
     }
 
     fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String> {
@@ -465,6 +471,24 @@ mod tests {
         fs::write(dated_file(&dir), "{").expect("written");
         assert!(store.delete_dated(WARLOCK).expect("deleted"));
         assert_eq!(store.load_dated(WARLOCK), LoadedDatedCollection::Absent);
+    }
+
+    #[test]
+    fn the_file_of_a_dated_collection_is_set_aside_as_it_is() {
+        let dir = TempDir::new().expect("temporary folder");
+        let store = JsonCollectionStore::new(dir.path());
+        let to = dir.path().join("set-aside").join("20261220").join("a.json");
+        // no file: nothing set aside
+        assert!(!store.set_aside_dated(WARLOCK, &to).expect("nothing"));
+        assert!(!to.exists());
+        // an unreadable file is set aside as it is, and kept
+        fs::create_dir_all(folder(&dir)).expect("folder");
+        fs::write(dated_file(&dir), "{").expect("written");
+        assert!(store.set_aside_dated(WARLOCK, &to).expect("set aside"));
+        assert_eq!(fs::read_to_string(&to).expect("read"), "{");
+        assert_eq!(fs::read_to_string(dated_file(&dir)).expect("kept"), "{");
+        // a file already there is never replaced
+        assert!(store.set_aside_dated(WARLOCK, &to).is_err());
     }
 
     #[test]

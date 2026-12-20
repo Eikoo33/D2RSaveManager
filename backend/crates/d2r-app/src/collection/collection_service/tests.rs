@@ -31,6 +31,7 @@ use crate::scan::stash_scan::StashChronicle;
 use crate::scan::{Languages, MiscItems};
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::log_capture::captured;
 use crate::testing::save_store::{FakeStore, SAVES, WAIT};
 use crate::time::timestamp::Timestamp;
@@ -57,8 +58,10 @@ pub(super) fn clock() -> FakeClock {
 fn take_over(store: &dyn CollectionStore, snapshot: &Snapshot) -> Vec<(Level, String)> {
     let service = CollectionService {
         store,
+        dated: &FakeDatedCollectionStore::default(),
         clock: &clock(),
         known: &Mutex::default(),
+        dated_collections: true,
     };
     captured(|| service.record_scan(snapshot)).1
 }
@@ -511,8 +514,10 @@ fn two_scans_never_take_over_the_same_collection_twice() {
     let scan = || {
         CollectionService {
             store: &store,
+            dated: &FakeDatedCollectionStore::default(),
             clock: &clock,
             known: &known,
+            dated_collections: true,
         }
         .record_scan(&snapshot);
     };

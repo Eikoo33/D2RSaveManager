@@ -54,7 +54,8 @@ pub(crate) fn copy_collection(
     folder: &str,
     report: &mut CopyReport,
 ) -> CollectionCopy {
-    let collection = match collections.service(clock).current(mode) {
+    // only the global collection is read: the setting of the dated collections does not matter
+    let collection = match collections.service(clock, false).current(mode) {
         LoadedCollection::NotStarted => return CollectionCopy::NotStarted,
         LoadedCollection::Unreadable { reason } => {
             tracing::warn!(

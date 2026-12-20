@@ -100,6 +100,11 @@ impl DatedCollection {
         &self.collection
     }
 
+    /// The user has seen the collection: none of its finds is a novelty any more.
+    pub fn clear_novelties(&mut self) {
+        self.collection.clear_novelties();
+    }
+
     /// Records what a scan saw (`seen`), as novelties; `catalogue` is the catalogue of the
     /// mode. In order: the finds of the Chronicle dated from the start, the entries of the
     /// items the snapshot does not hold, then the runes picked up. A scan that finds the last
@@ -276,6 +281,22 @@ mod tests {
         assert_eq!(recorded.new_finds, 1);
         assert_eq!(dated.collection().find("unique:3"), None);
         assert_eq!(dated.collection().find("set:7"), Some(&scan_find(at(5))));
+    }
+
+    #[test]
+    fn the_novelties_are_cleared_once_seen_and_the_finds_stay() {
+        let mut dated = DatedCollection::start(at(0), StartSnapshot::new([], runes()));
+        dated.record(&items_seen(at(5), &[item("set:7", id(2))]), catalogue());
+        assert_eq!(dated.collection().novelties(catalogue()), 1);
+        dated.clear_novelties();
+        assert_eq!(dated.collection().novelties(catalogue()), 0);
+        assert_eq!(
+            dated.collection().find("set:7"),
+            Some(&Find {
+                novelty: false,
+                ..scan_find(at(5))
+            })
+        );
     }
 
     #[test]

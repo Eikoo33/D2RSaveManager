@@ -172,7 +172,8 @@ impl SharedCollections {
             }
             LoadedCollection::Unreadable { .. } => "unreadable".to_owned(),
         };
-        let file = set_aside_file(restore.data_dir, clock, mode);
+        let name = format!("collection-{}", mode.backup_suffix());
+        let file = set_aside_file(restore.data_dir, clock, &name);
         let set_aside = match self.copies.set_aside(mode, &file) {
             Ok(set_aside) => set_aside.then(|| file.display().to_string()),
             Err(error) => {
@@ -208,19 +209,17 @@ impl SharedCollections {
     }
 }
 
-/// Where the collection of `mode` replaced now, as `clock` dates it, is set aside in the data
-/// folder `data_dir`.
-fn set_aside_file(data_dir: &Path, clock: &dyn Clock, mode: GameMode) -> PathBuf {
+/// Where the file of a collection named `name` (`collection-ROTW`), replaced or deleted now
+/// as `clock` dates it, is set aside in the data folder `data_dir`:
+/// `set-aside/YYYYMMDD/<name>-HHMMSS.json`, at the local date and time of now.
+pub(super) fn set_aside_file(data_dir: &Path, clock: &dyn Clock, name: &str) -> PathBuf {
     let now = clock.local_date_time(clock.now());
     data_dir
         .join(SET_ASIDE_DIR)
         .join(format!("{:04}{:02}{:02}", now.year, now.month, now.day))
         .join(format!(
-            "collection-{}-{:02}{:02}{:02}.json",
-            mode.backup_suffix(),
-            now.hour,
-            now.minute,
-            now.second
+            "{name}-{:02}{:02}{:02}.json",
+            now.hour, now.minute, now.second
         ))
 }
 

@@ -4,6 +4,7 @@
 
 use std::collections::HashMap;
 use std::io;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use d2r_core::game_mode::GameMode;
@@ -21,6 +22,9 @@ struct State {
     unreadable_trophies: HashMap<GameMode, String>,
     unwritable: bool,
     undeletable: bool,
+    set_aside: Vec<(GameMode, PathBuf)>,
+    set_aside_refused: bool,
+    writes: usize,
 }
 
 /// Dated collections and trophies in memory; its clones share them.
@@ -62,6 +66,16 @@ impl FakeDatedCollectionStore {
         self
     }
 
+    /// The dated collections and the trophies can be written again.
+    pub fn make_writable(&self) {
+        self.state().unwritable = false;
+    }
+
+    /// Number of dated collections written.
+    pub fn writes(&self) -> usize {
+        self.state().writes
+    }
+
     /// A store whose dated collections cannot be deleted.
     pub fn undeletable(self) -> Self {
         self.state().undeletable = true;
@@ -71,6 +85,17 @@ impl FakeDatedCollectionStore {
     /// The dated collections can be deleted again.
     pub fn make_deletable(&self) {
         self.state().undeletable = false;
+    }
+
+    /// A store that refuses to set a dated collection aside.
+    pub fn refusing_set_aside(self) -> Self {
+        self.state().set_aside_refused = true;
+        self
+    }
+
+    /// Each dated collection set aside, with its mode and the file it was copied to.
+    pub fn set_aside_files(&self) -> Vec<(GameMode, PathBuf)> {
+        self.state().set_aside.clone()
     }
 
     fn state(&self) -> MutexGuard<'_, State> {
@@ -104,6 +129,7 @@ impl DatedCollectionStore for FakeDatedCollectionStore {
         if state.unwritable {
             return Err(io::Error::other("disk full"));
         }
+        state.writes += 1;
         state.unreadable_dated.remove(&mode);
         state.dated.insert(mode, dated.clone());
         Ok(())
@@ -116,6 +142,18 @@ impl DatedCollectionStore for FakeDatedCollectionStore {
         }
         let unreadable = state.unreadable_dated.remove(&mode).is_some();
         Ok(state.dated.remove(&mode).is_some() || unreadable)
+    }
+
+    fn set_aside_dated(&self, mode: GameMode, to: &Path) -> io::Result<bool> {
+        let mut state = self.state();
+        if state.set_aside_refused {
+            return Err(io::Error::other("access denied"));
+        }
+        if !state.dated.contains_key(&mode) && !state.unreadable_dated.contains_key(&mode) {
+            return Ok(false);
+        }
+        state.set_aside.push((mode, to.to_path_buf()));
+        Ok(true)
     }
 
     fn trophies(&self, mode: GameMode) -> Result<Vec<Trophy>, String> {
@@ -144,6 +182,7 @@ impl DatedCollectionStore for FakeDatedCollectionStore {
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
+    use std::path::Path;
 
     use d2r_core::game_mode::{GameKind, GameMode};
 
@@ -219,7 +258,7 @@ mod tests {
     }
 
     #[test]
-    fn an_unwritable_store_refuses_every_write() {
+    fn an_unwritable_store_refuses_every_write_until_it_is_writable() {
         let store = FakeDatedCollectionStore::default().unwritable();
         let error = store.save_dated(HARDCORE, &dated(1)).expect_err("refused");
         assert_eq!(error.to_string(), "disk full");
@@ -227,6 +266,10 @@ mod tests {
         assert_eq!(error.to_string(), "disk full");
         assert_eq!(store.load_dated(HARDCORE), LoadedDatedCollection::Absent);
         assert_eq!(store.trophies(HARDCORE), Ok(vec![]));
+        assert_eq!(store.writes(), 0);
+        store.make_writable();
+        store.save_dated(HARDCORE, &dated(1)).expect("saved");
+        assert_eq!(store.writes(), 1);
     }
 
     #[test]
@@ -238,6 +281,33 @@ mod tests {
         assert_eq!(error.to_string(), "file in use");
         store.make_deletable();
         assert!(store.delete_dated(HARDCORE).expect("deleted"));
+    }
+
+    #[test]
+    fn a_dated_collection_readable_or_not_is_set_aside_unless_refused() {
+        let store = FakeDatedCollectionStore::default()
+            .with_dated(HARDCORE, dated(1))
+            .unreadable_dated(GameMode::default(), "bad");
+        let to = Path::new("set-aside/a.json");
+        assert!(store.set_aside_dated(HARDCORE, to).expect("set aside"));
+        assert!(
+            store
+                .set_aside_dated(GameMode::default(), to)
+                .expect("set aside")
+        );
+        let none = GameMode::new(GameKind::Warlock, true);
+        assert!(!store.set_aside_dated(none, to).expect("nothing"));
+        assert_eq!(
+            store.set_aside_files(),
+            [
+                (HARDCORE, to.to_path_buf()),
+                (GameMode::default(), to.to_path_buf())
+            ]
+        );
+        let refusing = store.refusing_set_aside();
+        let error = refusing.set_aside_dated(HARDCORE, to).expect_err("refused");
+        assert_eq!(error.to_string(), "access denied");
+        assert_eq!(refusing.set_aside_files().len(), 2);
     }
 
     #[test]

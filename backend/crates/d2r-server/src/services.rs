@@ -54,6 +54,7 @@ impl<C: Clock + Clone + Send + Sync + 'static> Ports for ServerPorts<C> {
     type MoveBuffer = JsonMoveBufferStore;
     type Favourites = JsonFavouritesStore;
     type Collections = JsonCollectionStore;
+    type DatedCollections = JsonCollectionStore;
     type Data = FsDataFolder;
     type LogLevels = LevelSwitch;
     type LogFiles = LogFolder;
@@ -112,6 +113,7 @@ pub fn services_at<C: Clock + Clone + Send + Sync + 'static>(
             move_buffer: JsonMoveBufferStore::new(&data_dir),
             favourites: JsonFavouritesStore::new(&data_dir),
             collections: JsonCollectionStore::new(&data_dir),
+            dated_collections: JsonCollectionStore::new(&data_dir),
             data: FsDataFolder::new(&data_dir),
             log_levels,
             log_files: LogFolder::new(logs_folder(&data_dir), logging::NAME),

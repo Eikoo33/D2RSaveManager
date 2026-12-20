@@ -16,6 +16,7 @@ use crate::collection::mode_collection::{Collection, Recording, Sighting};
 use crate::models::collection::{CollectionBackup, CollectionRestored};
 use crate::testing::clock::FakeClock;
 use crate::testing::collection_store::FakeCollectionStore;
+use crate::testing::dated_collection_store::FakeDatedCollectionStore;
 use crate::testing::log_capture::captured;
 use crate::time::timestamp::Timestamp;
 
@@ -94,7 +95,11 @@ fn the_copies_of_the_dated_folders_are_listed_in_their_order_readable_or_not() {
 
 /// The collections of `store`.
 fn shared(store: &FakeCollectionStore) -> SharedCollections {
-    SharedCollections::new(Arc::new(store.clone()), Arc::new(store.clone()))
+    SharedCollections::new(
+        Arc::new(store.clone()),
+        Arc::new(store.clone()),
+        Arc::new(FakeDatedCollectionStore::default()),
+    )
 }
 
 /// The clock of [`T0`], at UTC+1.
@@ -120,7 +125,7 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
     let collections = shared(&store);
     // the collection is held in memory before the restore
     let clock = clock();
-    assert_eq!(collections.service(&clock).novelties(WARLOCK), 5);
+    assert_eq!(collections.service(&clock, true).novelties(WARLOCK), 5);
     let (restored, logs) = captured(|| collections.restore_copy(&clock, restore(true)));
     assert_eq!(
         restored,
@@ -137,10 +142,10 @@ fn a_copy_restored_replaces_the_collection_kept_and_held_once_the_current_one_is
     );
     assert_eq!(store.collection(WARLOCK), Some(collection(2, 3)));
     assert_eq!(
-        collections.service(&clock).current(WARLOCK),
+        collections.service(&clock, true).current(WARLOCK),
         LoadedCollection::Started(collection(2, 3))
     );
-    assert_eq!(collections.service(&clock).novelties(WARLOCK), 3);
+    assert_eq!(collections.service(&clock, true).novelties(WARLOCK), 3);
     assert_eq!(
         logs,
         [(
@@ -251,7 +256,7 @@ fn a_collection_that_cannot_be_set_aside_is_not_replaced() {
     );
     assert_eq!(store.collection(WARLOCK), Some(collection(1, 5)));
     assert_eq!(
-        collections.service(&clock).current(WARLOCK),
+        collections.service(&clock, true).current(WARLOCK),
         LoadedCollection::Started(collection(1, 5))
     );
     assert_eq!(
@@ -281,7 +286,7 @@ fn a_collection_that_cannot_be_written_keeps_the_one_held() {
         Err(CollectionCopyError::Unwritable("disk full".to_owned()))
     );
     assert_eq!(
-        collections.service(&clock).current(WARLOCK),
+        collections.service(&clock, true).current(WARLOCK),
         LoadedCollection::Started(collection(1, 5))
     );
     assert_eq!(

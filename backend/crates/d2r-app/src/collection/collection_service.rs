@@ -21,9 +21,11 @@ use thiserror::Error;
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::collection_view::collection_view;
 use crate::collection::copy_store::CollectionCopyStore;
+use crate::collection::dated_store::{DatedCollectionStore, LoadedDatedCollection};
 use crate::collection::mode_collection::{Collection, Recorded, Recording, Sighting};
 use crate::collection::rune_counts::{RuneCounts, RuneGain};
 use crate::models::collection::CollectionView;
+use crate::scan::item_identities::ItemIdentities;
 use crate::scan::mode_entries::ModeEntries;
 use crate::scan::snapshot::Snapshot;
 use crate::scan::stash_scan::{StashChronicle, units};
@@ -38,10 +40,15 @@ pub enum CollectionError {
     Unwritable(String),
 }
 
-/// The collections of the modes read from the store since the application started, as they
-/// are now: the store is read once per mode, then each change is written to it.
+/// The collections of the modes read from the stores since the application started, as they
+/// are now: the stores are read once per mode, then each change is written to them.
 #[derive(Default)]
-pub struct KnownCollections(HashMap<GameMode, Known>);
+pub struct KnownCollections {
+    /// The global collection of each mode.
+    global: HashMap<GameMode, Known>,
+    /// The dated collection of each mode.
+    dated: HashMap<GameMode, KnownDated>,
+}
 
 /// The collection of a mode, as known in memory.
 pub(super) struct Known {
@@ -49,6 +56,16 @@ pub(super) struct Known {
     pub(super) collection: LoadedCollection,
     /// Changed since its last write, which failed: written again at the next scan.
     pub(super) unsaved: bool,
+}
+
+/// The dated collection of a mode, as known in memory.
+pub(super) struct KnownDated {
+    /// The dated collection, as read or as changed since.
+    pub(super) dated: LoadedDatedCollection,
+    /// Changed since its last write, which failed: written again at the next scan.
+    pub(super) unsaved: bool,
+    /// Complete, and the last try to keep it as a trophy failed.
+    pub(super) trophy_failing: bool,
 }
 
 /// The collections of the data folder, their copies, and the collections known in memory,
@@ -59,29 +76,41 @@ pub struct SharedCollections {
     pub store: Arc<dyn CollectionStore + Send + Sync>,
     /// The copies of the collections made by the backups.
     pub copies: Arc<dyn CollectionCopyStore + Send + Sync>,
+    /// The dated collections and the trophies of the data folder.
+    pub dated: Arc<dyn DatedCollectionStore + Send + Sync>,
     /// The collections known in memory.
     pub known: Arc<Mutex<KnownCollections>>,
 }
 
 impl SharedCollections {
-    /// The collections of `store` and their copies `copies`, none known in memory yet.
+    /// The collections of `store`, their copies `copies` and the dated collections of
+    /// `dated`, none known in memory yet.
     pub fn new(
         store: Arc<dyn CollectionStore + Send + Sync>,
         copies: Arc<dyn CollectionCopyStore + Send + Sync>,
+        dated: Arc<dyn DatedCollectionStore + Send + Sync>,
     ) -> Self {
         SharedCollections {
             store,
             copies,
+            dated,
             known: Arc::default(),
         }
     }
 
-    /// The use cases of these collections, dated by `clock`.
-    pub fn service<'a>(&'a self, clock: &'a dyn Clock) -> CollectionService<'a> {
+    /// The use cases of these collections, dated by `clock`, the dated collections used when
+    /// `dated_collections` (the setting).
+    pub fn service<'a>(
+        &'a self,
+        clock: &'a dyn Clock,
+        dated_collections: bool,
+    ) -> CollectionService<'a> {
         CollectionService {
             store: &*self.store,
+            dated: &*self.dated,
             clock,
             known: &self.known,
+            dated_collections,
         }
     }
 }
@@ -90,26 +119,36 @@ impl SharedCollections {
 pub struct CollectionService<'a> {
     /// The collections of the data folder.
     pub store: &'a dyn CollectionStore,
+    /// The dated collections and the trophies of the data folder.
+    pub dated: &'a dyn DatedCollectionStore,
     /// The clock that dates the start of a collection.
     pub clock: &'a dyn Clock,
     /// The collections known in memory, shared by every service over `store`; its lock makes
     /// the changes one at a time: a change reads then writes a collection, and two changes
     /// never cross.
     pub known: &'a Mutex<KnownCollections>,
+    /// The setting that turns the dated collections on: off, they are kept as they are and
+    /// nothing is recorded in them.
+    pub dated_collections: bool,
 }
 
 impl CollectionService<'_> {
-    /// Records in the collection of each mode what the scan of `snapshot` saw of it: the mode
-    /// shown, then the modes not shown ([`Snapshot::other_modes`]), each as `record_seen` says,
-    /// a mode having saves when the scan found some of it ([`Snapshot::game_modes`]).
+    /// Records in the collections of each mode what the scan of `snapshot` saw of it: the
+    /// mode shown, then the modes not shown ([`Snapshot::other_modes`]); for each, its global
+    /// collection as `record_seen` says, a mode having saves when the scan found some of it
+    /// ([`Snapshot::game_modes`]), then its dated collection as `record_dated` says.
     pub fn record_scan(&self, snapshot: &Snapshot) {
         let at = snapshot.scanned_at;
         let saves_of = |mode| snapshot.game_modes.contains(&mode);
         let shown = snapshot.game_mode;
-        self.record_seen(shown, at, saves_of(shown), &|| Seen::shown(snapshot));
+        let seen_shown = || Seen::shown(snapshot);
+        self.record_seen(shown, at, saves_of(shown), &seen_shown);
+        self.record_dated(shown, at, &seen_shown);
         for other in &snapshot.other_modes {
             let mode = other.game_mode;
-            self.record_seen(mode, at, saves_of(mode), &|| Seen::not_shown(other));
+            let seen_other = || Seen::not_shown(other);
+            self.record_seen(mode, at, saves_of(mode), &seen_other);
+            self.record_dated(mode, at, &seen_other);
         }
     }
 
@@ -146,7 +185,14 @@ impl CollectionService<'_> {
         let seen = seen();
         let catalogue = Catalogue::game(mode.game_kind);
         let held = held_runes(&seen.held);
-        let runes = recorded_runes(collection, &held, seen.every_save_read, catalogue, mode);
+        let runes = recorded_runes(
+            "Collection",
+            collection,
+            &held,
+            seen.every_save_read,
+            catalogue,
+            mode,
+        );
         let recorded = record_finds(
             collection,
             &seen,
@@ -213,8 +259,13 @@ impl CollectionService<'_> {
         self.known().of(self.store, mode).collection.clone()
     }
 
-    /// Number of novelties of the collection of `mode`: 0 when it is not started.
+    /// Number of novelties of the collection of `mode`: those of its dated collection while
+    /// the dated collections are on and it can be read, otherwise those of its global
+    /// collection, 0 when it is not started.
     pub fn novelties(&self, mode: GameMode) -> usize {
+        if let Some(novelties) = self.dated_novelties(mode) {
+            return novelties;
+        }
         match &self.known().of(self.store, mode).collection {
             LoadedCollection::Started(collection) => {
                 collection.novelties(Catalogue::game(mode.game_kind))
@@ -223,10 +274,18 @@ impl CollectionService<'_> {
         }
     }
 
-    /// The user has seen the collection of `mode`: none of its finds is a novelty any more.
-    /// Returns how many were; written only when there were some. When it cannot be written,
-    /// its novelties stay.
+    /// The user has seen the collections of `mode`: none of the finds of its global
+    /// collection, then of its dated collection while the dated collections are on, is a
+    /// novelty any more. Returns how many were; each collection written only when it had
+    /// some. When one cannot be written, its novelties stay.
     pub fn mark_seen(&self, mode: GameMode) -> Result<usize, CollectionError> {
+        let global = self.mark_global_seen(mode)?;
+        Ok(global + self.mark_dated_seen(mode)?)
+    }
+
+    /// The user has seen the global collection of `mode`, as [`CollectionService::mark_seen`]
+    /// says.
+    fn mark_global_seen(&self, mode: GameMode) -> Result<usize, CollectionError> {
         let mut known = self.known();
         let kept = known.of(self.store, mode);
         let LoadedCollection::Started(collection) = &kept.collection else {
@@ -276,7 +335,7 @@ impl CollectionService<'_> {
 
     /// The collections known in memory, locked; a thread that panicked while holding them left
     /// no collection half written, as each collection is written whole.
-    fn known(&self) -> MutexGuard<'_, KnownCollections> {
+    pub(super) fn known(&self) -> MutexGuard<'_, KnownCollections> {
         self.known.lock().unwrap_or_else(PoisonError::into_inner)
     }
 }
@@ -285,14 +344,33 @@ impl KnownCollections {
     /// Forgets the collection of `mode`, which an import of the data replaced in the store:
     /// it is read again from the store the next time.
     pub fn forget(&mut self, mode: GameMode) {
-        self.0.remove(&mode);
+        self.global.remove(&mode);
+    }
+
+    /// Forgets the dated collection of `mode`, which an import of the data or a restore
+    /// replaced in the store: it is read again from the store the next time.
+    pub fn forget_dated(&mut self, mode: GameMode) {
+        self.dated.remove(&mode);
     }
 
     /// The collection of `mode`, read from `store` the first time.
     pub(super) fn of(&mut self, store: &dyn CollectionStore, mode: GameMode) -> &mut Known {
-        self.0.entry(mode).or_insert_with(|| Known {
+        self.global.entry(mode).or_insert_with(|| Known {
             collection: store.load(mode),
             unsaved: false,
+        })
+    }
+
+    /// The dated collection of `mode`, read from `store` the first time.
+    pub(super) fn dated_of(
+        &mut self,
+        store: &dyn DatedCollectionStore,
+        mode: GameMode,
+    ) -> &mut KnownDated {
+        self.dated.entry(mode).or_insert_with(|| KnownDated {
+            dated: store.load_dated(mode),
+            unsaved: false,
+            trophy_failing: false,
         })
     }
 }
@@ -315,17 +393,19 @@ impl RecordedFinds {
     }
 }
 
-/// What a scan saw of a mode, for its collection.
-struct Seen<'a> {
+/// What a scan saw of a mode, for its collections.
+pub(super) struct Seen<'a> {
     /// The mode.
-    mode: GameMode,
+    pub(super) mode: GameMode,
     /// The key of each entry of the catalogue of the mode its items hold (socketed items
     /// included), with how many of it.
-    held: Cow<'a, [(&'static str, u64)]>,
+    pub(super) held: Cow<'a, [(&'static str, u64)]>,
     /// The Chronicles of its shared stashes.
-    chronicles: &'a [StashChronicle],
+    pub(super) chronicles: &'a [StashChronicle],
     /// Every save of the mode was read.
-    every_save_read: bool,
+    pub(super) every_save_read: bool,
+    /// The identities of its complete items.
+    pub(super) identities: &'a ItemIdentities,
 }
 
 impl<'a> Seen<'a> {
@@ -337,6 +417,7 @@ impl<'a> Seen<'a> {
             held: Cow::Owned(held_entries(snapshot, catalogue)),
             chronicles: &snapshot.chronicles,
             every_save_read: every_save_read(snapshot),
+            identities: &snapshot.identities,
         }
     }
 
@@ -347,6 +428,7 @@ impl<'a> Seen<'a> {
             held: Cow::Borrowed(&entries.held),
             chronicles: &entries.chronicles,
             every_save_read: entries.every_save_read,
+            identities: &entries.identities,
         }
     }
 }
@@ -407,7 +489,10 @@ fn record_finds(
 
 /// The key of each entry of `catalogue` the items of `snapshot` hold (socketed items
 /// included), with how many of it: the quantity of a stack of the materials tab, otherwise 1.
-fn held_entries(snapshot: &Snapshot, catalogue: &'static Catalogue) -> Vec<(&'static str, u64)> {
+pub(super) fn held_entries(
+    snapshot: &Snapshot,
+    catalogue: &'static Catalogue,
+) -> Vec<(&'static str, u64)> {
     let language = snapshot.languages.items;
     let mut entries = Vec::new();
     for indexed in &snapshot.items {
@@ -423,7 +508,7 @@ fn held_entries(snapshot: &Snapshot, catalogue: &'static Catalogue) -> Vec<(&'st
 
 /// The number of each rune among the entries `held`, with how many of each: every rune,
 /// socketed ones included.
-fn held_runes(held: &[(&str, u64)]) -> RuneCounts {
+pub(super) fn held_runes(held: &[(&str, u64)]) -> RuneCounts {
     let mut counts: BTreeMap<String, u64> = BTreeMap::new();
     for &(key, units) in held {
         if let Some(code) = key.strip_prefix("rune:") {
@@ -444,7 +529,8 @@ fn every_save_read(snapshot: &Snapshot) -> bool {
         && snapshot.stashes.iter().all(|stash| stash.error.is_none())
 }
 
-/// The codes of the runes `held` by a scan that `collection` records, none for every one:
+/// The codes of the runes `held` by a scan that `collection` (named `name` in the logs)
+/// records, none for every one:
 ///
 /// 1. without the numbers of a recorded scan, every rune held, as before the numbers were kept;
 /// 2. when a save of the scan could not be read (`every_save_read` false), no rune: its runes
@@ -453,7 +539,8 @@ fn every_save_read(snapshot: &Snapshot) -> bool {
 /// 3. otherwise, each rune whose number rose because one was picked up; a rune that the
 ///    Horadric Cube can have made from the runes lost just below is not recorded, and logged
 ///    when it is not found yet (named in English from `catalogue`, the mode being `mode`).
-fn recorded_runes(
+pub(super) fn recorded_runes(
+    name: &str,
     collection: &Collection,
     held: &RuneCounts,
     every_save_read: bool,
@@ -472,12 +559,12 @@ fn recorded_runes(
                 picked_up.insert(code);
             }
             RuneGain::MadeInCube if collection.find(&key).is_none() => {
-                let name = catalogue
+                let rune = catalogue
                     .entry(&key)
                     .map_or("", |entry| entry.name.text(Language::En));
                 tracing::info!(
-                    "Collection of {mode}: {name} ({code}) taken as made in the Horadric Cube, \
-                     not recorded"
+                    "{name} of {mode}: {rune} ({code}) taken as made in the Horadric Cube, not \
+                     recorded"
                 );
             }
             RuneGain::MadeInCube => {}
@@ -497,7 +584,7 @@ fn records(runes: Option<&BTreeSet<String>>, key: &str) -> bool {
 /// Each find of `chronicle` with the key of its entry in `catalogue`, none when the catalogue
 /// has none: the set items and the uniques by their identifier, the runewords by the
 /// identifier of their name.
-fn chronicle_keys<'a>(
+pub(super) fn chronicle_keys<'a>(
     chronicle: &'a Chronicle,
     catalogue: &'a Catalogue,
 ) -> impl Iterator<Item = (&'a ChronicleFind, Option<&'a str>)> {
@@ -537,6 +624,8 @@ pub(super) fn with_socketed(item: &DescribedItem) -> Vec<&DescribedItem> {
     items
 }
 
+#[cfg(test)]
+mod dated_tests;
 #[cfg(test)]
 mod other_mode_tests;
 #[cfg(test)]
