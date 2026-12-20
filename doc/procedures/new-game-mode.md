@@ -2,24 +2,35 @@
 
 [← Index](../../llm.md)
 
-Manual procedure for an expansion of Diablo II: Resurrected that adds a **kind of game**: a new group of characters that never meets the others, as Reign of the Warlock did after the Expansion.
+Manual procedure for an expansion of Diablo II: Resurrected that adds a **kind of game**. A kind of game is a group of characters that never meets the others. Reign of the Warlock added one after the Expansion.
 
-A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or hardcore. Classic, the game without its expansions, is not supported: its characters are ignored (`is_classic` of `d2r-core` `game_mode`). A new kind of game therefore adds two modes: its softcore and its hardcore. The rules of the modes are in [business-rules.md](../functional/business-rules.md#game-modes), their code in [rules-implementation.md](../technical/rules-implementation.md#game-modes).
+A game mode is a kind of game (Expansion, Reign of the Warlock) and softcore or hardcore. Classic, the game without its expansions, is not supported. Its characters are ignored (`is_classic` of `d2r-core` `game_mode`). A new kind of game therefore adds two modes: its softcore and its hardcore. The rules of the modes are in [business-rules.md](../functional/business-rules.md#game-modes). Their code is in [rules-implementation.md](../technical/rules-implementation.md#game-modes).
 
-In this procedure the new kind is called `<kind>` (its API key, in lower case, e.g. `rotw` for Reign of the Warlock) and `<Kind>` (its Rust variant, e.g. `Warlock`).
+In this procedure, the new kind has two names:
+
+- `<kind>`: its API key, in lower case, e.g. `rotw` for Reign of the Warlock;
+- `<Kind>`: its Rust variant, e.g. `Warlock`.
 
 ### Symptoms today
 
 | What the game brings | Symptom |
 |---|---|
-| characters whose game version is 4 or more | listed in **every** mode, without a kind of game, and no item moves between them and a save of a known mode ("unknown mode") |
-| a shared stash file with a new name | read as a stash of the Expansion, or of Reign of the Warlock if its name starts with `modern`: shown in the wrong mode, and items could move between two kinds of game |
+| characters whose game version is 4 or more | listed in **every** mode, without a kind of game. No item moves between them and a save of a known mode ("unknown mode") |
+| a shared stash file with a new name | read as a stash of the Expansion, or of Reign of the Warlock if its name starts with `modern`. It shows in the wrong mode, and items could move between two kinds of game |
 | a personal stash of another size | items drawn outside the grid, or a move placed on a wrong size |
-| backups | the files of the new characters are not copied: a backup only copies the files of a supported mode |
+| backups | the files of the new characters are not copied. A backup only copies the files of a supported mode |
 
 ### Related procedures
 
-The general steps of a patch (spot the problem in the Scans tab and the log, work on a copy, get the new tables, golden files, running the tests) are in [game-data-update.md](game-data-update.md). A new kind of game usually comes with other changes:
+[game-data-update.md](game-data-update.md) holds the general steps of a patch:
+
+- spot the problem in the Scans tab and the log;
+- work on a copy;
+- get the new tables;
+- golden files;
+- running the tests.
+
+A new kind of game usually comes with other changes:
 
 - [new-save-format.md](new-save-format.md): a new version of the save files, and the label of the new game version;
 - [new-item-location.md](new-item-location.md): a new stash tab or a grid of another size;
@@ -31,9 +42,11 @@ Create, in the game, a softcore and a hardcore character of the new kind, then q
 
 | Fact | Where to read it |
 |---|---|
-| the game version of the new characters | the byte read as `Character.game_version` (`d2r-save` `character.rs`); today 1 Classic (ignored), 2 Expansion, 3 Reign of the Warlock |
-| the name of the shared stash files the game created, softcore and hardcore | the saves folder; no file at all means the kind has no shared stash, like Classic: ask the user whether the kind is worth supporting, since the application exists to pass items between characters |
-| the size of the personal stash | `inventory.txt` of the game data, columns `gridX` and `gridY` (the number of columns and of rows) of the row of the stash, and the game itself |
+| the game version of the new characters | the byte read as `Character.game_version` (`d2r-save` `character.rs`). Today: 1 Classic (ignored), 2 Expansion, 3 Reign of the Warlock |
+| the name of the shared stash files the game created, softcore and hardcore | the saves folder |
+| the size of the personal stash | the row of the stash in `inventory.txt` of the game data: column `gridX` (the number of columns) and column `gridY` (the number of rows). Check it in the game itself too |
+
+If the game created no shared stash file at all, the kind has no shared stash, like Classic. Ask the user whether the kind is worth supporting: the application exists to pass items between characters.
 
 Decisions to ask the user:
 
@@ -41,7 +54,7 @@ Decisions to ask the user:
 |---|---|
 | the name of the kind in the interface, in each language | "Reign of the Warlock" in both |
 | its place in the order of the modes (`gameModes` of the status) | the newest kind first |
-| whether it becomes the mode chosen by default | Reign of the Warlock softcore; changing it moves nobody's saves, but see the pitfall on the files without a suffix |
+| whether it becomes the mode chosen by default | Reign of the Warlock softcore. A change moves nobody's saves. See the pitfall on the files without a suffix |
 | the reference saves to version | one softcore and one hardcore character per kind, and the hardcore stash |
 
 ## How a kind of game is represented today, end to end
@@ -57,7 +70,7 @@ Decisions to ask the user:
 | | | `GameMode::backup_suffix` | the suffix of the dated backup folder of a mode (`ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC`) |
 | | `src/placement.rs` | `Grid::PERSONAL_STASH` | the size of the personal stash, the same for every kind |
 | | `src/scan_labels.rs` | `game_version_label`, `stash_name` | the label of a game version, the name of a shared stash |
-| | `src/collection_catalogue.rs` | `Catalogue::game` | the catalogue of the collection of each kind: everything the tables count, without the list kept by hand of the other kind (`expansion-only.txt` for Reign of the Warlock, `reign-of-the-warlock-only.txt` for the Expansion) |
+| | `src/collection_catalogue.rs` | `Catalogue::game` | the catalogue of the collection of each kind: everything the tables count, minus the list kept by hand for the other kind (`expansion-only.txt` for Reign of the Warlock, `reign-of-the-warlock-only.txt` for the Expansion) |
 | | `translations/en.json`, `fr.json` | `gameMode.kind.<kind>`, `gameVersion.*` | the texts |
 | `d2r-app` | `src/error_messages/item_move.rs` | `mode_label` | the name of a mode in a refusal |
 | | `src/settings/` | `game_kind_update` | checks the kind of a change of settings |
@@ -68,7 +81,7 @@ Decisions to ask the user:
 | | `src/locales/<code>.ts` | `gameMode.kind.<kind>` | the name of the kind |
 | | `src/components/CharacterCard.vue` | the "RotW" badge | shown for game version 3 only |
 
-Nothing else names a kind: the scan, the move, the buffer, the favourite lists, the folders and the header work on any `GameMode`.
+Nothing else names a kind. The scan, the move, the buffer, the favourite lists, the folders and the header work on any `GameMode`.
 
 ## Procedure
 
@@ -77,11 +90,11 @@ Each step is a feature increment: test first, then the code, as in [testing.md](
 ### 1. Reference saves
 
 1. Copy the new characters, and the new hardcore stash if there is one, into `backend/testdata/saves/`, with the user's approval.
-2. Follow [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md): the golden files of `parse/` and `describe/` for each new save, and every `api/` golden file that lists characters changes.
+2. Follow [backend/testdata/golden/README.md](../../backend/testdata/golden/README.md). Each new save gets its golden files in `parse/` and `describe/`. Every `api/` golden file that lists characters changes.
 
 ### 2. `d2r-core`: the kind
 
-In `backend/crates/d2r-core/src/game_mode.rs`, tests of the same file first:
+The changes go into `backend/crates/d2r-core/src/game_mode.rs`. Write the tests of the same file first:
 
 | Change | Test to extend |
 |---|---|
@@ -92,23 +105,26 @@ In `backend/crates/d2r-core/src/game_mode.rs`, tests of the same file first:
 | its English name in `Display` | `a_mode_is_written_in_english_for_the_logs` |
 | its suffix in `backup_suffix`, in capitals, never renamed afterwards | `the_suffix_of_the_dated_backups_of_a_mode_is_fixed_and_upper_case` |
 
-- `ALL` of `GameKind` and of `GameMode` are arrays of a fixed length: change the length with the content.
-- `of_shared_stash` reads a prefix of the file name. Test the new name against the existing ones in both directions: a new name that also starts with `modern` must not be read as Reign of the Warlock.
+- `ALL` of `GameKind` and of `GameMode` are arrays of a fixed length. Change the length with the content.
+- `of_shared_stash` reads a prefix of the file name. Test the new name against the existing ones in both directions. A new name that also starts with `modern` must not be read as Reign of the Warlock.
 - A kind without a shared stash needs nothing in `of_shared_stash`.
 
 ### 3. `d2r-core`: texts and sizes
 
 1. `translations/en.json` and `fr.json`: the key `gameMode.kind.<kind>`, in its alphabetical place.
 2. `scan_labels.rs` `game_version_label`: the label of the new game version, with its key `gameVersion.*` (detailed in [new-save-format.md](new-save-format.md)).
-3. `scan_labels.rs` `stash_name`: only if the stashes of the new kind must be named otherwise than "hardcore" / "softcore".
-4. `collection_catalogue.rs` `Catalogue::game`: the catalogue of the collection of the new kind. The compiler points at this `match` as soon as the variant exists. Which entries the new kind holds is a decision of the user (the tables do not tell it, see [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)): ask, then pin its counts in `collection_catalogue/tests.rs`.
-5. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. The size is one constant today (`Grid::PERSONAL_STASH`), written again in the front end: it must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
+3. `scan_labels.rs` `stash_name`: only if the stashes of the new kind need other names than "hardcore" / "softcore".
+4. `collection_catalogue.rs` `Catalogue::game`: the catalogue of the collection of the new kind. The compiler points at this `match` as soon as the variant exists. The user decides which entries the new kind holds, because the tables do not tell it (see [Keeping the lists of what only exists in one kind of game](collection-kind-only-lists.md)). Ask, then pin its counts in `collection_catalogue/tests.rs`.
+5. `placement.rs`: only if the personal stash of the new kind is not 10 × 10. Today the size is one constant, `Grid::PERSONAL_STASH`, written again in the front end. It must become a function of the kind of game, served by the API. Follow case C of [new-item-location.md](new-item-location.md).
 
 ### 4. `d2r-app`
 
 1. `error_messages/item_move.rs` `mode_label`: the key of the new kind. The compiler points at this `match` as soon as the variant exists.
-2. Nothing else: `game_kind_update` accepts every key of `GameKind::ALL`, and the scan, the move, the buffer and the favourite lists take the mode as a value. The scan gathers, for the collection, a `ModeEntries` for each mode of `GameMode::ALL` it does not show (`scan_saves_and_characters` of `scan/snapshot.rs`): the new modes get theirs by themselves.
-3. Add a test of a move between the new kind and another one in `item_move/move_service/tests/game_modes.rs`, on the new reference saves: it must be refused with `DIFFERENT_GAME_MODE` (the API code of a move between two modes).
+2. Nothing else changes:
+   - `game_kind_update` accepts every key of `GameKind::ALL`;
+   - the scan, the move, the buffer and the favourite lists take the mode as a value;
+   - for the collection, the scan gathers a `ModeEntries` for each mode of `GameMode::ALL` it does not show (`scan_saves_and_characters` of `scan/snapshot.rs`). The new modes get theirs by themselves.
+3. Add a test of a move between the new kind and another one in `item_move/move_service/tests/game_modes.rs`, on the new reference saves. The move must be refused with `DIFFERENT_GAME_MODE` (the API code of a move between two modes).
 
 ### 5. `d2r-infra`: nothing to write
 
@@ -116,7 +132,7 @@ The buffer file and the folder of the favourite lists are named from `GameKind::
 
 ### 6. Contract and golden files
 
-1. `doc/technical/openapi.yaml`: the new key in the schema `GameKind`, and in the two inline enums of `gameKind` (the change of settings and `CharacterInfo`). Copy it to `backend/testdata/openapi.yaml` and check both with `cmp`.
+1. `doc/technical/openapi.yaml`: add the new key to the schema `GameKind`. Add it to the two inline enums of `gameKind` too: the change of settings and `CharacterInfo`. Copy it to `backend/testdata/openapi.yaml` and check both with `cmp`.
 2. Regenerate the golden files and review their difference line by line, as in [game-data-update.md](game-data-update.md).
 
 ### 7. Front end
@@ -134,16 +150,19 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 1. **Value**: a constant beside `KindRotw` and `KindExpansion`, holding the key of the new kind (`GameKind::key`).
 2. **Label**: a `CustomMessages` entry beside `GameKindRotw` and `GameKindExpansion`, in every language of the setup, with the text of `gameMode.kind.<kind>` of the front end.
 3. **List**: one more item of `Kinds` in `CreateModePage`, which builds the page. The order of the list is the order of the positions below.
-4. **Position**: the position of the new kind in `InitialKindIndex`, which reads `/GAMEKIND`, and in `ChosenKind`, which gives the value written to `settings.json`.
+4. **Position**: the position of the new kind in `InitialKindIndex` and in `ChosenKind`. `InitialKindIndex` reads `/GAMEKIND`. `ChosenKind` gives the value written to `settings.json`.
 5. **Default**: the first item of the list is the kind proposed. *Decision*: ask the user whether the new kind becomes the default.
 6. **Header comment**: the values named for `/GAMEKIND=`.
-7. **Documents**: the table of the page and the parameter `/GAMEKIND` in `windows-installer.md`, `EF-INS-05` of the functional specification, and the cases of part 6 of [installer-manual-test.md](installer-manual-test.md), which is then followed on a test account.
+7. **Documents**:
+   - `windows-installer.md`: the table of the page and the parameter `/GAMEKIND`;
+   - `EF-INS-05` of the functional specification;
+   - the cases of part 6 of [installer-manual-test.md](installer-manual-test.md). Then follow that procedure on a test account.
 
 ### 9. Checks
 
 1. The runs of [game-data-update.md](game-data-update.md): Rust gates, front-end gates.
 2. On a copy of the saves holding characters of every kind:
-   - the selector of the header offers the new kind, and "Switch" lists its characters and its shared stash only;
+   - the selector of the header offers the new kind. "Switch" lists its characters and its shared stash only;
    - the Transfer tab refuses a move between the new kind and another one, and names both modes;
    - the buffer and the favourite lists of the other modes are unchanged after a switch;
    - the log holds `Game mode: <Kind in English>, softcore`.
@@ -166,11 +185,26 @@ The page "Game mode" of the setup offers the kinds of game (see [windows-install
 
 | Pitfall | Why |
 |---|---|
-| **Do not rename the key of an existing kind without taking over the old one** | it is written in `settings.json` (`gameKind`) and names the buffer files and the folders of the favourite lists: a renamed key loses them. The key of Reign of the Warlock went from `warlock` to `rotw` with three take-overs, to copy for another renaming: `OLD_WARLOCK_KEY` read by `apply` of `d2r-app` `settings.rs` (the old value of `settings.json`), `JsonMoveBufferStore::old_files` and `remove_replaced` (the old buffer files, read then deleted after the first write), and `moved`, called by `JsonFavouritesStore::folder_of` (the old folder of lists, renamed at its first use). The folder `favourites/rotw/` is named from the key too |
-| **Never rename a backup suffix** | the dated folders already written carry it: a renamed suffix hides them from the Restore sub-tab |
-| **Do not move the files without a suffix** | `move-buffer.json` of an older version and the lists at the root of `favourites/` belong to Reign of the Warlock softcore, whatever the mode chosen by default becomes (`JsonMoveBufferStore::old_files`; `JsonFavouritesStore::root_lists_moved`, called by `folder_of`, which moves those lists to `favourites/rotw/`) |
-| **A character without a known kind is listed in every mode** | until `of_game_version` knows its game version; no item moves from it to a save of a known mode |
-| **The shared stash is recognised by its file name only** | nothing in a `.d2i` names its kind of game: an unknown name falls into the Expansion |
+| **Do not rename the key of an existing kind without taking over the old one** | it is written in `settings.json` (`gameKind`). It names the buffer files and the folders of the favourite lists. A renamed key loses them. See the take-overs below the table |
+| **Never rename a backup suffix** | the dated folders already written carry it. A renamed suffix hides them from the Restore sub-tab |
+| **Do not move the files without a suffix** | `move-buffer.json` of an older version and the lists at the root of `favourites/` belong to Reign of the Warlock softcore, whatever the mode chosen by default becomes. See the code below the table |
+| **A character without a known kind is listed in every mode** | until `of_game_version` knows its game version. No item moves from it to a save of a known mode |
+| **The shared stash is recognised by its file name only** | nothing in a `.d2i` names its kind of game. An unknown name falls into the Expansion |
+
+The key of Reign of the Warlock went from `warlock` to `rotw` with three take-overs. Copy them for another renaming:
+
+| Take-over | What it takes over |
+|---|---|
+| `OLD_WARLOCK_KEY`, read by `apply` of `d2r-app` `settings.rs` | the old value of `settings.json` |
+| `JsonMoveBufferStore::old_files` and `remove_replaced` | the old buffer files, read then deleted after the first write |
+| `moved`, called by `JsonFavouritesStore::folder_of` | the old folder of lists, renamed at its first use |
+
+The folder `favourites/rotw/` is named from the key too.
+
+The files without a suffix are handled by:
+
+- `JsonMoveBufferStore::old_files`;
+- `JsonFavouritesStore::root_lists_moved`, called by `folder_of`. It moves those lists to `favourites/rotw/`.
 
 ## Checklist
 
