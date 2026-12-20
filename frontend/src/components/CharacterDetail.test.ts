@@ -932,9 +932,13 @@ describe('fiche du personnage', () => {
   describe('archivage et restauration', () => {
     const ARCHIVED = { ...CHARACTER, archived: true, folder: 'old' }
 
-    it("propose d'archiver un personnage actif, sans bouton de restauration", async () => {
+    /** bouton qui remet le personnage archivé dans le jeu, dans l'en-tête de la fiche */
+    const restoreButton = (w: W) => w.find('header button.restore')
+
+    it("propose d'archiver un personnage actif, sans bouton pour le remettre dans le jeu", async () => {
       const w = await sheet()
-      expect(w.find('.actions button.primary').exists()).toBe(false)
+      expect(restoreButton(w).exists()).toBe(false)
+      expect(w.find('button.primary').exists()).toBe(false)
       expect(w.get('.actions select option').text()).toBe('Archive to…')
     })
 
@@ -944,14 +948,48 @@ describe('fiche du personnage', () => {
       expect(w.emitted('close')).toHaveLength(1)
     })
 
-    it('restaure un personnage archivé dans le jeu puis ferme la fiche', async () => {
+    it("montre le bouton d'un archivé dans l'en-tête, à droite du nom, depuis chaque onglet", async () => {
+      vi.mocked(api.character).mockResolvedValue({ ...EMPTY_SHEET } as never)
+      const w = await overview(ARCHIVED)
+      for (const tab of ['Overview', 'Character', 'Skills', 'Quests and Waypoints', 'Items']) {
+        await openTab(w, tab)
+        expect(currentTab(w)).toBe(tab)
+        const button = restoreButton(w)
+        expect(button.text()).toBe('Back to active characters')
+        expect(button.classes()).toEqual(['primary', 'restore'])
+        // après le titre (nom et pastilles), avant ✕
+        expect(button.element.previousElementSibling!.classList.contains('title')).toBe(true)
+        expect(button.element.nextElementSibling!.classList.contains('close')).toBe(true)
+      }
+    })
+
+    it("laisse « Déplacer vers… » dans l'onglet Objets seul, sans bouton de restauration dans sa barre", async () => {
+      const w = await overview(ARCHIVED)
+      expect(w.findComponent({ name: 'MoveMenu' }).exists()).toBe(false)
+      await openTab(w, 'Items')
+      expect(w.get('.actions select option').text()).toBe('Move to…')
+      expect(w.find('.actions button').exists()).toBe(false)
+    })
+
+    it('nomme les mules actives pour une mule archivée', async () => {
+      store.status = { language: 'en', muleRegex: '^Mule' } as Status
+      const w = await overview({ ...ARCHIVED, name: 'MuleA' })
+      expect(restoreButton(w).text()).toBe('Back to active mules')
+    })
+
+    it('en français, les personnages ou les mules actives', async () => {
+      store.status = { language: 'fr', muleRegex: '^Mule' } as Status
+      expect(restoreButton(await overview(ARCHIVED)).text()).toBe('Remettre dans les personnages actifs')
+      expect(restoreButton(await overview({ ...ARCHIVED, name: 'MuleA' })).text()).toBe(
+        'Remettre dans les mules actives',
+      )
+    })
+
+    it('remet un personnage archivé dans le jeu puis ferme la fiche', async () => {
       const move = vi.spyOn(api, 'move').mockResolvedValue({ moved: [{ name: 'Azula' }] } as never)
       vi.spyOn(api, 'status').mockResolvedValue({ language: 'en', muleRegex: '' } as Status)
-      const w = await sheet(ARCHIVED)
-      expect(w.get('.actions select option').text()).toBe('Move to…')
-      const button = w.get('.actions button.primary')
-      expect(button.text()).toBe('Restore to the game')
-      await button.trigger('click')
+      const w = await overview(ARCHIVED)
+      await restoreButton(w).trigger('click')
       await flushPromises()
       expect(move).toHaveBeenCalledWith([{ folder: 'old', name: 'Azula' }], '', { createTarget: false, force: false })
       expect(w.emitted('close')).toHaveLength(1)
@@ -960,7 +998,7 @@ describe('fiche du personnage', () => {
     it("garde la fiche ouverte si la restauration échoue", async () => {
       vi.spyOn(api, 'move').mockRejectedValue(new ApiError(500, 'IO', 'disque plein'))
       const w = await sheet(ARCHIVED)
-      await w.get('.actions button.primary').trigger('click')
+      await restoreButton(w).trigger('click')
       await flushPromises()
       expect(w.emitted('close')).toBeUndefined()
       expect(store.toasts.map((t) => t.text)).toEqual(['disque plein'])
@@ -2191,6 +2229,8 @@ describe("fiche d'un personnage d'une copie de sauvegarde, en lecture seule", ()
 
   it("n'offre ni restauration, ni déplacement, ni choix pour le déplacement, ni tampon, ni favoris", async () => {
     const w = await backupSheet()
+    expect(w.find('header button.restore').exists()).toBe(false)
+    expect(w.find('button.primary').exists()).toBe(false)
     expect(w.find('.actions button').exists()).toBe(false)
     expect(w.findComponent({ name: 'MoveMenu' }).exists()).toBe(false)
     expect(w.find('.list input.pick').exists()).toBe(false)

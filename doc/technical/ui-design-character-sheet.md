@@ -52,8 +52,9 @@ Left → right, aligned to the top, gap 14:
    - "class · level · game version" (muted);
    - a line of state badges (mule, dead, ladder, archived in…), gap 6, wrapping, 8 px above;
    - the two **gold pills** (character, personal stash), on their own line.
-3. On a hardcore character, the **hardcore banner** (26 × 37 px, the drawing and colours of section 7.2), hanging from the top edge of the sheet, just before ✕.
-4. ✕ (`ghost`) at the top right.
+3. On an archived character, the **button that puts it back in play** ("Back to active mules" / "Back to active characters"), a framed `primary` button, aligned to the top like the rest, visible on every tab. It takes at most 40 % of the header width: in a narrow sheet, its label wraps onto two lines rather than squeezing the name and the badges. Absent on an active character and on the read-only sheet of a backup.
+4. On a hardcore character, the **hardcore banner** (26 × 37 px, the drawing and colours of section 7.2), hanging from the top edge of the sheet, just before ✕.
+5. ✕ (`ghost`) at the top right.
 
 ### Carry-limit warnings
 
@@ -134,7 +135,7 @@ In the style of the header navigation tabs (`.tabs`, the active one gold, `.on`)
 
 **Items**:
 
-- the action bar: "Restore" for an archived character, `MoveMenu`, then the filter field, taking the rest, 160 px at least;
+- the action bar: `MoveMenu`, then the filter field, taking the rest, 160 px at least;
 - then the list, which takes the rest of the height (`flex: 1 0 var(--list-min-height)`);
 - ↑ / ↓ move through it when the focus is in this tab.
 
