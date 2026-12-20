@@ -162,7 +162,7 @@ describe('CollectionView : restauration d’une copie', () => {
     vi.spyOn(api, 'collectionCopies').mockResolvedValue([])
     const w = await open(v)
     const button = restoreButton(w)
-    expect(button.text()).toBe('Restore a copy…')
+    expect(button.text()).toBe('Restore a backup…')
     expect(button.classes()).toContain('small')
     expect(w.findComponent(CollectionRestoreDialog).exists()).toBe(false)
     await button.trigger('click')
@@ -188,7 +188,7 @@ describe('CollectionView : restauration d’une copie', () => {
   it('en français', async () => {
     store.status!.language = 'fr'
     const w = await open(view())
-    expect(restoreButton(w).text()).toBe('Restaurer une copie…')
+    expect(restoreButton(w).text()).toBe('Restaurer un backup…')
   })
 })
 

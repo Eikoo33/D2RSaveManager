@@ -140,8 +140,8 @@ describe('onglet Sauvegardes', () => {
       'Copies the saves of each game mode (archive folders included) into its own folder, named after the day and ' +
         'the mode (YYYYMMDD-ROTW, YYYYMMDD-EXPANSION, with -HC for hardcore). If that folder already exists, only ' +
         'new or modified files are copied. A character keeps a single copy in the backup of the day, the most ' +
-        'recent one: its older copy in another folder is removed from it. Beyond the number of copies kept, the ' +
-        'oldest dated copies of each game mode are deleted.',
+        'recent one: its older copy in another folder is removed from it. Beyond the number of backups kept, the ' +
+        'oldest dated backups of each game mode are deleted.',
     )
     expect(stateLines(w)).toEqual([
       'Next backup during the game: 12/08/2026, 09:35 AM',
@@ -255,16 +255,16 @@ describe('onglet Sauvegardes', () => {
       defaultGitMessage: DEFAULT_MESSAGE_FR,
       nextGameAt: NEXT_GAME,
     })
-    expect(w.get('h2').text()).toBe('Copie des sauvegardes')
+    expect(w.get('h2').text()).toBe('Backup des sauvegardes')
     expect(w.get('.intro').text()).toBe(
       "Copie les sauvegardes de chaque mode de jeu (dossiers d'archive compris) dans son propre dossier, au nom du " +
         'jour et du mode (AAAAMMJJ-ROTW, AAAAMMJJ-EXPANSION, avec -HC en hardcore). Si ce dossier existe déjà, ' +
-        "seuls les fichiers nouveaux ou modifiés sont copiés. Un personnage ne garde qu'une copie dans la sauvegarde " +
+        "seuls les fichiers nouveaux ou modifiés sont copiés. Un personnage ne garde qu'une copie dans le backup " +
         'du jour, la plus récente : son ancienne copie dans un autre dossier en est retirée. ' +
-        'Au-delà du nombre de copies conservées, les plus anciennes copies datées de chaque mode de jeu sont ' +
-        'supprimées.',
+        'Au-delà du nombre de backups gardés, les plus anciens backups datés de chaque mode de jeu sont ' +
+        'supprimés.',
     )
-    expect(stateLines(w)).toEqual(['Prochaine copie pendant le jeu : 08/12/2026 09:35'])
+    expect(stateLines(w)).toEqual(['Prochain backup pendant le jeu : 08/12/2026 09:35'])
     expect(w.get('.msg-line + small').text()).toBe(
       '{date}, {time} et {trigger} sont remplacés. Vide : message par défaut. ' +
         'Exemple : Sauvegarde D2R du 08/12/2026 à 09:05:07 (Manuelle)',
@@ -300,23 +300,23 @@ describe('copies conservées', () => {
 
   it('un champ entier, au moins 0, avec son aide visible : décompte par mode de jeu, suppression, 0', async () => {
     const w = await view({ keptCopies: 7 })
-    expect(w.get('.kept .label').text()).toBe('Dated copies kept per game mode')
+    expect(w.get('.kept .label').text()).toBe('Dated backups kept per game mode')
     expect(kept(w).element.value).toBe('7')
     expect(kept(w).attributes()).toMatchObject({ type: 'number', min: '0', step: '1' })
     expect(w.get('.kept small').text()).toBe(
-      'Counted per game mode: each game mode keeps its most recent dated copies, up to this number. After each ' +
-        'backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all copies.',
+      'Counted per game mode: each game mode keeps its most recent dated backups, up to this number. After each ' +
+        'backup, the older ones are permanently deleted (not sent to the Recycle Bin). 0 = keep all backups.',
     )
   })
 
   it('est traduit en français', async () => {
     store.status = { language: 'fr' } as Status
     const w = await view()
-    expect(w.get('.kept .label').text()).toBe('Copies datées conservées par mode de jeu')
+    expect(w.get('.kept .label').text()).toBe('Backups datés gardés par mode de jeu')
     expect(w.get('.kept small').text()).toBe(
-      'Décompte par mode de jeu : chaque mode de jeu garde ses copies datées les plus récentes, jusqu’à ce ' +
-        'nombre. Après chaque copie, les plus anciennes sont supprimées définitivement (sans passer par la ' +
-        'corbeille). 0 = garder toutes les copies.',
+      'Décompte par mode de jeu : chaque mode de jeu garde ses backups datés les plus récents, jusqu’à ce ' +
+        'nombre. Après chaque backup, les plus anciens sont supprimés définitivement (sans passer par la ' +
+        'corbeille). 0 = garder tous les backups.',
     )
   })
 
