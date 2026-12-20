@@ -50,6 +50,25 @@ The form follows the structure of the content, not its length.
 - A table cell stays short: a cell that needs several sentences means the content is not a table.
 - Blocks are separated by blank lines.
 
+## Sentences
+
+Sentences are short and plain. A reader understands each one at the first reading.
+
+| Rule | Instead of | Write |
+|---|---|---|
+| one idea per sentence | a sentence that chains facts with ";", ":" or "and" | one sentence per fact |
+| the subject, then the verb, at the start | a subject cut from its verb by an aside | the aside in a sentence of its own |
+| no stacked relative clauses | "a list whose name a list of that mode already has" | "two lists can have the same name" |
+| no long parenthesis | a parenthesis that holds a rule or several cases | a sentence, a list or a table |
+| the active voice | "the file is read by the scan" | "the scan reads the file" |
+| the same word for the same thing | "backup", then "copy", then "archive" for one thing | one word, everywhere in the document |
+
+- Cases written in prose become a table. Steps become a numbered list.
+- A sentence that is already plain is left as it is.
+- A rewrite never changes a fact, an identifier, a figure nor a heading.
+
+The agent `doc-reviewer` (`.claude/agents/doc-reviewer.md`) reviews the wording of one document at a time with these rules.
+
 ## Keywords
 
 Every keyword is explained where it first appears in a section.
