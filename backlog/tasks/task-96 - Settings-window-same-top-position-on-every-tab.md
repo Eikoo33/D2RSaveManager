@@ -1,10 +1,10 @@
 ---
 id: TASK-96
 title: 'Settings window: same top position on every tab'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-20T14:16:34Z'
-updated_date: '2026-12-20T14:37:53Z'
+updated_date: '2026-12-20T14:38:54Z'
 labels:
   - frontend
 milestone: m-10
@@ -28,11 +28,11 @@ The Settings window is centred on the screen, so it moves up or down when the ta
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
 - [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
 - [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -59,4 +59,16 @@ The Settings window is centred on the screen, so it moves up or down when the ta
 | 2026-12-20 | The same distance is kept under the window at most, and the content scrolls when it would go past it | user |
 | 2026-12-20 | The scroll is on the panel of the tab: the title and the tab bar stay in place | orchestrator |
 | 2026-12-20 | The bottom buttons stay fixed under the scrolling panel | user |
+
+Checks: front runner on 0efa0c0c: 1788 tests in 105 files, 100 % lines and branches, build OK; the code merged is identical. Backend unchanged since the Rust run of TASK-88 (GATES OK, 3008 passed). groma after the merge: scan ok, nothing created; lint unchanged (34 findings, 28 accepted, 6 new and 2 stale lines, all from TASK-88, awaiting the user).
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged into main by 9a8d1fd8; ships in release 1.7.
+
+The Settings window no longer moves when the tab changes: it opens 112 px from the top of the application on its three tabs. It keeps at most the same 112 px under it: the panel of the tab then scrolls inside, and the bottom buttons stay visible. CSS only (SettingsDialog.vue), rule in ui-design.md 7.6, four guide screenshots retaken and the PDF regenerated.
+
+Checks: front runner green (1788 tests, 100 % lines and branches, build OK); backend unchanged.
+<!-- SECTION:FINAL_SUMMARY:END -->
