@@ -1316,13 +1316,16 @@ The scan describes only the saves of the mode shown. For each other mode, `scan_
 | `held` | each key of `Catalogue::game(game_kind)` a listed item holds, with how many of it |
 | `chronicles` | one `StashChronicle` per shared stash of the mode with a Chronicle tab, as `scan_stash` gives it |
 | `every_save_read` | what `every_save_read` gives for the mode shown, below |
+| `identities` | the `ItemIdentities` of its items, for its dated collection (below) |
 
 What `Walk::see` adds for each save whose mode is known and not shown:
 
 | Save | `ModeEntries` function | What it adds |
 |---|---|---|
-| a character | `add_character(&Character, MiscItems, &ItemDescriber)` | its items, and those of its mercenary, its corpse and its golem (`Character.items`, `merc_items`, `corpse_items`, `golem_items`), one each |
-| a shared stash of the saves folder | `add_stash(stash_id, Option<&[StashTab]>, MiscItems, &ItemDescriber)` | the items of its normal tabs, the stacks of its materials tab and its Chronicle tab (below) |
+| a character | `add_character(&Character, bytes, MiscItems)` | its items, and those of its mercenary, its corpse and its golem (`Character.items`, `merc_items`, `corpse_items`, `golem_items`), one each |
+| a shared stash of the saves folder | `add_stash(stash_id, Option<(&[StashTab], bytes)>, MiscItems)` | the items of its normal tabs, the stacks of its materials tab and its Chronicle tab (below) |
+
+`bytes` is the content of the save file. The content hash of an item of identifier 0 is read from it.
 
 `add_character` sets `every_save_read` false when `Character.item_error` is set.
 
@@ -1344,10 +1347,25 @@ Tests:
 
 | File | What it checks |
 |---|---|
-| `scan/mode_entries.rs` | built characters and stashes: the four lists of a character, socketed items, the catalogue of the mode, a hidden item, the stacks, an unknown tab, the errors of the saves and of the tabs, the Chronicle read, empty or with its error |
-| `scan/snapshot.rs` | the reference saves of three modes: each mode not shown holds the keys and the Chronicles its own scan gives when shown; a character of unknown mode, a shared stash that cannot be read, a missing saves folder |
+| `scan/mode_entries.rs` | built characters and stashes: the four lists of a character, socketed items, the catalogue of the mode, a hidden item, the stacks, an unknown tab, the errors of the saves and of the tabs, the Chronicle read, empty or with its error, the identities of the items |
+| `scan/item_identities.rs` | built characters and stashes: the four lists of a character, socketed items at every depth, an item of identifier 0 known by its content, the compact items left out, the entries of the listed items only |
+| `scan/snapshot.rs` | the reference saves of three modes: each mode not shown holds the keys and the Chronicles its own scan gives when shown; each mode, shown or not, holds the same identities, those of every listed or hidden item among them; a character of unknown mode, a shared stash that cannot be read, a missing saves folder |
 | `collection/collection_service/other_mode_tests.rs` | a started collection of a mode not shown records its entries dated the scan and logs them; one not started records nothing; the mode shown and two others each record their own; the Chronicle of a mode not shown comes first; its runes follow the Horadric Cube and wait for a scan that reads every save |
 | `facade/tests.rs` | Lydia and the softcore shared stash, the Expansion hardcore shown: the collection of Reign of the Warlock softcore gets the same 509 finds from the Chronicle and 40 from the items as when it is shown |
+
+#### Identities of the items
+
+`ItemIdentities` of `scan/item_identities.rs` keeps the identities of the items of one mode, for its dated collection (TASK-86). The mode shown has its own in `Snapshot.identities`, filled by `Walk::scan`. Each other mode has its own in `ModeEntries.identities`, filled by `Walk::see`. `Snapshot::identities_of(mode)` gives those of any mode, none for a mode the snapshot does not hold.
+
+| Field | Content |
+|---|---|
+| `all` | the `ItemIdentity` of every complete item, socketed items included at every depth. Hidden and ignored items count. A compact item has no identity |
+| `held` | one `SeenItem` per catalogue entry held by a complete item: its key (`Catalogue::key_of_saved`) and the identity of the item. A hidden or ignored item holds no entry, socketed items included |
+
+- A character gives the items of `character_items`: its own, those of its mercenary, its corpses and its golem.
+- A shared stash gives the items of `stash_items`: those of its normal tabs and of its materials tab.
+- The move buffer holds references to items that stay in their saves. Its items are therefore already in `all`.
+- A rune is compact. It enters the dated collection only through the numbers of runes.
 
 ### A rune made in the Horadric Cube is not a find
 

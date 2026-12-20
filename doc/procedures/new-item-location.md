@@ -156,6 +156,7 @@ The body location codes come from the columns `BodyLoc1` and `BodyLoc2` of `item
 | `scan/stash_scan.rs` | `readable` | normal tabs → `StashTab(n)`. Materials tab → stacks in `StashRunes` / `StashGems` / `StashMaterials`. Chronicle tab → kept apart in `ScannedStash.chronicle`, for the collection. Unknown tabs → skipped |
 | `scan/stash_scan.rs` | `StashInfo.normal_tabs`, `materials_tab`, `tab_count` | the tabs a stash has |
 | `scan/mode_entries.rs` | `ModeEntries::add_character`, `ModeEntries::add_stash` | collect the catalogue keys of the items of a character (its four lists) and of a shared stash, for the collection of a mode not shown. They do not describe the items. In a stash, an item of a normal tab counts one, a stack of the materials tab counts its quantity, the chronicle tab is kept and unknown tabs are skipped |
+| `scan/item_identities.rs` | `ItemIdentities::add_character`, `ItemIdentities::add_stash` | collect the identity of every complete item of a character and of a shared stash, for the dated collection of its mode. They walk `character_items` and `stash_items`, so a new list added there is taken |
 | `scan.rs` | `position` | the `x` / `y` of a record: `(body_location, 0)` when equipped, else `(x, y)` |
 | `scan.rs` | `occupied_cells` | the cells of its grid taken by an item |
 | `scan.rs` | `Owner::record` | builds the record of an item of an owner |

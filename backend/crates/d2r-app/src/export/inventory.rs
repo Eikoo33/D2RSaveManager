@@ -133,6 +133,7 @@ mod tests {
     use crate::export::table::ExportWriteError;
     use crate::models::export::ExportSheet;
     use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+    use crate::scan::item_identities::ItemIdentities;
     use crate::scan::item_keys::ItemKeys;
     use crate::scan::library::ScanSettings;
     use crate::scan::parse_cache::SaveCache;
@@ -213,6 +214,7 @@ mod tests {
             signatures: Vec::new(),
             item_keys: ItemKeys::default(),
             other_modes: Vec::new(),
+            identities: ItemIdentities::default(),
         }
     }
 

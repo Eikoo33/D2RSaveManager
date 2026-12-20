@@ -21,6 +21,7 @@ use super::{CollectionError, CollectionService, CollectionStart, StartChoice};
 use crate::collection::collection_store::{CollectionStore, LoadedCollection};
 use crate::collection::mode_collection::{Collection, Find, Origin, chronicle_date};
 use crate::models::items::{ContentHash, ItemRecord, OwnerKind};
+use crate::scan::item_identities::ItemIdentities;
 use crate::scan::item_keys::ItemKeys;
 use crate::scan::library::ScanSettings;
 use crate::scan::parse_cache::SaveCache;
@@ -189,6 +190,7 @@ pub(super) fn snapshot(
         signatures: Vec::new(),
         item_keys: ItemKeys::default(),
         other_modes: Vec::new(),
+        identities: ItemIdentities::default(),
     }
 }
 

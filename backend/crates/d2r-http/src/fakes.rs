@@ -12,6 +12,7 @@ use d2r_app::history::backup_history::BackupRecord;
 use d2r_app::history::history_store::{HistoryPageSize, RunPage, page_of};
 use d2r_app::history::scan_history::ScanRecord;
 use d2r_app::inbound::Application;
+use d2r_app::scan::item_identities::ItemIdentities;
 use d2r_app::scan::item_keys::ItemKeys;
 use d2r_app::scan::library::{ScanSettings, ScanTrigger};
 use d2r_app::scan::snapshot::Snapshot;
@@ -248,6 +249,7 @@ pub(crate) fn empty_snapshot(root: PathBuf) -> Snapshot {
         signatures: Vec::new(),
         item_keys: ItemKeys::default(),
         other_modes: Vec::new(),
+        identities: ItemIdentities::default(),
     }
 }
 

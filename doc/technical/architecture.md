@@ -1038,7 +1038,8 @@ The facade keeps the collections in a `SharedCollections`. Behind an `Arc`, it h
 | `homonyms` | `mark_homonyms` (below, TASK-50) |
 | `character_scan` | scan of a character: its `.d2s`, its information, its items described and located |
 | `stash_scan` | scan of a shared stash: its `.d2i`, its information and counters, its items described and located; `units`, how many items a record holds (the quantity of a stack of the materials tab, otherwise 1), shared by the counters and the numbers of runes of the collection |
-| `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described) and the Chronicles of its shared stashes |
+| `mode_entries` | `ModeEntries`: what the scan sees of a mode it does not show, for the collection of that mode: the keys of the collection catalogue its saves hold (`Catalogue::key_of_saved`, the items not described), the Chronicles of its shared stashes and the identities of its items |
+| `item_identities` | `ItemIdentities`: the identities of the complete items of a mode, for its dated collection (below) |
 | `cached_read` | reading of a save through the cache of the parsed files |
 | `parse_cache` | the cache, in memory. `ReadFile` keeps the bytes read with their analysis, for the fingerprints |
 | `snapshot` | the walk, the fingerprint, the signatures (below) |
@@ -1375,7 +1376,7 @@ The rules: [Collection](rules-implementation.md#collection).
 
 `ItemIdentity` tells an item held at the start of a dated collection from a new one:
 
-- `ItemIdentity::of(identifier, content_hash)` gives the identity of an item.
+- `ItemIdentity::of(identifier, content_hash)` gives the identity of an item. `content_hash` is a function, called only for the identifier 0.
 - `Id` is the game identifier of the item, when it is not 0.
 - `Content` is the content hash of an item whose game identifier is 0. This hash is `d2r_core::move_buffer::content_hash`: the bytes of the item, socketed items included, without its mode and position.
 - A compact item, such as a rune, has no identity.
@@ -1792,8 +1793,10 @@ flowchart LR
   recorded --> library["SaveLibrary: scan_saves"]
   library --> read["cached_read: ParseCache or read_d2s / read_d2i"]
   read --> describe["mode shown: character_scan / stash_scan: describe with the tables of the kind of each save"]
+  read --> identities["every mode: item_identities: identity of each complete item"]
   read --> others["modes not shown: mode_entries: catalogue keys and Chronicles"]
   describe --> snapshot["immutable Snapshot"]
+  identities --> snapshot
   others --> snapshot
   snapshot --> history["ScanHistory::record: history/scans.json"]
   history --> after["step after the scans: refresh of the favourite lists, then finds of the collection of every mode"]
@@ -1829,14 +1832,21 @@ flowchart LR
    - **Modes not shown.** Only the saves of the mode shown, and the characters whose mode is unknown, are described. The saves of each other mode are already read. Without describing their items, they give a `scan::mode_entries::ModeEntries` for the collection of that mode:
      - the keys of the collection catalogue their items hold (`Catalogue::key_of_saved`), with how many of each;
      - the Chronicles of their shared stashes;
-     - whether every save of the mode was read.
+     - whether every save of the mode was read;
+     - the identities of their items (`ItemIdentities`, below).
 
      Details: [rules-implementation.md](rules-implementation.md#the-modes-not-shown).
+   - **Identities of the items** (TASK-86). Each save of every mode gives the identities of its complete items, for the dated collection of its mode. `scan::item_identities::ItemIdentities` holds them:
+     - `all`: the identity of every complete item, socketed items included at every depth. Hidden and ignored items are included. A compact item, such as a rune, has none;
+     - `held`: each entry of the collection catalogue held by a complete listed item, with the identity of that item (`SeenItem`).
+
+     The scan takes them from the saves as read, without describing the items. `add_character` and `add_stash` walk the items in the order of `character_items` and `stash_items`. The content hash is computed only for an item of identifier 0. The mode shown keeps them in `Snapshot.identities`, each other mode in its `ModeEntries.identities`. `Snapshot::identities_of(mode)` gives those of any mode. The items of the move buffer stay in their saves until they are dropped: the scan sees them like any item.
 4. **Snapshot.** The scan produces an immutable `Snapshot`, shared behind an `Arc` by `SaveLibrary`.
    - It holds:
      - the item keys, folders, characters, stashes, indexed items, signatures of the saves;
      - the Chronicle of each shared stash of the mode shown that has one (`chronicles`), read from the parse cache, for the collection;
      - for each mode not shown, its `ModeEntries` (`other_modes`), for the collection of that mode;
+     - the identities of the items of the mode shown (`identities`), for its dated collection;
      - by owner, the hidden items and cells;
      - by character, the carry conflicts, the statistics, the quests and the skill trees.
    - Its fingerprint is used as `revision`. It is computed from the folder, the languages, `MiscItems` and each save.

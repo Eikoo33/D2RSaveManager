@@ -17,11 +17,11 @@ pub enum ItemIdentity {
 
 impl ItemIdentity {
     /// The identity of an item of game identifier `identifier` (none for a compact item) and
-    /// content hash `content_hash`.
-    pub fn of(identifier: Option<u32>, content_hash: u64) -> Option<Self> {
+    /// content hash `content_hash`, computed only for the identifier 0.
+    pub fn of(identifier: Option<u32>, content_hash: impl FnOnce() -> u64) -> Option<Self> {
         identifier.map(|identifier| {
             NonZeroU32::new(identifier)
-                .map_or(ItemIdentity::Content(content_hash), ItemIdentity::Id)
+                .map_or_else(|| ItemIdentity::Content(content_hash()), ItemIdentity::Id)
         })
     }
 }
@@ -118,7 +118,7 @@ mod tests {
     #[test]
     fn an_item_is_known_by_its_game_identifier_when_it_is_not_zero() {
         assert_eq!(
-            ItemIdentity::of(Some(0xCAFE), 7),
+            ItemIdentity::of(Some(0xCAFE), || 7),
             NonZeroU32::new(0xCAFE).map(ItemIdentity::Id)
         );
     }
@@ -126,13 +126,13 @@ mod tests {
     #[test]
     fn an_item_of_identifier_zero_is_known_by_its_content() {
         assert_eq!(
-            ItemIdentity::of(Some(0), 0x0123_4567_89AB_CDEF),
+            ItemIdentity::of(Some(0), || 0x0123_4567_89AB_CDEF),
             Some(ItemIdentity::Content(0x0123_4567_89AB_CDEF))
         );
     }
 
     #[test]
     fn a_compact_item_has_no_identity() {
-        assert_eq!(ItemIdentity::of(None, 7), None);
+        assert_eq!(ItemIdentity::of(None, || 7), None);
     }
 }
