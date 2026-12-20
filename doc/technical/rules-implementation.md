@@ -249,6 +249,7 @@ The mule pattern is the setting `muleRegex`.
 | `d2r-app` | `backup::kept_copies::remove_old_copies` | the backups kept (`RG-COP-08`): after a backup without error, lists the copies folder, sorts its dated folders into groups by `backup::copies::backup_group` (one per game mode, plus the folders without a mode) and deletes for good, through `BackupTarget::delete_folder`, the folders of each group beyond the `keptCopies` newest, never a folder the backup just wrote; `0` deletes nothing |
 | `d2r-app` | `backup::copies::delete_copy` | the deletion of a backup by the user (`EF-RST-04`): checks `day` like `day_dir` (`NOT_FOUND`, 404), then sends the folder to the Recycle Bin through the port `backup::trash::Trash` (adapter `d2r-infra` `recycle_bin::RecycleBin`, crate `trash`); a refusal of the Recycle Bin is `RestoreError::NotTrashed` (`IO_ERROR`, 500) |
 | `d2r-app` | `RecordedBackups::unless_running` | the deletion of a backup is refused while a backup runs (`RG-RST-08`; `RestoreError::BackupRunning`, `BACKUP_RUNNING`, 409); a backup asked during a deletion waits for its end |
+| `d2r-app` | `backup::collection_copies::copy_collection` | the copy of the collection of each started mode into its dated folder ([Copies of a collection](#copies-of-a-collection)) |
 | `d2r-app` | `backup::LEFT_OUT_EXTENSIONS` | the extensions (`bak`, `tmp`) the git commit of the saves leaves out |
 | `d2r-core` | `GameMode::backup_suffix` | the suffix of the dated folder of a mode: `ROTW`, `ROTW-HC`, `EXPANSION`, `EXPANSION-HC` |
 | `d2r-app` | `RestoreError::DifferentGameMode` | a character of a backup that is not of the mode shown is not restored (`DIFFERENT_GAME_MODE`, 409) |
@@ -1041,7 +1042,7 @@ The routes reach the use case through the inbound port `CollectionCommands` (`d2
 | `mark_collection_seen()` | `POST /api/collection/seen` | `CollectionService::mark_seen` of the mode shown |
 | `collection_novelties(GameMode)` | `GET /api/status` (`collectionNovelties`), the mode of its snapshot | `CollectionService::novelties` |
 
-- The facade holds the store of the collections and `KnownCollections` behind an `Arc`, shared with the step after each scan: the routes and the scans see the same collections, read once per mode.
+- The facade holds the collections as a `collection::collection_service::SharedCollections`: the store (port `CollectionStore`), the store of the copies (port `CollectionCopyStore`) and `KnownCollections` behind an `Arc`, shared with the step after each scan and with `BackupService`: the routes, the scans and the backups see the same collections, read once per mode.
 - `d2r-http` `router/collection.rs` reads the body `{ choice }` (`new` → `StartChoice::New`, `takeOver` → `StartChoice::TakeOver`): an absent or null `choice` is `MISSING_PARAMETER`, another value `MALFORMED_BODY`, before any command.
 - A `CollectionError` is answered through `ApiError::unlogged`: its code and message as in [Starting a collection](#starting-a-collection), without a second log line, the use case having logged it.
 
@@ -1051,3 +1052,24 @@ Tests:
 |---|---|
 | `d2r-http` `router/collection/tests.rs` | on a fake application: each route, its command and its answer; the choices refused before any command; each `CollectionError` with its status, code and French message, logged by no route; `collectionNovelties` of the mode of the snapshot |
 | golden files `collection-*` and `error-collection-*` | the routes on the reference saves, through the assembled application (see `backend/testdata/golden/README.md`) |
+
+### Copies of a collection
+
+| Crate | Module or type | What it does |
+|---|---|---|
+| `d2r-app` | `collection::copy_store::CollectionCopyStore` | the port of the copies: `load_copy(file)` reads a copy (`LoadedCollection`, `NotStarted` without file, logs nothing), `save_copy(file, collection)` writes one, its folders created, and gives its size in bytes |
+| `d2r-infra` | `json_collection_store::JsonCollectionStore` | the adapter of both ports: a copy is a file in the format of the collections ([storage.md](storage.md#collections)), written by `versioned_json::save` (temporary file then rename) and read back by the same reader |
+| `d2r-app` | `collection::collection_service::CollectionService::current` | the collection of a mode as `KnownCollections` holds it, read from the store the first time |
+| `d2r-app` | `backup::collection_copies::copy_collection` | called by `BackupService::run` for each `GameMode` after the files of the mode: `NotStarted` does nothing; `Unreadable` logs a `WARN` and copies nothing; a copy whose `load_copy` equals the collection is counted `CopyReport::add_unchanged`; otherwise `save_copy` writes `<dated folder>/collection.json` (`COPY_FILE`), counted `add_copied` with the name `<dated folder name>/collection.json` and its size, or `add_failed` (a `CopyFailure`, the error of the run) with a `WARN` |
+| `d2r-app` | `backup::collection_copies::CollectionCopy::fills_folder` | a mode without files is in `BackupRun.target_dirs` (and protected from the removal of the oldest backups) when its collection was copied, unchanged or failed |
+
+- `BackupService::run` logs `Collections copied by the backup (<trigger>): <modes>` (`INFO`) when at least one collection was written.
+- The copies are made only in the branch that copies the saves: no copy when the saves folder is missing or the backup folder is inside it.
+
+Tests:
+
+| File | What it checks |
+|---|---|
+| `d2r-app` `backup.rs` | the copy of each started mode and its counts, a mode with a collection and no save, the copy of the day kept or replaced, an unreadable collection not copied, a copy that fails, no copy when the saves are not copied |
+| `d2r-infra` `json_collection_store.rs` | a copy written in the format of the collections, its size, read back without a log; an unreadable copy; a copy that cannot be written |
+| `d2r-server` `services.rs` | the copy on the disk equals the collection file of the data folder; nothing else is written in the saves folder |

@@ -43,7 +43,7 @@ impl HistoryStore for JsonHistoryStore {
     }
 
     fn save_scans(&self, history: &ScanHistoryData) -> io::Result<()> {
-        save(&self.file(SCANS), history)
+        save(&self.file(SCANS), history).map(drop)
     }
 
     fn load_backups(&self) -> Result<Option<BackupHistoryData>, String> {
@@ -51,7 +51,7 @@ impl HistoryStore for JsonHistoryStore {
     }
 
     fn save_backups(&self, history: &BackupHistoryData) -> io::Result<()> {
-        save(&self.file(BACKUPS), history)
+        save(&self.file(BACKUPS), history).map(drop)
     }
 }
 

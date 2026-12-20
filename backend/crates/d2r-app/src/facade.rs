@@ -26,9 +26,10 @@ use crate::backup::restore_error::RestoreError;
 use crate::backup::trash::Trash;
 use crate::backup::{BackupError, BackupService, BackupTarget, BackupTrigger};
 use crate::collection::collection_service::{
-    CollectionError, CollectionService, CollectionStart, KnownCollections, StartChoice,
+    CollectionError, CollectionService, CollectionStart, SharedCollections, StartChoice,
 };
 use crate::collection::collection_store::CollectionStore;
+use crate::collection::copy_store::CollectionCopyStore;
 use crate::export::format::ExportFormat;
 use crate::export::inventory::{ExportFile, InventoryExport};
 use crate::export::table::{ExportWriteError, TableWriter};
@@ -107,7 +108,7 @@ pub trait Ports: 'static {
     /// The files of the favourite lists.
     type Favourites: FavouritesStore + Send + Sync + 'static;
     /// The files of the collections.
-    type Collections: CollectionStore + Send + Sync + 'static;
+    type Collections: CollectionStore + CollectionCopyStore + Send + Sync + 'static;
     /// The switch of the level of the logs.
     type LogLevels: LogLevelSwitch + Send + Sync + 'static;
     /// The log files, read back.
@@ -222,11 +223,10 @@ pub struct AppFacade<P: Ports> {
     favourite_lists: Arc<P::Favourites>,
     /// The lock of the changes of the favourite lists, shared with the refresh after a scan.
     favourites_writing: Arc<Mutex<()>>,
-    /// The files of the collections, shared with the record after a scan.
-    collections: Arc<P::Collections>,
-    /// The collections known in memory, shared with the record after a scan: the routes and
-    /// the scans see the same collections, read once from their files.
-    known_collections: Arc<Mutex<KnownCollections>>,
+    /// The files of the collections and the collections known in memory, shared with the
+    /// record after a scan and with the copies: the routes, the scans and the copies see the
+    /// same collections, read once from their files.
+    collections: SharedCollections,
     /// The lock of the writes of the saves, shared by every service that writes them.
     writes: SavesWriteLock,
     log_files: P::LogFiles,
@@ -278,12 +278,8 @@ impl<P: Ports> AppFacade<P> {
         // time; neither step stops the other
         let refreshed_lists = (favourite_lists.clone(), favourites_writing.clone());
         let collections = Arc::new(collections);
-        let known_collections = Arc::new(Mutex::new(KnownCollections::default()));
-        let recorded_collections = (
-            collections.clone(),
-            known_collections.clone(),
-            clock.clone(),
-        );
+        let collections = SharedCollections::new(collections.clone(), collections);
+        let recorded_collections = (collections.clone(), clock.clone());
         let scans = Arc::new(
             RecordedScans::new(library.clone(), histories.clone()).after_each_scan(
                 move |snapshot| {
@@ -294,13 +290,8 @@ impl<P: Ports> AppFacade<P> {
                         writing,
                     }
                     .refresh(&|lists| refreshed(lists, snapshot));
-                    let (store, known, clock) = &recorded_collections;
-                    CollectionService {
-                        store: &**store,
-                        clock,
-                        known,
-                    }
-                    .record_scan(snapshot);
+                    let (collections, clock) = &recorded_collections;
+                    collections.service(clock).record_scan(snapshot);
                 },
             ),
         );
@@ -333,6 +324,7 @@ impl<P: Ports> AppFacade<P> {
                 git.clone(),
                 clock.clone(),
                 writes.clone(),
+                collections.clone(),
             ),
             histories,
         ));
@@ -374,7 +366,6 @@ impl<P: Ports> AppFacade<P> {
             favourite_lists,
             favourites_writing,
             collections,
-            known_collections,
             writes,
             log_files,
             folders,
@@ -439,11 +430,7 @@ impl<P: Ports> AppFacade<P> {
     /// The use cases of the collections, over their files and the collections known in
     /// memory.
     fn collection_service(&self) -> CollectionService<'_> {
-        CollectionService {
-            store: &*self.collections,
-            clock: &self.clock,
-            known: &self.known_collections,
-        }
+        self.collections.service(&self.clock)
     }
 
     /// The favourite lists of the mode shown by the snapshot of the settings, once `change`

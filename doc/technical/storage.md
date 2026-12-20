@@ -227,8 +227,21 @@ Example:
 | a scan that read every save and holds another number of some rune | written, with the new `runeCounts` |
 | a scan that changes nothing (a scan that missed a save keeps the numbers as they are) | untouched |
 | the novelties cleared once seen | written, only when there were some |
+| a backup of the saves | read (the first time), never written; its copy written into the backup folder (below) |
 
 - A file repaired by hand while the application runs is read at the next start of the application.
+
+**Copies in the backups.** Each backup of the saves copies the collection of each started mode into the backup folder, outside the data folder (rules: [business-rules.md](../functional/business-rules.md#copies-of-a-collection)):
+
+```
+<backup folder>/
+  YYYYMMDD-<suffix of the mode>/
+    collection.json          the collection of the mode, as the application held it at the last backup of the day
+```
+
+- The file has the format of `collection/<mode>.json` above, so that the same reader reads it back (`JsonCollectionStore`, port `CollectionCopyStore` of `d2r-app`).
+- It is written through a temporary file `collection.json.tmp` of the dated folder, then renamed.
+- It is rewritten only when the collection differs from it; an unreadable collection never replaces it.
 
 ## Versions set aside by a restore
 
