@@ -519,7 +519,7 @@ The interface is a web application, served on the user's machine by the backend,
     - "x% chance to cast…" can come before "Indestructible" on the card.
   - **Content of Reign of the Warlock only**, found in a save of the Expansion. The game never puts such content there.
     - A unique that exists only in Reign of the Warlock shows as an item of its quality, without its unique name.
-    - A skill that exists only in Reign of the Warlock, such as a skill of the Warlock, is unknown. An item that gives it names it by its number ("+2 to #376"). The skills of the character show it as "?".
+    - A skill that exists only in Reign of the Warlock is unknown. The skills of the Warlock are such skills. An item that gives such a skill names it by its number ("+2 to #376"). The skills of the character show it as "?".
   - **Base of Reign of the Warlock only**, found in a save of the Expansion (the Crafted Sunder Charm): the item is ignored. The same holds for an item that holds such an item in a socket.
     - It is not listed, searched, counted, exported nor moved. It does not go into the buffer.
     - Its statistics and its skills do not count. It never shows as an item its wearer cannot use. It does not count in the limit of one per inventory (Annihilus, Gheed's Fortune, Hellfire Torch, sunder charms).

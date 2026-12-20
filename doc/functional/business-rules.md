@@ -1205,7 +1205,7 @@ Where the tables and the reference saves are in the repository: [Implementation,
 
 Where the tables come from:
 
-- The Expansion and Reign of the Warlock each have their own tables. The application embeds both sets. Each save is described with the tables of its kind of game (see [Tables of each kind of game](#tables-of-each-kind-of-game)). A few tables are kept once for both kinds, such as the catalogue of the collection (see [Tables kept once](../technical/rules-implementation.md#tables-of-each-kind-of-game)).
+- The Expansion and Reign of the Warlock each have their own tables. The application embeds both sets. Each save is described with the tables of its kind of game (see [Tables of each kind of game](#tables-of-each-kind-of-game)). A few tables are kept once for both kinds, such as the catalogue of the collection (see [the tables kept once](../technical/rules-implementation.md#tables-of-each-kind-of-game), in the section Tables of each kind of game).
 - The tables of Reign of the Warlock are at patch 3.4. The patches 3.3 and 3.4 changed some values in Reign of the Warlock only, never in the Expansion.
 
 | Tables | Taken from |
@@ -1253,13 +1253,16 @@ What changes for an item of the Expansion:
 Content of Reign of the Warlock only:
 
 - A unique of Reign of the Warlock only is unknown to the tables of the Expansion. In a save of the Expansion, such a unique is described as an item of its quality, without its unique name. Source: a choice of the application.
-- A skill of Reign of the Warlock only is unknown too. These are the skills of `*Id` 373 to 428 of `skills.txt`: the skills of the Warlock and some monster skills. The Expansion keeps the rows 373 to 426 without their `*Id`, and does not have 427 and 428. Source: `skills.txt` of both kinds.
+- A skill of Reign of the Warlock only is unknown too. These are the skills of `*Id` 373 to 428 of `skills.txt`. They are the skills of the Warlock and some monster skills. The Expansion keeps the rows 373 to 426 without their `*Id`. It does not have 427 and 428. Source: `skills.txt` of both kinds.
 
   | Where such a skill appears in a save of the Expansion | What the application shows | Source |
   |---|---|---|
   | a property of an item that gives it (`item_nonclassskill`, `item_singleskill`) | the skill named by its identifier: "+2 to #376" | a choice of the application |
   | the skills that the items of a character give | a skill named "?", without an icon. Its levels still count | a choice of the application |
-  | the skill trees of a character | no tree: no class of the Expansion has these skills. A Warlock in a save of the Expansion, from a damaged file, shows no skill tree | `skills.txt` `charclass` |
+  | the skill trees of a character | no tree: no class of the Expansion has these skills | `skills.txt` `charclass` |
+
+  A Warlock in a save of the Expansion comes from a damaged file. It shows no skill tree.
+
 - A base of Reign of the Warlock only is unknown too. Such an item is ignored (see [Item of a base unknown to its kind of game](#item-of-a-base-unknown-to-its-kind-of-game)).
 - The game never puts this content in a save of the Expansion. It only comes from a renamed or damaged file. Source: deduced from the game.
 
@@ -1301,7 +1304,7 @@ When the application reads the save, the log names each ignored item (see [Logs]
 flowchart TD
     read[Item read from a save] --> known{Do the tables of its kind of game know its base<br/>and the bases of its socketed items?}
     known -->|yes| described[Described with the tables of its kind:<br/>listed, searched, counted, movable]
-    known -->|no| ignored[Ignored: not listed, searched, counted, exported nor moved;<br/>no statistics, no skills, no limit of the inventory]
+    known -->|no| ignored[Ignored: not listed, searched, counted, exported nor moved;<br/>no statistics, no skills, not counted in the one-per-inventory limit]
     ignored --> cells[Its grid cells stay taken,<br/>at its size in Reign of the Warlock]
 ```
 
@@ -1737,8 +1740,8 @@ The uniques, the sets, the runes and the gems name properties, not statistics. A
   - The full bonuses of Angelical Raiment and Isenhart's Armory reach the statistics of the wearer: all skills, run and walk speed, hit recovery. None changes strength or dexterity.
   - The two skills are Summon Tainted and Sigil Death. They become fire skills (`EType` of `skills.txt`).
     - They are skills of the Warlock.
-    - A bonus to fire skills (`item_elemskill`, such as "+1 to Fire Skills" of Magefist) now raises them, for a character who has them.
-    - The Expansion has no Warlock and does not know these skills. No item of the Expansion gives them. So the change has no effect on a save of the Expansion.
+    - A bonus to fire skills now raises them for a character who has them. This bonus is the property `item_elemskill`, such as "+1 to Fire Skills" of Magefist.
+    - The Expansion has no Warlock. It does not know these skills. No item of the Expansion gives them. So the change has no effect on a save of the Expansion.
   - The list of these changes: [game-data-update.md](../procedures/game-data-update.md#tables-of-each-kind-of-game).
 
 #### An item counts only if its wearer can use it

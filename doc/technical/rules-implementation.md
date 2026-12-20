@@ -660,7 +660,7 @@ Tables kept once, for both kinds:
 | reading tables of version 105 | `d2r-save` `codec_tables` (`TABLES_105`) | both kinds write their items with the same fields and widths | no |
 | game texts (`donnees/strings/`) | `d2r-core` `StringTable::game` | they are not tables of a kind of game. One set of text files serves both kinds. The tables of each kind give the keys to look up | no: the key comes from the tables of the kind |
 | item types of the equipment | `d2r-core` `EquipmentTypes` of `placement::equipment` | the two kinds differ only for `csch` (the type of `cs2`, Reign of the Warlock only) and the column `Class` of `warl` and `grim` (empty in the Expansion) | no: no base of the Expansion has these types |
-| collection catalogue | `d2r-core` `collection_catalogue` (`TABLES_CATALOGUE`) | only Reign of the Warlock has `disableChronicle`. So one base catalogue is built, from the tables of Reign of the Warlock, and the Expansion leaves out the same items. The lists `WARLOCK_ONLY_LIST` and `EXPANSION_ONLY_LIST` make the difference: each kind of game removes the list of the other kind from the base catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) | not applicable: each kind leaves out its own list |
+| collection catalogue | `d2r-core` `collection_catalogue` (`TABLES_CATALOGUE`) | only Reign of the Warlock has `disableChronicle`. So the base catalogue is built once, from the tables of Reign of the Warlock. The Expansion leaves out the same items. The lists `WARLOCK_ONLY_LIST` and `EXPANSION_ONLY_LIST` make the difference. Each kind of game removes the list of the other kind from the base catalogue (see [One catalogue per kind of game](#one-catalogue-per-kind-of-game)) | not applicable: each kind leaves out its own list |
 | names of the Chronicle sources | `d2r-core` `chronicle_sources` | game texts. The Chronicle only exists in Reign of the Warlock | no |
 | quest and level names | `d2r-core` `quest_names` | game texts | no |
 
@@ -706,8 +706,8 @@ The rule: [Item of a base unknown to its kind of game](../functional/business-ru
 | Buffer | `d2r-app` | `BufferService::add_item` | an ignored item is `BufferError::NoSuchItem` (`NOT_FOUND`, 404) |
 | Cells of a grid | `d2r-core` | `occupancy` of `placement::occupancy` | an occupant takes the size of its base in the tables of its kind, else in those of Reign of the Warlock, else one cell |
 | Log | `d2r-app` | `Analysis::ignored_items` of `scan::cached_read` | each ignored item, when its save is read (`WARN`) |
-| Active items | `d2r-core` | `known` of `placement::attributes` | only an item the tables of the kind know can be active. So an ignored item gives no statistics and no skills, raises no other requirement, and is never in `CharacterStats.unusableItems` nor `MercenaryStats.unusableItems` |
-| Limited uniques | `d2r-core` | `inventory_already_holds`, `inventory_conflicts` of `placement::limited_charms` | an ignored item holds no `carry1` group: it makes no `inventoryCarryConflicts` and refuses no move |
+| Active items | `d2r-core` | `known` of `placement::attributes` | only an item that the tables of the kind know can be active. So an ignored item gives no statistics and no skills. It raises no other requirement. It is never in `CharacterStats.unusableItems` nor `MercenaryStats.unusableItems` |
+| Limited uniques | `d2r-core` | `inventory_already_holds`, `inventory_conflicts` of `placement::limited_charms` | an ignored item holds no `carry1` group. So it makes no `inventoryCarryConflicts` and refuses no move |
 
 The scan keeps the record of an ignored item until it reads the statistics. The statistics name their sources by their index among all the items.
 
