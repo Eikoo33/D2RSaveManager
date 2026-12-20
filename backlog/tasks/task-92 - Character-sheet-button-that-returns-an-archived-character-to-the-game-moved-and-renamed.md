@@ -6,9 +6,11 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-19T22:59:43Z'
+updated_date: '2026-12-20T06:22:54Z'
 labels:
   - frontend
   - docs
+milestone: m-10
 dependencies: []
 type: enhancement
 ordinal: 100000
