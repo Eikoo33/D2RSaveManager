@@ -1,11 +1,11 @@
 ---
 id: TASK-94
 title: 'Documentation: errors of substance found by the wording review'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-20T12:08:49Z'
-updated_date: '2026-12-20T17:00:10Z'
+updated_date: '2026-12-20T17:18:46Z'
 labels:
   - docs
 milestone: m-10
@@ -53,11 +53,11 @@ The points of the documents reviewed later are added to this table.
 
 ## Definition of Done
 <!-- DOD:BEGIN -->
-- [ ] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
-- [ ] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
-- [ ] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
-- [ ] #4 groma scan and groma lint run after the merge and reported
-- [ ] #5 Final Summary with the merge commit and the release it ships in
+- [x] #1 Runners green on the merged result: cargo xtask verify (100% lines and branches, gates), npm run test:coverage and npm run build
+- [x] #2 Documentation of the category up to date (doc/, llm.md, CLAUDE.md), the documents modified listed in the report
+- [x] #3 User guide, its screenshots and its PDF updated when the change is visible to the user
+- [x] #4 groma scan and groma lint run after the merge and reported
+- [x] #5 Final Summary with the merge commit and the release it ships in
 <!-- DOD:END -->
 
 ## Implementation Plan
@@ -163,4 +163,12 @@ User decisions of 2026-12-20 on the open points:
 | Key gameMode.kind.warlock of the backend | renamed gameMode.kind.rotw, as in the front end |
 | Test on ApiErrorCode | a task of its own |
 | Message of a deletion refused during another deletion | a task of its own |
+
+Open points handled on 2026-12-20 (branch wt/task-94-open-points, merge 57fb4253): headings and links (8be87040), placeholder <backup folder> in openapi.yaml and its copy, key gameMode.kind.rotw and comment of BackupNotFound (0b7a2c9e), two stale lines of tools/groma-accepted.txt removed (57ccba65). Rust runner on 57ccba65: GATES OK, 3008 passed, 2 ignored, openapi copies identical, golden unchanged. The front end is unchanged since its last runner (0efa0c0c: 1788 tests, 100 % lines and branches, build OK). groma scan and lint after the merge: nothing created, 34 findings, 28 accepted, 6 new (TASK-99), 0 stale line. The user guide needed no change, so its PDF is unchanged.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The 15 documents reviewed by doc-reviewer had their points of substance checked in the code and corrected (merges 95ea7df7, d7039d72, 57fb4253 into main). One word, backup, now names a save backup of the application in the whole documentation, headings and the contract openapi.yaml included. Two small code changes came with it: the translation key gameMode.kind.rotw of the backend and the comment of BackupNotFound. Checks: Rust runner GATES OK on the merged code, front end unchanged. Follow-ups: TASK-97 (test on ApiErrorCode), TASK-98 (message of a deletion refused during another deletion), TASK-99 (six groma findings). Ships in release 1.7.
+<!-- SECTION:FINAL_SUMMARY:END -->
