@@ -920,7 +920,7 @@ All the dialogs share:
 
 | Dialog | `z-index` | Width | Gap | Position |
 |---|---|---|---|---|
-| Settings (`SettingsDialog`) | 90 | `min(1000px, 100vw − 32px)`, the same on its three tabs | 16 | centred horizontally, at 56 px from the top, the same position on its three tabs; it is not centred vertically |
+| Settings (`SettingsDialog`) | 90 | `min(1000px, 100vw − 32px)`, the same on its three tabs | 16 | centred horizontally, at 112 px from the top, the same position on its three tabs; it is not centred vertically |
 | Import of the data (`DataImportDialog`, opened from the Data tab of the Settings) | 95, inside the Settings window | `min(560px, 100vw − 32px)`, `100vh − 32px` high at most, scrolling inside | 12 | centred |
 | About (`AboutDialog`) | 90 | `min(460px, 100vw − 32px)` | 12 | centred |
 | Confirmation, alert, prompt (`DialogHost`) | 100 | `min(440px, 100vw − 32px)` | 12 | centred |

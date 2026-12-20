@@ -178,7 +178,7 @@ async function save() {
 }
 /* même largeur sur les deux onglets : le tableau du Journal la demande, la fenêtre ne change pas d'un onglet à l'autre */
 .dialog {
-  margin-top: 56px;
+  margin-top: 112px;
   width: min(1000px, calc(100vw - 32px));
   background: var(--panel-2);
   border: 1px solid var(--border-strong);
